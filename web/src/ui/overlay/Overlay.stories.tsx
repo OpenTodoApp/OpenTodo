@@ -10,6 +10,7 @@ import { Field, Input } from '../Field'
 import { Icon } from '../Icon'
 import { MenuItem } from '../Menu'
 import { Dialog, DialogFooter } from './Dialog'
+import { FloatingPanel } from './FloatingPanel'
 import { Menu } from './Menu'
 import { Popover } from './Popover'
 import { ToastRegion } from './Toasts'
@@ -94,6 +95,22 @@ function BottomDemo() {
   )
 }
 
+/** placement="side" (Help, the assistant): a full-height sheet at the end edge from 640 px, full screen below; the body scrolls above `footer`. */
+function SideDemo() {
+  const [open, setOpen] = useState(true)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open side sheet</Button>
+      {open && (
+        <Dialog title="Assistant" placement="side" size="md" onClose={() => setOpen(false)} actions={<Button size="sm" variant="ghost">New chat</Button>}
+          footer={<Input aria-label="Message" placeholder="Ask about your tasks" />}>
+          <p className="text-body text-muted">You have three tasks due today.</p>
+        </Dialog>
+      )}
+    </>
+  )
+}
+
 function PopoverDemo() {
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(true)
@@ -118,6 +135,23 @@ function MenuDemo() {
   )
 }
 
+/** FloatingPanel (floating-surfaces D4): a non-modal panel under its trigger; the focus stays in the field, a press outside closes it. */
+function FloatingPanelDemo() {
+  const [open, setOpen] = useState(true)
+  const trigger = useRef<HTMLButtonElement>(null)
+  return (
+    <div className="flex h-72 items-start justify-end gap-2">
+      <Input aria-label="Task" defaultValue="Plan the trip" className="max-w-xs" />
+      <Button ref={trigger} variant="secondary" aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((o) => !o)}>Pick</Button>
+      {open && (
+        <FloatingPanel anchor={trigger} onClose={() => setOpen(false)} className="w-56 p-1" role="group" aria-label="Quick dates">
+          {['Today', 'Tomorrow', 'This weekend', 'Next week'].map((d) => <button key={d} type="button" className="pop-option w-full text-start hover:bg-hover">{d}</button>)}
+        </FloatingPanel>
+      )}
+    </div>
+  )
+}
+
 const meta: Meta = { title: 'UI/Overlay', parameters: { layout: 'padded' }, tags: ['no-visual'] }
 export default meta
 export const DialogOpen: StoryObj = { render: () => <DialogDemo /> }
@@ -126,7 +160,9 @@ export const DialogDangerFooter: StoryObj = { name: 'Dialog/Footer, danger', ren
 // Recorded at 375 and 1280 px like the patterns, so the sheet has its own baselines.
 export const DialogSheet: StoryObj = { name: 'Dialog/Sheet', tags: ['!no-visual'], render: () => <SheetDemo /> }
 export const DialogBottom: StoryObj = { name: 'Dialog/Bottom', tags: ['!no-visual'], render: () => <BottomDemo /> }
+export const DialogSide: StoryObj = { name: 'Dialog/Side', render: () => <SideDemo /> }
 export const PopoverOpen: StoryObj = { render: () => <PopoverDemo /> }
+export const FloatingPanelOpen: StoryObj = { name: 'Floating panel', tags: ['!no-visual'], render: () => <FloatingPanelDemo /> }
 export const MenuOpen: StoryObj = { render: () => <MenuDemo /> }
 export const Toasts: StoryObj = {
   render: () => (

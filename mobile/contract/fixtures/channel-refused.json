@@ -1,0 +1,41 @@
+{
+  "description": "Messages that do not follow the envelope (bridge-contract D4): the receiver acts on none of them. A request among them with a readable id is answered with error invalid; anything else is dropped and counted.",
+  "refused": [
+    {
+      "message": "not json",
+      "why": "not JSON"
+    },
+    {
+      "message": "[]",
+      "why": "not an object"
+    },
+    {
+      "message": "{\"v\":1,\"id\":\"x\",\"kind\":\"query\",\"name\":\"counts\"}",
+      "why": "v is not 2"
+    },
+    {
+      "message": "{\"v\":2,\"kind\":\"query\",\"name\":\"counts\"}",
+      "why": "no id"
+    },
+    {
+      "message": "{\"v\":2,\"id\":\"\",\"kind\":\"query\",\"name\":\"counts\"}",
+      "why": "an empty id"
+    },
+    {
+      "message": "{\"v\":2,\"id\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"kind\":\"query\",\"name\":\"counts\"}",
+      "why": "an id over 100 characters"
+    },
+    {
+      "message": "{\"v\":2,\"id\":\"x\",\"kind\":\"shout\",\"name\":\"counts\"}",
+      "why": "an unknown kind"
+    },
+    {
+      "message": "{\"v\":2,\"id\":\"x\",\"kind\":\"push\",\"name\":\"counts\",\"data\":[1]}",
+      "why": "data is not an object"
+    },
+    {
+      "message": "{\"v\":2,\"id\":\"x\",\"kind\":\"push\",\"name\":\"counts\",\"seq\":1.5,\"data\":{}}",
+      "why": "seq is not an integer"
+    }
+  ]
+}

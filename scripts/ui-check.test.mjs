@@ -155,6 +155,16 @@ test('a baseline whose story is gone or has no visual checks is an orphan (wave 
   assert.deepEqual(orphans(files, entries), files.slice(1))
 })
 
+test('a desktop-only story is captured at 1280 px alone; its 375 px baselines are orphans (sidebar-edge-toggle)', async () => {
+  const { orphans } = await import('./ui-check/baselines.mjs')
+  const { visualWidths } = await import('./ui-check/serve.mjs')
+  const entries = { a: { id: 'screens-sidebar--edge-toggle', type: 'story', tags: ['desktop-only'] }, b: { id: 'screens-today--default', type: 'story' } }
+  assert.deepEqual(visualWidths(entries.a), [1280])
+  assert.deepEqual(visualWidths(entries.b), [375, 1280])
+  const files = ['screens-sidebar--edge-toggle--light-1280.png', 'screens-today--default--dark-375.png', 'screens-sidebar--edge-toggle--dark-375.png']
+  assert.deepEqual(orphans(files, entries), files.slice(2))
+})
+
 test('every UI check opens stories with the a11y addon in manual mode, so axe runs once per page (wave 2 storybook item 1)', async () => {
   const { readdirSync, readFileSync } = await import('node:fs')
   const { storyPath } = await import('./ui-check/serve.mjs')
@@ -163,6 +173,28 @@ test('every UI check opens stories with the a11y addon in manual mode, so axe ru
   for (const f of readdirSync(dir).filter((f) => f !== 'serve.mjs' && /\.(mjs|ts)$/.test(f))) {
     assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /iframe\.html/, `${f}: open stories through storyPath (serve.mjs)`)
   }
+})
+
+test('every UI check measures a story once it has settled (waitForStory)', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  // Every check that opens stories: all but the server, the baselines tool and the config.
+  const dir = new URL('./ui-check/', import.meta.url)
+  const checks = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && !['serve.mjs', 'serve-cli.mjs', 'baselines.mjs', 'playwright.config.ts'].includes(f))
+  assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'edge-toggle.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
+  for (const f of checks) {
+    const src = readFileSync(new URL(f, dir), 'utf8')
+    assert.match(src, /(await|=>) watchStory\(/, `${f}: watch every page it opens (serve.mjs watchStory)`)
+    assert.match(src, /waitForStory\(page\)/, `${f}: wait for the story with waitForStory (serve.mjs)`)
+    assert.doesNotMatch(src, /waitForTimeout|data-story-pending/, `${f}: no fixed sleep or own pending wait, waitForStory covers it`)
+  }
+})
+
+test('the UI checks wait for useSettledValue: SETTLE_MS is at most SHORT_TIMER_MS', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { SHORT_TIMER_MS } = await import('./ui-check/serve.mjs')
+  const settle = Number(readFileSync(new URL('../web/src/lib/useSettledValue.ts', import.meta.url), 'utf8').match(/export const SETTLE_MS = (\d+)/)?.[1])
+  assert.ok(settle > 0, 'SETTLE_MS not found in web/src/lib/useSettledValue.ts')
+  assert.ok(settle <= SHORT_TIMER_MS, `SETTLE_MS (${settle}) is longer than SHORT_TIMER_MS (${SHORT_TIMER_MS}): waitForStory would capture a story before its settled values show`)
 })
 
 test('prune lists every orphan in a dry run, removes them otherwise, and refuses a build that lost most stories without removing any', async () => {

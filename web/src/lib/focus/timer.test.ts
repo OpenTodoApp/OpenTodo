@@ -126,3 +126,27 @@ describe('Announcements', () => {
     expect(announcementAt(s, at(9))?.text).toBe('18 minutes left')
   })
 })
+
+// GitHub issue #2130: Flowtime's break is the work done divided by the chosen ratio.
+describe('Flowtime break ratio', () => {
+  const flow = (flowRatio: number): FocusPrefs => ({ ...FOCUS_DEFAULTS, mode: 'flowtime', flowRatio })
+  it('30 minutes at 1:3 offers a 10-minute break, at the default 1:5 six minutes', () => {
+    for (const [ratio, minutes] of [[3, 10], [5, 6]] as const) {
+      const s = start(fresh(flow(ratio)), at(0), flow(ratio))
+      const b = takeBreak(s, at(30), flow(ratio))
+      expect(b.phase).toBe('break')
+      expect(b.plannedMs).toBe(minutes * MIN)
+    }
+  })
+  it('a break taken from the done state uses the time worked, and is at least a minute', () => {
+    const p = flow(5)
+    const done = stopWork(start(fresh(p), at(0), p), at(50))
+    expect(takeBreak(done, at(51), p).plannedMs).toBe(10 * MIN)
+    const short = takeBreak(start(fresh(p), at(0), p), at(1), p)
+    expect(short.plannedMs).toBe(1 * MIN)
+  })
+  it('Pomodoro keeps its fixed short break', () => {
+    const s = start(fresh(), at(0), pomodoro)
+    expect(takeBreak(s, at(10), pomodoro).plannedMs).toBe(pomodoro.shortBreakMinutes * MIN)
+  })
+})

@@ -23,7 +23,7 @@ With a limit on, the line under Today's title reads **3 of 5**: the slots in use
 
 Slots are filled first come, first served:
 
-1. today's focus from the [Daily check](method/rhythms.md#daily-check);
+1. [today's focus](method/rhythms.md#todays-focus);
 2. the tasks you let in with **Take a slot**, in the order you took them;
 3. **Earlier** tasks, the oldest first;
 4. the other tasks by when they were created, the oldest first.
@@ -44,7 +44,7 @@ To let a waiting task in, choose **Take a slot** on its row, in its **Actions** 
 
 ## Done today
 
-**Done today** is a folded group at the end of Today with the tasks you completed today, newest first, and their count; while a limit is on, the line under the title adds it (**3 of 5 · 4 done**). It is shown in the method modes and hidden in **Simple lists**; switch it under **Today limit** in Settings or with **Show done today** in Today's menu.
+**Done today** is a folded group at the end of Today with the tasks you completed today, newest first, and their count; while a limit is on, the line under the title adds it (**3 of 5 · 4 done**). It is shown in the method modes and hidden in **Simple lists**; switch it with **Completed tasks** in Today's [Display options](arrange-built-in-views.md) or under **Today limit** in Settings.
 
 ## Log a win
 

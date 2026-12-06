@@ -96,6 +96,10 @@ energy: low
 energy: medium
 energy: low & unblocked & today
 energy: deep & #Work
+request
+request: new | request: open
+request: waiting
+!request & #Support
 notes
 no notes
 notes: permit

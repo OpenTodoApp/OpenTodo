@@ -69,7 +69,7 @@ function TriageTitle({ task, projects, labels, onLeave }: { task: Task; projects
   const projectName = (id: string) => projects.find((p) => p.id === id)?.name ?? t('the project')
   return (
     <h2 className="user-text text-h2 font-semibold text-strong">
-      <TitleField multiline title={task.title} value={draft} onChange={setDraft}
+      <TitleField multiline title={task.title} due={task.due} value={draft} onChange={setDraft}
         onCommit={(plan) => {
           if (revert.current) { revert.current = false; setDraft(task.title); return }
           setDraft(typeof plan.patch.title === 'string' ? plan.patch.title : task.title)
@@ -159,15 +159,6 @@ function Card({ task, n, total, projects, labels, swipe, onComplete, onSchedule,
 /** Process the Inbox (`/triage`): the card as its own screen. */
 export function TriageView() {
   return <Triage />
-}
-
-/**
- * The same card embedded in the Loop home's Clarify move (loop-guided-dashboard D4):
- * no page header, Esc and the Vim `:q` close the move, and `onLeft` hears how many
- * tasks are left. Its keys are registered only while it is mounted, so while Clarify is open.
- */
-export function TriageCard({ onLeave, onLeft }: { onLeave: () => void; onLeft?: (n: number) => void }) {
-  return <Triage embedded={{ onLeave, onLeft }} />
 }
 
 function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: number) => void } }) {

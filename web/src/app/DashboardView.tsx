@@ -5,7 +5,7 @@
 // is a drop target: dragging a card onto it, or Shift+← / Shift+→, applies the rule.
 import { blockedMap } from '../lib/dependencies'
 import { beginDrag } from '../lib/dnd'
-import { Badge, Button, EmptyState, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip } from '../ui'
+import { Badge, Button, EmptyState, ErrorText, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip } from '../ui'
 import { groupKey, setGroupCollapsed, useCollapsedGroups } from './collapsedGroups'
 import { useId, useMemo, useRef, useState } from 'react'
 import { resolveLabels } from '../lib/labels'
@@ -136,18 +136,18 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
 
   return (
     <PageBody width="full">
-        <PageHeader title={dashboard.name} icon={dashboard.icon ? undefined : 'kanban'}
-          leading={dashboard.icon ? <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><ViewMark view={dashboard} /></span> : undefined} meta={`${panels.length}/${MAX_PANELS}`} help="dashboard"
-          actions={<>
-            <select className="ui-input w-auto py-1 text-meta" aria-label={t('Add panel')} value="" disabled={panels.length >= MAX_PANELS || candidates.length === 0}
+        {/* No bare count; the add select only while a panel can be added; Arrange is an item of the menu (header-diet). */}
+        <PageHeader title={dashboard.name}
+          leading={dashboard.icon ? <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><ViewMark view={dashboard} /></span> : undefined} help="dashboard"
+          actions={panels.length < MAX_PANELS && candidates.length > 0 ? <>
+            <select className="ui-input w-auto py-1 text-meta" aria-label={t('Add panel')} value=""
               onChange={(e) => { const id = e.target.value; if (id) run(() => addPanel(dashboard.id, id)) }}>
-              <option value="">{panels.length >= MAX_PANELS ? t('Six panels at most') : candidates.length === 0 ? t('No view to add') : t('+ Add panel…')}</option>
+              <option value="">{t('+ Add panel…')}</option>
               {candidates.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
-            <Button variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing((x) => !x)}>{editing ? t('Done') : t('Arrange')}</Button>
-          </>}
-          menu={<ViewMenu view={dashboard} />} />
-        {error && <p role="alert" className="mb-3 text-meta text-danger">{error}</p>}
+          </> : undefined}
+          menu={<ViewMenu view={dashboard} first={[{ kind: 'check', id: 'arrange', label: t('Arrange'), icon: 'chevrons-up-down', checked: editing, onSelect: () => setEditing((x) => !x) }]} />} />
+        {error && <ErrorText className="mb-3">{error}</ErrorText>}
         {editing && (
           <ol className="mb-4 space-y-1 rounded-control border border-default p-2 text-body" aria-label={t('Arrange panels')}>
             {dashboard.panels.map((id, i) => (
@@ -273,11 +273,11 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
         )}
         {rule && <span id={ruleId} className="sr-only">{t('On drop: {rule}', { rule })}</span>}
         <span className="flex-1" />
-        <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</Button>
+        <Button variant="ghost" size="sm" className="shrink-0 whitespace-nowrap px-2 py-0.5 text-meta" tabIndex={-1} onClick={() => navigate({ view: 'view', id: view.id })}>{t('Open view')}</Button>
         {onFold && <IconButton icon="chevrons-down-up" size="sm" tabIndex={-1} label={t('Fold panel')} aria-expanded onClick={() => onFold(true)} data-panel-fold />}
       </div>
       {!summary.ok ? (
-        <p role="alert" className="text-meta text-danger">{summary.error}</p>
+        <ErrorText>{summary.error}</ErrorText>
       ) : tasks.length === 0 ? (
         // The empty-state pattern with the sentence this panel needs (ux-audit-three-widths F2, F13).
         <EmptyState compact title={t('No tasks match this panel.')} />

@@ -11,6 +11,7 @@ import type { ListRow } from '../../lib/listGroups'
 import { InboxEmptyPane } from '../InboxEmptyPane'
 import { panelTaskId, setPanelTaskId, setTaskSplit, taskSplitDocks, watchPanelTaskId } from '../panel'
 import { useSidePanel, useSidePanelChosen } from '../sidePanel'
+import { useInboxCount } from '../tabCounts'
 
 export function useInboxSplit({ inbox, on, rows, selectedId, setSelectedId, ticking, dockId = selectedId }: {
   /** The page is the Inbox. */
@@ -26,7 +27,8 @@ export function useInboxSplit({ inbox, on, rows, selectedId, setSelectedId, tick
   /** The task the pane follows: the cursor's, or the one an edit kept there (row-edit-action D3). */
   dockId?: string | null
 }): { meta: string | undefined; count: number } {
-  const count = useMemo(() => rows.filter((r) => r.depth === 0).length, [rows])
+  // The Inbox's one number, counted as the sidebar and the tab bar count it (state-fixes).
+  const count = useInboxCount(inbox)
   // With nothing to sort the list's own empty state says so, and the slot stays closed.
   useEffect(() => {
     if (!on) return

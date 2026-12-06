@@ -3,16 +3,15 @@
 // Measured on the app frame, so split view and Stage Manager windows follow the
 // width they get. Never stored: the user's own collapse stays as they set it.
 import { useEffect, useState, type RefObject } from 'react'
-import { keysOf } from '../lib/shortcuts'
-import { setSidebarToggle, useMediaQuery } from '../ui'
+import { useMediaQuery } from '../ui'
 import { SPLIT_QUERY, usePanel } from './panel'
 import { foldForRoom, toggleSidebarCollapsed, useSidebarLayout, type SidebarLayout } from './sidebarLayout'
 
 const remOf = (px: number) => px / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
 
 /**
- * The sidebar's layout on screen, and the toggle every page header shows and `[` uses
- * (precision-shell D2): while folded for room, the toggle opens the sidebar and keeps
+ * The sidebar's layout on screen, and the toggle the sidebar's edge shows and `[` uses
+ * (sidebar-edge-toggle D2): while folded for room, the toggle opens the sidebar and keeps
  * it open until the panel closes.
  */
 export function useRoomFold(frame: RefObject<HTMLElement | null>): { sidebar: SidebarLayout; toggle: () => void } {
@@ -35,9 +34,5 @@ export function useRoomFold(frame: RefObject<HTMLElement | null>): { sidebar: Si
   if (!docked && held) setHeld(false)
   const toggle = () => (folded ? (setFolded(false), setHeld(true)) : toggleSidebarCollapsed())
   const collapsed = stored.collapsed || folded
-  useEffect(() => {
-    setSidebarToggle({ collapsed, toggle, shortcut: keysOf('global.sidebar') })
-    return () => setSidebarToggle(null)
-  }, [collapsed]) // eslint-disable-line react-hooks/exhaustive-deps -- a new toggle comes with every change of `collapsed`, the state it reads
   return { sidebar: { ...stored, collapsed }, toggle }
 }

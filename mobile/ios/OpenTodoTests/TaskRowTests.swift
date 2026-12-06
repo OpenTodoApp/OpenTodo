@@ -1,0 +1,35 @@
+import XCTest
+@testable import OpenTodo
+
+/// How the kit's task row reads its view (native-kit task 3.2), the same cases as the Android app's `TaskRowTest`.
+final class TaskRowTests: XCTestCase {
+    private let row = RowModel(id: "t1", title: "Call the dentist", priority: 1, checkLabel: "Complete task")
+
+    func testAtMostFourFactsShow() {
+        var r = row
+        r.facts = (1...6).map { RowFact(id: "f\($0)", text: "fact \($0)") }
+        XCTAssertEqual(RowLook.facts(r).map(\.id), ["f1", "f2", "f3", "f4"])
+    }
+
+    func testADoneTitleIsFaintAndTonesColourTheirFacts() {
+        var done = row
+        done.done = true
+        XCTAssertEqual(RowLook.titleRole(row), "textStrong")
+        XCTAssertEqual(RowLook.titleRole(done), "faint")
+        XCTAssertEqual([RowFact(id: "d", text: "Yesterday", tone: "danger"), RowFact(id: "a", text: "Today", tone: "accent"), RowFact(id: "p", text: "Home")].map(RowLook.factRole), ["danger", "accent", "muted"])
+        for role in ["textStrong", "faint", "danger", "accent", "muted", "selected"] { XCTAssertNotNil(FallbackRoles.light[role], role) }
+    }
+
+    func testTheRowIsAtLeast48Or44InCompact() {
+        XCTAssertEqual(RowLook.minHeight(.comfortable), 48)
+        XCTAssertEqual(RowLook.minHeight(.compact), 44)
+    }
+
+    func testTheCheckFollowsTheTaskAndAPendingTap() {
+        var done = row
+        done.done = true
+        XCTAssertEqual(RowLook.check(row), .open)
+        XCTAssertEqual(RowLook.check(done), .done)
+        XCTAssertEqual(RowLook.check(row, pending: true), .pending)
+    }
+}

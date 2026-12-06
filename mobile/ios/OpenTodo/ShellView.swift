@@ -28,7 +28,16 @@ final class ShellController: NSObject, ObservableObject {
     /// The first load of this launch has already fallen back to the web view's cache, so a
     /// second offline failure is a real failure, not another reason to retry (#1458).
     private var triedCache = false
+    /// The load under way is the one from the cache, not yet committed: its failure is the cache's.
+    private var cacheLoad = false
+    /// The first load's deadline: a server that has not answered at all counts as unreachable (#2297).
+    private var answers = AnswerWatch()
     private var bridge: Bridge?
+    /// The version 2 channel's port (bridge-contract D4).
+    let channelPort: ChannelPort
+    /// native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events.
+    let theme = KitTheme(store: DefaultsThemeStore())
+    private var lifeObservers: [NSObjectProtocol] = []
     private let refresher = UIRefreshControl()
     /// Whether that control is on, or the page handles the pull itself (pull-to-sync D4).
     private var pull = PullRefresh()
@@ -43,6 +52,8 @@ final class ShellController: NSObject, ObservableObject {
     static let revealCap: TimeInterval = 5
     /// The web view shows: the page drew its first frame or loaded, a load failed, or the cap passed (shell-first-paint).
     private(set) var revealed = false
+    /// The launch screen's cap, started again when the app opens from the cache (#2297).
+    private var revealTimer: Task<Void, Never>?
     /// The bars the web app asked for last; their icons come with the web view.
     private var bars: SystemBars?
     /// Single sign-on running in the system browser (app-sso-system-browser).
@@ -65,17 +76,21 @@ final class ShellController: NSObject, ObservableObject {
                        app: Version.app,
                        capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available))
         WebLocation.install(into: config.userContentController, allowing: origin)
-        self.webView = WKWebView(frame: .zero, configuration: config)
+        let port = ChannelPort(origin: origin)
+        port.install(into: config.userContentController)
+        let web = WKWebView(frame: .zero, configuration: config)
+        self.webView = web
         self.bridge = bridge
+        self.channelPort = port
+        port.webView = web
         super.init()
+        let theme = self.theme
+        port.channel.on("theme") { theme.receive($0) }
         // Hidden over the launch colour until the page has drawn its first frame, or has loaded
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
         // page with no empty web view between them.
         webView.alpha = 0
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(ShellController.revealCap * 1_000_000_000))
-            self?.reveal()
-        }
+        holdLaunch()
         webView.navigationDelegate = self
         webView.uiDelegate = self
         // No history back gesture (edge-swipe-menu, GitHub issue 1232): in an app an edge swipe
@@ -119,6 +134,30 @@ final class ShellController: NSObject, ObservableObject {
         #if DEBUG
         webView.isInspectable = true
         #endif
+        if port != nil { observeLifecycle() }
+    }
+
+    /// The shell's events on the channel (bridge-contract D7): `visible` and `hidden` with the
+    /// app's activity, `memory-low` with the system's warning; only once the page has spoken.
+    private func observeLifecycle() {
+        let center = NotificationCenter.default
+        lifeObservers = [
+            center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("visible") }
+            },
+            center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("hidden") }
+            },
+            center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("memory-low") }
+            },
+        ]
+    }
+
+    private func channelEvent(_ name: String) {
+        let channel = channelPort.channel
+        guard channel.connected else { return }
+        channel.event(name)
     }
 
     /// The theme's bar colour behind the page: the status bar area, the first frame and the
@@ -132,6 +171,17 @@ final class ShellController: NSObject, ObservableObject {
         webView.backgroundColor = color
         webView.scrollView.backgroundColor = color
         webView.underPageBackgroundColor = color
+    }
+
+    /// The web view shows at the latest `revealCap` from now. Started again when the app opens
+    /// from the cache, so the cached page gets the whole cap to draw, as on Android (`LaunchHold.extend`).
+    private func holdLaunch() {
+        revealTimer?.cancel()
+        revealTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(ShellController.revealCap * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.reveal()
+        }
     }
 
     /// Shows the web view in place of the launch colour, with the status bar icons of its bars.
@@ -175,9 +225,32 @@ final class ShellController: NSObject, ObservableObject {
     func load(path: String? = nil) {
         flow.started(origin)
         triedCache = false
+        cacheLoad = false
+        // A load still under way is replaced: this one's first policy decision is not its redirect.
+        provisional = false
         var request = URLRequest(url: path.flatMap { URL(string: $0, relativeTo: origin)?.absoluteURL } ?? origin)
         request.cachePolicy = .useProtocolCachePolicy
         webView.load(request)
+        watchForAnswer()
+    }
+
+    /// A server that does not answer at all (switched off behind a VPN such as Tailscale, a home
+    /// address away from home) makes iOS wait a minute or more for the connection, with an
+    /// empty web view once the launch screen's cap has passed. After `AnswerWatch.deadline`
+    /// without an answer the load counts as offline, as a refused connection does: the app
+    /// opens from the cache, or the offline screen shows (#2297). Only when the cache holds a
+    /// copy: without one the load waits for the system, so a slow server still opens.
+    private func watchForAnswer() {
+        guard Self.hasCopy(loadedOrigin: Prefs.shared.loadedOrigin, origin: origin) else { return }
+        let ticket = answers.start()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(AnswerWatch.deadline * 1_000_000_000))
+            guard let self, self.answers.isUnanswered(ticket) else { return }
+            self.answers.answered()
+            self.webView.stopLoading()
+            self.loaded = false
+            self.record(NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))
+        }
     }
 
     /// Opens the app from the web view's own cache, without the network. The portable build
@@ -187,9 +260,17 @@ final class ShellController: NSObject, ObservableObject {
     /// still fails, and then the offline screen is shown.
     private func loadFromCache() {
         triedCache = true
+        cacheLoad = true
+        if !revealed { holdLaunch() }
         var request = URLRequest(url: origin)
         request.cachePolicy = .returnCacheDataDontLoad
         webView.load(request)
+    }
+
+    /// Whether the web view's cache holds a copy of this origin's app: one of its pages finished
+    /// loading before (`Prefs.loadedOrigin`). Pinned by OfflineStartTests.testTheDeadlineNeedsACopy.
+    static func hasCopy(loadedOrigin: String?, origin: URL) -> Bool {
+        loadedOrigin == Origin.signature(origin)
     }
 
     /// Whether an errored load should fall back to the cache instead of showing the failure:
@@ -239,16 +320,54 @@ final class ShellController: NSObject, ObservableObject {
     private func record(_ error: Error) {
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
-        let kind = Self.kind(of: nsError)
-        if Self.shouldRetryFromCache(kind: kind, triedCache: triedCache, loaded: loaded) {
+        let plan = Self.plan(for: nsError, cacheLoad: cacheLoad, triedCache: triedCache, loaded: loaded)
+        cacheLoad = false
+        // The cache no longer holds the app (evicted): the next load waits for the server again.
+        if plan.copyGone { Prefs.shared.loadedOrigin = nil }
+        if plan.retryFromCache {
             loadFromCache()
             return
         }
-        failure = Failure(kind: kind, detail: nsError.localizedDescription)
+        failure = Failure(kind: plan.kind, detail: nsError.localizedDescription)
         reveal()
     }
 
-    private static func kind(of error: NSError) -> Failure.Kind {
+    /// What a failed load leads to: the failure's kind, whether the cache is tried next, and
+    /// whether the copy in the cache is gone because the load from it failed (#2297).
+    struct FailurePlan: Equatable {
+        let kind: Failure.Kind
+        let retryFromCache: Bool
+        let copyGone: Bool
+    }
+
+    /// Pinned by OfflineStartTests.testAFailedCacheLoadForgetsTheCopy.
+    static func plan(for error: NSError, cacheLoad: Bool, triedCache: Bool, loaded: Bool) -> FailurePlan {
+        let kind = failureKind(of: error, cacheLoad: cacheLoad)
+        return FailurePlan(kind: kind, retryFromCache: shouldRetryFromCache(kind: kind, triedCache: triedCache, loaded: loaded),
+                           copyGone: cacheLoad)
+    }
+
+    /// The load from the cache failing for no named reason is the cache's miss (for instance
+    /// `NSURLErrorResourceUnavailable`): the server is still the one that cannot be reached.
+    /// Any later failure keeps its own kind.
+    static func failureKind(of error: NSError, cacheLoad: Bool) -> Failure.Kind {
+        let found = Self.kind(of: error)
+        return cacheLoad && found == .other ? .offline : found
+    }
+
+    /// What kind of failure an error of a load is. Offline is every way the connection to the
+    /// server can fail, including the POSIX errors a VPN's tunnel can hand on as they are
+    /// (#2297). Pinned by OfflineStartTests.testConnectionFailuresCountAsOffline.
+    static func kind(of error: NSError) -> Failure.Kind {
+        if error.domain == NSPOSIXErrorDomain {
+            switch error.code {
+            case Int(ENETDOWN), Int(ENETUNREACH), Int(ECONNABORTED), Int(ECONNRESET), Int(ETIMEDOUT),
+                 Int(ECONNREFUSED), Int(EHOSTDOWN), Int(EHOSTUNREACH):
+                return .offline
+            default:
+                return .other
+            }
+        }
         switch error.code {
         case NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasBadDate,
              NSURLErrorServerCertificateHasUnknownRoot, NSURLErrorServerCertificateNotYetValid,
@@ -367,6 +486,8 @@ extension ShellController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { return decisionHandler(.cancel) }
+        // A redirect of the page is the server's answer.
+        if provisional && action.targetFrame?.isMainFrame == true { answers.answered() }
         // A file the web app saves (an anchor with `download`): from the server or its own
         // object URLs it becomes a download; from anywhere else nothing is saved, and an
         // address of another site goes on as any link to it does.
@@ -413,6 +534,7 @@ extension ShellController: WKNavigationDelegate {
     /// other answer is shown as before.
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if response.isForMainFrame { answers.answered() }
         guard let url = response.response.url,
               Downloads.saves(response: url, server: origin, isAttachment: Downloads.isAttachment(response.response),
                               canShowMIMEType: response.canShowMIMEType)
@@ -438,6 +560,9 @@ extension ShellController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         provisional = false
+        cacheLoad = false
+        // Another document: the channel waits for it to speak.
+        channelPort.pageChanged()
         showSite(webView.url)
         // Another page: the shell's pull to refresh is back until this page takes it over.
         pull.pageLoaded()
@@ -448,17 +573,22 @@ extension ShellController: WKNavigationDelegate {
         provisional = false
         showSite(webView.url)
         loaded = true
+        if let url = webView.url, Origin.same(url, origin) { Prefs.shared.loadedOrigin = Origin.signature(origin) }
         failure = nil
         reveal()
         refresher.endRefreshing()
         handOverShareIfNeeded()
     }
 
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { record(error) }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        answered(unlessCancelled: error)
+        record(error)
+    }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         provisional = false
         refresher.endRefreshing()
+        answered(unlessCancelled: error)
         // A step the policy cancelled ("frame load interrupted": a link handed to the browser, a
         // refused redirect with its own message) leaves the page that shows in place. Before
         // issue #1188 the provider's redirect ended here, as "The app could not be loaded".
@@ -468,7 +598,44 @@ extension ShellController: WKNavigationDelegate {
         record(error)
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+    /// An error ends the wait for an answer, except a load cancelled by a newer one.
+    private func answered(unlessCancelled error: Error) {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
+        answers.answered()
+    }
+
+    /// iOS ended the page's process (it does so to an app left in the background). A page of
+    /// the server opens again the way a launch does, with the deadline and the cache behind
+    /// it, not with a reload that waits on a server that is gone (#2297); a sign-in page reloads.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if foreignHost != nil {
+            webView.reload()
+            return
+        }
+        loaded = false
+        load(path: webView.url.flatMap { Origin.same($0, origin) ? $0.absoluteString : nil })
+    }
+}
+
+/// The deadline on the first load of a launch (#2297), as on Android (AnswerWatch.kt): each
+/// load takes a ticket, any answer of the server voids it, and a newer load replaces it.
+struct AnswerWatch {
+    /// How long a server may stay silent before the app opens from the cache: under the
+    /// launch screen's cap, so the cached page or the offline screen follows the launch screen.
+    static let deadline: TimeInterval = 3
+    private var ticket = 0
+    private var waiting = false
+
+    mutating func start() -> Int {
+        ticket += 1
+        waiting = true
+        return ticket
+    }
+
+    mutating func answered() { waiting = false }
+
+    func isUnanswered(_ ticket: Int) -> Bool { waiting && ticket == self.ticket }
 }
 
 extension ShellController: WKUIDelegate {

@@ -5,7 +5,7 @@
 // goes through setRecurrence, which plans the series. Locally first, offline too.
 import { createLabel, LabelExistsError } from '../lib/labels'
 import { findLabel, type LabelRef } from '../lib/nlp'
-import type { EditPlan } from '../lib/nlp/edit'
+import { dueOnTaskDay, type EditPlan } from '../lib/nlp/edit'
 import { setRecurrence } from '../lib/ops'
 import type { Task } from '../lib/types'
 import { titleEditUndoable, titleUndoable } from '../lib/undoActions'
@@ -32,6 +32,8 @@ export async function applyTitleEdit(task: Task, plan: EditPlan, labels: readonl
     id = await moveWithUndo(task.id, projectId, projectId ? projectName?.(projectId) ?? t('the project') : t('Inbox'))
   }
   const patch: Partial<Task> = { ...rest }
+  // A time typed alone keeps a date after today, in the task's zone (title-time-keeps-date).
+  if (rest.due) patch.due = dueOnTaskDay(rest.due, task.due, { timeOnly: plan.timeOnly, deadline: rest.deadline })
   if (plan.labels.length) {
     const ids = [...task.labels]
     for (const name of plan.labels) {

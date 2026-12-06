@@ -376,16 +376,6 @@
   "story": "Screens/Month"
  },
  {
-  "id": "year",
-  "route": "year",
-  "kind": "screen",
-  "seed": "layout-check",
-  "frequency": "weekly",
-  "core": true,
-  "layoutCheck": "year",
-  "story": "Screens/Year"
- },
- {
   "id": "quarter",
   "route": "quarter",
   "kind": "screen",
@@ -463,7 +453,7 @@
  },
  {
   "id": "next",
-  "route": "next",
+  "route": "anytime",
   "kind": "screen",
   "seed": "layout-check",
   "frequency": "weekly",
@@ -480,16 +470,6 @@
   "core": true,
   "layoutCheck": "waiting",
   "story": "Screens/Method views"
- },
- {
-  "id": "loop",
-  "route": "loop",
-  "kind": "screen",
-  "seed": "layout-check",
-  "frequency": "weekly",
-  "core": true,
-  "layoutCheck": "loop",
-  "story": "Screens/Loop home"
  },
  {
   "id": "focus",
@@ -519,16 +499,6 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": "review-close",
-  "story": "Screens/Review and statistics"
- },
- {
-  "id": "review-daily",
-  "route": "review",
-  "kind": "screen",
-  "seed": "layout-check",
-  "frequency": "weekly",
-  "core": true,
-  "layoutCheck": "review-daily",
   "story": "Screens/Review and statistics"
  },
  {
@@ -753,7 +723,7 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": "project-menu",
-  "story": "Screens/Page header",
+  "story": "UI/Patterns/Page template",
   "on": "project"
  },
  {

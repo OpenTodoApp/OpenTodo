@@ -9,7 +9,7 @@ import { Button, useMediaQuery } from '../../ui'
 
 /** The region the transcript lives in: the sheet's body, or the shell's content column on the page. */
 function scrollerOf(el: HTMLElement | null): HTMLElement | null {
-  return el?.parentElement?.closest<HTMLElement>('[data-assistant-scroll], #content') ?? null
+  return el?.parentElement?.closest<HTMLElement>('[data-overlay-body], #content') ?? null
 }
 
 export interface FollowStream {

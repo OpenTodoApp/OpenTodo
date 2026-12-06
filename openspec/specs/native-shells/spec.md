@@ -285,7 +285,7 @@ A shell that lists the capability `obsidian-links` SHALL accept, through its ext
 - **THEN** the shell opens nothing
 
 ### Requirement: System bars follow the app's theme
-A shell MAY offer the bridge capability `system-bars`, which lets the web app hand it the bar colour as `#rrggbb` and whether the icons on it must be light. A shell that offers it SHALL colour the phone's status bar (and on Android the navigation bar) with it and SHALL show light icons when the payload asks for them and dark icons otherwise, whatever the phone's own appearance is (on iOS, where the status bar is drawn over the page, the colour SHALL fill the web view's background and under-page area). Choosing the icons SHALL NOT change the appearance the page sees from the system. A shell SHALL remember the last colour and icon choice and apply them at its next launch before the page is drawn, and SHALL ignore a malformed payload. The web app SHALL hand the colour over whenever the bar colour changes, and SHALL NOT call the method on a shell that does not list the capability. The payload SHALL be part of the shared bridge fixtures.
+A shell MAY offer the bridge capability `system-bars`, which lets the web app hand it the bar colour as `#rrggbb` and whether the icons on it must be light. A shell that offers it SHALL colour the phone's status bar (and on Android the navigation bar) with it and SHALL show light icons when the payload asks for them and dark icons otherwise, whatever the phone's own appearance is (on iOS, where the status bar is drawn over the page, the colour SHALL fill the web view's background and under-page area). Choosing the icons SHALL NOT change the appearance the page sees from the system. A shell SHALL remember the last colour and icon choice and apply them at its next launch before the page is drawn, and SHALL ignore a malformed payload. The colour the web app hands over SHALL be the canvas the page draws under the status bar, in light mode as in dark mode (the browser's own bar may keep the accent), so the icons stay readable over it. The web app SHALL hand the colour over whenever the bar colour changes, and SHALL NOT call the method on a shell that does not list the capability. The payload SHALL be part of the shared bridge fixtures.
 
 #### Scenario: Theme change on Android
 - **WHEN** the user switches the dark side's theme while the Android app is in dark mode
@@ -302,6 +302,10 @@ A shell MAY offer the bridge capability `system-bars`, which lets the web app ha
 #### Scenario: Fixture changes
 - **WHEN** a change renames the `dark` field of the payload
 - **THEN** the web fixture test fails until the fixture is regenerated, and then the Android and iOS unit tests fail until the shells read the new field
+
+#### Scenario: Light mode on iPhone
+- **WHEN** the iOS app shows Today in light mode with the default theme and any accent
+- **THEN** the shell is handed the light canvas colour with dark icons, so the time and status icons are readable
 
 ### Requirement: Google Play build without location reminders
 Until Google Play approves the app's background-location declaration, the Android app built for Google Play (the AAB) SHALL NOT declare `ACCESS_BACKGROUND_LOCATION`, `ACCESS_FINE_LOCATION` or `ACCESS_COARSE_LOCATION`, SHALL NOT list the `geofences` bridge capability, SHALL never ask for location, and SHALL add `store: 'play'` to the bridge object. In that app, Settings → Notifications → Location reminders SHALL show no switch and say that location reminders come to the Google Play version later and that the app from GitHub or F-Droid has them. The APK published on GitHub and built by F-Droid SHALL keep the three permissions and the capability, and its build SHALL stay the reproducible one F-Droid verifies. CI SHALL read the built AAB's and APK's manifests and fail when the AAB declares any of the three permissions or the APK lacks one. This requirement touches no synced data: nothing is stored, and offline behaviour and convergence are unchanged.
@@ -792,3 +796,91 @@ On iOS 17 and later, when the web app's publication says it can complete tasks a
 #### Scenario: iOS 16
 - **WHEN** the app runs on iOS 16
 - **THEN** the Today widget's rows have no circle and a tap opens the task, as before
+
+### Requirement: Inbox widget
+The Android app and the iOS app SHALL each offer an **Inbox** home-screen widget beside the Today widget, listing the tasks the app's Inbox lists (open tasks of the current workspace without a project or a schedule whose parents are not placed either, without kept subtasks), in the Inbox's order as its Display options choose it, each subtask after its parent (ordered by urgency, the score leaves out a running timer, which the widget learns of only with the next publication), with each task's title and priority flag; a header with the count and the time of the last update. On Android the list SHALL scroll, up to the 50 the web app publishes, with a button that opens quick add and a last line naming how many more tasks the app has; on iPhone the widget SHALL show the first tasks that fit. A tap on a task SHALL open it in the app, and a tap on the header (on iPhone, anywhere outside a task) SHALL open the Inbox. When the publication says the web app can complete tasks, each row SHALL have a completion circle that completes the task as the Today widget's does: hidden at once, completed by the web app through its own operations in a background run (on iPhone, the next time the app runs: when it is opened or at its background refresh), stored on the device as an operation and synced with the next sync when offline, converging through the op log like any other completion, and shown again if no publication confirms it within 30 minutes (on iPhone, of the run that applied it). Below iOS 17 the rows SHALL have no circle. The widget SHALL read only data the web app published through the bridge with the Today list, stored in the app's private storage (on iOS, the app group the widget shares with the app), SHALL follow the theme in light and dark, and SHALL never make a request of its own. While an encrypted account is locked, the web app SHALL publish the Inbox's count alone, and the widget SHALL show that count without titles or circles. A publication from a web app that publishes no Inbox SHALL leave the widget asking the person to open the app.
+
+#### Scenario: Undated tasks on the home screen
+- **WHEN** the Inbox holds "Ask Sam about the bike" and "Idea for the garden" with its subtask "Sketch it", none with a date or a project
+- **THEN** the Inbox widget lists the three in the Inbox's order, "Sketch it" right after "Idea for the garden", and its header shows 3
+
+#### Scenario: The current workspace's Inbox
+- **WHEN** the person switches from the Personal workspace to Work
+- **THEN** the next publication lists Work's Inbox in the widget, not Personal's, and the header shows Work's count
+
+#### Scenario: The Inbox's order
+- **WHEN** the person orders the Inbox by title, descending, in its Display options
+- **THEN** the next publication lists the widget's tasks in that order, each subtask still after its parent
+
+#### Scenario: Placed tasks stay out
+- **WHEN** a task in the Inbox gets a due date or is moved to a project
+- **THEN** the Inbox widget no longer lists it after the next publication
+
+#### Scenario: Complete from the Inbox widget
+- **WHEN** the user taps the circle of "Ask Sam about the bike" in the Inbox widget
+- **THEN** the row disappears and the count drops at once, and the web app completes the task in a background run, so the laptop shows it completed after the next sync
+
+#### Scenario: Complete offline from the Inbox widget
+- **WHEN** the phone has no network and the user taps a row's circle in the Inbox widget
+- **THEN** the completion is stored on the phone as an operation and reaches the server with the next sync, and the widget does not list the task in the meantime
+
+#### Scenario: Open the Inbox
+- **WHEN** the user taps the Inbox widget's header
+- **THEN** the app opens on the Inbox
+
+#### Scenario: Locked encrypted account
+- **WHEN** the device is locked
+- **THEN** the Inbox widget shows the number of Inbox tasks without titles or circles
+
+#### Scenario: An older server
+- **WHEN** the web app's publication carries no Inbox
+- **THEN** the Inbox widget asks the person to open OpenTodo once
+
+### Requirement: Widget rows like the app's
+The Android app's Today, Upcoming and Inbox widgets and the iOS app's Today and Inbox widgets SHALL draw each task as the app's compact row does: a circle in the colour of the task's priority as the app draws it (P1 to P3 in the app's priority colours, P1 and P2 filled, P4 neutral), the title on one line, and the task's details in a muted line (on iPhone at the end of the row's line): the time where the widget shows it, the task's deadline in the words the app's rows use (a countdown such as "3d", Today or "2d over" from the app's day, or the date when the account shows deadlines as dates), in the overdue colour once the deadline has come, has passed or falls before the task's date and muted otherwise (two tones, simpler than the app's), and the number of its subtasks completed of all. On Android the project and an overdue task's date SHALL stay on that line. The details SHALL be published by the web app with the rows, only while the account is readable, and read from the last publication only, so they follow the app's data offline and converge with it once it syncs; the widget SHALL make no request of its own. The deadline's countdown SHALL follow the app's day at the start of the next day without waiting for a publication. Each row's accessible name SHALL say its priority, whether it is overdue and its deadline in words, not by colour alone, and the circle and the details SHALL keep their contrast in light and dark. Android rows SHALL be at most 40 dp high with a one-line title, the whole row opening the task and the circle completing it. A shell that does not read the details SHALL draw the rows as before, and a publication without them SHALL draw rows without details.
+
+#### Scenario: A task like in the app
+- **WHEN** the Today list holds the P1 task "Send the invoice" with a deadline in 3 days and 1 of its 3 subtasks completed
+- **THEN** the Today widget draws it with a filled circle in the P1 colour, the title, "3d" and "1/3", and a screen reader reads "Send the invoice, Priority 1, Deadline", the date, "3d, 1 of 3 subtasks completed"
+
+#### Scenario: A deadline that has passed
+- **WHEN** a task's deadline was two days ago
+- **THEN** its row shows "2d over" in the overdue colour
+
+#### Scenario: The next day without opening the app
+- **WHEN** the app's day starts and the app has not published since the evening before
+- **THEN** a deadline that read "1d" reads Today
+
+#### Scenario: Deadlines as dates
+- **WHEN** the account shows deadlines as dates
+- **THEN** the rows show the deadline's date in the countdown's place, and the accessible name still says the countdown
+
+#### Scenario: More tasks fit
+- **WHEN** a 4x2 Today widget on Android lists one-line tasks
+- **THEN** each row is at most 40 dp high, so the widget shows more rows than with 48 dp rows
+
+#### Scenario: Locked encrypted account
+- **WHEN** the device is locked
+- **THEN** no deadline or subtask count is published, and the widgets show counts only
+
+#### Scenario: An older web app
+- **WHEN** the publication carries no details
+- **THEN** each row shows its priority circle, title and the details it had before, without a deadline or subtasks
+
+### Requirement: Feel changes are checked on devices
+Every change that alters how the shells or the web app feel on a phone or tablet (motion, gestures, presses, haptics, the keyboard, tablet layouts) SHALL add rows to the device check list in `mobile/AUDIT.md` and SHALL NOT be archived until those rows have passed on at least one iPhone and one Android phone, and on an iPad for a tablet change. A row that cannot be run SHALL be recorded as not run, with the reason. It changes no data, so offline behaviour and convergence are unaffected.
+
+#### Scenario: A step without a device check
+- **WHEN** a feel change has ticked every task but its device check rows have not been run
+- **THEN** it stays open, and its tasks name the rows still to run
+
+### Requirement: The theme and the typeface for native code
+Over bridge version 2 the web app SHALL send the shell the resolved colour roles of the account's current theme for both the light and the dark side, its corner scale, density and typeface, when the channel opens and whenever any of these change. The Android and iOS apps SHALL bundle the web app's typeface so native and web screens use the same letters. A shell SHALL ignore a role it does not know and SHALL fall back to the nearest known role for one it misses. Nothing is sent outside the app, and no data is added.
+
+#### Scenario: Theme changed in Settings
+- **WHEN** the person chooses Nord in Settings on the phone
+- **THEN** the shell receives the new roles in the same second, and the native surfaces redraw in Nord without a restart
+
+#### Scenario: An older shell
+- **WHEN** the web app adds a colour role that the shell's contract version does not know
+- **THEN** the role is not sent to that shell, and the shell draws with the roles it knows

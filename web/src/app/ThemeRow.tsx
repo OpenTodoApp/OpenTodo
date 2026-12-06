@@ -194,7 +194,7 @@ export default function ThemeSettings({ mode, catalogue, author = '' }: ThemeSet
         } : undefined}
         creditsUrl={catalogue?.creditsUrl}
       />
-      <YourThemes themes={list} lowContrast={low} resolved={resolved} actions={cardActions} takenNames={taken} onNew={() => act(onNew())} onTemplate={() => act(onTemplate())} />
+      <YourThemes themes={list} lowContrast={low} resolved={resolved} actions={cardActions} takenNames={taken} side={effectiveSide(mode)} prefs={prefs} onNew={() => act(onNew())} onTemplate={() => act(onTemplate())} />
     </>
   )
 }

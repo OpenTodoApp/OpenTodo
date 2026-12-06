@@ -5,7 +5,7 @@ import { disclosureField } from '../../lib/assistantDisclosure'
 import type { DeviceSetup } from '../../lib/assistantDevice/settings'
 import { DeviceDisclosure } from './AssistantDevice'
 import { RoutinesDisclosure } from './RoutinesDisclosure'
-import { Button } from '../../ui'
+import { Button, ErrorText } from '../../ui'
 
 export interface ConsentProps {
   status: AssistantStatus
@@ -56,7 +56,7 @@ export function AssistantConsent({ status, connected, busy, error, onAccept, dev
           <input className="ui-input mt-1" type="password" autoComplete="off" value={ownKey} onChange={(e) => setOwnKey(e.target.value)} disabled={!connected} />
         </label>
       )}
-      {error && <p role="alert" className="text-danger">{error}</p>}
+      {error && <ErrorText size="inherit">{error}</ErrorText>}
       {!connected && <p className="text-muted">{t('Accepting needs a connection.')}</p>}
       <Button variant="primary" disabled={!connected} aria-busy={busy} onClick={() => { if (!busy) onAccept(ownKey.trim() || undefined) }} data-assistant-accept>
         {t('Accept and continue')}

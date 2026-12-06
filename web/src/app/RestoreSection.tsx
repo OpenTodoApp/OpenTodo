@@ -7,7 +7,7 @@ import { api, ApiError, isNetworkError } from '../lib/api'
 import { formatBytes } from '../lib/backups'
 import { markRestoring, needsPassphrase, restoreErrorMessage, waitForRestart } from '../lib/restore'
 import type { RestoreArchive, RestoreSource, RestoreState, StagedRestore } from '../lib/types'
-import { Button, Dialog, DialogFooter } from '../ui'
+import { Button, Dialog, DialogFooter, ErrorText } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input } from '../ui'
 import { Icon } from '../ui'
@@ -164,7 +164,7 @@ export function RestoreDialog(p: RestoreDialogProps) {
             <Field label={t('Passphrase')}>
               <Input type="password" name="restore-passphrase" autoComplete="off" autoFocus value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
             </Field>
-            {p.error && <p role="alert" className="text-meta text-danger">{p.error}</p>}
+            {p.error && <ErrorText>{p.error}</ErrorText>}
             <DialogFooter>
               <Button variant="secondary" onClick={p.onCancel}>{t('Cancel')}</Button>
               <Button type="submit" variant="primary" disabled={passphrase === '' || p.busy} busy={p.busy}>{t('Verify')}</Button>
@@ -192,7 +192,7 @@ export function RestoreDialog(p: RestoreDialogProps) {
             <Field label={t('Type RESTORE to confirm')}>
               <Input name="restore-confirm" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={word} onChange={(e) => setWord(e.target.value)} />
             </Field>
-            {p.error && <p role="alert" className="text-meta text-danger">{p.error}</p>}
+            {p.error && <ErrorText>{p.error}</ErrorText>}
             <DialogFooter>
               <Button variant="secondary" onClick={p.onCancel} data-autofocus>{t('Cancel')}</Button>
               <Button type="submit" variant="danger" className="border border-current" disabled={word !== 'RESTORE' || p.busy} busy={p.busy}>{t('Restore and restart')}</Button>
@@ -211,7 +211,7 @@ export function RestoreDialog(p: RestoreDialogProps) {
  */
 export function RestartScreen({ stopped }: { stopped: boolean }) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas p-6" data-testid="restore-restarting">
+    <div className="fixed inset-0 z-cover flex items-center justify-center bg-canvas p-6" data-testid="restore-restarting">
       <div className="max-w-sm space-y-3 text-center" role="status" aria-live="assertive">
         {stopped
           ? <Icon name="circle-alert" size="md" className="mx-auto text-muted" />

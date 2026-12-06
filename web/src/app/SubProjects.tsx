@@ -1,7 +1,8 @@
 import { useMemo, type ReactNode } from 'react'
 import { SUB_PROJECTS, type ListGroup } from '../lib/listGroups'
 import type { Project } from '../lib/types'
-import { Icon, ListGroupHeader } from '../ui'
+import { ListGroupHeader } from '../ui'
+import { FoldButton, rowIndent } from './TaskRow'
 import { navigate } from './router'
 import { ProjectMark } from './ProjectMark'
 import { t } from '../lib/i18n'
@@ -20,16 +21,11 @@ function SubProjectRow({ project, count, depth = 0, open = false, onToggle, drop
   return (
     // → opens a folded sub-project and ← folds an open one, from either of its buttons, as on a tree.
     <div className="row-hover flex items-center gap-2 rounded-control px-2 text-body data-drop-active:ring-2 data-drop-active:ring-accent"
-      style={depth ? { paddingInlineStart: `${depth * 1.5 + 0.5}rem` } : undefined} data-sub-project-row={project.id} data-task-drop={drop ? taskDrop.project(project.id) : undefined}
+      style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined} data-sub-project-row={project.id} data-task-drop={drop ? taskDrop.project(project.id) : undefined}
       onKeyDown={(e) => { if (onToggle && ((inlineKey(e) === 'ArrowRight' && !open) || (inlineKey(e) === 'ArrowLeft' && open))) { e.preventDefault(); e.stopPropagation(); onToggle() } }}>
-      <span aria-hidden={onToggle ? undefined : true} className="flex h-6 w-4 shrink-0 items-center justify-center">
-        {onToggle && (
-          <button type="button" aria-expanded={open} aria-label={open ? t('Collapse {name}', { name: project.name }) : t('Expand {name}', { name: project.name })}
-            onClick={onToggle} data-sub-project-toggle
-            className="flex h-5 w-4 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised pointer-fine:-mx-1 pointer-fine:h-6 pointer-fine:w-6 pointer-coarse:-mx-1 pointer-coarse:-my-2.5 pointer-coarse:h-11 pointer-coarse:w-11">
-            <Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${open ? 'rotate-90' : ''}`} />
-          </button>
-        )}
+      {/* The fold arrow hangs before the mark, as on a task row (list-alignment D1). */}
+      <span aria-hidden={onToggle ? undefined : true} className="row-lead flex h-6">
+        {onToggle && <FoldButton collapsed={!open} onToggle={onToggle} label={open ? t('Collapse {name}', { name: project.name }) : t('Expand {name}', { name: project.name })} attrs={{ 'data-sub-project-toggle': '' }} />}
       </span>
       <button type="button" onClick={() => navigate({ view: 'project', id: project.id })} data-sub-project={project.id}
         className="flex min-h-9 min-w-0 flex-1 items-center gap-2 py-1.5 text-start pointer-coarse:min-h-11">
@@ -77,7 +73,7 @@ export function SubProjectsGroup({ groups, projects, toggle, canEdit = NO_DROP, 
       items.push(
         <li key={g.key} data-sub-project-block={project.id}>
           <SubProjectRow project={project} count={g.count ?? 0} depth={depth} open={!g.folded} onToggle={g.openKey ? () => toggle(g.openKey!) : undefined} drop={canEdit(project.id)} />
-          {!g.folded && <div style={{ paddingInlineStart: `${(depth + 1) * 1.5}rem` }}>{rows(g)}</div>}
+          {!g.folded && <div style={{ paddingInlineStart: `${(depth + 1) * 1.75}rem` }}>{rows(g)}</div>}
           {nested.length > 0 && <ul>{nested}</ul>}
         </li>,
       )

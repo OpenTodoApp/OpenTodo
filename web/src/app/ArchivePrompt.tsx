@@ -51,7 +51,7 @@ export function ArchivePrompt() {
 
   if (!project && archived.length === 0) return null
   return (
-    <div className="fixed left-1/2 z-40 w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 space-y-2"
+    <div className="fixed left-1/2 z-bar w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 space-y-2"
       style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
       {project && (
         <div role="alert" className="flex items-center gap-2 rounded-control border border-accent/40 bg-surface px-3 py-2 text-body shadow-2">

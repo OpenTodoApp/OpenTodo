@@ -33,6 +33,8 @@ beforeEach(() => {
     if (path.endsWith('/public-links') || path.endsWith('/pages')) return { links: [], pages: [] }
     return {}
   })
+  // The narrow page (locations-map D1): the map strip above the list; the wide page is in locationsMap.test.tsx.
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }))
   // happy-dom has no WebGL: pretend it does, so a map would be drawn whenever there is a point.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((() => ({})) as never)
 })
@@ -71,6 +73,29 @@ describe('Locations page', () => {
     const down = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Move down'))!
     await click(down)
     await waitFor(() => rows()[0]?.textContent?.includes('Gym') ?? false, 'Gym first')
+    await r.unmount()
+  })
+
+  it('offers a Home Assistant zone for reordering only (home-assistant-zones)', async () => {
+    const { db } = await import('../../lib/db')
+    const zone = await createPlace({ name: 'Home' })
+    await db.places.update(zone, { managed_by: 'homeassistant' })
+    await createPlace({ name: 'Gym' })
+    const r = await render(<PlacesView />)
+    await waitFor(() => rows().length === 2, 'two rows')
+    const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    const item = (label: string) => items().find((el) => el.textContent?.includes(label))!
+    await click(document.querySelector('[aria-label="Menu for location Home"]')!)
+    expect(item('Edit').hasAttribute('disabled')).toBe(true)
+    expect(item('Delete location').hasAttribute('disabled')).toBe(true)
+    expect(item('Delete location').textContent).toContain('Change it in Home Assistant.')
+    expect(item('Move down').hasAttribute('disabled')).toBe(false)
+    await click(item('Move down'))
+    await waitFor(() => rows()[0]?.textContent?.includes('Gym') ?? false, 'Gym first')
+    // A location the user made keeps Edit and Delete.
+    await click(document.querySelector('[aria-label="Menu for location Gym"]')!)
+    expect(item('Edit').hasAttribute('disabled')).toBe(false)
+    expect(item('Delete location').hasAttribute('disabled')).toBe(false)
     await r.unmount()
   })
 

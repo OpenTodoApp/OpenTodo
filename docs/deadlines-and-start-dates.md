@@ -11,17 +11,17 @@ order: 13
 
 <picture><source srcset="images/today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/today-light.webp" alt="The Today view: the sidebar with Inbox, Today, Upcoming and projects on the left, and today's tasks with an Overdue group on the right."></picture>
 
-The due date is when you plan to work on a task. Two more dates say when it must be done and when it becomes relevant.
+The due date is when you plan to work on a task. Two more say when it must be done and when it becomes relevant.
 
 ## Deadlines
 
 A **deadline** is the day a task must be finished by, and the two are separate: you can plan a report for Tuesday that is due to your boss on Friday. Moving or clearing the due date never changes the deadline, and you may even plan a task after its deadline; the countdown then turns red.
 
-A task with a deadline shows a countdown by an hourglass: `3d` to go, `Today` on the day, `2d over` once passed. It turns amber in the last week and red from the day on. Hover it for the full date, or turn on **Settings › Appearance › Theme and density › Show deadlines as dates**. It follows your device's calendar, so it moves on at midnight even offline.
+A task with a deadline shows a countdown by an hourglass: `3d` to go, `Today` on the day, `2d over` once passed. It turns amber in the last week and red from the day on. Hover it for the full date, or turn on **Settings › Appearance › Theme and density › Show deadlines as dates**. It moves on at midnight, even offline.
 
 On the [calendar](calendar-views.md#open-the-calendar), a deadline shows on its day with an amber diamond: a chip in the Day and Week strip under the day's name, a row at the end of a Month day, and a row at the end of a Plan column. When the task is planned on its deadline day, the diamond sits on the task instead. Click one to open the task. They never count toward the day's capacity.
 
-Deadlines also bring tasks into [Today and Upcoming](views.md#plan-your-day-with-today), and you can add a reminder before the deadline (see [Reminders](reminders.md)). In the panel, **Deadline** in the **When** editor offers **End of week**, **End of month** and **In 2 weeks**, a field and a calendar. From the list, <kbd>d</kbd> sets the deadline (`fri`, `2026-11-06`).
+Deadlines also bring tasks into [Today and Upcoming](views.md#plan-your-day-with-today) and can have a [reminder](reminders.md). [**Group by**](group-and-order.md) › **Deadline** sorts a list into *Earlier*, later days and *No deadline*. In the panel's **When** editor, **Deadline** offers **End of week**, **End of month** and **In 2 weeks**, a field and a calendar. From the list, <kbd>d</kbd> sets the deadline (`fri`, `2026-11-06`).
 
 ## When a task starts
 

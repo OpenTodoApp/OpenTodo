@@ -8,7 +8,7 @@ import { act, actionErrorMessage } from './actionError'
 import { t } from '../lib/i18n'
 import { formatInstant } from '../lib/dates'
 import { useOutgoingEmail } from '../lib/outgoingEmail'
-import { roleName } from '../lib/roleNames'
+import { roleLabel } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
 import type { Workspace, WorkspaceRole } from '../lib/types'
 import { workspaceApi, type WorkspaceInvite } from '../lib/workspaceApi'
@@ -53,8 +53,8 @@ export function WorkspaceInvites({ ws, online }: { ws: Workspace; online: boolea
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('Role')}>
             <Select value={role} disabled={!online} onChange={(e) => setRole(e.target.value as WorkspaceRole)} data-invite-role>
-              <option value="member">{roleName('member')}</option>
-              {ws.role === 'owner' && <option value="admin">{roleName('admin')}</option>}
+              <option value="member">{roleLabel('member')}</option>
+              {ws.role === 'owner' && <option value="admin">{roleLabel('admin')}</option>}
             </Select>
           </Field>
           <Field label={t('Expires after')}>
@@ -83,7 +83,7 @@ export function WorkspaceInvites({ ws, online }: { ws: Workspace; online: boolea
         <SettingRow key={inv.id} label={inv.email ?? t('Anyone with the link')}
           description={inviteLine(inv)}
           control={<>
-            <Badge>{roleName(inv.role)}</Badge>
+            <Badge>{roleLabel(inv.role)}</Badge>
             <Button variant="ghost" disabled={!online} onClick={() => act(workspaceApi.revokeInvite(ws.id, inv.id).then(load))}>{t('Revoke')}</Button>
           </>} />
       ))}

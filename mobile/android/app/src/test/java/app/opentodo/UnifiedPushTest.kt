@@ -247,7 +247,7 @@ class UnifiedPushTest {
     // ---- The bridge fixture ----
 
     private fun fixture(): JSONObject {
-        val url = javaClass.classLoader!!.getResource("bridge/push-bridge.json")
+        val url = javaClass.classLoader!!.getResource("fixtures/push-bridge.json")
         assertNotNull("missing bridge fixture push-bridge.json (web: UPDATE_BRIDGE_FIXTURES=1)", url)
         return JSONObject(url!!.readText())
     }

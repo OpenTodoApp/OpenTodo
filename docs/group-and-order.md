@@ -1,6 +1,6 @@
 ---
 title: Group and order a list
-summary: Group a project's or a label's tasks by section, date, priority or label and order them by priority, date, deadline, title or urgency, kept for each project and label.
+summary: Group a project's or a label's tasks by section, date, deadline, priority or label and order them by priority, date, deadline, title or urgency, kept for each project and label.
 audience: user
 section: Guides
 specs: [list-display-options, custom-views, manual-ordering, task-list-presentation]
@@ -11,14 +11,14 @@ order: 18
 
 <picture><source srcset="images/group-and-order-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/group-and-order-light.webp" alt="The Home renovation project grouped by priority, with the Display options panel open showing Group by Priority and Order by Manual order."></picture>
 
-Project lists and label pages have **Display options**, the sliders button at the right of the header. [Saved views](saved-views.md) use the same panel. Changes apply at once; <kbd>r</kbd> <kbd>g</kbd> or <kbd>r</kbd> <kbd>o</kbd> and a letter sets them [from the keyboard](keyboard.md#group-and-order).
+Project lists and label pages have **Display options**, the button at the right of the header. [Saved views](saved-views.md) use the same panel. Changes apply at once; <kbd>r</kbd> <kbd>g</kbd> or <kbd>r</kbd> <kbd>o</kbd> and a letter sets them [from the keyboard](keyboard.md#group-and-order).
 
 ## Group by
 
-- In a project: **Section** (the default), **None**, **Due date**, **Priority** or **Label**.
-- On a label's page: **Project** (the default), **None**, **Due date** or **Priority**.
+- In a project: **Section** (the default), **None**, **Due date**, **Deadline**, **Priority** or **Label**.
+- On a label's page: **Project** (the default), **None**, **Due date**, **Deadline** or **Priority**.
 
-Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
+Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups the same, ending with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
 
 ## Order by
 
@@ -32,7 +32,7 @@ A new task goes at the end of manual order, or at the top if **Add new tasks: At
 
 ## Kept for each project and label
 
-The choice is kept per project and label, follows you to your other devices and stays after a restart. In a shared project it is yours only: other members keep their own.
+The choice is kept per project and label and syncs to your devices. In a shared project it is yours only.
 
 ## Drag while another order is shown
 

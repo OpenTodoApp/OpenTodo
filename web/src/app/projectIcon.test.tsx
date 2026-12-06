@@ -14,7 +14,7 @@ import { ProjectHeader } from './ProjectHeader'
 import { ProjectMark } from './ProjectMark'
 import { Sidebar } from './Sidebar'
 
-const iconItem = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent?.includes('Icon…'))
+const iconItem = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent?.includes('Appearance…'))
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 
@@ -61,8 +61,8 @@ describe('icon picker', () => {
     const r = await render(<ProjectHeader project={project} />)
     await waitFor(() => !!r.container.querySelector('button[aria-label="Project menu"]'), 'the project menu')
     await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => !!iconItem(), 'the Icon… item')
-    // The 24-icon grid is gone: "Icon…" opens the searchable picker in the same overlay.
+    await waitFor(() => !!iconItem(), 'the Appearance… item')
+    // The 24-icon grid is gone: "Appearance…" opens the searchable picker in the same overlay (menus-one-order).
     expect(document.querySelector('[data-project-icons]')).toBeNull()
     await click(iconItem()!)
     await waitFor(() => document.querySelector('[data-icon-picker]') !== null && document.querySelector('[data-icon-option="briefcase"]') !== null)
@@ -83,7 +83,7 @@ describe('icon picker', () => {
     // An icon outside the interface set loads with the catalogue and is drawn too.
     await r.rerender(<ProjectHeader project={(await db.projects.get(id))!} />)
     await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => !!iconItem(), 'the Icon… item')
+    await waitFor(() => !!iconItem(), 'the Appearance… item')
     await click(iconItem()!)
     await waitFor(() => document.querySelector('[data-icon-option="briefcase"]')?.getAttribute('aria-selected') === 'true')
     await click(document.querySelector('[data-icon-option="paw-print"]')!)
@@ -93,7 +93,7 @@ describe('icon picker', () => {
     // "No icon" brings the dot back.
     await r.rerender(<ProjectHeader project={(await db.projects.get(id))!} />)
     await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => !!iconItem(), 'the Icon… item')
+    await waitFor(() => !!iconItem(), 'the Appearance… item')
     await click(iconItem()!)
     await waitFor(() => document.querySelector('[data-icon-option="none"]') !== null)
     await click(document.querySelector('[data-icon-option="none"]')!)

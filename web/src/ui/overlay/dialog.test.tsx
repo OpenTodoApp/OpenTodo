@@ -53,6 +53,18 @@ describe('Dialog placement (lean-chrome D3)', () => {
     expect(card).not.toContain('min-h-full')
     expect(html).toContain('var(--safe-bottom)')
   })
+
+  it('side is a full-height sheet at the end edge from 640 px, full screen below, above the keyboard, with a pinned footer', () => {
+    const html = renderToStaticMarkup(<Dialog title="Assistant" onClose={() => {}} placement="side" size="md" footer={<p>composer</p>} data-x>content</Dialog>)
+    const card = /<div[^>]*data-overlay="dialog"[^>]*>/.exec(html)![0]
+    for (const c of ['data-placement="side"', 'data-x="true"', 'h-full w-full', 'sm:max-w-md']) expect(card).toContain(c)
+    expect(card).not.toContain('dialog-card')
+    expect(html).toContain('justify-end')
+    expect(html).toContain('--vv-bottom')
+    expect(html).toContain('var(--safe-bottom)')
+    expect(html.indexOf('data-overlay-close')).toBeLessThan(html.indexOf('content'))
+    expect(html.indexOf('content')).toBeLessThan(html.indexOf('composer'))
+  })
 })
 
 describe('ToastRegion', () => {

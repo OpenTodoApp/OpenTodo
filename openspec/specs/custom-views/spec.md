@@ -93,11 +93,15 @@ Every saved view SHALL be listed in a "Views" group in the sidebar, in the sideb
 - **THEN** its sidebar row changes from "4" to "3" without a reload, and the board "Week" in the same group shows no number
 
 ### Requirement: Saved filters and boards in the user interface
-The user interface SHALL call saved views "views" and dashboards "boards": the sidebar group and the overview are "Views", the overview's sections are "Saved views" and "Boards", the page that builds a new query is "New view", and a view's header reads "Views › <name>", where "Views" opens the overview. The addresses SHALL be `/views` (the overview), `/views/new` (the New view page, with an optional `?q=` query) and `/views/<id>` (a view or a board). The earlier addresses `/filter` and `/view/<id>` SHALL keep working and SHALL be replaced in place by the new ones without adding a history entry. Data, operations, the API and the export keep their names (`view`, `/api/v1/views`); the query language stays "filter queries", and the conditions of a view are its filter.
+The user interface SHALL call saved views "views" and dashboards "dashboards", so that "board" only names a project's board layout: the sidebar group, the primary destination and the overview are "Views", the overview's sections are "Built-in views", "Saved views" and "Dashboards", its actions are "New view" and "New dashboard", the page that builds a new query is "New view" with no other heading over its filter panel, and a view's header reads "Views › <name>", where "Views" opens the overview. The addresses SHALL be `/views` (the overview), `/views/new` (the New view page, with an optional `?q=` query) and `/views/<id>` (a view or a dashboard). The earlier addresses `/filter` and `/view/<id>` SHALL keep working and SHALL be replaced in place by the new ones without adding a history entry. Data, operations, the API and the export keep their names (`view`, `kind: dashboard`, `/api/v1/views`); the query language stays "filter queries", and the conditions of a view are its filter.
 
 #### Scenario: Group name
 - **WHEN** the user looks at the sidebar
-- **THEN** the group is titled "Views" and its overview page is titled "Views" with "Saved views" and "Boards" as its sections
+- **THEN** the group is titled "Views" and its overview page is titled "Views" with "Built-in views", "Saved views" and "Dashboards" as its sections
+
+#### Scenario: One name for the New view page
+- **WHEN** the user opens New view
+- **THEN** the header reads "Views › New view", and the filter panel under it shows how many tasks match with no "Filter" heading
 
 #### Scenario: View header
 - **WHEN** the user opens "Waiting for"
@@ -108,7 +112,9 @@ The user interface SHALL call saved views "views" and dashboards "boards": the s
 - **THEN** the view or the New view page opens and the address bar shows `/views/<id>` or `/views/new`, and Back leaves the app as before
 
 ### Requirement: Grouping and sort options
-A list view SHALL group its results by project, due date, priority, label or none, and sort within groups by due date, priority, position, created time, deadline, title or a sortable Number or Date custom field, ascending or descending, as stored on the view; under a deadline sort or a custom-field sort, tasks without a value SHALL come last in either direction. A custom-field sort SHALL be stored as `field:<definition-id>` and resolve the selected definition's decrypted name on the device, then match live definitions case-insensitively among each task's applicable fields, including inherited parent-project fields. Definition IDs are non-content metadata, so the operation log SHALL NOT contain the field name. Renaming the selected definition SHALL keep the sort attached to its ID; a deleted or unavailable definition SHALL use the default order while retaining the ID. Equal custom-field values SHALL fall back to due date, priority, position and task id in that order. Defaults SHALL be grouping by project and sort by due date ascending with undated tasks last. Options SHALL be changeable from the view's display panel with the keyboard; sort direction is under More options. The New view page SHALL group and sort the same way, so a saved view shows what was seen before saving.
+A list view SHALL group its results by project, due date, deadline, priority, label or none, and sort within groups by due date, priority, position, created time, deadline, title or a sortable Number or Date custom field, ascending or descending, as stored on the view; under a deadline sort or a custom-field sort, tasks without a value SHALL come last in either direction. A custom-field sort SHALL be stored as `field:<definition-id>` and resolve the selected definition's decrypted name on the device, then match live definitions case-insensitively among each task's applicable fields, including inherited parent-project fields. Definition IDs are non-content metadata, so the operation log SHALL NOT contain the field name. Renaming the selected definition SHALL keep the sort attached to its ID; a deleted or unavailable definition SHALL use the default order while retaining the ID. Equal custom-field values SHALL fall back to due date, priority, position and task id in that order. Defaults SHALL be grouping by project and sort by due date ascending with undated tasks last. Options SHALL be changeable from the view's display panel with the keyboard; sort direction is under More options. The New view page SHALL group and sort the same way, so a saved view shows what was seen before saving.
+
+Grouping by due date SHALL show Earlier (before today), Today, Tomorrow, each later date and No date. Grouping by deadline SHALL show the same groups by each task's deadline, Earlier holding the deadlines before today (OpenSpec `task-list-presentation` "Words for tasks that are late"), and **No deadline** last; today SHALL be the user's logical today, which begins at their day start (OpenSpec `date-time-preferences`), and a task's due date SHALL play no part in it. The grouping SHALL be stored as the view's `group_by` `deadline`, written as an operation that works offline and converges per field by last-writer-wins; a client that does not know it SHALL show the view grouped by project without rewriting it. `/api/v1/views` SHALL accept `"group_by":"deadline"` on create and patch with the same authentication and error rules as every other option, and the export SHALL carry it unchanged. On the Board layout each deadline group SHALL be a column. A drag between deadline groups SHALL change the task's place in the view's own order and never its deadline, as between due-date groups.
 
 #### Scenario: Sort by a custom Number field
 - **WHEN** the user orders "Work tomorrow" by the Number field "WSJF", descending
@@ -141,6 +147,22 @@ A list view SHALL group its results by project, due date, priority, label or non
 #### Scenario: Manual order after saving
 - **WHEN** the user saves a view from the New view page and then chooses Order by Manual order on it
 - **THEN** the view lists its tasks by their positions until the user moves one, after which the moved order is kept on the view
+
+#### Scenario: Group by deadline
+- **WHEN** today is 10 October and "Work" holds tasks with deadlines on 8, 10 and 11 October and one without a deadline, and the user sets grouping to deadline
+- **THEN** results are shown under "Earlier", "Today", "Tomorrow" and "No deadline", in that order, whatever their due dates
+
+#### Scenario: Deadline grouping after midnight
+- **WHEN** the day starts at 04:00, it is 01:30 on 11 October and a task's deadline is 10 October
+- **THEN** the task is under "Today", not "Earlier"
+
+#### Scenario: Older client
+- **WHEN** a view grouped by deadline syncs to a device whose client does not offer the grouping, and that device renames the view
+- **THEN** that device shows the view grouped by project, and every device keeps the view's grouping by deadline after sync
+
+#### Scenario: Grouping by deadline over the API
+- **WHEN** a script PATCHes `{"group_by":"deadline"}` on a view with a bearer token, and then `{"group_by":"deadlines"}`
+- **THEN** the first response is 200 with the view grouped by deadline, the second is 400 naming `view.group_by`, and a request without a token is 401
 
 ### Requirement: Start view per device
 The user SHALL be able to choose any built-in or saved view, or a display route (OpenSpec `display-mode`: Today, Upcoming, a project or a saved view in display mode), as the start view that opens on launch. The choice SHALL be a per-device preference that persists across reloads and is not synced. If the chosen saved view or project is deleted, the device SHALL fall back to the Inbox.
@@ -232,11 +254,11 @@ The API SHALL expose `/api/v1/views` with list, get, create, patch and delete fo
 - **THEN** the response is 400 `invalid_input` naming the field and nothing is written
 
 ### Requirement: View menu actions
-Every saved view SHALL have one action menu, the same in the sidebar, the views overview, the view header and on dashboards, offering Rename, a checkable "Pin to sidebar", a checkable "Start view on this device", Move up, Move down and Delete view. Deleting SHALL require confirming a dialog stating that tasks are not affected. Pin, order and rename are operations that work offline and converge; the start view stays a per-device preference.
+Every saved view SHALL have one action menu, the same in the sidebar, the views overview, the view header and on dashboards, in the order of every object menu (`action-menus`): Rename, Appearance… (its icon), "Pin to sidebar" (or "Unpin from sidebar" while pinned, with the pin icon); Move up and Move down, each only where the view can go; a checkable "Start view on this device", and for a list view Display mode and "Make a routine"; then Delete view. Deleting SHALL require confirming a dialog stating that tasks are not affected. Pin, order and rename are operations that work offline and converge; the start view stays a per-device preference. A row of the views overview SHALL show the view's mark, its name, its open count (or its error mark) and its menu button, and SHALL NOT show its query, its number of panels or a separate pin button: pinning is the menu's "Pin to sidebar".
 
 #### Scenario: Same menu everywhere
 - **WHEN** the user opens the menu of "Waiting" from the sidebar and then from the view header
-- **THEN** both menus list the same items in the same order with the same checked states
+- **THEN** both menus list the same items in the same order, with the same pin wording and the same checked start view
 
 #### Scenario: Start view is checked
 - **WHEN** "Waiting" is the start view on this device and the user opens its menu
@@ -247,8 +269,12 @@ Every saved view SHALL have one action menu, the same in the sidebar, the views 
 - **THEN** a dialog names the view and says its tasks are not affected, and the view is deleted only after "Delete view" is pressed, offline included
 
 #### Scenario: Move within Favourites
-- **WHEN** "Waiting" is pinned and the user chooses Move up from its menu in the Favourites group
-- **THEN** it moves up among the favourites, and its position among the saved filters is unchanged
+- **WHEN** "Waiting" is pinned and second among the favourites, and the user chooses Move up from its menu in the Favourites group
+- **THEN** it moves up among the favourites, its position among the saved filters is unchanged, and its menu there now offers Move down and no Move up
+
+#### Scenario: A quiet overview row
+- **WHEN** the user opens the views overview with the pinned view "Deep work" (query `@deep-work | p1`, 2 open tasks)
+- **THEN** its row shows its mark, "Deep work", 2 and its menu button, with no query and no Pin or Unpin button, and its menu offers "Unpin from sidebar"
 
 ### Requirement: On-drop rule
 A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
@@ -300,19 +326,19 @@ After a drop a toast SHALL name the column and the changes with an Undo control 
 - **THEN** the other device shows the task only where its filters match it
 
 ### Requirement: New board chooser
-The **New board** action on Filters → Boards SHALL offer a choice between an empty board and the built-in board templates, each with a one-line description, before asking for a name. Creating from a template SHALL write its saved filters and the board as ordinary view operations in one batch, in the current workspace (the same stamp a view saved there gets; none in the default workspace), applied locally first and working offline, so every part can be renamed, edited, unpinned or deleted afterwards.
+The **New dashboard** action on the Views page SHALL offer a choice between an empty dashboard and the built-in dashboard templates, each with a one-line description, before asking for a name. Creating from a template SHALL write its saved filters and the dashboard as ordinary view operations in one batch, in the current workspace (the same stamp a view saved there gets; none in the default workspace), applied locally first and working offline, so every part can be renamed, edited, unpinned or deleted afterwards.
 
 #### Scenario: Empty board as before
-- **WHEN** the user chooses New board, then "Empty board", and names it "Morning"
-- **THEN** an empty board "Morning" opens, as the New board action did before
+- **WHEN** the user chooses New dashboard, then "Empty dashboard", and names it "Morning"
+- **THEN** an empty dashboard "Morning" opens, as the New board action did before
 
 #### Scenario: Template offline
-- **WHEN** the device is offline and the user creates a board from a template
-- **THEN** the board and its filters are usable at once on this device and appear on the user's other devices after the network returns
+- **WHEN** the device is offline and the user creates a dashboard from a template
+- **THEN** the dashboard and its filters are usable at once on this device and appear on the user's other devices after the network returns
 
 #### Scenario: Created in the current workspace
-- **WHEN** the current workspace is Work and the user creates a board from a template
-- **THEN** the board and its filters are saved in Work, and none of them is in the default workspace
+- **WHEN** the current workspace is Work and the user creates a dashboard from a template
+- **THEN** the dashboard and its filters are saved in Work, and none of them is in the default workspace
 
 ### Requirement: Eisenhower matrix template
 The Eisenhower matrix template SHALL create four unpinned saved filters over priority and date, each with its rule, and one pinned board of the four in matrix order: Urgent and important, Important, not urgent, Urgent, not important, Neither. Important SHALL mean priority 1 or 2 and urgent a due date or deadline by tomorrow; the two not-urgent quadrants SHALL leave out parked tasks. Each query SHALL parse under the published grammar on the client and the server.
@@ -338,10 +364,10 @@ The Eisenhower matrix template SHALL create four unpinned saved filters over pri
 - **THEN** every one is accepted with 201
 
 ### Requirement: Convert a column rule into an automation rule
-A board column's Rule dialog and a saved filter's action menu SHALL offer "Make an automation rule" (OpenSpec `automation-rules`), opening the rule editor with the actions set to the column's on-drop rule and the condition built from the structural terms of the filter's query (`#project`, `##project`, `@label`, `no labels`, `no project`, `p1`–`p4`, `no date`, `overdue`, `today`, `due <= today`, `blocked`, `habit`, `origin: kind`); any other term SHALL be named in the editor as not carried over. The trigger defaults to "a task is created" and the user chooses before saving. The saved filter and the board SHALL be unchanged by the conversion.
+A board column's Rule dialog and a saved filter's action menu SHALL offer "Make a routine" (OpenSpec `automation-rules`; the Routines page's name for a rule), opening the rule editor with the actions set to the column's on-drop rule and the condition built from the structural terms of the filter's query (`#project`, `##project`, `@label`, `no labels`, `no project`, `p1`–`p4`, `no date`, `overdue`, `today`, `due <= today`, `blocked`, `habit`, `origin: kind`); any other term SHALL be named in the editor as not carried over. The trigger defaults to "a task is created" and the user chooses before saving. The saved filter and the board SHALL be unchanged by the conversion.
 
 #### Scenario: Convert a quadrant
-- **WHEN** the user opens Arrange on the Eisenhower board, chooses Rule on "Urgent and important" and then "Make an automation rule"
+- **WHEN** the user opens Arrange on the Eisenhower board, chooses Rule on "Urgent and important" and then "Make a routine"
 - **THEN** the rule editor opens with the actions "priority 1, due today" and the condition "priority 1, due today or overdue", and saving creates a rule without changing the column
 
 #### Scenario: Term not carried over
@@ -470,3 +496,72 @@ A view's name in its header ("Views › <name>", in the shell's bar below 768 px
 #### Scenario: A short name
 - **WHEN** the view "Waiting for" is open
 - **THEN** the name is not a Tab stop and has no tooltip
+
+### Requirement: Last used start view
+The start view choices SHALL include "Last used", first and outside the groups of choices, which opens the device on the last list it showed. A list SHALL be a page of tasks or an overview of lists: a built-in list such as the Inbox, Today or Upcoming, a project, a label, a saved view, a calendar page (opened on today) or the Projects, Labels and Views overviews. A task page, Settings, a new view's query, Help, Notes, Focus, the rituals, search and dialogs SHALL not count, so the list under them stays the last one. The device SHALL keep one last list in local device state, never synced and never written as an operation, so it works offline and has nothing to converge, and SHALL record it only while Last used is its start view. When the app opens, the last list SHALL be checked against the current workspace: when it no longer exists (a deleted or archived project, a deleted label or saved view, a project no longer shared), belongs to another workspace, is a page of a feature the workspace switched off (the Calendar), or there is none yet, the Inbox SHALL open without a notice and the choice SHALL stay Last used. Like every start view it SHALL apply only when the app opens at its root; a deep link, a notification tap and a reload of another page SHALL keep their page.
+
+#### Scenario: The last list reopens
+- **WHEN** the start view is Last used, the user adds items to the "Groceries" project, closes the app and opens it again
+- **THEN** "Groceries" opens
+
+#### Scenario: A task page reopens its list
+- **WHEN** the user opens a task from the "Packing" project, then Settings, and the app is closed there and opened again
+- **THEN** "Packing" opens, not the task page or Settings
+
+#### Scenario: A deleted project falls back
+- **WHEN** the last list is a project that was deleted on another device, and this device syncs and opens again
+- **THEN** the Inbox opens with no notice, and the start view is still Last used
+
+#### Scenario: A deep link wins
+- **WHEN** the start view is Last used and the app opens from a notification or a link to a task or another page
+- **THEN** that task or page opens, not the last list
+
+#### Scenario: A list of another workspace falls back
+- **WHEN** the last list is the "Sprint" project in Work, and the app opens while Home is the current workspace
+- **THEN** the Inbox opens with no notice
+
+#### Scenario: Nothing recorded without Last used
+- **WHEN** the start view is Today and the user opens projects and lists
+- **THEN** nothing is written for the last list
+
+### Requirement: All projects start view
+The built-in start view choices SHALL include "All projects", which opens the device on the Projects page (its Active tab) that lists every project. Like every start view it SHALL be a per-device preference in local device state, never synced and never written as an operation, so it works offline and has nothing to converge, and it SHALL apply only when the app opens at its root or from the sidebar's Tasks space; a deep link, a notification tap and a reload of another page SHALL keep their page. The Projects page always exists, so this choice SHALL never fall back. Opened as the start view at launch, the page SHALL leave focus where the browser put it, so a shortcut typed at once works; opened any other way it SHALL focus its find field where a keyboard is likely. A stored start view value the app does not know SHALL open the Inbox without a notice, so an older version reading "All projects" opens the Inbox; from this version on, Settings SHALL show such a value as the Inbox.
+
+#### Scenario: Open on all projects
+- **WHEN** the user chooses "All projects" as the start view on their phone and opens the app again
+- **THEN** the Projects page opens with the active projects, while the laptop still opens on its own start view
+
+#### Scenario: A deep link wins
+- **WHEN** the start view is All projects and the app opens from a notification for a task
+- **THEN** that task opens, not the Projects page
+
+#### Scenario: Shortcuts work right after launch
+- **WHEN** the start view is All projects and the app opens on a desktop
+- **THEN** the find field is not focused, so a single-key shortcut typed at once runs; opening Projects later from the sidebar focuses the find field
+
+#### Scenario: An unknown start view falls back
+- **WHEN** the device's stored start view is a value this version does not know
+- **THEN** the app opens on the Inbox with no notice, and Settings shows the Inbox as the start view
+
+### Requirement: Built-in views
+The Views page SHALL list, before the saved views, the built-in views Waiting, Someday and Assigned to me (the last only while the user is a member of a shared project), each opening its own list at `/waiting`, `/someday` or `/assigned` with the same tasks as before. Each row SHALL have the saved views' trailing slots: its count, its Pin action, and the menu's width left empty, so the Pin actions line up; the page header carries no count, since each section bar has its own. A built-in view's page SHALL be titled "Views › <name>" like a saved view's, with Views marked current in the sidebar. A pinned built-in view SHALL be a Favourites entry of the kind `list` (`list:waiting`, `list:someday`, `list:assigned`) in the user's synced favourites, ordered and unpinned like any favourite; nothing else is written. A built-in view SHALL not be renamed, edited or deleted. Pins are written offline through the outbox and converge by last-writer-wins on the favourites list; a client that predates this change keeps a `list:` entry as an unknown kind.
+
+#### Scenario: Pin Waiting
+- **WHEN** the user chooses Pin on Waiting on the Views page
+- **THEN** Waiting appears in the Favourites group on every device of that user after sync, opens `/waiting`, and the Views page offers Unpin
+
+#### Scenario: Pinned offline
+- **WHEN** the device is offline and the user pins Someday
+- **THEN** Someday is in the Favourites group at once and the pin reaches the user's other devices once the network returns
+
+#### Scenario: Rows line up
+- **WHEN** the user opens the Views page with one saved view and three Someday tasks
+- **THEN** Someday's row shows 3 and its Pin sits in the same column as the saved view's Pin
+
+#### Scenario: Title of a built-in view
+- **WHEN** the user opens Waiting from the Views page
+- **THEN** its title reads "Views › Waiting", "Views" goes back to the Views page, and Views is current in the sidebar
+
+#### Scenario: Assigned to me only when shared
+- **WHEN** a user who shares no project opens the Views page
+- **THEN** it lists Waiting and Someday, and no Assigned to me

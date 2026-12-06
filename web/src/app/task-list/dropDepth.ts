@@ -4,7 +4,7 @@
 // step, so the rule is tested without a browser; useListDrag measures the pointer.
 import type { ListGroup, ListRow } from '../../lib/listGroups'
 import type { Placement } from '../../lib/ordering'
-import type { DropZone } from '../listDrop'
+import { ROW_STEP_REM, type DropZone } from '../listDrop'
 
 /** A visible row of a tree list, as a gap between two rows sees it. */
 export interface GapRow {
@@ -70,8 +70,14 @@ export function gapAround(groups: readonly ListGroup[] | undefined, own: Readonl
   return { above: above ? gapRow(above) : null, below: below ? gapRow(below) : null }
 }
 
-/** One level of a drag's sideways movement: a row's indent step (1.5 rem). */
-export function indentStep(): number {
+/**
+ * One level of a drag's sideways movement: the indent step of the rows as drawn, read from
+ * the dragged row's `--row-step` (list-alignment D1): 1.75 rem for the task row, 1.5 rem for
+ * the phone's own row (index.css sets both), so N steps to the right nest N levels on both.
+ */
+export function indentStep(row?: Element | null): number {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-  return (Number.isFinite(rem) && rem > 0 ? rem : 16) * 1.5
+  const px = Number.isFinite(rem) && rem > 0 ? rem : 16
+  const step = parseFloat(row ? getComputedStyle(row).getPropertyValue('--row-step') : '')
+  return px * (Number.isFinite(step) && step > 0 ? step : ROW_STEP_REM)
 }

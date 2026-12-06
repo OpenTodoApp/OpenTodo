@@ -1,0 +1,71 @@
+{
+  "description": "Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.",
+  "version": 1,
+  "messages": [
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"q-1\",\"kind\":\"query\",\"name\":\"counts\"}",
+      "carries": "a one-off read of counts"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"q-1\",\"kind\":\"answer\",\"data\":{\"inbox\":0,\"today\":1,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
+      "carries": "the answer to q-1: ShellCounts"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"subscribe\",\"name\":\"counts\"}",
+      "carries": "a subscription: an answer, then pushes with the same id"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"answer\",\"seq\":0,\"data\":{\"inbox\":0,\"today\":1,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
+      "carries": "the first value of s-1, seq 0"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"push\",\"name\":\"counts\",\"seq\":1,\"data\":{\"inbox\":0,\"today\":2,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
+      "carries": "a later value of s-1; seq grows by one per push"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"unsubscribe\"}",
+      "carries": "the end of s-1: no more pushes"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"q-2\",\"kind\":\"query\",\"name\":\"agenda\"}",
+      "carries": "a view this web app does not know"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"q-2\",\"kind\":\"answer\",\"error\":{\"code\":\"invalid\",\"message\":\"unknown view agenda\"}}",
+      "carries": "the answer to q-2: failed, invalid"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"q-3\",\"kind\":\"answer\",\"error\":{\"code\":\"teapot\"}}",
+      "carries": "a failure with a code this shell does not know: failed, no code"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"e-1\",\"kind\":\"event\",\"name\":\"ready\"}",
+      "carries": "the ready event: no data"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"e-2\",\"kind\":\"event\",\"name\":\"navigated\",\"data\":{\"route\":\"/today\",\"title\":\"Today\",\"canGoBack\":false}}",
+      "carries": "the navigated event: ShellNavigated"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"e-3\",\"kind\":\"event\",\"name\":\"locked\",\"data\":{\"future\":true}}",
+      "carries": "the locked event with a field this shell does not know: read as locked"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"e-4\",\"kind\":\"event\",\"name\":\"hidden\"}",
+      "carries": "the hidden event from the shell"
+    }
+  ]
+}

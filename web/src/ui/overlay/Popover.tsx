@@ -33,6 +33,8 @@ export interface PopoverProps {
    * sheet. For a menu that must not cover the page (a breadcrumb's folded parents).
    */
   anchored?: boolean
+  /** A step inside the panel (a menu's picker or step): the sheet's title row starts with Back, so the step needs no header of its own. */
+  onBack?: () => void
   /** Extra classes for the content (padding). */
   className?: string
   children: ReactNode
@@ -55,7 +57,7 @@ export function Popover(p: PopoverProps) {
   return <PopoverPanel {...p} />
 }
 
-function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, children }: PopoverProps) {
+function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, onBack, children }: PopoverProps) {
   const wide = useWide()
   const docked = wide || anchored
   const panel = useRef<HTMLDivElement>(null)
@@ -63,7 +65,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   useOverlay({ panel, onClose, modal, trigger: anchor, blocking: !docked })
   // The sheet follows a drag down and closes past 80 px or on a flick (sheet-drag-dismiss);
   // dragged away, it leaves from where the finger left it instead of vanishing there.
-  useSheetDrag(panel, () => { playExit(panel.current, { className: 'dialog-sheet z-50' }); onClose() }, !docked)
+  useSheetDrag(panel, () => { playExit(panel.current, { className: 'dialog-sheet z-overlay' }); onClose() }, !docked)
   // Start and end are the trigger's line edges.
   const pos = useAnchored(docked, anchor, panel, {
     placement: `${side}-${align}`, gap: 4, fit: true, follow: true, logical: true,
@@ -95,7 +97,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   if (typeof document === 'undefined') return null
   if (!docked) {
     return createPortal(
-      <div className="fixed inset-0 z-50" data-overlay-root {...isolate} onKeyDown={onKeyDown} style={modal ? undefined : { pointerEvents: 'none' }}>
+      <div className="fixed inset-0 z-overlay" data-overlay-root {...isolate} onKeyDown={onKeyDown} style={modal ? undefined : { pointerEvents: 'none' }}>
         {modal && <div className="absolute inset-0 bg-scrim" aria-hidden="true" onClick={onClose} data-overlay-backdrop />}
         {/* A menu sheet is a dialog whose list carries the menu role: the title and the
             close button may not sit inside a menu. */}
@@ -105,6 +107,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
           {/* The handle strip and the title row: the grip a drag always starts from (sheetDrag.ts). */}
           <div className="relative flex shrink-0 touch-none items-center gap-2 border-b border-default ps-4 pe-1 pt-2" data-sheet-grip>
             <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint" />
+            {onBack && <Button variant="ghost" size="sm" className="touch-target -ms-3 px-2" aria-label={t('Back')} data-sheet-back onClick={onBack}><Icon name="arrow-left" size="md" /></Button>}
             <h2 className="min-w-0 flex-1 truncate text-body font-semibold">{label}</h2>
             <Button variant="ghost" size="sm" className="touch-target px-2 text-h3 leading-none" aria-label={t('Close')} data-overlay-close
               onMouseDown={modal ? undefined : (e) => e.preventDefault()} onClick={onClose}><Icon name="x" size="md" /></Button>
@@ -118,7 +121,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   }
   return createPortal(
     <div ref={panel} role={ariaRole} aria-label={label} tabIndex={-1} data-overlay="popover" data-overlay-root {...isolate} onKeyDown={onKeyDown}
-      className={`surface-overlay fixed z-50 overflow-y-auto overscroll-contain text-body outline-none ${pos ? 'overlay-fade-in' : ''} ${width} ${className}`}
+      className={`surface-overlay fixed z-overlay overflow-y-auto overscroll-contain text-body outline-none ${pos ? 'overlay-fade-in' : ''} ${width} ${className}`}
       style={{ /* physical: useAnchored returns viewport coordinates and caps the size itself */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 }}>
       {children}
     </div>,

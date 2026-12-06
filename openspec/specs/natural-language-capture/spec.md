@@ -37,14 +37,14 @@ The quick-add line SHALL recognise `#<name>` as a project reference, `@<name>` a
 - **THEN** the result is 30 (or 60) minutes spent and a 120-minute estimate, while `Réunion 15h` with French active still means a meeting at 15:00, and every case is in the shared vectors run by the web and server parsers
 
 ### Requirement: Date and time phrases
-The parser SHALL recognise relative day words, weekday names with an optional "next", "in N days/weeks/months", "next week/month", month-and-day and numeric dates, and 12-hour or 24-hour times optionally preceded by "at". Dates SHALL resolve against the viewer's local date, always to today or later, and a time without a date SHALL mean today. The result SHALL be stored as the floating `{date: "YYYY-MM-DD", time?: "HH:MM"}` due value.
+The parser SHALL recognise relative day words, weekday names with an optional "next", "in N days/weeks/months", "next week/month", month-and-day and numeric dates, and 12-hour or 24-hour times optionally preceded by "at". Dates SHALL resolve against the viewer's local date, always to today or later, and a time without a date SHALL mean today, or tomorrow when it is already past today (see "A time already past today means tomorrow"). The result SHALL be stored as the floating `{date: "YYYY-MM-DD", time?: "HH:MM"}` due value.
 
 #### Scenario: Next weekday with time
 - **WHEN** today is Friday 2026-10-09 and the user enters `Dentist next Wed at 3pm`
 - **THEN** the task is due `{date: "2026-10-14", time: "15:00"}` and its title is `Dentist`
 
 #### Scenario: Time only
-- **WHEN** the user enters `Call back 16:30` with no date phrase
+- **WHEN** the user enters `Call back 16:30` with no date phrase before 16:30
 - **THEN** the task is due today at `16:30`
 
 #### Scenario: Date in the past rolls forward
@@ -52,7 +52,7 @@ The parser SHALL recognise relative day words, weekday names with an optional "n
 - **THEN** the task is due `2027-02-03`
 
 ### Requirement: Multi-language vocabulary
-Date, time, recurrence and reminder vocabulary SHALL be bundled for English, German, French, Italian, Spanish, Portuguese and Dutch, available with no network. A community language (OpenSpec `localization` "Community languages") MAY have no vocabulary. The active set SHALL be the interface language (OpenSpec `localization`) when not `system`, then the browser's bundled preferred languages, with English always active, overridable in Settings on the device. Attribute tokens (`#`, `@`, `p1`–`p4`, `+`) SHALL be language-independent. The stored rule SHALL always be the canonical English form.
+Date, time, recurrence and reminder vocabulary SHALL be bundled for English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish and Russian, available with no network. A community language (OpenSpec `localization` "Community languages") MAY have no vocabulary. The active set SHALL be the interface language (OpenSpec `localization`) when not `system`, then the browser's bundled preferred languages, with English always active, overridable in Settings on the device. Attribute tokens (`#`, `@`, `p1`–`p4`, `+`) SHALL be language-independent. The stored rule SHALL always be the canonical English form.
 
 #### Scenario: German phrase
 - **WHEN** the browser language is `de` and the user enters `Zahnarzt nächsten Mittwoch um 15 Uhr`
@@ -75,7 +75,7 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** the active languages are German then English
 
 #### Scenario: Recurrence in each language
-- **WHEN** the user enters `jeden Montag`, `tous les lundis`, `ogni lunedì`, `cada lunes` or `toda segunda-feira` after a title, with that language active
+- **WHEN** the user enters `jeden Montag`, `tous les lundis`, `ogni lunedì`, `cada lunes`, `toda segunda-feira` or `каждый понедельник` after a title, with that language active
 - **THEN** the rule is `every monday` in every case
 
 #### Scenario: French interval with completion
@@ -83,7 +83,7 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** the rule is `every 3 days after completion` and the title is `Changer le filtre`
 
 #### Scenario: Reminder in each language
-- **WHEN** the user enters `rappelle-moi 30 min avant`, `ricordamelo 30 minuti prima`, `recuérdame 30 minutos antes` or `lembre-me 30 minutos antes` after a timed task, with that language active
+- **WHEN** the user enters `rappelle-moi 30 min avant`, `ricordamelo 30 minuti prima`, `recuérdame 30 minutos antes`, `lembre-me 30 minutos antes` or `напомнить 30 минут заранее` after a timed task, with that language active
 - **THEN** a relative reminder with offset −30 minutes is created in every case
 
 #### Scenario: Dutch phrase
@@ -112,6 +112,26 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 
 #### Scenario: Same result in Go
 - **WHEN** the shared vectors' Dutch rows run through the server's quick-add parser
+- **THEN** every row produces the same title, due, recurrence and reminder as the web parser
+
+#### Scenario: Russian date and time
+- **WHEN** Russian is active, today is Friday 2026-10-09 and the user enters `Позвонить врачу в следующую среду в 15:00`
+- **THEN** the task is due `{date: "2026-10-14", time: "15:00"}` with title `Позвонить врачу`
+
+#### Scenario: Russian recurrence and reminder
+- **WHEN** Russian is active and the user enters `Заменить фильтр каждые 3 дня после выполнения`, then `Встреча завтра в 10:00 напомнить 30 минут заранее`
+- **THEN** the first rule is `every 3 days after completion` with title `Заменить фильтр`, and the second task has a relative reminder with offset −30 minutes
+
+#### Scenario: Russian deadline
+- **WHEN** Russian is active and the user enters `Отправить заявление до пятницы`
+- **THEN** the task has no due date, has a deadline on the next Friday, and has title `Отправить заявление`
+
+#### Scenario: Russian words inactive
+- **WHEN** only English is active and the user enters `Купить молоко завтра`
+- **THEN** no attribute is parsed and the title is `Купить молоко завтра`
+
+#### Scenario: Same Russian result in Go
+- **WHEN** the shared vectors' Russian rows run through the server's quick-add parser
 - **THEN** every row produces the same title, due, recurrence and reminder as the web parser
 
 ### Requirement: Live preview chips
@@ -405,7 +425,7 @@ A moment reminder (`remind me at 9`, `remind me tomorrow at 9`) SHALL be resolve
 - **THEN** the task is due today and the reminder is relative, offset 0, because the view's default due is applied before the reminder is resolved
 
 ### Requirement: Token suggestions
-In every field that parses (quick add, the task panel's title, the inline title editor), typing `#` at the start of a word SHALL open a list of projects, and typing `@` at the start of a word SHALL open a list of labels, under the field, filtered by the text typed after the symbol and matching any word of the name regardless of case, accents and spaces. Nested projects SHALL show their path. Arrow keys SHALL move through the list, Enter or Tab SHALL pick, Esc SHALL close the list and keep the text, and a pointer SHALL be able to pick. Picking SHALL replace the typed token with one that resolves to exactly that item and SHALL show its chip at once. When no item has exactly the typed name, the list SHALL end with an entry to create a project or a label with that name. A project created this way SHALL be a top-level personal project created through the op log, available offline and converging like any project creation. Inside double quotes no list SHALL open.
+In every field that parses (quick add, the task panel's title, the inline title editor), typing `#` at the start of a word SHALL open a list of projects, and typing `@` at the start of a word SHALL open a list of labels, under the field, filtered by the text typed after the symbol and matching any word of the name regardless of case, accents and spaces. Nested projects SHALL show their path. Arrow keys SHALL move through the list, Enter or Tab SHALL pick the highlighted entry, Esc SHALL close the list and keep the text, and a pointer SHALL be able to pick. Picking SHALL replace the typed token with one that resolves to exactly that item and SHALL show its chip at once. When no item has exactly the typed name, the list SHALL end with an entry to create a project or a label with that name. The create entry SHALL be highlighted only when the user moves to it, with ↓ from the entry before it or with a pointer: ↑ from the first entry SHALL wrap to the last project or label, typing that changes the list SHALL highlight its first entry again, and a list that holds only the create entry SHALL have nothing highlighted, so that Enter adds the task with the token left in the title and Tab leaves the list to the field. A project created this way SHALL be a top-level personal project created through the op log, available offline and converging like any project creation. Inside double quotes no list SHALL open.
 
 #### Scenario: Pick a project with spaces
 - **WHEN** a project "Home renovation" exists and the user types `Paint the hall #ren` in quick add and presses Enter on the highlighted "Home renovation"
@@ -427,6 +447,22 @@ In every field that parses (quick add, the task panel's title, the inline title 
 - **WHEN** the project list is open after `#ho` and the user presses Esc
 - **THEN** the list closes, `#ho` stays in the line, and quick add is not closed
 
+#### Scenario: Up from the first entry does not reach Create
+- **WHEN** a project "ToDo" exists and the user types `Plan week #to` in quick add, presses ↑ and then Enter
+- **THEN** "ToDo" stays highlighted, the line reads `Plan week #ToDo `, and no project is created
+
+#### Scenario: Narrowing the list
+- **WHEN** projects "Tax", "Tea" and "Tennis" exist, the user types `#t`, presses ↓ twice to "Tennis" and then types `e`
+- **THEN** the list shows "Tea", "Tennis" and "Create project “te”", and "Tea" is highlighted
+
+#### Scenario: Only Create on offer
+- **WHEN** no project matches "gardn" and the user types `Rake leaves #gardn` in quick add and presses Enter
+- **THEN** nothing in the list is highlighted, the task is added with the title `Rake leaves #gardn`, and no project is created
+
+#### Scenario: Create chosen deliberately
+- **WHEN** the list shows "ToDo" and "Create project “to”" and the user presses ↓ and then Enter
+- **THEN** a top-level project "to" is created as in "Create a project offline"
+
 ### Requirement: Unmatched tokens are explained
 When the caret leaves a `#token` that resolves to no project, the preview SHALL show a muted chip that says no project matches, or how many projects match when the token is ambiguous, and that the text stays in the title. Activating that chip SHALL open the project list for the token. An `@token` with no matching label SHALL show its chip as a new label.
 
@@ -443,7 +479,7 @@ When the caret leaves a `#token` that resolves to no project, the preview SHALL 
 - **THEN** the label chip reads "New label “urgent”"
 
 ### Requirement: Parsing while editing a title
-The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. Fields of tasks the user cannot edit SHALL not parse.
+The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. A time typed alone (no date phrase, no time that fixes its own date such as `in 2 hours`, no recurrence and no deadline of today) SHALL keep the date the task already has, as the viewer sees it, when that date is after the viewer's logical today and not after a deadline typed in the same edit, and set only its time; the due keeps the task's time zone when it has one, and the due chip SHALL show that date before the commit. A task due on the logical today or earlier, after a deadline typed in the same edit, or with no due date, SHALL get the date quick add gives the same line: the logical today, or the first later day on which the time is still ahead, counted with the viewer's day start. A date, a day word, a relative time or a recurrence typed in the edit SHALL set the date as in quick add. A repeating task SHALL keep its current occurrence's date and its rule. Fields of tasks the user cannot edit SHALL not parse.
 
 #### Scenario: Add a date and a priority while editing
 - **WHEN** a task is titled "Call the bank" and the user appends ` tomorrow p1` in the panel title and presses Enter
@@ -468,6 +504,42 @@ The task panel's title field and the inline title editor SHALL parse the text th
 #### Scenario: Viewer
 - **WHEN** a viewer of a shared project focuses a task title
 - **THEN** the title is not editable and nothing is parsed
+
+#### Scenario: A time alone keeps the date
+- **WHEN** a task titled "Call Anna" is due Friday 2026-10-16, it is 10:00 on 2026-10-09, and the user appends ` at 9` and commits
+- **THEN** the title is "Call Anna" and the task is due `{date: "2026-10-16", time: "09:00"}`, not today or tomorrow, and the due chip read Friday before the commit
+
+#### Scenario: A task due today or overdue
+- **WHEN** it is 10:00 on 2026-10-09 and a task due 2026-10-09, or overdue since 2026-10-01, is edited by appending ` at 9`
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`, the next 09:00 still ahead, never a time already past
+
+#### Scenario: The logical day
+- **WHEN** the day start is 04:00, it is 00:30 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and a task due 2026-10-09 is edited by appending ` at 2am`
+- **THEN** the task is due `{date: "2026-10-10", time: "02:00"}`, still ahead
+
+#### Scenario: A date after a deadline typed in the same edit
+- **WHEN** it is 10:00 on Friday 2026-10-09 and a task due Monday 2026-10-19 is edited by appending ` 9am deadline friday`
+- **THEN** the deadline is 2026-10-16 and the task is due `{date: "2026-10-10", time: "09:00"}`, the quick-add day, because its Monday is after the deadline
+
+#### Scenario: A date before a deadline typed in the same edit
+- **WHEN** a task due Wednesday 2026-10-14 is edited by appending ` 9am deadline friday` on 2026-10-09
+- **THEN** the deadline is 2026-10-16 and the task is due `{date: "2026-10-14", time: "09:00"}`
+
+#### Scenario: A zoned due
+- **WHEN** a task is due 23:30 on 2026-10-16 in America/New_York, the viewer is in UTC (03:30 on the 17th), and the user appends ` at 9`
+- **THEN** the task is due `{date: "2026-10-17", time: "05:00", tz: "America/New_York"}`, 09:00 on the 17th for the viewer
+
+#### Scenario: A day word still moves the date
+- **WHEN** the same task is edited by appending ` tomorrow at 9`
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`
+
+#### Scenario: A task without a date
+- **WHEN** a task with no due date, or with a deadline and no due date, is edited by appending ` at 9` at 10:00 on 2026-10-09
+- **THEN** the task is due `{date: "2026-10-10", time: "09:00"}`, as quick add reads the same line
+
+#### Scenario: A repeating task
+- **WHEN** a task repeating `every week` with its occurrence on 2030-01-07 is edited by appending ` at 7`
+- **THEN** the task is due `{date: "2030-01-07", time: "07:00"}` and still repeats `every week`
 
 ### Requirement: Ordinal weekday phrases
 The parser SHALL recognise an ordinal weekday as a one-off date: an optional article, an ordinal (`first`…`fourth`, `last`, or a number from 1 to 4 with an ordinal suffix such as `2nd`, `2.`, `2º`, `2e`), a weekday name, and optionally `of` with a month name (and optional year) or the bundled "of the month" phrase, each in every active language. The phrase SHALL be removed from the title and SHALL combine with a time like any date.
@@ -944,3 +1016,128 @@ While recognition is on and the window is at least 640 px wide, quick add in a l
 #### Scenario: Recognition off
 - **WHEN** recognition is off in the quick-add settings
 - **THEN** no field button is shown beside the field
+
+### Requirement: A time already past today means tomorrow
+When a quick-add line has a time and no date phrase, no time that fixes its own date (`in 2 hours`), no recurrence start phrase and no deadline of today, and that time is earlier than now on the viewer's logical today, the due date SHALL be the first day after the logical today on which that time is still ahead of now; a time still ahead, or exactly now, SHALL stay today. A day the line names (`today`, `tonight`, a part of the day, a weekday, a date, or a deadline of today such as `by today`) SHALL keep its date even when the time has passed. A recurrence without a date or start phrase SHALL start on its first occurrence on or after that day in that case, so the first occurrence is the first one whose time is still ahead. The comparison SHALL use the viewer's day start: while the wall clock is before the day start, now belongs to the calendar day after the logical today, so a time between midnight and now falls two days after the logical today. A routine run SHALL NOT apply this rule: it reads a line's times against the run's day, so a run that starts late keeps a passed time on that day. The due chip SHALL show the resolved day before the task is saved. Parsing stays pure and offline: the reference date, time and day start come from the device, the result is written as the usual local operation set and converges like any created task.
+
+#### Scenario: A past time is tomorrow
+- **WHEN** it is 16:05 on Friday 2026-10-09 and the user enters `Get milk at 4pm` or `Get milk 4pm`
+- **THEN** the title is `Get milk` and the task is due `{date: "2026-10-10", time: "16:00"}`
+
+#### Scenario: A time still ahead is today
+- **WHEN** it is 15:59 on 2026-10-09 and the user enters `Get milk at 4pm`
+- **THEN** the task is due `{date: "2026-10-09", time: "16:00"}`
+
+#### Scenario: Exactly now and one minute past
+- **WHEN** the user enters `Get milk at 4pm` at 16:00, and again at 16:01, on 2026-10-09
+- **THEN** the first task is due 2026-10-09 and the second 2026-10-10, both at 16:00
+
+#### Scenario: An explicit today stays today
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Get milk today 4pm`, or `Call tonight at 7pm` at 20:00
+- **THEN** the task is due on 2026-10-09 at the typed time, which is overdue
+
+#### Scenario: A relative time is unchanged
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call in 2 hours`
+- **THEN** the task is due `{date: "2026-10-09", time: "18:05"}`
+
+#### Scenario: A recurrence starts on its next occurrence still ahead
+- **WHEN** it is 16:05 on Friday 2026-10-09 and the user enters `Stretch every day at 4pm`, or at 10:00 `Gym every friday at 7am`
+- **THEN** the first is due `{date: "2026-10-10", time: "16:00"}` with the rule `every day`, and the second `{date: "2026-10-16", time: "07:00"}` with the rule `every friday`
+
+#### Scenario: A start phrase keeps its date
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Stretch every day starting today at 4pm`
+- **THEN** the task is due `{date: "2026-10-09", time: "16:00"}` with the rule `every day`
+
+#### Scenario: The day start
+- **WHEN** the day start is 04:00, it is 01:00 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and the user enters `Call at 4pm` or `Call at 2am`
+- **THEN** the task is due on 2026-10-10 at 16:00 or 02:00, and the chip reads Tomorrow
+
+#### Scenario: A time between midnight and now before the day start
+- **WHEN** the day start is 04:00, it is 01:00 on Saturday 2026-10-10 so the logical today is Friday 2026-10-09, and the user enters `Call at 12:30am`
+- **THEN** the task is due `{date: "2026-10-11", time: "00:30"}`, the first 00:30 still ahead
+
+#### Scenario: A deadline of today names the day
+- **WHEN** it is 10:00 on 2026-10-09 and the user enters `Call 9am by today` or `Call at 9am by tonight`
+- **THEN** the task is due `{date: "2026-10-09", time: "09:00"}` with the deadline 2026-10-09, not a due date after its deadline
+
+#### Scenario: A routine run reads times against the run's day
+- **WHEN** a routine scheduled at 09:00 runs late, at 12:00 on 2026-10-21, and its Create tasks step reads the line `Standup at 9:30`
+- **THEN** the task is due `{date: "2026-10-21", time: "09:30"}`, the run's day, on the server and in a device run alike
+
+#### Scenario: The device's time zone
+- **WHEN** the device is in Tokyo and it is 07:05 UTC on 2026-10-09 (16:05 there), and the user enters `Get milk at 4pm`
+- **THEN** the task is due `{date: "2026-10-10", time: "16:00"}`, where a device in UTC would make it today
+
+#### Scenario: The chip shows the resolved day
+- **WHEN** it is 16:05 and the user types `Get milk at 4pm` in quick add
+- **THEN** before saving, the due chip reads Tomorrow with the time
+
+#### Scenario: Offline
+- **WHEN** the device is offline at 16:05 and the user enters `Get milk at 4pm`
+- **THEN** the task is created locally due tomorrow at 16:00 and uploads when the device reconnects, converging like any created task
+
+### Requirement: Floating pickers in quick add in a list
+In quick add in a list on the web, the calendar of the calendar button SHALL open as a floating panel on the overlay surface, anchored under the button and kept inside the viewport, over the list rather than pushing it down. The quick add line SHALL count as inside the panel, so a press in its field or a move between its buttons keeps it open. A press outside the line and the panel, or the focus leaving both, SHALL close it, so it never covers the focused control; Escape anywhere in the line or the panel and the button SHALL close it too, and Escape inside the panel SHALL return the focus to the field. A pick SHALL keep it open, showing the picked day. The field SHALL keep the focus while the panel is used with a pointer, and the panel's controls SHALL come after the field's buttons in keyboard order. The suggestions opened by the Priority, Project and Label buttons SHALL open anchored to the button that opened them, for as long as they are the suggestions of the token that button started; suggestions for a token typed by hand SHALL open under the field. The phone's quick add sheet and the quick-add palette keep their pickers in place. The pickers write only the line, so they have no offline or convergence behaviour of their own.
+
+#### Scenario: Calendar floats under its button
+- **WHEN** the user types `Plan the trip` in Today's quick add and clicks the calendar button
+- **THEN** the calendar opens on a floating surface under the button, the list below stays where it was, and the field keeps focus
+
+#### Scenario: Tabbing out closes the calendar
+- **WHEN** the calendar of a list's quick add is open and the user tabs past its last control
+- **THEN** the calendar closes, so the control that receives the focus is not covered
+
+#### Scenario: A press in the field keeps the calendar
+- **WHEN** the calendar of a list's quick add is open and the user clicks in the field to fix a typo
+- **THEN** the calendar stays open
+
+#### Scenario: A press outside closes the calendar
+- **WHEN** the calendar of a list's quick add is open and the user clicks on the page outside it
+- **THEN** the calendar closes and the line keeps its text
+
+#### Scenario: Priority next to the flag
+- **WHEN** the user types `Call the bank` and clicks the Priority button
+- **THEN** the levels open under the Priority button, and picking `p1` makes the line read `Call the bank p1`
+
+#### Scenario: A typed token
+- **WHEN** the user types `Buy primer #` in the line
+- **THEN** the projects open under the field
+
+### Requirement: Assignee token
+In every quick add (the list's line, a section's add row, the phone's sheet, the command bar's Add mode and each line of a multi-line paste), a whitespace-separated token of `&` followed by letters, digits, `.`, `_`, `-` or `'` (a trailing comma dropped) SHALL name the task's assignee among the members of its target project: the line's `#project`, else the project the field adds to. A member SHALL answer to their whole name without spaces, its first word and the part of their email before `@`, ignoring case and accents; one exact match SHALL win, else one prefix match. The first `&` token that names a member SHALL set the assignee, be removed from the title and be previewed as a dismissible chip reading the member's name; every other `&` token SHALL stay in the title. Without a target project, or when the target is not shared, `&` tokens SHALL stay in the title with no chip. In a shared target, a token that names nobody or several members SHALL stay in the title with a grey chip that says so without naming anyone. Only members of projects the field offers SHALL ever be matched, so a name from another workspace never resolves. A `&` alone or inside a word SHALL be text. Dismissal and double quotes SHALL apply as to every token. Typing `&` SHALL list the target project's members, narrowed as typed, while it has any, with no Create entry; picking one SHALL insert a token that names exactly that member. The command bar SHALL show an Assignee row when the line sets one. The assignee SHALL be written as the task's `assignee_id` in the task's creating batch, offline included, and the server's membership check SHALL apply as to any assignment. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors.
+
+#### Scenario: Assign while adding
+- **WHEN** the user is in the shared project "Flat", whose members include Vanessa Rossi, and enters `Take out the bins tomorrow &vanessa`
+- **THEN** the task "Take out the bins" is due tomorrow and assigned to Vanessa Rossi, and the preview showed a chip reading "Vanessa Rossi"
+
+#### Scenario: The line's project decides
+- **WHEN** the user is in the shared project "Office", whose members include Vanessa Bianchi, and enters `#flat Water plants &vanessa`
+- **THEN** the task goes to "Flat" assigned to Vanessa Rossi, and `&vanessa #flat` gives the same task
+
+#### Scenario: Prefix, first name and email name
+- **WHEN** "Flat" has Sam Lee (sam's email starts with `sl@`) and Samira Haddad, and the user enters `Bins &sam`, `Bins &sl` or `Bins &samira`
+- **THEN** the first two assign Sam Lee and the third Samira Haddad, while `Bins &sa` assigns nobody, keeps `&sa` in the title and shows "2 members match “sa”"
+
+#### Scenario: Nobody else to assign
+- **WHEN** the user enters `Bins &vanessa` in the Inbox, in Today without a `#project`, or in a project that is not shared
+- **THEN** the title is `Bins &vanessa`, nobody is assigned and no chip is shown
+
+#### Scenario: Another project's member
+- **WHEN** Vanessa Bianchi is a member of "Office" only and the user enters `Call &bianchi` in "Flat"
+- **THEN** nobody is assigned, the title keeps `&bianchi` and the grey chip says no member matches
+
+#### Scenario: Not a token
+- **WHEN** the user enters `Fish & chips for R&D` in "Flat"
+- **THEN** the title is unchanged and no chip is shown
+
+#### Scenario: Suggestions
+- **WHEN** the user types `Bins &va` in "Flat"
+- **THEN** a list under the field offers Vanessa Rossi, and Enter turns the line into `Bins &Vanessa ` with her chip
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user enters `Bins &vanessa` in "Flat"
+- **THEN** the task appears assigned to Vanessa at once, survives a reload, and uploads with its assignee in the next successful sync
+
+#### Scenario: Same in both parsers
+- **WHEN** an assignee line of the shared vectors is parsed by the web and the server parsers with the same members
+- **THEN** both give the same title and assignee

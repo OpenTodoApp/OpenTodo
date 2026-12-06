@@ -3,6 +3,7 @@
 // the shared ActionMenu so its items, pickers, shortcuts and disabled reasons work
 // like every other object menu. Moves and assignments go through the review (D6).
 import { useFeatures } from '../../lib/features'
+import { onForTasks, useWorkspaceOfTask } from '../../lib/allWorkspaces'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
@@ -19,11 +20,12 @@ import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
+import { duplicateTask } from '../../lib/templates'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, Dialog, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
-import { DateField } from '../datetime/DateField'
+import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
@@ -294,6 +296,8 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ...(editTitle ? [{ kind: 'action' as const, id: 'edit-title', label: t('Edit'), icon: 'pencil' as const, shortcut: keysOf('list.edit-inline'), closeBeforeSelect: true, onSelect: () => editTitle(ids[0]) }] : []),
     ...(showDetails ? [{ kind: 'action' as const, id: 'show-details', label: shown ? t('Hide details') : t('Show details'), icon: 'chevron-down' as const, shortcut: keysOf(shown ? 'list.collapse' : 'list.expand'), onSelect: () => showDetails(ids[0]) }] : []),
     ...(openDetails ? [{ kind: 'action' as const, id: 'open-details', label: t('Open details'), icon: 'chevron-right' as const, shortcut: keysOf('list.open'), onSelect: () => openDetails(ids[0]) }] : []),
+    // Duplicate (row-duplicate, GitHub issue #2490): the task page's action and Shift+D, with its open subtasks.
+    ...(editTitle ? [{ kind: 'action' as const, id: 'duplicate', label: t('Duplicate'), icon: 'copy' as const, shortcut: keysOf('list.duplicate'), onSelect: () => { act(duplicateTask(ids[0])) } }] : []),
   ]
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
@@ -379,6 +383,8 @@ function useBulkData(ids: readonly string[]): Data {
   const energy = energyLevelsOn(prefs)
   const habits = useHabitsEnabled()
   const on = useFeatures()
+  // In All workspaces the tasks' own workspaces decide (all-workspaces D5).
+  const of = useWorkspaceOfTask()
   const slot = useSlotState(ids.length === 1 ? ids[0] : '')
   const review = useReviewRow()
   const today = useToday()
@@ -386,7 +392,7 @@ function useBulkData(ids: readonly string[]): Data {
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !on('time-tracking'), focusOff: !on('focus') }
+  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**
@@ -427,7 +433,7 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
         else bulkDialog.set({ kind: 'review', title, plan: p })
       })
     },
-    pickDate: () => bulkDialog.set({ kind: 'date', ids, n }),
+    pickDate: () => bulkDialog.set({ kind: 'date', ids }),
     schedule: touch && ids.length === 1 ? () => openRowSchedule(ids[0]) : undefined,
     editTitle,
     openDetails,
@@ -435,7 +441,7 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
     expandedId,
     reorder,
     why,
-  }, besideRow), [ids, data, besideRow, touch, n, reorder, why, editTitle, openDetails, showDetails, expandedId])
+  }, besideRow), [ids, data, besideRow, touch, reorder, why, editTitle, openDetails, showDetails, expandedId])
   // One task on a phone: the sheet is named and headed by the task, not by "1 task" (phone-delight D4).
   const preview = useContext(RowPreviewContext)
   const only = preview && ids.length === 1 && data.tasks.length === 1 ? data.tasks[0] : null
@@ -451,7 +457,7 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
  * or the date for "Pick a date…". Held here and rendered by the Shell's host, not
  * by the menu, because a row's menu unmounts as it closes (issue 839).
  */
-type BulkDialog = { kind: 'review'; title: string; plan: ReviewPlan } | { kind: 'date'; ids: readonly string[]; n: number }
+type BulkDialog = { kind: 'review'; title: string; plan: ReviewPlan } | { kind: 'date'; ids: readonly string[] }
 const bulkDialog = createStore<BulkDialog | null>('bulkDialog', null)
 
 /** Renders the menu's follow-up dialog when one is asked. Mounted once by the Shell. */
@@ -460,11 +466,7 @@ export function BulkDialogHost() {
   const close = () => bulkDialog.set(null)
   if (!d) return null
   if (d.kind === 'review') return <Suspense fallback={null}><BulkReview title={d.title} plan={d.plan} onClose={close} /></Suspense>
-  return (
-    <Dialog title={t('Date for {tasks}', { tasks: tasksWord(d.n) })} onClose={close}>
-      <DateField label={t('Date')} autoFocus value={null} onChange={(iso) => { close(); if (iso) void runBulk(d.ids, { kind: 'due', pick: iso }) }} />
-    </Dialog>
-  )
+  return <DateForTasksDialog key={d.ids.join()} ids={d.ids} onClose={close} onPick={(iso) => { void runBulk(d.ids, { kind: 'due', pick: iso }) }} />
 }
 
 
@@ -531,7 +533,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
   if (!shown) return null
   return (
     <div data-selection-dock style={box ? { left: box.left, right: "auto", width: box.width } : undefined}
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--toast-lift,4.25rem)-0.25rem+var(--safe-bottom))] z-30 flex justify-center px-4 md:bottom-[calc(1.25rem+var(--safe-bottom))] md:px-8">
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--toast-lift,4.25rem)-0.25rem+var(--safe-bottom))] z-panel flex justify-center px-4 md:bottom-[calc(1.25rem+var(--safe-bottom))] md:px-8">
       <div className="pointer-events-auto flex w-full max-w-[40rem] items-center gap-2 rounded-control border border-default bg-selected px-3 py-1.5 text-body shadow-2" data-selection-bar>
         <span role="status" className="min-w-0 flex-1 font-medium text-strong">{t('{count} selected', { count: ids.length })}</span>
         {ids.length > 0 && (menu

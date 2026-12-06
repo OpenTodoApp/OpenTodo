@@ -4,12 +4,11 @@
 // completed tasks and row properties, and live results from the view runner. A
 // dashboard is rendered by DashboardView instead.
 import { useDropSelect, useRevealSelected } from './task-list/useDropSelect'
-import { Button, EmptyState, IconButton, PageBody, PageHeader } from '../ui'
+import { Button, EmptyState, ErrorText, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { parse } from '../lib/filter'
 import { GROUP_BY_OPTIONS, SORT_BY_OPTIONS, type View } from '../lib/types'
 import { displayOptions, runView, updateView, viewOptions, type ViewPatch } from '../lib/views'
-import { setFavourite } from '../lib/favourites'
 import { DashboardView } from './DashboardView'
 import { ViewMark, ViewMenu } from './ViewsView'
 import { useListKeys, type KeyRow } from './useListKeys'
@@ -240,7 +239,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
     <PageBody width="list">
           <PageHeader title={<ViewsCrumb name={view.name} />} meta={count !== null ? count : undefined} help="saved-filter"
             leading={view.icon ? <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><ViewMark view={view} /></span> : undefined}
-            actions={<IconButton icon={view.pinned ? 'pin-off' : 'pin'} size="sm" label={view.pinned ? t('Unpin') : t('Pin')} onClick={() => act(setFavourite('view', view.id, !view.pinned))} />}
+            // Pin and Unpin are items of the view's menu: no button of their own (header-diet).
             menu={<ViewMenu view={view} print={display.layout !== 'board'} />} />
 
           <ViewToolbar sortFields={ctx.fields} query={view.query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={display}
@@ -260,7 +259,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
               message={(
                 <div id="view-message" className="min-h-5 px-1 pt-1 text-meta" aria-live="polite">
                   {message ? (
-                    <p role="alert" className="text-danger">{message}</p>
+                    <ErrorText size="inherit">{message}</ErrorText>
                   ) : dirty ? (
                     <p className="text-faint" data-kbd-hint>{t('Enter saves the query for every device · Esc discards the change')}</p>
                   ) : result.ok && result.warnings.length > 0 ? (
@@ -269,7 +268,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
                 </div>
               )} />
           )}
-          {!filterOpen && message && <p role="alert" className="mb-2 px-1 text-meta text-danger">{message}</p>}
+          {!filterOpen && message && <ErrorText className="mb-2 px-1">{message}</ErrorText>}
 
           {result.ok && rows.length === 0 && (
             <div data-empty-state="saved-view">

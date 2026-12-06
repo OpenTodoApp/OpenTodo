@@ -8,7 +8,7 @@ import { addPhotos, confirmPhotoNote, MAX_PHOTOS, PHOTO_MESSAGES, photoNoteConfi
 import { t } from '../../lib/i18n'
 import { useAction } from '../../lib/useAction'
 import { elapsedLabel } from '../../lib/voice/ramble'
-import { Button, Icon, Tooltip } from '../../ui'
+import { Button, ErrorText, Icon, Tooltip } from '../../ui'
 import { rambleAnnouncement, useRamble } from './useRamble'
 
 export interface CaptureProps {
@@ -186,7 +186,7 @@ export function CaptureStrip(p: CaptureStripProps) {
           ))}
         </ul>
       )}
-      {p.error && <p role="alert" className="text-meta text-danger" data-assistant-photo-error>{p.error}</p>}
+      {p.error && <ErrorText data-assistant-photo-error>{p.error}</ErrorText>}
     </div>
   )
 }

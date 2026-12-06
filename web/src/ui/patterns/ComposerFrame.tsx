@@ -33,7 +33,7 @@ export interface ComposerFrameProps extends Omit<HTMLAttributes<HTMLDivElement>,
 export function ComposerFrame({ children, above, below, tools, end, send, className, ...rest }: ComposerFrameProps) {
   return (
     <div {...rest} data-composer-frame
-      className={`rounded-card border border-input bg-surface focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-focus${className ? ` ${className}` : ''}`}>
+      className={`rounded-card border border-input bg-surface${className ? ` ${className}` : ''}`}>
       {above}
       <div className="px-3 pt-2">{children}</div>
       {below && <div className="px-3">{below}</div>}

@@ -15,7 +15,7 @@ import { memberName, useCurrentUserId } from '../lib/sharing'
 import type { ActivityEvent } from '../lib/types'
 import { fetchWorkspaceActivity, filterWorkspace, NO_FILTER, useWorkspaceEvents, readFilter, writeFilter, type WorkspaceFilter } from '../lib/workspaceActivity'
 import { Partition } from '../lib/workspaces'
-import { Button, Input, PageBody, PageHeader, Skeleton, Tooltip } from '../ui'
+import { Button, ErrorText, Input, PageBody, PageHeader, Skeleton, Tooltip } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { KindsMenu } from './KindsMenu'
 import { navigate } from './router'
@@ -171,7 +171,7 @@ export default function WorkspaceActivity({ id }: { id: string }) {
           {state_ === 'loading' ? t('Fetching older activity…') : t('Load older activity')}
         </Button>
       )}
-      {state_ === 'error' && <p className="mt-2 text-meta text-danger">{t('Older activity could not be loaded.')}</p>}
+      {state_ === 'error' && <ErrorText className="mt-2">{t('Older activity could not be loaded.')}</ErrorText>}
     </PageBody>
   )
 }

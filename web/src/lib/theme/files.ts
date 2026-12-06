@@ -7,6 +7,7 @@ import { t } from '../i18n'
 import { MAX_THEME_BYTES, THEME_FORMAT, validateTheme, type ThemeDocument, type ThemeError } from './format'
 import { newThemeId, uniqueName } from './custom'
 import { stripJsonc } from './jsonc'
+import type { ThemeLinkResult } from './link'
 
 /** The largest theme file the importer reads (design D11). */
 export const MAX_THEME_FILE_BYTES = 64 * 1024
@@ -113,4 +114,16 @@ export function withoutFileKeys(doc: ThemeDocument): ThemeDocument {
   const { $schema: _s, tokens, ...rest } = doc
   void _s
   return tokens && Object.keys(tokens).length ? { ...rest, tokens } : rest
+}
+
+/** Why a theme link cannot be read, in words (theme-links "Theme link format"). */
+export function describeLinkError(r: Extract<ThemeLinkResult, { ok: false }>): string {
+  switch (r.code) {
+    case 'version': return t('This theme link needs a newer version of OpenTodo.')
+    case 'incomplete': return t('The theme link is incomplete. Copy it again.')
+    case 'too-large': return t('The theme link is too large.')
+    case 'kinds': return t('A theme link holds one theme, or one light and one dark theme.')
+    case 'browser': return t('This browser cannot read theme links. Download the theme and import it instead.')
+    case 'document': return describeThemeError(r.error ?? 'json', r.path ?? '')
+  }
 }

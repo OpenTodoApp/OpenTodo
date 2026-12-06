@@ -10,6 +10,7 @@
 // the first tap after a key, 200 ms with a 2,000-row list on a mid-range phone (#1761).
 
 import { fromHardwareKeyboard } from './keyboardSeen'
+import { resettable } from './moduleState'
 
 export const TAP_ATTR = 'data-tap'
 
@@ -17,6 +18,12 @@ export const TAP_ATTR = 'data-tap'
 export function isTap(pointerType: string): boolean {
   return pointerType === 'touch'
 }
+
+let lastTouch = false
+resettable('inputMode', () => { lastTouch = false })
+
+/** Whether the last input was a finger (a tap), not a key, a mouse or a pen (state-fixes: an overlay a tap opened rests on itself). */
+export const lastInputWasTap = (): boolean => lastTouch
 
 /** Marks what taps focus, and unmarks it on a hardware key or another pointer; returns the stop. */
 export function watchInputMode(doc: Document = document): () => void {
@@ -37,12 +44,14 @@ export function watchInputMode(doc: Document = document): () => void {
   const onPointer = (e: PointerEvent) => {
     if (!e.isTrusted) return
     touch = isTap(e.pointerType)
+    lastTouch = touch
     if (touch) mark(doc.activeElement)
     else unmark()
   }
   const onKey = (e: KeyboardEvent) => {
     if (!fromHardwareKeyboard(e)) return
     touch = false
+    lastTouch = false
     unmark()
   }
   const onFocus = (e: FocusEvent) => {

@@ -17,9 +17,9 @@ From 768 px wide the shell SHALL fill the viewport height with the sidebar and t
 - **THEN** it fails if more than three elements can scroll vertically, naming the screen and the extra element
 
 ### Requirement: Sidebar structure
-The sidebar SHALL show, top to bottom: the workspace control (the current workspace's picture and name, opening the workspace switcher, see "Workspace picture") with a search button beside it (search and commands), the primary destinations Inbox, Today, Upcoming, Calendar (Day or Week, as last used) pinned at the top; then, in one scroller, a "More" group collapsed by default (Anytime, Someday, Assigned to me, Completed, Updates, Locations, Trash, New view, Ask when available), the Favourites group when the user has pinned anything in the current workspace, then Projects, Labels and Views, each collapsible with its state remembered on the device and its item count on the header while collapsed; then one pinned footer row holding the account (avatar and name, opening the account menu), the assistant launcher when the assistant is available, notifications and the sync status; then, under it, the brand line (see "Brand line in the sidebar footer"). Every group, row and count SHALL be those of the current workspace. On a device that has not stored a state for a group, Projects SHALL start open and Labels and Views SHALL start closed. From 768 px with a fine pointer, More SHALL instead be a row after the primary destinations that opens a menu of those destinations, carrying the same marker on the row. The Views group SHALL be shown only once the user has a saved view in the current workspace and the Labels group only once the user has a label there; an empty group shows nothing, not a placeholder sentence.
+The sidebar SHALL show, top to bottom: the workspace control (the current workspace's picture and name, opening the workspace switcher, see "Workspace picture") with a search button beside it (search and commands), pinned at the top; then, in one scroller, the primary destinations Inbox, Today, Upcoming, Anytime, Calendar (Day, Week, Month, Quarter or Plan, as last used) and Views, then a "More" group collapsed by default (Completed, Review, Statistics, Focus, Habits while on, Updates when a project is shared, Locations, Routines, Trash, New view, Ask when available), the Favourites group when the user has pinned anything in the current workspace, then Projects, Labels and Views, each collapsible with its state remembered on the device and its item count on the header while collapsed; then one pinned footer row holding the account (avatar and name, opening the account menu), the assistant launcher when the assistant is available, notifications; then, under it, the brand line (see "Brand line in the sidebar footer"), whose place the sync status takes while it needs attention (see "Sync status is quiet"). Every group, row and count SHALL be those of the current workspace. On a device that has not stored a state for a group, Projects SHALL start open and Labels and Views SHALL start closed. From 768 px with a fine pointer, More SHALL instead be a row after the primary destinations that opens a menu of those destinations, carrying the same marker on the row. Only the workspace control, and the footer with the day's schedule above it, SHALL be pinned, so promoted destinations never take the scroller's room; on a screen where everything fits, nothing scrolls. The Views group SHALL be shown only once the user has a saved view in the current workspace and the Labels group only once the user has a label there; an empty group shows nothing, not a placeholder sentence.
 
-Outside Open Loops first, the primary destinations SHALL be listed in the user's destination order (`appearance-preferences` "Primary destination order"); the table below gives the default order.
+The primary destinations SHALL be the same six in every "How you work" mode, within the interface budget of six (`web/src/app/budget.json`), and SHALL be listed in the user's destination order (`appearance-preferences` "Primary destination order"); the list above gives the default order. All projects is opened from the Projects group's "All" action and `g Shift+P`, not from a seventh destination. Waiting, Someday and Assigned to me are built-in views on the Views page (`custom-views` "Built-in views"), pinned to Favourites like any view; the Loop home, Next, the Daily check and the Calendar's Year are not destinations (their addresses open Today, Anytime, Today and Month).
 
 Counts SHALL follow the user's sidebar counts preference (`appearance-preferences` "Sidebar counts preference").
 
@@ -35,18 +35,11 @@ With every count on:
 
 Every row that has a count SHALL carry it in its accessible name. The unread badges of shared projects and of Updates are governed by `activity-feed` and are unchanged. The workspace control SHALL carry one accent dot while another workspace has unread updates, with the workspace names in its tooltip and accessible name.
 
-The primary destinations and the More group SHALL depend on the user's "How you work" preference:
-
-| Preference | Primary destinations | More group |
-| --- | --- | --- |
-| `lists` and `companion` | Inbox, Today, Upcoming, Calendar (Day or Week, as last used) | Loop home, Next, Waiting, Anytime, Someday, Assigned to me, Completed, Updates, Locations, Trash, New view, Review, Statistics, Ask when available |
-| `first` | Loop home, Inbox, Today, Next, Waiting, Review | Upcoming, Calendar, Anytime, Someday, Assigned to me, Completed, Updates, Locations, Trash, New view, Statistics, Ask when available |
-
-In `first` mode the primary destinations SHALL never exceed six and SHALL keep the order above. Promoted destinations SHALL be listed in the More group, and the stored promotion list and destination order SHALL be kept unchanged. The workspace control is not a destination and SHALL not count against the six.
+Promoted destinations (`appearance-preferences` "Sidebar destinations preference") SHALL follow the six and leave the More group. The workspace control is not a destination and SHALL not count against the six. A stored promotion or order entry naming a destination that no longer exists SHALL be ignored and kept in the row unchanged.
 
 #### Scenario: Default sidebar
 - **WHEN** a user with projects, labels, saved views and no favourites opens the app on a 1280×800 screen on a device that never stored a group state
-- **THEN** the workspace control, five primary destinations and the More group are visible above Projects (open), Labels (closed, "Labels 3") and Views (closed, "Views 2"), no Favourites group is shown, the footer is one row that is visible without scrolling, and only the middle part scrolls when the project tree is long
+- **THEN** the workspace control, six primary destinations and the More group are visible above Projects (open), Labels (closed, "Labels 3") and Views (closed, "Views 2"), no Favourites group is shown, the footer is one row that is visible without scrolling, and only the part between the workspace control and the footer scrolls when the project tree is long
 
 #### Scenario: One workspace
 - **WHEN** an account that never created a workspace opens the app
@@ -58,15 +51,15 @@ In `first` mode the primary destinations SHALL never exceed six and SHALL keep t
 
 #### Scenario: Only two numbers at rest
 - **WHEN** the same user has 8 Inbox tasks, 10 due today, projects with open tasks, labels in use and saved views with matches, and nothing is hovered or focused
-- **THEN** the only visible counts in the sidebar are "8" on Inbox and "10" on Today (plus the item counts on the closed Labels and Views headers), and the Upcoming row shows no number
+- **THEN** the only visible counts in the sidebar are "8" on Inbox and "10" on Today (plus the item counts on the closed Labels and Views headers), and the Upcoming and Anytime rows show no number
 
 #### Scenario: Labels are reachable
 - **WHEN** the user has forty projects and three labels
 - **THEN** scrolling the middle part of the sidebar reaches the Labels group, and nothing inside it scrolls separately
 
 #### Scenario: Promote a destination
-- **WHEN** the user turns on "Show in sidebar" for Someday in Settings → Appearance
-- **THEN** Someday appears among the primary destinations on every device of that user after sync, and leaves the More group
+- **WHEN** the user turns on "Show in sidebar" for Completed in Settings → Appearance
+- **THEN** Completed appears after the six primary destinations on every device of that user after sync, and leaves the More group
 
 #### Scenario: Collapse a group
 - **WHEN** the user has six saved views and collapses the Views group, then reloads the app on the same device
@@ -82,11 +75,11 @@ In `first` mode the primary destinations SHALL never exceed six and SHALL keep t
 
 #### Scenario: More open on a phone
 - **WHEN** a user with 25 projects opens the drawer on a 390×640 phone, opens More and swipes up on the drawer
-- **THEN** the drawer's scroller, which holds More and the groups below it, scrolls and reaches the last project, the workspace control, the primary destinations and the footer stay in place, and the page behind the drawer does not move
+- **THEN** the drawer's scroller, which holds the primary destinations, More and the groups below it, scrolls and reaches the last project, the workspace control and the footer stay in place, and the page behind the drawer does not move
 
 #### Scenario: More on a desktop
 - **WHEN** a user on a 1280×600 screen with a mouse selects More
-- **THEN** a menu lists the More destinations below the row, the projects keep their place in the scroller, choosing Someday opens it and closes the menu, and the More row is marked current while Someday is open
+- **THEN** a menu lists the More destinations below the row, the projects keep their place in the scroller, choosing Completed opens it and closes the menu, and the More row is marked current while Completed is open
 
 #### Scenario: No empty groups
 - **WHEN** a new account with no saved view and no label opens the app
@@ -98,11 +91,15 @@ In `first` mode the primary destinations SHALL never exceed six and SHALL keep t
 
 #### Scenario: Open Loops first sidebar
 - **WHEN** a user picks Open Loops first and opens the app on a 1280×800 screen
-- **THEN** the primary destinations are Loop home, Inbox, Today, Next, Waiting and Review in that order, Upcoming and Calendar are in the More group, the workspace control sits above them without counting as a seventh, and the Review entry carries its rhythm marker as a dot
+- **THEN** the primary destinations are Inbox, Today, Upcoming, Anytime, Calendar and Views, as in every mode, and the Review entry is in the More group with its rhythm marker as a dot
 
 #### Scenario: Promotions kept across modes
-- **WHEN** a user who promoted Someday switches to Open Loops first and later back to Companion
-- **THEN** Someday is in the More group while in Open Loops first, and is a primary destination again after switching back, on every device after sync
+- **WHEN** a user who promoted Completed switches to Open Loops first and later back to Companion
+- **THEN** Completed follows the six primary destinations in both modes, on every device after sync, and the stored promotion list is unchanged
+
+#### Scenario: A removed destination was promoted
+- **WHEN** a user had promoted Loop home, Next and Someday before this version and opens the app
+- **THEN** the primary destinations are the six, Someday is listed in the Favourites group as a pinned built-in view, nothing names the Loop home or Next, and the stored promotion list is unchanged
 
 #### Scenario: Unread in another workspace
 - **WHEN** the user is in "Personal" and a shared project in "Work" receives activity the user has not seen
@@ -129,14 +126,18 @@ In `first` mode the primary destinations SHALL never exceed six and SHALL keep t
 - **THEN** the "Home" row reads 9, and expanding it shows 2 on "Home" and 3 and 4 on its sub-projects
 
 #### Scenario: Reordered destinations
-- **WHEN** a Companion user who promoted Someday moved Today above Inbox and Someday above Upcoming in Settings → Appearance
-- **THEN** the primary destinations read Today, Inbox, Someday, Upcoming, Calendar on every device after sync, and in Open Loops first they read Loop home, Inbox, Today, Next, Waiting, Review
+- **WHEN** a user moved Today above Inbox and Views above Upcoming in Settings → Appearance
+- **THEN** the primary destinations read Today, Inbox, Views, Upcoming, Anytime, Calendar on every device after sync, in every "How you work" mode
+
+#### Scenario: Many destinations on a short screen
+- **WHEN** a user who promoted every destination, pinned favourites and has fourteen projects, labels and saved views opens the app on a 1024×600 screen with a mouse, or opens the drawer on a 390×640 phone
+- **THEN** scrolling the sidebar moves the destinations up with the groups and reaches the last favourite and the last project, each can be clicked, the workspace control and the footer stay on screen, and the page itself does not scroll
 
 ### Requirement: Page template
 Every view SHALL render a page header and, below it, its content, inside one inset content surface (precision-shell D1). There SHALL be two page heads:
 
-- A **day page** (Today and Upcoming) SHALL have a top row with the sidebar toggle on the left and the page's actions on the right, then the title at the display step with its lead line (the date and the day's totals) beside it at the prose step, in the muted tone, then an optional briefing at the prose step: one or two sentences about the day.
-- Every other page SHALL have a **compact header**, one 46 px row: the sidebar toggle, then the title at the header title step (a colour dot or icon, or a breadcrumb, before it), then the lead line (the page's meta: totals, members and role, a count, a read-only note) in the muted tone at the metadata size beside the title, then at most two visible actions, an overflow menu for the rest and the Help action at the right.
+- A **day page** (Today and Upcoming) SHALL have one row, the page row's height under the room above the header: the title at the display step with its lead line (the date and the day's totals) beside it at the prose step, in the muted tone, and the page's actions at the row's end; then an optional briefing at the prose step: one or two sentences about the day. A day page SHALL have no row above its title.
+- Every other page SHALL have a **compact header**, one 40 px row (the page row) under the room above the header: the title at the header title step (a colour dot or icon, or a breadcrumb, before it), then the lead line (the page's meta: totals, members and role, a count, a read-only note) in the muted tone at the metadata size beside the title, then at most two visible actions, an overflow menu for the rest and the Help action at the right.
 
 A second header row MAY hold the page's view tabs or filter chips on the left and its view tools (filter, display, panel) on the right. The header SHALL stay visible while the content scrolls. Content SHALL use the full width of the content surface, with the same side padding on every page, so every page's title and first row start at the same horizontal position; a settings or form page keeps its fields at 42 rem from that left edge. A board or a timeline scrolls sideways inside the surface rather than widening it, and switching a project between list, board and timeline SHALL not move its title or actions.
 
@@ -150,7 +151,7 @@ When the panel opens as a column, the content surface SHALL narrow by the panel'
 
 #### Scenario: A lead line under the title
 - **WHEN** Today is opened on a 1280 px screen with 5 h 15 m planned and 40 m tracked
-- **THEN** the top row holds the sidebar toggle and the page's actions, and "Today" is at the display step with "Wednesday 21 October · 5 h 15 m planned · 40 m tracked" beside it in the muted tone
+- **THEN** one row holds "Today" at the display step with "Wednesday 21 October · 5 h 15 m planned · 40 m tracked" beside it in the muted tone and the page's actions at its end, with no row above it
 
 #### Scenario: Centred on a wide screen
 - **WHEN** Today is open with the panel closed on a 2560 px screen with the sidebar at its default width
@@ -210,7 +211,7 @@ When the panel opens as a column, the content surface SHALL narrow by the panel'
 
 #### Scenario: Compact header on a tool page
 - **WHEN** a project, the Inbox or Settings is open on a 1440 px screen
-- **THEN** the header is one 46 px row: the sidebar toggle, the title at 14 px with its dot or icon, the lead line beside it, then the actions, the overflow menu and Help at the right
+- **THEN** the header is one 40 px row, 8 px below the content surface's top edge: the title at 14 px with its dot or icon, the lead line beside it, then the actions, the overflow menu and Help at the right
 
 ### Requirement: No desktop top bar
 From 768 px wide the shell SHALL have no bar above the content column; search SHALL be a button beside the app name in the sidebar, notifications, sync status and help SHALL live in the sidebar footer, and page actions in the page header. Below 768 px a bar SHALL show the menu button, the page title and up to two page actions, with the remaining actions in an overflow menu. On a day page (Today, Upcoming) the bar SHALL show no title and no dividing line, since the page shows its own head (see "Page template"). On a page that offers Back (the task page, a nested page) Back SHALL take the menu button's place.
@@ -232,27 +233,47 @@ From 768 px wide the shell SHALL have no bar above the content column; search SH
 - **THEN** the bar starts with Back, named "Back to the list", and has no menu button
 
 ### Requirement: Sync status is quiet
-Sync status SHALL be a dot in the sidebar footer, green when synced, animated while syncing, grey when offline and red on error, with the text ("Synced", "3 pending", "Offline") in its tooltip and announced to assistive technology. The text SHALL be visible beside the dot only while offline, on error, while changes are pending, or while the sync is stale. While the device is online (synced or syncing) and not stale, pending changes SHALL show their text beside the dot only once they have been pending for 5 seconds without a break; before that the dot alone SHALL show, with "{n} pending" in its tooltip and accessible name, so an edit that uploads within a few seconds does not flash words. The sync SHALL count as stale when the dot would otherwise read synced or syncing but the last successful sync is more than 15 minutes old (or the page has been open for 15 minutes without one): the dot SHALL then be amber and read "Not synced since {time}" ("Not synced yet"), and a click SHALL sync now.
+The sidebar SHALL show the sync status only while it needs attention. While sync is healthy (synced, syncing, re-syncing after a restore, or uploading changes while online, however long they wait) nothing SHALL be shown for it; Settings → Data SHALL keep the state, the pending count, the last sync and whether live updates are connected, and the command palette's "Sync now" SHALL sync on demand. A state that needs attention SHALL take the brand line's place at the sidebar's end, in the same one-line slot, so nothing else in the sidebar moves when it appears or leaves. It SHALL be a warning while it recovers on its own (offline, a stale sync, or a demo's write budget used up, which the demo banner explains), shown with the hourglass icon in the warning tone, and an error while it needs the person (signed out, locked by encryption, two-factor set-up required, a server's limit, or a sync error such as a change the server refused), shown with the alert icon in the danger tone. Colour SHALL never be the only signal: in the expanded sidebar the words ("Offline · 2 pending", "Not synced since 14:05", "Signed out", "Locked", "Sync error") SHALL be visible beside the icon; on the icon rail the icon alone SHALL show, with the words in its tooltip; in the expanded sidebar the tooltip SHALL carry only a detail the words do not say, and none when there is no such detail; in both, the accessible name SHALL be the words followed by the detail (the server's sentence, what to do, or when it last synced). A click SHALL sync now; for a sync error it SHALL also show the sentence in full in a toast, and for two-factor set-up it SHALL open enrolment instead. The sync SHALL count as stale when it would otherwise be healthy (re-syncing after a restore included) but the last successful sync is more than 15 minutes old (or the page has been open for 15 minutes without one): it SHALL then read "Not synced since {time}" ("Not synced yet") as a warning, so changes that cannot sync for long are noticed online as well as offline. While a sync runs after a state that needs attention, the status SHALL keep that state's words, detail and severity, with the icon pulsing, until the sync settles, so retries do not switch between words and nothing.
 
 #### Scenario: Synced
 - **WHEN** the device is online, live and has no pending changes
-- **THEN** only the dot is shown, and hovering or focusing it reads "Synced · live updates connected"
+- **THEN** no sync status is shown, the brand line is in its place, and Settings → Data reads "Up to date", the last sync time and "Live updates connected"
 
 #### Scenario: An edit that uploads at once
 - **WHEN** the device is online and the user renames a task, and the change reaches the server within a second
-- **THEN** only the pulsing dot is shown throughout, its accessible name reads "1 pending" until the upload lands, and no words appear beside it
+- **THEN** nothing is shown for the sync throughout
 
 #### Scenario: Changes that keep waiting
-- **WHEN** the device is online and a change is still pending 5 seconds after it was made
-- **THEN** the footer reads "1 pending" beside the dot until the change is on the server
+- **WHEN** the device is online and a change is still pending 30 seconds after it was made, while syncs keep succeeding
+- **THEN** nothing is shown for the sync; Settings → Data counts the change as waiting, and only a sync that stays without success for 15 minutes shows "Not synced since"
 
 #### Scenario: Pending offline
 - **WHEN** the device is offline with two unsynced changes
-- **THEN** the footer reads "Offline · 2 pending" beside the grey dot at once
+- **THEN** the sidebar's end reads "Offline · 2 pending" beside the hourglass in the warning tone at once, and its accessible name adds when it last synced
 
 #### Scenario: Data stopped arriving
 - **WHEN** the device is online and its last successful sync was an hour ago without an error
-- **THEN** the footer reads "Not synced since" with that time beside an amber dot, never "Synced"
+- **THEN** the sidebar's end reads "Not synced since" with that time as a warning, never nothing
+
+#### Scenario: Needs the person
+- **WHEN** the session ends, or an encrypted account's device is locked
+- **THEN** the sidebar's end reads "Signed out" or "Locked" beside the alert icon in the danger tone, and its accessible name says what to do
+
+#### Scenario: Icon rail
+- **WHEN** the device goes offline while the sidebar is the icon rail
+- **THEN** the hourglass alone takes the brand mark's place, and its tooltip and accessible name read "Offline" and when it last synced
+
+#### Scenario: Nothing moves
+- **WHEN** the status appears or leaves
+- **THEN** the footer row's controls, the account name and the sidebar's scroller keep their size and place
+
+#### Scenario: A failed sync retries
+- **WHEN** the sidebar reads "Sync error" and the sync is tried again and fails again
+- **THEN** "Sync error" and its detail stay throughout, the icon pulses while the retry runs, and the failure is announced once
+
+#### Scenario: A retry that succeeds
+- **WHEN** the sidebar reads "Offline · 2 pending" and the next sync uploads both changes
+- **THEN** the words stay until the sync lands, and then the brand line returns
 
 ### Requirement: Notices are toasts
 Shell notices (a removed start view, a change the server refused, a reminder, an undo offer) SHALL appear as toasts in one stack in the bottom corner, SHALL not push content, SHALL be dismissable, and SHALL be announced to assistive technology. A toast that offers an action SHALL stay until acted on or dismissed; an informational toast SHALL leave after eight seconds.
@@ -353,7 +374,7 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 - **THEN** the Inbox tab shows 5 and the Today tab shows no count
 
 ### Requirement: Resizable sidebar
-From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle in the page header (and, on the collapsed rail, an Expand control in its footer) and the shortcut `[`.
+From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle on the sidebar's edge and the shortcut `[`.
 
 #### Scenario: Collapse to icons
 - **WHEN** the user presses `[` outside a text field on a desktop
@@ -419,7 +440,7 @@ The browser tab title SHALL name the current page and the instance ("Today – O
 - **THEN** focus moves to the page heading
 
 ### Requirement: Compact sidebar on a desktop
-From 768 px the sidebar footer SHALL be one row: the account control (the person's avatar and name, truncated when the row is narrow) that opens the account menu, then, as icon buttons each with its name as tooltip and accessible name, the assistant launcher when the assistant is available, notifications, the sync dot and, while the sidebar is the collapsed rail, an Expand control (the page header's sidebar toggle collapses it). The account menu SHALL offer Settings, Help, Something isn't working, and Keyboard shortcuts, the first, second and fourth with their registered shortcuts shown, and after a separator Sign out, which opens the same confirmation as Settings → Account. Something isn't working SHALL have no shortcut. Below 768 px the footer SHALL be the same row with touch-height targets. With a fine pointer, sidebar rows SHALL be 32 px high and group headings tighter; with a coarse pointer rows keep their touch height. The sidebar's scroller SHALL have a thin scrollbar in the theme's border colour, stronger while the pointer or focus is inside it, and SHALL fade its top or bottom edge only while content is hidden past that edge, leaving the scrollbar itself unfaded.
+From 768 px the sidebar footer SHALL be one row: the account control (the person's avatar and name, truncated when the row is narrow) that opens the account menu, then, as icon buttons each with its name as tooltip and accessible name, the assistant launcher when the assistant is available and notifications; the sidebar toggle is on the sidebar's edge, not in the footer. The account menu SHALL offer Settings, Help, Something isn't working, and Keyboard shortcuts, the first, second and fourth with their registered shortcuts shown, and after a separator Sign out, which opens the same confirmation as Settings → Account. Something isn't working SHALL have no shortcut. Below 768 px the footer SHALL be the same row with touch-height targets. With a fine pointer, sidebar rows SHALL be 32 px high and group headings tighter; with a coarse pointer rows keep their touch height. The sidebar's scroller SHALL have a thin scrollbar in the theme's border colour, stronger while the pointer or focus is inside it, and SHALL fade its top or bottom edge only while content is hidden past that edge, leaving the scrollbar itself unfaded.
 
 #### Scenario: Short desktop window
 - **WHEN** a user with twelve projects opens the app in a 1280×600 window with a mouse
@@ -427,7 +448,7 @@ From 768 px the sidebar footer SHALL be one row: the account control (the person
 
 #### Scenario: Footer names
 - **WHEN** a screen reader user moves through the footer row on a desktop
-- **THEN** each control announces its name (the person's name as the account menu button, Notifications with its unread count, the sync status), and the account menu's items announce Settings, Help, Something isn't working, Keyboard shortcuts and Sign out, with the shortcuts of Settings, Help, Keyboard shortcuts and Sign out as descriptions
+- **THEN** each control announces its name (the person's name as the account menu button, Notifications with its unread count), and the account menu's items announce Settings, Help, Something isn't working, Keyboard shortcuts and Sign out, with the shortcuts of Settings, Help, Keyboard shortcuts and Sign out as descriptions
 
 #### Scenario: Help from the account menu
 - **WHEN** the user opens the account menu and chooses Help, then later presses `g` then `?` from the Inbox
@@ -462,7 +483,7 @@ State in the sidebar SHALL be marked with one language: a small dot in the accen
 
 #### Scenario: Error marks stay
 - **WHEN** a saved filter's query no longer parses and sync fails
-- **THEN** the filter row keeps its error mark with the message in its accessible name, and the sync dot turns to the danger colour with "Sync error" beside it
+- **THEN** the filter row keeps its error mark with the message in its accessible name, and the sidebar's end shows the alert icon in the danger colour with "Sync error" beside it
 
 ### Requirement: Notification bell marker
 The notification bell in the sidebar footer SHALL show a dot in the accent colour for one unread notification, a small count in the accent colour above one, and nothing with none; its accessible name SHALL state the number ("Notifications, 2 unread"). The mark is read from the local notification cache, so it is correct offline and changes with every sync; nothing is written for it.
@@ -552,7 +573,7 @@ While the user has a running time entry on a screen 768 px or wider, the sidebar
 
 #### Scenario: Pill replaces the name
 - **WHEN** an entry on "Write the report" has run for 1 hour and 5 minutes on a 1280 px screen
-- **THEN** the footer is one row reading avatar, "1:05 · Write the report" in a pill with a Stop control, then the assistant, bell and sync dot, and no second line exists above or below it
+- **THEN** the footer is one row reading avatar, "1:05 · Write the report" in a pill with a Stop control, then the assistant and bell, and no second line exists above or below it
 
 #### Scenario: Stop from the pill
 - **WHEN** the user activates Stop inside the pill
@@ -605,15 +626,15 @@ From 768 px with a fine pointer the sidebar's background SHALL be the sidebar su
 - **THEN** the drawer has the surface colour, not the sidebar tint
 
 ### Requirement: Phone drawer
-Below 768 px, the menu button at the start of the shell's bar SHALL open a drawer from the left edge, at most 85 percent of the viewport width and at most 20 rem, over a scrim that closes it on tap. The drawer SHALL NOT repeat the tab bar's destinations. It SHALL show, top to bottom, in one scroller: the find field, the primary destinations the tab bar does not hold (Calendar in Lists and Companion; Loop home, Next, Waiting and Review in Open Loops first), the More group, then Favourites, Projects, Labels and Filters as rows at least 48 px tall following the sidebar's counts and grouping rules; then a pinned footer with the account row (opening Settings, Help, Something isn't working, Keyboard shortcuts and Sign out), the assistant launcher when the assistant is available, notifications and the sync status. Choosing a destination SHALL close the drawer. The drawer SHALL use the sidebar's tones. The page behind the drawer SHALL NOT scroll while it is open.
+Below 768 px, the menu button at the start of the shell's bar SHALL open a drawer from the left edge, at most 85 percent of the viewport width and at most 20 rem, over a scrim that closes it on tap. The drawer SHALL NOT repeat the tab bar's destinations. It SHALL show, top to bottom, in one scroller: the find field, the primary destinations the tab bar does not hold (Anytime, Calendar and Views, in the user's destination order, in every "How you work" mode), the More group, then Favourites, Projects, Labels and Filters as rows at least 48 px tall following the sidebar's counts and grouping rules; then a pinned footer with the account row (opening Settings, Help, Something isn't working, Keyboard shortcuts and Sign out), the assistant launcher when the assistant is available, notifications and the sync status. Choosing a destination SHALL close the drawer. The drawer SHALL use the sidebar's tones. The page behind the drawer SHALL NOT scroll while it is open.
 
 #### Scenario: No repeated destinations
 - **WHEN** a user in Companion mode opens the drawer on a 390 px phone
-- **THEN** Calendar is the first destination, Today, Inbox and Upcoming are not listed, and the More group follows
+- **THEN** Anytime, Calendar and Views are the first destinations, Today, Inbox and Upcoming are not listed, and the More group follows
 
 #### Scenario: Open Loops first on a phone
 - **WHEN** a user in Open Loops first mode opens the drawer
-- **THEN** Loop home, Next, Waiting and Review are listed above the More group, and Today, Inbox and Upcoming are not, since the tab bar holds them
+- **THEN** it lists Anytime, Calendar and Views as in every mode, and Today, Inbox and Upcoming are not listed, since the tab bar holds them
 
 #### Scenario: Forty projects
 - **WHEN** a user with forty projects opens the drawer and swipes up
@@ -626,21 +647,6 @@ Below 768 px, the menu button at the start of the shell's bar SHALL open a drawe
 #### Scenario: Something isn't working from the drawer
 - **WHEN** the user taps the account row in the drawer's footer and chooses Something isn't working
 - **THEN** the feedback dialog opens and the drawer is closed
-
-### Requirement: Sidebar toggle in the header
-From 1024 px every page header SHALL begin with the sidebar toggle: an icon button that collapses the sidebar to its icon rail and expands it again, shows its state (pressed while the sidebar is expanded), names the action as its accessible name ("Hide sidebar" or "Show sidebar") and shows its shortcut `[` in its tooltip. The toggle SHALL be the same control on every page, so it stays in one place when the user moves between pages. Below 1024 px the header shows no toggle (the sidebar does not collapse there, and below 768 px it is a drawer).
-
-#### Scenario: Collapse from the header
-- **WHEN** the user clicks the sidebar toggle at the start of the Inbox's header on a 1440 px screen
-- **THEN** the sidebar becomes the icon rail, the toggle shows itself not pressed with the name "Show sidebar", and the content surface widens
-
-#### Scenario: Same place on every page
-- **WHEN** the user moves from Today to a project and to Settings → General
-- **THEN** each page header starts with the sidebar toggle, and on Today and the project it is at the same position
-
-#### Scenario: No toggle on a tablet
-- **WHEN** the window is 900 px wide
-- **THEN** no page header shows the sidebar toggle
 
 ### Requirement: Schedule in the sidebar
 The sidebar SHALL offer a Schedule section between its scroller and its footer, folding like a sidebar group, closed until the user opens it and remembered on the device. Open, it SHALL show the current time and today's timed tasks and timed calendar events that have not ended, in start order, marking the one in progress, at most five, with a link to the Day calendar that counts the rest. A task SHALL open in the side panel where the page has one, an event SHALL open its details. The section SHALL not scroll on its own and SHALL not show in the icon rail or the phone drawer.
@@ -806,7 +812,7 @@ The picture SHALL be 20 px with the control radius. The control's name SHALL be 
 - **THEN** the header shows the briefcase picture alone, and hovering or focusing it reads "Work"
 
 ### Requirement: Brand line in the sidebar footer
-The sidebar SHALL end with one quiet line under the footer row: the instance's mark at 14 px and its name with the running version ("OpenTodo 0.22.0"), at the metadata size in the faint tone, turning muted on hover and focus. On a branded instance the line SHALL show the owner's logo and name, followed by the version. Activating the line SHALL open Settings › About, which holds What's new. While What's new has an entry the user has not read, the line SHALL carry the quiet accent dot, its meaning in its accessible name. On the icon rail the line SHALL show the mark alone. In the phone drawer it SHALL end the drawer. The line SHALL add no primary destination and no scroll region. It is rendered from local data and looks the same offline, with the version the app last received.
+The sidebar SHALL end with one quiet line under the footer row: the instance's mark at 14 px and its name with the running version ("OpenTodo 0.22.0"), at the metadata size in the faint tone, turning muted on hover and focus. On a branded instance the line SHALL show the owner's logo and name, followed by the version. Activating the line SHALL open Settings › About, which holds What's new. While What's new has an entry the user has not read, the line SHALL carry the quiet accent dot, its meaning in its accessible name. On the icon rail the line SHALL show the mark alone. In the phone drawer it SHALL end the drawer. The line SHALL add no primary destination and no scroll region. It is rendered from local data, with the version the app last received. While sync needs attention, the sync status SHALL take the line's place, at the same height (see "Sync status is quiet"), and the line SHALL return once sync is healthy.
 
 #### Scenario: Unbranded
 - **WHEN** a user opens the app on a 1280 px screen of an unbranded server running 0.22.0
@@ -819,6 +825,10 @@ The sidebar SHALL end with one quiet line under the footer row: the instance's m
 #### Scenario: Unread news
 - **WHEN** a new What's new entry has arrived that the user has not opened
 - **THEN** the line carries the accent dot and its accessible name says there is something new, and the dot goes once the user has opened What's new
+
+#### Scenario: Sync needs attention
+- **WHEN** the device goes offline and later comes back and syncs
+- **THEN** "Offline" takes the line's place at the same height while offline, and the mark and "OpenTodo 0.22.0" return once the sync lands
 
 ### Requirement: Sidebar spaces
 The sidebar SHALL have two spaces, Tasks and Notes, chosen with a two-option control under the workspace control, which is not a destination and does not count against the six primary destinations. In the Tasks space the sidebar SHALL be as "Sidebar structure" describes. In the Notes space the primary destinations and the groups SHALL be replaced by **All notes** (opening `/notes`), a **Pinned** group listing the user's pinned standalone notes of the current workspace in the favourites order, and a **Recent** group listing the five most recently changed standalone notes that are not pinned; each note row SHALL show the note icon and the title ("Untitled note" when empty) and open the note. The workspace control, search, the schedule and the footer SHALL be the same in both spaces. Choosing a space SHALL open its home (Tasks: the device's start view; Notes: `/notes`); choosing the space already shown SHALL do nothing. The space SHALL be kept on the device only, never synced; when storage is unavailable it SHALL hold for the visit. Opening the Notes page or a note, by any means, SHALL show the Notes space; opening a task, a project, a label, a view or any other task screen SHALL show the Tasks space; Settings, Help, Import, the theme editor, the Assistant page and the Trash SHALL keep the space as it was. In the icon rail the control SHALL be two icons named in their tooltips; in the phone drawer it SHALL be at the top, under the workspace control; the phone tab bar SHALL be the same in both spaces. The Notes space reads local data only, so it works offline, and its rows follow pins, renames and new notes from other devices after sync.
@@ -976,6 +986,7 @@ From 768 px, where a page shows its own header, the header SHALL be laid out by 
 - A list SHALL show Process the Inbox or Ask, the chip of an active filter and its display options in the row; Select tasks, the duration filter's choices, Display mode, and on a project its Layout, Share and Add a note SHALL be items of the page's menu, reachable by tap and with the menu's keyboard model.
 - The title SHALL give way, down to 6 rem, before the actions wrap under it, and a cut title SHALL keep its full text reachable as it does at other widths.
 - A task's page SHALL show only the nearest step up of its path, as a back arrow followed by the step's name; the task's title SHALL NOT be repeated in the path. The name SHALL show whole or not at all: while it does not fit, the arrow alone leads back and its accessible name is the step's name.
+- A sub-project's page SHALL show only the nearest project up of its path, by the same rule, as a back arrow followed by that project's name; the sub-project's own name SHALL follow it as the title.
 - Statistics SHALL be one row: the title, the period as one menu button showing the chosen period, and the menu holding Export time entries.
 
 A header of 40 rem or more on a touch screen, or of 28 rem or more with a mouse, SHALL keep its actions, its Help button and its full path as before. This is presentation only: it reads and writes no data, sends nothing and behaves the same offline; there is nothing to converge.
@@ -999,6 +1010,10 @@ A header of 40 rem or more on a touch screen, or of 28 rem or more with a mouse,
 #### Scenario: A step whose name does not fit
 - **WHEN** the nearest step up is a parent task with a name longer than the row has room for
 - **THEN** the row shows the back arrow without text, and the arrow's accessible name is the parent's name
+
+#### Scenario: A sub-project's page
+- **WHEN** "Client A", under "Halloween" under "Clients", is open as a list in a 768 px window on a touch screen with the sidebar open
+- **THEN** the header is one row: a back arrow with "Halloween", then "Client A" and the project menu; "Clients" is not shown, and activating the arrow opens "Halloween"
 
 #### Scenario: Statistics
 - **WHEN** Statistics is open in a 768 px window on a touch screen with the sidebar open
@@ -1164,3 +1179,147 @@ From 768 px, the sidebar SHALL show an "Add task" item in the Tasks space, under
 #### Scenario: Phone
 - **WHEN** the screen is narrower than 768 px and the user opens the menu
 - **THEN** the drawer has no Add task item and the floating add button, named "Add task", stays the way to add
+
+### Requirement: One page rhythm
+Every page SHALL follow one rhythm, defined once as spacing tokens and applied by the page template, so no view sets its own page padding: the side gutter (16 px below 768 px, 24 px from 768 px), the room above the header (8 px), the compact header row (40 px), and the room between the header and the content (12 px; a day page's head ends 16 px above the content, since it has no hairline). The room above the header SHALL belong to the sticky header, so a page that scrolls under it shows no content above it. A page with a navigation pane (Settings from 1024 px) SHALL start its pane's controls and its page column at the same gutter. The safe areas stay with the shell: the content surface keeps its distance from the window and the notch, and the gutter is measured inside it. This is presentation only: it reads nothing from the server and behaves the same offline.
+
+#### Scenario: The same place on every page
+- **WHEN** the user moves between the Inbox, Today, Upcoming, Calendar, Plan, Loop, Next, Statistics, Locations, Notes and Settings on a 1280 px screen
+- **THEN** every header row starts 8 px below the content surface's top edge, every title and first row start at the surface's left edge plus 24 px, and a title led by a back button, icon or breadcrumb starts right after it
+
+#### Scenario: A list is not lower than other pages
+- **WHEN** the Inbox and Labels are open on a 1280 px screen
+- **THEN** both headers start at the top of the content surface, with the same 8 px above their 40 px row, and the quick add or first row starts 12 px under the header's hairline
+
+#### Scenario: Scrolling under the header
+- **WHEN** a long Inbox is scrolled on a 1280 px screen
+- **THEN** the header stays at the top of the content surface with its 8 px above the row, and no row shows above it
+
+#### Scenario: A phone keeps its gutter
+- **WHEN** any page is open on a 390 px screen
+- **THEN** its content starts 16 px from the screen's edge inside the safe area, as before
+
+### Requirement: Sidebar toggle on the sidebar's edge
+From 1024 px the sidebar SHALL have one toggle on the boundary between the sidebar and the page, level with the sidebar's header row (centred on the boundary beside the expanded sidebar; beside the icon rail further toward the page, at least 8 px from the workspace picture): a round icon button of 24 px that collapses the sidebar to its icon rail and expands it again, names the action as its accessible name ("Hide sidebar" or "Show sidebar"), exposes the sidebar's state as expanded or collapsed, shows its shortcut `[` in its tooltip, points the way the sidebar goes and mirrors right to left. With a fine pointer it SHALL show while the pointer is over the sidebar, while it or the sidebar's drag edge has keyboard focus, and always while the sidebar is the icon rail; it SHALL stay in the Tab order and the accessibility tree while hidden. On a touch screen it SHALL always show, its circle SHALL stay 24 px, and its target SHALL be 44 px tall and at least 24 px wide, covering neither Search, the workspace picture nor the page header's first control. While the sidebar is folded to its rail for a docked panel, the toggle SHALL open it as `[` does. No page header SHALL show a sidebar toggle, and the rail's footer SHALL have no Expand control. Below 1024 px there is no toggle (the sidebar does not collapse there, and below 768 px it is a drawer).
+
+#### Scenario: Collapse from the edge
+- **WHEN** the user on a 1440 px screen with a mouse points at the sidebar and clicks the round button on its edge
+- **THEN** the sidebar becomes the icon rail, the content surface widens, and the button stays on the rail's edge, named "Show sidebar" and shown as collapsed
+
+#### Scenario: Out of the way at rest
+- **WHEN** the pointer is over the page and the sidebar is expanded
+- **THEN** the toggle is not shown, and pointing at the sidebar shows it without moving anything
+
+#### Scenario: Keyboard
+- **WHEN** a keyboard user tabs past the sidebar's drag edge
+- **THEN** focus reaches the toggle, which shows with its focus ring and its tooltip "Hide sidebar · [", and Enter collapses the sidebar
+
+#### Scenario: Same place on every page
+- **WHEN** the user moves from Today to a project and to Settings → General
+- **THEN** the toggle stays at the same place on the sidebar's edge, and each page header starts with its own title or path
+
+#### Scenario: Touch
+- **WHEN** the sidebar is shown on a 1180×820 touch screen, expanded and then as the rail
+- **THEN** the toggle is shown without hovering as a 24 px circle, its target is 44 px tall and at least 24 px wide, and a tap on Search, on the rail's workspace picture or on the page header's first control reaches that control, not the toggle
+
+#### Scenario: Right to left
+- **WHEN** the interface is in Arabic and the sidebar is expanded
+- **THEN** the toggle is on the sidebar's left edge and its chevron points right, toward the sidebar's edge
+
+#### Scenario: No toggle on a tablet
+- **WHEN** the window is 900 px wide
+- **THEN** neither the sidebar's edge nor any page header shows a sidebar toggle
+
+### Requirement: The sidebar keeps its width between spaces
+The sidebar's rows and the space switch SHALL keep their size and place when the user switches between the Tasks and Notes spaces, whether or not one space's content needs a scrollbar: where scrollbars take room, the expanded sidebar SHALL keep that room in both spaces, and the icon rail SHALL draw no scrollbar and keep scrolling. The switch's two options SHALL be equal halves of the row in every language; a label longer than its half SHALL be cut in its half with its full name still announced, never widening its half.
+
+#### Scenario: Switch spaces with scrollbars shown
+- **WHEN** a user on Windows with twenty projects switches from Tasks to Notes and back on a 1280 px screen
+- **THEN** the switch's two halves keep the same width and position, and the rows above the groups do not move
+
+#### Scenario: A long translation
+- **WHEN** the interface is in German ("Aufgaben" and "Notizen")
+- **THEN** the switch's two halves are equally wide in both spaces
+
+### Requirement: Two actions in a page header
+A page header SHALL hold its title, at most two visible actions, its overflow menu and Help (interface guide rule 2); a page's other actions SHALL be items of its menus. Nothing a page header leaves out SHALL become a row between the header and the content (rule 4). The interface budget SHALL check it: on every layout of a project (list, board, timeline) at most the header and the quick add above the content, rows a layout draws above its own grid included, and at most two shown actions in the header besides its menus and Help. Titles SHALL carry no decorative icon before them; a project's, label's or view's own mark stays. This is presentation only: it reads and writes no data and works offline.
+
+#### Scenario: A project's header
+- **WHEN** the owner opens a shared project with a public link on a 1280 px screen
+- **THEN** the header shows the project's name in full, its lead line ("40%" with a ring, "2 members"), "Public" (its Share button, a ghost button with a globe), one display button naming the layout ("List ▾"), the project menu and Help
+
+#### Scenario: Layouts from the display options
+- **WHEN** the user activates a project's display button, which names its layout ("Board ▾"), in any layout
+- **THEN** it opens with List, Board, Timeline and Calendar to choose from, the timeline's Days and Weeks follow while the timeline shows, the list's Columns switch where custom fields are offered, and in the Calendar layout the calendar's own options; there is no second display button, and `v` still cycles the layouts
+
+#### Scenario: A project's Calendar layout on a phone
+- **WHEN** a project in the Calendar layout is opened at 390 px
+- **THEN** the bar holds the display button and the project menu as in the other layouts, the line under the title reads its progress, members and Public, and only the calendar's range row sits above the grid
+
+#### Scenario: Filter from the project menu
+- **WHEN** the user chooses Filter… in the project menu on a 1280 px screen and picks Quick wins
+- **THEN** the list narrows, and the active filter shows as a chip in the header that clears it
+
+#### Scenario: A board and a timeline
+- **WHEN** a project is shown as a board or a timeline
+- **THEN** the content starts right under the quick add
+
+#### Scenario: Calendar's completed tasks
+- **WHEN** the Day, Week, Month or Plan is open at 1280 px
+- **THEN** the header holds Previous, Today, Next, the range switch, the Re-plan prompt when there is one, the menu and Help, and "Show completed tasks" is a checked or unchecked item of that menu
+
+#### Scenario: Weekly review, Close the day, Statistics
+- **WHEN** one of them is opened
+- **THEN** its title has no icon before it
+
+### Requirement: Index pages on a phone
+Below 768 px, Projects, Labels, Views, a dashboard and a saved view SHALL put nothing between their large title and their content but what the content needs: no bare count under the title, no row of buttons, no tab that has nothing in it. A page that creates things SHALL offer one add in the shell's bar (New project, New label, New view), its other create actions as items of its menu (From a template…, New dashboard). Projects SHALL show Active and Archived tabs only while a project is archived, and its table SHALL give a project's name the row's width: no visible header row and the health under the name. A saved view's Pin and Unpin SHALL be items of its menu only. A dashboard SHALL show no panel count, its Add panel choice only while a panel can be added, and Arrange as an item of its menu. Labels SHALL draw no drag grip on a touch screen; Move up and Move down in a label's menu reorder it there. This is presentation only: it reads and writes no data and works offline.
+
+#### Scenario: Projects at 390 px
+- **WHEN** a person with seven projects and none archived opens Projects on a phone
+- **THEN** the title is followed by the find field and the projects, with no "7", no button row, no tabs and no table header, and the bar holds one New project button
+
+#### Scenario: Labels at 390 px
+- **WHEN** a person opens Labels on a phone
+- **THEN** the labels follow the title directly, and New label is the bar's one add
+
+#### Scenario: A saved view at 390 px
+- **WHEN** a person opens a pinned saved view on a phone
+- **THEN** no Unpin button has a row of its own; Unpin is in the view's menu
+
+### Requirement: Updates filter in the header
+Updates SHALL offer its Project, Person and Kind filters as one Filter menu in the page header (a sheet on a phone), its button marked while a filter is on, never as selects on a row of their own. In the feed, a run of consecutive rows of one project SHALL show the project's name once, on the run's first row. A day SHALL be a group bar in sentence case, and a row's task link SHALL stay inline with its sentence. This is presentation only: the filters keep their behaviour, read the same local and server pages, and work offline as before.
+
+#### Scenario: Filter by person
+- **WHEN** a person opens Filter on Updates and chooses Bob under Person
+- **THEN** only Bob's changes show and the Filter button is marked
+
+#### Scenario: One project, many rows
+- **WHEN** ten changes in a row belong to "Home renovation"
+- **THEN** its name shows under the first of them only
+
+### Requirement: Addresses of folded places
+The addresses of the places folded into others SHALL keep working and SHALL be replaced in place, without adding a history entry: `/next` by `/anytime/first` (Anytime with First task per project), `/loop` and `/loop/<move>` by `/today`, `/review/daily` by `/today`, `/year` by `/month` and `/year/<date>` by `/month/<date>`. `/waiting`, `/someday` and `/assigned` SHALL keep their addresses. A start view, a "Last used" list or a remembered calendar range that names a folded place SHALL open its replacement without a notice and without rewriting the stored value; a native shell, widget or bookmark that opens one of these addresses SHALL land on the replacement. Nothing about these addresses is synced or stored, so they behave the same offline.
+
+#### Scenario: Old bookmark to Next
+- **WHEN** the user opens a bookmark to `/next`
+- **THEN** Anytime opens with First task per project on and the address bar shows `/anytime/first`, and Back leaves the app as before
+
+#### Scenario: Year from a link
+- **WHEN** a link opens `/year/2026-11-18`
+- **THEN** the Calendar opens as Month on November 2026, and the address bar shows `/month/2026-11-18`
+
+#### Scenario: Loop home as start view
+- **WHEN** a device's start view was the Loop home before this version and the app launches
+- **THEN** Today opens, and the stored start view is unchanged
+
+### Requirement: Mark all notifications as read
+While any notification other than an unanswered membership invitation is unread, the bell's list SHALL offer **Mark all as read**, which SHALL mark every such notification read on the device at once, offline included, and confirm each with the server through the existing read route as opening its task does; a confirmation that fails SHALL stay pending and be retried with the next sync. Membership invitations SHALL stay unread until answered. The bell's marker SHALL disappear when nothing is left unread.
+
+#### Scenario: Many assignments
+- **WHEN** a member has 40 unread assignment notices and chooses Mark all as read
+- **THEN** all 40 read as read at once, the bell's dot disappears, and the server holds them read after the next sync
+
+#### Scenario: An invitation waits
+- **WHEN** the list also holds an unanswered invitation and the user chooses Mark all as read
+- **THEN** the invitation stays unread with its Accept and Decline

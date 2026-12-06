@@ -10,7 +10,7 @@ import { mutate } from '../lib/ops'
 import { cardCopy, noticeCopy } from '../lib/settingsCopy'
 import { t } from '../lib/i18n'
 import { USER_PREFS_ID } from '../lib/userPrefs'
-import { Button, IconButton, Input, SettingRow, SettingsSection } from '../ui'
+import { Button, ErrorText, IconButton, Input, SettingRow, SettingsSection } from '../ui'
 import { act } from './actionError'
 
 const save = (list: readonly string[]) => mutate('user_prefs', USER_PREFS_ID, { app_link_schemes: appLinkSchemesValue(list) })
@@ -45,7 +45,7 @@ export function AppLinksView({ list, onChange }: { list: readonly string[]; onCh
         } />
       ))}
       <form onSubmit={add} noValidate>
-        <SettingRow htmlFor="app-link-add" label={t('Add an app')} status={problem ? <span role="alert" className="text-meta text-danger" data-app-link-problem>{problem}</span> : undefined}
+        <SettingRow htmlFor="app-link-add" label={t('Add an app')} status={problem ? <ErrorText inline data-app-link-problem>{problem}</ErrorText> : undefined}
           control={
             <span className="flex gap-2">
               <Input id="app-link-add" className="max-sm:min-h-11 sm:w-48" value={text} placeholder="zotero" autoComplete="off" spellCheck={false} data-app-link-input

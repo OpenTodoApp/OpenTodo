@@ -88,7 +88,7 @@ export default function PullToSync({ scroller }: { scroller: RefObject<HTMLEleme
 
   return (
     // No height of its own: the mark hangs over the top of the page and is clipped above it.
-    <div className="pointer-events-none relative z-20 h-0" data-pull-sync={syncing ? 'syncing' : 'idle'}>
+    <div className="pointer-events-none relative z-sticky h-0" data-pull-sync={syncing ? 'syncing' : 'idle'}>
       <div className="absolute inset-x-0 top-0 flex h-28 justify-center overflow-hidden">
         <div ref={mark} className="relative -top-9 flex size-8 items-center justify-center rounded-full border border-default bg-surface text-muted opacity-0 shadow-2 transition-[transform,opacity] duration-(--duration-emphasis) ease-calm data-armed:text-accent">
           <span className="flex" style={{ rotate: 'var(--pull-turn, 0deg)' }}>

@@ -50,6 +50,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | --- | --- |
 | <kbd>Ctrl+K</kbd> / <kbd>⌘+K</kbd> | Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes) |
 | <kbd>q</kbd> | Quick add a task (the command bar in Add mode on screens without a quick add) |
+| <kbd>Shift+Q</kbd> | Quick add a task in the command bar from any screen, with the screen's defaults |
 | <kbd>+</kbd> · <kbd>&gt;</kbd> · <kbd>?</kbd> | First character in the command bar: add a task, run a command, ask the assistant; the same character again returns to Search |
 | <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In the command bar: add what you typed as a task |
 | <kbd>Shift+Enter</kbd> | In the command bar's Add mode: add the task and open it |
@@ -81,13 +82,12 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>l</kbd> | Go to Labels |
 | <kbd>g</kbd> then <kbd>Shift+P</kbd> | Go to All projects: every project with its health, find a project, archived projects |
 | <kbd>g</kbd> then <kbd>f</kbd> | Open New view: build a query, then save it as a view |
-| <kbd>g</kbd> then <kbd>v</kbd> | Go to Views: saved views and boards |
+| <kbd>g</kbd> then <kbd>v</kbd> | Go to Views: built-in views, saved views and dashboards |
 | <kbd>g</kbd> then <kbd>d</kbd> | Go to the Calendar as Day (the sidebar opens it as last used) |
 | <kbd>g</kbd> then <kbd>w</kbd> | Go to the Calendar as Week |
 | <kbd>g</kbd> then <kbd>m</kbd> | Go to the Calendar as Month |
 | <kbd>g</kbd> then <kbd>q</kbd> | Go to the Calendar as Quarter: three months at a glance |
 | <kbd>g</kbd> then <kbd>Shift+C</kbd> | Go to the Calendar as Plan: the next days as columns with their capacity |
-| <kbd>g</kbd> then <kbd>y</kbd> | Go to the Calendar as Year: twelve months with how busy each day is |
 | <kbd>g</kbd> then <kbd>x</kbd> | Go to the Trash |
 | <kbd>g</kbd> then <kbd>p</kbd> | Process the Inbox one task at a time |
 | <kbd>g</kbd> then <kbd>h</kbd> | Go to Updates: what changed in your shared projects |
@@ -97,10 +97,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>?</kbd> | Open Help: the user guide, offline, with search |
 | <kbd>g</kbd> then <kbd>r</kbd> | Go to the weekly Review |
 | <kbd>g</kbd> then <kbd>Shift+S</kbd> | Go to Statistics: what you completed, created and let slip |
-| <kbd>g</kbd> then <kbd>Shift+L</kbd> | Go to the Loop home: the five moves of Open Loops at a glance |
-| <kbd>g</kbd> then <kbd>Shift+N</kbd> | Go to Next: the next action of every project, by context |
 | <kbd>g</kbd> then <kbd>Shift+W</kbd> | Go to Waiting: what is assigned to someone else or blocked |
-| <kbd>g</kbd> then <kbd>Shift+R</kbd> | Go to the Daily check: the Inbox, what is open from earlier, today's focus |
 | <kbd>g</kbd> then <kbd>Shift+D</kbd> | Close the day: how it went, carry over what is left, a line for tomorrow |
 | <kbd>g</kbd> then <kbd>Shift+H</kbd> | Go to Habits: your habits, their last seven days and a check button (while Habits is on) |
 | <kbd>g</kbd> then <kbd>Shift+F</kbd> | Go to Focus: one task, a timer, a break when you need one |
@@ -162,6 +159,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>k</kbd> | On a task page: open the previous task of that list |
 | <kbd>Esc</kbd> | On a task page: back to the list, with the task selected where it was |
 | <kbd>u</kbd> | On a task page: open the parent task |
+| <kbd>f</kbd> | In Today: put the selected task in today's focus, or take it out |
 
 ### Board and timeline
 
@@ -212,13 +210,6 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>[</kbd> | In Month: previous month |
 | <kbd>]</kbd> | In Month: next month |
 | <kbd>t</kbd> | In Month: back to today |
-| <kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> | In Year: move the focused day a day or a week, across month edges |
-| <kbd>PageUp</kbd> / <kbd>PageDown</kbd> | In Year: the same day of the previous or next month |
-| <kbd>Home</kbd> / <kbd>End</kbd> | In Year: the first or last day of the focused month |
-| <kbd>Enter</kbd> | In Year: open the focused day in Day view |
-| <kbd>[</kbd> | In Year: previous year, keeping the day |
-| <kbd>]</kbd> | In Year: next year, keeping the day |
-| <kbd>t</kbd> | In Year: back to today |
 | <kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> | In Quarter: move the focused day a day or a week, across month edges |
 | <kbd>PageUp</kbd> / <kbd>PageDown</kbd> | In Quarter: the same day of the previous or next month |
 | <kbd>Home</kbd> / <kbd>End</kbd> | In Quarter: the first or last day of the focused month |
@@ -236,7 +227,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>]</kbd> | In Plan: the span one week later |
 | <kbd>t</kbd> | In Plan: back to today |
 
-### Views and boards
+### Views and dashboards
 
 | Keys | What it does |
 | --- | --- |
@@ -244,8 +235,8 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>s</kbd> | In New view results: save the query as a view, pinned to the sidebar |
 | <kbd>/</kbd> | In a saved view: edit the query of a saved view; Enter saves it, Esc discards |
 | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | On a dashboard: move between panels; j / k inside a panel, Enter opens, o opens the view |
-| <kbd>Shift+←</kbd> | On a board: move the selected card to the previous panel that has a rule, applying it (the card stays selected) |
-| <kbd>Shift+→</kbd> | On a board: move the selected card to the next panel that has a rule, applying it |
+| <kbd>Shift+←</kbd> | On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected) |
+| <kbd>Shift+→</kbd> | On a dashboard: move the selected card to the next panel that has a rule, applying it |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | In the query of New view: recall recent queries on this device |
 
 ### Group and order
@@ -256,6 +247,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>j</kbd> | Group by project (on a label page, in a saved view or on Today) |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>n</kbd> | No grouping |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>d</kbd> | Group by due date |
+| <kbd>r</kbd> then <kbd>g</kbd> then <kbd>e</kbd> | Group by deadline |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>p</kbd> | Group by priority |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>l</kbd> | Group by label (in a project, a saved view, Today or the Inbox) |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>t</kbd> | Group by time of day (on Today) |
@@ -356,7 +348,6 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>m</kbd> | Project walk: put the project in maintenance or end it |
 | <kbd>j</kbd> / <kbd>Space</kbd> | Project walk: skip to the next project |
 | <kbd>k</kbd> | Project walk: back to the previous project |
-| <kbd>f</kbd> | Daily check: put the selected task in today's focus (up to three), or take it out |
 | <kbd>Enter</kbd> | Close the day: the next step; on the last step, close the day |
 | <kbd>Esc</kbd> | Close the day: leave without writing anything |
 | <kbd>j</kbd> | Close the day, What moves: the next row |
@@ -367,6 +358,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>h</kbd> | Close the day, What moves: keep the current row in Today |
 | <kbd>d</kbd> | Close the day, What moves: the current row was done already (completed with the close) |
 | <kbd>Shift+T</kbd> | Close the day, What moves: every row to tomorrow |
+| <kbd>Ctrl+Z</kbd> / <kbd>⌘+Z</kbd> | Close the day: undo the last thing done in it |
 
 ### Display mode
 
@@ -409,6 +401,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>+</kbd> / <kbd>-</kbd> | In the picture dialog: Settings → Account → Profile, picture dialog: zoom in or out |
 | <kbd>d</kbd> / <kbd>r</kbd> / <kbd>Delete</kbd> | Focused user: Settings → People → Users and invitations: deactivate or reactivate, create a reset link, delete the focused user (each confirms) |
 | <kbd>e</kbd> | Focused table: Settings → Server → Audit log: export with the current filters while the table has focus |
+| <kbd>Ctrl+V</kbd> / <kbd>⌘+V</kbd> | Settings → Appearance → Theme: add the theme link or theme file you copied (outside text fields) |
 | <kbd>Tab</kbd> | Settings → Account → Security → Passkeys: add, rename (Enter saves, Esc cancels) or remove passkeys |
 | <kbd>Ctrl+Z</kbd> / <kbd>⌘+Z</kbd> | Theme editor: undo the last change |
 | <kbd>Ctrl+Shift+Z</kbd> / <kbd>⌘+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> | Theme editor: redo the change undone last |

@@ -3,7 +3,7 @@ import type { Vocabulary } from './types'
 export const en: Vocabulary = {
   code: 'en',
   dayMonthOrder: 'MD',
-  dayWords: { today: 0, tonight: 0, tomorrow: 1, tmrw: 1, 'day after tomorrow': 2 },
+  dayWords: { today: 0, tod: 0, tdy: 0, tonight: 0, tomorrow: 1, tmr: 1, tmrw: 1, 'day after tomorrow': 2 },
   weekdays: [
     ['monday', 'mon'],
     ['tuesday', 'tue', 'tues'],

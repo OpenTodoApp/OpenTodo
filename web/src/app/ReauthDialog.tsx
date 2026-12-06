@@ -1,4 +1,4 @@
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, ErrorText } from '../ui'
 import { type FormEvent, type MouseEvent, useEffect, useRef, useState } from 'react'
 import { api, ApiError, OIDC_LINK_URL, setReauthHandler } from '../lib/api'
 import { t } from '../lib/i18n'
@@ -47,7 +47,7 @@ export function ReauthDialogView(p: ReauthDialogViewProps) {
             <input className="ui-input font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" aria-label={t('Code from your authenticator app')}
               required autoFocus maxLength={7} value={p.value} onChange={(e) => p.onValue(e.target.value)} />
           )}
-          {p.error && <p className="text-body text-danger" role="alert">{p.error}</p>}
+          {p.error && <ErrorText size="body">{p.error}</ErrorText>}
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" type="submit" disabled={p.busy}>{p.busy ? t('Checking…') : t('Continue')}</Button>
             <Button variant="ghost" onClick={p.onCancel}>{t('Cancel')}</Button>

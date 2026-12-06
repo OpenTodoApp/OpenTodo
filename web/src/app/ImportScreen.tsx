@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, PageBody, PageHeader } from '../ui'
+import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader } from '../ui'
 import { Skeleton } from '../ui'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
@@ -308,7 +308,7 @@ export function ImportView(p: ImportViewProps) {
           </Button>
           {p.busy && <span className="text-meta text-faint">{t('Working…')}</span>}
         </div>
-        {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
+        {p.error && <ErrorText size="body">{p.error}</ErrorText>}
       </section>
 
       {p.job && (

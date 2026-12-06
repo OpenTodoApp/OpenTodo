@@ -7,11 +7,12 @@
 // shared project. Read-time fallback like a view's: "" or a value this build does
 // not know, or one the page does not offer, reads as the page's default and is never
 // rewritten.
+import { doneTodayShown } from './closedListPrefs'
 import { db } from './db'
 import { mutate } from './ops'
 import { rowLayoutOf, type RowLayout } from './rowLayout'
 import { USER_PREFS_ID } from './userPrefs'
-import { readSortBy, type GroupBy, type SortBy, type SortDir } from './types'
+import { readSortBy, ROW_PROPERTIES, type GroupBy, type RowProperty, type SortBy, type SortDir, type UserPrefs } from './types'
 
 /** A list page's grouping: a view's choices plus the project's sections and Today's time of day. */
 export type ListGroupBy = GroupBy | 'section' | 'day'
@@ -26,6 +27,10 @@ export interface ListDisplay {
   subtasks?: boolean
   /** Upcoming's Later days (sidebar-brand-and-row-grid D8): every day in full; summarised otherwise; absent where not offered. */
   laterInFull?: boolean
+  /** Today's Done today group (today-show-completed D1): the Done today preference; absent where not offered. */
+  showCompleted?: boolean
+  /** Show on rows (GitHub issue #2263): the row properties the page leaves out, as a saved view's hidden_props. */
+  hidden?: readonly RowProperty[]
 }
 
 /** The built-in lists with display options (builtin-view-options). */
@@ -39,9 +44,9 @@ export const LIST_SORT_OPTIONS: readonly SortBy[] = ['position', 'priority', 'du
 /** The date views' common orders; Today and Upcoming add their shared day order (listSortOptions). */
 export const DAY_SORT_OPTIONS: readonly SortBy[] = ['due', 'priority', 'created', 'deadline', 'title']
 /** A project groups by its sections by default; projects make no sense inside one project. */
-export const PROJECT_GROUP_OPTIONS: readonly ListGroupBy[] = ['section', 'none', 'due', 'priority', 'label']
+export const PROJECT_GROUP_OPTIONS: readonly ListGroupBy[] = ['section', 'none', 'due', 'deadline', 'priority', 'label']
 /** A label page groups by project by default; its own label would be the only group. */
-export const LABEL_GROUP_OPTIONS: readonly ListGroupBy[] = ['project', 'none', 'due', 'priority']
+export const LABEL_GROUP_OPTIONS: readonly ListGroupBy[] = ['project', 'none', 'due', 'deadline', 'priority']
 
 const SORT_DIRS: readonly SortDir[] = ['asc', 'desc']
 
@@ -54,6 +59,8 @@ interface DisplayKind {
   nest?: true
   /** Offers Later days (Upcoming). */
   later?: true
+  /** Offers Completed tasks (Today's Done today group). */
+  done?: true
   /** Custom-field orders are offered (not in the Inbox, whose tasks have no project). */
   fields: boolean
 }
@@ -62,10 +69,11 @@ interface DisplayKind {
 export const DISPLAY_KINDS: Record<DisplayScope['kind'], DisplayKind> = {
   project: { groups: PROJECT_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'section', sortBy: 'position', fields: true },
   label: { groups: LABEL_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'project', sortBy: 'position', fields: true },
-  today: { groups: ['day', 'project', 'priority', 'label', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, fields: true },
+  today: { groups: ['day', 'project', 'deadline', 'priority', 'label', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, done: true, fields: true },
   // Upcoming is its days: no Group by.
   upcoming: { groups: [], sorts: DAY_SORT_OPTIONS, groupBy: 'none', sortBy: 'due', nest: true, later: true, fields: true },
-  inbox: { groups: ['none', 'due', 'priority', 'label'], sorts: LIST_SORT_OPTIONS, groupBy: 'none', sortBy: 'position', fields: false },
+  // The Inbox's own sections first (inbox-sections D2); without any it reads as None.
+  inbox: { groups: ['section', 'none', 'due', 'deadline', 'priority', 'label'], sorts: LIST_SORT_OPTIONS, groupBy: 'section', sortBy: 'position', fields: false },
 }
 
 const isBuiltin = (kind: DisplayScope['kind']): kind is BuiltinDisplayKind => kind === 'today' || kind === 'upcoming' || kind === 'inbox'
@@ -84,16 +92,17 @@ export const isBuiltinScope = (scope: DisplayScope): scope is { kind: BuiltinDis
 function fieldsOf(kind: DisplayScope['kind']) {
   const pre = isBuiltin(kind) ? `${kind}_` : ''
   return {
-    groupBy: `${pre}group_by`, sortBy: `${pre}sort_by`, sortDir: `${pre}sort_dir`, rowLayout: `${pre}row_layout`,
+    groupBy: `${pre}group_by`, sortBy: `${pre}sort_by`, sortDir: `${pre}sort_dir`, rowLayout: `${pre}row_layout`, hidden: `${pre}hidden_props`,
     ...(DISPLAY_KINDS[kind].nest ? { subtasks: `${pre}subtasks` } : {}),
     ...(DISPLAY_KINDS[kind].later ? { laterInFull: `${pre}later` } : {}),
+    ...(DISPLAY_KINDS[kind].done ? { showCompleted: `${pre}done` } : {}),
   } as Record<keyof ListDisplay, string>
 }
 
 /** The defaults: what the page showed before it had options. */
 export function defaultListDisplay(kind: DisplayScope['kind'], rowLayout: RowLayout = 'line'): ListDisplay {
   const k = DISPLAY_KINDS[kind]
-  return { groupBy: k.groupBy, sortBy: k.sortBy, sortDir: 'asc', rowLayout, ...(k.nest ? { subtasks: false } : {}), ...(k.later ? { laterInFull: false } : {}) }
+  return { groupBy: k.groupBy, sortBy: k.sortBy, sortDir: 'asc', rowLayout, hidden: [], ...(k.nest ? { subtasks: false } : {}), ...(k.later ? { laterInFull: false } : {}), ...(k.done ? { showCompleted: false } : {}) }
 }
 
 function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -110,34 +119,42 @@ export function listDisplayOf(kind: DisplayScope['kind'], row: object | null | u
   const r = (row ?? {}) as Record<string, unknown>
   const groupBy = pick(r[f.groupBy], k.groups, k.groupBy)
   const sortBy = readSortBy(r[f.sortBy], listSortOptions(kind), k.sortBy)
+  const hidden = Array.isArray(r[f.hidden]) ? (r[f.hidden] as unknown[]) : []
   return {
     rowLayout: rowLayoutOf(r[f.rowLayout], account),
+    // Properties this build does not know are left out of the list, never rewritten.
+    hidden: ROW_PROPERTIES.filter((p) => hidden.includes(p)),
     groupBy,
     sortBy: !k.fields && sortBy.startsWith('field:') ? k.sortBy : sortBy,
     sortDir: pick(r[f.sortDir], SORT_DIRS, 'asc'),
     ...(k.nest ? { subtasks: r[f.subtasks] === 'nested' } : {}),
     // An empty or unknown value reads as Summarised.
     ...(k.later ? { laterInFull: r[f.laterInFull] === 'full' } : {}),
+    // The Done today preference: empty or unknown reads as the method mode's default (today-closed-list D5).
+    ...(k.done ? { showCompleted: doneTodayShown(r as Partial<UserPrefs>) } : {}),
   }
 }
 
 /**
  * The page shows what it showed before options existed: its own grouping, in its own
  * order. With `account`, the row layout and Nest subtasks count too (Reset, builtin-view-options D7).
+ * Completed tasks is left out: its default follows the method mode, so Reset reads whether it is stored.
  */
 export function isDefaultDisplay(kind: DisplayScope['kind'], d: ListDisplay, account?: RowLayout): boolean {
   const def = defaultListDisplay(kind)
   const same = d.groupBy === def.groupBy && d.sortBy === def.sortBy && d.sortDir === 'asc'
-  return account === undefined ? same : same && d.rowLayout === account && !d.subtasks && !d.laterInFull
+  return account === undefined ? same : same && d.rowLayout === account && !d.subtasks && !d.laterInFull && !d.hidden?.length
 }
 
 /** The stored value of an option. */
-function stored(key: keyof ListDisplay, value: ListDisplay[keyof ListDisplay]): string {
+function stored(key: keyof ListDisplay, value: ListDisplay[keyof ListDisplay]): string | string[] {
+  if (key === 'hidden') return [...(value as readonly RowProperty[])]
   if (key === 'laterInFull') return value ? 'full' : 'summary'
+  if (key === 'showCompleted') return value ? 'shown' : 'hidden'
   return key === 'subtasks' ? (value ? 'nested' : '') : String(value)
 }
 
-function write(scope: DisplayScope, out: Record<string, string>): Promise<void> {
+function write(scope: DisplayScope, out: Record<string, string | string[]>): Promise<void> {
   if (scope.kind === 'project') return mutate('project_prefs', scope.id, out)
   if (scope.kind === 'label') return mutate('label', scope.id, out)
   return mutate('user_prefs', USER_PREFS_ID, out)
@@ -149,7 +166,7 @@ function write(scope: DisplayScope, out: Record<string, string>): Promise<void> 
  */
 export async function setListDisplay(scope: DisplayScope, patch: Partial<ListDisplay>): Promise<void> {
   const f = fieldsOf(scope.kind)
-  const out: Record<string, string> = {}
+  const out: Record<string, string | string[]> = {}
   for (const key of Object.keys(patch) as (keyof ListDisplay)[]) {
     if (patch[key] !== undefined && f[key]) out[f[key]] = stored(key, patch[key])
   }
@@ -161,7 +178,11 @@ export async function setListDisplay(scope: DisplayScope, patch: Partial<ListDis
 export async function resetListDisplay(scope: { kind: BuiltinDisplayKind }): Promise<void> {
   const row = (await db.userPrefs.get(USER_PREFS_ID)) as unknown as Record<string, unknown> | undefined
   const out: Record<string, unknown> = {}
-  for (const field of Object.values(fieldsOf(scope.kind))) if (row?.[field]) out[field] = ''
+  // A list field (Show on rows) resets to [], a text field to "".
+  for (const field of Object.values(fieldsOf(scope.kind))) {
+    const v = row?.[field]
+    if (Array.isArray(v) ? v.length : v) out[field] = Array.isArray(v) ? [] : ''
+  }
   if (scope.kind === 'today' && Array.isArray(row?.today_manual_order) && row.today_manual_order.length) out.today_manual_order = []
   if (Object.keys(out).length === 0) return
   await mutate('user_prefs', USER_PREFS_ID, out)

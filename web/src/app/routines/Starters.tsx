@@ -22,7 +22,7 @@ import { loadStarters, missingChoices, pick, searchStarters, starterDraft, start
 import { conditionParts, triggerText } from '../../lib/rules/summary'
 import type { Label, Project, RoutineStep } from '../../lib/types'
 import type { TemplateCategory } from '../../lib/templateLibrary'
-import { Button, Icon, Input, isIconName, PageBody, PageHeader, Skeleton, WordButton } from '../../ui'
+import { Button, ErrorText, Icon, Input, isIconName, PageBody, PageHeader, Skeleton, WordButton } from '../../ui'
 import { Markdown } from '../Markdown'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
@@ -211,7 +211,7 @@ function ChoiceRow({ name, choice, value, names, lang, used, onChange }: {
           haspopup="listbox" expanded={open} onClick={() => setOpen(true)} />
       </p>
       <p className="text-meta text-muted">{used}</p>
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <ChoicePopover open={open} onClose={() => { setOpen(false); requestAnimationFrame(() => anchor.current?.focus()) }} anchor={anchor} label={label} choices={choices} />
     </li>
   )

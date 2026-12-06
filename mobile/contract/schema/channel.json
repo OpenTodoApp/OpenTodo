@@ -1,0 +1,209 @@
+{
+  "description": "The version 2 channel between the web app and a shell's native surfaces (bridge-contract D4 to D8).",
+  "$defs": {
+    "ShellChannelKind": {
+      "description": "What a message is: a request (query, subscribe, unsubscribe, intent), the answer to one, a push for a subscription, or an event.",
+      "type": "string",
+      "enum": [
+        "query",
+        "subscribe",
+        "unsubscribe",
+        "intent",
+        "answer",
+        "push",
+        "event"
+      ],
+      "x-since": 1
+    },
+    "ShellChannelErrorCode": {
+      "description": "Why a request failed: it does not follow the contract or names nothing known (invalid), its task or view is gone (not-found), the account is locked (locked), the account may not do it (forbidden), it clashes with a newer change (conflict), or it is over the channel's limits (limit).",
+      "type": "string",
+      "enum": [
+        "invalid",
+        "not-found",
+        "locked",
+        "forbidden",
+        "conflict",
+        "limit"
+      ],
+      "x-since": 1
+    },
+    "ShellChannelError": {
+      "description": "The failure of a request, in its answer. A code this build does not know reads as absent: the request still failed.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ShellChannelErrorCode"
+        },
+        "message": {
+          "type": "string",
+          "description": "For the local log, never shown."
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellChannelMessage": {
+      "description": "Every message on the channel, both ways. `id` pairs an answer with its request and a push with its subscription; `seq` grows per subscription. `args` and `data` follow the definition x-channel names for `name`, and are read once the name is known. A message is at most 512 KB.",
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kind": {
+          "$ref": "#/$defs/ShellChannelKind"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The view, intent or event. Absent on an answer and an unsubscribe."
+        },
+        "args": {
+          "type": "object",
+          "x-payload": true
+        },
+        "data": {
+          "type": "object",
+          "x-payload": true
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "error": {
+          "$ref": "#/$defs/ShellChannelError"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellIntentStatus": {
+      "description": "An intent the web app applied, or queued in the outbox while offline (a success for a surface).",
+      "type": "string",
+      "enum": [
+        "applied",
+        "queued"
+      ],
+      "x-since": 1
+    },
+    "ShellIntentResult": {
+      "description": "The data of an intent's answer when it did not fail. `undo` is the token of the Undo intent, `message` the text of the toast.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ShellIntentStatus"
+        },
+        "undo": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNextTimed": {
+      "description": "The first open task due today at a time still ahead. The title only under the include-titles rule, never when encrypted.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+        }
+      },
+      "required": [
+        "id",
+        "time"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellCounts": {
+      "description": "The `counts` view (D8): the open tasks of the Inbox and of Today as the tab bar counts them, the next timed task of today (absent when there is none), and whether the account is locked (then both counts are 0 and there is no next task).",
+      "type": "object",
+      "properties": {
+        "inbox": {
+          "type": "integer"
+        },
+        "today": {
+          "type": "integer"
+        },
+        "nextTimedToday": {
+          "$ref": "#/$defs/ShellNextTimed"
+        },
+        "locked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "inbox",
+        "today",
+        "locked"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNavigated": {
+      "description": "The `navigated` event: the page's route, its title for the native frame, and whether Back stays in the app.",
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "title": {
+          "type": "string"
+        },
+        "canGoBack": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "route",
+        "canGoBack"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    }
+  },
+  "x-channel": {
+    "views": {
+      "counts": { "since": 1, "data": "ShellCounts" }
+    },
+    "intents": {},
+    "events": {
+      "ready": { "since": 1, "from": "page" },
+      "locked": { "since": 1, "from": "page" },
+      "unlocked": { "since": 1, "from": "page" },
+      "signed-out": { "since": 1, "from": "page" },
+      "navigated": { "since": 1, "from": "page", "data": "ShellNavigated" },
+      "server-upgraded": { "since": 1, "from": "page" },
+      "visible": { "since": 1, "from": "shell" },
+      "hidden": { "since": 1, "from": "shell" },
+      "memory-low": { "since": 1, "from": "shell" }
+    }
+  }
+}

@@ -9,7 +9,7 @@ order: 41
 ---
 # Manage labels
 
-<picture><source srcset="images/label-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/label-menu-light.webp" alt="The Labels page with the menu of the errand label open: Edit, Rename, Move up and Move down with their shortcuts, Merge into, and Delete label at the bottom."></picture>
+<picture><source srcset="images/label-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/label-menu-light.webp" alt="The Labels page with the menu of the errand label open: Rename, Appearance, Pin to sidebar, Move down, Merge into, and Delete label at the bottom."></picture>
 
 ## The labels page
 
@@ -20,8 +20,8 @@ When adding a label with **+** in the sidebar, use **Colour** beside its name to
 ## Rename, recolour and reorder
 
 - **Rename**: double-click a label, or focus it and press <kbd>F2</kbd>. A name another label already has is refused, and the old name stays.
-- **Edit…** in the menu opens a panel with the name, the colour swatches (arrow keys move between them), and buttons to move the label.
-- **Reorder**: drag a label by its handle (on a phone, press and hold the handle so scrolling the list still works), or focus it and press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd>. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> moves it to the top or bottom. The new position is announced to screen readers.
+- **Appearance…** in the menu shows the colours; pick one and every chip of the label changes at once.
+- **Reorder**: drag a label by its handle (on a phone, press and hold the handle so scrolling the list still works), use **Move up** or **Move down** in its menu (each only where the label can go), or focus it and press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd>. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> moves it to the top or bottom. The new position is announced to screen readers.
 - <kbd>.</kbd> or <kbd>Shift</kbd>+<kbd>F10</kbd> opens the menu of the focused label.
 
 ## Merge and delete

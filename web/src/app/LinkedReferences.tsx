@@ -9,6 +9,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { readString, writeString } from '../lib/deviceStorage'
 import { t } from '../lib/i18n'
+import { useUserPrefsRow } from '../lib/localData'
+import { unlinkedMentionsOn } from '../lib/userPrefs'
 import { connectedNow, projectName, useReferences, watchLinks, type LinkKind, type Reference } from '../lib/noteLinks'
 import { Button, Icon } from '../ui'
 import { CONNECTIONS_ICON, LINK_ICON } from './LinkOption'
@@ -63,6 +65,8 @@ export function ReferenceRow({ r, project, onOpen, after }: { r: Reference; proj
 
 export default function LinkedReferences({ kind, id, folded = false }: { kind: LinkKind; id: string; folded?: boolean }) {
   const refs = useReferences(kind, id)
+  // The person's switch in How you work (GitHub issue #2246); Linked references stay either way.
+  const unlinked = unlinkedMentionsOn(useUserPrefsRow())
   const shown = !!refs && refs.length > 0
   useEffect(() => {
     if (!shown) return
@@ -78,7 +82,7 @@ export default function LinkedReferences({ kind, id, folded = false }: { kind: L
       {refs && refs.length > 0 && <ReferencesSection target={`${kind}:${id}`} refs={refs} folded={folded} project={(r) => (r.kind === 'project' ? null : projectName(r.projectId))}
         onGraph={() => openConnections(kind, id)} />}
       {/* The notes that name the item without linking it (unlinked-mentions), once the index is built. */}
-      {refs && <UnlinkedMentions kind={kind} id={id} folded={folded} />}
+      {refs && unlinked && <UnlinkedMentions kind={kind} id={id} folded={folded} />}
     </>
   )
 }

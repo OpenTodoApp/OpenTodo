@@ -1,7 +1,7 @@
 // The smart picker (OpenSpec change ui-primitives, design D6): ARIA combobox with a
 // listbox. Combobox opens anchored from 640 px up and as a sheet below; ComboboxPanel
 // keeps field and list together (inside a dialog or a panel).
-import { useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react'
 import { Popover } from '../overlay/Popover'
 import { pickerField, restInOverlay, useWide } from '../overlay/stack'
 import { Icon } from '../Icon'
@@ -13,7 +13,7 @@ import { t } from '../../lib/i18n'
 export const WINDOW_ABOVE = 200
 const OVERSCAN = 8
 const LIST_HEIGHT = 320
-const rowHeight = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 44 : 36)
+const rowHeight = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 44 : 32)
 
 /**
  * `default`: the picker look. `palette` (the command bar, palette-quick-add D5): a
@@ -49,7 +49,11 @@ export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSe
   const windowed = options.length > WINDOW_ABOVE
   const palette = look === 'palette'
   // The palette row is 34 px, and the full 44 px touch target on a coarse pointer.
-  const rh = palette && rowHeight() < 44 ? 34 : rowHeight()
+  // A windowed row has a fixed height: with a second line (a path, a secondary text) anywhere
+  // in the list it takes 44 px, so the two lines fit; one-line rows stay compact.
+  const twoLine = useMemo(() => windowed && (!!renderSecondary || options.some((o) => o.kind === 'item' && (!!o.secondary || (o.path.length > 0 && o.depth === 0)))), [windowed, options, renderSecondary])
+  const base = palette && rowHeight() < 44 ? 34 : rowHeight()
+  const rh = twoLine ? Math.max(base, 44) : base
   const [scrollTop, setScrollTop] = useState(0)
   // The list element that may have scrolled since it was drawn (by the user or by the
   // effect below). One that has not is at its top, and setting its scrollTop to 0 would only
@@ -104,7 +108,7 @@ export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSe
     if (!windowed && o.kind === 'item' && o.group && o.group !== lastGroup) {
       rows.push(palette
         ? <li key={`g:${o.group}`} role="presentation" className="px-4 pb-1 pt-2.5 text-hint text-faint" data-group-heading>{o.group}</li>
-        : <li key={`g:${o.group}`} role="presentation" className="px-3 pb-1 pt-2 text-hint font-semibold uppercase tracking-wide text-faint">{o.group}</li>)
+        : <li key={`g:${o.group}`} role="presentation" className="px-2 pb-1 pt-2 text-hint font-semibold uppercase tracking-wide text-faint">{o.group}</li>)
     }
     if (o.kind === 'item') lastGroup = o.group
     rows.push(<OptionRow key={o.key} state={state} o={o} i={i} renderLeading={renderLeading} renderTrailing={renderTrailing} renderSecondary={renderSecondary} windowed={windowed} rh={rh} palette={palette} />)
@@ -151,8 +155,8 @@ function OptionRow<T>({ state, o, i, renderLeading, renderTrailing, renderSecond
       onClick={() => void state.pick(o)}
       className={palette
         ? `relative flex items-center gap-2.5 px-4 text-body ${active ? 'row-selected' : ''} ${o.kind === 'create' ? 'text-accent' : 'text-default'}`
-        : `flex items-center gap-2.5 rounded-control px-2.5 text-body ${active ? 'bg-sunken dark:bg-raised' : ''} ${o.kind === 'create' ? 'text-accent' : 'text-default'}`}
-      style={windowed ? { position: 'absolute', top: i * rh + 4, left: palette ? 0 : 4, right: palette ? 0 : 4, height: rh } : { minHeight: rh, paddingTop: palette ? 4 : 6, paddingBottom: palette ? 4 : 6, paddingInlineStart: o.kind === 'item' ? (palette ? 16 : 10) + o.depth * 16 : undefined }}
+        : `flex items-center gap-2 rounded-control px-2 text-body ${active ? 'bg-selected' : ''} ${o.kind === 'create' ? 'text-accent' : 'text-default'}`}
+      style={windowed ? { position: 'absolute', top: i * rh + 4, left: palette ? 0 : 4, right: palette ? 0 : 4, height: rh } : { minHeight: rh, paddingTop: palette ? 4 : 6, paddingBottom: palette ? 4 : 6, paddingInlineStart: o.kind === 'item' ? (palette ? 16 : 8) + o.depth * 16 : undefined }}
     >
       {o.kind === 'create' ? (
         <>{t.rich('{icon}<span>Create “{query}”</span>', { icon: <Icon name="plus" />, query: o.query, span: (chunks) => <span className="truncate">{chunks}</span> })}</>

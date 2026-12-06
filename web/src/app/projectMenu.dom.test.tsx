@@ -37,14 +37,25 @@ describe('project menu', () => {
     await r.unmount()
   })
 
-  it('shows colours as radio items and counts open tasks in the delete confirmation', async () => {
-    const r = await render(<ProjectHeader project={p('home', 'Home')} />)
-    await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => document.querySelectorAll('[role="group"][aria-label="Colour"] [role="menuitemradio"]').length > 0, 'the project menu')
-    const radios = document.querySelectorAll('[role="group"][aria-label="Colour"] [role="menuitemradio"]')
+  // menus-one-order: the colours are in Appearance…, as radios with the current one checked, not a row above the items.
+  it('shows colours as radio items under Appearance… and counts open tasks in the delete confirmation', async () => {
+    const item = (label: string) => [...document.querySelectorAll('[data-menu-label]')].find((e) => e.getAttribute('data-menu-label') === label) as HTMLElement
+    const colours = await render(<ProjectHeader project={p('home', 'Home')} />)
+    await click(colours.container.querySelector('button[aria-label="Project menu"]')!)
+    await waitFor(() => !!item('Appearance…'), 'the project menu')
+    expect(document.querySelector('[role="radiogroup"][aria-label="Colour"]')).toBeNull()
+    await click(item('Appearance…'))
+    await waitFor(() => document.querySelectorAll('[role="radiogroup"][aria-label="Colour"] [role="radio"]').length > 0, 'the colours')
+    const radios = document.querySelectorAll('[role="radiogroup"][aria-label="Colour"] [role="radio"]')
     expect(radios.length).toBe(12)
     expect([...radios].filter((b) => b.getAttribute('aria-checked') === 'true').map((b) => b.getAttribute('aria-label'))).toEqual(['Colour green'])
-    await click([...document.querySelectorAll('[data-menu-label]')].find((e) => e.getAttribute('data-menu-label') === 'Delete project…') as HTMLElement)
+    await colours.unmount()
+    document.body.innerHTML = ''
+
+    const r = await render(<ProjectHeader project={p('home', 'Home')} />)
+    await click(r.container.querySelector('button[aria-label="Project menu"]')!)
+    await waitFor(() => !!item('Delete project…'), 'the project menu')
+    await click(item('Delete project…'))
     await waitFor(() => !!document.querySelector('[role="alertdialog"]'), 'the delete confirmation')
     await waitFor(() => !!document.querySelector('[role="alertdialog"]')?.textContent?.includes('1 open task'), 'the count in the confirmation')
     await r.unmount()

@@ -9,11 +9,12 @@ import { commitFiles, formatBytes, isImage, limits as readLimits, planFiles, use
 import { useAllLabels, useProjects } from '../lib/localData'
 import { useDemo } from '../lib/demo'
 import { createTask, planCompanions, planNewTasks, planTask } from '../lib/ops'
+import { preferredPlacement } from '../lib/userPrefs'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { Button, IconButton, Kbd } from '../ui'
+import { Button, ErrorText, IconButton, Kbd } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
@@ -41,7 +42,7 @@ if (typeof location !== 'undefined' && location.pathname.replace(/\/+$/, '') ===
   if (location.search) history.replaceState(history.state, '', '/share')
 }
 
-/** The shared payload waiting on the capture screen, if any. */
+/** The shared payload waiting on the capture screen, if any. @internal */
 export function pendingShare(): SharePayload | null {
   return pending
 }
@@ -153,7 +154,8 @@ export function ShareCapture() {
       // A `#project` typed in the title wins over the picker, as in the task views.
       const project = input.project_id ?? (projectId || null)
       // Where it came from (task-origin): the shared URL and title, in the same batch as the task.
-      const task = { ...input, description: description.trim(), project_id: project, origin: proposedOrigin(payload) }
+      // Where new tasks go, top or bottom, as every other add (add-position; GitHub issue #2083).
+      const task = { ...input, description: description.trim(), project_id: project, origin: proposedOrigin(payload), placement: await preferredPlacement() }
       const toAttach = await attachable()
       if (toAttach.length) {
         // The task and its files in one batch, locally first; the bytes upload after sync.
@@ -189,11 +191,11 @@ export function ShareCapture() {
       const tasks = inputs.map((input, i) => ({ ...input, project_id: input.project_id ?? picked, origin, ...(i === 0 ? { description: description.trim() } : {}) }))
       const toAttach = await attachable()
       if (toAttach.length) {
-        const { ids, changes } = await planNewTasks(tasks)
+        const { ids, changes } = await planNewTasks(tasks, await preferredPlacement())
         const asFiles = await Promise.all(toAttach.map(async (f) => new File([await f.blob.arrayBuffer()], f.name, { type: f.type })))
         await commitFiles(await planFiles(ids[0], asFiles, { projectId: tasks[0].project_id }), changes)
       } else {
-        const added = await addTasksUndoable(tasks)
+        const added = await addTasksUndoable(tasks, { placement: await preferredPlacement() })
         showBulkToast(added.label, added.undoId)
       }
       leave(picked ? { view: 'project', id: picked } : { view: 'inbox' })
@@ -250,7 +252,7 @@ export function ShareCapture() {
         </div>
         <SharedFiles files={listed} dropped={captured.dropped} demo={!!demo} disabled={limits?.enabled === false} mode={files.mode ?? null}
           onRemove={(key) => setRemoved((r) => new Set(r).add(key))} />
-        {error && <p className="mt-3 text-body text-danger" role="alert">{error}</p>}
+        {error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
         <div className="mt-4 flex items-center justify-end gap-2">
           <span className="me-auto hidden text-meta text-faint sm:inline" data-kbd-hint>
             {t.rich('{enter} saves · {esc} cancels', { enter: <Kbd hint k="Enter" />, esc: <Kbd hint k="Esc" /> })}

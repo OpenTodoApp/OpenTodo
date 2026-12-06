@@ -11,7 +11,7 @@ import { navigate, useRoute } from '../router'
 import type { HelpSection } from '../ShortcutHelp'
 import { isGPending, isOtherSequencePending, setGPending } from '../signals'
 import { useShortcutScope } from '../shortcuts'
-import { Kbd } from '../../ui'
+import { ErrorText, Kbd } from '../../ui'
 import { listActions } from './actions'
 import { complete, runCommand } from './commands'
 import { createDispatcher, isTextField, type Mode } from './dispatch'
@@ -142,7 +142,7 @@ export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection }:
             }}
           />
           {message
-            ? <span role="alert" className="text-danger">{message}</span>
+            ? <ErrorText inline size="inherit">{message}</ErrorText>
             : <span className="truncate text-faint"><span className="sr-only">{t('Completions')} </span>{completions.slice(0, 6).join('  ')}</span>}
         </form>
       )}

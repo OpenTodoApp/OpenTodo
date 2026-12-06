@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { Button, ConfirmDialog, Select, useCopy } from '../ui'
+import { Button, ConfirmDialog, ErrorText, Select, useCopy } from '../ui'
 import { Tooltip } from '../ui'
 import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useOnline } from '../lib/online'
@@ -11,7 +11,7 @@ import { formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
 import { useLoaded } from '../lib/useLoaded'
-import { roleName } from '../lib/roleNames'
+import { roleLabel, roleName } from '../lib/roleNames'
 import { inviterName } from '../lib/inviterName'
 
 // "Invite with a link" in the share dialog (OpenSpec `project-invite-links`):
@@ -80,7 +80,7 @@ export function InviteLinksView(p: InviteLinksViewProps) {
           {p.open ? t('Hide') : t('Create a link…')}
         </Button>
       </div>
-      <p className="mt-1 text-meta text-muted">{t('One link for one person: whoever opens it joins this project with the role you pick. It works once.')}</p>
+      <p className="mt-1 text-meta text-muted">{t('A link adds whoever opens it. It works once and expires after the time you choose.')}</p>
       {p.offline && (
         <p role="status" className="mt-2 rounded-control bg-warning-soft p-2 text-meta text-on-warning-soft">
           {t('You are offline. Invite links live on the server, so creating and revoking them needs a connection.')}
@@ -132,13 +132,13 @@ export function InviteLinksView(p: InviteLinksViewProps) {
           </p>
         </div>
       )}
-      {p.error && <p role="alert" className="mt-2 text-meta text-danger">{p.error}</p>}
+      {p.error && <ErrorText className="mt-2">{p.error}</ErrorText>}
       {p.invites && p.invites.length > 0 && (
         <ul aria-label={t('Pending invite links')} className="mt-2 space-y-1">
           {p.invites.map((inv) => (
             <li key={inv.id} className="text-meta">
               <div className="flex items-center gap-2">
-                <span className="rounded-control bg-warning-soft px-1.5 py-0.5 font-medium text-on-warning-soft">{roleName(inv.role)}</span>
+                <span className="rounded-control bg-warning-soft px-1.5 py-0.5 font-medium text-on-warning-soft">{roleLabel(inv.role)}</span>
                 {inv.email
                   ? <Tooltip label={inv.email}><span className="min-w-0 flex-1 truncate">{inv.email}</span></Tooltip>
                   : <span className="min-w-0 flex-1 truncate"><span className="text-faint">{t('Anyone with the link')}</span></span>}

@@ -298,7 +298,7 @@ systemctl start opentodo
 ### After a restore: devices
 
 The server went back in time, but your devices did not. Each device notices the
-new log generation on its next sync, shows **Re-syncing after restore…** and
+new log generation on its next sync (Settings → Data reads **Reloading**) and
 re-sends every field it holds with the field's original timestamp. Edits made
 after the backup therefore come back, and when two devices disagree the newer
 edit wins, exactly as in normal sync. No task is duplicated. Devices that are

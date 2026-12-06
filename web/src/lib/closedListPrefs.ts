@@ -24,6 +24,11 @@ export function doneTodayShown(prefs: Partial<UserPrefs> | null | undefined): bo
   return readMethodMode(prefs) !== 'lists'
 }
 
+/** Whether the Done today choice differs from the mode's default (today-show-completed D2): Reset is offered for it. */
+export function doneTodayChanged(prefs: Partial<UserPrefs> | null | undefined): boolean {
+  return doneTodayShown(prefs) !== (readMethodMode(prefs) !== 'lists')
+}
+
 /** Sets the Today limit (0 = off); refuses anything but a whole number from 0 to 20. */
 export function setTodayLimit(limit: number): Promise<void> {
   if (!Number.isInteger(limit) || limit < 0 || limit > TODAY_LIMIT_MAX) return Promise.reject(new Error('today limit out of range'))

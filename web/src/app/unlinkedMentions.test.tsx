@@ -11,7 +11,8 @@ import { clearMentionCache } from '../lib/noteMentions'
 import { createNote } from '../lib/noteOps'
 import { createProject, mutate, resetDeviceId } from '../lib/ops'
 import { setCurrentUserId } from '../lib/sharing'
-import { click, render, waitFor } from '../ui/test-utils'
+import { setUnlinkedMentions } from '../lib/userPrefs'
+import { click, flush, render, waitFor } from '../ui/test-utils'
 import LinkedReferences from './LinkedReferences'
 
 beforeEach(async () => {
@@ -46,6 +47,19 @@ describe('Unlinked mentions', () => {
     await waitFor(() => !!r.container.querySelector('[data-linked-references]'), 'now a linked reference', 5000)
     await waitFor(() => !toggle(r.container), 'no mention left', 5000)
     expect((await db.notes.get(ideas))!.description).toBe(`Ask Ana about the [Trip to Lisbon](?note=${trip}) ferry`)
+    await r.unmount()
+  })
+
+  it('The switch in How you work hides the line and brings it back (#2246)', async () => {
+    const trip = await createNote({ title: 'Trip to Lisbon' })
+    await createNote({ title: 'Lisbon ideas', description: 'Ask Ana about the trip to lisbon ferry' })
+    await setUnlinkedMentions(false)
+    const r = await render(<LinkedReferences kind="note" id={trip} />)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.unlinked_mentions === 'off', 'the preference')
+    await flush()
+    expect(toggle(r.container)).toBeNull()
+    await setUnlinkedMentions(true)
+    await waitFor(() => !!toggle(r.container), 'the line again', 5000)
     await r.unmount()
   })
 

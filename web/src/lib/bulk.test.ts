@@ -50,6 +50,19 @@ describe('planners in one batch (3.2)', () => {
     expect((await db.tasks.get(a))!.completed_at).toBeNull()
   })
 
+  it('a priority counts the tasks it changed, offers Undo, and says so when nothing changes (state-fixes)', async () => {
+    const a = await createTask({ title: 'a' })
+    const b = await createTask({ title: 'b' })
+    const none = await applyBulk([a, b], { kind: 'priority', priority: 4 })
+    expect(none).toMatchObject({ undoId: null, label: 'Nothing to change' })
+    await updateTask(a, { priority: 2 })
+    const r = await applyBulk([a, b], { kind: 'priority', priority: 2 })
+    expect(r.label).toBe('Priority 2 set on 1 task')
+    expect(r.undoId).not.toBeNull()
+    await undoBatch(r.undoId!)
+    expect((await db.tasks.get(b))!.priority).toBe(4)
+  })
+
   it('parent and subtask both ticked yield one tombstone per task', async () => {
     const p = await createTask({ title: 'Parent' })
     const c = await createSubtask(p, 'Child')

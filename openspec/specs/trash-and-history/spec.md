@@ -6,11 +6,19 @@ Defines the Trash and restore for tasks and projects, automatic archiving of pro
 ## Requirements
 
 ### Requirement: Trash view
-The client SHALL provide a Trash view, opened with `g x` and from the sidebar, listing deleted tasks and deleted projects from local data, newest deletion first, with the deletion time and, for tasks, the project name. The sidebar SHALL show the number of items in the Trash. The view SHALL work offline and SHALL reflect deletions and restores from other devices after sync.
+The client SHALL provide a Trash view, opened with `g x` and from the sidebar, listing deleted tasks and deleted projects from local data, newest deletion first, with the deletion time and, for tasks, the project name. The sidebar SHALL show the number of items in the Trash. Each item SHALL be a list row like a task's: its mark (the project's marker, a note's icon or a task's circle) where a task's checkbox stands, its title, and one muted line with its project, deletion time and the days left, with no card around it. Restore and Delete permanently SHALL be the items of the row's menu, whose button appears on hover or focus with a pointer and stays visible on touch, and SHALL keep their keys (`r` and Delete on the selected row). Empty Trash SHALL be an item of the page's More actions menu, never a button of its own. On a phone an item SHALL be the phone's list row: its mark in the check's place (a deleted task has no check), the title and its line, the menu's button at its end with a 44 px target, and a tap or a touch hold opening the same menu. No row SHALL show as the cursor until the keyboard or a click picks one. The view SHALL work offline and SHALL reflect deletions and restores from other devices after sync.
 
 #### Scenario: Deleted task appears in the Trash
 - **WHEN** the user deletes a task and opens the Trash
 - **THEN** the task is listed first with its deletion time and project, and the Trash count in the sidebar increased by one
+
+#### Scenario: Restore from the row menu on a phone
+- **WHEN** the Trash lists a deleted task at 390 px and the user opens the row's menu
+- **THEN** the menu offers Restore and Delete permanently, the row stays one title and one line without buttons beside it, and Empty Trash is in the page's menu
+
+#### Scenario: No cursor on opening
+- **WHEN** the user opens the Trash with three items
+- **THEN** no row is marked as selected until `j` or a click picks one
 
 #### Scenario: Offline
 - **WHEN** the device is offline and the user opens the Trash
@@ -62,7 +70,7 @@ The API SHALL expose `GET /api/v1/tasks/{id}/history` and `GET /api/v1/projects/
 
 #### Scenario: Timeline of changes
 - **WHEN** a task was created on a laptop, retitled on a phone and rescheduled through the API, and the user opens its history online
-- **THEN** three groups of changes are listed in time order with device labels "laptop", "phone" and "API" and the old and new values
+- **THEN** three versions are listed in time order: the creation as one line naming who created the task, then the rename with the device label "phone" and the reschedule with "API", each with the old and new values
 
 #### Scenario: Unauthenticated request
 - **WHEN** a request without credentials asks for a task's history
@@ -183,7 +191,7 @@ History entries whose device starts with `assistant:` SHALL carry the `device_la
 - **THEN** the response is 401 `unauthorized`
 
 ### Requirement: Readable versions
-Each version SHALL group the change sets of one author and device made within five minutes of each other, and SHALL show the author's avatar initials or the device label, a relative time with the absolute time in the user's format on hover and focus, and a one-line human summary of what changed.
+Each version SHALL group the change sets of one author and device made within five minutes of each other, and SHALL show the author's avatar initials or the device label, a relative time with the absolute time in the user's format on hover and focus, and a one-line human summary of what changed. The version that created the task SHALL be one line, "Created by" and the author ("Created by you" for the viewer) with the relative time, which does not expand and lists none of the values the task was created with. Bookkeeping fields (the list position, the creation time, who completed the task) SHALL never be shown, and a version that changed only those SHALL NOT be listed.
 
 #### Scenario: Summary line
 - **WHEN** a version renamed a task and moved its due date
@@ -193,8 +201,16 @@ Each version SHALL group the change sets of one author and device made within fi
 - **WHEN** the same user on the same phone changed the title and, two minutes later, the priority
 - **THEN** the History tab shows one version containing both changes
 
+#### Scenario: Creation is one line
+- **WHEN** Ana created a task with a title, an estimate and a project, and the user opens its history
+- **THEN** the oldest version reads "Created by Ana · 2 h ago", cannot be expanded, and no Position, Created at or Restore this value is shown for it
+
+#### Scenario: A reorder
+- **WHEN** the only change to a task since it was created moved it in its list
+- **THEN** the history lists the creation line alone
+
 ### Requirement: Readable field changes
-Expanding a version SHALL show each field change with the old value struck through and the new value emphasised, formatted the way the panel shows them for due dates, priorities, labels, projects, sections, parents and assignees. Changes that lost under last-writer-wins SHALL be marked "not applied" and remain restorable.
+Expanding a version SHALL show each field change with the old value struck through and the new value emphasised, formatted the way the panel shows them for due dates, priorities, labels, projects, sections, parents and assignees, each restorable change with "Restore this value". Changes that lost under last-writer-wins SHALL be marked "not applied" and remain restorable. The version that created the task SHALL offer no restore (see "Readable versions").
 
 #### Scenario: Readable values
 - **WHEN** the user expands a version that changed priority from 4 to 1 and the project from Inbox to "Work"

@@ -5,6 +5,7 @@ import { withClock } from '../stories/fixtures'
 import { DatePicker } from './DatePicker'
 import { CalendarGrid, DateField } from './DateField'
 import { TimeField } from './TimeField'
+import { DateForTasks } from '../bulk/DateForTasksDialog'
 
 // Date and time fields of task editing (OpenSpec change date-time-preferences, design D4).
 const meta: Meta = { title: 'Task/Date and time fields' }
@@ -59,3 +60,9 @@ function Picker({ kind, initial }: { kind: 'due' | 'start' | 'deadline'; initial
 export const DatePickerDoOn: StoryObj = { decorators: [withClock], render: () => <Picker kind="due" initial="2026-10-15" /> }
 export const DatePickerDoOnEmpty: StoryObj = { decorators: [withClock], render: () => <Picker kind="due" initial={null} /> }
 export const DatePickerDeadlineEmpty: StoryObj = { decorators: [withClock], render: () => <Picker kind="deadline" initial={null} /> }
+
+/**
+ * "Date for 1 task" from a task's Actions menu (date-dialog-calendar): the focused field and,
+ * under it, the month of the task's date with that day selected and today marked.
+ */
+export const DateForTasksDialog: StoryObj = { decorators: [withClock], render: () => <DateForTasks n={1} date="2026-10-21" onPick={() => {}} onClose={() => {}} /> }

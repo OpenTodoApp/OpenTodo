@@ -90,6 +90,21 @@ describe('a label page', () => {
   })
 })
 
+describe('group by deadline (group-by-deadline)', () => {
+  it('r g e groups a label page by deadline, under the deadline headings, and says so', async () => {
+    const lid = await createLabel({ name: 'errand' })
+    await createTask({ title: 'Stamps', labels: [lid], deadline: '2099-01-01' })
+    await createTask({ title: 'Keys', labels: [lid] })
+    const r = await render(<TaskListView route={{ view: 'label', id: lid }} />)
+    await waitFor(() => titles().length === 2, 'rows')
+    await keys('r g e')
+    await waitFor(async () => (await db.labels.get(lid))?.group_by === 'deadline', 'deadline')
+    expect(bulkToast()?.label).toBe('Group by: Deadline')
+    await waitFor(() => [...document.querySelectorAll('[data-group]')].some((g) => g.getAttribute('data-group') === 'deadline:none'), 'No deadline group')
+    await r.unmount()
+  })
+})
+
 describe('a saved view', () => {
   it('r o p orders by priority and r g n removes the grouping, on the view', async () => {
     await createTask({ title: 'A', priority: 3, due: { date: '2026-10-20' } })

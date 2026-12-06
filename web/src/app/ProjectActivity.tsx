@@ -1,4 +1,4 @@
-import { Button, Tooltip } from '../ui'
+import { Button, ErrorText, Tooltip } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { describeEvent, fetchActivity, guestActorLabel, isPending, KIND_FILTERS, mergeOlder, usePendingOpIds, useProjectActivity } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
@@ -133,7 +133,7 @@ function ActivityList({ project }: { project: Project }) {
           {state === 'loading' ? t('Fetching older activity…') : t('Load older activity')}
         </Button>
       )}
-      {state === 'error' && <p className="text-meta text-danger">{t('Older activity could not be loaded.')}</p>}
+      {state === 'error' && <ErrorText>{t('Older activity could not be loaded.')}</ErrorText>}
     </div>
   )
 }

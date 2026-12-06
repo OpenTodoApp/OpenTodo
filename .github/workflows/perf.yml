@@ -42,7 +42,7 @@ jobs:
       failures: ${{ steps.report.outputs.failures }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -54,7 +54,7 @@ jobs:
         working-directory: web
       - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
       # The library only: the image's browsers (PLAYWRIGHT_BROWSERS_PATH) match its version.
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measure every budget five times
         run: scripts/perf/run.sh
       # #1656: server-list-project reads 83 to 161 ms on unchanged code, by runner.
@@ -109,7 +109,7 @@ jobs:
           df -h .
           avail=$(df --output=avail -k . | tail -1)
           [ "$avail" -gt 6000000 ] || { echo "only $((avail / 1024)) MB free; the notes fixture needs about 6 GB"; exit 1; }
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -120,7 +120,7 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm run build
         working-directory: web
       - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measure the notes budgets
         env:
           NOTES: "1"
@@ -157,7 +157,7 @@ jobs:
       GOFLAGS: -buildvcs=false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -168,7 +168,7 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm run build
         working-directory: web
       - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measure once (reported, not gated)
         env:
           PERF_SEED_FLAGS: -scale 5

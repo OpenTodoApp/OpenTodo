@@ -4,10 +4,11 @@
 // Combobox and ConfirmDialog use it without importing from src/app.
 export { Dialog, DialogFooter } from './Dialog'
 export { useAnchored } from './anchored'
+export { FloatingPanel } from './FloatingPanel'
 export { playExit } from './exit'
 export { Menu } from './Menu'
 export { Popover } from './Popover'
 export { ToastRegion, useToastClearance } from './Toasts'
 export { captureFocus, focusArrived, focusInto, overlayDepth, pickerField, pushOverlay, trapTab, useOverlayDepth, useFinePointer, useWide, watchVisualViewport } from './stack'
-export { isolate, useOverlay } from './useOverlay'
+export { useOverlay } from './useOverlay'
 export { afterOverlayPops } from './useBackToClose'

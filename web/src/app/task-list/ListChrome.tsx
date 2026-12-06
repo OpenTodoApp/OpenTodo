@@ -3,23 +3,27 @@
 // parent too?" prompt and the label and assignee dialogs. Each is a small
 // component with props only; TaskListView decides when they show.
 import type { ReactNode, RefObject } from 'react'
-import { DURATION_FILTERS, type DurationFilter } from '../../lib/filters'
+import type { DurationFilter } from '../../lib/filters'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import type { ProjectViewMode } from '../../lib/sections'
 import { keysOf } from '../../lib/shortcuts'
 import { logicalToday } from '../../lib/dates'
 import { useUserPrefsRow } from '../../lib/localData'
 import type { AccountRole, Label, Place, Project, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, MenuSeparator, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Switch, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
 import { TodayAskAction, useTodayAsk } from '../assistant/AskEntry'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
 import { DisplayInMenuContext, requestDisplayOptions } from '../views/DisplayPanel'
 import { LabelPickerDialog } from '../LabelPicker'
-import { Dialog, Menu } from '../../ui'
+import { Dialog } from '../../ui'
 import { navigate } from '../router'
 import { requestProjectNote } from '../ProjectNote'
-import { FilterQueryChip } from '../calendar/queryFilter'
+import type { QueryFilter } from '../calendar/queryFilter'
+import type { Zoom } from '../../lib/timeline'
+import { setTimelineZoom, useTimelineZoom } from '../timelineZoom'
+import { DisplayChoice } from '../views/DisplayChoice'
+import { ListFilter, requestListFilter, useShownQuickFilters } from './ListFilter'
 import { RowScheduleHost } from './RowSwipe'
 import type { ListRoute } from './useListModel'
 
@@ -29,40 +33,33 @@ const LAYOUT_ICON: Record<ProjectViewMode, IconName> = { list: 'list', board: 'k
 /** The layouts in `v` order; Calendar since calendar-clarity D5. */
 export const LAYOUTS = ['list', 'board', 'timeline', 'calendar'] as const
 
-/** Upcoming's query filter in the header (calendar-clarity D4): the active query, Filter…, clear. */
-export interface QueryFilterControl {
-  query: string
-  onOpen: () => void
-  onClear: () => void
-}
-
 /**
- * Touch screens from 768 to 1023 px: four 44 px layout buttons do not fit beside Share
- * and the page's actions (calendar-clarity), so the layouts move into the project menu.
+ * The top of a project's display options (header-diet): the layout, then the timeline's
+ * scale while it shows, and the list's columns where they are offered. `v` still cycles the layouts.
  */
-export const COMPACT_LAYOUT_QUERY = '(min-width: 48rem) and (max-width: 63.99rem) and (pointer: coarse)'
-
-/** The layouts as a group of the project menu (COMPACT_LAYOUT_QUERY). */
-export function layoutGroup(mode: ProjectViewMode, onChoose: (m: ProjectViewMode) => void): ActionGroup {
-  return { label: t('Layout'), items: LAYOUTS.map((m) => ({ kind: 'check' as const, id: `layout-${m}`, label: LAYOUT_LABEL[m], checked: mode === m, onSelect: () => onChoose(m) })) }
-}
-
-/** The project header's List / Board / Timeline / Calendar switch. */
-export function LayoutSwitch({ mode, onChoose }: { mode: ProjectViewMode; onChoose: (m: ProjectViewMode) => void }) {
+export function ProjectDisplayLead({ mode, onChoose, columns }: {
+  mode: ProjectViewMode
+  onChoose: (m: ProjectViewMode) => void
+  /** The list's columns layout (custom-fields), per project on this device. */
+  columns?: { on: boolean; onToggle: () => void }
+}) {
+  const zoom = useTimelineZoom()
   return (
-    <span className="flex rounded-control border border-default text-meta md:max-lg:pointer-coarse:hidden" role="group" aria-label={t('Project layout')}>
-      {LAYOUTS.map((m) => (
-        <Tooltip key={m} label={LAYOUT_LABEL[m]} shortcut={keysOf('project.view-mode')}>
-          <button type="button" aria-pressed={mode === m} onClick={() => onChoose(m)} data-layout={m}
-            className={`${m === 'list' ? 'rounded-s-control' : m === 'calendar' ? 'rounded-e-control' : ''} touch-target flex items-center px-2 py-1 max-lg:px-1.5 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
-            {/* Below 1024 px the four layouts are icons (named by the hidden word and the tooltip), so the header fits at 768 px. */}
-            <Icon name={LAYOUT_ICON[m]} className="hidden max-lg:inline-block" /><span className="max-lg:sr-only">{LAYOUT_LABEL[m]}</span>
-          </button>
-        </Tooltip>
-      ))}
-    </span>
+    <>
+      <DisplayChoice label={t('Project layout')} items={LAYOUTS} value={mode} labels={LAYOUT_LABEL} icons={LAYOUT_ICON} attr="layout" onChange={onChoose} />
+      {mode === 'timeline' && (
+        <DisplayChoice label={t('Timeline zoom')} items={ZOOMS} value={zoom} labels={{ day: t('Days'), week: t('Weeks') }} icons={ZOOM_ICON} attr="zoom" onChange={setTimelineZoom} />
+      )}
+      {columns && <div data-columns-toggle><Switch checked={columns.on} onChange={columns.onToggle} label={t('Columns')} /></div>}
+    </>
   )
 }
+/** The project's display button names its layout ("Board ▾"), so List, Board and Timeline headers differ at a glance (header-diet). */
+export function LayoutTrigger({ mode }: { mode: ProjectViewMode }) {
+  return <><span className="sr-only">{t('Display options')} </span>{LAYOUT_LABEL[mode]}<Icon name="chevron-down" size="sm" /></>
+}
+const ZOOMS = ['day', 'week'] as const
+const ZOOM_ICON: Record<Zoom, IconName> = { day: 'calendar-days', week: 'calendar-range' }
 
 /**
  * Page actions (ux-overhaul, task-list-presentation): the header row holds them, so
@@ -70,6 +67,7 @@ export function LayoutSwitch({ mode, onChoose }: { mode: ProjectViewMode; onChoo
  * hover: the Select button shows every checkbox (bulk-edit D3).
  */
 export function ListPageActions({ route, userRole, rowCount, selectMode, onSelectMode, filterKey, duration, onDuration, extra, queryFilter }: {
+  /** A project's header keeps Share and the display options visible: Select tasks and Filter… are items of its menu (header-diet). */
   route: ListRoute
   /** The page's own last action: a project's or label's display options (list-display-options). */
   extra?: ReactNode
@@ -80,8 +78,8 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
   filterKey: string | null
   duration: DurationFilter | null
   onDuration: (kind: DurationFilter | null) => void
-  /** Upcoming's query filter (calendar-clarity D4). */
-  queryFilter?: QueryFilterControl | null
+  /** The view's query filter, the Filter menu's Custom… (quick-filters D4). */
+  queryFilter?: QueryFilter | null
 }) {
   return (
     <>
@@ -92,29 +90,23 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
         <Tooltip label={t('Process the Inbox one task at a time')} shortcut={keysOf('inbox.process')}>
           <Button variant="primary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start aria-keyshortcuts="p">
             {/* A phone with a large text size keeps the icon, so the page title still fits beside it. */}
-            <span className="max-[21rem]:sr-only">{t('Process')}</span> <Kbd className="ms-1 max-[21rem]:hidden" aria-hidden="true" k="P" only />
+            <span className="max-[21rem]:sr-only">{t('Process')}</span>
           </Button>
         </Tooltip>
       )}
-      {route.view !== 'completed' && rowCount > 0 && (
+      {route.view !== 'completed' && route.view !== 'project' && rowCount > 0 && (
         <Button variant="ghost" size="sm" className="hidden px-2 py-1 text-body pointer-coarse:inline-flex" aria-pressed={selectMode} onClick={onSelectMode} data-select-mode>
           {selectMode ? t('Close') : t('Select')}
         </Button>
       )}
-      {queryFilter?.query && <FilterQueryChip query={queryFilter.query} onOpen={queryFilter.onOpen} onClear={queryFilter.onClear} />}
-      {filterKey && <DurationFilterControl active={duration} onChange={onDuration} onQuery={queryFilter?.onOpen} />}
-      {(route.view === 'today' || route.view === 'upcoming') && (
-        // Display mode (display-mode D6): this view in large type, for a tablet or an e-ink panel.
-        <IconButton size="sm" icon="monitor" label={t('Display mode')} data-display-mode
-          onClick={() => navigate({ view: 'display', target: { kind: route.view as 'today' | 'upcoming' }, options: { ...DEFAULT_DISPLAY_OPTIONS } })} />
-      )}
+      {filterKey && <ListFilter duration={duration} onDuration={onDuration} query={queryFilter ?? null} inMenu={route.view === 'project'} />}
       {extra}
     </>
   )
 }
 
 /** One overflow item of the phone bar (phone-v2 D1): plain data, so a Menu and an ActionMenu can both show it. */
-export interface PhoneItem { id: string; label: string; icon?: IconName; checked?: boolean; group?: string; onSelect: () => void }
+export interface PhoneItem { id: string; label: string; icon?: IconName; checked?: boolean; group?: string; /** The icon of the item that opens its group. */ groupIcon?: IconName; onSelect: () => void }
 
 /**
  * A list's actions on a phone and in a narrow column (phone-v2 D1, tablet-header-room): the visible slots in the shell's bar or the header's row
@@ -123,7 +115,7 @@ export interface PhoneItem { id: string; label: string; icon?: IconName; checked
  * the room of a Filter button (phone-bar-overflow); an active filter shows as a chip
  * in the bar.
  */
-export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, onSelectMode, filterKey, duration, onDuration, project, extraSlot, displayInMenu = false, queryFilter, root }: {
+export function usePhoneListActions({ route, userRole, rowCount, onSelectMode, filterKey, duration, onDuration, project, extraSlot, displayInMenu = false, queryFilter, root }: {
   route: ListRoute
   /** The list's root. Its width is measured through `room`: in a narrow column the header takes the phone's slots and menu items (tablet-header-room). */
   root?: RefObject<HTMLDivElement | null>
@@ -133,13 +125,12 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
   displayInMenu?: boolean
   userRole?: AccountRole
   rowCount: number
-  topLevelCount: number
   onSelectMode: () => void
   filterKey: string | null
   duration: DurationFilter | null
   onDuration: (kind: DurationFilter | null) => void
-  /** Upcoming's query filter (calendar-clarity D4). */
-  queryFilter?: QueryFilterControl | null
+  /** The view's query filter, the Filter menu's Custom… (quick-filters D4). */
+  queryFilter?: QueryFilter | null
   /** A project page: its layout choice and, when empty, "Add a note" join the project menu. */
   project?: { row: Project; editable: boolean; viewMode: ProjectViewMode; onViewMode: (m: ProjectViewMode) => void }
 }): { phone: boolean; room: (el: HTMLDivElement | null) => void; slots: ReactNode; items: PhoneItem[]; projectItems: PhoneItem[] } {
@@ -151,44 +142,58 @@ export function usePhoneListActions({ route, userRole, rowCount, topLevelCount, 
   if (route.view !== 'completed' && rowCount > 0) items.push({ id: 'select', label: t('Select tasks'), icon: 'list-checks', onSelect: onSelectMode })
   if (route.view === 'today' || route.view === 'upcoming') {
     const target = { kind: route.view }
-    items.push({ id: 'display', label: t('Display mode'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target, options: { ...DEFAULT_DISPLAY_OPTIONS } }) })
+    items.push({ id: 'display', label: t('Show on a display'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target, options: { ...DEFAULT_DISPLAY_OPTIONS } }) })
   }
   if (displayInMenu && phone) items.push({ id: 'display-options', label: t('Display options'), icon: 'sliders-horizontal', onSelect: requestDisplayOptions })
+  // Filter… opens the Filter sheet (Custom…, Edit quick filters…); the quick filters the person shows stay one tap away (quick-filters D7).
+  const quick = useShownQuickFilters()
   if (filterKey) {
-    for (const f of DURATION_FILTERS) items.push({ id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, group: t('Filter by duration'), onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
+    // Upcoming and projects only, as before: the phone screen's Inbox and Today menus stay as they were (its owner decides).
+    // Where Filter… is offered, the quick filters are its first choices, not a second copy in the menu (menus-one-order).
+    if (route.view === 'upcoming' || route.view === 'project') items.push({ id: 'query-filter', label: t('Filter…'), icon: 'filter', onSelect: () => requestListFilter() })
+    else for (const f of quick) items.push({ id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, group: t('Filter by duration'), groupIcon: 'timer', onSelect: () => onDuration(duration === f.kind ? null : f.kind) })
   }
-  if (queryFilter) items.push({ id: 'query-filter', label: t('Filter…'), icon: 'filter', onSelect: queryFilter.onOpen })
-  const current = DURATION_FILTERS.find((f) => f.kind === duration)
   const slots = (
     <>
       {ask && <TodayAskAction role={userRole} />}
       {process && (
         <Button variant="secondary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start>
           {/* A phone with a large text size keeps the icon, so the title fits: measured in the bar, whose rem follows the text size. */}
-          <span className="@max-[21rem]:sr-only">{t.rich('Process {count}', { count: <span className="tabular-nums text-muted">{topLevelCount}</span> })}</span>
+          <span className="@max-[21rem]:sr-only">{t('Process')}</span>
         </Button>
       )}
-      {queryFilter?.query && <FilterQueryChip query={queryFilter.query} onOpen={queryFilter.onOpen} onClear={queryFilter.onClear} />}
-      {current && <PhoneDurationChip label={current.label} onClear={() => onDuration(null)} />}
+      {filterKey && <ListFilter phone duration={duration} onDuration={onDuration} query={queryFilter ?? null} />}
       {displayInMenu && phone ? <DisplayInMenuContext value>{extraSlot}</DisplayInMenuContext> : extraSlot}
     </>
   )
   const projectItems: PhoneItem[] = project ? [
-    ...LAYOUTS.map((mode) => ({ id: `layout-${mode}`, label: LAYOUT_LABEL[mode], checked: project.viewMode === mode, group: t('Layout'), onSelect: () => project.onViewMode(mode) })),
+    ...LAYOUTS.map((mode) => ({ id: `layout-${mode}`, label: LAYOUT_LABEL[mode], checked: project.viewMode === mode, group: t('Layout'), groupIcon: 'table' as const, onSelect: () => project.onViewMode(mode) })),
     ...(project.editable && !project.row.description?.trim() ? [{ id: 'note', label: t('Add a note'), icon: 'pencil' as const, onSelect: () => requestProjectNote(project.row.id) }] : []),
     ...items,
   ] : items
   return { phone, room, slots, items, projectItems }
 }
 
-/** The phone overflow items as ActionMenu groups (the project and label menus). */
+/**
+ * The phone overflow items as one ActionMenu group (the project and label menus): a named
+ * group of choices is one item that opens them as a submenu, with the current choice as
+ * its line (menus-one-order), so the page's own items never push the menu's actions down.
+ */
 export function phoneGroups(items: PhoneItem[]): ActionGroup[] {
   const toItem = (i: PhoneItem): ActionItem => (i.checked === undefined
     ? { kind: 'action', id: i.id, label: i.label, icon: i.icon, onSelect: i.onSelect }
     : { kind: 'check', id: i.id, label: i.label, checked: i.checked, onSelect: i.onSelect })
-  const plain = items.filter((i) => !i.group)
-  const named = [...new Set(items.filter((i) => i.group).map((i) => i.group!))]
-  return [...(plain.length ? [{ items: plain.map(toItem) }] : []), ...named.map((g) => ({ label: g, items: items.filter((i) => i.group === g).map(toItem) }))]
+  const out: ActionItem[] = []
+  const seen = new Set<string>()
+  for (const i of items) {
+    if (!i.group) { out.push(toItem(i)); continue }
+    if (seen.has(i.group)) continue
+    seen.add(i.group)
+    const choices = items.filter((x) => x.group === i.group)
+    const current = choices.find((x) => x.checked)
+    out.push({ kind: 'submenu', id: `group-${i.group}`, label: i.group, icon: i.groupIcon, description: current?.label, items: choices.map(toItem) })
+  }
+  return out.length ? [{ items: out }] : []
 }
 
 /** The phone overflow items as menu items, grouped where they carry a group name. */
@@ -204,59 +209,6 @@ export function PhoneMenuItems({ items }: { items: PhoneItem[] }) {
         </MenuGroup>
       ))}
     </>
-  )
-}
-
-/** The active duration filter as one chip with its clear control. */
-function DurationChip({ label, onClear }: { label: string; onClear: () => void }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-accent-soft py-0.5 ps-2.5 pe-1 text-meta font-medium text-on-accent-soft" data-duration-active>
-      {label}
-      <button type="button" className="touch-target flex h-5 w-5 items-center justify-center rounded-full hover:bg-accent/10" aria-label={t('Clear filter')} onClick={onClear} data-clear-duration>
-        <Icon name="x" size="xs" />
-      </button>
-    </span>
-  )
-}
-
-/**
- * The chip in the phone bar (phone-bar-overflow): the filter icon stands for the name,
- * which the menu shows checked, and the whole chip clears the filter, so it takes the
- * room of one control and the title keeps the rest.
- */
-function PhoneDurationChip({ label, onClear }: { label: string; onClear: () => void }) {
-  return (
-    <span className="flex" data-duration-active>
-      <span className="sr-only">{label}</span>
-      <button type="button" className="touch-target flex items-center justify-center rounded-full" aria-label={t('Clear filter')} onClick={onClear} data-clear-duration>
-        <span className="flex items-center gap-1 rounded-full border border-accent bg-accent-soft px-2 py-1 text-on-accent-soft">
-          <Icon name="filter" size="xs" /><Icon name="x" size="xs" />
-        </span>
-      </button>
-    </span>
-  )
-}
-
-/**
- * The duration filter as a page action (ux-overhaul, time-blocking "Duration filter"):
- * a Filter menu in the header, and one chip with a clear control while a filter is on.
- */
-function DurationFilterControl({ active, onChange, onQuery }: { active: DurationFilter | null; onChange: (kind: DurationFilter | null) => void; onQuery?: () => void }) {
-  const current = DURATION_FILTERS.find((f) => f.kind === active)
-  return (
-    <span className="flex items-center gap-1" data-duration-filter>
-      {current && <DurationChip label={current.label} onClear={() => onChange(null)} />}
-      <Menu kind="menu" label={t('Filter')} title={t('Filter by duration')} trigger={<Icon name="filter" />} triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1 ${active ? 'text-accent' : ''}`} width="sm:w-56">
-        {DURATION_FILTERS.map((f) => (
-          <MenuItem key={f.kind} label={f.label} description={f.title} checked={active === f.kind} onSelect={() => onChange(active === f.kind ? null : f.kind)} />
-        ))}
-        {active && <MenuSeparator />}
-        {active && <MenuItem label={t('Clear filter')} icon="x" onSelect={() => onChange(null)} />}
-        {/* Upcoming's query filter sits under the duration filter (calendar-clarity D4). */}
-        {onQuery && <MenuSeparator />}
-        {onQuery && <MenuItem label={t('Filter…')} icon="filter" description={t('Show only the tasks a query matches')} data-query-filter-open onSelect={onQuery} />}
-      </Menu>
-    </span>
   )
 }
 
@@ -361,11 +313,11 @@ export function HiddenNote({ count, onShow }: { count: number; onShow: () => voi
   )
 }
 
-/** No list matches when the duration filter hides every task. */
+/** No list matches when the duration or query filter hides every task. */
 export function FilteredEmpty({ onClear }: { onClear: () => void }) {
   return (
     <div data-empty-state="duration">
-      <EmptyStatePattern title={t('No task matches this duration filter.')} action={{ label: t('Clear the filter'), onClick: onClear }} />
+      <EmptyStatePattern title={t('No task matches this filter.')} action={{ label: t('Clear the filter'), onClick: onClear }} />
     </div>
   )
 }
@@ -398,7 +350,7 @@ export function ReadOnlyQuickAdd() {
 /** After the last open subtask: offer to complete the parent too (Enter) or keep it open (Esc). */
 export function CompleteParentPrompt({ parent, onAccept, onDismiss }: { parent: Task; onAccept: () => void; onDismiss: () => void }) {
   return (
-    <div role="status" className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
+    <div role="status" className="fixed inset-x-0 z-bar flex justify-center px-4" style={{ bottom: 'calc(var(--vv-bottom, 0px) + max(1rem, var(--safe-bottom)))' }}>
       <div className="flex flex-wrap items-center gap-3 rounded-control border border-default bg-surface px-4 py-2 text-body shadow-2">
         <span className="user-text min-w-0">{t.rich('All subtasks done. Complete <b>{title}</b> too?', { title: parent.title || t('Untitled'), b: (chunks) => <strong>{chunks}</strong> })}</span>
         <Button variant="primary" size="sm" className="text-meta" onClick={onAccept}>{t('Complete')} <Kbd hint k="Enter" only className="ms-1 border-on-accent/40 bg-accent-hover text-on-accent" /></Button>
@@ -423,10 +375,9 @@ export function RowPickerDialogs({ assignFor, pickerFor, userId, onCloseAssign, 
       {assignFor && userId && (
         <Dialog title={t('Assign')} label={t('Assign task')} onClose={onCloseAssign}>
           <AssigneePicker taskId={assignFor} userId={userId} onClose={onCloseAssign} />
-          <p className="mt-2 px-1 text-hint text-faint" data-kbd-hint>{t('Type to filter · Enter assigns · Esc closes')}</p>
         </Dialog>
       )}
-      <LabelPickerDialog taskId={pickerFor} onClose={onClosePicker} hint />
+      <LabelPickerDialog taskId={pickerFor} onClose={onClosePicker} />
     </>
   )
 }

@@ -1,0 +1,133 @@
+// @vitest-environment happy-dom
+// The `counts` view and the page's events on the version 2 channel (bridge-contract task 3.3),
+// against a real local database: counts follow added, completed and synced tasks, carry no
+// title on an encrypted account and nothing while it is locked.
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyAppearance, readAppearance } from '../lib/appearance'
+import { db, setMeta } from '../lib/db'
+import { publishEncryption } from '../lib/e2ee'
+import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
+import { navigate } from './router'
+import { render, waitFor } from '../ui/test-utils'
+import { channelOffered, ShellChannelGate } from './ShellChannelGate'
+import type { ShellChannelMessage, ShellCounts, ShellTheme } from '../generated/bridge'
+
+const DAY = '2026-12-04'
+let sent: ShellChannelMessage[] = []
+let port: { postMessage: (json: string) => void; onmessage: ((e: { data: string }) => void) | null }
+
+function asShell(caps = ['surfaces'], schema: number | null = 1) {
+  window.opentodoShell = { bridge: 1, platform: 'android', app: '1.17.0', capabilities: caps, ...(schema === null ? {} : { schema }) }
+  port = { postMessage: (json) => void sent.push(JSON.parse(json) as ShellChannelMessage), onmessage: null }
+  window.opentodoShellChannel = port
+}
+const fromShell = (m: Record<string, unknown>) => port.onmessage!({ data: JSON.stringify({ v: 2, ...m }) })
+const lastCounts = () => [...sent].reverse().find((m) => m.id === 's' && m.data)?.data as ShellCounts | undefined
+const events = () => sent.filter((m) => m.kind === 'event').map((m) => m.name)
+
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 4, 8, 0))
+  await db.delete()
+  await db.open()
+  resetDeviceId()
+  await setMeta('userId', 'u1')
+  sent = []
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  delete window.opentodoShell
+  delete window.opentodoShellChannel
+  publishEncryption({ enabled: false, unlocked: false })
+})
+
+describe('the channel host', () => {
+  it('loads nothing outside a shell with surfaces and a schema', async () => {
+    for (const [caps, schema] of [[['widgets'], 1], [['surfaces'], null]] as const) {
+      asShell([...caps], schema)
+      expect(channelOffered()).toBe(false)
+      const r = await render(<ShellChannelGate />)
+      expect(window.__opentodoChannel).toBeUndefined()
+      expect(sent).toEqual([])
+      await r.unmount()
+    }
+  })
+
+  it('serves counts that follow added, completed and synced tasks, and sends the page events', async () => {
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+    await waitFor(() => lastCounts() !== undefined, 'the first counts')
+    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: false })
+
+    const call = await createTask({ title: 'Call the plumber', due: { date: DAY, time: '17:30' } })
+    await createTask({ title: 'Buy stamps' })
+    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 1, 'added tasks counted')
+    expect(lastCounts()!.nextTimedToday).toEqual({ id: call, time: '17:30', title: 'Call the plumber' })
+
+    await completeTask(call)
+    await waitFor(() => lastCounts()?.today === 0 && !lastCounts()?.nextTimedToday, 'completed task gone')
+
+    // A task another device made, arriving by sync.
+    const ts = Date.now() + 10_000
+    await applyOps([
+      { id: 'o1', entity: 'task', entityId: 't-sync', field: 'title', value: 'From the laptop', ts, device: 'laptop' },
+      { id: 'o2', entity: 'task', entityId: 't-sync', field: 'due', value: { date: DAY }, ts, device: 'laptop' },
+      { id: 'o3', entity: 'task', entityId: 't-sync', field: 'position', value: 1, ts, device: 'laptop' },
+    ])
+    await waitFor(() => lastCounts()?.today === 1, 'synced task counted')
+    const pushes = sent.filter((m) => m.kind === 'push')
+    expect(pushes.map((m) => m.seq)).toEqual(pushes.map((_, i) => i + 1))
+
+    navigate({ view: 'today' } as never)
+    await waitFor(() => sent.some((m) => m.name === 'navigated' && (m.data as { route: string }).route === '/today'), `navigated: ${JSON.stringify(sent.filter((m) => m.name === 'navigated'))}`)
+
+    await r.unmount()
+    expect(events().at(-1)).toBe('signed-out')
+    expect(window.__opentodoChannel).toBeUndefined()
+  })
+
+  it('carries no title on an encrypted account and nothing while it is locked', async () => {
+    publishEncryption({ enabled: true, unlocked: true })
+    asShell()
+    await createTask({ title: 'Secret', due: { date: DAY, time: '18:00' } })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+    await waitFor(() => lastCounts()?.nextTimedToday !== undefined, 'the next task')
+    expect(lastCounts()!.nextTimedToday!.title).toBeUndefined()
+
+    publishEncryption({ enabled: true, unlocked: false })
+    await waitFor(() => lastCounts()?.locked === true, 'locked counts')
+    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: true })
+    expect(events()).toContain('locked')
+    publishEncryption({ enabled: true, unlocked: true })
+    await waitFor(() => events().includes('unlocked'), 'unlocked')
+    await r.unmount()
+  })
+
+  it('sends the theme after ready, and again only when the appearance changes it (native-kit D2)', async () => {
+    applyAppearance(readAppearance(null))
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('theme'), 'the theme')
+    expect(events().indexOf('ready')).toBeLessThan(events().indexOf('theme'))
+    const themes = () => sent.filter((m) => m.name === 'theme').map((m) => m.data as unknown as ShellTheme)
+    expect(themes()[0]).toMatchObject({ density: 'comfortable', typeface: 'inter', radius: { card: 8, phoneCard: 16 } })
+    expect(themes()[0]).not.toHaveProperty('side')
+
+    applyAppearance({ ...readAppearance(null), density: 'compact', mode: 'dark' })
+    expect(themes()).toHaveLength(2)
+    expect(themes()[1]).toMatchObject({ density: 'compact', side: 'dark' })
+    expect(themes()[1].id).not.toBe(themes()[0].id)
+    // The same appearance again (the system switched sides): nothing new to send.
+    applyAppearance({ ...readAppearance(null), density: 'compact', mode: 'dark' })
+    expect(themes()).toHaveLength(2)
+    applyAppearance(readAppearance(null))
+    await r.unmount()
+  })
+})

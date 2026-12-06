@@ -19,7 +19,7 @@ import { useAppLinkSchemes } from '../../lib/appLinks'
 import { copyText } from '../../lib/clipboard'
 import type { Label, Priority, Project, Task } from '../../lib/types'
 import { isZoned, zoneCity } from '../../lib/dates'
-import { ComboboxPanel, Icon, type IconName, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
+import { ComboboxPanel, ErrorText, Icon, type IconName, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
 import { AssigneeEditor } from './AssigneeEditor'
 import { RotationLine } from './RotationLine'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -42,6 +42,8 @@ import { useUserPrefsRow } from '../../lib/localData'
 import { estimateUndoable, eveningUndoable, priorityUndoable } from '../../lib/undoActions'
 import { assigneeWithUndo, sectionMoveWithUndo } from '../undoable'
 import { EnergyChoice } from './EnergyChoice'
+import { RequestStatusChoice } from '../desk/RequestStatusChoice'
+import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -85,6 +87,8 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
   const origin = originOf(task)
   useAppLinkSchemes() // an app link origin opens for this viewer's list (app-links D5)
   const shownLocation = useShownLocation(task)
+  // A desk request's status and requester (desk-forms D2), while the project is a desk.
+  const request = m.project?.desk ? requestStatusOf(task) : null
   const facets = facetsOf(task, {
     local: m.local,
     zoneCity: isZoned(task.due) ? zoneCity(task.due.tz) : null,
@@ -102,6 +106,8 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
     assigneeName: task.assignee_id ? m.assigneeName : null,
+    requestStatus: request ? requestStatusName(request) : null,
+    requesterName: request ? requesterOf(task)?.name ?? null : null,
     revealed,
     dateTime: dt.resolved,
   })
@@ -225,7 +231,7 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
             getKey={itemKey} getLabel={itemLabel} getPath={itemPath} getSecondary={itemMeta}
             pinned={[...m.parentItems.filter((i) => i.marker).map((i) => i.key), NONE_KEY]} selected={[task.parent_id ?? NONE_KEY]} rankContext="task.parent"
             emptyText={t('No open task matches.')} onPick={async (i) => { await m.changeParent(i.value); onClose() }} onClose={onClose} />
-          {m.parentError && <p role="alert" className="text-meta text-danger">{m.parentError}</p>}
+          {m.parentError && <ErrorText>{m.parentError}</ErrorText>}
         </div>
       ), task.parent_id ? () => void m.changeParent(null) : undefined)
     case 'location':
@@ -243,6 +249,8 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
       ))
     case 'estimate':
       return frame('clock', t('Estimate'), <EstimateField task={task} />, task.estimate_minutes !== null ? () => act(estimateUndoable(task.id, null)) : undefined)
+    case 'request':
+      return frame('inbox', t('Request status'), <RequestStatusChoice task={task} onChosen={onClose} />)
     case 'energy':
       return frame('zap', t('Energy'), <EnergyChoice task={task} onChosen={onClose} />, energyOf(task) ? () => act(setTaskEnergy(task.id, null)) : undefined)
     case 'labels':
@@ -260,7 +268,7 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
           <ComboboxPanel<Task> label={t('Blocked by')} placeholder={t('Find a task this one waits for…')} source={m.blockerItems}
             getKey={(tk) => tk.id} getLabel={(tk) => tk.title || t('Untitled')} getPath={(tk) => [m.projectName(tk)]} multiple selected={task.blocked_by ?? []}
             rankContext="task.blocked-by" emptyText={t('No open task can block this one.')} onPick={(tk) => m.toggleBlocker(tk.id)} onClose={onClose} />
-          {m.blockError && <p role="alert" className="text-meta text-danger">{m.blockError}</p>}
+          {m.blockError && <ErrorText>{m.blockError}</ErrorText>}
         </div>
       ))
     case 'blocks':
