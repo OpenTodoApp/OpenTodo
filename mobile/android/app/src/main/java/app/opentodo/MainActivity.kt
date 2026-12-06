@@ -273,6 +273,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
+        if (started) {
+            val payload = org.json.JSONObject.quote(SwipeActions.runtimePayloadJson(this))
+            val status = org.json.JSONObject.quote(SwipeActions.statusSummary(this))
+            web.evaluateJavascript("window.__opentodoSwipeUpdate && window.__opentodoSwipeUpdate($payload, $status)", null)
+        }
     }
 
     override fun onStop() {
@@ -1078,6 +1083,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** text-size D3: the page scales its root by the system font scale, so the web view must not enlarge text again. */
     override fun textScaleApplied() {
         web.settings.textZoom = Bridge.TextZoom.of(applied = true, system = systemTextZoom)
+    }
+
+    override fun openSwipeActions() {
+        startActivity(Intent(this, SwipeActionsActivity::class.java))
     }
 
     /** One link screen at a time; a device where nothing answers the link has no distributor to ask. */

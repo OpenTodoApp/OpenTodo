@@ -119,4 +119,18 @@
     <string name="widget_menu_refreshing">Refreshing widget…</string>
     <string name="widget_menu_configure">Widget settings</string>
     <string name="widget_menu_open">Open in OpenTodo</string>
+    <string name="swipe_actions_title">Swipe actions</string>
+    <string name="swipe_actions_configure">Configure</string>
+    <string name="swipe_actions_right">Swipe right</string>
+    <string name="swipe_actions_left">Swipe left</string>
+    <string name="swipe_actions_off">Off</string>
+    <string name="swipe_actions_selected">Selected actions (%1$d/%2$d)</string>
+    <string name="swipe_action_schedule">Schedule</string>
+    <string name="swipe_action_next_week">Next week</string>
+    <string name="swipe_action_edit_title">Edit title</string>
+    <string name="swipe_action_priority">Priority</string>
+    <string name="swipe_action_move">Move</string>
+    <string name="swipe_action_labels">Labels</string>
+    <string name="swipe_action_duplicate">Duplicate</string>
+    <string name="swipe_action_delete">Delete</string>
 </resources>

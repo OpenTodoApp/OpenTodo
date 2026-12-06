@@ -121,4 +121,18 @@
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
     <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="swipe_actions_title">Gesty przesunięcia</string>
+    <string name="swipe_actions_configure">Konfiguruj</string>
+    <string name="swipe_actions_right">W prawo</string>
+    <string name="swipe_actions_left">W lewo</string>
+    <string name="swipe_actions_off">Wył.</string>
+    <string name="swipe_actions_selected">Wybrane akcje (%1$d/%2$d)</string>
+    <string name="swipe_action_schedule">Zaplanuj</string>
+    <string name="swipe_action_next_week">Przyszły tydzień</string>
+    <string name="swipe_action_edit_title">Edytuj tytuł</string>
+    <string name="swipe_action_priority">Priorytet</string>
+    <string name="swipe_action_move">Przenieś</string>
+    <string name="swipe_action_labels">Etykiety</string>
+    <string name="swipe_action_duplicate">Duplikuj</string>
+    <string name="swipe_action_delete">Usuń</string>
 </resources>

@@ -73,6 +73,8 @@ class Bridge(
         fun painted() {}
         /** text-size D3: the page applies `textScale` to its root, so the web view's text zoom goes to 100 (main thread). */
         fun textScaleApplied() {}
+        /** android-swipe-actions: opens the native task swipe actions sheet from in-app Settings. */
+        fun openSwipeActions() {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -125,6 +127,18 @@ class Bridge(
             }
         }
         WebViewCompat.addDocumentStartJavaScript(webView, script(BuildConfig.VERSION_NAME, capabilities(), BuildConfig.PLAY_BUILD, context.resources.configuration.fontScale), rules)
+        if (host != null) {
+            WebViewCompat.addDocumentStartJavaScript(
+                webView,
+                SwipeActions.script(
+                    payloadJson = SwipeActions.runtimePayloadJson(context),
+                    settingsTitle = context.getString(R.string.swipe_actions_title),
+                    configureLabel = context.getString(R.string.swipe_actions_configure),
+                    status = SwipeActions.statusSummary(context),
+                ),
+                rules,
+            )
+        }
         return true
     }
 
@@ -165,6 +179,7 @@ class Bridge(
             // shell-reveal-on-paint D2: only the visible app has a launch screen to end.
             "painted" -> if (host != null) main.post { host.painted() }
             "textScaleApplied" -> if (host != null) main.post { host.textScaleApplied() }
+            "openSwipeActions" -> if (host != null) main.post { host.openSwipeActions() }
             // shell-push D5: only the visible app may start the distributor's link screen (host).
             "pushSubscribe" -> args.optString(0).let { vapid -> main.post { Push.subscribe(context, host, vapid) { answer(it) } } }
             "pushState" -> answer(Push.stateJson(context))
