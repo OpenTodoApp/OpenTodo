@@ -445,12 +445,16 @@ private fun TaskListScreen(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (snapshot != null) {
                             Spacer(Modifier.width(7.dp))
@@ -465,6 +469,8 @@ private fun TaskListScreen(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = badgeContent,
+                                    maxLines = 1,
+                                    softWrap = false,
                                 )
                             }
                         }
@@ -646,34 +652,39 @@ private fun HabitsScreen(
                         .transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        ProgressRing(
-                            progress = progress,
-                            track = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            active = MaterialTheme.colorScheme.tertiary,
-                        )
-                        Spacer(Modifier.width(7.dp))
                         Text(
                             text = stringResource(R.string.wear_habits),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        Spacer(Modifier.width(6.dp))
-                        Box(
-                            Modifier
+                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.tertiaryContainer)
-                                .padding(horizontal = 7.dp, vertical = 2.dp),
+                                .padding(horizontal = 9.dp, vertical = 3.dp),
                         ) {
+                            ProgressRing(
+                                progress = progress,
+                                track = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                active = MaterialTheme.colorScheme.tertiary,
+                            )
+                            Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "$done/${habits.size}",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
