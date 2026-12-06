@@ -1,0 +1,1 @@
+- **Configurable Android reminder notification actions.** Choose 1 to 3 custom buttons (such as Done, Snooze 10 min, Snooze 1 hour, Tomorrow, or Dismiss) for reminder notifications from in-app Settings.
