@@ -1311,6 +1311,18 @@ When a widget's own sheet (the Android Project widget's picker or a widget's app
 - **WHEN** someone taps the Project widget's title, picks "Garden" in place of "Work", and the sheet closes
 - **THEN** the widget's title reads "Garden" and its list shows Garden's tasks
 
+### Requirement: Configurable task swipe actions on Android
+The Android shell SHALL let users configure 0 to 3 left-swipe actions and 0 to 3 right-swipe actions on task rows (`Complete`, `Schedule`, `Today`, `Tomorrow`, `Next week`, `Edit title`, `Priority`, `Move to project`, `Labels`, `Duplicate`, `Delete`).
+
+#### Scenario: Configuring single or multiple actions per swipe side
+- **WHEN** the user opens Swipe actions from in-app Settings and picks actions for Swipe right and Swipe left
+- **THEN** swiping a task row in the configured direction displays the chosen action(s) immediately without restarting the app
+- **AND** when multiple actions are configured on a side, a short swipe reveals a tappable action tray while a full swipe executes the primary action
+
+#### Scenario: Disabling one swipe side
+- **WHEN** the user clears all actions for a swipe direction
+- **THEN** swiping a task row in that direction performs no action
+
 ### Requirement: Add task from outside the app opens the native sheet
 
 On Android with native screens on, Add task from the launcher shortcut or the quick settings tile SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.

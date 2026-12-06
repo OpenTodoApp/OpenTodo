@@ -1,0 +1,1 @@
+- **Configurable Android task swipe actions.** Configure left and right swipe gestures on task rows (including multi-action reveal) directly from in-app Settings.
