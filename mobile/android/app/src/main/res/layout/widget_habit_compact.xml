@@ -32,13 +32,13 @@
             android:id="@+id/habit_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:gravity="start"
             android:maxLines="2"
             android:text="@string/widget_habit"
             android:textColor="@color/widget_text"
-            android:textSize="14sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
     </LinearLayout>
 
