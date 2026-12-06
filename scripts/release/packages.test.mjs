@@ -21,6 +21,7 @@ const sums = parseSums(sumsText)
 
 const filesUnder = (dir) => readdirSync(dir, { recursive: true }).filter((f) => statSync(path.join(dir, f)).isFile()).map((f) => f.split(path.sep).join('/')).sort()
 const has = (cmd) => spawnSync(cmd, ['--version'], { stdio: 'ignore' }).status === 0
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 test('every channel matches its reviewed golden files', () => {
   const files = manifests('v1.16.0', sumsText)
@@ -45,7 +46,7 @@ test('a manifest names only the release downloads, each with its SHA-256 from SH
     }
   }
   // Each platform a channel serves, once.
-  const count = (rel, asset) => (files[rel].match(new RegExp(`/${asset.replace('.', '\\.')}\\b`, 'g')) ?? []).length
+  const count = (rel, asset) => (files[rel].match(new RegExp(`/${escapeRegExp(asset)}\\b`, 'g')) ?? []).length
   for (const a of ['ot-darwin-amd64', 'ot-darwin-arm64', 'ot-linux-amd64', 'ot-linux-arm64']) assert.equal(count('homebrew/Formula/opentodo-cli.rb', a), 1, a)
   for (const a of ['ot-windows-amd64.exe', 'ot-windows-arm64.exe']) assert.equal(count('scoop/bucket/opentodo-cli.json', a), 1, a)
 })

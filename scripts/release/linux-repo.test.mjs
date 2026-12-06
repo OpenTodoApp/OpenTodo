@@ -16,6 +16,7 @@ import path from 'node:path'
 const script = fileURLToPath(new URL('./linux-repo.sh', import.meta.url))
 const has = (cmd) => spawnSync(cmd, ['--version'], { stdio: 'ignore' }).status === 0
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 function deb(dir, version, arch) {
   const root = path.join(dir, `build-${version}-${arch}`)
@@ -64,7 +65,7 @@ test('the APT repository is signed, complete and keeps the five newest versions'
     }
     const release = readFileSync(path.join(dists, 'Release'), 'utf8')
     for (const f of ['main/binary-amd64/Packages', 'main/binary-amd64/Packages.gz', 'main/binary-arm64/Packages', 'main/binary-arm64/Packages.gz']) {
-      const m = release.match(new RegExp(`^ ([0-9a-f]{64}) (\\d+) ${f.replace(/\./g, '\\.')}$`, 'm'))
+      const m = release.match(new RegExp(`^ ([0-9a-f]{64}) (\\d+) ${escapeRegExp(f)}$`, 'm'))
       assert.ok(m, `Release lists ${f}`)
       assert.equal(m[1], sha256(path.join(dists, f)))
     }
