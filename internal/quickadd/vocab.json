@@ -379,6 +379,9 @@
   "afterWords": [
    "after",
    "later"
+  ],
+  "dueTimeWords": [
+   "at due time"
   ]
  },
  "de": {
@@ -765,6 +768,12 @@
    "danach",
    "nachher",
    "spater"
+  ],
+  "dueTimeWords": [
+   "zur falligkeit",
+   "zur faelligkeit",
+   "bei falligkeit",
+   "bei faelligkeit"
   ]
  },
  "fr": {
@@ -1126,6 +1135,9 @@
   "afterWords": [
    "apres",
    "plus tard"
+  ],
+  "dueTimeWords": [
+   "a l'echeance"
   ]
  },
  "it": {
@@ -1499,6 +1511,9 @@
   ],
   "afterWords": [
    "dopo"
+  ],
+  "dueTimeWords": [
+   "alla scadenza"
   ]
  },
  "es": {
@@ -1864,6 +1879,9 @@
   ],
   "afterWords": [
    "despues"
+  ],
+  "dueTimeWords": [
+   "a la hora"
   ]
  },
  "pt": {
@@ -2249,6 +2267,9 @@
   "afterWords": [
    "depois",
    "apos"
+  ],
+  "dueTimeWords": [
+   "na hora"
   ]
  },
  "nl": {
@@ -2638,6 +2659,10 @@
    "erna",
    "daarna",
    "later"
+  ],
+  "dueTimeWords": [
+   "op de vervaldatum",
+   "bij de deadline"
   ]
  },
  "tr": {
@@ -2977,6 +3002,12 @@
   ],
   "afterWords": [
    "sonra"
+  ],
+  "dueTimeWords": [
+   "bitis zamanında",
+   "bitis anında",
+   "bitis zamaninda",
+   "bitis aninda"
   ]
  },
  "pl": {
@@ -3402,6 +3433,9 @@
   "afterWords": [
    "pozniej",
    "po"
+  ],
+  "dueTimeWords": [
+   "kiedy przyjdzie czas"
   ]
  },
  "ru": {
@@ -3900,6 +3934,9 @@
   "beforeWords": [
    "заранее"
   ],
-  "afterWords": []
+  "afterWords": [],
+  "dueTimeWords": [
+   "в срок"
+  ]
  }
 }
