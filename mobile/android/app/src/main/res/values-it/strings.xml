@@ -130,4 +130,8 @@
     <string name="widget_habit_done_today">Fatto oggi</string>
     <string name="widget_habit_check">Spunta: %1$s</string>
     <string name="widget_habit_uncheck">Annulla spunta: %1$s</string>
+    <string name="widget_habits">Abitudini</string>
+    <string name="widget_habits_description">Tutte le abitudini attive con stato di oggi e serie</string>
+    <string name="widget_habits_locked">Bloccato · Abitudini: %1$d</string>
+    <string name="widget_habit_server_update">Aggiorna il tuo server OpenTodo per i widget delle abitudini.</string>
 </resources>

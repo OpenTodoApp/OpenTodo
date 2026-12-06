@@ -129,4 +129,8 @@
     <string name="widget_habit_done_today">今日已完成</string>
     <string name="widget_habit_check">打卡：%1$s</string>
     <string name="widget_habit_uncheck">取消打卡：%1$s</string>
+    <string name="widget_habits">习惯</string>
+    <string name="widget_habits_description">所有进行中的习惯及今日打卡和连续天数</string>
+    <string name="widget_habits_locked">已锁定 · 习惯：%1$d</string>
+    <string name="widget_habit_server_update">请更新 OpenTodo 服务器以使用习惯小组件。</string>
 </resources>

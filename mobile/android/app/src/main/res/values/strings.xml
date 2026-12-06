@@ -130,4 +130,8 @@
     <string name="widget_habit_done_today">Done today</string>
     <string name="widget_habit_check">Check in: %1$s</string>
     <string name="widget_habit_uncheck">Undo check-in: %1$s</string>
+    <string name="widget_habits">Habits</string>
+    <string name="widget_habits_description">All your active habits with today\'s check-in and streak</string>
+    <string name="widget_habits_locked">Locked · Habits: %1$d</string>
+    <string name="widget_habit_server_update">Update your OpenTodo server to use Habit widgets.</string>
 </resources>

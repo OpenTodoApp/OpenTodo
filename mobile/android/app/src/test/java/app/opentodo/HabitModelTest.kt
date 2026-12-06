@@ -156,5 +156,7 @@ class HabitModelTest {
             WidgetStore.widgetActionPath(listOf("t1"), listOf("h-read@2026-10-22:check")),
         )
         assertNull(WidgetStore.widgetActionPath(emptyList(), emptyList()))
+        assertEquals(WidgetAction.Open("/habits/h-read"), WidgetAction.route(WidgetAction.KIND_OPEN_HABIT, "h-read"))
+        assertEquals(WidgetAction.ToggleHabit("h-read"), WidgetAction.route(WidgetAction.KIND_HABIT_TOGGLE, "h-read"))
     }
 }

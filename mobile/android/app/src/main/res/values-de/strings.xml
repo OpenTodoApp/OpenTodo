@@ -130,4 +130,8 @@
     <string name="widget_habit_done_today">Heute erledigt</string>
     <string name="widget_habit_check">Abhaken: %1$s</string>
     <string name="widget_habit_uncheck">Abhaken rückgängig: %1$s</string>
+    <string name="widget_habits">Gewohnheiten</string>
+    <string name="widget_habits_description">Alle aktiven Gewohnheiten mit heutigem Status und Serie</string>
+    <string name="widget_habits_locked">Gesperrt · Gewohnheiten: %1$d</string>
+    <string name="widget_habit_server_update">Aktualisiere deinen OpenTodo-Server für Gewohnheits-Widgets.</string>
 </resources>

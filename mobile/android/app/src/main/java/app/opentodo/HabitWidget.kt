@@ -7,9 +7,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
+import android.widget.RemoteViewsService
 import java.net.URLEncoder
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
@@ -100,10 +103,11 @@ class HabitWidget : AppWidgetProvider() {
 
         fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = Prefs(context)
-            val model = HabitModel.parse(prefs.widget)
+            val rawWidget = prefs.widget
+            val model = HabitModel.parse(rawWidget)
             val pending = HabitPending.parse(prefs.habitPending)
             val now = System.currentTimeMillis()
-            val today = model?.logicalToday() ?: WidgetModel.parse(prefs.widget)?.logicalToday() ?: java.time.LocalDate.now()
+            val today = model?.logicalToday() ?: WidgetModel.parse(rawWidget)?.logicalToday() ?: LocalDate.now()
             val todayIso = today.toString()
 
             for (id in ids) {
@@ -128,7 +132,8 @@ class HabitWidget : AppWidgetProvider() {
                     else -> context.getString(R.string.widget_habit)
                 }
                 val sub = when {
-                    model == null -> context.getString(R.string.widget_open_app)
+                    rawWidget == null -> context.getString(R.string.widget_open_app)
+                    model == null -> context.getString(R.string.widget_habit_server_update)
                     model.locked -> if (habit != null) context.getString(R.string.widget_habit_locked, habit.streak) else context.getString(R.string.widget_habit_unlock)
                     habit == null -> context.getString(R.string.widget_habit_choose)
                     else -> subtitle(context, habit, compact = mode == SizeMode.COMPACT)
@@ -209,6 +214,111 @@ class HabitWidget : AppWidgetProvider() {
                 .putExtra(EXTRA_HABIT_ID, habitId)
                 .setData(Uri.parse("opentodo-habit-toggle:$widgetId/$habitId"))
             return PendingIntent.getBroadcast(context, 4000 + widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+    }
+}
+
+/**
+ * Scrollable Habits list widget (android-habit-widget): shows every active habit with its
+ * check-in circle and streak count, reusing TodayWidget's RemoteViewsService list architecture.
+ */
+class HabitsListWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = draw(context, manager, ids)
+
+    companion object {
+        fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
+            val prefs = Prefs(context)
+            val rawWidget = prefs.widget
+            val model = HabitModel.parse(rawWidget)
+            val pending = HabitPending.parse(prefs.habitPending)
+            val now = System.currentTimeMillis()
+            val today = model?.logicalToday() ?: WidgetModel.parse(rawWidget)?.logicalToday() ?: LocalDate.now()
+            val effective = if (model != null && !model.locked) {
+                model.habits.map { HabitPending.apply(it, today, pending, now) }
+            } else emptyList()
+            val countText = when {
+                model == null -> ""
+                model.locked -> model.habits.size.toString()
+                else -> "${effective.count { it.checked }}/${effective.size}"
+            }
+            val message = when {
+                rawWidget == null -> context.getString(R.string.widget_open_app)
+                model == null -> context.getString(R.string.widget_habit_server_update)
+                model.locked -> context.getString(R.string.widget_habits_locked, model.habits.size)
+                else -> context.getString(R.string.widget_habit_none)
+            }
+            for (id in ids) {
+                val v = RemoteViews(context.packageName, R.layout.widget_habits_list)
+                v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/habits", 185))
+                v.setTextViewText(R.id.count, countText)
+                v.setTextViewText(R.id.updated, model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: "")
+                v.setTextViewText(R.id.message, message)
+                val service = Intent(context, HabitsListService::class.java)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                    .setData(Uri.parse("opentodo-widget-habits:$id"))
+                @Suppress("DEPRECATION")
+                v.setRemoteAdapter(R.id.list, service)
+                v.setEmptyView(R.id.list, R.id.message)
+                v.setPendingIntentTemplate(R.id.list, WidgetAction.template(context))
+                manager.updateAppWidget(id, v)
+            }
+            @Suppress("DEPRECATION")
+            manager.notifyAppWidgetViewDataChanged(ids, R.id.list)
+        }
+    }
+}
+
+/** Fills [HabitsListWidget]'s scrollable list from the stored publication. */
+class HabitsListService : RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = HabitsListFactory(applicationContext)
+}
+
+internal class HabitsListFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
+    private var habits: List<HabitModel.Habit> = emptyList()
+    private var canCheck = false
+
+    override fun onCreate() {}
+    override fun onDestroy() {}
+
+    override fun onDataSetChanged() {
+        val prefs = Prefs(context)
+        val model = HabitModel.parse(prefs.widget)
+        if (model == null || model.locked) {
+            habits = emptyList()
+            canCheck = false
+            return
+        }
+        val pending = HabitPending.parse(prefs.habitPending)
+        val now = System.currentTimeMillis()
+        val today = model.logicalToday()
+        habits = model.habits.map { HabitPending.apply(it, today, pending, now) }
+        canCheck = model.canCheck
+    }
+
+    override fun getCount(): Int = habits.size
+    override fun getViewTypeCount(): Int = 1
+    override fun hasStableIds(): Boolean = true
+    override fun getLoadingView(): RemoteViews? = null
+
+    override fun getItemId(position: Int): Long = habits.getOrNull(position)?.id?.hashCode()?.toLong() ?: -1L
+
+    override fun getViewAt(position: Int): RemoteViews {
+        val habit = habits.getOrNull(position) ?: return RemoteViews(context.packageName, R.layout.widget_habit_list_row)
+        val title = habit.title ?: context.getString(R.string.widget_habit)
+        return RemoteViews(context.packageName, R.layout.widget_habit_list_row).apply {
+            setTextViewText(R.id.title, title)
+            setTextViewText(R.id.subtitle, HabitWidget.subtitle(context, habit, compact = false))
+            setOnClickFillInIntent(R.id.body, WidgetAction.fillOpenHabit(habit.id))
+            setImageViewResource(R.id.check, HabitWidget.checkDrawable(habit))
+            if (canCheck) {
+                setViewVisibility(R.id.check, View.VISIBLE)
+                val desc = if (habit.checked) context.getString(R.string.widget_habit_uncheck, title)
+                else context.getString(R.string.widget_habit_check, title)
+                setContentDescription(R.id.check, desc)
+                setOnClickFillInIntent(R.id.check, WidgetAction.fillToggleHabit(habit.id))
+            } else {
+                setViewVisibility(R.id.check, View.INVISIBLE)
+            }
         }
     }
 }

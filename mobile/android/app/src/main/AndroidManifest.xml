@@ -253,13 +253,23 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_add" />
         </receiver>
-        <!-- android-habit-widget: resizable single-habit check-in widget and its habit picker. -->
+        <!-- android-habit-widget: resizable single-habit check-in widget, its habit picker, and the all-habits list widget. -->
         <receiver android:name=".HabitWidget" android:exported="false" android:label="@string/widget_habit">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_habit" />
         </receiver>
+        <receiver android:name=".HabitsListWidget" android:exported="false" android:label="@string/widget_habits">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_habits_list" />
+        </receiver>
+        <service
+            android:name=".HabitsListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity
             android:name=".HabitPickActivity"
             android:excludeFromRecents="true"

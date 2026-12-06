@@ -130,4 +130,8 @@
     <string name="widget_habit_done_today">Fait aujourd\'hui</string>
     <string name="widget_habit_check">Valider : %1$s</string>
     <string name="widget_habit_uncheck">Annuler : %1$s</string>
+    <string name="widget_habits">Habitudes</string>
+    <string name="widget_habits_description">Toutes vos habitudes actives avec validation du jour et série</string>
+    <string name="widget_habits_locked">Verrouillé · Habitudes : %1$d</string>
+    <string name="widget_habit_server_update">Mettez à jour votre serveur OpenTodo pour les widgets d\'habitudes.</string>
 </resources>

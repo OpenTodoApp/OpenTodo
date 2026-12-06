@@ -130,4 +130,8 @@
     <string name="widget_habit_done_today">Bugün tamamlandı</string>
     <string name="widget_habit_check">İşaretle: %1$s</string>
     <string name="widget_habit_uncheck">İşareti kaldır: %1$s</string>
+    <string name="widget_habits">Alışkanlıklar</string>
+    <string name="widget_habits_description">Bugünkü durum ve seriyle tüm etkin alışkanlıkların</string>
+    <string name="widget_habits_locked">Kilitli · Alışkanlıklar: %1$d</string>
+    <string name="widget_habit_server_update">Alışkanlık araç takımları için OpenTodo sunucunu güncelle.</string>
 </resources>

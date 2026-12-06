@@ -130,4 +130,8 @@
     <string name="widget_habit_done_today">Feito hoje</string>
     <string name="widget_habit_check">Marcar: %1$s</string>
     <string name="widget_habit_uncheck">Desmarcar: %1$s</string>
+    <string name="widget_habits">Hábitos</string>
+    <string name="widget_habits_description">Todos os teus hábitos ativos com estado de hoje e série</string>
+    <string name="widget_habits_locked">Bloqueado · Hábitos: %1$d</string>
+    <string name="widget_habit_server_update">Atualiza o teu servidor OpenTodo para usar os widgets de hábitos.</string>
 </resources>

@@ -132,4 +132,8 @@
     <string name="widget_habit_done_today">Zrobione dziś</string>
     <string name="widget_habit_check">Odhacz: %1$s</string>
     <string name="widget_habit_uncheck">Cofnij: %1$s</string>
+    <string name="widget_habits">Nawyki</string>
+    <string name="widget_habits_description">Wszystkie aktywne nawyki z dzisiejszym statusem i serią</string>
+    <string name="widget_habits_locked">Zablokowano · Nawyki: %1$d</string>
+    <string name="widget_habit_server_update">Zaktualizuj serwer OpenTodo, aby korzystać z widżetów nawyków.</string>
 </resources>
