@@ -24,20 +24,6 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
-    <!-- Floating quick-add overlay over the Home Screen (android-quick-add-overlay D1):
-         translucent dimmed backdrop, never loads MainActivity behind it. -->
-    <style name="Theme.OpenTodo.Overlay" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/accent</item>
-        <item name="colorAccent">@color/accent</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:backgroundDimAmount">0.35</item>
-        <item name="android:windowAnimationStyle">@null</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-    </style>
-
     <!-- The Completed widget's days (completed-widget D2): a bar over a weekday letter. -->
     <style name="WidgetDay">
         <item name="android:layout_width">0dp</item>
