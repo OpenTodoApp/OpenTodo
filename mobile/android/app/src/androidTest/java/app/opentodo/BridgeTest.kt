@@ -73,6 +73,68 @@ class BridgeTest {
         return scenario to web
     }
 
+    /**
+     * bridge-contract task 3.4: the version 2 channel both ways on the device. The page stands
+     * in for the web app: it speaks first (ready), answers the subscription, then pushes.
+     */
+    @Test fun theChannelCarriesASubscriptionBothWays() {
+        val (scenario, web) = open()
+        web.waitForJs("typeof window.opentodoShellChannel", "\"object\"")
+        assertEquals("1", web.js("window.opentodoShell.schema"))
+        assertEquals("true", web.js("window.opentodoShell.capabilities.indexOf('surfaces') >= 0"))
+        web.js(
+            """(function () {
+              var p = window.opentodoShellChannel, sent = [];
+              window.__channelSent = sent;
+              p.onmessage = function (e) {
+                var m = JSON.parse(e.data); sent.push(m.kind + ':' + (m.name || ''));
+                if (m.kind !== 'subscribe') return;
+                p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', seq: 0, data: { inbox: 1, today: 2, locked: false } }));
+                setTimeout(function () { p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'push', name: 'counts', seq: 1, data: { inbox: 1, today: 3, locked: false } })) }, 50);
+              };
+              p.postMessage(JSON.stringify({ v: 2, id: 'e1', kind: 'event', name: 'ready' }));
+              return 1;
+            })()""".trimIndent(),
+        )
+        val values = java.util.concurrent.LinkedBlockingQueue<Long>()
+        scenario.onActivity { it.surfaceChannel()!!.subscribe("counts") { d -> values.add(d.getLong("today")) } }
+        assertEquals(2L, values.poll(10, java.util.concurrent.TimeUnit.SECONDS))
+        assertEquals(3L, values.poll(10, java.util.concurrent.TimeUnit.SECONDS))
+        // The push latency with the web view covered by a native view (bridge-contract 3.4):
+        // the page stamps each push with its clock, the shell reads its own on arrival.
+        scenario.onActivity { a ->
+            val cover = android.view.View(a).apply { setBackgroundColor(android.graphics.Color.WHITE) }
+            a.addContentView(cover, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        web.js(
+            """(function () {
+              var p = window.opentodoShellChannel, prev = p.onmessage, n = 0;
+              p.onmessage = function (e) {
+                var m = JSON.parse(e.data);
+                if (m.kind !== 'subscribe' || m.name !== 'lag') return prev(e);
+                window.__channelSent.push('subscribe:lag');
+                p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', seq: 0, data: { sentAt: Date.now() } }));
+                var t = setInterval(function () {
+                  p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'push', name: 'lag', seq: ++n, data: { sentAt: Date.now() } }));
+                  if (n === 20) clearInterval(t);
+                }, 30);
+              };
+              return 1;
+            })()""".trimIndent(),
+        )
+        // Subscribed once the page answers `lag`: sent before, the counts handler would answer it.
+        val lags = java.util.concurrent.LinkedBlockingQueue<Long>()
+        scenario.onActivity { it.surfaceChannel()!!.subscribe("lag") { d -> lags.add(System.currentTimeMillis() - d.getLong("sentAt")) } }
+        val samples = List(21) { lags.poll(10, java.util.concurrent.TimeUnit.SECONDS) ?: -1L }.drop(1).sorted()
+        android.util.Log.i("ChannelLatency", "covered web view, 20 pushes: median ${samples[10]} ms, max ${samples.last()} ms")
+        assertTrue("every push arrived: $samples", samples.all { it >= 0 })
+        assertTrue("a push arrives within 250 ms when covered: $samples", samples[10] < 250)
+        // Covered by another activity, the shell says hidden; back in front, visible.
+        scenario.moveToState(Lifecycle.State.STARTED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        web.waitForJs("window.__channelSent.join(',')", "\"subscribe:counts,subscribe:lag,event:hidden,event:visible\"")
+    }
+
     @Test fun theBridgeIsThereOnTheServersOrigin() {
         val (_, web) = open()
         web.waitForJs("typeof window.opentodoShell", "\"object\"")

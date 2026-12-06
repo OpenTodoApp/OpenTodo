@@ -13,7 +13,7 @@ import org.junit.Test
  * bridge/quick-add-notification.json (written by web/src/lib/shellBridge.fixture.test.ts).
  */
 class QuickAddNotificationTest {
-    private val fixture = JSONObject(javaClass.classLoader!!.getResource("bridge/quick-add-notification.json")!!.readText())
+    private val fixture = JSONObject(javaClass.classLoader!!.getResource("fixtures/quick-add-notification.json")!!.readText())
 
     @Test fun readsEveryRequestOfTheWebApp() {
         assertEquals("quickAddNotification", fixture.getString("method"))

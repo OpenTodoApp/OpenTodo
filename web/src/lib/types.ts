@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FrameFields, CustomThemeFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form']
 
 export interface Op {
   id: string
@@ -380,7 +380,7 @@ export interface MemoryItem extends MemoryItemFields {
 }
 
 /** A task's origin kind; the list is closed (the server refuses any other). */
-export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian'
+export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian' | 'form'
 
 /**
  * A task's origin (task-origin D1): `url` needs `url`, the other kinds need
@@ -418,6 +418,49 @@ export interface FieldDef extends FieldDefFields {
   deleted_at: number | null
   _clock: Clock
   /** Local-only end-to-end encryption bookkeeping (OpenSpec `e2ee`). */
+  _e2ee?: RowEncryption
+}
+
+/** Who opened a desk request (OpenSpec `desk-forms`). */
+export interface Requester {
+  name: string
+  email: string
+}
+
+/** One field of a request form: the task field it fills (desk-forms D3). */
+export interface FormField {
+  key: string
+  /** title, description, priority, due, deadline or field:<definition id>. */
+  target: string
+  label: string
+  help?: string
+  required?: boolean
+  kind?: string
+}
+
+/** What every request from a form starts with (desk-forms D3). */
+export interface FormPresets {
+  labels?: string[]
+  section_id?: string
+  assignee_id?: string
+  priority?: number
+  billable?: boolean
+}
+
+/**
+ * A desk's request form (OpenSpec `desk-forms`): it lives in its project's
+ * sharing scope like a section; its public link is server data.
+ */
+export interface Form extends FormFields {
+  id: string
+  project_id: string
+  name: string
+  fields: FormField[] | string
+  presets: FormPresets | null
+  position: number
+  created_at: number
+  deleted_at: number | null
+  _clock: Clock
   _e2ee?: RowEncryption
 }
 
@@ -1473,6 +1516,8 @@ export interface CalendarConnection {
   scope?: SyncScope
   /** Projects matched to calendars of the connection (calsync-project-calendars); empty or absent: one calendar. */
   project_calendars?: Record<string, string>
+  /** Colours the person chose, by calendar URL (GitHub issue #2180). */
+  calendar_colors?: Record<string, string>
   enabled: boolean
   state: 'off' | 'choose_calendar' | 'pending' | 'ok' | 'failed' | 'reconnect' | 'stopped'
   next_sync_at: number
@@ -1522,6 +1567,8 @@ export interface CalendarConnectionPatch {
   scope?: SyncScope
   /** Replaces the project-to-calendar matches; {} is one calendar again. */
   project_calendars?: Record<string, string>
+  /** Sets calendars' colours by URL, "#rrggbb" or "" for the provider's again (GitHub issue #2180). */
+  calendar_colors?: Record<string, string>
   /** "Edit events in OpenTodo" and "Let assistants edit events" (calendar-event-edits D12). */
   edit_events?: boolean
   assistant_edits?: boolean
@@ -2087,6 +2134,7 @@ export const AUDIT_EVENT_NAMES = [
   'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
+  'form_link.created', 'form_link.revoked',
   'mcp_oauth.client_created', 'mcp_oauth.client_deleted', 'mcp_oauth.granted', 'mcp_oauth.revoked', 'mcp_oauth.refresh_reused', 'mcp_oauth.disconnected',
 ] as const
 export type AuditEventName = (typeof AUDIT_EVENT_NAMES)[number]

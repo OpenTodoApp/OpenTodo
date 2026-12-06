@@ -6,6 +6,13 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
+import type { ShellCapability, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+
+// The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
+export type { ShellCapability, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+
+/** What a widget row may carry besides its own fields: its deadline and subtask progress. */
+export type ShellWidgetDetails = Pick<import('../generated/bridge').ShellWidgetTodayRow, 'deadline' | 'subtasks'>
 
 /** The bridge version this web app speaks. */
 export const BRIDGE_VERSION = 1
@@ -13,126 +20,17 @@ export const BRIDGE_VERSION = 1
 /** The oldest shell app version this web app expects (bumped when a shell bug needs a forced update). */
 export const MIN_SHELL_APP = '0.10.0'
 
-export type ShellCapability = 'reminders' | 'share' | 'widgets' | 'biometric' | 'links' | 'obsidian-links' | 'system-bars' | 'microphone' | 'geofences' | 'files' | 'haptics' | 'completion-sound' | 'alarm-settings' | 'urgent-alarms' | 'background' | 'pull-refresh' | 'first-paint' | 'push' | 'app-links' | 'scroll-top' | 'focus' | 'quick-add-notification' | 'badge'
-
-/**
- * One location reminder handed to the shell (location-reminders D3): the circle
- * to watch and the direction. The title only under the include-titles rule and
- * never for an encrypted account.
- */
-export interface ShellGeofence {
-  id: string
-  taskId: string
-  lat: number
-  lon: number
-  /** Metres, 100 to 5,000. */
-  radius: number
-  on: 'arrive' | 'leave'
-  title?: string
-}
-
-/** The argument of `scheduleGeofences`: every armed location reminder, at most 100, sorted by id. */
-export interface ShellGeofencePayload {
-  version: 1
-  /**
-   * Set only when the user turns "Location reminders on this phone" on: a shell
-   * with a screen asks for the missing location permission (fine, then
-   * background) even when `regions` is empty. Without it the shell never asks.
-   */
-  ask?: true
-  regions: ShellGeofence[]
-}
-
-/** The answer of `scheduleGeofences`: whether the shell may watch the regions in the background. */
-export type ShellLocationPermission = 'granted' | 'foreground-only' | 'denied' | 'unavailable'
-
-/** One reminder handed to the shell: the next 7 days, title and due text only when allowed. */
-export interface ShellReminder {
-  id: string
-  taskId: string
-  fireAt: number
-  title?: string
-  /** The notification's body, the due as of the firing day ("Today 14:00"), sent with the title (push-due-date D4). */
-  due?: string
-  /** Only on an urgent reminder, which the iPhone and Android apps ring as an alarm (ios-urgent-alarms D3, android-urgent-alarms). */
-  urgent?: true
-}
-
-/** The Today list the widgets show; titles only while the account is readable. */
-export interface ShellWidgetData {
-  updatedAt: number
-  locked: boolean
-  count: number
-  overdue: number
-  /** `project`: the project's name (none for the Inbox); `date`: an overdue task's due date (android-widget-list D4). */
-  tasks: ({ id: string; title?: string; time?: string; date?: string; due?: string; project?: string; priority: number; overdue: boolean } & ShellWidgetDetails)[]
-  /**
-   * What the widget may ask of this web app (android-widget-list D3): `complete` opens `/?complete=<id>` in a
-   * background run; `complete-on` lets a tick name its occurrence, `<id>@<due>` (android-upcoming-calendar-widgets D6).
-   */
-  actions?: ('complete' | 'complete-on')[]
-  /** The logical today (`YYYY-MM-DD`) and the minutes after midnight the day starts (android-upcoming-calendar-widgets D7). */
-  today?: string
-  dayStart?: number
-  /**
-   * The Completed widget (completed-widget D1): how many tasks were completed today and,
-   * while the account is readable, on each of the last 7 days (oldest first), counted as
-   * Statistics counts them. Numbers and days only, never task content.
-   */
-  completed?: { today: number; days?: { day: string; done: number }[] }
-  /**
-   * The Upcoming widget (android-upcoming-calendar-widgets D1): the app's Upcoming after
-   * today in day order, at most 50; `date` is the day a row is listed under, `count` the
-   * whole list. Locked: the count and no rows.
-   */
-  upcoming?: { count: number; tasks: ({ id: string; title?: string; date: string; time?: string; due?: string; project?: string; priority: number } & ShellWidgetDetails)[] }
-  /**
-   * The Calendar widget (android-upcoming-calendar-widgets D1): the number of open tasks per
-   * day (days with none left out) from the first of this month to the end of the fifth month
-   * after it; `weekStart` 0 = Sunday; `dayView` whether the current workspace has Calendar on,
-   * so a tap opens the day (else Upcoming). Locked: no `days`.
-   */
-  calendar?: { weekStart: number; dayView: boolean; days?: Record<string, number> }
-  /**
-   * The Inbox widget (inbox-widget D1): the app's Inbox in its order, subtasks after their
-   * parent, at most 50; `count` the whole list. Locked: the count and no rows.
-   */
-  inbox?: { count: number; tasks: ({ id: string; title?: string; priority: number } & ShellWidgetDetails)[] }
-  /**
-   * The Project widget (android-project-widget D1): the sidebar's projects in its order, at most
-   * 50, each with its open-task count and its first 20 tasks in the project's order, subtasks after
-   * their parent. Locked: ids and counts, no names or rows.
-   */
-  projects?: { id: string; name?: string; count: number; tasks: ({ id: string; title?: string; due?: string; time?: string; priority: number } & ShellWidgetDetails)[] }[]
-  /** The account shows deadlines as dates, not as the countdown (deadline-dates D1; widget-rows-like-app D2); absent when off. */
-  deadlineDates?: true
-  /**
-   * The app icon badge (ios-app-icon-badge D1), only to a shell that lists `badge`: the count of
-   * each of the next 7 days for this device's Count setting; no counts when it is Off or nobody
-   * is signed in, which clears the badge. Numbers and dates only, also while locked.
-   */
-  badge?: { counts: Record<string, number> }
-}
-
-/**
- * What a widget row shows under its title, as the app's row (widget-rows-like-app D1): the
- * deadline (`YYYY-MM-DD`, written by the shell as the app writes it) and the subtasks done of
- * all. Each only when set, and only while the account is readable.
- */
-export interface ShellWidgetDetails {
-  deadline?: string
-  subtasks?: { done: number; total: number }
-}
-
-/** The answer of `scheduleReminders`: whether the shell may show notifications. */
-export type ShellPermission = 'granted' | 'denied' | 'exact-denied'
-
 /** What the shell injects: the version fields plus the methods of bridge version 1. */
 export interface OpenTodoShell {
   bridge: number
   platform: 'android' | 'ios' | 'desktop'
   app: string
   capabilities: string[]
+  /**
+   * bridge-contract D4: the contract version the shell was generated from (mobile/contract/VERSION).
+   * With `surfaces` in `capabilities`, the web app opens the version 2 channel.
+   */
+  schema?: number
   /**
    * play-location-later: set by the Android app built for Google Play, which leaves
    * location reminders out until Play approves background location (the GitHub and
@@ -214,14 +112,6 @@ export interface OpenTodoShell {
   quickAddNotification?(json: string): Promise<string> | string
 }
 
-/** The argument of `quickAddNotification` (D2): `on` absent only reads the state; `reply` offers the inline field (D3). */
-export interface ShellQuickAddRequest {
-  on?: boolean
-  reply: boolean
-}
-
-export type ShellQuickAddState = 'on' | 'off' | 'denied'
-
 /** Calls `quickAddNotification` in a shell that lists it; null elsewhere. */
 export async function quickAddNotification(req: ShellQuickAddRequest): Promise<ShellQuickAddState | null> {
   const s = shell()
@@ -230,50 +120,8 @@ export async function quickAddNotification(req: ShellQuickAddRequest): Promise<S
   return out === 'on' || out === 'denied' ? out : 'off'
 }
 
-/**
- * The Focus session handed to a shell with `focus` (focus-live-activity D1): the
- * whole state on every change. `elapsedMs` is the time before the current stretch,
- * `runningSince` is set only while it runs, and `plannedEndAt` only for a running
- * timed phase. The title only under the include-titles rule, never when encrypted.
- */
-export interface ShellFocus {
-  v: 1
-  state: 'running' | 'paused' | 'done' | 'none'
-  taskId?: string
-  title?: string
-  mode?: 'pomodoro' | 'flowtime' | 'countdown'
-  phase?: 'work' | 'break'
-  breakKind?: 'short' | 'long'
-  cycle?: number
-  cycleLength?: number
-  phaseStartedAt?: number
-  runningSince?: number
-  elapsedMs?: number
-  plannedEndAt?: number
-  plannedMs?: number
-}
-
 /** What the shell is handed when no session runs (sign-out, lock, nothing stored). */
 export const NO_FOCUS: ShellFocus = { v: 1, state: 'none' }
-
-/** What a shell with `push` hands over (shell-push D5): a Web Push subscription. The private key stays on the phone. */
-export interface ShellPushSubscription {
-  /** The https address the UnifiedPush app gave. */
-  endpoint: string
-  /** base64url of the 65-byte uncompressed P-256 public key. */
-  p256dh: string
-  /** base64url of the 16-byte secret. */
-  auth: string
-}
-
-/** Why `pushSubscribe` gave no subscription. */
-export type ShellPushError = 'no-distributor' | 'cancelled' | 'failed' | 'action-required' | 'network'
-
-/** The answer of `pushState`: whether a UnifiedPush app is installed, and the registration if there is one. */
-export interface ShellPushState extends Partial<ShellPushSubscription> {
-  available: boolean
-  registered: boolean
-}
 
 declare global {
   interface Window {
@@ -480,8 +328,6 @@ export function openObsidian(url: string): boolean {
 }
 
 /** The kinds of feedback a shell with `haptics` plays (shell-repairs D5, haptic-kinds D1). */
-export type ShellHaptic = 'tick' | 'success' | 'warning' | 'error' | 'selection'
-
 /** Plays `kind` through a shell that lists `haptics`. False in a browser or another shell. */
 export function shellHaptic(kind: ShellHaptic): boolean {
   const s = shell()
@@ -518,12 +364,6 @@ export function announcePainted(): boolean {
   paintAnnounced = true
   s.painted()
   return true
-}
-
-/** The payload of `setSystemBars` (theme-engine D8): the bar colour and whether its icons must be light. */
-export interface ShellSystemBars {
-  color: string
-  dark: boolean
 }
 
 /** Whether light icons read better than dark ones on a `#rrggbb` colour (WCAG contrast of white and black on it). */

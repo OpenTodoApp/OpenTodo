@@ -83,6 +83,9 @@ var kindSchemas = map[string]schema{
 	"routine_steps":    {"description": "A routine's steps (docs/routines.md)."},
 	"reactions":        {"description": "A comment's reactions: emoji to the ids of the people who reacted."},
 	"theme_doc":        {"description": "A theme document (docs/themes.md)."},
+	"requester":        {"description": "Who opened a desk request: {name, email}, ciphertext on an end-to-end encrypted account, or null."},
+	"form_fields":      {"description": "A request form's fields: [{key, target, label, help?, required?, kind?}] (docs/api.md \"Service desks\")."},
+	"form_presets":     {"description": "What every request from a form starts with: {labels?, section_id?, assignee_id?, priority?, billable?}, or null."},
 }
 
 // kindComponents are the compound value shapes the kinds refer to.

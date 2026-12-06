@@ -52,7 +52,7 @@ export function isContentField(entity: Entity, field: string): boolean {
 }
 
 /** Content values that are objects on the device and one encrypted JSON string on the wire (task-origin D2). */
-const OBJECT_CONTENT: Partial<Record<Entity, readonly string[]>> = { task: ['origin', 'location'], place: ['geo'] }
+const OBJECT_CONTENT: Partial<Record<Entity, readonly string[]>> = { task: ['origin', 'location', 'requester'], place: ['geo'], form: ['fields'] }
 
 function isObjectContent(entity: Entity, field: string): boolean {
   return OBJECT_CONTENT[entity]?.includes(field) ?? false

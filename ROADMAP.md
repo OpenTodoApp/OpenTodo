@@ -354,6 +354,28 @@ The phone apps stay web-view shells and are made to feel like apps, in the order
 | [`phone-ui-only`](openspec/changes/phone-ui-only/) | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | |
 | [`shell-push`](openspec/changes/archive/2026-11-21-shell-push/) | Reminders by push to the Android app through UnifiedPush, with no Google service and no new server feature; the iPhone stays on its background refresh | [#1344](https://github.com/OpenTodoApp/OpenTodo/issues/1344) |
 
+### Native surfaces
+
+One engine, native screens: the web app stays the only engine (sync, encryption, the parser, the rules), and the screens people use every day are drawn natively on Android and iOS phones, tablets and watches. Everything else stays web inside the same app. The plan, its calendar and the rules every step follows are in [`native-surfaces`](openspec/changes/native-surfaces/). Each step ships behind **Native screens (beta)** until it passes its parity and device checks. Changes without a link are written when the phase before them reaches its milestone.
+
+| Change | What | Issues |
+| --- | --- | --- |
+| [`native-surfaces`](openspec/changes/native-surfaces/) | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | |
+| [`bridge-contract`](openspec/changes/bridge-contract/) | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | |
+| [`native-kit`](openspec/changes/archive/2026-12-05-native-kit/) | **Shipped.** Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | |
+| [`native-chrome-android`](openspec/changes/native-chrome-android/) | The Android app's native tab bar, add button, navigation and predictive back around the web pages | |
+| [`native-today-android`](openspec/changes/native-today-android/) | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | |
+| `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | |
+| `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | |
+| [`tablet-shells`](openspec/changes/tablet-shells/) | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | |
+| `native-tablet-android` | A sidebar, list and detail on Android tablets | |
+| `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | |
+| `native-chrome-ios`, `native-today-ios`, `native-lists-ios`, `native-tablet-ios` | The same native set on iPhone and iPad | |
+| `watch-companion-ios` | An Apple Watch app with complications | |
+| [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
+| `native-default` | Native screens on by default | |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
+
 ## Future ideas
 
 Not commitments. Each would start as an OpenSpec change.

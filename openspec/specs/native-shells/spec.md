@@ -866,3 +866,21 @@ The Android app's Today, Upcoming and Inbox widgets and the iOS app's Today and 
 #### Scenario: An older web app
 - **WHEN** the publication carries no details
 - **THEN** each row shows its priority circle, title and the details it had before, without a deadline or subtasks
+
+### Requirement: Feel changes are checked on devices
+Every change that alters how the shells or the web app feel on a phone or tablet (motion, gestures, presses, haptics, the keyboard, tablet layouts) SHALL add rows to the device check list in `mobile/AUDIT.md` and SHALL NOT be archived until those rows have passed on at least one iPhone and one Android phone, and on an iPad for a tablet change. A row that cannot be run SHALL be recorded as not run, with the reason. It changes no data, so offline behaviour and convergence are unaffected.
+
+#### Scenario: A step without a device check
+- **WHEN** a feel change has ticked every task but its device check rows have not been run
+- **THEN** it stays open, and its tasks name the rows still to run
+
+### Requirement: The theme and the typeface for native code
+Over bridge version 2 the web app SHALL send the shell the resolved colour roles of the account's current theme for both the light and the dark side, its corner scale, density and typeface, when the channel opens and whenever any of these change. The Android and iOS apps SHALL bundle the web app's typeface so native and web screens use the same letters. A shell SHALL ignore a role it does not know and SHALL fall back to the nearest known role for one it misses. Nothing is sent outside the app, and no data is added.
+
+#### Scenario: Theme changed in Settings
+- **WHEN** the person chooses Nord in Settings on the phone
+- **THEN** the shell receives the new roles in the same second, and the native surfaces redraw in Nord without a restart
+
+#### Scenario: An older shell
+- **WHEN** the web app adds a colour role that the shell's contract version does not know
+- **THEN** the role is not sent to that shell, and the shell draws with the roles it knows

@@ -4,27 +4,6 @@
 // regardless of delivery order, which is what makes offline editing safe.
 package sync
 
-import (
-	"encoding/json"
-)
-
-// Op is one field assignment.
-type Op struct {
-	ID       string          `json:"id"`
-	Entity   string          `json:"entity"`
-	EntityID string          `json:"entityId"`
-	Field    string          `json:"field"`
-	Value    json.RawMessage `json:"value"`
-	TS       int64           `json:"ts"`
-	Device   string          `json:"device"`
-	Seq      int64           `json:"seq,omitempty"`
-	// Actor is the account id of the op's author, stamped by the server from the
-	// authenticated submitter on every served op (OpenSpec change
-	// `comments-and-activity`, design D3). A value sent by a client is ignored:
-	// Apply always records the session's account.
-	Actor string `json:"actor,omitempty"`
-}
-
 // Field is one op field of Schema: its kind (what Validate accepts), the JSON
 // value a client's row holds before an op sets it, and whether it is
 // user-written text that an account with end-to-end encryption encrypts.
@@ -93,6 +72,10 @@ var Schema = map[string]map[string]Field{
 		// Every task of the project is billable (billable-tasks D2): read with each
 		// task's own flag, never copied onto tasks or sub-projects. Not content.
 		"billable": {Kind: kBool, Default: `false`},
+		// The project is a service desk (desk-forms D1): tasks with a requester are
+		// requests, its forms take new ones. Owner and admins write it; REST refuses it
+		// while desks.enabled is off or the account is end-to-end encrypted. Not content.
+		"desk": {Kind: kBool, Default: `false`},
 	},
 	"task": {
 		"title":        {Kind: kString, Default: `""`, Content: true},
@@ -241,6 +224,12 @@ var Schema = map[string]map[string]Field{
 		// the invoice is content, kept to 5,000 characters by clients.
 		"billable":     {Kind: kBool, Default: `false`},
 		"billing_text": {Kind: kString, Default: `""`, Content: true},
+		// A desk request's status (desk-forms D2): "", new, open, waiting, resolved or
+		// closed. Sync checks the kind; clients read unknown as open; REST checks the set.
+		"request_status": {Kind: kString, Default: `""`},
+		// Who opened the request (desk-forms D1): one whole value {name, email},
+		// or null. Set when a form creates the request; user text, so content.
+		"requester": {Kind: kRequester, Default: `null`, Content: true},
 	},
 	// section: a named, ordered container inside one project (OpenSpec change
 	// board-view). It lives in the sharing scope of its project like a task does;
@@ -292,6 +281,33 @@ var Schema = map[string]map[string]Field{
 		"position":     {Kind: kNumber, Default: `0`},
 		"created_at":   {Kind: kNumber, Default: `0`},
 		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
+	},
+	// form: a desk's request form (desk-forms D3), in its project's sharing scope like a
+	// section; project_id is fixed. Its public link is server data (form_links), never an
+	// op; fields and presets are whole values checked in forms.go.
+	"form": {
+		"project_id": {Kind: kID, Default: `""`},
+		"name":       {Kind: kString, Default: `""`, Content: true},
+		// The form's fields in order: [{key, target, label, help?, required?, kind?}].
+		"fields": {Kind: kFormFields, Default: `[]`, Content: true},
+		// What every request from the form starts with: {labels?, section_id?,
+		// assignee_id?, priority?, billable?}, or null.
+		"presets": {Kind: kFormPresets, Default: `null`},
+		// The text shown after a submission.
+		"confirmation": {Kind: kString, Default: `""`, Content: true},
+		// Where the visitor goes after a submission: "" or an http(s) URL,
+		// checked when the form is served.
+		"redirect_url": {Kind: kString, Default: `""`},
+		// The origins allowed to embed the form (frame-ancestors), such as
+		// "https://example.ch"; checked when the form is served.
+		"origins": {Kind: kStringList, Default: `[]`},
+		// Whether visitors may attach files, and whether a request waits until
+		// its requester confirms their email address.
+		"attachments":   {Kind: kBool, Default: `false`},
+		"confirm_email": {Kind: kBool, Default: `false`},
+		"position":      {Kind: kNumber, Default: `0`},
+		"created_at":    {Kind: kNumber, Default: `0`},
+		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
 	},
 	// note: a standalone note (OpenSpec change notes-overview, design D1), not a
 	// task: it never shows in task lists, counts, calendars, filters or
@@ -443,6 +459,11 @@ var Schema = map[string]map[string]Field{
 		// the name they typed (content, encrypted for encrypted accounts) and the page.
 		"guest_name": {Kind: kNullableText, Default: `null`, Content: true},
 		"page_id":    {Kind: kNullableString, Default: `null`},
+		// Who a comment on a desk request reaches (OpenSpec change desk-forms,
+		// design D6): "" (an internal note) or "public" (a reply the requester
+		// sees). Written once when the comment is created and never changed; on
+		// any other task it has no effect. Not content; additive.
+		"visibility": {Kind: kString, Default: `""`},
 	},
 	// attachment: a file or link on a task or one of its comments (OpenSpec change
 	// attachments, design D1). Metadata only: the bytes live under
@@ -828,6 +849,8 @@ var Schema = map[string]map[string]Field{
 		// short and keep it. A client without this field plays the short
 		// tone.
 		"focus_alert": {Kind: kString, Default: `""`},
+		// Flowtime's break for the time worked (issue #2130): 1 to 6 minutes of work per minute of break; 0 or out of range reads as 5.
+		"focus_flow_ratio": {Kind: kNumber, Default: `0`},
 		// The person's Focus session on every device (OpenSpec change
 		// sync-focus-sessions, design D1): one JSON record {v, rev, taskId,
 		// mode, phase, startedAt, resumedAt, accumulatedMs, plannedMs, cycle,
@@ -999,6 +1022,8 @@ var Schema = map[string]map[string]Field{
 		// or unknown reads as off and is kept); the snippets, one per line, are content.
 		"billing":          {Kind: kString, Default: `""`},
 		"billing_snippets": {Kind: kString, Default: `""`, Content: true},
+		// Unlinked mentions (issue #2246): "off" hides the folded line below Linked references.
+		"unlinked_mentions": {Kind: kString, Default: `""`},
 	},
 	// objective: one quarterly or weekly objective (OpenSpec change
 	// plan-objectives, design D1). Personal like place: it resolves to the

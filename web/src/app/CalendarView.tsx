@@ -301,7 +301,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   const status = previewing && desktopHead
     ? <Suspense fallback={null}><ReplanPreview variant="bar" {...previewProps(rp, taskMap, today)} /></Suspense>
-    : rp.missed > 0 && !placing ? <span className="inline-flex max-w-full items-center gap-3">
+    : rp.missed > 0 && !placing ? <span className="inline-flex max-w-full flex-wrap items-center gap-x-3">
       <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
       <ReplanEntry count={rp.missed} onStart={rp.start} />
     </span>
@@ -365,10 +365,13 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   )
 }
 
-/** "3 blocks behind · Re-plan" in the header's lead line (replan-the-day D4). */
+/**
+ * "3 blocks behind · Re-plan" in the header's lead line (replan-the-day D4). It wraps
+ * rather than scroll the page sideways at 320 px in German (GitHub issue #2326).
+ */
 function ReplanEntry({ count, onStart }: { count: number; onStart: () => void }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1" data-replan-entry>
+    <span className="inline-flex max-w-full flex-wrap items-center gap-x-1" data-replan-entry>
       <span>{t('{n, plural, one {# block behind} other {# blocks behind}}', { n: count })}</span>
       <span aria-hidden>·</span>
       <Button variant="ghost" size="sm" className="px-1 py-0 text-accent" onClick={onStart} data-replan-start>{t('Re-plan')}</Button>
