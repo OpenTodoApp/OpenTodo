@@ -49,7 +49,7 @@ class FrameTabBarTest {
     @Test
     fun theDestinationsInThePersonsOrderWithSearchLast() {
         show(bar().apply { tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) })
-        val order = compose.onAllNodes(SemanticsMatcher("a tab") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("frame-tab-") == true }).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        val order = compose.onAllNodes(SemanticsMatcher("a tab") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.let { t -> t.startsWith("frame-tab-") && t != "frame-tab-bar" } == true }).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
         assertEquals(listOf("frame-tab-upcoming", "frame-tab-today", "frame-tab-inbox", "frame-tab-search"), order)
     }
 

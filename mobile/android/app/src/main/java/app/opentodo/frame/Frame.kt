@@ -53,6 +53,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var bridge: Bridge? = null
     private var onServerPage = true
     private var webPage: () -> View? = { null }
+    /** The frame's `counts` subscription: held only while it draws the bar. */
+    private var countsSub: String? = null
     private var chrome = ShellChrome(shown = false, minimised = false, add = false)
     private var lastCapture = 0L
     private var animator: ValueAnimator? = null
@@ -95,15 +97,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // A locked or signed-out account leaves no picture of its pages behind (D5).
         ch.on("locked") { forgetPictures(); cold.forget(); endColdStart() }
         ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart() }
-        ch.subscribe("counts") { d ->
-            read(d) { ShellCounts.fromJson(it) }?.let { c ->
-                counts = c
-                if (c.encrypted == true) cold.forget()
-                ui.inbox = c.inbox
-                ui.today = c.today
-                ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
-            }
-        }
+        countsSub = null
         bar.setContent {
             ProvideKit(b.theme) {
                 FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { tab(it, hold = true) }, onAdd = { intent("open-quick-add") })
@@ -124,8 +118,25 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val changed = now != hosted
         hosted = now
         if (!now) { settle(); endColdStart() }
+        follow(now)
         showChrome()
         if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
+    }
+
+    /** The counts for the bar, subscribed while the frame is hosted. */
+    private fun follow(on: Boolean) {
+        val ch = bridge?.channel ?: return
+        if (on && countsSub == null) {
+            countsSub = ch.subscribe("counts") { d ->
+                read(d) { ShellCounts.fromJson(it) }?.let { c ->
+                    counts = c
+                    if (c.encrypted == true) cold.forget()
+                    ui.inbox = c.inbox
+                    ui.today = c.today
+                    ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
+                }
+            }
+        } else if (!on) countsSub?.let { ch.unsubscribe(it); countsSub = null; counts = null }
     }
 
     /** `memory-low`, a lock, a sign-out: the pictures go, the screens stay. */
