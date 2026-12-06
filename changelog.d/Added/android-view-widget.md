@@ -1,0 +1,1 @@
+- **Configurable Android View & Workspace widget.** Place a scrollable widget showing Today, Upcoming, Inbox, or any Project scoped to a chosen Workspace.
