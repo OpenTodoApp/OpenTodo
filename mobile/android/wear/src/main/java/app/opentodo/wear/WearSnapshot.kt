@@ -25,6 +25,8 @@ data class WearSnapshot(
     val projects: List<ProjectSlice> = emptyList(),
     val workspaces: List<WorkspaceItem> = emptyList(),
     val views: List<ViewSlice> = emptyList(),
+    val labels: List<LabelItem> = emptyList(),
+    val priorityNames: List<String> = listOf("", "", "", ""),
 ) {
     data class TaskRow(
         val id: String,
@@ -66,6 +68,24 @@ data class WearSnapshot(
         val count: Int = 0,
         val tasks: List<TaskRow> = emptyList(),
     )
+
+    data class LabelItem(
+        val id: String,
+        val name: String,
+        val color: String? = null,
+    )
+
+    /** Display label for priority 1..4 respecting custom account priority names (e.g. "P1 · Must" or "P1"). */
+    fun priorityLabel(level: Int): String {
+        val custom = priorityNames.getOrNull(level - 1)?.trim().orEmpty()
+        return if (custom.isNotEmpty()) "P$level · $custom" else "P$level"
+    }
+
+    /** Short display label for summaries (custom name if set, else "P1".."P4"). */
+    fun priorityShortLabel(level: Int): String {
+        val custom = priorityNames.getOrNull(level - 1)?.trim().orEmpty()
+        return custom.ifEmpty { "P$level" }
+    }
 
     /** Identifies a built-in list, custom saved view, or project across the app, Tiles, and Complications. */
     data class ViewTarget(
@@ -340,6 +360,27 @@ data class WearSnapshot(
                 }
             }
 
+            val labels = ArrayList<LabelItem>()
+            val rawLabels = o.optJSONArray("labels")
+            if (!locked && rawLabels != null) {
+                for (i in 0 until rawLabels.length()) {
+                    val l = rawLabels.optJSONObject(i) ?: continue
+                    val id = l.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                    val name = text(l, "name", 60) ?: continue
+                    labels += LabelItem(id = id, name = name, color = text(l, "color", 20))
+                    if (labels.size >= 40) break
+                }
+            }
+
+            val priorityNames = MutableList(4) { "" }
+            val rawPrio = o.optJSONArray("priorityNames")
+            if (!locked && rawPrio != null) {
+                for (i in 0 until 4.coerceAtMost(rawPrio.length())) {
+                    val s = if (rawPrio.isNull(i)) "" else rawPrio.optString(i, "").trim().take(24)
+                    priorityNames[i] = s
+                }
+            }
+
             return WearSnapshot(
                 updatedAt = o.optLong("updatedAt", 0L),
                 locked = locked,
@@ -357,6 +398,8 @@ data class WearSnapshot(
                 projects = projects,
                 workspaces = workspaces,
                 views = views,
+                labels = labels,
+                priorityNames = priorityNames,
             )
         }
 
@@ -389,8 +432,9 @@ data class WearSnapshot(
             dueToken: String? = null,
             priority: Int = 4,
             projectName: String? = null,
+            labels: List<String> = emptyList(),
         ): String {
-            val parts = ArrayList<String>(4)
+            val parts = ArrayList<String>(4 + labels.size)
             val clean = title.trim()
             if (clean.isEmpty()) return ""
             parts += clean
@@ -400,6 +444,11 @@ data class WearSnapshot(
             val proj = projectName?.trim().orEmpty()
             if (proj.isNotEmpty()) {
                 parts += if (proj.any { it.isWhitespace() }) "#\"${proj.replace("\"", "")}\"" else "#$proj"
+            }
+            for (rawLbl in labels) {
+                val lbl = rawLbl.trim()
+                if (lbl.isEmpty()) continue
+                parts += if (lbl.any { it.isWhitespace() }) "@\"${lbl.replace("\"", "")}\"" else "@$lbl"
             }
             return parts.joinToString(" ").take(500)
         }

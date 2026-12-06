@@ -85,7 +85,11 @@ class WearSnapshotTest {
                 {"id": "v1", "name": "Urgent", "count": 1, "rows": [
                   {"id": "t1", "title": "Ship Wear", "priority": 1}
                 ]}
-              ]
+              ],
+              "labels": [
+                {"id": "l1", "name": "errand", "color": "#f59e0b"}
+              ],
+              "priorityNames": ["Must", "Should", "", "Later"]
             }
         """.trimIndent()
 
@@ -93,6 +97,10 @@ class WearSnapshotTest {
         assertEquals(2, snap.workspaces.size)
         assertEquals(1, snap.projects.size)
         assertEquals(1, snap.views.size)
+        assertEquals(1, snap.labels.size)
+        assertEquals("P1 · Must", snap.priorityLabel(1))
+        assertEquals("P3", snap.priorityLabel(3))
+        assertEquals("Later", snap.priorityShortLabel(4))
         assertEquals(2, snap.customTargets().size)
 
         val projResolved = snap.resolveTarget(WearSnapshot.ViewTarget(WearSnapshot.ViewTarget.KIND_PROJECT, "p1", "Home"), setOf("pt1"), emptyMap())
@@ -105,7 +113,7 @@ class WearSnapshotTest {
         assertEquals(1, viewResolved.count)
 
         assertEquals("Buy milk", WearSnapshot.composeQuickAddText("Buy milk"))
-        assertEquals("Buy milk today p1 #Home", WearSnapshot.composeQuickAddText("Buy milk", "today", 1, "Home"))
-        assertEquals("Call boss tomorrow p2 #\"Client Ops\"", WearSnapshot.composeQuickAddText("Call boss", "tomorrow", 2, "Client Ops"))
+        assertEquals("Buy milk today p1 #Home @errand", WearSnapshot.composeQuickAddText("Buy milk", "today", 1, "Home", listOf("errand")))
+        assertEquals("Call boss tomorrow p2 #\"Client Ops\" @\"deep work\"", WearSnapshot.composeQuickAddText("Call boss", "tomorrow", 2, "Client Ops", listOf("deep work")))
     }
 }

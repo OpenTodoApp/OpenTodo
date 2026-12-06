@@ -924,11 +924,12 @@ private fun ProgressRing(progress: Float, track: Color, active: Color) {
     }
 }
 
+private enum class ComposerSubmenu { NONE, DATE, PRIORITY, WORKSPACE, PROJECT, LABELS }
+
 /**
- * Variant B Expressive Quick Add Composer:
- * Top shows the Speak/Type title card + live Inbox/target summary + bezel-hugging Save EdgeButton
- * so adding to Inbox stays effortless; scrolling down reveals optional Date, Priority, Workspace,
- * and Project selectors.
+ * Variant B Expressive Quick Add Composer with compact submenus:
+ * Main screen shows Title + compact rows for Date, Priority, Workspace, Project, and Labels plus
+ * the curved Save EdgeButton so minimal scrolling is needed; each row opens a dedicated submenu.
  */
 @Composable
 private fun QuickAddComposerScreen(
@@ -942,32 +943,202 @@ private fun QuickAddComposerScreen(
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
 
+    var submenu by remember { mutableStateOf(ComposerSubmenu.NONE) }
     var dueToken by remember { mutableStateOf<String?>(null) }
     var dueLabel by remember { mutableStateOf<String?>(null) }
     var priority by remember { mutableIntStateOf(4) }
     var workspaceId by remember { mutableStateOf<String?>(null) }
     var projectName by remember { mutableStateOf<String?>(null) }
+    var selectedLabels by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     val workspaces = remember(snapshot) { snapshot?.workspaces.orEmpty() }
     val allProjects = remember(snapshot) { snapshot?.projects.orEmpty() }
+    val allLabels = remember(snapshot) { snapshot?.labels.orEmpty() }
     val visibleProjects = remember(allProjects, workspaceId) {
         if (workspaceId == null) allProjects else allProjects.filter { it.workspaceId == null || it.workspaceId == workspaceId }
     }
 
-    val isDefaultInbox = dueToken == null && priority == 4 && projectName == null
     val inboxLabel = stringResource(R.string.wear_inbox)
-    val summary = remember(dueLabel, priority, projectName, inboxLabel) {
-        buildList {
-            if (projectName != null) add("#$projectName") else add(inboxLabel)
-            if (dueLabel != null) add(dueLabel!!)
-            if (priority in 1..3) add("P$priority")
-        }.joinToString(" · ")
-    }
-
     val todayLabel = stringResource(R.string.wear_today)
     val tomorrowLabel = stringResource(R.string.wear_add_tomorrow)
     val nextWeekLabel = stringResource(R.string.wear_add_next_week)
     val noDateLabel = stringResource(R.string.wear_add_no_date)
+    val allWsLabel = stringResource(R.string.wear_add_all_workspaces)
+    val noneLabel = stringResource(R.string.wear_add_none)
+
+    fun prioColor(p: Int): Color = when (p) {
+        1 -> Priority1
+        2 -> Priority2
+        3 -> Priority3
+        else -> Priority4
+    }
+
+    fun prioLabel(p: Int): String = snapshot?.priorityLabel(p) ?: "P$p"
+    fun prioShort(p: Int): String = snapshot?.priorityShortLabel(p) ?: "P$p"
+
+    when (submenu) {
+        ComposerSubmenu.DATE -> {
+            val dateChoices = listOf(
+                Triple(null, noDateLabel, null),
+                Triple("today", todayLabel, todayLabel),
+                Triple("tomorrow", tomorrowLabel, tomorrowLabel),
+                Triple("next week", nextWeekLabel, nextWeekLabel),
+            )
+            ComposerPickerSubmenu(
+                header = stringResource(R.string.wear_add_date),
+                onBack = { submenu = ComposerSubmenu.NONE },
+            ) { subSpec ->
+                items(dateChoices, key = { "date-${it.first ?: "none"}" }) { (token, label, short) ->
+                    OptionChip(
+                        label = label,
+                        selected = dueToken == token,
+                        transformation = SurfaceTransformation(subSpec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            dueToken = token
+                            dueLabel = short
+                            submenu = ComposerSubmenu.NONE
+                        },
+                    )
+                }
+            }
+            return
+        }
+
+        ComposerSubmenu.PRIORITY -> {
+            // Ordered from P1 down to P4, respecting custom account priority labels.
+            val prios = listOf(1, 2, 3, 4)
+            ComposerPickerSubmenu(
+                header = stringResource(R.string.wear_add_priority),
+                onBack = { submenu = ComposerSubmenu.NONE },
+            ) { subSpec ->
+                items(prios, key = { "prio-$it" }) { p ->
+                    OptionChip(
+                        label = prioLabel(p),
+                        selected = priority == p,
+                        dotColor = prioColor(p),
+                        transformation = SurfaceTransformation(subSpec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            priority = p
+                            submenu = ComposerSubmenu.NONE
+                        },
+                    )
+                }
+            }
+            return
+        }
+
+        ComposerSubmenu.WORKSPACE -> {
+            ComposerPickerSubmenu(
+                header = stringResource(R.string.wear_add_workspace),
+                onBack = { submenu = ComposerSubmenu.NONE },
+            ) { subSpec ->
+                item(key = "ws-all") {
+                    OptionChip(
+                        label = allWsLabel,
+                        selected = workspaceId == null,
+                        transformation = SurfaceTransformation(subSpec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            workspaceId = null
+                            submenu = ComposerSubmenu.NONE
+                        },
+                    )
+                }
+                items(workspaces, key = { "ws-${it.id}" }) { ws ->
+                    OptionChip(
+                        label = ws.name,
+                        selected = workspaceId == ws.id,
+                        transformation = SurfaceTransformation(subSpec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            workspaceId = ws.id
+                            if (projectName != null && allProjects.none { it.name == projectName && (it.workspaceId == null || it.workspaceId == ws.id) }) {
+                                projectName = null
+                            }
+                            submenu = ComposerSubmenu.NONE
+                        },
+                    )
+                }
+            }
+            return
+        }
+
+        ComposerSubmenu.PROJECT -> {
+            ComposerPickerSubmenu(
+                header = stringResource(R.string.wear_add_project),
+                onBack = { submenu = ComposerSubmenu.NONE },
+            ) { subSpec ->
+                item(key = "proj-inbox") {
+                    OptionChip(
+                        label = inboxLabel,
+                        selected = projectName == null,
+                        transformation = SurfaceTransformation(subSpec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            projectName = null
+                            submenu = ComposerSubmenu.NONE
+                        },
+                    )
+                }
+                items(visibleProjects, key = { "proj-${it.id}" }) { proj ->
+                    OptionChip(
+                        label = "# ${proj.name}",
+                        selected = projectName == proj.name,
+                        transformation = SurfaceTransformation(subSpec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            projectName = proj.name
+                            submenu = ComposerSubmenu.NONE
+                        },
+                    )
+                }
+            }
+            return
+        }
+
+        ComposerSubmenu.LABELS -> {
+            ComposerPickerSubmenu(
+                header = stringResource(R.string.wear_add_labels),
+                doneLabel = stringResource(R.string.wear_done),
+                onBack = { submenu = ComposerSubmenu.NONE },
+            ) { subSpec ->
+                items(allLabels, key = { "lbl-${it.id}" }) { lbl ->
+                    val active = lbl.name in selectedLabels
+                    OptionChip(
+                        label = (if (active) "✓ @" else "@") + lbl.name,
+                        selected = active,
+                        transformation = SurfaceTransformation(subSpec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            selectedLabels = if (active) selectedLabels - lbl.name else selectedLabels + lbl.name
+                        },
+                    )
+                }
+            }
+            return
+        }
+
+        ComposerSubmenu.NONE -> Unit
+    }
+
+    val isDefaultInbox = dueToken == null && priority == 4 && projectName == null && selectedLabels.isEmpty()
+    val summary = remember(dueLabel, priority, projectName, selectedLabels, inboxLabel, snapshot) {
+        buildList {
+            if (projectName != null) add("#$projectName") else add(inboxLabel)
+            if (dueLabel != null) add(dueLabel!!)
+            if (priority in 1..3) add(prioShort(priority))
+            if (selectedLabels.isNotEmpty()) add(selectedLabels.joinToString(" ") { "@$it" })
+        }.joinToString(" · ")
+    }
 
     AppScaffold {
         ScreenScaffold(
@@ -985,6 +1156,7 @@ private fun QuickAddComposerScreen(
                                 dueToken = dueToken,
                                 priority = priority,
                                 projectName = projectName,
+                                labels = selectedLabels.toList(),
                             )
                             if (line.isNotEmpty()) onSubmit(line)
                         }
@@ -1068,100 +1240,67 @@ private fun QuickAddComposerScreen(
                     }
                 }
 
-                // Optional: Date
-                item(key = "sec-date") {
-                    SectionLabel(stringResource(R.string.wear_add_date), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
-                }
-                val dateChoices = listOf(
-                    Triple(null, noDateLabel, null),
-                    Triple("today", todayLabel, todayLabel),
-                    Triple("tomorrow", tomorrowLabel, tomorrowLabel),
-                    Triple("next week", nextWeekLabel, nextWeekLabel),
-                )
-                items(dateChoices, key = { "date-${it.first ?: "none"}" }) { (token, label, short) ->
-                    OptionChip(
-                        label = label,
-                        selected = dueToken == token,
+                // Compact submenu rows (minimal scrolling!)
+                item(key = "row-date") {
+                    SubmenuTriggerRow(
+                        label = stringResource(R.string.wear_add_date),
+                        value = dueLabel ?: noDateLabel,
+                        active = dueToken != null,
                         transformation = SurfaceTransformation(spec),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                        onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            dueToken = token
-                            dueLabel = short
-                        },
+                        onClick = { submenu = ComposerSubmenu.DATE },
                     )
                 }
 
-                // Optional: Priority
-                item(key = "sec-prio") {
-                    SectionLabel(stringResource(R.string.wear_add_priority), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
-                }
-                val prios = listOf(4 to Priority4, 3 to Priority3, 2 to Priority2, 1 to Priority1)
-                items(prios, key = { "prio-${it.first}" }) { (p, col) ->
-                    OptionChip(
-                        label = "P$p",
-                        selected = priority == p,
-                        dotColor = col,
+                item(key = "row-prio") {
+                    SubmenuTriggerRow(
+                        label = stringResource(R.string.wear_add_priority),
+                        value = prioLabel(priority),
+                        active = priority in 1..3,
+                        dotColor = prioColor(priority),
                         transformation = SurfaceTransformation(spec),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                        onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            priority = p
-                        },
+                        onClick = { submenu = ComposerSubmenu.PRIORITY },
                     )
                 }
 
-                // Optional: Workspace (when multiple synced)
                 if (workspaces.size > 1) {
-                    item(key = "sec-ws") {
-                        SectionLabel(stringResource(R.string.wear_add_workspace), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
-                    }
-                    item(key = "ws-all") {
-                        OptionChip(
-                            label = stringResource(R.string.wear_add_all_workspaces),
-                            selected = workspaceId == null,
+                    item(key = "row-ws") {
+                        val wsName = workspaces.firstOrNull { it.id == workspaceId }?.name ?: allWsLabel
+                        SubmenuTriggerRow(
+                            label = stringResource(R.string.wear_add_workspace),
+                            value = wsName,
+                            active = workspaceId != null,
                             transformation = SurfaceTransformation(spec),
                             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                            onClick = { workspaceId = null },
-                        )
-                    }
-                    items(workspaces, key = { "ws-${it.id}" }) { ws ->
-                        OptionChip(
-                            label = ws.name,
-                            selected = workspaceId == ws.id,
-                            transformation = SurfaceTransformation(spec),
-                            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                            onClick = {
-                                workspaceId = ws.id
-                                if (projectName != null && visibleProjects.none { it.name == projectName }) {
-                                    projectName = null
-                                }
-                            },
+                            onClick = { submenu = ComposerSubmenu.WORKSPACE },
                         )
                     }
                 }
 
-                // Optional: Project
                 if (visibleProjects.isNotEmpty()) {
-                    item(key = "sec-proj") {
-                        SectionLabel(stringResource(R.string.wear_add_project), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
-                    }
-                    item(key = "proj-inbox") {
-                        OptionChip(
-                            label = inboxLabel,
-                            selected = projectName == null,
+                    item(key = "row-proj") {
+                        SubmenuTriggerRow(
+                            label = stringResource(R.string.wear_add_project),
+                            value = projectName?.let { "# $it" } ?: inboxLabel,
+                            active = projectName != null,
                             transformation = SurfaceTransformation(spec),
                             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                            onClick = { projectName = null },
+                            onClick = { submenu = ComposerSubmenu.PROJECT },
                         )
                     }
-                    items(visibleProjects, key = { "proj-${it.id}" }) { proj ->
-                        OptionChip(
-                            label = "# ${proj.name}",
-                            selected = projectName == proj.name,
+                }
+
+                if (allLabels.isNotEmpty()) {
+                    item(key = "row-labels") {
+                        val lblText = if (selectedLabels.isEmpty()) noneLabel else selectedLabels.joinToString(", ") { "@$it" }
+                        SubmenuTriggerRow(
+                            label = stringResource(R.string.wear_add_labels),
+                            value = lblText,
+                            active = selectedLabels.isNotEmpty(),
                             transformation = SurfaceTransformation(spec),
                             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                            onClick = { projectName = proj.name },
+                            onClick = { submenu = ComposerSubmenu.LABELS },
                         )
                     }
                 }
@@ -1175,6 +1314,126 @@ private fun QuickAddComposerScreen(
                         Text(text = stringResource(R.string.wear_cancel), fontSize = 12.sp)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubmenuTriggerRow(
+    label: String,
+    value: String,
+    active: Boolean,
+    dotColor: Color? = null,
+    transformation: SurfaceTransformation,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    Card(
+        onClick = {
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            onClick()
+        },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+        ),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        transformation = transformation,
+        modifier = modifier,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            if (dotColor != null) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(dotColor))
+                Spacer(Modifier.width(8.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                Text(
+                    text = value,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "›",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ComposerPickerSubmenu(
+    header: String,
+    doneLabel: String? = null,
+    onBack: () -> Unit,
+    content: androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope.(androidx.wear.compose.material3.lazy.TransformationSpec) -> Unit,
+) {
+    val listState = rememberTransformingLazyColumnState()
+    val spec = rememberTransformationSpec()
+    AppScaffold {
+        ScreenScaffold(
+            scrollState = listState,
+            contentPadding = PaddingValues(top = 24.dp, bottom = 58.dp, start = 10.dp, end = 10.dp),
+            edgeButton = {
+                EdgeButton(
+                    onClick = onBack,
+                    buttonSize = EdgeButtonSize.Small,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (doneLabel != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = if (doneLabel != null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                    modifier = Modifier.scrollable(
+                        state = listState,
+                        orientation = Orientation.Vertical,
+                        reverseDirection = true,
+                    ),
+                ) {
+                    Text(
+                        text = doneLabel ?: stringResource(R.string.wear_cancel),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+        ) { contentPadding ->
+            TransformingLazyColumn(
+                state = listState,
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                item(key = "sub-header") {
+                    ListHeader(
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier.transformedHeight(this, spec),
+                    ) {
+                        Text(
+                            text = header,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                content(spec)
             }
         }
     }

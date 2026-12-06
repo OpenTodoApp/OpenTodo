@@ -51,5 +51,8 @@
     <string name="wear_add_workspace">Workspace</string>
     <string name="wear_add_all_workspaces">All</string>
     <string name="wear_add_project">Project</string>
+    <string name="wear_add_labels">Labels</string>
+    <string name="wear_add_none">None</string>
+    <string name="wear_done">Done</string>
     <string name="wear_cancel">Cancel</string>
 </resources>
