@@ -80,6 +80,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /** The version 2 channel of the web view, when this build has it (bridge-contract D4). */
     internal fun surfaceChannel(): SurfaceChannel? = bridge?.channel
+    /** The native frame, for the instrumented tests. */
+    internal fun nativeFrame(): Frame? = frame
     /** The phone's copy of the web app, served when the server can't be reached. */
     @Volatile private var shell: ShellStore? = null
     @Volatile private var serveOffline = false

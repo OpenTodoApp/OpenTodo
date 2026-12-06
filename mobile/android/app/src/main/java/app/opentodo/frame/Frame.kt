@@ -62,6 +62,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var dragging = false
     private var edge: EdgeSwipe? = null
 
+    /** The cold start's picture is still over the page (for the instrumented tests). */
+    internal val coldShowing: Boolean get() = coldShown
+
     /** The frame draws the chrome now. */
     var hosted = false
         private set
@@ -321,7 +324,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                     if (abs(dy) > SLOP_DP * density && abs(dy) > dx) { edge = null; return false }
                     if (dx < SLOP_DP * density) return false
                     e.owned = true
-                    if (canGoBack()) { backStarted(); e.back = dragging } else { channel()?.intent("open-drawer") {}; e.done = true }
+                    when {
+                        // No picture to drag (none taken yet, reduced motion): Back at once.
+                        canGoBack() -> { backStarted(); e.back = dragging; if (!dragging) { back(); e.done = true } }
+                        else -> { channel()?.intent("open-drawer") {}; e.done = true }
+                    }
                 }
                 if (e.back) backProgress(dx / width())
                 return true
