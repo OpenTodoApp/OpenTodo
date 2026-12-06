@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenTodo</string>
+    <string name="wear_today">Heute</string>
+    <string name="wear_habits">Gewohnheiten</string>
+    <string name="wear_add_task">Aufgabe</string>
+    <string name="wear_add_prompt">Aufgabe sprechen oder tippen</string>
+    <string name="wear_added">An Handy gesendet</string>
+    <string name="wear_completed">Erledigt</string>
+    <string name="wear_refresh">Aktualisieren</string>
+    <string name="wear_refreshing">Synchronisiere…</string>
+    <string name="wear_empty">Alles erledigt für heute</string>
+    <string name="wear_habits_empty">Keine aktiven Gewohnheiten</string>
+    <string name="wear_open_phone">Öffne OpenTodo auf dem Handy zum Synchronisieren</string>
+    <string name="wear_locked">Entsperre OpenTodo auf dem Handy</string>
+    <string name="wear_untitled">Ohne Titel</string>
+    <string name="wear_overdue">Überfällig</string>
+    <string name="wear_streak">%1$d T.</string>
+    <string name="wear_updated">Stand %1$s</string>
+    <string name="tile_label">OpenTodo Heute</string>
+    <string name="tile_description">Heutige Aufgaben und schnelle Spracheingabe</string>
+    <string name="complication_label">OpenTodo Heute</string>
+    <string name="complication_content_desc">OpenTodo Aufgaben für heute</string>
+    <string name="complication_done">Fertig</string>
+</resources>

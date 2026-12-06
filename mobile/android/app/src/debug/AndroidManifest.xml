@@ -6,5 +6,13 @@
             android:name=".kit.gallery.KitGalleryActivity"
             android:exported="true"
             android:label="Kit gallery" />
+        <service
+            android:name=".WearListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/opentodo/action" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

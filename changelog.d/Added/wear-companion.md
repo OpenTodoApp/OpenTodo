@@ -1,0 +1,1 @@
+- Added a Wear OS companion app (`:wear`) with Today task list, one-tap completion, voice Quick Add, Habits check-in, Wear OS Tile, and Watchface Complication synced via the Wearable Data Layer.

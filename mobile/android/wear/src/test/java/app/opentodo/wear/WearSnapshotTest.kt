@@ -1,0 +1,55 @@
+package app.opentodo.wear
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WearSnapshotTest {
+    @Test fun parsesTasksAndHabitsAndAppliesOptimisticState() {
+        val raw = """
+            {
+              "updatedAt": 1733500000000,
+              "locked": false,
+              "today": "2026-12-06",
+              "count": 3,
+              "overdue": 1,
+              "actions": ["complete", "habit-check"],
+              "rows": [
+                {"id": "t1", "title": "Pay rent", "overdue": true, "priority": 1, "date": "2026-12-05", "project": "Home"},
+                {"id": "t2", "title": "Buy coffee", "overdue": false, "priority": 3, "time": "14:00"}
+              ],
+              "habits": [
+                {"id": "h1", "title": "Read 20m", "checked": false, "state": "pending", "streak": 7}
+              ]
+            }
+        """.trimIndent()
+
+        val snap = WearSnapshot.parse(raw)
+        assertNotNull(snap)
+        snap!!
+        assertEquals(2, snap.visibleTasks(emptySet()).size)
+        assertEquals(3, snap.visibleCount(emptySet()))
+        assertTrue(snap.canComplete)
+        assertTrue(snap.canCheckHabits)
+
+        // Optimistic completion hides the task and decrements count.
+        assertEquals(listOf("t2"), snap.visibleTasks(setOf("t1")).map { it.id })
+        assertEquals(2, snap.visibleCount(setOf("t1")))
+
+        // Optimistic habit toggle checks it and bumps streak.
+        val toggled = snap.effectiveHabits(mapOf("h1" to true)).single()
+        assertTrue(toggled.checked)
+        assertEquals(8, toggled.streak)
+    }
+
+    @Test fun lockedSnapshotHidesTasksAndHabits() {
+        val raw = """{"updatedAt":1,"locked":true,"count":4,"overdue":1,"rows":[{"id":"t1","title":"Secret"}]}"""
+        val snap = WearSnapshot.parse(raw)!!
+        assertTrue(snap.locked)
+        assertFalse(snap.canComplete)
+        assertTrue(snap.visibleTasks(emptySet()).isEmpty())
+        assertEquals(4, snap.visibleCount(emptySet()))
+    }
+}
