@@ -159,7 +159,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (forwardQuickAddToOverlay(intent)) {
+        if (forwardQuickAddToOverlay(intent, sendBack = false)) {
             finish()
             return
         }
@@ -265,16 +265,24 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (forwardQuickAddToOverlay(intent)) return
+        if (forwardQuickAddToOverlay(intent, sendBack = true)) return
         // Before the web view (a link, a notification, a share at launch): it waits for it.
         if (started) handle(intent) else if (isShare(intent)) pendingShare = intent else setIntent(intent)
     }
 
-    private fun forwardQuickAddToOverlay(i: Intent?): Boolean {
+    private fun forwardQuickAddToOverlay(i: Intent?, sendBack: Boolean): Boolean {
         if (i == null || i.getBooleanExtra(QuickAddOverlayActivity.EXTRA_NO_OVERLAY, false)) return false
         val path = i.data?.schemeSpecificPart
         if (!QuickAddOverlay.accepts(i.action, i.data?.scheme, path) || Prefs(this).server == null) return false
         startActivity(QuickAddOverlayActivity.openIntent(this, QuickAddOverlay.targetPath(path)))
+        if (sendBack) moveTaskToBack(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
         return true
     }
 

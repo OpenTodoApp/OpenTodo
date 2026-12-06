@@ -654,6 +654,15 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listene
         })
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val rawPath = intent.data?.schemeSpecificPart
+        if (!QuickAddOverlay.accepts(intent.action, intent.data?.scheme, rawPath)) return
+        path = QuickAddOverlay.targetPath(rawPath)
+        val prefill = QuickAddOverlay.buildPrefill(path, WidgetModel.parse(Prefs(this).widget))
+        QuickAddOverlayPool.activate(prefill)
+    }
+
     override fun onReady() {
         if (finishing || isDestroyed) return
         ready = true
@@ -734,7 +743,7 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listene
             Intent(context, QuickAddOverlayActivity::class.java)
                 .setAction(Intent.ACTION_VIEW)
                 .setData(Uri.parse("opentodo-open:" + Uri.encode(path)))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
 
         /** PendingIntent that launches the floating 1:1 Quick Add overlay directly from widgets/notifications. */
         fun open(context: Context, path: String, code: Int): PendingIntent = PendingIntent.getActivity(
