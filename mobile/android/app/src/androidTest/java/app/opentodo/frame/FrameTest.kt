@@ -43,7 +43,7 @@ class FrameTest {
         // The frame is for phone-sized windows (D2).
         assumeTrue(context.resources.configuration.screenWidthDp < 600)
         server = FakeServer()
-        server.rootPage = PAGE
+        server.rootPage = FrameTestPage.PAGE
         Prefs(context).server = server.origin
         Prefs(context).nativeScreens = true
     }
@@ -150,7 +150,7 @@ class FrameTest {
         waitUntil("the list kept") { coldFile.exists() && Prefs(context).frameColdServer == server.origin }
         first.close()
 
-        server.rootPage = PAGE_WAITING
+        server.rootPage = FrameTestPage.WAITING
         val second = ActivityScenario.launch(MainActivity::class.java)
         val f = frame(second)
         assertTrue("the picture is over the page", f.coldShowing)
@@ -169,7 +169,7 @@ class FrameTest {
 
     /** An encrypted account may start locked: its lists leave no picture. */
     @Test fun anEncryptedAccountKeepsNoPicture() {
-        server.rootPage = PAGE.replace("encrypted:false", "encrypted:true")
+        server.rootPage = FrameTestPage.PAGE.replace("encrypted:false", "encrypted:true")
         val (scenario, web) = open()
         web.navigated("/today", 0, "replace")
         Thread.sleep(1_000)
@@ -201,32 +201,5 @@ class FrameTest {
         for (n in 1..10) send(MotionEvent.ACTION_MOVE, x0 + width * 0.06f * n, down + n * 16L)
         send(MotionEvent.ACTION_UP, x0 + width * 0.6f, down + 176L)
         i.waitForIdleSync()
-    }
-
-    companion object {
-        /**
-         * The web app's side: ready on the channel, the frame event kept, intents recorded and
-         * answered, `counts` answered, and `__send` for the events a test reports.
-         */
-        private val PAGE = """<!doctype html><title>OpenTodo test</title>
-            <body style="margin:0;background:#3366cc;height:100vh"><p style="color:#fff">list</p><script>
-            window.__got = [];
-            (function boot() {
-              var p = window.opentodoShellChannel;
-              if (!p) { setTimeout(boot, 50); return }
-              p.onmessage = function (e) {
-                var m = JSON.parse(e.data);
-                if (m.kind === 'event' && m.name === 'frame') { window.__frame = m.data; window.__got.push('frame:' + m.data.hosted) }
-                else if (m.kind === 'intent') { window.__got.push('intent:' + m.name); p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', data: {} })) }
-                else if (m.kind === 'subscribe' && m.name === 'counts') p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', seq: 0, data: { inbox: 3, today: 5, locked: false, encrypted:false } }));
-              };
-              var n = 0;
-              window.__send = function (name, data) { p.postMessage(JSON.stringify(data == null ? { v: 2, id: 'p' + (++n), kind: 'event', name: name } : { v: 2, id: 'p' + (++n), kind: 'event', name: name, data: data })) };
-              window.__send('ready');
-            })();
-            </script>""".trimIndent()
-
-        /** The same page in another colour, so the cold start's picture and the live page differ. */
-        private val PAGE_WAITING = PAGE.replace("#3366cc", "#cc6633")
     }
 }
