@@ -149,6 +149,8 @@ class HabitModelTest {
     @Test
     fun `size modes and combined widget action paths work as specified`() {
         assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(70, 70))
+        assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(120, 120))
+        assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(100, 200))
         assertEquals(HabitWidget.SizeMode.WIDE, HabitWidget.sizeMode(180, 60))
         assertEquals(HabitWidget.SizeMode.LARGE, HabitWidget.sizeMode(180, 160))
         assertEquals(

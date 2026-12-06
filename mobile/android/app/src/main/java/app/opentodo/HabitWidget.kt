@@ -54,9 +54,9 @@ class HabitWidget : AppWidgetProvider() {
 
         /** Picks the adaptive layout mode from Android widget dp dimensions (android-habit-widget D4). */
         fun sizeMode(minWidthDp: Int, minHeightDp: Int): SizeMode = when {
-            minHeightDp >= 150 -> SizeMode.LARGE
-            minWidthDp in 1 until 110 && minHeightDp in 1 until 110 -> SizeMode.COMPACT
-            else -> SizeMode.WIDE
+            minHeightDp >= 150 && minWidthDp >= 150 -> SizeMode.LARGE
+            minWidthDp >= 180 -> SizeMode.WIDE
+            else -> SizeMode.COMPACT
         }
 
         fun checkDrawable(habit: HabitModel.Habit?): Int = when {
@@ -152,19 +152,14 @@ class HabitWidget : AppWidgetProvider() {
                 }
                 val toggleTarget = if (canToggle) togglePending(context, id, habit.id) else openTarget
 
-                if (mode == SizeMode.COMPACT) {
-                    v.setOnClickPendingIntent(R.id.habit_root, toggleTarget)
-                    v.setContentDescription(R.id.habit_root, checkLabel(context, habit, title))
-                } else {
-                    v.setOnClickPendingIntent(R.id.habit_body, openTarget)
-                    v.setOnClickPendingIntent(R.id.habit_check, toggleTarget)
-                    v.setContentDescription(R.id.habit_check, checkLabel(context, habit, title))
-                    v.setViewVisibility(R.id.habit_check, if (habit != null && unlocked) View.VISIBLE else View.GONE)
-                }
+                v.setOnClickPendingIntent(R.id.habit_body, openTarget)
+                v.setOnClickPendingIntent(R.id.habit_check, toggleTarget)
+                v.setContentDescription(R.id.habit_check, checkLabel(context, habit, title))
+                v.setViewVisibility(R.id.habit_check, if (habit != null && unlocked) View.VISIBLE else View.GONE)
 
                 if (mode == SizeMode.WIDE) {
                     val last7 = if (habit != null && unlocked) habit.days.takeLast(7) else emptyList()
-                    val showStrip = minW >= 210 && last7.size == 7
+                    val showStrip = last7.size == 7
                     v.setViewVisibility(R.id.habit_strip, if (showStrip) View.VISIBLE else View.GONE)
                     if (showStrip) {
                         for (i in 0 until 7) {
