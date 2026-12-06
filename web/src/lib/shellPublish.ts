@@ -43,7 +43,7 @@ import { activeViews, compareTasks, isDashboard, neverLate, runView } from './vi
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { readWorkspaceState, type WorkspaceState } from './workspaces'
+import { Partition, readWorkspaceState, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -147,7 +147,7 @@ function widgetDetails(task: Task, progress: ReadonlyMap<string, Progress>): She
  * D6); `due` is a row's due date, the occurrence the widget names. `progress`: every parent's
  * subtasks, for the rows' details (widget-rows-like-app D1).
  */
-export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = []): ShellWidgetData {
+export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = [], partition?: Partition): ShellWidgetData {
   // The saved view Today also shows (today-also-shows) leads, as on the page.
   const list = withPicked(todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me), picked)
   const names = new Map(projects.map((p) => [p.id, p.name]))
@@ -156,6 +156,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
     // A habit is never late: its series date names its occurrence, a day not kept is missed (#2910, #3482).
     const overdue = !!due && due.date < today && !neverLate(task)
     const project = task.project_id ? names.get(task.project_id) : undefined
+    const workspaceId = partition ? partition.taskRow(task) : undefined
     return {
       id: task.id,
       ...(locked ? {} : { title: task.title }),
@@ -163,6 +164,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       ...(overdue && due && !locked ? { date: due.date } : {}),
       ...(due && !locked ? { due: due.date } : {}),
       ...(project && !locked ? { project } : {}),
+      ...(workspaceId && !locked ? { workspaceId } : {}),
       ...(locked ? {} : widgetDetails(task, progress)),
       priority: task.priority,
       overdue,
@@ -225,7 +227,7 @@ export interface UpcomingWidgetOptions {
  * `projected` and outside `count`. At most 50 rows. Titles, times and projects only while
  * readable; locked, the count alone. `progress` as shellWidget's.
  */
-export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, opts: UpcomingWidgetOptions = {}): NonNullable<ShellWidgetData['upcoming']> {
+export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, opts: UpcomingWidgetOptions = {}, partition?: Partition): NonNullable<ShellWidgetData['upcoming']> {
   const viewer = opts.othersShown ? null : me
   const open = tasks.filter((task) => !task.deleted_at && !task.completed_at)
   const days = groupUpcoming(upcomingList(open, today, viewer), today)
@@ -239,6 +241,7 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
   const rows: ShellWidgetUpcomingRow[] = all.map(({ task, date }) => {
     const due = localDueOf(task.due)
     const project = task.project_id ? names.get(task.project_id) : undefined
+    const workspaceId = partition ? partition.taskRow(task) : undefined
     return {
       id: task.id,
       title: task.title,
@@ -247,6 +250,7 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
       ...(due?.time && due.date === date ? { time: due.time } : {}),
       ...(due ? { due: due.date } : {}),
       ...(project ? { project } : {}),
+      ...(workspaceId ? { workspaceId } : {}),
       ...widgetDetails(task, progress),
       priority: task.priority,
     }
@@ -347,7 +351,7 @@ const PROJECT_ROWS = 20
  * after its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while
  * readable; locked, the counts alone.
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map()): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at' | 'workspace_id'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map(), partition?: Partition): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
@@ -363,9 +367,11 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
     const order = display && !(display.sortBy === 'position' && display.sortDir === 'asc') ? compareTasks(display.sortBy, display.sortDir) : null
     const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
     if (locked) return { id: p.id, count: list.length, tasks: [] }
+    const workspaceId = partition ? partition.project(p.id) : (p.workspace_id ?? undefined)
     return {
       id: p.id,
       name: p.name,
+      ...(workspaceId ? { workspaceId } : {}),
       count: list.length,
       tasks: list.slice(0, PROJECT_ROWS).map((task) => {
         const due = localDueOf(task.due)
@@ -407,6 +413,32 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
     if (out.length === PROJECT_MAX) break
   }
   return out
+}
+
+/** Workspaces for workspace-scoped widgets (android-view-widget D1). Locked: id only, no name. */
+export function shellWorkspaces(workspaces: WorkspaceState, locked: boolean): NonNullable<ShellWidgetData['workspaces']> {
+  return workspaces.list.slice(0, 50).map((w) => ({
+    id: w.id,
+    ...(locked ? {} : { name: w.name }),
+    ...(w.id === workspaces.defaultId ? { default: true } : {}),
+  }))
+}
+
+/** Per-workspace Inbox slices for workspace-scoped widgets (android-view-widget D1). */
+export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task[], locked: boolean, opts: {
+  display?: Pick<ListDisplay, 'sortBy' | 'sortDir'>
+  scoreOf?: (pool: readonly Task[]) => (task: Task) => number | null
+  workspaces: WorkspaceState
+  projects?: readonly Project[]
+  progress?: ReadonlyMap<string, Progress>
+}): NonNullable<ShellWidgetData['workspaceInboxes']> {
+  return opts.workspaces.list.slice(0, 20).map((w) => {
+    const slice = shellInbox(tasks, all, locked, {
+      ...opts,
+      workspaces: { ...opts.workspaces, current: w.id, all: false },
+    })
+    return { workspaceId: w.id, count: slice.count, tasks: slice.tasks }
+  })
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -654,27 +686,35 @@ async function publishToday(now = Date.now()): Promise<void> {
   const inboxDisplay = listDisplayOf('inbox', prefs)
   // The rows' subtask counts, over every stored row as the app's lists count them (widget-rows-like-app D1).
   const progress = progressMap(tasks)
+  const partition = workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id), projects, tasks) : undefined
+  const scoreOf = (pool: readonly Task[]) => inboxUrgency(pool, today, viewerZone(), currentDayStart())
   const liveLabels = labels.filter((l) => !l.deleted_at)
   const liveProjects = projects.filter((p) => !p.deleted_at)
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me })),
+    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me }), partition),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
-    upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today)),
+    upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today), partition),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView, widgetCompleted(tasks, projects)),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
     inbox: shellInbox(open, tasks, locked, {
-      display: inboxDisplay, workspaces, projects, progress,
-      scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
+      display: inboxDisplay, workspaces, projects, progress, scoreOf,
     }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
     // Each in its project's own order (Display options, project_prefs sort_by and sort_dir).
-    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)]))),
+    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)])), partition),
     // Saved views the Project widget may show instead (widget-saved-view).
     views: shellViews(open, views, { today, labels: liveLabels, projects: liveProjects, me }, locked, progress),
+    // Workspaces and per-workspace Inboxes for the configurable View widget (android-view-widget D1).
+    ...(workspaces.list.length > 0 ? {
+      workspaces: shellWorkspaces(workspaces, locked),
+      workspaceInboxes: shellWorkspaceInboxes(open, tasks, locked, {
+        display: inboxDisplay, workspaces, projects, progress, scoreOf,
+      }),
+    } : {}),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
