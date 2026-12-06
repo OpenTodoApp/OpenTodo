@@ -12363,6 +12363,136 @@
    }
   },
   {
+   "name": "In minutes: in 5 minutes",
+   "line": "Call in 5 minutes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In minutes: in 90 min passes the hour",
+   "line": "Call in 90 min",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "17:35"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In minutes: past midnight is tomorrow",
+   "line": "Leave in 30 minutes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "23:50",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Leave",
+    "due": {
+     "date": "2026-10-10",
+     "time": "00:20"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In minutes: German in 10 Minuten",
+   "line": "Tee in 10 Minuten",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Tee",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In hours: past midnight carries the minutes",
+   "line": "Call in 3 hours",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "22:45",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-10",
+     "time": "01:45"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
    "name": "Past time: every day at 4pm starts tomorrow",
    "line": "Stretch every day at 4pm",
    "ctx": {
