@@ -1,6 +1,10 @@
 {
   "Click the map to save a location.": "Нажмите на карту, чтобы сохранить место.",
   "No saved locations yet.": "Сохранённых мест пока нет.",
+  "Priority circles": "Кружки приоритета",
+  "Filled": "С заливкой",
+  "Outline only": "Только контур",
+  "Choose how P1 and P2 look in task lists and details.": "Выберите, как отображаются P1 и P2 в списках и сведениях о задачах.",
   "Text size": "Размер текста",
   "Larger": "Очень большой",
   "Largest": "Максимальный",
