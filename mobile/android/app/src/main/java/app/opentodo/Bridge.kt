@@ -79,6 +79,8 @@ class Bridge(
          * could not answer. The default refuses.
          */
         fun confirmAppLock(done: (Boolean) -> Unit) = done(false)
+        /** android-notification-actions: opens the native reminder notification actions sheet from Settings. */
+        fun openNotificationActions() {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -132,6 +134,17 @@ class Bridge(
             }
         }
         WebViewCompat.addDocumentStartJavaScript(webView, script(BuildConfig.VERSION_NAME, capabilities(), BuildConfig.PLAY_BUILD, context.resources.configuration.fontScale), rules)
+        if (host != null) {
+            WebViewCompat.addDocumentStartJavaScript(
+                webView,
+                NotificationActions.settingsScript(
+                    title = context.getString(R.string.notif_actions_title),
+                    buttonLabel = context.getString(R.string.notif_actions_configure),
+                    status = NotificationActions.statusSummary(context),
+                ),
+                rules,
+            )
+        }
         return true
     }
 
@@ -183,6 +196,7 @@ class Bridge(
             // shell-reveal-on-paint D2: only the visible app has a launch screen to end.
             "painted" -> if (host != null) main.post { host.painted() }
             "textScaleApplied" -> if (host != null) main.post { host.textScaleApplied() }
+            "openNotificationActions" -> if (host != null) main.post { host.openNotificationActions() }
             // shell-push D5: only the visible app may start the distributor's link screen (host).
             "pushSubscribe" -> args.optString(0).let { vapid -> main.post { Push.subscribe(context, host, vapid) { answer(it) } } }
             "pushState" -> answer(Push.stateJson(context))
