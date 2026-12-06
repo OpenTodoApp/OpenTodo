@@ -1,7 +1,5 @@
 # Tasks
 
-- [ ] Add `Theme.OpenTodo.Overlay`, overlay card drawable, send icon drawable, and `activity_quick_add_overlay.xml`
-- [ ] Implement `QuickAddOverlayActivity.kt` (translucent Home Screen overlay, IME insets, background save via `HiddenRun.enqueueQuickAdd`, encrypted fallback to `MainActivity`)
-- [ ] Route `add_task` in `ShortcutActivity.kt` to `QuickAddOverlayActivity` when configured, and register `QuickAddOverlayActivity` in `AndroidManifest.xml`
-- [ ] Add localized overlay strings across all 10 Android locales and unit tests in `QuickAddOverlayTest.kt`
-- [ ] Verify `make android`, `make openspec-validate`, and `make i18n-check`
+- [x] Add `QuickAddOverlayActivity` hosting OpenTodo's in-app `QuickAddSheet` 1:1 in a transparent WebView overlay over the Home Screen (with `ShellStore` instant load, auto-focus + keyboard raise, nested-picker Back handling, and sign-in fallback)
+- [x] Route quick-add shortcuts in `ShortcutActivity` to `QuickAddOverlayActivity` without opening `MainActivity`
+- [x] Add unit tests (`QuickAddOverlayTest`) and verify `make android` and `make openspec-validate`

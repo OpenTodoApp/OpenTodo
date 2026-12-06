@@ -17,19 +17,22 @@ class QuickAddOverlayTest {
     }
 
     @Test
-    fun `extracts decoded prefill text from quick-add paths`() {
-        assertEquals("", QuickAddOverlay.prefill("/?add="))
-        assertEquals("Buy milk tomorrow", QuickAddOverlay.prefill("/?add=Buy%20milk%20tomorrow"))
-        assertEquals("Fix bug", QuickAddOverlay.prefill("/?workspace=w1&add=Fix+bug&priority=1"))
-        assertEquals("", QuickAddOverlay.prefill("/today"))
-        assertEquals("", QuickAddOverlay.prefill(null))
+    fun `validates and normalizes overlay target paths`() {
+        assertEquals("/?add=", QuickAddOverlay.targetPath("/?add="))
+        assertEquals("/?add=Buy%20milk&project=p1", QuickAddOverlay.targetPath("/?add=Buy%20milk&project=p1"))
+        assertEquals("/?add=", QuickAddOverlay.targetPath(null))
+        assertEquals("/?add=", QuickAddOverlay.targetPath("https://evil.example/?add=x"))
+        assertEquals("/?add=", QuickAddOverlay.targetPath("//evil.example/?add=x"))
     }
 
     @Test
-    fun `allows background save only when quick-add reply is enabled and account is unlocked`() {
-        assertTrue(QuickAddOverlay.canBackgroundSave(quickAddReply = true, locked = false))
-        assertFalse(QuickAddOverlay.canBackgroundSave(quickAddReply = false, locked = false))
-        assertFalse(QuickAddOverlay.canBackgroundSave(quickAddReply = true, locked = true))
-        assertFalse(QuickAddOverlay.canBackgroundSave(quickAddReply = false, locked = true))
+    fun `overlay script isolates quick-add sheet and handles focus and close`() {
+        val js = QuickAddOverlay.overlayScript()
+        assertTrue(js.contains("background: transparent"))
+        assertTrue(js.contains("#root"))
+        assertTrue(js.contains("[data-quick-add-sheet]"))
+        assertTrue(js.contains("opentodoOverlay"))
+        assertTrue(js.contains("focusField"))
+        assertTrue(js.contains("close:added"))
     }
 }

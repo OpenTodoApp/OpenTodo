@@ -128,9 +128,10 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
-        <!-- android-quick-add-overlay D1: floating quick-add sheet over the Home Screen without loading MainActivity. -->
+        <!-- android-quick-add-overlay D1: floating 1:1 in-app quick-add sheet over the Home Screen without loading MainActivity. -->
         <activity
             android:name=".QuickAddOverlayActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="true"
