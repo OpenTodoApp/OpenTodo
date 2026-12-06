@@ -9062,6 +9062,9 @@
   "Keep away from AI assistants": [
     "web/src/app/AgentAccessRow.tsx"
   ],
+  "Keep completed tasks in place": [
+    "web/src/app/ProjectHeader.tsx"
+  ],
   "Keep editing": [
     "web/src/app/themes/ThemeEditor.tsx"
   ],

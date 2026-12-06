@@ -234,8 +234,23 @@ export async function saveShowCompleted(projectId: string, on: boolean): Promise
   await setMeta(completedKey(projectId), on)
 }
 
+const inPlaceKey = (projectId: string) => `list-completed-in-place:${projectId}`
+
+/**
+ * Shown completed tasks kept in place (completed-in-place D2): in their section and
+ * under their parent instead of in the Completed group, remembered per project on this
+ * device, never synced, like "Show completed tasks" itself.
+ */
+export async function loadCompletedInPlace(projectId: string): Promise<boolean> {
+  return (await getMeta<unknown>(inPlaceKey(projectId), false)) === true
+}
+
+export async function saveCompletedInPlace(projectId: string, on: boolean): Promise<void> {
+  await setMeta(inPlaceKey(projectId), on)
+}
+
 /** Meta keys the UI subscribes to with useLiveQuery. @internal */
-export const prefKeys = { mode: modeKey, collapsed: collapsedKey, columns: columnsKey, completed: completedKey }
+export const prefKeys = { mode: modeKey, collapsed: collapsedKey, columns: columnsKey, completed: completedKey, inPlace: inPlaceKey }
 
 /** A project's view mode, live; undefined without a project or until read. */
 export function useViewMode(projectId: string | null | undefined) {
