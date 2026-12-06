@@ -25,4 +25,6 @@
     <string name="complication_label">OpenTodo Today</string>
     <string name="complication_content_desc">OpenTodo tasks for today</string>
     <string name="complication_done">Done</string>
+    <string name="complication_quick_add_label">OpenTodo Quick Add</string>
+    <string name="complication_quick_add_desc">Quickly add a task to OpenTodo</string>
 </resources>
