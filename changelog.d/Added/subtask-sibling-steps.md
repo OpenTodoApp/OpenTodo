@@ -1,1 +1,0 @@
-- **Step through subtasks.** A subtask opened from its parent's page has the up and down arrows and j/k, which go to the parent's next and previous subtasks; Back returns to the parent (#2135).

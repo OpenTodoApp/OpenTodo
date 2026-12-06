@@ -1,1 +1,0 @@
-- **A sub-project's browser tab names the project.** The tab of a sub-project ran its parents' names and its own together ("myprojectsub project 1 – OpenTodo"); it now reads "sub project 1 – OpenTodo" (#2455).

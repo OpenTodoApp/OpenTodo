@@ -1,1 +1,0 @@
-- **Fields for every project.** A custom field can now apply to every project of yours, in every workspace: choose **Fields…** under Projects in Settings → Data. It comes first in each project, works offline and in filters, the API and the assistant, and only you see it (#2029).
