@@ -52,6 +52,12 @@ The bar follows `app-shell` "Phone navigation" exactly. It floats as a capsule i
 
 The time from the launcher tap to the first frame, and to `painted`, are measured with `am start -W` (its `TotalTime` ends at the first drawn frame, which the launch screen holds until the page paints or the cold picture is up): on the CI emulator by `FrameTimingTest`, which prints its figures in the job summary, and by hand on both phones, and recorded below. A Macrobenchmark module was weighed and left out: on the emulator, which draws in software with animations off, its figures would say no more than `am start -W`, and it would be a second Gradle module to keep; the phones' figures decide the budget. Push and pop frame times come from `adb shell dumpsys gfxinfo app.opentodo` after ten pushes and pops on each phone. If `painted` exceeds 1.5 s on the slowest phone, the umbrella's "headless entry" risk becomes a task of `native-today-android`.
 
+| Where | Launch to first frame, no picture | Launch to first frame, from the picture | Push / pop frames (90th percentile) |
+| --- | --- | --- | --- |
+| CI emulator (API 34, software drawing, warm process, median of 3) | 269 ms | 176 ms | not measured: animations off |
+| Owner's phone 1 | to measure | to measure | to measure |
+| Owner's phone 2 | to measure | to measure | to measure |
+
 ### D6. The switch
 
 `Native screens (beta)` lives in Settings → Appearance, in the web app, shown when the channel is open and the shell lists `frame`. Turning it on or off sends the page event `frame-setting { on }`; the shell answers with a new `frame` event, which moves the switch. The shell stores it in `SharedPreferences` and recreates the activity's content. It is never synced, because it describes this device's app.
