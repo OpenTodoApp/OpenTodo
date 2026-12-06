@@ -273,6 +273,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
+        if (started) {
+            val status = org.json.JSONObject.quote(NotificationActions.statusSummary(this))
+            web.evaluateJavascript("window.__opentodoNotifActionsUpdate && window.__opentodoNotifActionsUpdate($status)", null)
+        }
     }
 
     override fun onStop() {
@@ -1078,6 +1082,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** text-size D3: the page scales its root by the system font scale, so the web view must not enlarge text again. */
     override fun textScaleApplied() {
         web.settings.textZoom = Bridge.TextZoom.of(applied = true, system = systemTextZoom)
+    }
+
+    override fun openNotificationActions() {
+        startActivity(Intent(this, NotificationActionsActivity::class.java))
     }
 
     /** One link screen at a time; a device where nothing answers the link has no distributor to ask. */

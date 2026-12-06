@@ -118,4 +118,11 @@
     <string name="widget_menu_refreshing">正在刷新小组件…</string>
     <string name="widget_menu_configure">小组件设置</string>
     <string name="widget_menu_open">在 OpenTodo 中打开</string>
+    <string name="action_snooze_30m">30 分钟后</string>
+    <string name="action_snooze_1h">1 小时后</string>
+    <string name="action_snooze_3h">3 小时后</string>
+    <string name="action_snooze_tomorrow">明天 9:00</string>
+    <string name="notif_actions_title">通知操作</string>
+    <string name="notif_actions_configure">配置</string>
+    <string name="notif_actions_preview">已选按钮 (%1$d/%2$d)</string>
 </resources>

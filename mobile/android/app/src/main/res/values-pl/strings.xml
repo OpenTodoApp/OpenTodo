@@ -121,4 +121,11 @@
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
     <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="action_snooze_30m">Za 30 min</string>
+    <string name="action_snooze_1h">Za 1 godz.</string>
+    <string name="action_snooze_3h">Za 3 godz.</string>
+    <string name="action_snooze_tomorrow">Jutro 9:00</string>
+    <string name="notif_actions_title">Akcje powiadomień</string>
+    <string name="notif_actions_configure">Konfiguruj</string>
+    <string name="notif_actions_preview">Wybrane przyciski (%1$d/%2$d)</string>
 </resources>

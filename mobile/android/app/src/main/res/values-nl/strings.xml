@@ -119,4 +119,11 @@
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
     <string name="widget_menu_open">Openen in OpenTodo</string>
+    <string name="action_snooze_30m">Over 30 min</string>
+    <string name="action_snooze_1h">Over 1 uur</string>
+    <string name="action_snooze_3h">Over 3 uur</string>
+    <string name="action_snooze_tomorrow">Morgen 9:00</string>
+    <string name="notif_actions_title">Meldingsacties</string>
+    <string name="notif_actions_configure">Instellen</string>
+    <string name="notif_actions_preview">Gekozen knoppen (%1$d/%2$d)</string>
 </resources>
