@@ -118,4 +118,15 @@
     <string name="widget_menu_refreshing">正在刷新小组件…</string>
     <string name="widget_menu_configure">小组件设置</string>
     <string name="widget_menu_open">在 OpenTodo 中打开</string>
+    <string name="widget_habit">习惯</string>
+    <string name="widget_habit_description">追踪单个习惯并打卡今天</string>
+    <string name="widget_habit_pick">选择习惯</string>
+    <string name="widget_habit_choose">请选择一个习惯。</string>
+    <string name="widget_habit_none">暂无进行中的习惯。</string>
+    <string name="widget_habit_unlock">解锁 OpenTodo 以选择习惯。</string>
+    <string name="widget_habit_locked">已锁定 · 连续 %1$d 天</string>
+    <string name="widget_habit_streak">连续 %1$d 天</string>
+    <string name="widget_habit_done_today">今日已完成</string>
+    <string name="widget_habit_check">打卡：%1$s</string>
+    <string name="widget_habit_uncheck">取消打卡：%1$s</string>
 </resources>

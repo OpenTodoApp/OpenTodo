@@ -119,4 +119,15 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
+    <string name="widget_habit">Habitude</string>
+    <string name="widget_habit_description">Suivre une habitude et la valider aujourd\'hui</string>
+    <string name="widget_habit_pick">Choisir une habitude</string>
+    <string name="widget_habit_choose">Choisissez une habitude.</string>
+    <string name="widget_habit_none">Aucune habitude active.</string>
+    <string name="widget_habit_unlock">Déverrouillez OpenTodo pour choisir une habitude.</string>
+    <string name="widget_habit_locked">Verrouillé · série de %1$dj</string>
+    <string name="widget_habit_streak">Série de %1$dj</string>
+    <string name="widget_habit_done_today">Fait aujourd\'hui</string>
+    <string name="widget_habit_check">Valider : %1$s</string>
+    <string name="widget_habit_uncheck">Annuler : %1$s</string>
 </resources>

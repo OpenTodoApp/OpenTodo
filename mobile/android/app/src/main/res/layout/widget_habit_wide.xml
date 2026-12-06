@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/habit_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
+
+    <ImageView
+        android:id="@+id/habit_check"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:contentDescription="@string/widget_habit"
+        android:padding="6dp"
+        android:src="@drawable/widget_habit_unchecked" />
+
+    <LinearLayout
+        android:id="@+id/habit_body"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/habit_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/widget_habit"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/habit_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/habit_strip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView android:id="@+id/dot0" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:contentDescription="@null" android:src="@drawable/widget_habit_cell_empty" />
+        <ImageView android:id="@+id/dot1" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:contentDescription="@null" android:src="@drawable/widget_habit_cell_empty" />
+        <ImageView android:id="@+id/dot2" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:contentDescription="@null" android:src="@drawable/widget_habit_cell_empty" />
+        <ImageView android:id="@+id/dot3" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:contentDescription="@null" android:src="@drawable/widget_habit_cell_empty" />
+        <ImageView android:id="@+id/dot4" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:contentDescription="@null" android:src="@drawable/widget_habit_cell_empty" />
+        <ImageView android:id="@+id/dot5" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:contentDescription="@null" android:src="@drawable/widget_habit_cell_empty" />
+        <ImageView android:id="@+id/dot6" android:layout_width="10dp" android:layout_height="10dp" android:contentDescription="@null" android:src="@drawable/widget_habit_cell_empty" />
+    </LinearLayout>
+</LinearLayout>

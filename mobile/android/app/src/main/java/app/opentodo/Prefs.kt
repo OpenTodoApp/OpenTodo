@@ -132,6 +132,35 @@ class Prefs(context: Context) {
     /** Every widget's theme override (WidgetStore.clear). */
     fun clearWidgetThemes() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetTheme:") }.forEach { remove(it) } }.apply()
 
+    /** The habit a Habit widget tracks (android-habit-widget D2): this home screen's choice, never synced; null removes it. */
+    fun widgetHabit(widgetId: Int): String? = p.getString("widgetHabit:$widgetId", null)
+
+    fun setWidgetHabit(widgetId: Int, habitId: String?) =
+        p.edit().apply { if (habitId == null) remove("widgetHabit:$widgetId") else putString("widgetHabit:$widgetId", habitId) }.apply()
+
+    /** Every Habit widget's choice (WidgetStore.clear: signing out). */
+    fun clearWidgetHabits() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetHabit:") }.forEach { remove(it) } }.apply()
+
+    /** Optimistic Habit widget toggles not yet confirmed by a publication (HabitPending). */
+    var habitPending: String?
+        get() = p.getString("habitPending", null)
+        set(v) = p.edit().apply { if (v == null) remove("habitPending") else putString("habitPending", v) }.apply()
+
+    /** Adds a habit toggle (`<id>@<YYYY-MM-DD>:check|uncheck`) to the queue for the next background run (android-habit-widget D3). */
+    fun queueHabitAction(entry: String, coalesce: Boolean = true) = synchronized(LOCK) {
+        val key = entry.substringBeforeLast(":")
+        val existing = queueOf(p.getString("habitQueue", null))
+        val queue = if (coalesce) existing.filterNot { it.substringBeforeLast(":") == key } else existing
+        p.edit().putString("habitQueue", org.json.JSONArray(queue + entry).toString()).commit()
+    }
+
+    /** The queued habit toggles, removed from the queue at once, so each is sent to the web app once. */
+    fun takeHabitQueue(): List<String> = synchronized(LOCK) {
+        val queue = queueOf(p.getString("habitQueue", null))
+        if (queue.isNotEmpty()) p.edit().remove("habitQueue").commit()
+        queue
+    }
+
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()
 

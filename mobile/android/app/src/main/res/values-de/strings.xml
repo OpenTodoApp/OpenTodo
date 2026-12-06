@@ -119,4 +119,15 @@
     <string name="widget_menu_refreshing">Widget wird aktualisiert…</string>
     <string name="widget_menu_configure">Widget-Einstellungen</string>
     <string name="widget_menu_open">In OpenTodo öffnen</string>
+    <string name="widget_habit">Gewohnheit</string>
+    <string name="widget_habit_description">Eine Gewohnheit verfolgen und für heute abhaken</string>
+    <string name="widget_habit_pick">Gewohnheit wählen</string>
+    <string name="widget_habit_choose">Gewohnheit wählen.</string>
+    <string name="widget_habit_none">Noch keine aktiven Gewohnheiten.</string>
+    <string name="widget_habit_unlock">Entsperre OpenTodo, um eine Gewohnheit zu wählen.</string>
+    <string name="widget_habit_locked">Gesperrt · %1$d Tage Serie</string>
+    <string name="widget_habit_streak">%1$d Tage Serie</string>
+    <string name="widget_habit_done_today">Heute erledigt</string>
+    <string name="widget_habit_check">Abhaken: %1$s</string>
+    <string name="widget_habit_uncheck">Abhaken rückgängig: %1$s</string>
 </resources>

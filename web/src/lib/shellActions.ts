@@ -13,7 +13,7 @@
 // The Android quick-add notification's reply opens `/?add=<text>&id=<id>` in a background
 // run, which saves the task with that id (android-quick-add-notification D4); the
 // visible app only ever prefills.
-import { localDueOf } from './dates'
+import { localDueOf, logicalToday } from './dates'
 import { db } from './db'
 import { completeTask } from './ops'
 import { lineageRows } from './lineageRows'
@@ -29,10 +29,18 @@ import { onSyncStatus, syncSnapshot } from './sync'
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
+export type HabitActionOp = 'check' | 'uncheck'
+
+export interface HabitUrlEntry {
+  id: string
+  date: string
+  op: HabitActionOp
+}
 
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
-  | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
+  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; habits?: HabitUrlEntry[] }
+  | { kind: 'habit'; entries: HabitUrlEntry[] }
   | { kind: 'add'; text: string; id?: string }
   | { kind: 'focus'; action: FocusAction }
   | null
@@ -58,7 +66,31 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
     ids.push(id)
     if (m) on[id] = m[2]
   }
-  if (ids.length) return Object.keys(on).length ? { kind: 'complete', ids, on } : { kind: 'complete', ids }
+  // Habit widget toggles (android-habit-widget D3): `?habit=<id>@<YYYY-MM-DD>:check|uncheck`.
+  const habits: HabitUrlEntry[] = []
+  const seenHabit = new Set<string>()
+  for (const entry of p.getAll('habit')) {
+    const m = HABIT_ENTRY.exec(entry)
+    if (!m || habits.length >= 50) continue
+    const key = `${m[1]}@${m[2]}`
+    const parsed: HabitUrlEntry = { id: m[1], date: m[2], op: m[3] as HabitActionOp }
+    if (seenHabit.has(key)) {
+      const idx = habits.findIndex((h) => h.id === parsed.id && h.date === parsed.date)
+      if (idx >= 0) habits[idx] = parsed
+    } else {
+      seenHabit.add(key)
+      habits.push(parsed)
+    }
+  }
+  if (ids.length) {
+    return {
+      kind: 'complete',
+      ids,
+      ...(Object.keys(on).length ? { on } : {}),
+      ...(habits.length ? { habits } : {}),
+    }
+  }
+  if (habits.length) return { kind: 'habit', entries: habits }
   if (pathname === '/focus' && !id && (action === 'pause' || action === 'resume')) return { kind: 'focus', action }
   // `add` may be empty: the widget's button opens quick add (Android widgets hold no text field).
   const add = p.get('add')
@@ -70,6 +102,8 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
 
 /** A widget tick naming its occurrence: `<taskId>@<YYYY-MM-DD>`. */
 const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
+/** A Habit widget toggle: `<habitId>@<YYYY-MM-DD>:check|uncheck`. */
+const HABIT_ENTRY = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|uncheck)$/
 
 /**
  * Writes a notification button's operation: Snooze 10 min or Dismiss, as `push-sw.js`
@@ -171,6 +205,36 @@ export async function applyWidgetComplete(id: string, now = Date.now(), on?: str
 }
 
 /**
+ * The Habit widget's toggle (android-habit-widget D3): checks in or takes back today's check-in
+ * through habitActions (op log), only for today's logical date so a stale queued toggle from an
+ * earlier day never alters today. Idempotent when the habit is already in the requested state.
+ */
+export async function applyWidgetHabit(id: string, date: string, op: HabitActionOp, now = Date.now()): Promise<void> {
+  const today = logicalToday(undefined, now)
+  if (date !== today) return
+  const series = await db.tasks.get(id)
+  if (!series || !series.habit || series.deleted_at || series.completed_at) return
+  const [{ habitGoal, threadDays }, { lineageOf }, { changeAmount, checkIn, uncheckToday }] = await Promise.all([
+    import('./habits'),
+    import('./lineage'),
+    import('./habitActions'),
+  ])
+  const rows = await lineageRows(id)
+  const ids = lineageOf(series, rows).map((p) => p.task.id)
+  const tallies = await db.habitTallies.where('series_id').anyOf(ids).toArray()
+  const day = threadDays(series, rows, today, { tallies }).at(-1)
+  const kept = !!day && (day.state === 'done' || day.state === 'tiny')
+  const goal = habitGoal(series)
+  if (op === 'check') {
+    if (goal > 0 || !kept) await checkIn(id, false, { now, today })
+  } else if (goal > 0) {
+    if (kept || (day?.amount ?? 0) > 0) await changeAmount(id, { exact: 0 }, { now, today })
+  } else if (kept) {
+    await uncheckToday(id, now, today)
+  }
+}
+
+/**
  * Pause or Resume from the shell, through the same transitions as Space; a session
  * already in that state (a stale notification) is left alone and nothing is written.
  */
@@ -232,7 +296,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   const action = shellUrlAction(loc.search, loc.pathname)
   if (!action) return null
   const p = new URLSearchParams(loc.search)
-  for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
+  for (const k of ['reminder', 'action', 'add', 'complete', 'habit']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
   if (action.kind === 'add') p.delete('id')
   const query = p.toString()
@@ -252,6 +316,17 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
       await counted(async () => {
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
+        for (const h of action.habits ?? []) await applyWidgetHabit(h.id, h.date, h.op, Date.now()).catch(() => { ok = false })
+        return ok
+      })
+    }
+  }
+  else if (action.kind === 'habit') {
+    // Only in a background run: any app can open the visible app at an address (android-habit-widget D3).
+    if (has('background')) {
+      await counted(async () => {
+        let ok = true
+        for (const h of action.entries) await applyWidgetHabit(h.id, h.date, h.op, Date.now()).catch(() => { ok = false })
         return ok
       })
     }

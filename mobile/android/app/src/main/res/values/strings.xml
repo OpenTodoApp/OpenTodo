@@ -119,4 +119,15 @@
     <string name="widget_menu_refreshing">Refreshing widget…</string>
     <string name="widget_menu_configure">Widget settings</string>
     <string name="widget_menu_open">Open in OpenTodo</string>
+    <string name="widget_habit">Habit</string>
+    <string name="widget_habit_description">Track one habit and check in for today</string>
+    <string name="widget_habit_pick">Choose a habit</string>
+    <string name="widget_habit_choose">Choose a habit.</string>
+    <string name="widget_habit_none">No active habits yet.</string>
+    <string name="widget_habit_unlock">Unlock OpenTodo to choose a habit.</string>
+    <string name="widget_habit_locked">Locked · %1$dd streak</string>
+    <string name="widget_habit_streak">%1$dd streak</string>
+    <string name="widget_habit_done_today">Done today</string>
+    <string name="widget_habit_check">Check in: %1$s</string>
+    <string name="widget_habit_uncheck">Undo check-in: %1$s</string>
 </resources>

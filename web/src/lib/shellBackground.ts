@@ -56,7 +56,7 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const started = now()
   const action = shellUrlAction(opts.search ?? location.search)
   // A quick-add notification's reply is saved in the run (android-quick-add-notification D4).
-  const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || (action?.kind === 'add' && !!action.text.trim())
+  const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || action?.kind === 'habit' || (action?.kind === 'add' && !!action.text.trim())
   const appliedAtStart = reminderActionsApplied()
   const failedAtStart = reminderActionsFailed()
   for (;;) {

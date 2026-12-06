@@ -1,0 +1,214 @@
+package app.opentodo
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.RemoteViews
+import java.net.URLEncoder
+import kotlin.math.roundToInt
+
+/**
+ * The resizable Habit tracker widget (android-habit-widget): tracks one chosen habit per
+ * widget instance, adapting cleanly from a 1×1 one-tap check tile to a wide card with a
+ * 7-day dot strip and a 2×2+ card with a 4-week (28-day) mini heatmap grid.
+ * Tapping the check button (or whole 1×1 tile) optimistically flips today's state and syncs
+ * through [HiddenRun]; tapping the title/card on larger sizes opens the habit in the app.
+ */
+class HabitWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = draw(context, manager, ids)
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        draw(context, manager, intArrayOf(appWidgetId))
+    }
+
+    override fun onDeleted(context: Context, ids: IntArray) {
+        val prefs = Prefs(context)
+        for (id in ids) prefs.setWidgetHabit(id, null)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_TOGGLE) {
+            val habitId = intent.getStringExtra(EXTRA_HABIT_ID)
+            if (!habitId.isNullOrEmpty()) WidgetStore.toggleHabit(context, habitId)
+            return
+        }
+        super.onReceive(context, intent)
+    }
+
+    enum class SizeMode { COMPACT, WIDE, LARGE }
+
+    companion object {
+        const val ACTION_TOGGLE = "app.opentodo.HABIT_TOGGLE"
+        const val EXTRA_HABIT_ID = "habitId"
+        private val DOT_IDS = intArrayOf(R.id.dot0, R.id.dot1, R.id.dot2, R.id.dot3, R.id.dot4, R.id.dot5, R.id.dot6)
+
+        fun habitPath(habitId: String): String = "/habits/" + URLEncoder.encode(habitId, "UTF-8")
+
+        /** Picks the adaptive layout mode from Android widget dp dimensions (android-habit-widget D4). */
+        fun sizeMode(minWidthDp: Int, minHeightDp: Int): SizeMode = when {
+            minHeightDp >= 150 -> SizeMode.LARGE
+            minWidthDp in 1 until 110 && minHeightDp in 1 until 110 -> SizeMode.COMPACT
+            else -> SizeMode.WIDE
+        }
+
+        fun checkDrawable(habit: HabitModel.Habit?): Int = when {
+            habit == null -> R.drawable.widget_habit_unchecked
+            habit.checked -> R.drawable.widget_habit_checked
+            habit.isAmount && (habit.amount ?: 0.0) > 0.0 -> R.drawable.widget_habit_partial
+            else -> R.drawable.widget_habit_unchecked
+        }
+
+        fun cellDrawable(state: String, isToday: Boolean): Int = when (state) {
+            "done", "tiny" -> R.drawable.widget_habit_cell_done
+            "partial", "skipped" -> R.drawable.widget_habit_cell_partial
+            else -> if (isToday) R.drawable.widget_habit_cell_today else R.drawable.widget_habit_cell_empty
+        }
+
+        /** Formats a concise streak and progress line, always showing the streak day count. */
+        fun subtitle(context: Context, habit: HabitModel.Habit, compact: Boolean = false): String {
+            val streak = context.getString(R.string.widget_habit_streak, habit.streak)
+            if (compact) {
+                return if (habit.isAmount) {
+                    "${formatNumber(habit.amount ?: 0.0)}/${formatNumber(habit.goal ?: 0.0)} · ${habit.streak}d"
+                } else {
+                    streak
+                }
+            }
+            if (habit.isAmount) {
+                val cur = formatNumber(habit.amount ?: 0.0)
+                val goal = formatNumber(habit.goal ?: 0.0)
+                val unit = habit.unit
+                val amt = if (!unit.isNullOrEmpty()) "$cur/$goal $unit" else "$cur/$goal"
+                return "$amt · $streak"
+            }
+            if (habit.target != null && habit.kept != null) {
+                return "${habit.kept}/${habit.target} · $streak"
+            }
+            return if (habit.checked) "$streak · " + context.getString(R.string.widget_habit_done_today)
+            else streak
+        }
+
+        internal fun formatNumber(v: Double): String {
+            val rounded = v.roundToInt()
+            return if (kotlin.math.abs(v - rounded) < 0.001) rounded.toString() else String.format(java.util.Locale.getDefault(), "%.1f", v)
+        }
+
+        fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
+            val prefs = Prefs(context)
+            val model = HabitModel.parse(prefs.widget)
+            val pending = HabitPending.parse(prefs.habitPending)
+            val now = System.currentTimeMillis()
+            val today = model?.logicalToday() ?: WidgetModel.parse(prefs.widget)?.logicalToday() ?: java.time.LocalDate.now()
+            val todayIso = today.toString()
+
+            for (id in ids) {
+                val options = manager.getAppWidgetOptions(id)
+                val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
+                val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 60)
+                val mode = sizeMode(minW, minH)
+
+                val chosenId = prefs.widgetHabit(id)
+                val rawHabit = model?.habit(chosenId)
+                val habit = rawHabit?.let { if (model.locked) it else HabitPending.apply(it, today, pending, now) }
+
+                val layout = when (mode) {
+                    SizeMode.COMPACT -> R.layout.widget_habit_compact
+                    SizeMode.WIDE -> R.layout.widget_habit_wide
+                    SizeMode.LARGE -> R.layout.widget_habit_large
+                }
+                val v = RemoteViews(context.packageName, layout)
+
+                val title = when {
+                    habit?.title != null -> habit.title
+                    else -> context.getString(R.string.widget_habit)
+                }
+                val sub = when {
+                    model == null -> context.getString(R.string.widget_open_app)
+                    model.locked -> if (habit != null) context.getString(R.string.widget_habit_locked, habit.streak) else context.getString(R.string.widget_habit_unlock)
+                    habit == null -> context.getString(R.string.widget_habit_choose)
+                    else -> subtitle(context, habit, compact = mode == SizeMode.COMPACT)
+                }
+
+                v.setTextViewText(R.id.habit_title, title)
+                v.setTextViewText(R.id.habit_subtitle, sub)
+                v.setViewVisibility(R.id.habit_subtitle, View.VISIBLE)
+                v.setImageViewResource(R.id.habit_check, checkDrawable(if (model?.locked == true) null else habit))
+
+                val unlocked = model != null && !model.locked
+                val canToggle = habit != null && unlocked && model.canCheck
+                val openTarget = when {
+                    habit != null && unlocked -> WidgetStore.open(context, habitPath(habit.id), 3000 + id)
+                    model == null -> WidgetStore.open(context, "/habits", 3000 + id)
+                    else -> HabitPickActivity.pending(context, id)
+                }
+                val toggleTarget = if (canToggle) togglePending(context, id, habit.id) else openTarget
+
+                if (mode == SizeMode.COMPACT) {
+                    v.setOnClickPendingIntent(R.id.habit_root, toggleTarget)
+                    v.setContentDescription(R.id.habit_root, checkLabel(context, habit, title))
+                } else {
+                    v.setOnClickPendingIntent(R.id.habit_body, openTarget)
+                    v.setOnClickPendingIntent(R.id.habit_check, toggleTarget)
+                    v.setContentDescription(R.id.habit_check, checkLabel(context, habit, title))
+                    v.setViewVisibility(R.id.habit_check, if (habit != null && unlocked) View.VISIBLE else View.GONE)
+                }
+
+                if (mode == SizeMode.WIDE) {
+                    val last7 = if (habit != null && unlocked) habit.days.takeLast(7) else emptyList()
+                    val showStrip = minW >= 210 && last7.size == 7
+                    v.setViewVisibility(R.id.habit_strip, if (showStrip) View.VISIBLE else View.GONE)
+                    if (showStrip) {
+                        for (i in 0 until 7) {
+                            val d = last7[i]
+                            v.setImageViewResource(DOT_IDS[i], cellDrawable(d.state, d.day == todayIso))
+                        }
+                    }
+                } else if (mode == SizeMode.LARGE) {
+                    val days = if (habit != null && unlocked) habit.days.takeLast(HabitModel.MAX_DAYS) else emptyList()
+                    val showGrid = days.isNotEmpty()
+                    v.setViewVisibility(R.id.habit_grid, if (showGrid) View.VISIBLE else View.GONE)
+                    v.setViewVisibility(R.id.habit_message, if (showGrid) View.GONE else View.VISIBLE)
+                    if (!showGrid) v.setTextViewText(R.id.habit_message, sub)
+                    v.removeAllViews(R.id.habit_grid)
+                    if (showGrid) {
+                        val padded = if (days.size < HabitModel.MAX_DAYS) {
+                            List(HabitModel.MAX_DAYS - days.size) { HabitModel.Day("", "blank") } + days
+                        } else days
+                        for (w in 0 until 4) {
+                            val row = RemoteViews(context.packageName, R.layout.widget_habit_row)
+                            for (d in 0 until 7) {
+                                val day = padded[w * 7 + d]
+                                val cell = RemoteViews(context.packageName, R.layout.widget_habit_cell)
+                                cell.setImageViewResource(R.id.cell_dot, cellDrawable(day.state, day.day == todayIso))
+                                row.addView(R.id.habit_week, cell)
+                            }
+                            v.addView(R.id.habit_grid, row)
+                        }
+                        v.setOnClickPendingIntent(R.id.habit_grid, openTarget)
+                    }
+                }
+
+                manager.updateAppWidget(id, v)
+            }
+        }
+
+        private fun checkLabel(context: Context, habit: HabitModel.Habit?, title: String): String = when {
+            habit == null -> context.getString(R.string.widget_habit_pick)
+            habit.checked -> context.getString(R.string.widget_habit_uncheck, title)
+            else -> context.getString(R.string.widget_habit_check, title)
+        }
+
+        private fun togglePending(context: Context, widgetId: Int, habitId: String): PendingIntent {
+            val intent = Intent(context, HabitWidget::class.java)
+                .setAction(ACTION_TOGGLE)
+                .putExtra(EXTRA_HABIT_ID, habitId)
+                .setData(Uri.parse("opentodo-habit-toggle:$widgetId/$habitId"))
+            return PendingIntent.getBroadcast(context, 4000 + widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+    }
+}

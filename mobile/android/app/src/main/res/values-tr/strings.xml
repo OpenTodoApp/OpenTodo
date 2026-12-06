@@ -119,4 +119,15 @@
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
     <string name="widget_menu_open">OpenTodo’da aç</string>
+    <string name="widget_habit">Alışkanlık</string>
+    <string name="widget_habit_description">Bir alışkanlığı takip edin ve bugün işaretleyin</string>
+    <string name="widget_habit_pick">Bir alışkanlık seç</string>
+    <string name="widget_habit_choose">Bir alışkanlık seçin.</string>
+    <string name="widget_habit_none">Henüz etkin alışkanlık yok.</string>
+    <string name="widget_habit_unlock">Alışkanlık seçmek için OpenTodo\'nun kilidini açın.</string>
+    <string name="widget_habit_locked">Kilitli · %1$dg seri</string>
+    <string name="widget_habit_streak">%1$dg seri</string>
+    <string name="widget_habit_done_today">Bugün tamamlandı</string>
+    <string name="widget_habit_check">İşaretle: %1$s</string>
+    <string name="widget_habit_uncheck">İşareti kaldır: %1$s</string>
 </resources>

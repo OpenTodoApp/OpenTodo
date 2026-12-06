@@ -119,4 +119,15 @@
     <string name="widget_menu_refreshing">Aggiornamento widget…</string>
     <string name="widget_menu_configure">Impostazioni widget</string>
     <string name="widget_menu_open">Apri in OpenTodo</string>
+    <string name="widget_habit">Abitudine</string>
+    <string name="widget_habit_description">Segui un\'abitudine e spuntala oggi</string>
+    <string name="widget_habit_pick">Scegli un\'abitudine</string>
+    <string name="widget_habit_choose">Scegli un\'abitudine.</string>
+    <string name="widget_habit_none">Nessuna abitudine attiva.</string>
+    <string name="widget_habit_unlock">Sblocca OpenTodo per scegliere un\'abitudine.</string>
+    <string name="widget_habit_locked">Bloccato · serie di %1$dg</string>
+    <string name="widget_habit_streak">Serie di %1$dg</string>
+    <string name="widget_habit_done_today">Fatto oggi</string>
+    <string name="widget_habit_check">Spunta: %1$s</string>
+    <string name="widget_habit_uncheck">Annulla spunta: %1$s</string>
 </resources>
