@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/ic_wear_launcher"
+        android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault">
@@ -63,7 +63,7 @@
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/ic_wear_launcher" />
+                android:resource="@drawable/ic_launcher" />
         </service>
 
         <service
@@ -78,7 +78,7 @@
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/ic_wear_launcher" />
+                android:resource="@drawable/ic_launcher" />
         </service>
 
         <service
@@ -93,7 +93,7 @@
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/ic_wear_launcher" />
+                android:resource="@drawable/ic_launcher" />
         </service>
 
         <service
@@ -108,7 +108,7 @@
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/ic_wear_launcher" />
+                android:resource="@drawable/ic_launcher" />
         </service>
 
         <service
