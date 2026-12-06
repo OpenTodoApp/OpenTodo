@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -108,6 +109,7 @@ class HabitPickActivity : ComponentActivity() {
                     }
                     val model = remember(rawWidget) { HabitModel.parse(rawWidget) }
                     val habits = remember(model) { model?.pickable().orEmpty() }
+                    var showTiny by remember { mutableStateOf(prefs.widgetHabitTiny(widgetId)) }
                     val emptyMessage = when {
                         model?.locked == true -> getString(R.string.widget_habit_unlock)
                         model != null -> getString(R.string.widget_habit_none)
@@ -117,10 +119,20 @@ class HabitPickActivity : ComponentActivity() {
                         HabitPickSheet(
                             habits = habits,
                             chosenId = chosen,
+                            showTiny = showTiny,
+                            onToggleTiny = { next ->
+                                showTiny = next
+                                if (chosen != null) {
+                                    prefs.setWidgetHabitTiny(widgetId, next)
+                                    HabitWidget.draw(this@HabitPickActivity, manager, intArrayOf(widgetId))
+                                    setResult(RESULT_OK, result())
+                                }
+                            },
                             emptyMessage = emptyMessage,
                             onDismiss = { finish() },
                             onPick = { habit ->
                                 prefs.setWidgetHabit(widgetId, habit.id)
+                                prefs.setWidgetHabitTiny(widgetId, showTiny)
                                 HabitWidget.draw(this@HabitPickActivity, manager, intArrayOf(widgetId))
                                 setResult(RESULT_OK, result())
                                 finish()
@@ -149,6 +161,8 @@ class HabitPickActivity : ComponentActivity() {
 private fun HabitPickSheet(
     habits: List<HabitModel.Habit>,
     chosenId: String?,
+    showTiny: Boolean,
+    onToggleTiny: (Boolean) -> Unit,
     emptyMessage: String,
     onDismiss: () -> Unit,
     onPick: (HabitModel.Habit) -> Unit,
@@ -249,6 +263,45 @@ private fun HabitPickSheet(
                                 }
                             }
                         }
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(cardShape)
+                        .background(kit.color("raised"))
+                        .border(1.dp, kit.color("borderSoft"), cardShape)
+                        .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Switch, onClick = { onToggleTiny(!showTiny) })
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        BasicText(
+                            text = stringResource(R.string.widget_habit_show_tiny),
+                            style = kit.text(Tokens.Type.PROSE, "textStrong"),
+                        )
+                        BasicText(
+                            text = stringResource(R.string.widget_habit_show_tiny_desc),
+                            style = kit.text(Tokens.Type.META, "muted"),
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Box(
+                        Modifier
+                            .size(width = 44.dp, height = 26.dp)
+                            .clip(CircleShape)
+                            .background(if (showTiny) accent else kit.color("sunken"))
+                            .border(1.dp, if (showTiny) accent else kit.color("border"), CircleShape)
+                            .padding(3.dp),
+                        contentAlignment = if (showTiny) Alignment.CenterEnd else Alignment.CenterStart,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .background(if (showTiny) kit.color("onAccent") else kit.color("muted")),
+                        )
                     }
                 }
             }

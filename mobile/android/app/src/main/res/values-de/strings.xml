@@ -134,4 +134,8 @@
     <string name="widget_habits_description">Alle aktiven Gewohnheiten mit heutigem Status und Serie</string>
     <string name="widget_habits_locked">Gesperrt · Gewohnheiten: %1$d</string>
     <string name="widget_habit_server_update">Aktualisiere deinen OpenTodo-Server für Gewohnheits-Widgets.</string>
+    <string name="widget_habit_tiny">Mini-Gewohnheit</string>
+    <string name="widget_habit_tiny_check">Mini-Version eintragen: %1$s</string>
+    <string name="widget_habit_show_tiny">Mini-Gewohnheit-Button</string>
+    <string name="widget_habit_show_tiny_desc">Zweiten Button unten rechts für die Mini-Version anzeigen</string>
 </resources>

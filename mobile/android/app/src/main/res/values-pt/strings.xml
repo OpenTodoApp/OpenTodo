@@ -134,4 +134,8 @@
     <string name="widget_habits_description">Todos os teus hábitos ativos com estado de hoje e série</string>
     <string name="widget_habits_locked">Bloqueado · Hábitos: %1$d</string>
     <string name="widget_habit_server_update">Atualiza o teu servidor OpenTodo para usar os widgets de hábitos.</string>
+    <string name="widget_habit_tiny">Versão mínima</string>
+    <string name="widget_habit_tiny_check">Registrar versão mínima: %1$s</string>
+    <string name="widget_habit_show_tiny">Botão da versão mínima</string>
+    <string name="widget_habit_show_tiny_desc">Mostrar um segundo botão no canto inferior direito para a versão mínima</string>
 </resources>

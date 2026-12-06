@@ -31,13 +31,22 @@ class HabitWidget : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, ids: IntArray) {
         val prefs = Prefs(context)
-        for (id in ids) prefs.setWidgetHabit(id, null)
+        for (id in ids) {
+            prefs.setWidgetHabit(id, null)
+            prefs.setWidgetHabitTiny(id, false)
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_TOGGLE) {
             val habitId = intent.getStringExtra(EXTRA_HABIT_ID)
-            if (!habitId.isNullOrEmpty()) WidgetStore.toggleHabit(context, habitId)
+            val allowUpgrade = intent.getBooleanExtra(EXTRA_ALLOW_UPGRADE, false)
+            if (!habitId.isNullOrEmpty()) WidgetStore.toggleHabit(context, habitId, allowUpgrade)
+            return
+        }
+        if (intent.action == ACTION_TOGGLE_TINY) {
+            val habitId = intent.getStringExtra(EXTRA_HABIT_ID)
+            if (!habitId.isNullOrEmpty()) WidgetStore.toggleHabitTiny(context, habitId)
             return
         }
         super.onReceive(context, intent)
@@ -47,7 +56,9 @@ class HabitWidget : AppWidgetProvider() {
 
     companion object {
         const val ACTION_TOGGLE = "app.opentodo.HABIT_TOGGLE"
+        const val ACTION_TOGGLE_TINY = "app.opentodo.HABIT_TOGGLE_TINY"
         const val EXTRA_HABIT_ID = "habitId"
+        const val EXTRA_ALLOW_UPGRADE = "allowUpgrade"
         private val DOT_IDS = intArrayOf(R.id.dot0, R.id.dot1, R.id.dot2, R.id.dot3, R.id.dot4, R.id.dot5, R.id.dot6)
 
         fun habitPath(habitId: String): String = "/habits/" + URLEncoder.encode(habitId, "UTF-8")
@@ -59,12 +70,16 @@ class HabitWidget : AppWidgetProvider() {
             else -> SizeMode.COMPACT
         }
 
-        fun checkDrawable(habit: HabitModel.Habit?): Int = when {
+        fun checkDrawable(habit: HabitModel.Habit?, separateTinyButton: Boolean = false): Int = when {
             habit == null -> R.drawable.widget_habit_unchecked
+            separateTinyButton && habit.isTiny -> R.drawable.widget_habit_unchecked
             habit.checked -> R.drawable.widget_habit_checked
             habit.isAmount && (habit.amount ?: 0.0) > 0.0 -> R.drawable.widget_habit_partial
             else -> R.drawable.widget_habit_unchecked
         }
+
+        fun tinyDrawable(habit: HabitModel.Habit?): Int =
+            if (habit != null && habit.isTiny) R.drawable.widget_habit_tiny_checked else R.drawable.widget_habit_tiny_unchecked
 
         fun cellDrawable(state: String, isToday: Boolean): Int = when (state) {
             "done", "tiny" -> R.drawable.widget_habit_cell_done
@@ -138,24 +153,41 @@ class HabitWidget : AppWidgetProvider() {
                     else -> subtitle(context, habit, compact = mode == SizeMode.COMPACT)
                 }
 
-                v.setTextViewText(R.id.habit_title, title)
-                v.setTextViewText(R.id.habit_subtitle, sub)
-                v.setViewVisibility(R.id.habit_subtitle, View.VISIBLE)
-                v.setImageViewResource(R.id.habit_check, checkDrawable(if (model?.locked == true) null else habit))
-
                 val unlocked = model != null && !model.locked
+                val showTiny = prefs.widgetHabitTiny(id) && habit != null && unlocked && !habit.isAmount
                 val canToggle = habit != null && unlocked && model.canCheck
                 val openTarget = when {
                     habit != null && unlocked -> WidgetStore.open(context, habitPath(habit.id), 3000 + id)
                     model == null -> WidgetStore.open(context, "/habits", 3000 + id)
                     else -> HabitPickActivity.pending(context, id)
                 }
-                val toggleTarget = if (canToggle) togglePending(context, id, habit.id) else openTarget
+                val toggleTarget = if (canToggle) togglePending(context, id, habit.id, allowUpgrade = showTiny) else openTarget
+
+                v.setTextViewText(R.id.habit_title, title)
+                v.setTextViewText(R.id.habit_subtitle, sub)
+                v.setViewVisibility(R.id.habit_subtitle, View.VISIBLE)
+                v.setImageViewResource(R.id.habit_check, checkDrawable(if (model?.locked == true) null else habit, separateTinyButton = showTiny))
 
                 v.setOnClickPendingIntent(R.id.habit_body, openTarget)
                 v.setOnClickPendingIntent(R.id.habit_check, toggleTarget)
-                v.setContentDescription(R.id.habit_check, checkLabel(context, habit, title))
+                v.setContentDescription(R.id.habit_check, checkLabel(context, habit, title, separateTinyButton = showTiny))
                 v.setViewVisibility(R.id.habit_check, if (habit != null && unlocked) View.VISIBLE else View.GONE)
+
+                if (showTiny && habit != null) {
+                    val tinyTarget = if (canToggle) toggleTinyPending(context, id, habit.id) else openTarget
+                    v.setImageViewResource(R.id.habit_tiny, tinyDrawable(habit))
+                    v.setOnClickPendingIntent(R.id.habit_tiny, tinyTarget)
+                    v.setContentDescription(
+                        R.id.habit_tiny,
+                        if (habit.isTiny) context.getString(R.string.widget_habit_uncheck, title)
+                        else context.getString(R.string.widget_habit_tiny_check, title),
+                    )
+                    v.setViewVisibility(R.id.habit_tiny, View.VISIBLE)
+                    if (mode == SizeMode.LARGE) v.setViewVisibility(R.id.habit_tiny_row, View.VISIBLE)
+                } else {
+                    v.setViewVisibility(R.id.habit_tiny, View.GONE)
+                    if (mode == SizeMode.LARGE) v.setViewVisibility(R.id.habit_tiny_row, View.GONE)
+                }
 
                 if (mode == SizeMode.WIDE) {
                     val last7 = if (habit != null && unlocked) habit.days.takeLast(7) else emptyList()
@@ -196,18 +228,27 @@ class HabitWidget : AppWidgetProvider() {
             }
         }
 
-        private fun checkLabel(context: Context, habit: HabitModel.Habit?, title: String): String = when {
+        private fun checkLabel(context: Context, habit: HabitModel.Habit?, title: String, separateTinyButton: Boolean = false): String = when {
             habit == null -> context.getString(R.string.widget_habit_pick)
-            habit.checked -> context.getString(R.string.widget_habit_uncheck, title)
+            habit.checked && !(separateTinyButton && habit.isTiny) -> context.getString(R.string.widget_habit_uncheck, title)
             else -> context.getString(R.string.widget_habit_check, title)
         }
 
-        private fun togglePending(context: Context, widgetId: Int, habitId: String): PendingIntent {
+        private fun togglePending(context: Context, widgetId: Int, habitId: String, allowUpgrade: Boolean = false): PendingIntent {
             val intent = Intent(context, HabitWidget::class.java)
                 .setAction(ACTION_TOGGLE)
                 .putExtra(EXTRA_HABIT_ID, habitId)
+                .putExtra(EXTRA_ALLOW_UPGRADE, allowUpgrade)
                 .setData(Uri.parse("opentodo-habit-toggle:$widgetId/$habitId"))
             return PendingIntent.getBroadcast(context, 4000 + widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        private fun toggleTinyPending(context: Context, widgetId: Int, habitId: String): PendingIntent {
+            val intent = Intent(context, HabitWidget::class.java)
+                .setAction(ACTION_TOGGLE_TINY)
+                .putExtra(EXTRA_HABIT_ID, habitId)
+                .setData(Uri.parse("opentodo-habit-toggle-tiny:$widgetId/$habitId"))
+            return PendingIntent.getBroadcast(context, 4500 + widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
     }
 }

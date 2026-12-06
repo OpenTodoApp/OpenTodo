@@ -29,7 +29,7 @@ import { onSyncStatus, syncSnapshot } from './sync'
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
-export type HabitActionOp = 'check' | 'uncheck'
+export type HabitActionOp = 'check' | 'tiny' | 'uncheck'
 
 export interface HabitUrlEntry {
   id: string
@@ -102,8 +102,8 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
 
 /** A widget tick naming its occurrence: `<taskId>@<YYYY-MM-DD>`. */
 const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
-/** A Habit widget toggle: `<habitId>@<YYYY-MM-DD>:check|uncheck`. */
-const HABIT_ENTRY = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|uncheck)$/
+/** A Habit widget toggle: `<habitId>@<YYYY-MM-DD>:check|tiny|uncheck`. */
+const HABIT_ENTRY = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|tiny|uncheck)$/
 
 /**
  * Writes a notification button's operation: Snooze 10 min or Dismiss, as `push-sw.js`
@@ -225,8 +225,17 @@ export async function applyWidgetHabit(id: string, date: string, op: HabitAction
   const day = threadDays(series, rows, today, { tallies }).at(-1)
   const kept = !!day && (day.state === 'done' || day.state === 'tiny')
   const goal = habitGoal(series)
-  if (op === 'check') {
-    if (goal > 0 || !kept) await checkIn(id, false, { now, today })
+  if (op === 'tiny') {
+    if (goal > 0) return
+    if (day?.state === 'done') await uncheckToday(id, now, today)
+    if (day?.state !== 'tiny') await checkIn(id, true, { now, today })
+  } else if (op === 'check') {
+    if (goal > 0) {
+      await checkIn(id, false, { now, today })
+    } else {
+      if (day?.state === 'tiny') await uncheckToday(id, now, today)
+      if (day?.state !== 'done') await checkIn(id, false, { now, today })
+    }
   } else if (goal > 0) {
     if (kept || (day?.amount ?? 0) > 0) await changeAmount(id, { exact: 0 }, { now, today })
   } else if (kept) {

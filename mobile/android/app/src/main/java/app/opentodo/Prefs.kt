@@ -138,8 +138,16 @@ class Prefs(context: Context) {
     fun setWidgetHabit(widgetId: Int, habitId: String?) =
         p.edit().apply { if (habitId == null) remove("widgetHabit:$widgetId") else putString("widgetHabit:$widgetId", habitId) }.apply()
 
+    /** Whether a single-Habit widget shows the optional lower-right tiny-habit button (off by default). */
+    fun widgetHabitTiny(widgetId: Int): Boolean = p.getBoolean("widgetHabitTiny:$widgetId", false)
+
+    fun setWidgetHabitTiny(widgetId: Int, enabled: Boolean) =
+        p.edit().apply { if (enabled) putBoolean("widgetHabitTiny:$widgetId", true) else remove("widgetHabitTiny:$widgetId") }.apply()
+
     /** Every Habit widget's choice (WidgetStore.clear: signing out). */
-    fun clearWidgetHabits() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetHabit:") }.forEach { remove(it) } }.apply()
+    fun clearWidgetHabits() = p.edit().apply {
+        p.all.keys.filter { it.startsWith("widgetHabit:") || it.startsWith("widgetHabitTiny:") }.forEach { remove(it) }
+    }.apply()
 
     /** Optimistic Habit widget toggles not yet confirmed by a publication (HabitPending). */
     var habitPending: String?

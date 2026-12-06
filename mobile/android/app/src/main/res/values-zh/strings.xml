@@ -133,4 +133,8 @@
     <string name="widget_habits_description">所有进行中的习惯及今日打卡和连续天数</string>
     <string name="widget_habits_locked">已锁定 · 习惯：%1$d</string>
     <string name="widget_habit_server_update">请更新 OpenTodo 服务器以使用习惯小组件。</string>
+    <string name="widget_habit_tiny">微习惯</string>
+    <string name="widget_habit_tiny_check">记录微习惯版本：%1$s</string>
+    <string name="widget_habit_show_tiny">微习惯按钮</string>
+    <string name="widget_habit_show_tiny_desc">在右下角显示第二个按钮以记录微习惯版本</string>
 </resources>

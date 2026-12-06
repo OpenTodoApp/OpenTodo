@@ -134,4 +134,8 @@
     <string name="widget_habits_description">All your active habits with today\'s check-in and streak</string>
     <string name="widget_habits_locked">Locked · Habits: %1$d</string>
     <string name="widget_habit_server_update">Update your OpenTodo server to use Habit widgets.</string>
+    <string name="widget_habit_tiny">Tiny habit</string>
+    <string name="widget_habit_tiny_check">Log tiny version: %1$s</string>
+    <string name="widget_habit_show_tiny">Tiny habit button</string>
+    <string name="widget_habit_show_tiny_desc">Show a second button in the lower-right corner to log the tiny version</string>
 </resources>

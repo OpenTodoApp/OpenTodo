@@ -134,4 +134,8 @@
     <string name="widget_habits_description">Toutes vos habitudes actives avec validation du jour et série</string>
     <string name="widget_habits_locked">Verrouillé · Habitudes : %1$d</string>
     <string name="widget_habit_server_update">Mettez à jour votre serveur OpenTodo pour les widgets d\'habitudes.</string>
+    <string name="widget_habit_tiny">Version minimale</string>
+    <string name="widget_habit_tiny_check">Valider la version minimale : %1$s</string>
+    <string name="widget_habit_show_tiny">Bouton version minimale</string>
+    <string name="widget_habit_show_tiny_desc">Afficher un second bouton en bas à droite pour la version minimale</string>
 </resources>

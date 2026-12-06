@@ -55,5 +55,18 @@
             android:layout_height="36dp"
             android:contentDescription="@string/widget_habit"
             android:src="@drawable/widget_habit_unchecked" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/habit_tiny"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/widget_habit_tiny"
+            android:src="@drawable/widget_habit_tiny_unchecked"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

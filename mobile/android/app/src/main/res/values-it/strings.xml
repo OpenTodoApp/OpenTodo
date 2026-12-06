@@ -134,4 +134,8 @@
     <string name="widget_habits_description">Tutte le abitudini attive con stato di oggi e serie</string>
     <string name="widget_habits_locked">Bloccato · Abitudini: %1$d</string>
     <string name="widget_habit_server_update">Aggiorna il tuo server OpenTodo per i widget delle abitudini.</string>
+    <string name="widget_habit_tiny">Versione minima</string>
+    <string name="widget_habit_tiny_check">Registra versione minima: %1$s</string>
+    <string name="widget_habit_show_tiny">Pulsante versione minima</string>
+    <string name="widget_habit_show_tiny_desc">Mostra un secondo pulsante in basso a destra per la versione minima</string>
 </resources>

@@ -219,7 +219,7 @@ object HabitCompat {
           if (!raw.length) return;
           var entries = [];
           for (var i = 0; i < raw.length; i++) {
-            var m = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|uncheck)$/.exec(raw[i]);
+            var m = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|tiny|uncheck)$/.exec(raw[i]);
             if (m) entries.push({ id: m[1], date: m[2], op: m[3] });
           }
           if (!entries.length) return;
@@ -269,7 +269,44 @@ object HabitCompat {
                   var btn = document.querySelector('[data-check-in="' + e.id.replace(/"/g, '\\"') + '"]');
                   if (!btn) continue;
                   var kept = btn.hasAttribute('data-kept');
-                  if ((e.op === 'check' && !kept) || (e.op === 'uncheck' && kept)) {
+                  if (e.op === 'tiny') {
+                    (function (id, wasKept) {
+                      function fireLongPress() {
+                        var b = document.querySelector('[data-check-in="' + id.replace(/"/g, '\\"') + '"]');
+                        if (!b) return;
+                        try {
+                          b.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
+                          setTimeout(function () {
+                            try { b.dispatchEvent(new PointerEvent('pointerup', { button: 0, bubbles: true, cancelable: true })); } catch (x) {}
+                          }, 650);
+                        } catch (x) { b.click(); }
+                      }
+                      if (wasKept) {
+                        btn.click();
+                        setTimeout(fireLongPress, 350);
+                      } else {
+                        fireLongPress();
+                      }
+                    })(e.id, kept);
+                  } else if (e.op === 'check') {
+                    if (!kept) {
+                      btn.click();
+                    } else {
+                      // If switching from tiny to full on an older server, uncheck then check.
+                      (function (id) {
+                        var b = document.querySelector('[data-check-in="' + id.replace(/"/g, '\\"') + '"]');
+                        if (!b) return;
+                        var row = b.closest('li, [data-habit-row], tr') || b.parentElement;
+                        if (row && row.querySelector('[data-mark="tiny"], [data-ring="tiny"]')) {
+                          b.click();
+                          setTimeout(function () {
+                            var b2 = document.querySelector('[data-check-in="' + id.replace(/"/g, '\\"') + '"]');
+                            if (b2 && !b2.hasAttribute('data-kept')) b2.click();
+                          }, 350);
+                        }
+                      })(e.id);
+                    }
+                  } else if (e.op === 'uncheck' && kept) {
                     btn.click();
                   }
                 }
@@ -279,7 +316,7 @@ object HabitCompat {
             }
             // Wait briefly for the op to be written & pushed to server, and publishWidget to fire.
             var elapsed = Date.now() - clickAt;
-            if (elapsed < 1200) { setTimeout(tick, 250); return; }
+            if (elapsed < 1800) { setTimeout(tick, 250); return; }
             if (elapsed > 12000) { finish(); return; }
             outboxCount(function (n) {
               if (n === 0) setTimeout(finish, 700);

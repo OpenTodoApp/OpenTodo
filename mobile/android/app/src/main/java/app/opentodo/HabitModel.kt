@@ -38,6 +38,7 @@ data class HabitModel(
         val days: List<Day> = emptyList(),
     ) {
         val isAmount: Boolean get() = goal != null && goal > 0.0
+        val isTiny: Boolean get() = state == "tiny" || days.lastOrNull()?.state == "tiny"
     }
 
     fun logicalToday(now: LocalDateTime = LocalDateTime.now()): LocalDate =
@@ -119,6 +120,7 @@ data class HabitModel(
 object HabitPending {
     const val HIDE_MS = WidgetPending.HIDE_MS
     const val OP_CHECK = "check"
+    const val OP_TINY = "tiny"
     const val OP_UNCHECK = "uncheck"
 
     data class Entry(val op: String, val at: Long, val steps: Int = 1)
@@ -136,7 +138,7 @@ object HabitPending {
             val op = item.optString("op")
             val at = item.optLong("at", 0)
             val steps = item.optInt("steps", 1).coerceAtLeast(1)
-            if ((op == OP_CHECK || op == OP_UNCHECK) && at > 0) out[k] = Entry(op, at, steps)
+            if ((op == OP_CHECK || op == OP_TINY || op == OP_UNCHECK) && at > 0) out[k] = Entry(op, at, steps)
         }
         return out
     }
@@ -174,13 +176,24 @@ object HabitPending {
                 if (entry.op == OP_UNCHECK) h.checked || (h.amount ?: 0.0) > 0.0
                 else published.updatedAt < entry.at
             } else {
-                if (entry.op == OP_CHECK) !h.checked else h.checked
+                when (entry.op) {
+                    OP_TINY -> !h.isTiny
+                    OP_CHECK -> !(h.checked && !h.isTiny)
+                    else -> h.checked
+                }
             }
         }
     }
 
-    /** What the next tap on [effective] should ask for: uncheck if already kept today, else check. */
-    fun nextOp(effective: HabitModel.Habit): String = if (effective.checked) OP_UNCHECK else OP_CHECK
+    /** What the next main-button tap on [effective] should ask for. */
+    fun nextOp(effective: HabitModel.Habit, allowUpgradeFromTiny: Boolean = false): String = when {
+        allowUpgradeFromTiny && effective.isTiny -> OP_CHECK
+        effective.checked -> OP_UNCHECK
+        else -> OP_CHECK
+    }
+
+    /** What the next tiny-habit button tap on [effective] should ask for: uncheck if already tiny, else log tiny. */
+    fun nextTinyOp(effective: HabitModel.Habit): String = if (effective.isTiny) OP_UNCHECK else OP_TINY
 
     /**
      * Effective habit state at [today] combining [published] with logical day rollover and any
@@ -216,24 +229,37 @@ object HabitPending {
                 )
             }
         } else {
-            if (entry.op == OP_CHECK) {
-                val gained = !rolled.checked
-                rolled.copy(
-                    checked = true,
-                    state = "kept",
-                    streak = if (gained) rolled.streak + 1 else rolled.streak,
-                    kept = rolled.kept?.let { if (gained) it + 1 else it },
-                    days = replaceToday(rolled.days, todayIso, "done"),
-                )
-            } else {
-                val lost = rolled.checked
-                rolled.copy(
-                    checked = false,
-                    state = "due",
-                    streak = if (lost) (rolled.streak - 1).coerceAtLeast(0) else rolled.streak,
-                    kept = rolled.kept?.let { if (lost) (it - 1).coerceAtLeast(0) else it },
-                    days = replaceToday(rolled.days, todayIso, "pending"),
-                )
+            when (entry.op) {
+                OP_TINY -> {
+                    val gained = !rolled.checked
+                    rolled.copy(
+                        checked = true,
+                        state = "tiny",
+                        streak = if (gained) rolled.streak + 1 else rolled.streak,
+                        kept = rolled.kept?.let { if (gained) it + 1 else it },
+                        days = replaceToday(rolled.days, todayIso, "tiny"),
+                    )
+                }
+                OP_CHECK -> {
+                    val gained = !rolled.checked
+                    rolled.copy(
+                        checked = true,
+                        state = "kept",
+                        streak = if (gained) rolled.streak + 1 else rolled.streak,
+                        kept = rolled.kept?.let { if (gained) it + 1 else it },
+                        days = replaceToday(rolled.days, todayIso, "done"),
+                    )
+                }
+                else -> {
+                    val lost = rolled.checked
+                    rolled.copy(
+                        checked = false,
+                        state = "due",
+                        streak = if (lost) (rolled.streak - 1).coerceAtLeast(0) else rolled.streak,
+                        kept = rolled.kept?.let { if (lost) (it - 1).coerceAtLeast(0) else it },
+                        days = replaceToday(rolled.days, todayIso, "pending"),
+                    )
+                }
             }
         }
     }

@@ -176,5 +176,39 @@ class HabitModelTest {
         assertFalse(HabitCompat.hasNativeHabits("""{"updatedAt":1,"locked":false,"_habitCompat":true,"habits":[]}"""))
         assertTrue(HabitCompat.enrichScript("""{"locked":false}""").contains("indexedDB.open('opentodo')"))
         assertTrue(HabitCompat.toggleScript().contains("data-check-in"))
+        assertTrue(HabitCompat.toggleScript().contains("check|tiny|uncheck"))
+    }
+
+    @Test fun tinyHabitOptimisticAndUpgrade() {
+        val base = HabitModel.Habit(
+            id = "h1",
+            title = "Read",
+            checked = false,
+            state = "due",
+            streak = 3,
+            days = listOf(HabitModel.Day("2026-10-12", "pending")),
+        )
+        val today = LocalDate.of(2026, 10, 12)
+        val now = 1_000_000L
+        assertEquals(HabitPending.OP_TINY, HabitPending.nextTinyOp(base))
+
+        val pendingTiny = HabitPending.record(emptyMap(), "h1", "2026-10-12", HabitPending.OP_TINY, false, now)
+        val roundTripped = HabitPending.parse(HabitPending.toJson(pendingTiny))
+        val tinyApplied = HabitPending.apply(base, today, roundTripped, now + 1000)
+        assertTrue(tinyApplied.checked)
+        assertTrue(tinyApplied.isTiny)
+        assertEquals(4, tinyApplied.streak)
+        assertEquals("tiny", tinyApplied.days.last().state)
+        assertEquals(HabitPending.OP_UNCHECK, HabitPending.nextTinyOp(tinyApplied))
+        assertEquals(HabitPending.OP_CHECK, HabitPending.nextOp(tinyApplied, allowUpgradeFromTiny = true))
+        assertEquals(HabitPending.OP_UNCHECK, HabitPending.nextOp(tinyApplied, allowUpgradeFromTiny = false))
+
+        // Main check button upgrades tiny -> full check when tiny button is separate.
+        val pendingFull = HabitPending.record(roundTripped, "h1", "2026-10-12", HabitPending.OP_CHECK, false, now + 2000)
+        val fullApplied = HabitPending.apply(base, today, pendingFull, now + 3000)
+        assertTrue(fullApplied.checked)
+        assertFalse(fullApplied.isTiny)
+        assertEquals(4, fullApplied.streak)
+        assertEquals("done", fullApplied.days.last().state)
     }
 }

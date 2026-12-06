@@ -94,7 +94,7 @@ object WidgetStore {
      * Habit widget toggle (android-habit-widget D3): optimistically flips today's check-in state
      * and queues the action for the web app in a background run. Never writes ops here.
      */
-    fun toggleHabit(context: Context, habitId: String) {
+    fun toggleHabit(context: Context, habitId: String, allowUpgradeFromTiny: Boolean = false) {
         val prefs = Prefs(context)
         val model = HabitModel.parse(prefs.widget) ?: return
         val habit = model.habit(habitId) ?: return
@@ -104,9 +104,30 @@ object WidgetStore {
         val todayIso = today.toString()
         val pending = HabitPending.parse(prefs.habitPending)
         val effective = HabitPending.apply(habit, today, pending, now)
-        val op = HabitPending.nextOp(effective)
+        val op = HabitPending.nextOp(effective, allowUpgradeFromTiny)
         prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, todayIso, op, habit.isAmount, now))
         prefs.queueHabitAction(HabitPending.wireEntry(habitId, todayIso, op), coalesce = !habit.isAmount || op == HabitPending.OP_UNCHECK)
+        redraw(context)
+        HiddenRun.enqueueWidgetRun(context)
+    }
+
+    /**
+     * Tiny-habit check-in button on a single-Habit widget: logs the tiny version for today
+     * (or unchecks if today is already logged as tiny) and queues it for the web app.
+     */
+    fun toggleHabitTiny(context: Context, habitId: String) {
+        val prefs = Prefs(context)
+        val model = HabitModel.parse(prefs.widget) ?: return
+        val habit = model.habit(habitId) ?: return
+        if (!model.canCheck || model.locked || habit.isAmount) return
+        val now = System.currentTimeMillis()
+        val today = model.logicalToday()
+        val todayIso = today.toString()
+        val pending = HabitPending.parse(prefs.habitPending)
+        val effective = HabitPending.apply(habit, today, pending, now)
+        val op = HabitPending.nextTinyOp(effective)
+        prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, todayIso, op, false, now))
+        prefs.queueHabitAction(HabitPending.wireEntry(habitId, todayIso, op), coalesce = true)
         redraw(context)
         HiddenRun.enqueueWidgetRun(context)
     }
