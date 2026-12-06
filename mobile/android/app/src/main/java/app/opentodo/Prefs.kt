@@ -106,6 +106,11 @@ class Prefs(context: Context) {
         get() = p.getString("widgetPending", null)
         set(v) = p.edit().apply { if (v == null) remove("widgetPending") else putString("widgetPending", v) }.apply()
 
+    /** android-swipe-actions D1: device-local left/right task swipe actions config JSON. */
+    var swipeActions: String?
+        get() = p.getString("swipeActions", null)
+        set(v) = p.edit().apply { if (v == null) remove("swipeActions") else putString("swipeActions", v) }.apply()
+
     /** The month a Calendar widget shows, counted from the current one (android-upcoming-calendar-widgets D4); 0 removes it. */
     fun calendarOffset(widgetId: Int): Int = p.getInt("calendarOffset:$widgetId", 0)
 
