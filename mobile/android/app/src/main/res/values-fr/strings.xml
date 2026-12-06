@@ -119,4 +119,6 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
+    <string name="quick_add_overlay_hint">Ajouter une tâche…</string>
+    <string name="quick_add_overlay_added">Tâche ajoutée</string>
 </resources>

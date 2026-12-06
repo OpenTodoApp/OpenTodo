@@ -128,6 +128,16 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- android-quick-add-overlay D1: floating quick-add sheet over the Home Screen without loading MainActivity. -->
+        <activity
+            android:name=".QuickAddOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTodo.Overlay"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".FocusEndReceiver" android:exported="false" />
         <receiver android:name=".NotificationActionReceiver" android:exported="false" />

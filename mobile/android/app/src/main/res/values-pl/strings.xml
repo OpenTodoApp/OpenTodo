@@ -121,4 +121,6 @@
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
     <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="quick_add_overlay_hint">Dodaj zadanie…</string>
+    <string name="quick_add_overlay_added">Dodano zadanie</string>
 </resources>
