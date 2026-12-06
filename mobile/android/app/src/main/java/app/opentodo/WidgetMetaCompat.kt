@@ -148,19 +148,27 @@ object WidgetMetaCompat {
                         data.priorityNames = pNames;
                       }
 
-                      // Attach workspaceId to Today and Upcoming rows when absent.
-                      if (defaultWs && Array.isArray(data.tasks)) {
-                        for (var i = 0; i < data.tasks.length; i++) {
-                          var row = data.tasks[i];
-                          if (row && !row.workspaceId && taskById[row.id]) row.workspaceId = taskWs(taskById[row.id]);
+                      function enrichRows(arr) {
+                        if (!Array.isArray(arr)) return;
+                        for (var i = 0; i < arr.length; i++) {
+                          var row = arr[i];
+                          var tk = row && taskById[row.id];
+                          if (!tk) continue;
+                          if (defaultWs && !row.workspaceId) row.workspaceId = taskWs(tk);
+                          if (!row.projectId && tk.project_id) row.projectId = tk.project_id;
+                          if (!row.project && tk.project_id && projById[tk.project_id] && projById[tk.project_id].name) {
+                            row.project = String(projById[tk.project_id].name);
+                          }
+                          if (!Array.isArray(row.labels) && Array.isArray(tk.labels) && tk.labels.length) {
+                            row.labels = tk.labels.slice(0, 20);
+                          }
                         }
                       }
-                      if (defaultWs && data.upcoming && Array.isArray(data.upcoming.tasks)) {
-                        for (var i = 0; i < data.upcoming.tasks.length; i++) {
-                          var row = data.upcoming.tasks[i];
-                          if (row && !row.workspaceId && taskById[row.id]) row.workspaceId = taskWs(taskById[row.id]);
-                        }
-                      }
+
+                      // Attach workspaceId, projectId, and labels to Today, Inbox, and Upcoming rows when absent.
+                      enrichRows(data.tasks);
+                      if (data.inbox) enrichRows(data.inbox.tasks);
+                      if (data.upcoming) enrichRows(data.upcoming.tasks);
 
                       // Build projects when missing, or attach missing workspaceId to existing projects.
                       var openTasks = tasks.filter(function (t) {
@@ -226,6 +234,19 @@ object WidgetMetaCompat {
                             })
                           };
                         });
+                      }
+
+                      if (Array.isArray(data.projects)) {
+                        for (var i = 0; i < data.projects.length; i++) {
+                          var pr = data.projects[i];
+                          if (defaultWs && pr && !pr.workspaceId && projById[pr.id]) pr.workspaceId = projWs(pr.id);
+                          if (pr) enrichRows(pr.tasks);
+                        }
+                      }
+                      if (Array.isArray(data.workspaceInboxes)) {
+                        for (var i = 0; i < data.workspaceInboxes.length; i++) {
+                          if (data.workspaceInboxes[i]) enrichRows(data.workspaceInboxes[i].tasks);
+                        }
                       }
 
                       emit(data);
