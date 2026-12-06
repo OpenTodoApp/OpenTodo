@@ -28,3 +28,11 @@ The Android app SHALL offer a resizable **Habit** home-screen widget that tracks
 #### Scenario: Locked encrypted account
 - **WHEN** the encrypted account is locked
 - **THEN** the Habit widget shows no habit title, no history dots and no toggle action, and the habit picker asks the user to unlock OpenTodo
+
+#### Scenario: 2×1 horizontal layout preserves readable title and streak
+- **WHEN** the user places a single Habit widget in a 2×1 home-screen slot (`minWidth >= 100dp` and `minHeight < 110dp`)
+- **THEN** the widget uses its horizontal wide layout so the habit title and streak sit cleanly beside the check button without clipping, showing the 7-day dot strip only when width and height allow
+
+#### Scenario: Optional tiny-habit check-in button
+- **WHEN** the user enables the optional Tiny Habit button in `HabitPickActivity` (off by default) and taps it in the single Habit widget
+- **THEN** the widget optimistically records a tiny check-in (`:tiny`) and syncs it through the op log, while tapping the main check button upgrades a tiny check-in to a full check-in

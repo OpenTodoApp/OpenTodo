@@ -1,0 +1,1 @@
+- **Android Habit and Habits list home-screen widgets.** Track a single habit (with adaptive 1×1, 2×1 horizontal, wide 7-day strip, and 2×2+ 4-week heatmap layouts plus an optional tiny-habit button) or all active habits in a scrollable list widget, with instant optimistic check-ins synced offline through the op log.
