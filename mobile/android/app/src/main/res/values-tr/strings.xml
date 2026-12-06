@@ -119,6 +119,4 @@
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
     <string name="widget_menu_open">OpenTodo’da aç</string>
-    <string name="quick_add_overlay_hint">Görev ekle…</string>
-    <string name="quick_add_overlay_added">Görev eklendi</string>
 </resources>

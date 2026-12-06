@@ -119,6 +119,4 @@
     <string name="widget_menu_refreshing">Widget wird aktualisiert…</string>
     <string name="widget_menu_configure">Widget-Einstellungen</string>
     <string name="widget_menu_open">In OpenTodo öffnen</string>
-    <string name="quick_add_overlay_hint">Aufgabe hinzufügen…</string>
-    <string name="quick_add_overlay_added">Aufgabe hinzugefügt</string>
 </resources>

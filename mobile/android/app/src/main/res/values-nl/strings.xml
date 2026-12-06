@@ -119,6 +119,4 @@
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
     <string name="widget_menu_open">Openen in OpenTodo</string>
-    <string name="quick_add_overlay_hint">Taak toevoegen…</string>
-    <string name="quick_add_overlay_added">Taak toegevoegd</string>
 </resources>
