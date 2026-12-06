@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -142,7 +143,8 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
     val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
     val tint = kit.color(if (active) "textStrong" else "muted")
     Column(
-        modifier.height(height)
+        // At least its height, taller under a large font scale so the name is never clipped.
+        modifier.heightIn(min = height)
             .clip(CircleShape)
             .then(if (active) Modifier.background(kit.color("selected")) else Modifier)
             .combinedClickable(
@@ -161,7 +163,7 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
         }
-        if (!minimised) BasicText(label, style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (!minimised) BasicText(label, style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

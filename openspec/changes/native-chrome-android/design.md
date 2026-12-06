@@ -18,6 +18,8 @@
 
 The engine must stay one web view (umbrella D1). The stack therefore holds **screen records** (`route`, `title`, `kind: hosted | surface`, `snapshot`), not web views. When the frame pushes a hosted screen, it captures a bitmap of the current page (`PixelCopy` of the web view's surface, at 50% scale for memory), asks the web app to `navigate` to the new route, animates the snapshot out and the web view in as soon as the web app reports `navigated` with `painted: true`, and drops to a crossfade if that takes more than 250 ms. Pop is the reverse: the previous screen's snapshot is drawn under the current page during predictive back, and the frame sends `back` on commit. At most 8 snapshots are kept, and older ones are dropped (their screen redraws on return).
 
+**As built, after the first device check (OnePlus 6, Android 11).** `painted` means the web app has drawn; the web view shows it a few frames later, which left a ghost of the old rows on the incoming page. The frame therefore reveals after `WebView.postVisualStateCallback` reports that the web view itself has drawn that state. Back sends `back` at once, so the web view changed under the frame for one frame before `navigated` arrived; the page is now covered with its own picture first, and the picture slides off when `navigated` arrives (or is dropped after 600 ms). The web app says `ready` only once its tasks are loaded, after its first `navigated`, so `ready` no longer clears the screen records; a picture is also taken when the frame starts drawing and when the app goes to the background, which the cold start keeps (D5).
+
 Rejected: one web view per screen (several engines, several IndexedDB connections, and memory). Letting the web app keep animating (the transitions stay web and keep the current gap).
 
 ### D2. Who owns which gesture
@@ -26,7 +28,7 @@ Rejected: one web view per screen (several engines, several IndexedDB connection
 | --- | --- |
 | Tab bar, add button, holds, minimising | frame |
 | System back, predictive back, left-edge swipe on a pushed screen | frame (`back`) |
-| Left-edge swipe at a tab's root | frame → `open-drawer`; the drawer is web |
+| Left-edge swipe at a tab's root | frame → `open-drawer`; the drawer is web. With gesture navigation the system's Back owns the screen's edges, so there the swipe is the system's Back and the menu stays a tap away; the frame sets no gesture exclusion, which Android limits and which would take Back from the person |
 | Row swipes, drags, sheets' drags, pull to sync | web page |
 | Page header, menus, dialogs | web page |
 
@@ -55,7 +57,7 @@ The time from the launcher tap to the first frame, and to `painted`, are measure
 | Where | Launch to first frame, no picture | Launch to first frame, from the picture | Push / pop frames (90th percentile) |
 | --- | --- | --- | --- |
 | CI emulator (API 34, software drawing, warm process, median of 3) | 269 ms | 176 ms | not measured: animations off |
-| Owner's phone 1 | to measure | to measure | to measure |
+| OnePlus 6, Android 11 (first check, before the cold-start fix) | 1.52 s (switch on and off alike) | none: the picture was never kept | 24 ms on, 32 ms off (Janky 31% and 28%); tab switches 20 ms |
 | Owner's phone 2 | to measure | to measure | to measure |
 
 ### D6. The switch

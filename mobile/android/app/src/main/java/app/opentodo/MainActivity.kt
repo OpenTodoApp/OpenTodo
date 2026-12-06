@@ -248,6 +248,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     override fun onPause() {
+        frame?.paused()
         Focus.foreground = false
         bridge?.channel?.takeIf { it.connected }?.event("hidden")
         completionSound.release()

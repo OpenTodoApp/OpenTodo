@@ -91,6 +91,18 @@ class FrameTabBarTest {
     }
 
     @Test
+    fun atTwiceTheFontSizeTheTabsGrowInsteadOfClipping() {
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 2f)) {
+                ProvideKit(theme, systemDark = false) { FrameTabBar(bar(), false, onTap = {}, onHold = {}, onAdd = {}) }
+            }
+        }
+        val h = compose.onNodeWithTag("frame-tab-upcoming").fetchSemanticsNode().size.height / compose.density.density
+        org.junit.Assert.assertTrue("taller than 56 dp at font scale 2: $h", h > 56f)
+    }
+
+    @Test
     fun notShownNothingIsDrawn() {
         show(bar().apply { shown = false })
         compose.onAllNodesWithTag("frame-tab-bar").assertCountEquals(0)

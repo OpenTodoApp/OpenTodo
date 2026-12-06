@@ -60,6 +60,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var animator: ValueAnimator? = null
     /** A push waiting for its page to be painted, and the time it gives up waiting. */
     private var revealDue: Runnable? = null
+    /** Back's cover, and the time it gives up waiting for `navigated`. */
+    private var coverDue: Runnable? = null
     /** A Back in progress (predictive or the edge swipe): how far, and whether the page is hidden under its picture. */
     private var dragging = false
     private var edge: EdgeSwipe? = null
@@ -90,7 +92,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         webPage = web
         stack.clear()
         val ch = b.channel ?: return
-        ch.on("ready") { stack.clear(); update(force = true) }
+        // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
+        ch.on("ready") { update(force = true) }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
@@ -118,6 +121,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val changed = now != hosted
         hosted = now
         if (!now) { settle(); endColdStart() }
+        // Hosted now: a picture of the screen as it is, for the cold start and the first push.
+        if (changed && now) page.postDelayed({ capture(force = true) }, Tokens.Duration.EMPHASIS.toLong())
         follow(now)
         showChrome()
         if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
@@ -178,6 +183,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }.start()
     }
 
+    /** The app goes to the background: a fresh picture of the screen, which [stopped] keeps. */
+    fun paused() = capture(force = true)
+
     /** The app stops: the list on screen is kept for the next launch, if it may be (D5). */
     fun stopped() {
         val s = server ?: return
@@ -211,18 +219,30 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
         ui.current = FrameUi.tabOf(n.route)
         if (n.painted == true) {
-            endColdStart()
-            reveal()
-            // What the page looks like now, for the screen above it to slide over later.
-            page.postDelayed({ capture(force = true) }, Tokens.Duration.EMPHASIS.toLong())
+            // The page has drawn in the web app; the web view shows it a few frames later (the
+            // push's ghost on a OnePlus 6): reveal once the web view itself has drawn it.
+            afterWebDraw {
+                endColdStart()
+                reveal()
+                // What the page looks like now, for the screen above it to slide over later.
+                page.postDelayed({ capture(force = true) }, Tokens.Duration.EMPHASIS.toLong())
+            }
             return
         }
-        if (!hosted || dragging || reduceMotion()) return
+        if (!hosted || dragging || reduceMotion()) { if (coverDue != null) settle(); return }
         when (move) {
             Move.PUSH -> if (leaving != null) push(leaving)
             Move.POP -> if (leaving != null) pop(leaving)
             Move.NONE -> {}
         }
+    }
+
+    /** Runs [block] once the web view has drawn what its page shows now. */
+    private fun afterWebDraw(block: () -> Unit) {
+        val web = webPage() as? android.webkit.WebView ?: return block()
+        web.postVisualStateCallback(0, object : android.webkit.WebView.VisualStateCallback() {
+            override fun onComplete(requestId: Long) { page.postOnAnimation { block() } }
+        })
     }
 
     /** The new page slides in from the end over the old one, once it is painted, or after 250 ms. */
@@ -297,7 +317,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** Back: the page leaves (from where the gesture left it), and the web app goes back. */
     fun back() {
         if (!dragging) {
-            capture(force = false)
+            // The web app goes back at once: its picture covers it until `navigated` slides it off
+            // (else the screen below shows for a frame first).
+            cover()
             goBack()
             return
         }
@@ -308,6 +330,17 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             over.visibility = View.GONE
         }
         goBack()
+    }
+
+    /** The page's picture over the page, while Back reaches the web app; gone after a moment if no `navigated` comes. */
+    private fun cover() {
+        if (!hosted || reduceMotion() || stack.below == null) return
+        val picture = stack.top?.picture ?: return
+        settle()
+        over.setImageBitmap(picture)
+        over.translationX = 0f
+        over.visibility = View.VISIBLE
+        coverDue = Runnable { coverDue = null; settle() }.also { page.postDelayed(it, COVER_WAIT_MS) }
     }
 
     /** The web app goes back; before its channel is up, the web view does. */
@@ -386,6 +419,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         animator = null
         revealDue?.let { page.removeCallbacks(it) }
         revealDue = null
+        coverDue?.let { page.removeCallbacks(it) }
+        coverDue = null
         page.translationX = 0f
         page.alpha = 1f
         under.visibility = View.GONE
@@ -423,6 +458,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         /** How long a push waits for the new page's paint before it slides in anyway (D1). */
         const val REVEAL_WAIT_MS = 250L
         const val CAPTURE_EVERY_MS = 300L
+        /** How long Back's cover waits for the web app's `navigated`. */
+        const val COVER_WAIT_MS = 600L
         const val EDGE_DP = 20f
         const val SLOP_DP = 12f
         const val COMMIT_FRACTION = 0.3f

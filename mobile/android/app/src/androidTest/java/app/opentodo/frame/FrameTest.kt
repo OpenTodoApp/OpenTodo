@@ -144,6 +144,8 @@ class FrameTest {
     @Test fun aColdStartFromTheLastList() {
         val (first, web) = open()
         web.navigated("/today", 0, "replace")
+        // The web app says `ready` once its tasks are loaded, after its first `navigated` (OnePlus 6 check).
+        web.event("ready", "null")
         // The frame takes its picture of the painted list a moment later.
         Thread.sleep(1_000)
         first.moveToState(Lifecycle.State.CREATED)
