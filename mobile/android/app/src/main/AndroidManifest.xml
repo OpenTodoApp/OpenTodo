@@ -142,6 +142,15 @@
             </intent-filter>
         </service>
 
+        <!-- android-swipe-actions: native sheet to configure left/right task swipe actions. -->
+        <activity
+            android:name=".SwipeActionsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTodo.Picker" />
+
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".FocusEndReceiver" android:exported="false" />
         <receiver android:name=".NotificationActionReceiver" android:exported="false" />
