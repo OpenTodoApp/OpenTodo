@@ -57,17 +57,17 @@ android {
     }
 
     buildTypes {
-        debug {
-            // Side-by-side debug install alongside the signed release app (app.opentodo).
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
             vcsInfo.include = false
+        }
+        debug {
+            // Side-by-side debug install alongside the signed release app (app.opentodo).
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
     }
 
