@@ -1,7 +1,7 @@
 // The web app's side of the version 2 channel while signed in (bridge-contract tasks 3.3):
 // the `counts` view and the events `ready`, `locked`, `unlocked`, `navigated`,
 // `server-upgraded` and `signed-out` (design D7, D8), and `theme` (native-kit D2). For the
-// native frame (native-chrome-android D3): the `frame` event in, `scroll` and `frame-setting`
+// native frame (native-chrome-android D3): the `frame` event in, `chrome` and `frame-setting`
 // out, `navigated` with depth, step and paint, and the intents `navigate`, `back`, `tab`,
 // `open-drawer` and `open-quick-add`. Loaded lazily by ShellChannelGate, only in a shell
 // that opens the channel.
@@ -138,7 +138,7 @@ const done = async () => ({ status: 'applied' as const })
 
 /**
  * The native frame's side of the channel (native-chrome-android D3): its state in, the
- * page's scroll and the setting out, and the requests that move the page. Returns the stop.
+ * tab bar's state and the setting out, and the requests that move the page. Returns the stop.
  */
 export function frame(ch: ShellChannel, available: boolean): () => void {
   if (!available) return () => {}
@@ -147,7 +147,7 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
     const f = d as unknown as ShellFrame | undefined
     if (f) setFrameState({ available: true, setting: f.setting === true, hosted: f.hosted === true, insetBottom: Math.max(0, f.insetBottom ?? 0) })
   })
-  const offOut = setFrameOut({ scroll: (minimised) => ch.event('scroll', { minimised }), setting: (on) => ch.event('frame-setting', { on }) })
+  const offOut = setFrameOut({ chrome: (c) => ch.event('chrome', { ...c }), setting: (on) => ch.event('frame-setting', { on }) })
   // Only the frame decides where Back goes: one step back through the page's history (D3).
   ch.intent('back', async () => { history.back(); return done() })
   ch.intent('navigate', async (args) => { navigate(parseRoute((args as unknown as ShellNavigate).route)); return done() })

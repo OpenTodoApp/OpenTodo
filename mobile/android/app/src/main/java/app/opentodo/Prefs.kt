@@ -63,6 +63,11 @@ class Prefs(context: Context) {
         get() = p.getString("theme", null)
         set(v) = p.edit().apply { if (v == null) remove("theme") else putString("theme", v) }.apply()
 
+    /** Native screens (native-chrome-android D6): this device's switch, never synced; off by default. */
+    var nativeScreens: Boolean
+        get() = p.getBoolean("nativeScreens", false)
+        set(v) = p.edit().putBoolean("nativeScreens", v).apply()
+
     /** The running session's Pause/Resume token (Focus.EXTRA_TOKEN); none outside a session. */
     var focusToken: String?
         get() = p.getString("focusToken", null)

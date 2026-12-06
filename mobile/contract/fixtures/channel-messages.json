@@ -84,8 +84,8 @@
     },
     {
       "from": "page",
-      "message": "{\"v\":2,\"id\":\"e-8\",\"kind\":\"event\",\"name\":\"scroll\",\"data\":{\"minimised\":true}}",
-      "carries": "the scroll event: ShellScroll, the tab bar minimised"
+      "message": "{\"v\":2,\"id\":\"e-8\",\"kind\":\"event\",\"name\":\"chrome\",\"data\":{\"shown\":true,\"minimised\":true,\"add\":false}}",
+      "carries": "the chrome event: ShellChrome, the bar minimised by scrolling, no add button on this page"
     },
     {
       "from": "page",

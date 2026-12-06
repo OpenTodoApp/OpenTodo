@@ -9,7 +9,7 @@ import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
-import { frameState, isFramed, reportMinimised, requestFrameSetting, setFrameActions } from './nativeFrame'
+import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import type { ShellChannelMessage, ShellCounts, ShellTheme } from '../generated/bridge'
@@ -142,8 +142,8 @@ describe('the channel host', () => {
     const r = await render(<ShellChannelGate />)
     await waitFor(() => events().includes('ready'), 'ready')
     expect(frameState()).toMatchObject({ available: true, hosted: false })
-    reportMinimised(true)
-    expect(events()).not.toContain('scroll')
+    reportChrome({ shown: true, minimised: true, add: true })
+    expect(events()).not.toContain('chrome')
 
     fromShell({ id: 'f1', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } })
     expect(isFramed()).toBe(true)
@@ -184,9 +184,9 @@ describe('the channel host', () => {
     expect(tab).toHaveBeenCalledWith('inbox', true)
     off()
 
-    reportMinimised(true)
+    reportChrome({ shown: true, minimised: true, add: false })
     requestFrameSetting(false)
-    expect(sent.filter((m) => m.name === 'scroll').map((m) => m.data)).toEqual([{ minimised: true }])
+    expect(sent.filter((m) => m.name === 'chrome').map((m) => m.data)).toEqual([{ shown: true, minimised: true, add: false }])
     expect(sent.filter((m) => m.name === 'frame-setting').map((m) => m.data)).toEqual([{ on: false }])
 
     await r.unmount()

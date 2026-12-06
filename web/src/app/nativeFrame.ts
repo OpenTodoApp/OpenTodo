@@ -29,7 +29,7 @@ export interface FrameActions {
 }
 let actions: FrameActions | null = null
 /** What the channel host sends: set by the host while the channel is open. */
-let out: { scroll(minimised: boolean): void; setting(on: boolean): void } | null = null
+let out: { chrome(c: FrameChrome): void; setting(on: boolean): void } | null = null
 
 resettable('nativeFrame', () => { state = OFF; actions = null; out = null; listeners.clear() })
 
@@ -66,9 +66,12 @@ export function setFrameOut(o: typeof out): () => void {
   return () => { if (out === o) out = null }
 }
 
-/** The page's scroll minimised the tab bar, or let it back (sent while hosted only). */
-export function reportMinimised(minimised: boolean): void {
-  if (state.hosted) out?.scroll(minimised)
+/** What the frame's tab bar shows, by the web app's rules: the bar, minimised, the add button. */
+export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean }
+
+/** Tells the frame what its bar shows now (sent while hosted only). */
+export function reportChrome(c: FrameChrome): void {
+  if (state.hosted) out?.chrome(c)
 }
 
 /** The person turned Native screens on or off in Settings. */

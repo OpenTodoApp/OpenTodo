@@ -84,9 +84,11 @@ export interface ShellNavigate {
   route: string
 }
 
-/** The `scroll` event: whether the page's scrolling minimises the tab bar, by the web app's own rule (app-shell "Phone navigation"). Sent on change only. */
-export interface ShellScroll {
+/** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
+export interface ShellChrome {
+  shown: boolean
   minimised: boolean
+  add: boolean
 }
 
 /** The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change. */
@@ -441,7 +443,7 @@ export interface ChannelEvents {
   "signed-out": { from: "page"; data: undefined }
   "navigated": { from: "page"; data: ShellNavigated }
   "server-upgraded": { from: "page"; data: undefined }
-  "scroll": { from: "page"; data: ShellScroll }
+  "chrome": { from: "page"; data: ShellChrome }
   "frame-setting": { from: "page"; data: ShellFrameSetting }
   "visible": { from: "shell"; data: undefined }
   "hidden": { from: "shell"; data: undefined }
@@ -465,7 +467,7 @@ export const SINCE = {
   ShellTab: 1,
   ShellTabPress: 1,
   ShellNavigate: 1,
-  ShellScroll: 1,
+  ShellChrome: 1,
   ShellFrame: 1,
   ShellFrameSetting: 1,
   ShellFileChunk: 0,

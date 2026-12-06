@@ -246,15 +246,23 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
-  "ShellScroll": {
+  "ShellChrome": {
     "type": "object",
     "properties": {
+      "shown": {
+        "type": "boolean"
+      },
       "minimised": {
+        "type": "boolean"
+      },
+      "add": {
         "type": "boolean"
       }
     },
     "required": [
-      "minimised"
+      "shown",
+      "minimised",
+      "add"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -1260,10 +1268,10 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "from": "page"
     },
-    "scroll": {
+    "chrome": {
       "since": 1,
       "from": "page",
-      "data": "ShellScroll"
+      "data": "ShellChrome"
     },
     "frame-setting": {
       "since": 1,

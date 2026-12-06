@@ -37,6 +37,10 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import app.opentodo.frame.Frame
+import android.view.MotionEvent
+import android.content.res.Configuration
+import androidx.activity.BackEventCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -68,6 +72,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var started = false
     /** The bridge of the web view, for the version 2 channel's lifecycle events (bridge-contract D7). */
     private var bridge: Bridge? = null
+    /** native-chrome-android: the native tab bar and screen moves, with Native screens on. */
+    private var frame: Frame? = null
+    /** The frame took the current touch (its left-edge swipe): the page had it cancelled. */
+    private var frameOwnsTouch = false
 
     /** The version 2 channel of the web view, when this build has it (bridge-contract D4). */
     internal fun surfaceChannel(): SurfaceChannel? = bridge?.channel
@@ -165,6 +173,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         }
         findViewById<Button>(R.id.sign_in).setOnClickListener { errorView.visibility = View.GONE; backToServer() }
         findViewById<Button>(R.id.change_server).setOnClickListener { confirmChangeServer() }
+        frame = Frame(this, findViewById(R.id.root), findViewById(R.id.page), Prefs(this))
         siteBar = findViewById(R.id.site_bar)
         siteHost = findViewById(R.id.site_host)
         findViewById<View>(R.id.site_close).setOnClickListener { backToServer() }
@@ -180,11 +189,16 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             WindowInsetsCompat.CONSUMED
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            // With the frame, the predictive back gesture previews the screen below (native-chrome-android D1).
+            override fun handleOnBackStarted(backEvent: BackEventCompat) { frame?.backStarted() }
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) { frame?.backProgress(backEvent.progress) }
+            override fun handleOnBackCancelled() { frame?.backCancelled() }
             override fun handleOnBackPressed() {
                 when {
                     // On a sign-in page reached from the app: back to the server. Reached at start
                     // (the wall answered the first page), back leaves the app as usual.
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
+                    siteBar.visibility != View.VISIBLE && frame?.canGoBack() == true -> frame?.back()
                     siteBar.visibility != View.VISIBLE && web.canGoBack() -> web.goBack()
                     // The first screen: to the background, as the system does for a launcher
                     // activity. The callback stays on, so Back works again when the app is
@@ -232,7 +246,31 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         @Suppress("DEPRECATION")
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) bridge?.channel?.takeIf { it.connected }?.event("memory-low")
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            bridge?.channel?.takeIf { it.connected }?.event("memory-low")
+            frame?.forgetPictures()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // The frame is for windows under 600 dp: a fold opened, a split screen, a rotation.
+        frame?.update()
+    }
+
+    /** The frame's left-edge swipe comes first; the page gets a cancel for a touch the frame took. */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) frameOwnsTouch = false
+        if (frame?.touch(ev) == true) {
+            if (!frameOwnsTouch) {
+                frameOwnsTouch = true
+                val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                super.dispatchTouchEvent(cancel)
+                cancel.recycle()
+            }
+            return true
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onDestroy() {
@@ -344,6 +382,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 saver.download(url, origin, userAgent, disposition, mimeType) { if (Bridge.safeExternal(it)) openExternal(it) }
             }
             bridge = Bridge(this, server, this).also { it.install(web) }
+            bridge?.let { b -> frame?.attach(b) { web } }
             HiddenRun.schedulePeriodic(this)
             QuickAddNotification.restore(this)
         }
@@ -698,6 +737,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         val foreign = o != null && o != origin
         if (foreign) cameFromSignIn = true
         siteBar.visibility = if (foreign) View.VISIBLE else View.GONE
+        frame?.serverPage(!foreign)
         if (foreign) siteHost.text = getString(R.string.site_bar_host, SignInFlow.hostOf(url))
     }
 

@@ -1,0 +1,365 @@
+package app.opentodo.frame
+
+import android.animation.ValueAnimator
+import android.app.Activity
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import app.opentodo.Bridge
+import app.opentodo.Prefs
+import app.opentodo.SurfaceChannel
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellChrome
+import app.opentodo.contract.ShellCounts
+import app.opentodo.contract.ShellFrame
+import app.opentodo.contract.ShellNavigated
+import app.opentodo.contract.ShellTab
+import app.opentodo.contract.ShellTabPress
+import app.opentodo.kit.ProvideKit
+import app.opentodo.kit.Tokens
+import org.json.JSONObject
+import kotlin.math.abs
+
+/**
+ * The native frame (native-chrome-android): with Native screens on, in a window under 600 dp,
+ * the app draws the phone's tab bar and add button over the one web view, and moves between
+ * screens itself: a push slides the new page in over a picture of the old one, Back (the
+ * gesture, its predictive preview, the left-edge swipe) slides the page off over a picture of
+ * the one below. The web app is told with the `frame` event and leaves its own out (D3).
+ *
+ * [page] is the view that holds the web view; the frame adds its layers to [root] around it.
+ */
+class Frame(private val activity: Activity, private val root: FrameLayout, private val page: View, private val prefs: Prefs) {
+    val ui = FrameUi()
+    private val stack = NavStack<Bitmap>(PICTURES)
+    /** The picture under the page (the screen below, while it slides). */
+    private val under = layer()
+    /** The picture over the page (the screen leaving, while it slides off). */
+    private val over = layer()
+    private val bar = ComposeView(activity).apply { setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow) }
+    private var bridge: Bridge? = null
+    private var onServerPage = true
+    private var webPage: () -> View? = { null }
+    private var chrome = ShellChrome(shown = false, minimised = false, add = false)
+    private var lastCapture = 0L
+    private var animator: ValueAnimator? = null
+    /** A push waiting for its page to be painted, and the time it gives up waiting. */
+    private var revealDue: Runnable? = null
+    /** A Back in progress (predictive or the edge swipe): how far, and whether the page is hidden under its picture. */
+    private var dragging = false
+    private var edge: EdgeSwipe? = null
+
+    /** The frame draws the chrome now. */
+    var hosted = false
+        private set
+
+    init {
+        root.addView(under, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        // The layers sit inside the root's padding (the system bars), as the page does.
+        under.visibility = View.GONE
+        over.visibility = View.GONE
+    }
+
+    private fun layer() = ImageView(activity).apply { scaleType = ImageView.ScaleType.FIT_XY; isClickable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+    /** A new bridge (a server, a new web view): its channel's messages drive the frame. */
+    fun attach(b: Bridge, web: () -> View?) {
+        bridge = b
+        webPage = web
+        stack.clear()
+        val ch = b.channel ?: return
+        ch.on("ready") { stack.clear(); update(force = true) }
+        ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
+        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
+        ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
+        // A locked or signed-out account leaves no picture of its pages behind (D5).
+        ch.on("locked") { forgetPictures() }
+        ch.on("signed-out") { forgetPictures() }
+        ch.subscribe("counts") { d ->
+            read(d) { ShellCounts.fromJson(it) }?.let { c ->
+                ui.inbox = c.inbox
+                ui.today = c.today
+                ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
+            }
+        }
+        bar.setContent {
+            ProvideKit(b.theme) {
+                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { tab(it, hold = true) }, onAdd = { intent("open-quick-add") })
+            }
+        }
+    }
+
+    /** Whether the web view shows the server's own pages (not a login wall or another site). */
+    fun serverPage(on: Boolean) {
+        if (onServerPage == on) return
+        onServerPage = on
+        update()
+    }
+
+    /** The window's width or the setting changed: work out the frame again, and tell the page. */
+    fun update(force: Boolean = false) {
+        val now = NavStack.framed(prefs.nativeScreens, activity.resources.configuration.screenWidthDp, onServerPage)
+        val changed = now != hosted
+        hosted = now
+        if (!now) settle()
+        showChrome()
+        if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
+    }
+
+    /** `memory-low`, a lock, a sign-out: the pictures go, the screens stay. */
+    fun forgetPictures() {
+        stack.forgetPictures()
+        if (!dragging && animator == null) { under.setImageDrawable(null); over.setImageDrawable(null) }
+    }
+
+    private fun showChrome() {
+        ui.shown = hosted && chrome.shown
+        ui.minimised = chrome.minimised
+        ui.add = chrome.add
+    }
+
+    private fun tab(t: ShellTab, hold: Boolean) {
+        capture(force = true)
+        channel()?.intent("tab", ShellTabPress(tab = t, hold = if (hold) true else null).toJson()) {}
+    }
+
+    private fun intent(name: String) {
+        capture(force = true)
+        channel()?.intent(name) {}
+    }
+
+    private fun channel(): SurfaceChannel? = bridge?.channel?.takeIf { it.connected }
+
+    // --- Moving between screens -------------------------------------------------------------
+
+    private fun navigated(n: ShellNavigated) {
+        val leaving = stack.top?.picture
+        val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
+        ui.current = FrameUi.tabOf(n.route)
+        if (n.painted == true) {
+            reveal()
+            // What the page looks like now, for the screen above it to slide over later.
+            page.postDelayed({ capture(force = true) }, Tokens.Duration.EMPHASIS.toLong())
+            return
+        }
+        if (!hosted || dragging || reduceMotion()) return
+        when (move) {
+            Move.PUSH -> if (leaving != null) push(leaving)
+            Move.POP -> if (leaving != null) pop(leaving)
+            Move.NONE -> {}
+        }
+    }
+
+    /** The new page slides in from the end over the old one, once it is painted, or after 250 ms. */
+    private fun push(leaving: Bitmap) {
+        settle()
+        under.setImageBitmap(leaving)
+        under.translationX = 0f
+        under.alpha = 1f
+        under.visibility = View.VISIBLE
+        page.translationX = width()
+        val due = Runnable { reveal() }
+        revealDue = due
+        page.postDelayed(due, REVEAL_WAIT_MS)
+    }
+
+    private fun reveal() {
+        val due = revealDue ?: return
+        revealDue = null
+        page.removeCallbacks(due)
+        animate(Tokens.Duration.EMPHASIS.toLong(), from = page.translationX / width(), to = 0f, onStep = { f ->
+            page.translationX = f * width()
+            under.translationX = -(1 - f) * width() * PARALLAX
+            under.alpha = 1 - (1 - f) * DIM
+        }) { settle() }
+    }
+
+    /** The leaving page, as a picture, slides off to the end over the page below. */
+    private fun pop(leaving: Bitmap) {
+        settle()
+        over.setImageBitmap(leaving)
+        over.translationX = 0f
+        over.visibility = View.VISIBLE
+        animate(Tokens.Duration.EMPHASIS.toLong(), from = 0f, to = 1f, onStep = { f -> over.translationX = f * width() }) { settle() }
+    }
+
+    // --- Back in progress: the predictive back gesture and the left-edge swipe -------------------
+
+    /** Whether Back now goes to a screen of the frame (else the app goes to the background). */
+    fun canGoBack(): Boolean = hosted && stack.below != null
+
+    /** A Back gesture starts: the page shows as its picture over the picture of the screen below. */
+    fun backStarted() {
+        if (!canGoBack() || reduceMotion()) return
+        val current = stack.top?.picture ?: return
+        settle()
+        dragging = true
+        over.setImageBitmap(current)
+        over.translationX = 0f
+        over.visibility = View.VISIBLE
+        under.setImageBitmap(stack.below?.picture)
+        under.translationX = -width() * PARALLAX
+        under.alpha = 1 - DIM
+        under.visibility = View.VISIBLE
+        page.alpha = 0f
+    }
+
+    /** How far the Back gesture went, 0 to 1. */
+    fun backProgress(fraction: Float) {
+        if (!dragging) return
+        val f = fraction.coerceIn(0f, 1f)
+        over.translationX = f * width()
+        under.translationX = -(1 - f) * width() * PARALLAX
+        under.alpha = 1 - (1 - f) * DIM
+    }
+
+    /** The gesture let go short: everything returns. */
+    fun backCancelled() {
+        if (!dragging) return
+        animate(Tokens.Duration.UI.toLong(), from = over.translationX / width(), to = 0f, onStep = ::backProgress) { dragging = false; settle() }
+    }
+
+    /** Back: the page leaves (from where the gesture left it), and the web app goes back. */
+    fun back() {
+        if (!dragging) {
+            capture(force = false)
+            goBack()
+            return
+        }
+        animate(Tokens.Duration.UI.toLong(), from = over.translationX / width(), to = 1f, onStep = ::backProgress) {
+            dragging = false
+            // The page below shows as its picture until the web app reports it painted.
+            revealDue = Runnable { settle() }.also { page.postDelayed(it, REVEAL_WAIT_MS) }
+            over.visibility = View.GONE
+        }
+        goBack()
+    }
+
+    /** The web app goes back; before its channel is up, the web view does. */
+    private fun goBack() {
+        val ch = channel()
+        if (ch != null) ch.intent("back") {} else (webPage() as? android.webkit.WebView)?.goBack()
+    }
+
+    /**
+     * The left edge (D2): within 20 dp, a swipe to the end goes back on a pushed screen and opens
+     * the menu at a tab's root. Returns true while the frame owns the touch.
+     */
+    fun touch(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) capture(force = false)
+        if (!hosted) return false
+        val density = activity.resources.displayMetrics.density
+        val e = edge
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> edge = if (ev.x - root.paddingLeft <= EDGE_DP * density) EdgeSwipe(ev.x, ev.y) else null
+            MotionEvent.ACTION_MOVE -> {
+                if (e == null) return false
+                val dx = ev.x - e.x
+                val dy = ev.y - e.y
+                if (!e.owned) {
+                    if (abs(dy) > SLOP_DP * density && abs(dy) > dx) { edge = null; return false }
+                    if (dx < SLOP_DP * density) return false
+                    e.owned = true
+                    if (canGoBack()) { backStarted(); e.back = dragging } else { channel()?.intent("open-drawer") {}; e.done = true }
+                }
+                if (e.back) backProgress(dx / width())
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                edge = null
+                if (e == null || !e.owned) return false
+                if (e.back) {
+                    val far = (ev.x - e.x) / width() > COMMIT_FRACTION
+                    if (far && ev.actionMasked == MotionEvent.ACTION_UP) back() else backCancelled()
+                }
+                return true
+            }
+        }
+        return false
+    }
+
+    private class EdgeSwipe(val x: Float, val y: Float) {
+        var owned = false
+        var back = false
+        var done = false
+    }
+
+    // --- Pictures and animation -------------------------------------------------------------
+
+    /** Keeps a picture of the page as it is now, for the screens that slide over it (at most every 300 ms unless [force]). */
+    private fun capture(force: Boolean) {
+        if (!hosted || dragging || animator != null || revealDue != null) return
+        val now = SystemClock.uptimeMillis()
+        if (!force && now - lastCapture < CAPTURE_EVERY_MS) return
+        lastCapture = now
+        val view = webPage() ?: return
+        val route = stack.top?.route ?: return
+        Snapshot.capture(activity.window, view) { b ->
+            // A picture taken while the page moved on belongs to no screen.
+            if (b != null && stack.top?.route == route) stack.keep(b)
+        }
+    }
+
+    /** Everything back in place: the page shown, the pictures hidden. */
+    private fun settle() {
+        animator?.cancel()
+        animator = null
+        revealDue?.let { page.removeCallbacks(it) }
+        revealDue = null
+        page.translationX = 0f
+        page.alpha = 1f
+        under.visibility = View.GONE
+        over.visibility = View.GONE
+        under.setImageDrawable(null)
+        over.setImageDrawable(null)
+    }
+
+    private fun animate(ms: Long, from: Float, to: Float, onStep: (Float) -> Unit, done: () -> Unit) {
+        animator?.cancel()
+        animator = ValueAnimator.ofFloat(from, to).apply {
+            duration = ms
+            interpolator = EASE
+            addUpdateListener { onStep(it.animatedValue as Float) }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                private var cancelled = false
+                override fun onAnimationCancel(animation: android.animation.Animator) { cancelled = true }
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    if (animator === animation) animator = null
+                    if (!cancelled) done()
+                }
+            })
+            start()
+        }
+    }
+
+    private fun width(): Float = page.width.toFloat().coerceAtLeast(1f)
+
+    private fun reduceMotion(): Boolean = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+    private inline fun <T> read(d: JSONObject?, parse: (JSONObject) -> T): T? = try { d?.let(parse) } catch (e: ContractException) { null }
+
+    companion object {
+        const val PICTURES = 8
+        /** How long a push waits for the new page's paint before it slides in anyway (D1). */
+        const val REVEAL_WAIT_MS = 250L
+        const val CAPTURE_EVERY_MS = 300L
+        const val EDGE_DP = 20f
+        const val SLOP_DP = 12f
+        const val COMMIT_FRACTION = 0.3f
+        /** The screen below moves a third of the way and is dimmed, as the platform's own pushes. */
+        const val PARALLAX = 0.3f
+        const val DIM = 0.15f
+        private val EASE = Tokens.Ease.CALM.let { PathInterpolator(it.x1, it.y1, it.x2, it.y2) }
+    }
+}

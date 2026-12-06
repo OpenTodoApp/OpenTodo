@@ -302,21 +302,27 @@ data class ShellNavigate(
     }
 }
 
-/** The `scroll` event: whether the page's scrolling minimises the tab bar, by the web app's own rule (app-shell "Phone navigation"). Sent on change only. */
-data class ShellScroll(
+/** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
+data class ShellChrome(
+    val shown: Boolean,
     val minimised: Boolean,
+    val add: Boolean,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
+        put("shown", shown)
         put("minimised", minimised)
+        put("add", add)
     }
 
     companion object {
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
-        fun fromJson(o: JSONObject): ShellScroll = ShellScroll(
-            minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellScroll.minimised"), "ShellScroll.minimised"),
+        fun fromJson(o: JSONObject): ShellChrome = ShellChrome(
+            shown = ContractJson.bool(ContractJson.need(o, "shown", "ShellChrome.shown"), "ShellChrome.shown"),
+            minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellChrome.minimised"), "ShellChrome.minimised"),
+            add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
         )
 
-        fun parse(json: String): ShellScroll = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellScroll"))
+        fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))
     }
 }
 

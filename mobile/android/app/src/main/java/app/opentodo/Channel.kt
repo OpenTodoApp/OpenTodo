@@ -88,10 +88,10 @@ class SurfaceChannel(private val newId: () -> String = { UUID.randomUUID().toStr
         post(ShellChannelMessage(id = id, kind = ShellChannelKind.INTENT, name = name, args = args))
     }
 
-    /** Sends one of the shell's events (`visible`, `hidden`, `memory-low`). */
-    fun event(name: String) {
+    /** Sends one of the shell's events (`visible`, `hidden`, `memory-low`, `frame` with its [data]). */
+    fun event(name: String, data: JSONObject? = null) {
         require(name in Contract.SHELL_EVENTS) { "not a shell event: $name" }
-        post(ShellChannelMessage(id = newId(), kind = ShellChannelKind.EVENT, name = name))
+        post(ShellChannelMessage(id = newId(), kind = ShellChannelKind.EVENT, name = name, data = data))
     }
 
     /** Listens for one of the page's events. */

@@ -306,8 +306,8 @@ describe('hosted in the native frame', () => {
   afterEach(() => { setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 }); vi.useRealTimers() })
 
   it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
-    const minimised: boolean[] = []
-    const offOut = setFrameOut({ scroll: (m) => void minimised.push(m), setting: () => {} })
+    const chrome: { shown: boolean; minimised: boolean; add: boolean }[] = []
+    const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
     setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!document.querySelector('#content') && frameActions() !== null, 'the hosted shell')
@@ -322,7 +322,8 @@ describe('hosted in the native frame', () => {
     Object.defineProperty(el, 'clientHeight', { value: 600, configurable: true })
     el.scrollTop = 80
     await act(async () => { el.dispatchEvent(new Event('scroll')) })
-    expect(minimised).toContain(true)
+    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true })
+    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true })
     await act(async () => { frameActions()!.tab('today', false) })
     await waitFor(() => location.pathname === '/today', 'Today open')
     await act(async () => { frameActions()!.openQuickAdd() })

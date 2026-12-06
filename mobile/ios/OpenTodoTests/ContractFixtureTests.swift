@@ -127,7 +127,9 @@ final class ContractFixtureTests: XCTestCase {
                 XCTAssertEqual(n.step, n.route == "/today" ? nil : .push, raw)
                 XCTAssertEqual(n.depth, n.route == "/today" ? nil : 2, raw)
             case .event where m.name == "frame": XCTAssertEqual(try XCTUnwrap(m.data).decode(ShellFrame.self).insetBottom, 64)
-            case .event where m.name == "scroll": XCTAssertTrue(try XCTUnwrap(m.data).decode(ShellScroll.self).minimised)
+            case .event where m.name == "chrome":
+                let c = try XCTUnwrap(m.data).decode(ShellChrome.self)
+                XCTAssertTrue(c.shown && c.minimised && !c.add)
             case .event where m.name == "frame-setting": XCTAssertFalse(try XCTUnwrap(m.data).decode(ShellFrameSetting.self).on)
             case .intent:
                 XCTAssertTrue(Contract.intents.contains(m.name ?? ""), raw)

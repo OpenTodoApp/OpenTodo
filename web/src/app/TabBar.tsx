@@ -21,7 +21,7 @@ import { nextTimedToday, useTabCounts } from './tabCounts'
 import { openTaskPage } from './taskTrail'
 import { navigate, type Route } from './router'
 import { TAB_FRAME, TAB_HEIGHT, tabBarFrame } from './phoneFrame'
-import { reportMinimised, setFrameActions } from './nativeFrame'
+import { type FrameChrome, reportChrome, setFrameActions } from './nativeFrame'
 
 /** The bar's height (a 56 px tab and its 4 px padding each side) and the 8 px it floats above the safe area. */
 export const TAB_BAR_HEIGHT_REM = 4
@@ -166,7 +166,7 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
  * button: this hands it what the web ones do, reports the bar's minimising from the page's
  * scroll, and keeps the room the native bar takes under the last row (`--tab-bar-h`).
  */
-export function FramedChrome({ onSearch, onDrawer, onQuickAdd, minimised, insetBottom }: { onSearch: () => void; onDrawer: () => void; onQuickAdd: () => void; minimised: boolean; insetBottom: number }) {
+export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBottom }: { onSearch: () => void; onDrawer: () => void; onQuickAdd: () => void; chrome: FrameChrome; insetBottom: number }) {
   const { tap, holds } = useTabActions(onSearch)
   const latest = useRef({ tap, holds, onDrawer, onQuickAdd })
   latest.current = { tap, holds, onDrawer, onQuickAdd }
@@ -175,11 +175,13 @@ export function FramedChrome({ onSearch, onDrawer, onQuickAdd, minimised, insetB
     openDrawer: () => latest.current.onDrawer(),
     openQuickAdd: () => latest.current.onQuickAdd(),
   }), [])
-  useLayoutEffect(() => { reportMinimised(minimised) }, [minimised])
+  const { shown, minimised, add } = chrome
+  useLayoutEffect(() => { reportChrome({ shown, minimised, add }) }, [shown, minimised, add])
+  // The room under the last row: the native bar's, where it is shown.
   useLayoutEffect(() => {
     const root = document.documentElement.style
-    root.setProperty('--tab-bar-h', `${insetBottom}px`)
+    root.setProperty('--tab-bar-h', `${shown ? insetBottom : 0}px`)
     return () => void root.removeProperty('--tab-bar-h')
-  }, [insetBottom])
+  }, [shown, insetBottom])
   return null
 }

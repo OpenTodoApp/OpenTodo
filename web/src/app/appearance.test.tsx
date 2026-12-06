@@ -326,7 +326,7 @@ describe('Appearance → Native screens (native-chrome-android 1.4)', () => {
 
   it('in an app with the frame it is off by default; turning it on asks the app, which answers with the new state', async () => {
     const asked: boolean[] = []
-    const off = setFrameOut({ scroll: () => {}, setting: (on) => void asked.push(on) })
+    const off = setFrameOut({ chrome: () => {}, setting: (on) => void asked.push(on) })
     setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 })
     const r = await render(<AppearanceSection />)
     await waitFor(() => !!document.querySelector('#appearance-native-screens-switch'), 'the Native screens switch')

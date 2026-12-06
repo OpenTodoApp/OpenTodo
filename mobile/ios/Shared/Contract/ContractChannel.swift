@@ -275,12 +275,16 @@ public struct ShellNavigate: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// The `scroll` event: whether the page's scrolling minimises the tab bar, by the web app's own rule (app-shell "Phone navigation"). Sent on change only.
-public struct ShellScroll: Codable, Equatable, Sendable, ContractValidating {
+/// The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only.
+public struct ShellChrome: Codable, Equatable, Sendable, ContractValidating {
+    public var shown: Bool
     public var minimised: Bool
+    public var add: Bool
 
-    public init(minimised: Bool) {
+    public init(shown: Bool, minimised: Bool, add: Bool) {
+        self.shown = shown
         self.minimised = minimised
+        self.add = add
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

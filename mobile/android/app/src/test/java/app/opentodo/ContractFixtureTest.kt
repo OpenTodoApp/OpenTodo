@@ -5,13 +5,13 @@ import app.opentodo.contract.ContractException
 import app.opentodo.contract.ShellChannelKind
 import app.opentodo.contract.ShellChannelMessage
 import app.opentodo.contract.ShellCounts
+import app.opentodo.contract.ShellChrome
 import app.opentodo.contract.ShellFrame
 import app.opentodo.contract.ShellFrameSetting
 import app.opentodo.contract.ShellIntentResult
 import app.opentodo.contract.ShellNavStep
 import app.opentodo.contract.ShellNavigate
 import app.opentodo.contract.ShellNavigated
-import app.opentodo.contract.ShellScroll
 import app.opentodo.contract.ShellTab
 import app.opentodo.contract.ShellTabPress
 import app.opentodo.contract.ShellFileChunk
@@ -182,7 +182,7 @@ class ContractFixtureTest {
                     assertEquals(raw, if (n.route == "/today") null else 2L, n.depth)
                 }
                 m.kind == ShellChannelKind.EVENT && m.name == "frame" -> assertEquals(64L, ShellFrame.fromJson(m.data!!).insetBottom)
-                m.kind == ShellChannelKind.EVENT && m.name == "scroll" -> assertTrue(ShellScroll.fromJson(m.data!!).minimised)
+                m.kind == ShellChannelKind.EVENT && m.name == "chrome" -> ShellChrome.fromJson(m.data!!).let { assertTrue(it.shown && it.minimised && !it.add) }
                 m.kind == ShellChannelKind.EVENT && m.name == "frame-setting" -> assertEquals(false, ShellFrameSetting.fromJson(m.data!!).on)
                 m.kind == ShellChannelKind.INTENT -> {
                     assertTrue(raw, m.name in Contract.INTENTS)
