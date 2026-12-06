@@ -201,7 +201,7 @@ What you need: the iPhone with the OpenTodo app from TestFlight (rows marked *ap
 | `phone-triage` 6.1 | Process the Inbox on a phone | 10 min | |
 | `phone-split-planning` 4.1 | Plan an Inbox into a day by tapping and by dragging, on the iPhone and on Android | 10 min | |
 | `phone-delight` 4.4 | The screenshots of each item at 390 px in both themes | 5 min | |
-| `native-kit` 6.1 | The two kit contact sheets (`contact-sheet.png` in the `kit-gallery-android` and `kit-gallery-ios` artifacts of the pull request's CI run): does each part look like the web app's, in both themes and at the largest text | 5 min | |
+| `native-kit` 6.1 | The two kit contact sheets (`contact-sheet.png` in the `kit-gallery-android` and `kit-gallery-ios` artifacts of the pull request's CI run): does each part look like the web app's, in both themes and at the largest text | 5 min | 2026-12-05, on the two contact sheets of CI run 47566730068: "mi sembra tutto ok" |
 
 ### Not run: no hardware yet
 

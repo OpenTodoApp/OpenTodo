@@ -34,10 +34,11 @@ The web app turns off its edge swipe, page transitions and `TabBar` when hosted.
 
 ### D3. Hosted mode in the web app
 
-- The web app is hosted when the channel is open and the shell sent `frame: { tabs: true, back: true }` with `visible`. Hosted mode is a module-level flag read by `phoneFrame.tsx`, `TabBar.tsx`, the router's transition hook and the edge swipe. Each keeps its browser behaviour when the flag is off.
-- The page keeps reserving the tab bar's footprint under the last row (the "last row is readable" scenario). The frame sends its bar's height in `frame.insets`, so the CSS variable the reservation uses follows the native bar.
-- The minimising of the tab bar is driven by the page's scroll: the web app already computes the direction (`useScrollDirection.ts`) and sends `scroll { direction, atEnd }` events to the frame at most every 100 ms.
-- `navigated { route, title, depth, canGoBack, painted }`: `depth` 0 for a tab root (Inbox, Today, Upcoming and the drawer's destinations), more for pushed pages. The frame maps `depth` changes to push, pop or replace.
+- The web app is hosted when the shell lists `frame` and sends the shell event `frame { setting, hosted, insetBottom }`: `setting` is the switch on this device, `hosted` says the frame draws the chrome now (on, and the window narrow enough, D7), `insetBottom` the room its bar takes in CSS pixels. `web/src/app/nativeFrame.ts` holds that state. The web app calls it "framed", because "hosted" already names a hosted server in Settings. While framed, `Shell.tsx` leaves out `TabBar` and the add button, `pageTransition.ts` applies route changes at once and `edgeWatch.ts` turns its edge swipe off. Each keeps its browser behaviour otherwise.
+- The page keeps reserving the bar's footprint under the last row (the "last row is readable" scenario): `--tab-bar-h` is set to `insetBottom`.
+- The tab bar's rules stay in the web app: where it shows (not on the task page, not under a sheet), when scrolling minimises it (`useScrollDirection.ts`: 24 px down, back on scroll up, at the end or after 600 ms) and where the add button is offered. The page sends `chrome { shown, minimised, add }` when any of them changes, instead of a throttled `scroll { direction, atEnd }`, so each rule exists once and the native bar never covers a sheet.
+- `navigated { route, title, canGoBack, depth, step, painted }`. `depth` is `routeDepth` (the depth the web transitions already use: lists 0, Settings 1 to 3, a task 2). `step` is how the web history moved (`push`, `pop` or `replace`), so the frame mirrors the web history exactly rather than guessing from depth: a project opened from a task is a push to depth 0. Each route is reported twice: `painted: false` once its effects ran, `painted: true` two frames later. An encrypted account's reports carry no title.
+- Intents: `navigate { route }`, `back` (`history.back()`), `tab { tab, hold }`, `open-drawer` and `open-quick-add`. `tab` runs the web tab bar's own tap and hold code (`useTabActions`), so the holds are not written twice. Without the shell mounted they answer `not-found`.
 
 ### D4. The tab bar in Compose
 
@@ -45,15 +46,21 @@ The bar follows `app-shell` "Phone navigation" exactly. It floats as a capsule i
 
 ### D5. Cold start
 
-1. The activity draws the frame with the stored theme, the tab bar with the last counts, and the last root screen's snapshot (stored on stop, under the widget publication's rules for encrypted accounts: no snapshot is stored while the account is locked, and none is shown before unlock).
+1. The activity draws the frame with the stored theme, the tab bar with the last counts, and the last root screen's snapshot, in place of the launch screen. The snapshot is stored on stop (`frame/ColdStart.kt`, a JPEG in the app's files and its counts in `Prefs`), for the server it was taken on only. An encrypted account keeps none: the shell cannot know before the page loads whether it will start locked, so `counts` says `encrypted` and the shell keeps no picture of such an account's pages. A lock, a sign-out and a server change delete it.
 2. The web view loads behind it, as today.
 3. On `navigated` with `painted: true`, the snapshot crossfades to the live page.
 
-The time from the launcher tap to the first frame, and to `painted`, are measured with Macrobenchmark on the CI emulator and by hand on both phones, and recorded below. If `painted` exceeds 1.5 s on the slowest phone, the umbrella's "headless entry" risk becomes a task of `native-today-android`.
+The time from the launcher tap to the first frame, and to `painted`, are measured with `am start -W` (its `TotalTime` ends at the first drawn frame, which the launch screen holds until the page paints or the cold picture is up): on the CI emulator by `FrameTimingTest`, which prints its figures in the job summary, and by hand on both phones, and recorded below. A Macrobenchmark module was weighed and left out: on the emulator, which draws in software with animations off, its figures would say no more than `am start -W`, and it would be a second Gradle module to keep; the phones' figures decide the budget. Push and pop frame times come from `adb shell dumpsys gfxinfo app.opentodo` after ten pushes and pops on each phone. If `painted` exceeds 1.5 s on the slowest phone, the umbrella's "headless entry" risk becomes a task of `native-today-android`.
+
+| Where | Launch to first frame, no picture | Launch to first frame, from the picture | Push / pop frames (90th percentile) |
+| --- | --- | --- | --- |
+| CI emulator (API 34, software drawing, warm process, median of 3) | 269 ms | 176 ms | not measured: animations off |
+| Owner's phone 1 | to measure | to measure | to measure |
+| Owner's phone 2 | to measure | to measure | to measure |
 
 ### D6. The switch
 
-`Native screens (beta)` lives in Settings → Appearance, in the web app, shown when the channel is open and the shell lists `frame`. Turning it on or off sends `frame-setting { on }`. The shell stores it in `SharedPreferences` and recreates the activity's content. It is never synced, because it describes this device's app.
+`Native screens (beta)` lives in Settings → Appearance, in the web app, shown when the channel is open and the shell lists `frame`. Turning it on or off sends the page event `frame-setting { on }`; the shell answers with a new `frame` event, which moves the switch. The shell stores it in `SharedPreferences` and recreates the activity's content. It is never synced, because it describes this device's app.
 
 ### D7. Widths
 

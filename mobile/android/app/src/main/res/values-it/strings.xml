@@ -101,4 +101,12 @@
     <string name="focus_resume">Riprendi</string>
     <string name="focus_done">Sessione finita</string>
     <string name="focus_break_over">Pausa finita</string>
+    <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_search">Cerca</string>
+    <string name="frame_add_task">Aggiungi attività</string>
+    <string name="frame_tabs">Destinazioni principali</string>
+    <plurals name="frame_tasks">
+        <item quantity="one">%d attività</item>
+        <item quantity="other">%d attività</item>
+    </plurals>
 </resources>

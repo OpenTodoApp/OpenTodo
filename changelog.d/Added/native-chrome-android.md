@@ -1,0 +1,1 @@
+- **Native screens (beta) in the Android app.** In Settings → Appearance → Theme, the app can draw the tab bar and the moves between screens itself: a task slides in over the list, and the back gesture previews the screen you return to. It is off at first, applies to this phone only, and keeps the usual look on tablets and open foldables.

@@ -7959,5 +7959,7 @@
   "last used {time}": "آخر استخدام {time}",
   "“{text}” is not a website address such as https://example.com": "«{text}» ليس عنوان موقع مثل https://example.com",
   "Native channel": "القناة الأصلية",
-  "Dropped messages: {list}": "الرسائل المُسقطة: {list}"
+  "Dropped messages: {list}": "الرسائل المُسقطة: {list}",
+  "Native screens (beta)": "شاشات أصلية (تجريبي)",
+  "The app draws the tab bar and page transitions itself, on this device.": "يرسم التطبيق شريط التبويبات وانتقالات الصفحات بنفسه على هذا الجهاز."
 }
