@@ -73,18 +73,25 @@ data class WearSnapshot(
         val id: String,
         val name: String,
         val color: String? = null,
+        val workspaceId: String? = null,
     )
 
-    /** Display label for priority 1..4 respecting custom account priority names (e.g. "P1 · Must" or "P1"). */
-    fun priorityLabel(level: Int): String {
+    /** Default workspace id (marked default/personal, else first workspace, else null). */
+    fun defaultWorkspaceId(): String? =
+        workspaces.firstOrNull { it.isDefault }?.id ?: workspaces.firstOrNull()?.id
+
+    /** Display label for priority 1..4 respecting custom account priority names (level 4 defaults to No priority). */
+    fun priorityLabel(level: Int, noPriorityLabel: String = "No priority"): String {
         val custom = priorityNames.getOrNull(level - 1)?.trim().orEmpty()
-        return if (custom.isNotEmpty()) "P$level · $custom" else "P$level"
+        if (custom.isNotEmpty()) return "P$level · $custom"
+        return if (level == 4) noPriorityLabel else "P$level"
     }
 
-    /** Short display label for summaries (custom name if set, else "P1".."P4"). */
-    fun priorityShortLabel(level: Int): String {
+    /** Short display label for summaries (custom name if set, else "P1".."P3", or [noPriorityLabel] for 4). */
+    fun priorityShortLabel(level: Int, noPriorityLabel: String = "No priority"): String {
         val custom = priorityNames.getOrNull(level - 1)?.trim().orEmpty()
-        return custom.ifEmpty { "P$level" }
+        if (custom.isNotEmpty()) return custom
+        return if (level == 4) noPriorityLabel else "P$level"
     }
 
     /** Identifies a built-in list, custom saved view, or project across the app, Tiles, and Complications. */
@@ -367,7 +374,12 @@ data class WearSnapshot(
                     val l = rawLabels.optJSONObject(i) ?: continue
                     val id = l.optString("id").takeIf { it.isNotEmpty() } ?: continue
                     val name = text(l, "name", 60) ?: continue
-                    labels += LabelItem(id = id, name = name, color = text(l, "color", 20))
+                    labels += LabelItem(
+                        id = id,
+                        name = name,
+                        color = text(l, "color", 20),
+                        workspaceId = text(l, "workspaceId", 100),
+                    )
                     if (labels.size >= 40) break
                 }
             }

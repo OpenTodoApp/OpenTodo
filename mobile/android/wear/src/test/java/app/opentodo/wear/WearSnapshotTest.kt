@@ -95,12 +95,16 @@ class WearSnapshotTest {
 
         val snap = WearSnapshot.parse(raw)!!
         assertEquals(2, snap.workspaces.size)
+        assertEquals("w1", snap.defaultWorkspaceId())
         assertEquals(1, snap.projects.size)
         assertEquals(1, snap.views.size)
         assertEquals(1, snap.labels.size)
         assertEquals("P1 · Must", snap.priorityLabel(1))
         assertEquals("P3", snap.priorityLabel(3))
+        assertEquals("P4 · Later", snap.priorityLabel(4))
         assertEquals("Later", snap.priorityShortLabel(4))
+        val noCustomP4 = snap.copy(priorityNames = listOf("Must", "", "", ""))
+        assertEquals("No priority", noCustomP4.priorityLabel(4))
         assertEquals(2, snap.customTargets().size)
 
         val projResolved = snap.resolveTarget(WearSnapshot.ViewTarget(WearSnapshot.ViewTarget.KIND_PROJECT, "p1", "Home"), setOf("pt1"), emptyMap())

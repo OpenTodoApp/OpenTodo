@@ -44,15 +44,14 @@
     <string name="wear_add_to_inbox">In Eingang</string>
     <string name="wear_add_save">Speichern</string>
     <string name="wear_add_date">Datum</string>
-    <string name="wear_add_no_date">Kein Datum (Eingang)</string>
+    <string name="wear_add_no_date">Kein Datum</string>
     <string name="wear_add_tomorrow">Morgen</string>
     <string name="wear_add_next_week">Nächste Woche</string>
     <string name="wear_add_priority">Priorität</string>
+    <string name="wear_add_no_priority">Keine Priorität</string>
     <string name="wear_add_workspace">Workspace</string>
-    <string name="wear_add_all_workspaces">Alle</string>
     <string name="wear_add_project">Projekt</string>
     <string name="wear_add_labels">Labels</string>
     <string name="wear_add_none">Keine</string>
     <string name="wear_done">Fertig</string>
-    <string name="wear_cancel">Abbrechen</string>
 </resources>

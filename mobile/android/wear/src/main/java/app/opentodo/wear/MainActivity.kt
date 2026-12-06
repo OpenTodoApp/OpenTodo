@@ -9,6 +9,7 @@ import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -947,7 +948,8 @@ private fun QuickAddComposerScreen(
     var dueToken by remember { mutableStateOf<String?>(null) }
     var dueLabel by remember { mutableStateOf<String?>(null) }
     var priority by remember { mutableIntStateOf(4) }
-    var workspaceId by remember { mutableStateOf<String?>(null) }
+    val defaultWsId = remember(snapshot) { snapshot?.defaultWorkspaceId() }
+    var workspaceId by remember(defaultWsId) { mutableStateOf(defaultWsId) }
     var projectName by remember { mutableStateOf<String?>(null) }
     var selectedLabels by remember { mutableStateOf<Set<String>>(emptySet()) }
 
@@ -957,13 +959,25 @@ private fun QuickAddComposerScreen(
     val visibleProjects = remember(allProjects, workspaceId) {
         if (workspaceId == null) allProjects else allProjects.filter { it.workspaceId == null || it.workspaceId == workspaceId }
     }
+    val visibleLabels = remember(allLabels, workspaceId) {
+        if (workspaceId == null) allLabels else allLabels.filter { it.workspaceId == null || it.workspaceId == workspaceId }
+    }
+
+    // Native Wear OS swipe-right / back navigation closes the active submenu or the composer.
+    BackHandler(enabled = true) {
+        if (submenu != ComposerSubmenu.NONE) {
+            submenu = ComposerSubmenu.NONE
+        } else {
+            onCancel()
+        }
+    }
 
     val inboxLabel = stringResource(R.string.wear_inbox)
     val todayLabel = stringResource(R.string.wear_today)
     val tomorrowLabel = stringResource(R.string.wear_add_tomorrow)
     val nextWeekLabel = stringResource(R.string.wear_add_next_week)
     val noDateLabel = stringResource(R.string.wear_add_no_date)
-    val allWsLabel = stringResource(R.string.wear_add_all_workspaces)
+    val noPrioLabel = stringResource(R.string.wear_add_no_priority)
     val noneLabel = stringResource(R.string.wear_add_none)
 
     fun prioColor(p: Int): Color = when (p) {
@@ -973,8 +987,8 @@ private fun QuickAddComposerScreen(
         else -> Priority4
     }
 
-    fun prioLabel(p: Int): String = snapshot?.priorityLabel(p) ?: "P$p"
-    fun prioShort(p: Int): String = snapshot?.priorityShortLabel(p) ?: "P$p"
+    fun prioLabel(p: Int): String = snapshot?.priorityLabel(p, noPrioLabel) ?: if (p == 4) noPrioLabel else "P$p"
+    fun prioShort(p: Int): String = snapshot?.priorityShortLabel(p, noPrioLabel) ?: if (p == 4) noPrioLabel else "P$p"
 
     when (submenu) {
         ComposerSubmenu.DATE -> {
@@ -1036,19 +1050,6 @@ private fun QuickAddComposerScreen(
                 header = stringResource(R.string.wear_add_workspace),
                 onBack = { submenu = ComposerSubmenu.NONE },
             ) { subSpec ->
-                item(key = "ws-all") {
-                    OptionChip(
-                        label = allWsLabel,
-                        selected = workspaceId == null,
-                        transformation = SurfaceTransformation(subSpec),
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
-                        onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            workspaceId = null
-                            submenu = ComposerSubmenu.NONE
-                        },
-                    )
-                }
                 items(workspaces, key = { "ws-${it.id}" }) { ws ->
                     OptionChip(
                         label = ws.name,
@@ -1061,6 +1062,9 @@ private fun QuickAddComposerScreen(
                             if (projectName != null && allProjects.none { it.name == projectName && (it.workspaceId == null || it.workspaceId == ws.id) }) {
                                 projectName = null
                             }
+                            selectedLabels = selectedLabels.filter { sel ->
+                                allLabels.any { it.name == sel && (it.workspaceId == null || it.workspaceId == ws.id) }
+                            }.toSet()
                             submenu = ComposerSubmenu.NONE
                         },
                     )
@@ -1110,7 +1114,7 @@ private fun QuickAddComposerScreen(
                 doneLabel = stringResource(R.string.wear_done),
                 onBack = { submenu = ComposerSubmenu.NONE },
             ) { subSpec ->
-                items(allLabels, key = { "lbl-${it.id}" }) { lbl ->
+                items(visibleLabels, key = { "lbl-${it.id}" }) { lbl ->
                     val active = lbl.name in selectedLabels
                     OptionChip(
                         label = (if (active) "✓ @" else "@") + lbl.name,
@@ -1266,11 +1270,11 @@ private fun QuickAddComposerScreen(
 
                 if (workspaces.size > 1) {
                     item(key = "row-ws") {
-                        val wsName = workspaces.firstOrNull { it.id == workspaceId }?.name ?: allWsLabel
+                        val wsName = workspaces.firstOrNull { it.id == workspaceId }?.name ?: workspaces.first().name
                         SubmenuTriggerRow(
                             label = stringResource(R.string.wear_add_workspace),
                             value = wsName,
-                            active = workspaceId != null,
+                            active = workspaceId != null && workspaceId != defaultWsId,
                             transformation = SurfaceTransformation(spec),
                             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                             onClick = { submenu = ComposerSubmenu.WORKSPACE },
@@ -1291,7 +1295,7 @@ private fun QuickAddComposerScreen(
                     }
                 }
 
-                if (allLabels.isNotEmpty()) {
+                if (visibleLabels.isNotEmpty()) {
                     item(key = "row-labels") {
                         val lblText = if (selectedLabels.isEmpty()) noneLabel else selectedLabels.joinToString(", ") { "@$it" }
                         SubmenuTriggerRow(
@@ -1302,16 +1306,6 @@ private fun QuickAddComposerScreen(
                             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                             onClick = { submenu = ComposerSubmenu.LABELS },
                         )
-                    }
-                }
-
-                item(key = "composer-cancel") {
-                    FilledTonalButton(
-                        onClick = onCancel,
-                        transformation = SurfaceTransformation(spec),
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                    ) {
-                        Text(text = stringResource(R.string.wear_cancel), fontSize = 12.sp)
                     }
                 }
             }
@@ -1390,26 +1384,33 @@ private fun ComposerPickerSubmenu(
     AppScaffold {
         ScreenScaffold(
             scrollState = listState,
-            contentPadding = PaddingValues(top = 24.dp, bottom = 58.dp, start = 10.dp, end = 10.dp),
+            contentPadding = PaddingValues(
+                top = 24.dp,
+                bottom = if (doneLabel != null) 58.dp else 28.dp,
+                start = 10.dp,
+                end = 10.dp,
+            ),
             edgeButton = {
-                EdgeButton(
-                    onClick = onBack,
-                    buttonSize = EdgeButtonSize.Small,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (doneLabel != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = if (doneLabel != null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
-                    modifier = Modifier.scrollable(
-                        state = listState,
-                        orientation = Orientation.Vertical,
-                        reverseDirection = true,
-                    ),
-                ) {
-                    Text(
-                        text = doneLabel ?: stringResource(R.string.wear_cancel),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
+                if (doneLabel != null) {
+                    EdgeButton(
+                        onClick = onBack,
+                        buttonSize = EdgeButtonSize.Small,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                        modifier = Modifier.scrollable(
+                            state = listState,
+                            orientation = Orientation.Vertical,
+                            reverseDirection = true,
+                        ),
+                    ) {
+                        Text(
+                            text = doneLabel,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
             },
         ) { contentPadding ->
