@@ -3,7 +3,8 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWorkspaceInboxes, shellWorkspaces, widgetTasks } from './shellPublish'
+import { Partition } from './workspaces'
 import { progressMap } from './subtasks'
 import type { Reminder, Task, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
@@ -470,5 +471,62 @@ describe('external links in a shell', () => {
     expect(window.open('https://sso.example/login', '_blank')).toBeNull()
     expect(openExternal).toHaveBeenCalledWith('https://sso.example/login')
     off()
+  })
+})
+
+describe('workspace-scoped widget publication (android-view-widget)', () => {
+  const wsState: WorkspaceState = {
+    current: 'w-personal',
+    defaultId: 'w-personal',
+    list: [
+      { id: 'w-personal', name: 'Personal', personal: true, role: 'owner' } as WorkspaceState['list'][number],
+      { id: 'w-work', name: 'Work', personal: false, role: 'owner' } as WorkspaceState['list'][number],
+    ],
+  }
+
+  it('publishes workspaceId on Today, Upcoming, Projects, and per-workspace Inboxes when unlocked', () => {
+    const projects = [
+      { id: 'p-work', name: 'Roadmap', parent_id: null, position: 1, archived: false, deleted_at: null, workspace_id: 'w-work' } as Project,
+    ]
+    const tasks = [
+      task('t-personal', { title: 'Buy milk', due: { date: '2026-04-20' } }),
+      task('t-work', { title: 'Ship feature', project_id: 'p-work', due: { date: '2026-04-20' } }),
+      task('t-up', { title: 'Review', project_id: 'p-work', due: { date: '2026-04-22' } }),
+      task('i-personal', { title: 'Sort mail' }),
+      task('i-work', { title: 'Triage PR', workspace_id: 'w-work' }),
+    ]
+    const partition = new Partition(wsState.defaultId, wsState.list.map((w) => w.id), projects, tasks)
+
+    const today = shellWidget(tasks, '2026-04-20', 1000, false, null, projects, undefined, partition)
+    expect(today.tasks.find((r) => r.id === 't-personal')?.workspaceId).toBe('w-personal')
+    expect(today.tasks.find((r) => r.id === 't-work')?.workspaceId).toBe('w-work')
+
+    const up = shellUpcoming(tasks, '2026-04-20', false, null, projects, undefined, partition)
+    expect(up.tasks.find((r) => r.id === 't-up')?.workspaceId).toBe('w-work')
+
+    const projs = shellProjects(tasks, projects, false, undefined, partition)
+    expect(projs[0].workspaceId).toBe('w-work')
+
+    expect(shellWorkspaces(wsState, false)).toEqual([
+      { id: 'w-personal', name: 'Personal', default: true },
+      { id: 'w-work', name: 'Work' },
+    ])
+    const inboxes = shellWorkspaceInboxes(tasks, tasks, false, { workspaces: wsState, projects })
+    expect(inboxes).toEqual([
+      { workspaceId: 'w-personal', count: 1, tasks: [{ id: 'i-personal', title: 'Sort mail', priority: 4 }] },
+      { workspaceId: 'w-work', count: 1, tasks: [{ id: 'i-work', title: 'Triage PR', priority: 4 }] },
+    ])
+  })
+
+  it('omits names and rows while locked', () => {
+    const tasks = [task('i-work', { title: 'Secret', workspace_id: 'w-work' })]
+    expect(shellWorkspaces(wsState, true)).toEqual([
+      { id: 'w-personal', default: true },
+      { id: 'w-work' },
+    ])
+    expect(shellWorkspaceInboxes(tasks, tasks, true, { workspaces: wsState })).toEqual([
+      { workspaceId: 'w-personal', count: 0, tasks: [] },
+      { workspaceId: 'w-work', count: 1, tasks: [] },
+    ])
   })
 })

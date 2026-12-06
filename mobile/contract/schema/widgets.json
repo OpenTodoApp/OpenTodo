@@ -42,6 +42,10 @@
         "project": {
           "type": "string"
         },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 200
+        },
         "priority": {
           "type": "integer"
         },
@@ -85,6 +89,10 @@
         },
         "project": {
           "type": "string"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 200
         },
         "priority": {
           "type": "integer"
@@ -285,6 +293,10 @@
         "name": {
           "type": "string"
         },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 200
+        },
         "count": {
           "type": "integer"
         },
@@ -303,6 +315,54 @@
       ],
       "additionalProperties": false,
       "x-since": 0
+    },
+    "ShellWidgetWorkspace": {
+      "description": "One workspace for workspace-scoped widgets (android-view-widget D1). Locked: id only, no name.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string"
+        },
+        "default": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellWidgetWorkspaceInbox": {
+      "description": "One workspace's Inbox slice for workspace-scoped widgets (android-view-widget D1). Locked: workspaceId and count, no rows.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "count": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetInboxRow"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "workspaceId",
+        "count",
+        "tasks"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
     },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",
@@ -387,6 +447,20 @@
             "$ref": "#/$defs/ShellWidgetProject"
           },
           "maxItems": 50
+        },
+        "workspaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetWorkspace"
+          },
+          "maxItems": 50
+        },
+        "workspaceInboxes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetWorkspaceInbox"
+          },
+          "maxItems": 20
         },
         "deadlineDates": {
           "const": true,

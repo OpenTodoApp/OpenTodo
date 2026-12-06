@@ -119,4 +119,10 @@
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
     <string name="widget_menu_open">Openen in OpenTodo</string>
+    <string name="widget_view">Weergave</string>
+    <string name="widget_view_description">Taken uit elke werkruimte en weergave</string>
+    <string name="widget_view_choose">Weergave kiezen</string>
+    <string name="widget_view_workspace">Werkruimte</string>
+    <string name="widget_view_all_workspaces">Alle werkruimten</string>
+    <string name="widget_view_section">Weergave</string>
 </resources>

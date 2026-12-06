@@ -1876,6 +1876,10 @@ export const DEFS: Record<string, Node> = {
       "project": {
         "type": "string"
       },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      },
       "priority": {
         "type": "integer"
       },
@@ -1918,6 +1922,10 @@ export const DEFS: Record<string, Node> = {
       },
       "project": {
         "type": "string"
+      },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
       },
       "priority": {
         "type": "integer"
@@ -2110,6 +2118,10 @@ export const DEFS: Record<string, Node> = {
       "name": {
         "type": "string"
       },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      },
       "count": {
         "type": "integer"
       },
@@ -2128,6 +2140,52 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 0
+  },
+  "ShellWidgetWorkspace": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "default": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellWidgetWorkspaceInbox": {
+    "type": "object",
+    "properties": {
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "count": {
+        "type": "integer"
+      },
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetInboxRow"
+        },
+        "maxItems": 50
+      }
+    },
+    "required": [
+      "workspaceId",
+      "count",
+      "tasks"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -2207,6 +2265,20 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellWidgetProject"
         },
         "maxItems": 50
+      },
+      "workspaces": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetWorkspace"
+        },
+        "maxItems": 50
+      },
+      "workspaceInboxes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetWorkspaceInbox"
+        },
+        "maxItems": 20
       },
       "deadlineDates": {
         "const": true

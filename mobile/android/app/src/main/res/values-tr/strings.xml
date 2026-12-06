@@ -119,4 +119,10 @@
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
     <string name="widget_menu_open">OpenTodo’da aç</string>
+    <string name="widget_view">Görünüm</string>
+    <string name="widget_view_description">Herhangi bir çalışma alanından ve görünümden görevler</string>
+    <string name="widget_view_choose">Görünüm seç</string>
+    <string name="widget_view_workspace">Çalışma alanı</string>
+    <string name="widget_view_all_workspaces">Tüm çalışma alanları</string>
+    <string name="widget_view_section">Görünüm</string>
 </resources>
