@@ -778,6 +778,7 @@ export interface ShellWidgetTodayRow {
   date?: string
   due?: string
   project?: string
+  workspaceId?: string
   priority: number
   overdue: boolean
   deadline?: string
@@ -792,6 +793,7 @@ export interface ShellWidgetUpcomingRow {
   time?: string
   due?: string
   project?: string
+  workspaceId?: string
   priority: number
   deadline?: string
   subtasks?: ShellWidgetSubtasks
@@ -867,8 +869,23 @@ export interface ShellWidgetInbox {
 export interface ShellWidgetProject {
   id: string
   name?: string
+  workspaceId?: string
   count: number
   tasks: ShellWidgetProjectRow[]
+}
+
+/** One workspace for workspace-scoped widgets (android-view-widget D1). Locked: id only, no name. */
+export interface ShellWidgetWorkspace {
+  id: string
+  name?: string
+  default?: boolean
+}
+
+/** One workspace's Inbox slice for workspace-scoped widgets (android-view-widget D1). Locked: workspaceId and count, no rows. */
+export interface ShellWidgetWorkspaceInbox {
+  workspaceId: string
+  count: number
+  tasks: ShellWidgetInboxRow[]
 }
 
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
@@ -898,6 +915,8 @@ export interface ShellWidgetData {
   projects?: ShellWidgetProject[]
   /** The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app. */
   views?: ShellWidgetProject[]
+  workspaces?: ShellWidgetWorkspace[]
+  workspaceInboxes?: ShellWidgetWorkspaceInbox[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
@@ -1071,6 +1090,8 @@ export const SINCE = {
   ShellWidgetCalendarItem: 2,
   ShellWidgetInbox: 0,
   ShellWidgetProject: 0,
+  ShellWidgetWorkspace: 1,
+  ShellWidgetWorkspaceInbox: 1,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,
