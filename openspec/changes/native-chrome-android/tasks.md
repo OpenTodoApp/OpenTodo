@@ -11,15 +11,15 @@ Web tasks run `npm test` and `npm run build` in `web/`, plus `make shots` at 390
 
 ## 2. The Android frame
 
-- [ ] 2.1 `frame/Frame.kt`: the Compose frame around the existing web view, used below 600 dp when the setting is on. The setting is read from `SharedPreferences` and recreates the content on change. Verified by a Compose UI test (frame present, web view under it) and a JVM test of the width rule.
-- [ ] 2.2 `frame/TabBar.kt`: destinations in the person's order, Search last, counts from `counts`, holds, showing and minimising from `chrome`, reduced motion, accessible names with counts. Verified by Compose UI tests for each `app-shell` "Phone navigation" scenario and by gallery states.
-- [ ] 2.3 `frame/NavStack.kt` and `Snapshot.kt`: screen records, `PixelCopy` capture at half scale, push and pop animations, predictive back with the previous snapshot, the 8-snapshot cap, the black-capture fallback and clearing on `memory-low`. Verified by JVM tests of the stack and an instrumented test pushing a task and going back with the back gesture.
-- [ ] 2.4 Left-edge swipe: `back` on a pushed screen, `open-drawer` at a root. Verified by an instrumented test.
-- [ ] 2.5 Cold start: stored theme, last counts, last root snapshot (not while locked, deleted on lock, sign-out and server change), crossfade on `painted`. Verified by an instrumented test and a JVM test of the storage rules.
+- [x] 2.1 `frame/Frame.kt`: the Compose frame around the existing web view, used below 600 dp when the setting is on. The setting is read from `SharedPreferences` and recreates the content on change. Verified by a Compose UI test (frame present, web view under it) and a JVM test of the width rule.
+- [x] 2.2 `frame/TabBar.kt`: destinations in the person's order, Search last, counts from `counts`, holds, showing and minimising from `chrome`, reduced motion, accessible names with counts. Verified by Compose UI tests for each `app-shell` "Phone navigation" scenario and by gallery states.
+- [x] 2.3 `frame/NavStack.kt` and `Snapshot.kt`: screen records, `PixelCopy` capture at half scale, push and pop animations, predictive back with the previous snapshot, the 8-snapshot cap, the black-capture fallback and clearing on `memory-low`. Verified by JVM tests of the stack and an instrumented test pushing a task and going back with the back gesture.
+- [x] 2.4 Left-edge swipe: `back` on a pushed screen, `open-drawer` at a root. Verified by an instrumented test.
+- [x] 2.5 Cold start: stored theme, last counts, last root snapshot (not while locked, deleted on lock, sign-out and server change), crossfade on `painted`. Verified by an instrumented test and a JVM test of the storage rules.
 
 ## 3. Measure and check
 
 - [ ] 3.1 `FrameTimingTest` (`am start -W`) on the CI emulator, and by hand on both phones (`am start -W`, `dumpsys gfxinfo`): launcher to first frame, launcher to `painted`, tab switch, push and pop frame times. Record the numbers in this design. Verified by the recorded table and the umbrella budget (first frame from snapshot within 400 ms on the slowest phone).
 - [ ] 3.2 Device check rows in `mobile/AUDIT.md`: tabs and counts, holds, minimising, push and back to every depth, predictive back, edge swipe at a root and on a page, Settings round trip, switch on and off, cold start, locked account, TalkBack on the tab bar, 200% font scale. Run on both Android phones. Verified by each row's result and hardware recorded.
-- [ ] 3.3 `docs/android-app.md`: Native screens (beta), what changes, how to turn it off. `mobile/README.md`: the frame and hosted mode. Changelog fragment `changelog.d/Added/native-chrome-android.md`. Verified by `make docs-check`.
+- [x] 3.3 `docs/android-app.md`: Native screens (beta), what changes, how to turn it off. `mobile/README.md`: the frame and hosted mode. Changelog fragment `changelog.d/Added/native-chrome-android.md`. Verified by `make docs-check`.
 - [ ] 3.4 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
