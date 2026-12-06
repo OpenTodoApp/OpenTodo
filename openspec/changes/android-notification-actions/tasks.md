@@ -1,0 +1,7 @@
+# Tasks
+
+- [x] Support optional `until` snooze timestamp in `web/src/lib/shellActions.ts` with unit test
+- [x] Add `NotificationActions.kt` (action model, snooze calculation, Settings card injection) and `Prefs.notificationActions`
+- [x] Add `NotificationActionsActivity.kt` (Compose Native Kit sheet with live preview and up to 3 selectable actions)
+- [x] Wire configurable actions into `Reminders.kt`, `Bridge.kt`, `MainActivity.kt`, and `AndroidManifest.xml`
+- [x] Add 10-locale Android strings and `NotificationActionsTest.kt`; verify web tests, `make openspec-validate`, and `make android`
