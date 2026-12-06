@@ -101,4 +101,9 @@
     <string name="focus_resume">Reprendre</string>
     <string name="focus_done">Session terminée</string>
     <string name="focus_break_over">Pause terminée</string>
+    <string name="widget_menu">Options du widget</string>
+    <string name="widget_menu_refresh">Actualiser</string>
+    <string name="widget_menu_refreshing">Actualisation du widget…</string>
+    <string name="widget_menu_configure">Paramètres du widget</string>
+    <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
 </resources>

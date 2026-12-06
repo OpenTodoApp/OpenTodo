@@ -65,11 +65,19 @@
 
         <ImageView
             android:id="@+id/add"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="44dp"
             android:contentDescription="@string/widget_quick_add_label"
-            android:padding="12dp"
+            android:padding="10dp"
             android:src="@drawable/ic_add" />
+
+        <ImageView
+            android:id="@+id/more"
+            android:layout_width="40dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/widget_menu"
+            android:padding="10dp"
+            android:src="@drawable/ic_more_horiz" />
     </LinearLayout>
 
     <FrameLayout

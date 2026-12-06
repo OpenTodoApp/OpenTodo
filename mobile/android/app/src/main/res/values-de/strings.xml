@@ -101,4 +101,9 @@
     <string name="focus_resume">Fortsetzen</string>
     <string name="focus_done">Sitzung beendet</string>
     <string name="focus_break_over">Pause vorbei</string>
+    <string name="widget_menu">Widget-Optionen</string>
+    <string name="widget_menu_refresh">Aktualisieren</string>
+    <string name="widget_menu_refreshing">Widget wird aktualisiert…</string>
+    <string name="widget_menu_configure">Widget-Einstellungen</string>
+    <string name="widget_menu_open">In OpenTodo öffnen</string>
 </resources>
