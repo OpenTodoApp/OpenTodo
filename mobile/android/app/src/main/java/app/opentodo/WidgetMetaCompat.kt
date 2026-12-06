@@ -17,7 +17,7 @@ object WidgetMetaCompat {
         val o = try { JSONObject(json) } catch (e: Exception) { return false }
         if (o.optBoolean("locked", false)) return false
         if (o.optBoolean(COMPAT_FLAG, false)) return false
-        return !o.has("workspaces") || !o.has("projects") || !o.has("workspaceInboxes")
+        return !o.has("workspaces") || !o.has("projects") || !o.has("workspaceInboxes") || !o.has("priorityNames")
     }
 
     /**
@@ -48,7 +48,7 @@ object WidgetMetaCompat {
               req.onsuccess = function () {
                 var db = req.result;
                 try {
-                  var want = ['tasks', 'projects', 'workspaces', 'labels'];
+                  var want = ['tasks', 'projects', 'workspaces', 'labels', 'userPrefs'];
                   var stores = [];
                   for (var i = 0; i < want.length; i++) {
                     if (db.objectStoreNames.contains(want[i])) stores.push(want[i]);
@@ -63,6 +63,7 @@ object WidgetMetaCompat {
                       var projects = reqs.projects ? (reqs.projects.result || []) : [];
                       var workspaces = reqs.workspaces ? (reqs.workspaces.result || []) : [];
                       var labels = reqs.labels ? (reqs.labels.result || []) : [];
+                      var userPrefs = reqs.userPrefs ? (reqs.userPrefs.result || []) : [];
 
                       var defaultWs = '';
                       var wsList = [];
@@ -125,6 +126,26 @@ object WidgetMetaCompat {
                           if (ws) item.workspaceId = ws;
                           return item;
                         });
+                      }
+
+                      if (!Array.isArray(data.priorityNames)) {
+                        var mePrefs = null;
+                        for (var i = 0; i < userPrefs.length; i++) {
+                          if (userPrefs[i] && userPrefs[i].id === 'me') { mePrefs = userPrefs[i]; break; }
+                        }
+                        if (!mePrefs && userPrefs.length) mePrefs = userPrefs[0];
+                        var pNames = ['', '', '', ''];
+                        if (mePrefs) {
+                          var rawEnc = mePrefs._e2ee && mePrefs._e2ee.raw ? mePrefs._e2ee.raw : null;
+                          for (var n = 1; n <= 4; n++) {
+                            var k = 'priority_name_' + n;
+                            var v = mePrefs[k];
+                            if (typeof v === 'string' && !(rawEnc && rawEnc[k])) {
+                              pNames[n - 1] = v.replace(/\s+/g, ' ').trim().slice(0, 24);
+                            }
+                          }
+                        }
+                        data.priorityNames = pNames;
                       }
 
                       // Attach workspaceId to Today and Upcoming rows when absent.

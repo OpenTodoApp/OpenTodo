@@ -19,6 +19,7 @@ class ViewWidgetTest {
             {"id": "w-personal", "name": "Personal", "default": true},
             {"id": "w-work", "name": "Work"}
           ],
+          "priorityNames": ["Must", "", "", ""],
           "tasks": [
             {"id": "t1", "title": "Buy milk", "overdue": false, "priority": 4, "workspaceId": "w-personal"},
             {"id": "t2", "title": "Ship release", "overdue": true, "date": "2026-04-01", "priority": 1, "workspaceId": "w-work"}
@@ -101,5 +102,6 @@ class ViewWidgetTest {
         assertFalse(WidgetMetaCompat.needsEnrich(sampleJson))
         assertFalse(WidgetMetaCompat.needsEnrich("""{"updatedAt":1,"locked":false,"_metaCompat":true}"""))
         assertTrue(WidgetMetaCompat.enrichScript("""{"locked":false}""").contains("workspaceInboxes"))
+        assertTrue(WidgetMetaCompat.enrichScript("""{"locked":false}""").contains("priorityNames"))
     }
 }
