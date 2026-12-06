@@ -145,6 +145,9 @@ type parseAccountData struct {
 	names  map[string]string // project id → name
 	lang   string
 	loc    *time.Location
+	// The Time format preference: "12h" writes a due chip's time as "9:00 PM";
+	// otherwise it stays as stored ("21:00"), as formatTime does in the app.
+	timeFormat string
 }
 
 func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (parseAccountData, error) {
@@ -160,6 +163,7 @@ func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (
 	langs = append(langs, mail.AcceptLanguage(acceptLanguage)...)
 	a.ctx.Languages = quickadd.ActiveLanguages(langs)
 	a.lang = a.ctx.Languages[0]
+	a.timeFormat = idOf(prefs["time_format"])
 	switch idOf(prefs["date_format"]) {
 	case "day-month":
 		a.ctx.DayMonthOrder = "DM"
@@ -312,12 +316,12 @@ func chipsOf(line string, r quickadd.Result, marks []quickadd.Mark, a parseAccou
 			if r.Due == nil {
 				continue
 			}
-			c.Kind, c.Text = "due", dueText(r.Due, a.lang)
+			c.Kind, c.Text = "due", dueText(r.Due, a.lang, a.timeFormat)
 		case "time":
 			if r.Due == nil || hasKind(marks, "date") {
 				continue // the date chip already shows the time
 			}
-			c.Kind, c.Text = "due", dueText(r.Due, a.lang)
+			c.Kind, c.Text = "due", dueText(r.Due, a.lang, a.timeFormat)
 		case "deadline":
 			c.Text = w.deadline + " " + mail.FormatDay(r.Deadline, a.lang)
 		case "evening":
@@ -388,11 +392,31 @@ func countKind(marks []quickadd.Mark, kind string) int {
 	return n
 }
 
-func dueText(d *quickadd.Due, lang string) string {
+func dueText(d *quickadd.Due, lang, timeFormat string) string {
 	if d.Time == "" {
 		return mail.FormatDay(d.Date, lang)
 	}
-	return mail.FormatDay(d.Date, lang) + " " + d.Time
+	return mail.FormatDay(d.Date, lang) + " " + clockText(d.Time, timeFormat)
+}
+
+// clockText writes a stored "HH:MM" on the account's clock: "9:00 PM" with
+// the 12-hour Time format, the stored value otherwise (quick-add-chip-time-format).
+func clockText(hhmm, timeFormat string) string {
+	var h, m int
+	if timeFormat != "12h" || len(hhmm) != 5 {
+		return hhmm
+	}
+	if _, err := fmt.Sscanf(hhmm, "%d:%d", &h, &m); err != nil || h < 0 || h > 23 || m < 0 || m > 59 {
+		return hhmm
+	}
+	period := "AM"
+	if h >= 12 {
+		period = "PM"
+	}
+	if h%12 == 0 {
+		return fmt.Sprintf("12:%02d %s", m, period)
+	}
+	return fmt.Sprintf("%d:%02d %s", h%12, m, period)
 }
 
 func minutesText(m int) string {
