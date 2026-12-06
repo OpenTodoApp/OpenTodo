@@ -162,6 +162,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/ShellTab" },
           "maxItems": 3
+        },
+        "encrypted": {
+          "description": "The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.",
+          "type": "boolean"
         }
       },
       "required": [

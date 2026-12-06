@@ -38,8 +38,12 @@ import kotlin.math.abs
  *
  * [page] is the view that holds the web view; the frame adds its layers to [root] around it.
  */
-class Frame(private val activity: Activity, private val root: FrameLayout, private val page: View, private val prefs: Prefs) {
+class Frame(private val activity: Activity, private val root: FrameLayout, private val page: View, private val prefs: Prefs, private val cold: ColdStart) {
     val ui = FrameUi()
+    private var server: String? = null
+    private var counts: ShellCounts? = null
+    /** The last screen's picture is drawn over the page until the page has painted (D5). */
+    private var coldShown = false
     private val stack = NavStack<Bitmap>(PICTURES)
     /** The picture under the page (the screen below, while it slides). */
     private val under = layer()
@@ -74,7 +78,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun layer() = ImageView(activity).apply { scaleType = ImageView.ScaleType.FIT_XY; isClickable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
 
     /** A new bridge (a server, a new web view): its channel's messages drive the frame. */
-    fun attach(b: Bridge, web: () -> View?) {
+    fun attach(b: Bridge, server: String, web: () -> View?) {
+        if (this.server != null && this.server != server) cold.forget()
+        this.server = server
         bridge = b
         webPage = web
         stack.clear()
@@ -84,10 +90,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
-        ch.on("locked") { forgetPictures() }
-        ch.on("signed-out") { forgetPictures() }
+        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart() }
+        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart() }
         ch.subscribe("counts") { d ->
             read(d) { ShellCounts.fromJson(it) }?.let { c ->
+                counts = c
+                if (c.encrypted == true) cold.forget()
                 ui.inbox = c.inbox
                 ui.today = c.today
                 ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
@@ -112,7 +120,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val now = NavStack.framed(prefs.nativeScreens, activity.resources.configuration.screenWidthDp, onServerPage)
         val changed = now != hosted
         hosted = now
-        if (!now) settle()
+        if (!now) { settle(); endColdStart() }
         showChrome()
         if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
     }
@@ -121,6 +129,47 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun forgetPictures() {
         stack.forgetPictures()
         if (!dragging && animator == null) { under.setImageDrawable(null); over.setImageDrawable(null) }
+    }
+
+    /**
+     * A launch (D5): the last list's picture over the page, the bar with its counts, until the page
+     * reports it painted. Returns whether it drew, so the launch screen can go at once.
+     */
+    fun coldStart(server: String): Boolean {
+        val widthDp = activity.resources.configuration.screenWidthDp
+        if (!NavStack.framed(prefs.nativeScreens, widthDp, onServerPage = true)) return false
+        val (picture, last) = cold.load(server) ?: return false
+        this.server = server
+        hosted = true
+        over.setImageBitmap(picture)
+        over.translationX = 0f
+        over.alpha = 1f
+        // Nothing under it takes a touch before the page is there.
+        over.isClickable = true
+        over.visibility = View.VISIBLE
+        coldShown = true
+        chrome = ShellChrome(shown = true, minimised = false, add = true)
+        last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
+        showChrome()
+        return true
+    }
+
+    /** The page painted (or failed): the picture fades into it. */
+    fun endColdStart() {
+        if (!coldShown) return
+        coldShown = false
+        over.isClickable = false
+        over.animate().alpha(0f).setDuration(Tokens.Duration.UI.toLong()).withEndAction {
+            if (!coldShown && !dragging && animator == null) { over.visibility = View.GONE; over.setImageDrawable(null); over.alpha = 1f }
+        }.start()
+    }
+
+    /** The app stops: the list on screen is kept for the next launch, if it may be (D5). */
+    fun stopped() {
+        val s = server ?: return
+        val top = stack.top ?: return
+        val picture = top.picture ?: return
+        if (ColdStart.mayKeep(hosted, top.depth, counts)) cold.keep(picture, s, counts!!)
     }
 
     private fun showChrome() {
@@ -148,6 +197,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
         ui.current = FrameUi.tabOf(n.route)
         if (n.painted == true) {
+            endColdStart()
             reveal()
             // What the page looks like now, for the screen above it to slide over later.
             page.postDelayed({ capture(force = true) }, Tokens.Duration.EMPHASIS.toLong())
@@ -313,6 +363,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** Everything back in place: the page shown, the pictures hidden. */
     private fun settle() {
+        if (coldShown) return
         animator?.cancel()
         animator = null
         revealDue?.let { page.removeCallbacks(it) }

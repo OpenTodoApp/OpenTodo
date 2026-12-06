@@ -78,6 +78,7 @@ final class ContractFixtureTests: XCTestCase {
             XCTAssertEqual(c.inbox, want["inbox"] as? Int, name)
             XCTAssertEqual(c.today, want["today"] as? Int, name)
             XCTAssertEqual(c.locked, want["locked"] as? Bool, name)
+            XCTAssertEqual(c.encrypted ?? false, want["encrypted"] as? Bool, name)
             let next = want["next"] as? [String: Any]
             XCTAssertEqual(c.nextTimedToday?.id, next?["id"] as? String, name)
             XCTAssertEqual(c.nextTimedToday?.time, next?["time"] as? String, name)

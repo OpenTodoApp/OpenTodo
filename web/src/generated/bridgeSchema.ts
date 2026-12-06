@@ -156,6 +156,9 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellTab"
         },
         "maxItems": 3
+      },
+      "encrypted": {
+        "type": "boolean"
       }
     },
     "required": [

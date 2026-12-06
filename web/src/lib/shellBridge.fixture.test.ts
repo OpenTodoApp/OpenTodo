@@ -597,12 +597,12 @@ function countsFixtures(): Record<string, unknown> {
     description: `The counts view (bridge-contract D8): ${description}`,
     view: 'counts',
     data: JSON.stringify(c),
-    expect: { inbox: c.inbox, today: c.today, locked: c.locked, tabs: c.tabs ?? null, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
+    expect: { inbox: c.inbox, today: c.today, locked: c.locked, encrypted: c.encrypted ?? false, tabs: c.tabs ?? null, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
   })
   return {
     'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, the first timed task still ahead today with its title, and the order of the tab bar.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: true, tabs: ['today', 'upcoming', 'inbox'] })),
-    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false })),
-    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true })),
+    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false, encrypted: true })),
+    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true, encrypted: true })),
     'counts-empty.json': view('no tasks: zero, no next task; the shell shows no badge.', shellCounts(tabCountsOf([], TODAY, 'me', false), [], TODAY, now, { locked: false, titles: true })),
   }
 }

@@ -37,6 +37,7 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import app.opentodo.frame.ColdStart
 import app.opentodo.frame.Frame
 import android.view.MotionEvent
 import android.content.res.Configuration
@@ -173,12 +174,17 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         }
         findViewById<Button>(R.id.sign_in).setOnClickListener { errorView.visibility = View.GONE; backToServer() }
         findViewById<Button>(R.id.change_server).setOnClickListener { confirmChangeServer() }
-        frame = Frame(this, findViewById(R.id.root), findViewById(R.id.page), Prefs(this))
+        frame = Frame(this, findViewById(R.id.root), findViewById(R.id.page), Prefs(this), ColdStart(filesDir, object : ColdStart.Store {
+            override var server: String? by Prefs(this@MainActivity)::frameColdServer
+            override var counts: String? by Prefs(this@MainActivity)::frameColdCounts
+        }, io))
         siteBar = findViewById(R.id.site_bar)
         siteHost = findViewById(R.id.site_host)
         findViewById<View>(R.id.site_close).setOnClickListener { backToServer() }
         // With a server the page loads now, and the launch screen stays until it can be drawn.
         if (Prefs(this).server != null) holdLaunchScreen(firstFrame = true)
+        // With Native screens, the last list's picture is the first frame instead (native-chrome-android D5).
+        Prefs(this).server?.let { if (frame?.coldStart(it) == true) reveal() }
         // The last bars the app asked for, before the page draws (theme-engine D8); under
         // the launch screen they wait and come with the page.
         SystemBars.parse(Prefs(this).systemBars)?.let { setSystemBars(it) }
@@ -232,6 +238,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
+    }
+
+    override fun onStop() {
+        frame?.stopped()
+        super.onStop()
     }
 
     override fun onPause() {
@@ -382,7 +393,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 saver.download(url, origin, userAgent, disposition, mimeType) { if (Bridge.safeExternal(it)) openExternal(it) }
             }
             bridge = Bridge(this, server, this).also { it.install(web) }
-            bridge?.let { b -> frame?.attach(b) { web } }
+            bridge?.let { b -> frame?.attach(b, server) { web } }
             HiddenRun.schedulePeriodic(this)
             QuickAddNotification.restore(this)
         }
@@ -842,6 +853,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** [signIn]: offer "Sign in here" (a fresh sign-in flow from the server's address) instead of "Try again". */
     private fun showError(message: String, signIn: Boolean = false) {
         reveal()
+        frame?.endColdStart()
         errorText.text = message
         findViewById<View>(R.id.sign_in).visibility = if (signIn) View.VISIBLE else View.GONE
         findViewById<View>(R.id.retry).visibility = if (signIn) View.GONE else View.VISIBLE

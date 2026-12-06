@@ -6,6 +6,7 @@
     "inbox": 3,
     "today": 5,
     "locked": false,
+    "encrypted": false,
     "tabs": [
       "today",
       "upcoming",

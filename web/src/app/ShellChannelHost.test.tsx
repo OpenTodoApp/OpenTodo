@@ -109,7 +109,7 @@ describe('the channel host', () => {
 
     publishEncryption({ enabled: true, unlocked: false })
     await waitFor(() => lastCounts()?.locked === true, 'locked counts')
-    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: true, tabs: ['inbox', 'today', 'upcoming'] })
+    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: true, tabs: ['inbox', 'today', 'upcoming'], encrypted: true })
     expect(events()).toContain('locked')
     publishEncryption({ enabled: true, unlocked: true })
     await waitFor(() => events().includes('unlocked'), 'unlocked')

@@ -148,13 +148,16 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
     public var locked: Bool
     /// The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last.
     public var tabs: [ShellTab]?
+    /// The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.
+    public var encrypted: Bool?
 
-    public init(inbox: Int, today: Int, nextTimedToday: ShellNextTimed? = nil, locked: Bool, tabs: [ShellTab]? = nil) {
+    public init(inbox: Int, today: Int, nextTimedToday: ShellNextTimed? = nil, locked: Bool, tabs: [ShellTab]? = nil, encrypted: Bool? = nil) {
         self.inbox = inbox
         self.today = today
         self.nextTimedToday = nextTimedToday
         self.locked = locked
         self.tabs = tabs
+        self.encrypted = encrypted
     }
 
     enum CodingKeys: String, CodingKey {
@@ -163,6 +166,7 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
         case nextTimedToday
         case locked
         case tabs
+        case encrypted
     }
 
     public init(from decoder: Decoder) throws {
@@ -172,6 +176,7 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
         nextTimedToday = try values.decodeIfPresent(ShellNextTimed.self, forKey: .nextTimedToday)
         locked = try values.decode(Bool.self, forKey: .locked)
         tabs = try values.decodeIfPresent([String].self, forKey: .tabs)?.compactMap(ShellTab.init(rawValue:))
+        encrypted = try values.decodeIfPresent(Bool.self, forKey: .encrypted)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

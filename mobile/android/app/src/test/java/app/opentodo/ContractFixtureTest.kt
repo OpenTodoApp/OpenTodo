@@ -128,6 +128,7 @@ class ContractFixtureTest {
             assertEquals(name, want.getLong("inbox"), c.inbox)
             assertEquals(name, want.getLong("today"), c.today)
             assertEquals(name, want.getBoolean("locked"), c.locked)
+            assertEquals(name, want.getBoolean("encrypted"), c.encrypted ?: false)
             val next = want.optJSONObject("next")
             assertEquals(name, next?.getString("id"), c.nextTimedToday?.id)
             assertEquals(name, next?.getString("time"), c.nextTimedToday?.time)

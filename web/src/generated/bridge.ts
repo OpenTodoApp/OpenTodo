@@ -53,6 +53,8 @@ export interface ShellCounts {
   locked: boolean
   /** The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last. */
   tabs?: ShellTab[]
+  /** The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked. */
+  encrypted?: boolean
 }
 
 /** The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn. */

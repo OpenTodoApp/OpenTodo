@@ -46,7 +46,7 @@ The bar follows `app-shell` "Phone navigation" exactly. It floats as a capsule i
 
 ### D5. Cold start
 
-1. The activity draws the frame with the stored theme, the tab bar with the last counts, and the last root screen's snapshot (stored on stop, under the widget publication's rules for encrypted accounts: no snapshot is stored while the account is locked, and none is shown before unlock).
+1. The activity draws the frame with the stored theme, the tab bar with the last counts, and the last root screen's snapshot, in place of the launch screen. The snapshot is stored on stop (`frame/ColdStart.kt`, a JPEG in the app's files and its counts in `Prefs`), for the server it was taken on only. An encrypted account keeps none: the shell cannot know before the page loads whether it will start locked, so `counts` says `encrypted` and the shell keeps no picture of such an account's pages. A lock, a sign-out and a server change delete it.
 2. The web view loads behind it, as today.
 3. On `navigated` with `painted: true`, the snapshot crossfades to the live page.
 

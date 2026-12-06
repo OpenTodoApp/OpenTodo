@@ -174,6 +174,7 @@ data class ShellCounts(
     val nextTimedToday: ShellNextTimed? = null,
     val locked: Boolean,
     val tabs: List<ShellTab>? = null,
+    val encrypted: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("inbox", inbox)
@@ -181,6 +182,7 @@ data class ShellCounts(
         nextTimedToday?.let { put("nextTimedToday", it.toJson()) }
         put("locked", locked)
         tabs?.let { put("tabs", org.json.JSONArray().also { a -> it.forEach { a.put(it.wire) } }) }
+        encrypted?.let { put("encrypted", it) }
     }
 
     companion object {
@@ -191,6 +193,7 @@ data class ShellCounts(
             nextTimedToday = o.opt("nextTimedToday")?.takeIf { it != JSONObject.NULL }?.let { ShellNextTimed.fromJson(ContractJson.obj(it, "ShellCounts.nextTimedToday")) },
             locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellCounts.locked"), "ShellCounts.locked"),
             tabs = o.opt("tabs")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellCounts.tabs", 3) { v, a -> ShellTab.fromWire(ContractJson.str(v, a)) }.filterNotNull() },
+            encrypted = o.opt("encrypted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellCounts.encrypted") },
         )
 
         fun parse(json: String): ShellCounts = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellCounts"))

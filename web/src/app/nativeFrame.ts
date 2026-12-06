@@ -33,6 +33,7 @@ let out: { chrome(c: FrameChrome): void; setting(on: boolean): void } | null = n
 
 resettable('nativeFrame', () => { state = OFF; actions = null; out = null; listeners.clear() })
 
+/** @internal The state now, for tests. */
 export function frameState(): FrameState {
   return state
 }

@@ -42,7 +42,7 @@ export function useShellCounts(): ShellCounts | null {
     return () => clearInterval(id)
   }, [])
   return useMemo(
-    () => (live === undefined ? null : shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: order.split(',') as ShellCounts['tabs'] })),
+    () => (live === undefined ? null : shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: order.split(',') as ShellCounts['tabs'], encrypted: enc.enabled })),
     [live, tab, today, minute, locked, titles, enc.enabled, order],
   )
 }
