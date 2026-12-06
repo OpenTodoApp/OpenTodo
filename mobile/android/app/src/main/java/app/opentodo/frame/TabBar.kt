@@ -153,6 +153,8 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
                 onClick = onTap,
                 onLongClick = onHold?.let { hold -> { haptic.performHapticFeedback(HapticFeedbackType.LongPress); hold() } },
             )
+            // Room above and below inside the pill: its round ends never cut the name (200% font on a OnePlus 6).
+            .padding(vertical = 6.dp)
             .testTag("frame-tab-${tab.wire}")
             .clearAndSetSemantics { contentDescription = name; role = Role.Tab; selected = active },
         horizontalAlignment = Alignment.CenterHorizontally,
