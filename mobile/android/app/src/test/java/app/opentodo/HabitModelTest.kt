@@ -155,8 +155,24 @@ class HabitModelTest {
             "/?complete=t1&habit=h-read%402026-10-22%3Acheck",
             WidgetStore.widgetActionPath(listOf("t1"), listOf("h-read@2026-10-22:check")),
         )
+        assertEquals(
+            "/habits?habit=h-read%402026-10-22%3Acheck",
+            WidgetStore.widgetActionPath(emptyList(), listOf("h-read@2026-10-22:check")),
+        )
         assertNull(WidgetStore.widgetActionPath(emptyList(), emptyList()))
         assertEquals(WidgetAction.Open("/habits/h-read"), WidgetAction.route(WidgetAction.KIND_OPEN_HABIT, "h-read"))
         assertEquals(WidgetAction.ToggleHabit("h-read"), WidgetAction.route(WidgetAction.KIND_HABIT_TOGGLE, "h-read"))
+    }
+
+    @Test
+    fun `habit compat enriches only unlocked payloads missing habits`() {
+        assertTrue(HabitCompat.needsEnrich("""{"updatedAt":1,"locked":false,"count":0,"tasks":[]}"""))
+        assertFalse(HabitCompat.needsEnrich("""{"updatedAt":1,"locked":true,"count":0,"tasks":[]}"""))
+        assertFalse(HabitCompat.needsEnrich(unlockedJson))
+        assertFalse(HabitCompat.needsEnrich("""{"updatedAt":1,"locked":false,"_habitCompat":true,"habits":[]}"""))
+        assertTrue(HabitCompat.hasNativeHabits(unlockedJson))
+        assertFalse(HabitCompat.hasNativeHabits("""{"updatedAt":1,"locked":false,"_habitCompat":true,"habits":[]}"""))
+        assertTrue(HabitCompat.enrichScript("""{"locked":false}""").contains("indexedDB.open('opentodo')"))
+        assertTrue(HabitCompat.toggleScript().contains("data-check-in"))
     }
 }

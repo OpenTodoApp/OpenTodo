@@ -132,8 +132,7 @@ class HabitWidget : AppWidgetProvider() {
                     else -> context.getString(R.string.widget_habit)
                 }
                 val sub = when {
-                    rawWidget == null -> context.getString(R.string.widget_open_app)
-                    model == null -> context.getString(R.string.widget_habit_server_update)
+                    model == null -> context.getString(R.string.widget_open_app)
                     model.locked -> if (habit != null) context.getString(R.string.widget_habit_locked, habit.streak) else context.getString(R.string.widget_habit_unlock)
                     habit == null -> context.getString(R.string.widget_habit_choose)
                     else -> subtitle(context, habit, compact = mode == SizeMode.COMPACT)
@@ -242,8 +241,7 @@ class HabitsListWidget : AppWidgetProvider() {
                 else -> "${effective.count { it.checked }}/${effective.size}"
             }
             val message = when {
-                rawWidget == null -> context.getString(R.string.widget_open_app)
-                model == null -> context.getString(R.string.widget_habit_server_update)
+                model == null -> context.getString(R.string.widget_open_app)
                 model.locked -> context.getString(R.string.widget_habits_locked, model.habits.size)
                 else -> context.getString(R.string.widget_habit_none)
             }

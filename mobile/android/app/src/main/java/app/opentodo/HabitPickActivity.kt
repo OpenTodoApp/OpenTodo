@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -28,7 +29,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,32 +76,43 @@ class HabitPickActivity : ComponentActivity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val prefs = Prefs(this)
-        val rawWidget = prefs.widget
-        val model = HabitModel.parse(rawWidget)
-        val habits = model?.pickable().orEmpty()
         val chosen = prefs.widgetHabit(widgetId)
         val theme = KitTheme(object : ThemeStore {
             override fun load() = prefs.theme
             override fun save(json: String) { prefs.theme = json }
         })
 
-        // If nothing is pickable yet (older server, locked, no habits), allow placing the widget so
-        // it fills once data arrives and shows a clear message in the sheet.
-        if (habits.isEmpty()) {
+        val initialModel = HabitModel.parse(prefs.widget)
+        if (initialModel == null && prefs.server != null) {
+            // Pull habits from the local web store immediately (including older servers via HabitCompat).
+            HiddenRun.enqueueOnce(this, "/habits")
+        }
+        // If nothing is pickable yet, allow placing the widget so it fills once data arrives.
+        if (initialModel?.pickable().orEmpty().isEmpty()) {
             setResult(RESULT_OK, result())
             HabitWidget.draw(this, manager, intArrayOf(widgetId))
         }
 
-        val emptyMessage = when {
-            model?.locked == true -> getString(R.string.widget_habit_unlock)
-            model != null -> getString(R.string.widget_habit_none)
-            rawWidget != null -> getString(R.string.widget_habit_server_update)
-            else -> getString(R.string.widget_open_app)
-        }
-
+        val sp = getSharedPreferences("opentodo", Context.MODE_PRIVATE)
         setContentView(
             ComposeView(this).apply {
                 setContent {
+                    var rawWidget by remember { mutableStateOf(prefs.widget) }
+                    DisposableEffect(sp) {
+                        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                            if (key == "widget") rawWidget = prefs.widget
+                        }
+                        sp.registerOnSharedPreferenceChangeListener(listener)
+                        rawWidget = prefs.widget
+                        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
+                    }
+                    val model = remember(rawWidget) { HabitModel.parse(rawWidget) }
+                    val habits = remember(model) { model?.pickable().orEmpty() }
+                    val emptyMessage = when {
+                        model?.locked == true -> getString(R.string.widget_habit_unlock)
+                        model != null -> getString(R.string.widget_habit_none)
+                        else -> getString(R.string.widget_open_app)
+                    }
                     ProvideKit(theme) {
                         HabitPickSheet(
                             habits = habits,

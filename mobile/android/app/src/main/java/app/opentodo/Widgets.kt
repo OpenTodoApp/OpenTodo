@@ -145,7 +145,8 @@ object WidgetStore {
         val parts = ArrayList<String>(taskIds.size + habitEntries.size)
         for (id in taskIds) parts += "complete=" + java.net.URLEncoder.encode(id, "UTF-8")
         for (entry in habitEntries) parts += "habit=" + java.net.URLEncoder.encode(entry, "UTF-8")
-        return "/?" + parts.joinToString("&")
+        val base = if (taskIds.isEmpty() && habitEntries.isNotEmpty()) "/habits?" else "/?"
+        return base + parts.joinToString("&")
     }
 
     /** The completions hidden now. */

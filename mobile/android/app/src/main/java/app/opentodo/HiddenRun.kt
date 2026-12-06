@@ -12,6 +12,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -78,9 +80,29 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 }
             }
             val done = CompletableDeferred<Unit>()
-            Bridge(applicationContext, origin, null) { r -> result = r; done.complete(Unit) }.install(web)
+            val compatDone = CompletableDeferred<Unit>()
+            val hasHabitAction = path.contains("habit=")
+            val bridge = Bridge(
+                context = applicationContext,
+                origin = origin,
+                host = null,
+                backgroundDone = { r -> result = r; done.complete(Unit) },
+                compatHabitDone = { compatDone.complete(Unit) },
+            )
+            bridge.install(web)
+            if (hasHabitAction && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                WebViewCompat.addDocumentStartJavaScript(web, HabitCompat.toggleScript(), setOf(origin))
+            }
             web.loadUrl(origin + path)
-            try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { web.stopLoading(); web.destroy() }
+            try {
+                heard = awaitBackgroundDone(done, LIMIT_MS)
+                if (hasHabitAction && !bridge.sawNativeHabits) {
+                    withTimeoutOrNull(18_000L) { compatDone.await() }
+                }
+            } finally {
+                web.stopLoading()
+                web.destroy()
+            }
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
         return if (retriesAction(path, heard, loadFailed, result, runAttemptCount)) Result.retry() else Result.success()

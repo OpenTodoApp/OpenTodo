@@ -30,6 +30,7 @@ class Bridge(
     private val origin: String,
     private val host: Host?,
     private val backgroundDone: ((String?) -> Unit)? = null,
+    private val compatHabitDone: (() -> Unit)? = null,
 ) {
     interface Host {
         fun requestNotificationPermission(done: (Boolean) -> Unit)
@@ -76,6 +77,9 @@ class Bridge(
     }
 
     private val main = Handler(Looper.getMainLooper())
+    private var attachedWebView: WebView? = null
+    @Volatile var sawNativeHabits: Boolean = false
+        private set
 
     /**
      * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
@@ -111,6 +115,7 @@ class Bridge(
     fun install(webView: WebView): Boolean {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return false
+        attachedWebView = webView
         val rules = setOf(origin)
         WebViewCompat.addWebMessageListener(webView, "opentodoNative", rules) { _, message, sourceOrigin, isMainFrame, reply ->
             if (isMainFrame && originOf(sourceOrigin) == origin) handle(message.data ?: return@addWebMessageListener, reply)
@@ -138,7 +143,20 @@ class Bridge(
             "scheduleReminders" -> scheduleReminders(args.optString(0, "[]"), answer)
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
-            "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
+            "publishWidget" -> {
+                val raw = args.optString(0, "")
+                val wv = attachedWebView
+                if (wv != null && HabitCompat.needsEnrich(raw)) {
+                    main.post { wv.evaluateJavascript(HabitCompat.enrichScript(raw), null) }
+                } else {
+                    if (HabitCompat.hasNativeHabits(raw)) {
+                        sawNativeHabits = true
+                        main.post { attachedWebView?.evaluateJavascript("window.__opentodoNativeHabits=true;", null) }
+                    }
+                    WidgetStore.publish(context, raw)
+                }
+            }
+            "compatHabitDone" -> if (host == null) compatHabitDone?.invoke()
             // focus-live-activity D1: the whole session each time; only the visible app has a session to show.
             "publishFocus" -> if (host != null) Focus.publish(context, args.optString(0, ""))
             "biometricStore" -> {
