@@ -46,9 +46,9 @@ None.
 
 ## Impact
 
-- **CI:** `.github/workflows/ci.yml` gets packaging and publish jobs after `release`, in the `release` environment. `scripts/release/collect-assets.sh` and its test allow the `.deb`, `.rpm` and `.apk` assets.
+- **CI:** `.github/workflows/ci.yml` gets the `linux-packages` job and a `packages` job after `release` that calls `.github/workflows/packages.yml` (publish jobs in the `release` environment, the install check). `scripts/release/collect-assets.sh` and its test allow the `.deb`, `.rpm` and `.apk` assets.
 - **New scripts:** `scripts/release/packages.mjs` writes every manifest from a version and `SHA256SUMS` (Homebrew formula, Scoop manifest, winget manifests, Chocolatey package, PKGBUILD and `.SRCINFO`), with tests. `packaging/nfpm.yaml` describes the Linux packages.
 - **New repositories in the OpenTodoApp organisation, holding manifests only:** `homebrew-tap`, `scoop-bucket`, and `packages`, the signed APT and RPM repository served from GitHub Pages.
 - **External accounts and secrets, set up by the owner:** a token that may push to the tap, the bucket and `packages`; a signing key for the Linux repository; an AUR account and SSH key; a GitHub account with a fork of `microsoft/winget-pkgs` and its token; a Chocolatey API key.
-- **Build-time tools only, pinned:** nfpm (MIT) for the Linux packages and komac (GPL-3.0) for winget. Neither ships in `ot`, the server or the image, so there is no effect on image size, bundle size or runtime memory.
+- **One build-time tool, pinned:** nfpm (MIT) for the Linux packages, run with `go run` at one version. winget goes through the GitHub API alone. Nothing ships in `ot`, the server or the image, so there is no effect on image size, bundle size or runtime memory.
 - **Docs:** `docs/cli.md`, `README.md`, `RELEASING.md`.
