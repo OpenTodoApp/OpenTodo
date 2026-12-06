@@ -151,8 +151,13 @@ class HabitModelTest {
         assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(70, 70))
         assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(120, 120))
         assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(100, 200))
+        assertEquals(HabitWidget.SizeMode.WIDE, HabitWidget.sizeMode(110, 60))
+        assertEquals(HabitWidget.SizeMode.WIDE, HabitWidget.sizeMode(150, 75))
         assertEquals(HabitWidget.SizeMode.WIDE, HabitWidget.sizeMode(180, 60))
         assertEquals(HabitWidget.SizeMode.LARGE, HabitWidget.sizeMode(180, 160))
+        assertFalse(HabitWidget.showWideStrip(150, 75))
+        assertFalse(HabitWidget.showWideStrip(210, 60))
+        assertTrue(HabitWidget.showWideStrip(210, 80))
         assertEquals(
             "/?complete=t1&habit=h-read%402026-10-22%3Acheck",
             WidgetStore.widgetActionPath(listOf("t1"), listOf("h-read@2026-10-22:check")),

@@ -67,8 +67,13 @@ class HabitWidget : AppWidgetProvider() {
         fun sizeMode(minWidthDp: Int, minHeightDp: Int): SizeMode = when {
             minHeightDp >= 150 && minWidthDp >= 150 -> SizeMode.LARGE
             minWidthDp >= 180 -> SizeMode.WIDE
+            minWidthDp >= 100 && minHeightDp < 110 -> SizeMode.WIDE
             else -> SizeMode.COMPACT
         }
+
+        /** Shows the 7-day dot strip only when the wide card has room for dots alongside title and check button. */
+        fun showWideStrip(minWidthDp: Int, minHeightDp: Int): Boolean =
+            minWidthDp >= 180 && minHeightDp >= 72
 
         fun checkDrawable(habit: HabitModel.Habit?, separateTinyButton: Boolean = false): Int = when {
             habit == null -> R.drawable.widget_habit_unchecked
@@ -127,8 +132,10 @@ class HabitWidget : AppWidgetProvider() {
 
             for (id in ids) {
                 val options = manager.getAppWidgetOptions(id)
-                val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
-                val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 60)
+                val rawW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+                val rawH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+                val minW = if (rawW > 0) rawW else 180
+                val minH = if (rawH > 0) rawH else 60
                 val mode = sizeMode(minW, minH)
 
                 val chosenId = prefs.widgetHabit(id)
@@ -150,7 +157,7 @@ class HabitWidget : AppWidgetProvider() {
                     model == null -> context.getString(R.string.widget_open_app)
                     model.locked -> if (habit != null) context.getString(R.string.widget_habit_locked, habit.streak) else context.getString(R.string.widget_habit_unlock)
                     habit == null -> context.getString(R.string.widget_habit_choose)
-                    else -> subtitle(context, habit, compact = mode == SizeMode.COMPACT)
+                    else -> subtitle(context, habit, compact = mode == SizeMode.COMPACT || minW < 180)
                 }
 
                 val unlocked = model != null && !model.locked
@@ -191,7 +198,7 @@ class HabitWidget : AppWidgetProvider() {
 
                 if (mode == SizeMode.WIDE) {
                     val last7 = if (habit != null && unlocked) habit.days.takeLast(7) else emptyList()
-                    val showStrip = last7.size == 7
+                    val showStrip = last7.size == 7 && showWideStrip(minW, minH)
                     v.setViewVisibility(R.id.habit_strip, if (showStrip) View.VISIBLE else View.GONE)
                     if (showStrip) {
                         for (i in 0 until 7) {
