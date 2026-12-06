@@ -101,4 +101,9 @@
     <string name="focus_resume">Retomar</string>
     <string name="focus_done">Sessão terminada</string>
     <string name="focus_break_over">Pausa terminada</string>
+    <string name="widget_theme_title">Aparência do widget</string>
+    <string name="widget_theme_label">Tema</string>
+    <string name="widget_theme_system">Sistema</string>
+    <string name="widget_theme_light">Claro</string>
+    <string name="widget_theme_dark">Escuro</string>
 </resources>

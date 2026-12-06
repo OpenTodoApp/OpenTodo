@@ -101,4 +101,9 @@
     <string name="focus_resume">继续</string>
     <string name="focus_done">专注时段已完成</string>
     <string name="focus_break_over">休息结束</string>
+    <string name="widget_theme_title">小组件外观</string>
+    <string name="widget_theme_label">主题</string>
+    <string name="widget_theme_system">跟随系统</string>
+    <string name="widget_theme_light">浅色</string>
+    <string name="widget_theme_dark">深色</string>
 </resources>

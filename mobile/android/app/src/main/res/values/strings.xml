@@ -101,4 +101,9 @@
     <string name="focus_resume">Resume</string>
     <string name="focus_done">Session done</string>
     <string name="focus_break_over">Break over</string>
+    <string name="widget_theme_title">Widget appearance</string>
+    <string name="widget_theme_label">Theme</string>
+    <string name="widget_theme_system">System</string>
+    <string name="widget_theme_light">Light</string>
+    <string name="widget_theme_dark">Dark</string>
 </resources>

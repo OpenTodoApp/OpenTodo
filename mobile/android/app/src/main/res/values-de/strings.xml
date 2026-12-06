@@ -101,4 +101,9 @@
     <string name="focus_resume">Fortsetzen</string>
     <string name="focus_done">Sitzung beendet</string>
     <string name="focus_break_over">Pause vorbei</string>
+    <string name="widget_theme_title">Widget-Darstellung</string>
+    <string name="widget_theme_label">Design</string>
+    <string name="widget_theme_system">System</string>
+    <string name="widget_theme_light">Hell</string>
+    <string name="widget_theme_dark">Dunkel</string>
 </resources>

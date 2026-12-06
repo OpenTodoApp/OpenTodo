@@ -2,6 +2,7 @@
 <!-- The Calendar widget (android-upcoming-calendar-widgets D4): arrows around the month's name and
      the update time, the weekday letters, and six week rows added from code (widget_calendar_week). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
