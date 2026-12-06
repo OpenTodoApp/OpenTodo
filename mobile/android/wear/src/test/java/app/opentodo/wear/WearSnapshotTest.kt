@@ -63,4 +63,49 @@ class WearSnapshotTest {
         assertTrue(snap.visibleTasks(emptySet()).isEmpty())
         assertEquals(4, snap.visibleCount(emptySet()))
     }
+
+    @Test fun parsesProjectsWorkspacesCustomViewsAndComposesQuickAdd() {
+        val raw = """
+            {
+              "updatedAt": 1733500000000,
+              "locked": false,
+              "count": 1,
+              "rows": [{"id": "t1", "title": "Ship Wear", "priority": 1}],
+              "workspaces": [
+                {"id": "w1", "name": "Personal", "default": true},
+                {"id": "w2", "name": "Work"}
+              ],
+              "projects": [
+                {"id": "p1", "name": "Home", "workspaceId": "w1", "count": 2, "tasks": [
+                  {"id": "pt1", "title": "Fix shelf", "priority": 2},
+                  {"id": "pt2", "title": "Paint door", "priority": 4}
+                ]}
+              ],
+              "views": [
+                {"id": "v1", "name": "Urgent", "count": 1, "rows": [
+                  {"id": "t1", "title": "Ship Wear", "priority": 1}
+                ]}
+              ]
+            }
+        """.trimIndent()
+
+        val snap = WearSnapshot.parse(raw)!!
+        assertEquals(2, snap.workspaces.size)
+        assertEquals(1, snap.projects.size)
+        assertEquals(1, snap.views.size)
+        assertEquals(2, snap.customTargets().size)
+
+        val projResolved = snap.resolveTarget(WearSnapshot.ViewTarget(WearSnapshot.ViewTarget.KIND_PROJECT, "p1", "Home"), setOf("pt1"), emptyMap())
+        assertEquals("Home", projResolved.title)
+        assertEquals(1, projResolved.count)
+        assertEquals(listOf("pt2"), projResolved.tasks.map { it.id })
+
+        val viewResolved = snap.resolveTarget(WearSnapshot.ViewTarget(WearSnapshot.ViewTarget.KIND_VIEW, "v1", "Urgent"), emptySet(), emptyMap())
+        assertEquals("Urgent", viewResolved.title)
+        assertEquals(1, viewResolved.count)
+
+        assertEquals("Buy milk", WearSnapshot.composeQuickAddText("Buy milk"))
+        assertEquals("Buy milk today p1 #Home", WearSnapshot.composeQuickAddText("Buy milk", "today", 1, "Home"))
+        assertEquals("Call boss tomorrow p2 #\"Client Ops\"", WearSnapshot.composeQuickAddText("Call boss", "tomorrow", 2, "Client Ops"))
+    }
 }

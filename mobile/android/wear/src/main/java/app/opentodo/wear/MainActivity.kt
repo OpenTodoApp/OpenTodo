@@ -32,8 +32,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -78,7 +80,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 
 // Expressive Material 3 dark tonal palette tuned for OLED Wear OS displays.
-private val ExpressiveColors = ColorScheme(
+internal val WearExpressiveColors = ColorScheme(
     primary = Color(0xFF93B8FF),
     primaryDim = Color(0xFF6A9BFF),
     primaryContainer = Color(0xFF1D3F8A),
@@ -121,12 +123,16 @@ private val Priority4 = Color(0xFF8792A8)
  * [EdgeButton] voice capture, Today / Habits / Inbox / Upcoming views, and optimistic sync.
  */
 class MainActivity : ComponentActivity() {
+    private var composerOpen by mutableStateOf(false)
+    private var composerTitle by mutableStateOf("")
+    private var requestedTargetKey by mutableStateOf<String?>(null)
+
     private val voiceAdd = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != RESULT_OK) return@registerForActivityResult
         val spoken = RemoteInput.getResultsFromIntent(result.data)?.getCharSequence(EXTRA_VOICE_TEXT)?.toString()?.trim()
         if (!spoken.isNullOrEmpty()) {
-            WatchMessenger.sendAdd(this, spoken)
-            Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
+            composerTitle = spoken
+            composerOpen = true
         }
     }
 
@@ -134,35 +140,65 @@ class MainActivity : ComponentActivity() {
         if (result.resultCode != RESULT_OK) return@registerForActivityResult
         val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
         if (!spoken.isNullOrEmpty()) {
-            WatchMessenger.sendAdd(this, spoken)
-            Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
+            composerTitle = spoken
+            composerOpen = true
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WatchMessenger.pullCachedSnapshot(this)
-        if (intent?.getBooleanExtra(EXTRA_START_VOICE_ADD, false) == true) {
-            launchVoiceAdd()
-        }
+        handleLaunchIntent(intent)
 
         setContent {
-            MaterialTheme(colorScheme = ExpressiveColors) {
-                WearExpressiveApp(
-                    onAddTask = { launchVoiceAdd() },
-                    onRefresh = {
-                        WatchMessenger.requestRefresh(this)
-                        Toast.makeText(this, R.string.wear_refreshing, Toast.LENGTH_SHORT).show()
-                    },
-                )
+            MaterialTheme(colorScheme = WearExpressiveColors) {
+                if (composerOpen) {
+                    val snapshot = WearStore.snapshot(this)
+                    QuickAddComposerScreen(
+                        title = composerTitle,
+                        snapshot = snapshot,
+                        onEditTitle = { launchVoiceAdd() },
+                        onCancel = {
+                            composerOpen = false
+                            composerTitle = ""
+                        },
+                        onSubmit = { composedLine ->
+                            WatchMessenger.sendAdd(this, composedLine)
+                            Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
+                            composerOpen = false
+                            composerTitle = ""
+                        },
+                    )
+                } else {
+                    WearExpressiveApp(
+                        requestedTargetKey = requestedTargetKey,
+                        onTargetConsumed = { requestedTargetKey = null },
+                        onAddTask = {
+                            composerTitle = ""
+                            composerOpen = true
+                        },
+                        onRefresh = {
+                            WatchMessenger.requestRefresh(this)
+                            Toast.makeText(this, R.string.wear_refreshing, Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                }
             }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handleLaunchIntent(intent)
+    }
+
+    private fun handleLaunchIntent(intent: Intent?) {
+        if (intent == null) return
+        val target = intent.getStringExtra(EXTRA_TARGET_KEY)
+        if (!target.isNullOrBlank()) requestedTargetKey = target
         if (intent.getBooleanExtra(EXTRA_START_VOICE_ADD, false)) {
-            launchVoiceAdd()
+            composerTitle = ""
+            composerOpen = true
         }
     }
 
@@ -199,14 +235,25 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_START_VOICE_ADD = "app.opentodo.wear.START_VOICE_ADD"
+        const val EXTRA_TARGET_KEY = "app.opentodo.wear.TARGET_KEY"
         private const val EXTRA_VOICE_TEXT = "voice_text"
     }
 }
 
-private enum class WatchPage { TODAY, HABITS, INBOX, UPCOMING }
+private sealed interface WatchPage {
+    val targetKey: String
+    data object Today : WatchPage { override val targetKey = WearSnapshot.ViewTarget.TODAY.key }
+    data object Habits : WatchPage { override val targetKey = WearSnapshot.ViewTarget.HABITS.key }
+    data object Inbox : WatchPage { override val targetKey = WearSnapshot.ViewTarget.INBOX.key }
+    data object Upcoming : WatchPage { override val targetKey = WearSnapshot.ViewTarget.UPCOMING.key }
+    data class Custom(val target: WearSnapshot.ViewTarget) : WatchPage { override val targetKey = target.key }
+    data object Manage : WatchPage { override val targetKey = "manage:" }
+}
 
 @Composable
 private fun WearExpressiveApp(
+    requestedTargetKey: String?,
+    onTargetConsumed: () -> Unit,
     onAddTask: () -> Unit,
     onRefresh: () -> Unit,
 ) {
@@ -222,6 +269,7 @@ private fun WearExpressiveApp(
     val snapshot = remember(revision) { WearStore.snapshot(context) }
     val pendingTasks = remember(revision) { WearStore.pendingTasks(context) }
     val pendingHabits = remember(revision) { WearStore.pendingHabits(context) }
+    val pinnedViews = remember(revision) { WearStore.pinnedViews(context) }
 
     val todayTasks = remember(snapshot, pendingTasks) { snapshot?.visibleTasks(pendingTasks).orEmpty() }
     val todayCount = remember(snapshot, pendingTasks) { snapshot?.visibleCount(pendingTasks) ?: 0 }
@@ -231,21 +279,36 @@ private fun WearExpressiveApp(
     val upcomingTasks = remember(snapshot, pendingTasks) { snapshot?.visibleUpcoming(pendingTasks).orEmpty() }
     val upcomingCount = remember(snapshot, pendingTasks) { snapshot?.visibleUpcomingCount(pendingTasks) ?: 0 }
 
-    val pages = remember(habits.isNotEmpty(), inboxCount > 0 || inboxTasks.isNotEmpty(), upcomingCount > 0 || upcomingTasks.isNotEmpty()) {
+    val pages = remember(
+        habits.isNotEmpty(),
+        inboxCount > 0 || inboxTasks.isNotEmpty(),
+        upcomingCount > 0 || upcomingTasks.isNotEmpty(),
+        pinnedViews,
+        snapshot?.customTargets()?.isNotEmpty() == true,
+    ) {
         buildList {
-            add(WatchPage.TODAY)
-            if (habits.isNotEmpty()) add(WatchPage.HABITS)
-            if (inboxCount > 0 || inboxTasks.isNotEmpty()) add(WatchPage.INBOX)
-            if (upcomingCount > 0 || upcomingTasks.isNotEmpty()) add(WatchPage.UPCOMING)
+            add(WatchPage.Today)
+            if (habits.isNotEmpty()) add(WatchPage.Habits)
+            if (inboxCount > 0 || inboxTasks.isNotEmpty()) add(WatchPage.Inbox)
+            if (upcomingCount > 0 || upcomingTasks.isNotEmpty()) add(WatchPage.Upcoming)
+            for (pv in pinnedViews) add(WatchPage.Custom(pv))
+            add(WatchPage.Manage)
         }
     }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size })
 
+    LaunchedEffect(requestedTargetKey, pages) {
+        val key = requestedTargetKey ?: return@LaunchedEffect
+        val idx = pages.indexOfFirst { it.targetKey == key }
+        if (idx >= 0) pagerState.scrollToPage(idx)
+        onTargetConsumed()
+    }
+
     AppScaffold {
         HorizontalPagerScaffold(pagerState = pagerState) {
             HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { idx ->
-                when (pages.getOrElse(idx) { WatchPage.TODAY }) {
-                    WatchPage.TODAY -> TaskListScreen(
+                when (val page = pages.getOrElse(idx) { WatchPage.Today }) {
+                    WatchPage.Today -> TaskListScreen(
                         title = stringResource(R.string.wear_today),
                         count = todayCount,
                         emptyMessage = stringResource(R.string.wear_empty),
@@ -257,13 +320,13 @@ private fun WearExpressiveApp(
                         onAddTask = onAddTask,
                         onRefresh = onRefresh,
                     )
-                    WatchPage.HABITS -> HabitsScreen(
+                    WatchPage.Habits -> HabitsScreen(
                         habits = habits,
                         canCheck = snapshot?.canCheckHabits == true,
                         updatedAt = snapshot?.updatedAt,
                         onRefresh = onRefresh,
                     )
-                    WatchPage.INBOX -> TaskListScreen(
+                    WatchPage.Inbox -> TaskListScreen(
                         title = stringResource(R.string.wear_inbox),
                         count = inboxCount,
                         emptyMessage = stringResource(R.string.wear_inbox_empty),
@@ -275,7 +338,7 @@ private fun WearExpressiveApp(
                         onAddTask = onAddTask,
                         onRefresh = onRefresh,
                     )
-                    WatchPage.UPCOMING -> TaskListScreen(
+                    WatchPage.Upcoming -> TaskListScreen(
                         title = stringResource(R.string.wear_upcoming),
                         count = upcomingCount,
                         emptyMessage = stringResource(R.string.wear_upcoming_empty),
@@ -285,6 +348,28 @@ private fun WearExpressiveApp(
                         badgeContainer = MaterialTheme.colorScheme.tertiaryContainer,
                         badgeContent = MaterialTheme.colorScheme.onTertiaryContainer,
                         onAddTask = onAddTask,
+                        onRefresh = onRefresh,
+                    )
+                    is WatchPage.Custom -> {
+                        val resolved = snapshot?.resolveTarget(page.target, pendingTasks, pendingHabits)
+                        val title = resolved?.title ?: page.target.name.ifEmpty { stringResource(R.string.wear_views) }
+                        TaskListScreen(
+                            title = title,
+                            count = resolved?.count ?: 0,
+                            emptyMessage = stringResource(R.string.wear_empty),
+                            snapshot = snapshot,
+                            tasks = resolved?.tasks.orEmpty(),
+                            accentTint = MaterialTheme.colorScheme.secondary,
+                            badgeContainer = MaterialTheme.colorScheme.secondaryContainer,
+                            badgeContent = MaterialTheme.colorScheme.onSecondaryContainer,
+                            onAddTask = onAddTask,
+                            onRefresh = onRefresh,
+                        )
+                    }
+                    WatchPage.Manage -> ViewsAndTilesScreen(
+                        snapshot = snapshot,
+                        pinnedViews = pinnedViews,
+                        revision = revision,
                         onRefresh = onRefresh,
                     )
                 }
@@ -835,6 +920,474 @@ private fun ProgressRing(progress: Float, track: Color, active: Color) {
         drawArc(track, 0f, 360f, false, Offset(pad, pad), sz, style = stroke)
         if (progress > 0f) {
             drawArc(active, -90f, 360f * progress.coerceIn(0f, 1f), false, Offset(pad, pad), sz, style = stroke)
+        }
+    }
+}
+
+/**
+ * Variant B Expressive Quick Add Composer:
+ * Top shows the Speak/Type title card + live Inbox/target summary + bezel-hugging Save EdgeButton
+ * so adding to Inbox stays effortless; scrolling down reveals optional Date, Priority, Workspace,
+ * and Project selectors.
+ */
+@Composable
+private fun QuickAddComposerScreen(
+    title: String,
+    snapshot: WearSnapshot?,
+    onEditTitle: () -> Unit,
+    onCancel: () -> Unit,
+    onSubmit: (String) -> Unit,
+) {
+    val view = LocalView.current
+    val listState = rememberTransformingLazyColumnState()
+    val spec = rememberTransformationSpec()
+
+    var dueToken by remember { mutableStateOf<String?>(null) }
+    var dueLabel by remember { mutableStateOf<String?>(null) }
+    var priority by remember { mutableIntStateOf(4) }
+    var workspaceId by remember { mutableStateOf<String?>(null) }
+    var projectName by remember { mutableStateOf<String?>(null) }
+
+    val workspaces = remember(snapshot) { snapshot?.workspaces.orEmpty() }
+    val allProjects = remember(snapshot) { snapshot?.projects.orEmpty() }
+    val visibleProjects = remember(allProjects, workspaceId) {
+        if (workspaceId == null) allProjects else allProjects.filter { it.workspaceId == null || it.workspaceId == workspaceId }
+    }
+
+    val isDefaultInbox = dueToken == null && priority == 4 && projectName == null
+    val inboxLabel = stringResource(R.string.wear_inbox)
+    val summary = remember(dueLabel, priority, projectName, inboxLabel) {
+        buildList {
+            if (projectName != null) add("#$projectName") else add(inboxLabel)
+            if (dueLabel != null) add(dueLabel!!)
+            if (priority in 1..3) add("P$priority")
+        }.joinToString(" · ")
+    }
+
+    val todayLabel = stringResource(R.string.wear_today)
+    val tomorrowLabel = stringResource(R.string.wear_add_tomorrow)
+    val nextWeekLabel = stringResource(R.string.wear_add_next_week)
+    val noDateLabel = stringResource(R.string.wear_add_no_date)
+
+    AppScaffold {
+        ScreenScaffold(
+            scrollState = listState,
+            contentPadding = PaddingValues(top = 24.dp, bottom = 58.dp, start = 10.dp, end = 10.dp),
+            edgeButton = {
+                EdgeButton(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        if (title.isBlank()) {
+                            onEditTitle()
+                        } else {
+                            val line = WearSnapshot.composeQuickAddText(
+                                title = title,
+                                dueToken = dueToken,
+                                priority = priority,
+                                projectName = projectName,
+                            )
+                            if (line.isNotEmpty()) onSubmit(line)
+                        }
+                    },
+                    buttonSize = EdgeButtonSize.Small,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                    modifier = Modifier.scrollable(
+                        state = listState,
+                        orientation = Orientation.Vertical,
+                        reverseDirection = true,
+                    ),
+                ) {
+                    Text(
+                        text = if (isDefaultInbox) stringResource(R.string.wear_add_to_inbox) else stringResource(R.string.wear_add_save),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+            },
+        ) { contentPadding ->
+            TransformingLazyColumn(
+                state = listState,
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                item(key = "composer-header") {
+                    ListHeader(
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier.transformedHeight(this, spec),
+                    ) {
+                        Text(
+                            text = "+ " + stringResource(R.string.wear_add_task),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                }
+
+                // Speak / Type title card (always first, above the fold)
+                item(key = "composer-title") {
+                    Card(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            onEditTitle()
+                        },
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (title.isBlank()) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = if (title.isBlank()) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, spec),
+                    ) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Text(
+                                text = title.ifBlank { stringResource(R.string.wear_add_title_hint) },
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                text = summary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (title.isBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                // Optional: Date
+                item(key = "sec-date") {
+                    SectionLabel(stringResource(R.string.wear_add_date), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
+                }
+                val dateChoices = listOf(
+                    Triple(null, noDateLabel, null),
+                    Triple("today", todayLabel, todayLabel),
+                    Triple("tomorrow", tomorrowLabel, tomorrowLabel),
+                    Triple("next week", nextWeekLabel, nextWeekLabel),
+                )
+                items(dateChoices, key = { "date-${it.first ?: "none"}" }) { (token, label, short) ->
+                    OptionChip(
+                        label = label,
+                        selected = dueToken == token,
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            dueToken = token
+                            dueLabel = short
+                        },
+                    )
+                }
+
+                // Optional: Priority
+                item(key = "sec-prio") {
+                    SectionLabel(stringResource(R.string.wear_add_priority), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
+                }
+                val prios = listOf(4 to Priority4, 3 to Priority3, 2 to Priority2, 1 to Priority1)
+                items(prios, key = { "prio-${it.first}" }) { (p, col) ->
+                    OptionChip(
+                        label = "P$p",
+                        selected = priority == p,
+                        dotColor = col,
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            priority = p
+                        },
+                    )
+                }
+
+                // Optional: Workspace (when multiple synced)
+                if (workspaces.size > 1) {
+                    item(key = "sec-ws") {
+                        SectionLabel(stringResource(R.string.wear_add_workspace), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
+                    }
+                    item(key = "ws-all") {
+                        OptionChip(
+                            label = stringResource(R.string.wear_add_all_workspaces),
+                            selected = workspaceId == null,
+                            transformation = SurfaceTransformation(spec),
+                            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                            onClick = { workspaceId = null },
+                        )
+                    }
+                    items(workspaces, key = { "ws-${it.id}" }) { ws ->
+                        OptionChip(
+                            label = ws.name,
+                            selected = workspaceId == ws.id,
+                            transformation = SurfaceTransformation(spec),
+                            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                            onClick = {
+                                workspaceId = ws.id
+                                if (projectName != null && visibleProjects.none { it.name == projectName }) {
+                                    projectName = null
+                                }
+                            },
+                        )
+                    }
+                }
+
+                // Optional: Project
+                if (visibleProjects.isNotEmpty()) {
+                    item(key = "sec-proj") {
+                        SectionLabel(stringResource(R.string.wear_add_project), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
+                    }
+                    item(key = "proj-inbox") {
+                        OptionChip(
+                            label = inboxLabel,
+                            selected = projectName == null,
+                            transformation = SurfaceTransformation(spec),
+                            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                            onClick = { projectName = null },
+                        )
+                    }
+                    items(visibleProjects, key = { "proj-${it.id}" }) { proj ->
+                        OptionChip(
+                            label = "# ${proj.name}",
+                            selected = projectName == proj.name,
+                            transformation = SurfaceTransformation(spec),
+                            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                            onClick = { projectName = proj.name },
+                        )
+                    }
+                }
+
+                item(key = "composer-cancel") {
+                    FilledTonalButton(
+                        onClick = onCancel,
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                    ) {
+                        Text(text = stringResource(R.string.wear_cancel), fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String, transformation: SurfaceTransformation, modifier: Modifier) {
+    ListHeader(transformation = transformation, modifier = modifier) {
+        Text(
+            text = text,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun OptionChip(
+    label: String,
+    selected: Boolean,
+    dotColor: Color? = null,
+    transformation: SurfaceTransformation,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    if (selected) {
+        Button(
+            onClick = onClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
+            transformation = transformation,
+            modifier = modifier,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (dotColor != null) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(dotColor))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(text = label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    } else {
+        FilledTonalButton(
+            onClick = onClick,
+            transformation = transformation,
+            modifier = modifier,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (dotColor != null) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(dotColor))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(text = label, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/**
+ * Views & Tiles manager page at the end of the watch app's pager:
+ * pin/unpin Custom Views & Projects into the watch app, and choose which views appear on
+ * Custom View Tile 1 and Custom View Tile 2.
+ */
+@Composable
+private fun ViewsAndTilesScreen(
+    snapshot: WearSnapshot?,
+    pinnedViews: List<WearSnapshot.ViewTarget>,
+    revision: Int,
+    onRefresh: () -> Unit,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val listState = rememberTransformingLazyColumnState()
+    val spec = rememberTransformationSpec()
+
+    val customTargets = remember(snapshot) { snapshot?.customTargets().orEmpty() }
+    val pinnedKeys = remember(pinnedViews) { pinnedViews.map { it.key }.toSet() }
+    val allTileChoices = remember(snapshot) {
+        buildList {
+            add(WearSnapshot.ViewTarget.TODAY)
+            add(WearSnapshot.ViewTarget.INBOX)
+            add(WearSnapshot.ViewTarget.UPCOMING)
+            add(WearSnapshot.ViewTarget.HABITS)
+            addAll(snapshot?.customTargets().orEmpty())
+        }
+    }
+    val tile1 = remember(revision, snapshot) { WearStore.tileTarget(context, 1) }
+    val tile2 = remember(revision, snapshot) { WearStore.tileTarget(context, 2) }
+
+    val todayLabel = stringResource(R.string.wear_today)
+    val inboxLabel = stringResource(R.string.wear_inbox)
+    val upcomingLabel = stringResource(R.string.wear_upcoming)
+    val habitsLabel = stringResource(R.string.wear_habits)
+    fun labelOf(t: WearSnapshot.ViewTarget): String = when (t.kind) {
+        WearSnapshot.ViewTarget.KIND_TODAY -> todayLabel
+        WearSnapshot.ViewTarget.KIND_INBOX -> inboxLabel
+        WearSnapshot.ViewTarget.KIND_UPCOMING -> upcomingLabel
+        WearSnapshot.ViewTarget.KIND_HABITS -> habitsLabel
+        WearSnapshot.ViewTarget.KIND_VIEW -> "★ ${t.name}"
+        else -> "# ${t.name}"
+    }
+
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = PaddingValues(top = 26.dp, bottom = 58.dp, start = 10.dp, end = 10.dp),
+        edgeButton = {
+            EdgeButton(
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    onRefresh()
+                },
+                buttonSize = EdgeButtonSize.Small,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+                modifier = Modifier.scrollable(
+                    state = listState,
+                    orientation = Orientation.Vertical,
+                    reverseDirection = true,
+                ),
+            ) {
+                Text(text = stringResource(R.string.wear_refresh), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        },
+    ) { contentPadding ->
+        TransformingLazyColumn(
+            state = listState,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            item(key = "manage-header") {
+                ListHeader(
+                    transformation = SurfaceTransformation(spec),
+                    modifier = Modifier.transformedHeight(this, spec),
+                ) {
+                    Text(
+                        text = stringResource(R.string.wear_views_tiles),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            item(key = "tile-slot-1") {
+                val curIdx = allTileChoices.indexOfFirst { it.key == tile1.key }.coerceAtLeast(0)
+                FilledTonalButton(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        val next = allTileChoices[(curIdx + 1) % allTileChoices.size]
+                        WearStore.setTileTarget(context, 1, next)
+                    },
+                    transformation = SurfaceTransformation(spec),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(text = stringResource(R.string.wear_tile_slot_1), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(text = labelOf(tile1), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+
+            item(key = "tile-slot-2") {
+                val curIdx = allTileChoices.indexOfFirst { it.key == tile2.key }.coerceAtLeast(0)
+                FilledTonalButton(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        val next = allTileChoices[(curIdx + 1) % allTileChoices.size]
+                        WearStore.setTileTarget(context, 2, next)
+                    },
+                    transformation = SurfaceTransformation(spec),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(text = stringResource(R.string.wear_tile_slot_2), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(text = labelOf(tile2), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+
+            item(key = "pin-section") {
+                SectionLabel(stringResource(R.string.wear_pin_views), SurfaceTransformation(spec), Modifier.transformedHeight(this, spec))
+            }
+
+            if (customTargets.isEmpty()) {
+                item(key = "pin-empty") {
+                    ExpressiveStatusCard(
+                        message = stringResource(R.string.wear_no_custom_views),
+                        accent = MaterialTheme.colorScheme.secondary,
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                    )
+                }
+            } else {
+                items(customTargets, key = { "pin-${it.key}" }) { target ->
+                    val pinned = target.key in pinnedKeys
+                    OptionChip(
+                        label = (if (pinned) "✓ " else "") + labelOf(target),
+                        selected = pinned,
+                        transformation = SurfaceTransformation(spec),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            WearStore.togglePinnedView(context, target)
+                        },
+                    )
+                }
+            }
         }
     }
 }

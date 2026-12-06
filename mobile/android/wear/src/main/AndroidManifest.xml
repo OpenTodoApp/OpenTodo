@@ -31,6 +31,17 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ComplicationConfigActivity"
+            android:exported="true"
+            android:label="@string/complication_pick_view">
+            <intent-filter>
+                <action android:name="app.opentodo.wear.ACTION_CONFIG_COMPLICATION" />
+                <category android:name="android.support.wearable.complications.category.PROVIDER_CONFIG" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".WatchListenerService"
             android:exported="true">
@@ -56,6 +67,51 @@
         </service>
 
         <service
+            android:name=".OpenTodoHabitsTileService"
+            android:description="@string/tile_habits_description"
+            android:exported="true"
+            android:icon="@drawable/ic_wear_complication"
+            android:label="@string/tile_habits_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_wear_launcher" />
+        </service>
+
+        <service
+            android:name=".OpenTodoViewTileService"
+            android:description="@string/tile_view_description"
+            android:exported="true"
+            android:icon="@drawable/ic_wear_complication"
+            android:label="@string/tile_view_1_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_wear_launcher" />
+        </service>
+
+        <service
+            android:name=".OpenTodoViewTile2Service"
+            android:description="@string/tile_view_description"
+            android:exported="true"
+            android:icon="@drawable/ic_wear_complication"
+            android:label="@string/tile_view_2_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_wear_launcher" />
+        </service>
+
+        <service
             android:name=".OpenTodoComplicationService"
             android:exported="true"
             android:icon="@drawable/ic_wear_complication"
@@ -70,6 +126,9 @@
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="1800" />
+            <meta-data
+                android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION"
+                android:value="app.opentodo.wear.ACTION_CONFIG_COMPLICATION" />
         </service>
 
         <service

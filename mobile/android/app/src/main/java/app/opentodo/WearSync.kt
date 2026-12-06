@@ -53,7 +53,22 @@ object WearProtocol {
  */
 object WearSync {
     fun pushSnapshot(context: Context, json: String) {
-        WearTransport.pushSnapshot(context.applicationContext, json)
+        val app = context.applicationContext
+        val enriched = attachSavedViews(app, json)
+        WearTransport.pushSnapshot(app, enriched)
+    }
+
+    private fun attachSavedViews(context: Context, json: String): String {
+        val savedViewsJson = context.getSharedPreferences("opentodo", Context.MODE_PRIVATE).getString("savedViews", null)
+        if (savedViewsJson.isNullOrBlank()) return json
+        return try {
+            val o = JSONObject(json)
+            if (o.optBoolean("locked", false) || o.has("views")) return json
+            o.put("views", org.json.JSONArray(savedViewsJson))
+            o.toString()
+        } catch (e: Exception) {
+            json
+        }
     }
 
     fun clearSnapshot(context: Context) {

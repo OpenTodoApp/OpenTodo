@@ -5,8 +5,8 @@ import org.json.JSONObject
 
 /**
  * Pure Kotlin model of the phone's published widget snapshot on Wear OS (wear-companion D2):
- * parses Today, Inbox, Upcoming, and Habits, and applies optimistic pending completions and habit
- * toggles for instant feedback on the watch. Unit-tested on the JVM.
+ * parses Today, Inbox, Upcoming, Habits, Projects, Workspaces, and Custom Views, applies
+ * optimistic pending completions / habit toggles, and composes quick-add lines. Unit-tested on JVM.
  */
 data class WearSnapshot(
     val updatedAt: Long,
@@ -22,6 +22,9 @@ data class WearSnapshot(
     val upcomingTasks: List<TaskRow> = emptyList(),
     val upcomingCount: Int = 0,
     val habits: List<HabitRow> = emptyList(),
+    val projects: List<ProjectSlice> = emptyList(),
+    val workspaces: List<WorkspaceItem> = emptyList(),
+    val views: List<ViewSlice> = emptyList(),
 ) {
     data class TaskRow(
         val id: String,
@@ -42,6 +45,79 @@ data class WearSnapshot(
     ) {
         val isTiny: Boolean get() = state == "tiny"
     }
+
+    data class ProjectSlice(
+        val id: String,
+        val name: String,
+        val workspaceId: String? = null,
+        val count: Int = 0,
+        val tasks: List<TaskRow> = emptyList(),
+    )
+
+    data class WorkspaceItem(
+        val id: String,
+        val name: String,
+        val isDefault: Boolean = false,
+    )
+
+    data class ViewSlice(
+        val id: String,
+        val name: String,
+        val count: Int = 0,
+        val tasks: List<TaskRow> = emptyList(),
+    )
+
+    /** Identifies a built-in list, custom saved view, or project across the app, Tiles, and Complications. */
+    data class ViewTarget(
+        val kind: String,
+        val id: String = "",
+        val name: String = "",
+    ) {
+        val key: String get() = "$kind:$id"
+
+        fun toJsonObject(): JSONObject = JSONObject().apply {
+            put("kind", kind)
+            if (id.isNotEmpty()) put("id", id)
+            if (name.isNotEmpty()) put("name", name)
+        }
+
+        companion object {
+            const val KIND_TODAY = "today"
+            const val KIND_HABITS = "habits"
+            const val KIND_INBOX = "inbox"
+            const val KIND_UPCOMING = "upcoming"
+            const val KIND_PROJECT = "project"
+            const val KIND_VIEW = "view"
+
+            val TODAY = ViewTarget(KIND_TODAY)
+            val HABITS = ViewTarget(KIND_HABITS)
+            val INBOX = ViewTarget(KIND_INBOX)
+            val UPCOMING = ViewTarget(KIND_UPCOMING)
+
+            fun fromJsonObject(o: JSONObject?): ViewTarget? {
+                if (o == null) return null
+                val kind = o.optString("kind").trim()
+                if (kind !in setOf(KIND_TODAY, KIND_HABITS, KIND_INBOX, KIND_UPCOMING, KIND_PROJECT, KIND_VIEW)) return null
+                return ViewTarget(
+                    kind = kind,
+                    id = o.optString("id").take(200),
+                    name = o.optString("name").take(120),
+                )
+            }
+
+            fun parse(raw: String?): ViewTarget? =
+                if (raw.isNullOrBlank()) null else try { fromJsonObject(JSONObject(raw)) } catch (e: Exception) { null }
+        }
+    }
+
+    data class ResolvedTarget(
+        val title: String?,
+        val count: Int,
+        val maxForRange: Int,
+        val tasks: List<TaskRow>,
+        val habits: List<HabitRow> = emptyList(),
+        val isHabits: Boolean = false,
+    )
 
     /** Today tasks still visible after applying optimistic pending completions. */
     fun visibleTasks(pendingCompleteIds: Set<String>): List<TaskRow> =
@@ -72,6 +148,32 @@ data class WearSnapshot(
         return (upcomingCount - hidden).coerceAtLeast(0)
     }
 
+    fun visibleProjectTasks(projectId: String, pendingCompleteIds: Set<String>): List<TaskRow> {
+        if (locked) return emptyList()
+        val proj = projects.firstOrNull { it.id == projectId } ?: return emptyList()
+        return proj.tasks.filterNot { it.id in pendingCompleteIds }
+    }
+
+    fun visibleProjectCount(projectId: String, pendingCompleteIds: Set<String>): Int {
+        val proj = projects.firstOrNull { it.id == projectId } ?: return 0
+        if (locked) return proj.count
+        val hidden = proj.tasks.count { it.id in pendingCompleteIds }
+        return (proj.count - hidden).coerceAtLeast(0)
+    }
+
+    fun visibleViewTasks(viewId: String, pendingCompleteIds: Set<String>): List<TaskRow> {
+        if (locked) return emptyList()
+        val v = views.firstOrNull { it.id == viewId } ?: return emptyList()
+        return v.tasks.filterNot { it.id in pendingCompleteIds }
+    }
+
+    fun visibleViewCount(viewId: String, pendingCompleteIds: Set<String>): Int {
+        val v = views.firstOrNull { it.id == viewId } ?: return 0
+        if (locked) return v.count
+        val hidden = v.tasks.count { it.id in pendingCompleteIds }
+        return (v.count - hidden).coerceAtLeast(0)
+    }
+
     /** Habits with optimistic pending toggles applied. */
     fun effectiveHabits(pendingHabitOps: Map<String, Boolean>): List<HabitRow> {
         if (locked) return emptyList()
@@ -84,6 +186,70 @@ data class WearSnapshot(
                 streak = if (target) h.streak + 1 else (h.streak - 1).coerceAtLeast(0),
             )
         }
+    }
+
+    /** Resolves any built-in view, custom view, project, or habits target for Tiles & Complications. */
+    fun resolveTarget(
+        target: ViewTarget,
+        pendingTasks: Set<String>,
+        pendingHabits: Map<String, Boolean>,
+    ): ResolvedTarget = when (target.kind) {
+        ViewTarget.KIND_HABITS -> {
+            val h = effectiveHabits(pendingHabits)
+            val done = h.count { it.checked }
+            ResolvedTarget(
+                title = null,
+                count = done,
+                maxForRange = h.size.coerceAtLeast(1),
+                tasks = emptyList(),
+                habits = h,
+                isHabits = true,
+            )
+        }
+        ViewTarget.KIND_INBOX -> ResolvedTarget(
+            title = null,
+            count = visibleInboxCount(pendingTasks),
+            maxForRange = 10,
+            tasks = visibleInbox(pendingTasks),
+        )
+        ViewTarget.KIND_UPCOMING -> ResolvedTarget(
+            title = null,
+            count = visibleUpcomingCount(pendingTasks),
+            maxForRange = 10,
+            tasks = visibleUpcoming(pendingTasks),
+        )
+        ViewTarget.KIND_PROJECT -> {
+            val p = projects.firstOrNull { it.id == target.id }
+            ResolvedTarget(
+                title = p?.name ?: target.name.ifEmpty { null },
+                count = visibleProjectCount(target.id, pendingTasks),
+                maxForRange = 10,
+                tasks = visibleProjectTasks(target.id, pendingTasks),
+            )
+        }
+        ViewTarget.KIND_VIEW -> {
+            val v = views.firstOrNull { it.id == target.id }
+            ResolvedTarget(
+                title = v?.name ?: target.name.ifEmpty { null },
+                count = visibleViewCount(target.id, pendingTasks),
+                maxForRange = 10,
+                tasks = visibleViewTasks(target.id, pendingTasks),
+            )
+        }
+        else -> ResolvedTarget(
+            title = null,
+            count = visibleCount(pendingTasks),
+            maxForRange = 10,
+            tasks = visibleTasks(pendingTasks),
+        )
+    }
+
+    /** All pinnable / selectable targets (custom views + projects) synced from the phone. */
+    fun customTargets(): List<ViewTarget> {
+        val out = ArrayList<ViewTarget>(views.size + projects.size)
+        for (v in views) out += ViewTarget(ViewTarget.KIND_VIEW, v.id, v.name)
+        for (p in projects) out += ViewTarget(ViewTarget.KIND_PROJECT, p.id, p.name)
+        return out
     }
 
     companion object {
@@ -99,12 +265,12 @@ data class WearSnapshot(
             if (actions != null) {
                 for (i in 0 until actions.length()) actionSet += actions.optString(i)
             }
-            val tasks = if (!locked) parseRows(o.optJSONArray("rows")) else emptyList()
+            val tasks = if (!locked) parseRows(o.optJSONArray("rows") ?: o.optJSONArray("tasks")) else emptyList()
             val inboxObj = o.optJSONObject("inbox")
-            val inboxTasks = if (!locked && inboxObj != null) parseRows(inboxObj.optJSONArray("rows")) else emptyList()
+            val inboxTasks = if (!locked && inboxObj != null) parseRows(inboxObj.optJSONArray("rows") ?: inboxObj.optJSONArray("tasks")) else emptyList()
             val inboxCount = inboxObj?.optInt("count", inboxTasks.size)?.coerceAtLeast(0) ?: inboxTasks.size
             val upcomingObj = o.optJSONObject("upcoming")
-            val upcomingTasks = if (!locked && upcomingObj != null) parseRows(upcomingObj.optJSONArray("rows")) else emptyList()
+            val upcomingTasks = if (!locked && upcomingObj != null) parseRows(upcomingObj.optJSONArray("rows") ?: upcomingObj.optJSONArray("tasks")) else emptyList()
             val upcomingCount = upcomingObj?.optInt("count", upcomingTasks.size)?.coerceAtLeast(0) ?: upcomingTasks.size
 
             val habits = ArrayList<HabitRow>()
@@ -123,6 +289,57 @@ data class WearSnapshot(
                     if (habits.size >= 30) break
                 }
             }
+
+            val workspaces = ArrayList<WorkspaceItem>()
+            val rawWs = o.optJSONArray("workspaces")
+            if (!locked && rawWs != null) {
+                for (i in 0 until rawWs.length()) {
+                    val w = rawWs.optJSONObject(i) ?: continue
+                    val id = w.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                    val name = text(w, "name", 80) ?: continue
+                    workspaces += WorkspaceItem(
+                        id = id,
+                        name = name,
+                        isDefault = w.optBoolean("default", false) || w.optBoolean("personal", false),
+                    )
+                    if (workspaces.size >= 20) break
+                }
+            }
+
+            val projects = ArrayList<ProjectSlice>()
+            val rawProjects = o.optJSONArray("projects")
+            if (!locked && rawProjects != null) {
+                for (i in 0 until rawProjects.length()) {
+                    val p = rawProjects.optJSONObject(i) ?: continue
+                    val id = p.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                    val name = text(p, "name", 80) ?: continue
+                    val pRows = parseRows(p.optJSONArray("rows") ?: p.optJSONArray("tasks"))
+                    val pCount = p.optInt("count", pRows.size).coerceAtLeast(0)
+                    projects += ProjectSlice(
+                        id = id,
+                        name = name,
+                        workspaceId = text(p, "workspaceId", 100),
+                        count = pCount,
+                        tasks = pRows,
+                    )
+                    if (projects.size >= 30) break
+                }
+            }
+
+            val views = ArrayList<ViewSlice>()
+            val rawViews = o.optJSONArray("views")
+            if (!locked && rawViews != null) {
+                for (i in 0 until rawViews.length()) {
+                    val v = rawViews.optJSONObject(i) ?: continue
+                    val id = v.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                    val name = text(v, "name", 80) ?: continue
+                    val vRows = parseRows(v.optJSONArray("rows") ?: v.optJSONArray("tasks"))
+                    val vCount = v.optInt("count", vRows.size).coerceAtLeast(0)
+                    views += ViewSlice(id = id, name = name, count = vCount, tasks = vRows)
+                    if (views.size >= 30) break
+                }
+            }
+
             return WearSnapshot(
                 updatedAt = o.optLong("updatedAt", 0L),
                 locked = locked,
@@ -137,6 +354,9 @@ data class WearSnapshot(
                 upcomingTasks = upcomingTasks,
                 upcomingCount = upcomingCount,
                 habits = habits,
+                projects = projects,
+                workspaces = workspaces,
+                views = views,
             )
         }
 
@@ -158,6 +378,30 @@ data class WearSnapshot(
                 if (out.size >= 30) break
             }
             return out
+        }
+
+        /**
+         * Composes an OpenTodo quick-add line from the Wear composer's fields.
+         * Leaves Inbox default completely clean (`title` alone) when no optional fields are picked.
+         */
+        fun composeQuickAddText(
+            title: String,
+            dueToken: String? = null,
+            priority: Int = 4,
+            projectName: String? = null,
+        ): String {
+            val parts = ArrayList<String>(4)
+            val clean = title.trim()
+            if (clean.isEmpty()) return ""
+            parts += clean
+            val due = dueToken?.trim().orEmpty()
+            if (due.isNotEmpty()) parts += due
+            if (priority in 1..3) parts += "p$priority"
+            val proj = projectName?.trim().orEmpty()
+            if (proj.isNotEmpty()) {
+                parts += if (proj.any { it.isWhitespace() }) "#\"${proj.replace("\"", "")}\"" else "#$proj"
+            }
+            return parts.joinToString(" ").take(500)
         }
 
         fun encodeCompleteAction(taskId: String, date: String?): String = JSONObject().apply {

@@ -17,7 +17,7 @@ import androidx.wear.watchface.complications.datasource.SuspendingComplicationDa
 
 /**
  * Watchface Quick Add Complication (wear-companion): a one-tap `+` shortcut on any watchface slot
- * that launches voice/keyboard Quick Add directly.
+ * that opens the Quick Add composer directly.
  */
 class QuickAddComplicationService : SuspendingComplicationDataSourceService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData? = buildData(type, tapAction = null)
