@@ -14,6 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,11 +55,13 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
@@ -126,6 +129,7 @@ private val Priority4 = Color(0xFF8792A8)
 class MainActivity : ComponentActivity() {
     private var composerOpen by mutableStateOf(false)
     private var composerTitle by mutableStateOf("")
+    private var editingTask by mutableStateOf<WearSnapshot.TaskRow?>(null)
     private var requestedTargetKey by mutableStateOf<String?>(null)
 
     private val voiceAdd = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -155,19 +159,30 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = WearExpressiveColors) {
                 if (composerOpen) {
                     val snapshot = WearStore.snapshot(this)
-                    QuickAddComposerScreen(
+                    val currentEdit = editingTask
+                    TaskComposerScreen(
                         title = composerTitle,
                         snapshot = snapshot,
-                        onEditTitle = { launchVoiceAdd() },
+                        editingTask = currentEdit,
+                        onEditTitle = { launchVoiceAdd(isEdit = currentEdit != null) },
                         onCancel = {
                             composerOpen = false
                             composerTitle = ""
+                            editingTask = null
                         },
-                        onSubmit = { composedLine ->
+                        onCreate = { composedLine ->
                             WatchMessenger.sendAdd(this, composedLine)
                             Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
                             composerOpen = false
                             composerTitle = ""
+                            editingTask = null
+                        },
+                        onSaveEdit = { edit ->
+                            WatchMessenger.sendEdit(this, edit)
+                            Toast.makeText(this, R.string.wear_saved, Toast.LENGTH_SHORT).show()
+                            composerOpen = false
+                            composerTitle = ""
+                            editingTask = null
                         },
                     )
                 } else {
@@ -175,7 +190,13 @@ class MainActivity : ComponentActivity() {
                         requestedTargetKey = requestedTargetKey,
                         onTargetConsumed = { requestedTargetKey = null },
                         onAddTask = {
+                            editingTask = null
                             composerTitle = ""
+                            composerOpen = true
+                        },
+                        onEditTask = { task ->
+                            editingTask = task
+                            composerTitle = task.title.orEmpty()
                             composerOpen = true
                         },
                         onRefresh = {
@@ -198,6 +219,7 @@ class MainActivity : ComponentActivity() {
         val target = intent.getStringExtra(EXTRA_TARGET_KEY)
         if (!target.isNullOrBlank()) requestedTargetKey = target
         if (intent.getBooleanExtra(EXTRA_START_VOICE_ADD, false)) {
+            editingTask = null
             composerTitle = ""
             composerOpen = true
         }
@@ -208,12 +230,13 @@ class MainActivity : ComponentActivity() {
         WatchMessenger.pullCachedSnapshot(this)
     }
 
-    private fun launchVoiceAdd() {
+    private fun launchVoiceAdd(isEdit: Boolean = false) {
+        val titleRes = if (isEdit) R.string.wear_edit_task else R.string.wear_add_task
         val remoteInput = RemoteInput.Builder(EXTRA_VOICE_TEXT)
             .setLabel(getString(R.string.wear_add_prompt))
             .build()
         val intent = Intent("android.support.wearable.input.action.REMOTE_INPUT").apply {
-            putExtra("android.support.wearable.input.extra.TITLE", getString(R.string.wear_add_task))
+            putExtra("android.support.wearable.input.extra.TITLE", getString(titleRes))
             putExtra("android.support.wearable.input.extra.REMOTE_INPUTS", arrayOf(remoteInput))
         }
         try {
@@ -256,6 +279,7 @@ private fun WearExpressiveApp(
     requestedTargetKey: String?,
     onTargetConsumed: () -> Unit,
     onAddTask: () -> Unit,
+    onEditTask: (WearSnapshot.TaskRow) -> Unit,
     onRefresh: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -268,17 +292,36 @@ private fun WearExpressiveApp(
     }
 
     val snapshot = remember(revision) { WearStore.snapshot(context) }
-    val pendingTasks = remember(revision) { WearStore.pendingTasks(context) }
+    val checkedTasks = remember(revision) { WearStore.checkedTasks(context) }
+    val dismissedTasks = remember(revision) { WearStore.dismissedTasks(context) }
+    val reopenedTasks = remember(revision) { WearStore.reopenedTasks(context) }
+    val pendingEdits = remember(revision) { WearStore.pendingEdits(context) }
     val pendingHabits = remember(revision) { WearStore.pendingHabits(context) }
     val pinnedViews = remember(revision) { WearStore.pinnedViews(context) }
 
-    val todayTasks = remember(snapshot, pendingTasks) { snapshot?.visibleTasks(pendingTasks).orEmpty() }
-    val todayCount = remember(snapshot, pendingTasks) { snapshot?.visibleCount(pendingTasks) ?: 0 }
+    val todayKey = WearSnapshot.ViewTarget.TODAY.key
+    val inboxKey = WearSnapshot.ViewTarget.INBOX.key
+    val upcomingKey = WearSnapshot.ViewTarget.UPCOMING.key
+
+    val todayTasks = remember(snapshot, checkedTasks, dismissedTasks, reopenedTasks, pendingEdits) {
+        snapshot?.displayTasks(snapshot.tasks, todayKey, checkedTasks, dismissedTasks, reopenedTasks, pendingEdits).orEmpty()
+    }
+    val todayCount = remember(snapshot, checkedTasks, dismissedTasks, reopenedTasks) {
+        snapshot?.displayCount(snapshot.count, snapshot.tasks, todayKey, checkedTasks, dismissedTasks, reopenedTasks) ?: 0
+    }
     val habits = remember(snapshot, pendingHabits) { snapshot?.effectiveHabits(pendingHabits).orEmpty() }
-    val inboxTasks = remember(snapshot, pendingTasks) { snapshot?.visibleInbox(pendingTasks).orEmpty() }
-    val inboxCount = remember(snapshot, pendingTasks) { snapshot?.visibleInboxCount(pendingTasks) ?: 0 }
-    val upcomingTasks = remember(snapshot, pendingTasks) { snapshot?.visibleUpcoming(pendingTasks).orEmpty() }
-    val upcomingCount = remember(snapshot, pendingTasks) { snapshot?.visibleUpcomingCount(pendingTasks) ?: 0 }
+    val inboxTasks = remember(snapshot, checkedTasks, dismissedTasks, reopenedTasks, pendingEdits) {
+        snapshot?.displayTasks(snapshot.inboxTasks, inboxKey, checkedTasks, dismissedTasks, reopenedTasks, pendingEdits).orEmpty()
+    }
+    val inboxCount = remember(snapshot, checkedTasks, dismissedTasks, reopenedTasks) {
+        snapshot?.displayCount(snapshot.inboxCount, snapshot.inboxTasks, inboxKey, checkedTasks, dismissedTasks, reopenedTasks) ?: 0
+    }
+    val upcomingTasks = remember(snapshot, checkedTasks, dismissedTasks, reopenedTasks, pendingEdits) {
+        snapshot?.displayTasks(snapshot.upcomingTasks, upcomingKey, checkedTasks, dismissedTasks, reopenedTasks, pendingEdits).orEmpty()
+    }
+    val upcomingCount = remember(snapshot, checkedTasks, dismissedTasks, reopenedTasks) {
+        snapshot?.displayCount(snapshot.upcomingCount, snapshot.upcomingTasks, upcomingKey, checkedTasks, dismissedTasks, reopenedTasks) ?: 0
+    }
 
     val pages = remember(
         habits.isNotEmpty(),
@@ -310,6 +353,7 @@ private fun WearExpressiveApp(
             HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { idx ->
                 when (val page = pages.getOrElse(idx) { WatchPage.Today }) {
                     WatchPage.Today -> TaskListScreen(
+                        listKey = todayKey,
                         title = stringResource(R.string.wear_today),
                         count = todayCount,
                         emptyMessage = stringResource(R.string.wear_empty),
@@ -319,6 +363,7 @@ private fun WearExpressiveApp(
                         badgeContainer = MaterialTheme.colorScheme.primaryContainer,
                         badgeContent = MaterialTheme.colorScheme.onPrimaryContainer,
                         onAddTask = onAddTask,
+                        onEditTask = onEditTask,
                         onRefresh = onRefresh,
                     )
                     WatchPage.Habits -> HabitsScreen(
@@ -328,6 +373,7 @@ private fun WearExpressiveApp(
                         onRefresh = onRefresh,
                     )
                     WatchPage.Inbox -> TaskListScreen(
+                        listKey = inboxKey,
                         title = stringResource(R.string.wear_inbox),
                         count = inboxCount,
                         emptyMessage = stringResource(R.string.wear_inbox_empty),
@@ -337,9 +383,11 @@ private fun WearExpressiveApp(
                         badgeContainer = MaterialTheme.colorScheme.secondaryContainer,
                         badgeContent = MaterialTheme.colorScheme.onSecondaryContainer,
                         onAddTask = onAddTask,
+                        onEditTask = onEditTask,
                         onRefresh = onRefresh,
                     )
                     WatchPage.Upcoming -> TaskListScreen(
+                        listKey = upcomingKey,
                         title = stringResource(R.string.wear_upcoming),
                         count = upcomingCount,
                         emptyMessage = stringResource(R.string.wear_upcoming_empty),
@@ -349,21 +397,40 @@ private fun WearExpressiveApp(
                         badgeContainer = MaterialTheme.colorScheme.tertiaryContainer,
                         badgeContent = MaterialTheme.colorScheme.onTertiaryContainer,
                         onAddTask = onAddTask,
+                        onEditTask = onEditTask,
                         onRefresh = onRefresh,
                     )
                     is WatchPage.Custom -> {
-                        val resolved = snapshot?.resolveTarget(page.target, pendingTasks, pendingHabits)
-                        val title = resolved?.title ?: page.target.name.ifEmpty { stringResource(R.string.wear_views) }
+                        val baseRows = when (page.target.kind) {
+                            WearSnapshot.ViewTarget.KIND_PROJECT -> snapshot?.projects?.firstOrNull { it.id == page.target.id }?.tasks.orEmpty()
+                            WearSnapshot.ViewTarget.KIND_VIEW -> snapshot?.views?.firstOrNull { it.id == page.target.id }?.tasks.orEmpty()
+                            else -> emptyList()
+                        }
+                        val baseCount = when (page.target.kind) {
+                            WearSnapshot.ViewTarget.KIND_PROJECT -> snapshot?.projects?.firstOrNull { it.id == page.target.id }?.count ?: 0
+                            WearSnapshot.ViewTarget.KIND_VIEW -> snapshot?.views?.firstOrNull { it.id == page.target.id }?.count ?: 0
+                            else -> 0
+                        }
+                        val title = when (page.target.kind) {
+                            WearSnapshot.ViewTarget.KIND_PROJECT -> snapshot?.projects?.firstOrNull { it.id == page.target.id }?.name
+                            WearSnapshot.ViewTarget.KIND_VIEW -> snapshot?.views?.firstOrNull { it.id == page.target.id }?.name
+                            else -> null
+                        } ?: page.target.name.ifEmpty { stringResource(R.string.wear_views) }
+                        val customKey = page.target.key
+                        val customItems = snapshot?.displayTasks(baseRows, customKey, checkedTasks, dismissedTasks, reopenedTasks, pendingEdits).orEmpty()
+                        val customCount = snapshot?.displayCount(baseCount, baseRows, customKey, checkedTasks, dismissedTasks, reopenedTasks) ?: 0
                         TaskListScreen(
+                            listKey = customKey,
                             title = title,
-                            count = resolved?.count ?: 0,
+                            count = customCount,
                             emptyMessage = stringResource(R.string.wear_empty),
                             snapshot = snapshot,
-                            tasks = resolved?.tasks.orEmpty(),
+                            tasks = customItems,
                             accentTint = MaterialTheme.colorScheme.secondary,
                             badgeContainer = MaterialTheme.colorScheme.secondaryContainer,
                             badgeContent = MaterialTheme.colorScheme.onSecondaryContainer,
                             onAddTask = onAddTask,
+                            onEditTask = onEditTask,
                             onRefresh = onRefresh,
                         )
                     }
@@ -381,15 +448,17 @@ private fun WearExpressiveApp(
 
 @Composable
 private fun TaskListScreen(
+    listKey: String,
     title: String,
     count: Int,
     emptyMessage: String,
     snapshot: WearSnapshot?,
-    tasks: List<WearSnapshot.TaskRow>,
+    tasks: List<WearSnapshot.DisplayTask>,
     accentTint: Color,
     badgeContainer: Color,
     badgeContent: Color,
     onAddTask: () -> Unit,
+    onEditTask: (WearSnapshot.TaskRow) -> Unit,
     onRefresh: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -547,17 +616,27 @@ private fun TaskListScreen(
                     }
                 }
                 else -> {
-                    items(tasks, key = { it.id }) { task ->
+                    itemsIndexed(tasks, key = { _, item -> item.task.id }) { index, item ->
                         ExpressiveTaskCard(
-                            task = task,
+                            task = item.task,
+                            checked = item.checked,
                             canComplete = snapshot.canComplete,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .transformedHeight(this, spec),
                             transformation = SurfaceTransformation(spec),
-                            onComplete = {
-                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                WatchMessenger.sendComplete(context, task.id, task.date)
+                            onToggleComplete = {
+                                if (item.checked) {
+                                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                    WatchMessenger.sendUncomplete(context, item.task.id)
+                                } else {
+                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    WatchMessenger.sendCompleteInList(context, item.task, listKey, index)
+                                }
+                            },
+                            onEdit = {
+                                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                onEditTask(item.task)
                             },
                         )
                     }
@@ -726,10 +805,12 @@ private fun HabitsScreen(
 @Composable
 private fun ExpressiveTaskCard(
     task: WearSnapshot.TaskRow,
+    checked: Boolean,
     canComplete: Boolean,
     modifier: Modifier,
     transformation: SurfaceTransformation,
-    onComplete: () -> Unit,
+    onToggleComplete: () -> Unit,
+    onEdit: () -> Unit,
 ) {
     val circleColor = when (task.priority) {
         1 -> Priority1
@@ -737,22 +818,25 @@ private fun ExpressiveTaskCard(
         3 -> Priority3
         else -> Priority4
     }
-    val container = if (task.overdue) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
+    val container = when {
+        checked -> MaterialTheme.colorScheme.surfaceContainerLow
+        task.overdue -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.surfaceContainer
     }
+    val checkAccent = MaterialTheme.colorScheme.primary
+    val checkMarkColor = MaterialTheme.colorScheme.onPrimary
+    val titleColor = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
 
     Card(
-        onClick = onComplete,
-        enabled = canComplete,
+        onClick = onEdit,
+        enabled = true,
         modifier = modifier,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = container,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            contentColor = titleColor,
         ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
         transformation = transformation,
     ) {
         Box(
@@ -763,30 +847,55 @@ private fun ExpressiveTaskCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 2.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Canvas(Modifier.size(22.dp)) {
-                    val r = size.minDimension / 2f - 1.5.dp.toPx()
-                    if (task.priority in 1..2) {
-                        drawCircle(color = circleColor.copy(alpha = 0.22f), radius = r)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(enabled = canComplete, onClick = onToggleComplete),
+                ) {
+                    Canvas(Modifier.size(22.dp)) {
+                        val r = size.minDimension / 2f - 1.5.dp.toPx()
+                        if (checked) {
+                            drawCircle(color = checkAccent, radius = r)
+                            val p = Path().apply {
+                                moveTo(size.width * 0.28f, size.height * 0.52f)
+                                lineTo(size.width * 0.44f, size.height * 0.68f)
+                                lineTo(size.width * 0.74f, size.height * 0.34f)
+                            }
+                            drawPath(
+                                p,
+                                checkMarkColor,
+                                style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                            )
+                        } else {
+                            if (task.priority in 1..2) {
+                                drawCircle(color = circleColor.copy(alpha = 0.22f), radius = r)
+                            }
+                            drawCircle(color = circleColor, radius = r, style = Stroke(width = 2.2.dp.toPx()))
+                        }
                     }
-                    drawCircle(color = circleColor, radius = r, style = Stroke(width = 2.2.dp.toPx()))
                 }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
+                Spacer(Modifier.width(4.dp))
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .padding(vertical = 4.dp),
+                ) {
                     Text(
                         text = task.title ?: stringResource(R.string.wear_untitled),
                         fontSize = 14.sp,
                         lineHeight = 17.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = titleColor,
+                        textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     val meta = buildList {
-                        if (task.overdue) add(task.date ?: stringResource(R.string.wear_overdue))
+                        if (task.overdue && !checked) add(task.date ?: stringResource(R.string.wear_overdue))
                         else if (!task.date.isNullOrEmpty()) add(task.date)
                         if (!task.time.isNullOrEmpty()) add(task.time)
                         if (!task.project.isNullOrEmpty()) add(task.project)
@@ -796,8 +905,8 @@ private fun ExpressiveTaskCard(
                         Text(
                             text = meta.joinToString(" · "),
                             fontSize = 11.sp,
-                            fontWeight = if (task.overdue) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (task.overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (task.overdue && !checked) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (task.overdue && !checked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -939,39 +1048,74 @@ private fun ProgressRing(progress: Float, track: Color, active: Color) {
 private enum class ComposerSubmenu { NONE, DATE, PRIORITY, WORKSPACE, PROJECT, LABELS }
 
 /**
- * Variant B Expressive Quick Add Composer with compact submenus:
+ * Shared Expressive Task Composer for both Create (`editingTask == null`) and Edit (`editingTask != null`):
  * Main screen shows Title + compact rows for Date, Priority, Workspace, Project, and Labels plus
  * the curved Save EdgeButton so minimal scrolling is needed; each row opens a dedicated submenu.
  */
 @Composable
-private fun QuickAddComposerScreen(
+private fun TaskComposerScreen(
     title: String,
     snapshot: WearSnapshot?,
+    editingTask: WearSnapshot.TaskRow? = null,
     onEditTitle: () -> Unit,
     onCancel: () -> Unit,
-    onSubmit: (String) -> Unit,
+    onCreate: (String) -> Unit,
+    onSaveEdit: (WearSnapshot.TaskEdit) -> Unit,
 ) {
+    val isEdit = editingTask != null
     val view = LocalView.current
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
 
-    var submenu by remember { mutableStateOf(ComposerSubmenu.NONE) }
-    var dueToken by remember { mutableStateOf<String?>(null) }
-    var dueLabel by remember { mutableStateOf<String?>(null) }
-    var priority by remember { mutableIntStateOf(4) }
-    val defaultWsId = remember(snapshot) { snapshot?.defaultWorkspaceId() }
-    var workspaceId by remember(defaultWsId) { mutableStateOf(defaultWsId) }
-    var projectName by remember { mutableStateOf<String?>(null) }
-    var selectedLabels by remember { mutableStateOf<Set<String>>(emptySet()) }
-
     val workspaces = remember(snapshot) { snapshot?.workspaces.orEmpty() }
     val allProjects = remember(snapshot) { snapshot?.projects.orEmpty() }
     val allLabels = remember(snapshot) { snapshot?.labels.orEmpty() }
+    val defaultWsId = remember(snapshot) { snapshot?.defaultWorkspaceId() }
+
+    val todayIso = remember(snapshot?.today) { WearSnapshot.resolveDateToken("today", snapshot?.today) }
+    val tomorrowIso = remember(snapshot?.today) { WearSnapshot.resolveDateToken("tomorrow", snapshot?.today) }
+    val nextWeekIso = remember(snapshot?.today) { WearSnapshot.resolveDateToken("next week", snapshot?.today) }
+
+    val initialDueToken = remember(editingTask?.id, editingTask?.date, todayIso, tomorrowIso, nextWeekIso) {
+        when (val d = editingTask?.date) {
+            null -> null
+            todayIso -> "today"
+            tomorrowIso -> "tomorrow"
+            nextWeekIso -> "next week"
+            else -> d
+        }
+    }
+    val initialProject = remember(editingTask?.id, editingTask?.projectId, editingTask?.project, allProjects) {
+        if (editingTask == null) null
+        else allProjects.firstOrNull { editingTask.projectId != null && it.id == editingTask.projectId }
+            ?: allProjects.firstOrNull { editingTask.project != null && it.name == editingTask.project }
+    }
+    val initialWsId = remember(editingTask?.id, editingTask?.workspaceId, initialProject, defaultWsId) {
+        editingTask?.workspaceId ?: initialProject?.workspaceId ?: defaultWsId
+    }
+    val initialLabelIds = remember(editingTask?.id, editingTask?.labels, allLabels) {
+        if (editingTask == null || editingTask.labels.isEmpty()) emptySet()
+        else editingTask.labels.mapNotNull { raw ->
+            allLabels.firstOrNull { it.id == raw || it.name == raw }?.id
+        }.toSet()
+    }
+
+    var submenu by remember(editingTask?.id) { mutableStateOf(ComposerSubmenu.NONE) }
+    var dueToken by remember(editingTask?.id, initialDueToken) { mutableStateOf(initialDueToken) }
+    var priority by remember(editingTask?.id) { mutableIntStateOf(editingTask?.priority ?: 4) }
+    var workspaceId by remember(editingTask?.id, initialWsId) { mutableStateOf(initialWsId) }
+    var projectId by remember(editingTask?.id, initialProject) { mutableStateOf(initialProject?.id ?: editingTask?.projectId) }
+    var projectName by remember(editingTask?.id, initialProject) { mutableStateOf(initialProject?.name ?: editingTask?.project) }
+    var selectedLabelIds by remember(editingTask?.id, initialLabelIds) { mutableStateOf(initialLabelIds) }
+
     val visibleProjects = remember(allProjects, workspaceId) {
         if (workspaceId == null) allProjects else allProjects.filter { it.workspaceId == null || it.workspaceId == workspaceId }
     }
     val visibleLabels = remember(allLabels, workspaceId) {
         if (workspaceId == null) allLabels else allLabels.filter { it.workspaceId == null || it.workspaceId == workspaceId }
+    }
+    val selectedLabelNames = remember(selectedLabelIds, allLabels) {
+        allLabels.filter { it.id in selectedLabelIds }.map { it.name }
     }
 
     // Native Wear OS swipe-right / back navigation closes the active submenu or the composer.
@@ -991,6 +1135,14 @@ private fun QuickAddComposerScreen(
     val noPrioLabel = stringResource(R.string.wear_add_no_priority)
     val noneLabel = stringResource(R.string.wear_add_none)
 
+    fun dueDisplay(token: String?): String? = when (token) {
+        null -> null
+        "today" -> todayLabel
+        "tomorrow" -> tomorrowLabel
+        "next week" -> nextWeekLabel
+        else -> token
+    }
+
     fun prioColor(p: Int): Color = when (p) {
         1 -> Priority1
         2 -> Priority2
@@ -1003,17 +1155,20 @@ private fun QuickAddComposerScreen(
 
     when (submenu) {
         ComposerSubmenu.DATE -> {
-            val dateChoices = listOf(
-                Triple(null, noDateLabel, null),
-                Triple("today", todayLabel, todayLabel),
-                Triple("tomorrow", tomorrowLabel, tomorrowLabel),
-                Triple("next week", nextWeekLabel, nextWeekLabel),
-            )
+            val standardTokens = setOf(null, "today", "tomorrow", "next week")
+            val customToken = dueToken?.takeIf { it !in standardTokens }
+            val dateChoices = buildList {
+                if (customToken != null) add(customToken to customToken)
+                add(null to noDateLabel)
+                add("today" to todayLabel)
+                add("tomorrow" to tomorrowLabel)
+                add("next week" to nextWeekLabel)
+            }
             ComposerPickerSubmenu(
                 header = stringResource(R.string.wear_add_date),
                 onBack = { submenu = ComposerSubmenu.NONE },
             ) { subSpec ->
-                items(dateChoices, key = { "date-${it.first ?: "none"}" }) { (token, label, short) ->
+                items(dateChoices, key = { "date-${it.first ?: "none"}" }) { (token, label) ->
                     OptionChip(
                         label = label,
                         selected = dueToken == token,
@@ -1022,7 +1177,6 @@ private fun QuickAddComposerScreen(
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             dueToken = token
-                            dueLabel = short
                             submenu = ComposerSubmenu.NONE
                         },
                     )
@@ -1070,11 +1224,16 @@ private fun QuickAddComposerScreen(
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             workspaceId = ws.id
-                            if (projectName != null && allProjects.none { it.name == projectName && (it.workspaceId == null || it.workspaceId == ws.id) }) {
+                            val projStillValid = projectName != null && allProjects.any {
+                                (it.id == projectId || it.name == projectName) &&
+                                    (it.workspaceId == null || it.workspaceId == ws.id)
+                            }
+                            if (!projStillValid) {
+                                projectId = null
                                 projectName = null
                             }
-                            selectedLabels = selectedLabels.filter { sel ->
-                                allLabels.any { it.name == sel && (it.workspaceId == null || it.workspaceId == ws.id) }
+                            selectedLabelIds = selectedLabelIds.filter { selId ->
+                                allLabels.any { it.id == selId && (it.workspaceId == null || it.workspaceId == ws.id) }
                             }.toSet()
                             submenu = ComposerSubmenu.NONE
                         },
@@ -1092,11 +1251,12 @@ private fun QuickAddComposerScreen(
                 item(key = "proj-inbox") {
                     OptionChip(
                         label = inboxLabel,
-                        selected = projectName == null,
+                        selected = projectId == null && projectName == null,
                         transformation = SurfaceTransformation(subSpec),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            projectId = null
                             projectName = null
                             submenu = ComposerSubmenu.NONE
                         },
@@ -1105,12 +1265,14 @@ private fun QuickAddComposerScreen(
                 items(visibleProjects, key = { "proj-${it.id}" }) { proj ->
                     OptionChip(
                         label = "# ${proj.name}",
-                        selected = projectName == proj.name,
+                        selected = (projectId != null && projectId == proj.id) || (projectId == null && projectName == proj.name),
                         transformation = SurfaceTransformation(subSpec),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            projectId = proj.id
                             projectName = proj.name
+                            if (proj.workspaceId != null) workspaceId = proj.workspaceId
                             submenu = ComposerSubmenu.NONE
                         },
                     )
@@ -1126,7 +1288,7 @@ private fun QuickAddComposerScreen(
                 onBack = { submenu = ComposerSubmenu.NONE },
             ) { subSpec ->
                 items(visibleLabels, key = { "lbl-${it.id}" }) { lbl ->
-                    val active = lbl.name in selectedLabels
+                    val active = lbl.id in selectedLabelIds
                     OptionChip(
                         label = (if (active) "✓ @" else "@") + lbl.name,
                         selected = active,
@@ -1134,7 +1296,7 @@ private fun QuickAddComposerScreen(
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, subSpec),
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            selectedLabels = if (active) selectedLabels - lbl.name else selectedLabels + lbl.name
+                            selectedLabelIds = if (active) selectedLabelIds - lbl.id else selectedLabelIds + lbl.id
                         },
                     )
                 }
@@ -1145,13 +1307,14 @@ private fun QuickAddComposerScreen(
         ComposerSubmenu.NONE -> Unit
     }
 
-    val isDefaultInbox = dueToken == null && priority == 4 && projectName == null && selectedLabels.isEmpty()
-    val summary = remember(dueLabel, priority, projectName, selectedLabels, inboxLabel, snapshot) {
+    val dueText = dueDisplay(dueToken)
+    val isDefaultInbox = !isEdit && dueToken == null && priority == 4 && projectName == null && selectedLabelIds.isEmpty()
+    val summary = remember(dueText, priority, projectName, selectedLabelNames, inboxLabel, snapshot) {
         buildList {
             if (projectName != null) add("#$projectName") else add(inboxLabel)
-            if (dueLabel != null) add(dueLabel!!)
+            if (dueText != null) add(dueText)
             if (priority in 1..3) add(prioShort(priority))
-            if (selectedLabels.isNotEmpty()) add(selectedLabels.joinToString(" ") { "@$it" })
+            if (selectedLabelNames.isNotEmpty()) add(selectedLabelNames.joinToString(" ") { "@$it" })
         }.joinToString(" · ")
     }
 
@@ -1165,15 +1328,30 @@ private fun QuickAddComposerScreen(
                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         if (title.isBlank()) {
                             onEditTitle()
+                        } else if (editingTask != null) {
+                            val resolvedDate = WearSnapshot.resolveDateToken(dueToken, snapshot?.today)
+                            onSaveEdit(
+                                WearSnapshot.TaskEdit(
+                                    taskId = editingTask.id,
+                                    title = title.trim(),
+                                    dueDate = resolvedDate,
+                                    dueTime = if (resolvedDate != null) editingTask.time else null,
+                                    priority = priority,
+                                    projectId = projectId,
+                                    projectName = projectName,
+                                    workspaceId = if (projectId == null) workspaceId else null,
+                                    labelIds = selectedLabelIds.toList(),
+                                ),
+                            )
                         } else {
                             val line = WearSnapshot.composeQuickAddText(
                                 title = title,
                                 dueToken = dueToken,
                                 priority = priority,
                                 projectName = projectName,
-                                labels = selectedLabels.toList(),
+                                labels = selectedLabelNames,
                             )
-                            if (line.isNotEmpty()) onSubmit(line)
+                            if (line.isNotEmpty()) onCreate(line)
                         }
                     },
                     buttonSize = EdgeButtonSize.Small,
@@ -1188,7 +1366,11 @@ private fun QuickAddComposerScreen(
                     ),
                 ) {
                     Text(
-                        text = if (isDefaultInbox) stringResource(R.string.wear_add_to_inbox) else stringResource(R.string.wear_add_save),
+                        text = when {
+                            isEdit -> stringResource(R.string.wear_save)
+                            isDefaultInbox -> stringResource(R.string.wear_add_to_inbox)
+                            else -> stringResource(R.string.wear_add_save)
+                        },
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -1208,7 +1390,7 @@ private fun QuickAddComposerScreen(
                         modifier = Modifier.transformedHeight(this, spec),
                     ) {
                         Text(
-                            text = "+ " + stringResource(R.string.wear_add_task),
+                            text = if (isEdit) stringResource(R.string.wear_edit_task) else "+ " + stringResource(R.string.wear_add_task),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -1259,7 +1441,7 @@ private fun QuickAddComposerScreen(
                 item(key = "row-date") {
                     SubmenuTriggerRow(
                         label = stringResource(R.string.wear_add_date),
-                        value = dueLabel ?: noDateLabel,
+                        value = dueText ?: noDateLabel,
                         active = dueToken != null,
                         transformation = SurfaceTransformation(spec),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
@@ -1308,11 +1490,11 @@ private fun QuickAddComposerScreen(
 
                 if (visibleLabels.isNotEmpty()) {
                     item(key = "row-labels") {
-                        val lblText = if (selectedLabels.isEmpty()) noneLabel else selectedLabels.joinToString(", ") { "@$it" }
+                        val lblText = if (selectedLabelNames.isEmpty()) noneLabel else selectedLabelNames.joinToString(", ") { "@$it" }
                         SubmenuTriggerRow(
                             label = stringResource(R.string.wear_add_labels),
                             value = lblText,
-                            active = selectedLabels.isNotEmpty(),
+                            active = selectedLabelNames.isNotEmpty(),
                             transformation = SurfaceTransformation(spec),
                             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                             onClick = { submenu = ComposerSubmenu.LABELS },

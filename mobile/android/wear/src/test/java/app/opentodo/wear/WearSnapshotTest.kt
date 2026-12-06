@@ -120,4 +120,81 @@ class WearSnapshotTest {
         assertEquals("Buy milk today p1 #Home @errand", WearSnapshot.composeQuickAddText("Buy milk", "today", 1, "Home", listOf("errand")))
         assertEquals("Call boss tomorrow p2 #\"Client Ops\" @\"deep work\"", WearSnapshot.composeQuickAddText("Call boss", "tomorrow", 2, "Client Ops", listOf("deep work")))
     }
+
+    @Test fun keepsCheckedTasksForUndoRemovesOnRefreshAndOverlaysEdits() {
+        val raw = """
+            {
+              "updatedAt": 1733500000000,
+              "locked": false,
+              "today": "2026-12-06",
+              "count": 2,
+              "overdue": 0,
+              "actions": ["complete"],
+              "rows": [
+                {"id": "t1", "title": "Pay rent", "priority": 1, "due": "2026-12-06", "project": "Home", "projectId": "p1", "workspaceId": "w1", "labels": ["l1"]},
+                {"id": "t2", "title": "Buy coffee", "priority": 4}
+              ]
+            }
+        """.trimIndent()
+        val snap = WearSnapshot.parse(raw)!!
+        val todayKey = WearSnapshot.ViewTarget.TODAY.key
+        val t1 = snap.tasks[0]
+        assertEquals("2026-12-06", t1.date)
+        assertEquals("p1", t1.projectId)
+        assertEquals("w1", t1.workspaceId)
+        assertEquals(listOf("l1"), t1.labels)
+
+        // 1. Check t1: stays in list marked checked, while open count drops to 1.
+        val checked = mapOf("t1" to WearSnapshot.CheckedTaskEntry(t1, setOf(todayKey), index = 0, at = 100L))
+        val shown = snap.displayTasks(snap.tasks, todayKey, checked, emptySet())
+        assertEquals(listOf("t1", "t2"), shown.map { it.task.id })
+        assertTrue(shown[0].checked)
+        assertFalse(shown[1].checked)
+        assertEquals(1, snap.displayCount(snap.count, snap.tasks, todayKey, checked, emptySet()))
+
+        // 2. Even if a background phone push removes t1, it stays visible & checked for undo until Refresh.
+        val afterPhoneSync = snap.copy(count = 1, tasks = listOf(snap.tasks[1]))
+        val stillShown = afterPhoneSync.displayTasks(afterPhoneSync.tasks, todayKey, checked, emptySet())
+        assertEquals(listOf("t1", "t2"), stillShown.map { it.task.id })
+        assertTrue(stillShown[0].checked)
+        assertEquals(1, afterPhoneSync.displayCount(afterPhoneSync.count, afterPhoneSync.tasks, todayKey, checked, emptySet()))
+
+        // 3. Untick t1 after phone sync already dropped it: stays visible unchecked via reopenedTasks and count restores to 2.
+        val reopened = mapOf("t1" to WearSnapshot.CheckedTaskEntry(t1, setOf(todayKey), index = 0, at = 200L))
+        val afterUndo = afterPhoneSync.displayTasks(afterPhoneSync.tasks, todayKey, emptyMap(), emptySet(), reopened)
+        assertEquals(listOf("t1", "t2"), afterUndo.map { it.task.id })
+        assertFalse(afterUndo[0].checked)
+        assertEquals(2, afterPhoneSync.displayCount(afterPhoneSync.count, afterPhoneSync.tasks, todayKey, emptyMap(), emptySet(), reopened))
+
+        // 4. Refresh moves checked task to dismissedIds: immediately removed from display list.
+        val afterRefresh = snap.displayTasks(snap.tasks, todayKey, emptyMap(), dismissedIds = setOf("t1"))
+        assertEquals(listOf("t2"), afterRefresh.map { it.task.id })
+
+        // 5. Optimistic edit updates title, date, priority, project, and labels immediately.
+        val edit = WearSnapshot.TaskEdit(
+            taskId = "t2",
+            title = "Buy oat milk",
+            dueDate = "2026-12-07",
+            dueTime = null,
+            priority = 2,
+            projectId = "p1",
+            projectName = "Home",
+            workspaceId = null,
+            labelIds = listOf("l1"),
+        )
+        val editedList = snap.displayTasks(snap.tasks, todayKey, emptyMap(), emptySet(), emptyMap(), mapOf("t2" to edit))
+        assertEquals("Buy oat milk", editedList[1].task.title)
+        assertEquals("2026-12-07", editedList[1].task.date)
+        assertEquals(2, editedList[1].task.priority)
+        assertEquals("Home", editedList[1].task.project)
+        assertEquals(listOf("l1"), editedList[1].task.labels)
+
+        // 6. Date token resolver + action encoders.
+        assertEquals("2026-12-06", WearSnapshot.resolveDateToken("today", "2026-12-06"))
+        assertEquals("2026-12-07", WearSnapshot.resolveDateToken("tomorrow", "2026-12-06"))
+        assertEquals("2026-12-13", WearSnapshot.resolveDateToken("next week", "2026-12-06"))
+        assertEquals("2026-12-24", WearSnapshot.resolveDateToken("2026-12-24", "2026-12-06"))
+        assertTrue(WearSnapshot.encodeUncompleteAction("t1").contains("\"uncomplete\""))
+        assertTrue(WearSnapshot.encodeEditAction(edit).contains("\"Buy oat milk\""))
+    }
 }

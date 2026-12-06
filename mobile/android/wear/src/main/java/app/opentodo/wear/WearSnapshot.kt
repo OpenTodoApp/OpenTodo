@@ -2,6 +2,7 @@ package app.opentodo.wear
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
 
 /**
  * Pure Kotlin model of the phone's published widget snapshot on Wear OS (wear-companion D2):
@@ -36,6 +37,77 @@ data class WearSnapshot(
         val date: String?,
         val time: String?,
         val project: String?,
+        val projectId: String? = null,
+        val workspaceId: String? = null,
+        val labels: List<String> = emptyList(),
+    ) {
+        fun toJsonObject(): JSONObject = JSONObject().apply {
+            put("id", id)
+            if (title != null) put("title", title)
+            put("overdue", overdue)
+            put("priority", priority)
+            if (date != null) put("date", date)
+            if (time != null) put("time", time)
+            if (project != null) put("project", project)
+            if (projectId != null) put("projectId", projectId)
+            if (workspaceId != null) put("workspaceId", workspaceId)
+            if (labels.isNotEmpty()) put("labels", JSONArray(labels))
+        }
+    }
+
+    data class CheckedTaskEntry(
+        val task: TaskRow,
+        val listKeys: Set<String>,
+        val index: Int,
+        val at: Long,
+    ) {
+        fun toJsonObject(): JSONObject = JSONObject().apply {
+            put("task", task.toJsonObject())
+            put("listKeys", JSONArray(listKeys.toList()))
+            put("index", index)
+            put("at", at)
+        }
+    }
+
+    data class TaskEdit(
+        val taskId: String,
+        val title: String,
+        val dueDate: String?,
+        val dueTime: String?,
+        val priority: Int,
+        val projectId: String?,
+        val projectName: String?,
+        val workspaceId: String?,
+        val labelIds: List<String>,
+    ) {
+        fun applyTo(row: TaskRow, today: String?): TaskRow = row.copy(
+            title = title,
+            date = dueDate,
+            time = if (dueDate != null) dueTime else null,
+            overdue = dueDate != null && today != null && dueDate < today,
+            priority = priority.coerceIn(1, 4),
+            project = projectName,
+            projectId = projectId,
+            workspaceId = workspaceId ?: row.workspaceId,
+            labels = labelIds,
+        )
+
+        fun toJsonObject(): JSONObject = JSONObject().apply {
+            put("taskId", taskId)
+            put("title", title)
+            if (dueDate != null) put("dueDate", dueDate) else put("dueDate", JSONObject.NULL)
+            if (dueTime != null) put("dueTime", dueTime) else put("dueTime", JSONObject.NULL)
+            put("priority", priority.coerceIn(1, 4))
+            if (projectId != null) put("projectId", projectId) else put("projectId", JSONObject.NULL)
+            if (projectName != null) put("projectName", projectName) else put("projectName", JSONObject.NULL)
+            if (workspaceId != null) put("workspaceId", workspaceId) else put("workspaceId", JSONObject.NULL)
+            put("labels", JSONArray(labelIds))
+        }
+    }
+
+    data class DisplayTask(
+        val task: TaskRow,
+        val checked: Boolean,
     )
 
     data class HabitRow(
@@ -145,6 +217,77 @@ data class WearSnapshot(
         val habits: List<HabitRow> = emptyList(),
         val isHabits: Boolean = false,
     )
+
+    /** All task ids present anywhere in the snapshot. */
+    fun allTaskIds(): Set<String> = HashSet<String>().apply {
+        tasks.forEach { add(it.id) }
+        inboxTasks.forEach { add(it.id) }
+        upcomingTasks.forEach { add(it.id) }
+        projects.forEach { p -> p.tasks.forEach { add(it.id) } }
+        views.forEach { v -> v.tasks.forEach { add(it.id) } }
+    }
+
+    /**
+     * Builds the watch list items for [listKey]: keeps tasks in [checkedTasks] visible and checked
+     * (even if a background phone push already removed them) so the user can untick to undo, removes
+     * [dismissedIds] (set on Refresh), keeps freshly [reopenedTasks] visible until the phone
+     * snapshot brings them back, and overlays optimistic [pendingEdits].
+     */
+    fun displayTasks(
+        base: List<TaskRow>,
+        listKey: String,
+        checkedTasks: Map<String, CheckedTaskEntry>,
+        dismissedIds: Set<String>,
+        reopenedTasks: Map<String, CheckedTaskEntry> = emptyMap(),
+        pendingEdits: Map<String, TaskEdit> = emptyMap(),
+    ): List<DisplayTask> {
+        if (locked) return emptyList()
+        val out = ArrayList<DisplayTask>(base.size + checkedTasks.size)
+        val seen = HashSet<String>(base.size + checkedTasks.size)
+        for (raw in base) {
+            if (raw.id in dismissedIds) continue
+            val row = pendingEdits[raw.id]?.applyTo(raw, today) ?: raw
+            out += DisplayTask(row, checked = raw.id in checkedTasks)
+            seen += raw.id
+        }
+        val extras = ArrayList<Pair<Int, DisplayTask>>()
+        for (entry in checkedTasks.values) {
+            if (listKey !in entry.listKeys || entry.task.id in seen || entry.task.id in dismissedIds) continue
+            val row = pendingEdits[entry.task.id]?.applyTo(entry.task, today) ?: entry.task
+            extras += entry.index to DisplayTask(row, checked = true)
+            seen += entry.task.id
+        }
+        for (entry in reopenedTasks.values) {
+            if (listKey !in entry.listKeys || entry.task.id in seen || entry.task.id in checkedTasks || entry.task.id in dismissedIds) continue
+            val row = pendingEdits[entry.task.id]?.applyTo(entry.task, today) ?: entry.task
+            extras += entry.index to DisplayTask(row, checked = false)
+            seen += entry.task.id
+        }
+        extras.sortBy { it.first }
+        for ((idx, item) in extras) {
+            out.add(idx.coerceIn(0, out.size), item)
+        }
+        return out
+    }
+
+    /** Open count adjusted for checked, dismissed, and recently reopened tasks in [listKey]. */
+    fun displayCount(
+        baseCount: Int,
+        base: List<TaskRow>,
+        listKey: String,
+        checkedTasks: Map<String, CheckedTaskEntry>,
+        dismissedIds: Set<String>,
+        reopenedTasks: Map<String, CheckedTaskEntry> = emptyMap(),
+    ): Int {
+        if (locked) return baseCount
+        val hiddenIds = checkedTasks.keys + dismissedIds
+        val baseIds = base.mapTo(HashSet(base.size)) { it.id }
+        val hiddenInBase = base.count { it.id in hiddenIds }
+        val reopenedMissing = reopenedTasks.values.count {
+            listKey in it.listKeys && it.task.id !in baseIds && it.task.id !in hiddenIds
+        }
+        return (baseCount - hiddenInBase + reopenedMissing).coerceAtLeast(0)
+    }
 
     /** Today tasks still visible after applying optimistic pending completions. */
     fun visibleTasks(pendingCompleteIds: Set<String>): List<TaskRow> =
@@ -340,12 +483,18 @@ data class WearSnapshot(
                     val p = rawProjects.optJSONObject(i) ?: continue
                     val id = p.optString("id").takeIf { it.isNotEmpty() } ?: continue
                     val name = text(p, "name", 80) ?: continue
-                    val pRows = parseRows(p.optJSONArray("rows") ?: p.optJSONArray("tasks"))
+                    val pWs = text(p, "workspaceId", 100)
+                    val pRows = parseRows(
+                        arr = p.optJSONArray("rows") ?: p.optJSONArray("tasks"),
+                        defaultProjectId = id,
+                        defaultProjectName = name,
+                        defaultWorkspaceId = pWs,
+                    )
                     val pCount = p.optInt("count", pRows.size).coerceAtLeast(0)
                     projects += ProjectSlice(
                         id = id,
                         name = name,
-                        workspaceId = text(p, "workspaceId", 100),
+                        workspaceId = pWs,
                         count = pCount,
                         tasks = pRows,
                     )
@@ -415,24 +564,119 @@ data class WearSnapshot(
             )
         }
 
-        private fun parseRows(arr: JSONArray?): List<TaskRow> {
+        private fun parseRows(
+            arr: JSONArray?,
+            defaultProjectId: String? = null,
+            defaultProjectName: String? = null,
+            defaultWorkspaceId: String? = null,
+        ): List<TaskRow> {
             if (arr == null) return emptyList()
             val out = ArrayList<TaskRow>()
             for (i in 0 until arr.length()) {
                 val r = arr.optJSONObject(i) ?: continue
-                val id = r.optString("id").takeIf { it.isNotEmpty() } ?: continue
-                out += TaskRow(
-                    id = id,
-                    title = text(r, "title", 200),
-                    overdue = r.optBoolean("overdue", false),
-                    priority = r.optInt("priority", 4).coerceIn(1, 4),
-                    date = text(r, "date", 10)?.takeIf { DATE.matches(it) },
-                    time = text(r, "time", 20),
-                    project = text(r, "project", 80),
-                )
+                parseTaskRow(r, defaultProjectId, defaultProjectName, defaultWorkspaceId)?.let { out += it }
                 if (out.size >= 30) break
             }
             return out
+        }
+
+        fun parseTaskRow(
+            r: JSONObject?,
+            defaultProjectId: String? = null,
+            defaultProjectName: String? = null,
+            defaultWorkspaceId: String? = null,
+        ): TaskRow? {
+            if (r == null) return null
+            val id = r.optString("id").takeIf { it.isNotEmpty() } ?: return null
+            val rawLabels = r.optJSONArray("labels")
+            val lbls = if (rawLabels != null) {
+                val list = ArrayList<String>(rawLabels.length().coerceAtMost(20))
+                for (j in 0 until rawLabels.length()) {
+                    val s = rawLabels.optString(j).trim().take(100)
+                    if (s.isNotEmpty()) list += s
+                    if (list.size >= 20) break
+                }
+                list
+            } else {
+                emptyList()
+            }
+            return TaskRow(
+                id = id,
+                title = text(r, "title", 200),
+                overdue = r.optBoolean("overdue", false),
+                priority = r.optInt("priority", 4).coerceIn(1, 4),
+                date = (text(r, "date", 10) ?: text(r, "due", 10))?.takeIf { DATE.matches(it) },
+                time = text(r, "time", 20),
+                project = text(r, "project", 80) ?: defaultProjectName,
+                projectId = text(r, "projectId", 100) ?: defaultProjectId,
+                workspaceId = text(r, "workspaceId", 100) ?: defaultWorkspaceId,
+                labels = lbls,
+            )
+        }
+
+        fun parseCheckedEntry(o: JSONObject?): CheckedTaskEntry? {
+            if (o == null) return null
+            val task = parseTaskRow(o.optJSONObject("task")) ?: return null
+            val at = o.optLong("at", 0L)
+            if (at <= 0L) return null
+            val rawKeys = o.optJSONArray("listKeys")
+            val keys = LinkedHashSet<String>()
+            if (rawKeys != null) {
+                for (i in 0 until rawKeys.length()) {
+                    val k = rawKeys.optString(i).trim()
+                    if (k.isNotEmpty()) keys += k
+                }
+            }
+            return CheckedTaskEntry(
+                task = task,
+                listKeys = keys,
+                index = o.optInt("index", 0).coerceAtLeast(0),
+                at = at,
+            )
+        }
+
+        fun parseTaskEdit(o: JSONObject?): TaskEdit? {
+            if (o == null) return null
+            val taskId = text(o, "taskId", 200) ?: return null
+            val title = text(o, "title", 200) ?: return null
+            val rawLabels = o.optJSONArray("labels")
+            val lbls = ArrayList<String>()
+            if (rawLabels != null) {
+                for (i in 0 until rawLabels.length()) {
+                    val s = rawLabels.optString(i).trim().take(100)
+                    if (s.isNotEmpty()) lbls += s
+                    if (lbls.size >= 20) break
+                }
+            }
+            return TaskEdit(
+                taskId = taskId,
+                title = title,
+                dueDate = text(o, "dueDate", 10)?.takeIf { DATE.matches(it) },
+                dueTime = text(o, "dueTime", 20),
+                priority = o.optInt("priority", 4).coerceIn(1, 4),
+                projectId = text(o, "projectId", 100),
+                projectName = text(o, "projectName", 80),
+                workspaceId = text(o, "workspaceId", 100),
+                labelIds = lbls,
+            )
+        }
+
+        /** Resolves a quick date token (`today`, `tomorrow`, `next week`) or ISO date to `YYYY-MM-DD`. */
+        fun resolveDateToken(token: String?, today: String?): String? {
+            val clean = token?.trim().orEmpty()
+            if (clean.isEmpty()) return null
+            if (DATE.matches(clean)) return clean
+            val base = try {
+                if (today != null && DATE.matches(today)) LocalDate.parse(today) else LocalDate.now()
+            } catch (e: Exception) {
+                LocalDate.now()
+            }
+            return when (clean) {
+                "today" -> base.toString()
+                "tomorrow" -> base.plusDays(1).toString()
+                "next week" -> base.plusDays(7).toString()
+                else -> null
+            }
         }
 
         /**
@@ -469,6 +713,23 @@ data class WearSnapshot(
             put("kind", "complete")
             put("id", taskId)
             if (date != null) put("date", date)
+        }.toString()
+
+        fun encodeUncompleteAction(taskId: String): String = JSONObject().apply {
+            put("kind", "uncomplete")
+            put("id", taskId)
+        }.toString()
+
+        fun encodeEditAction(edit: TaskEdit): String = JSONObject().apply {
+            put("kind", "edit")
+            put("id", edit.taskId)
+            put("title", edit.title.trim().take(200))
+            put("priority", edit.priority.coerceIn(1, 4))
+            if (edit.dueDate != null) put("dueDate", edit.dueDate) else put("dueDate", JSONObject.NULL)
+            if (edit.dueDate != null && !edit.dueTime.isNullOrBlank()) put("dueTime", edit.dueTime) else put("dueTime", JSONObject.NULL)
+            if (edit.projectId != null) put("projectId", edit.projectId) else put("projectId", JSONObject.NULL)
+            if (edit.workspaceId != null) put("workspaceId", edit.workspaceId) else put("workspaceId", JSONObject.NULL)
+            put("labels", JSONArray(edit.labelIds))
         }.toString()
 
         fun encodeAddAction(text: String, id: String): String = JSONObject().apply {

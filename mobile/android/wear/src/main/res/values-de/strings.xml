@@ -54,4 +54,7 @@
     <string name="wear_add_labels">Labels</string>
     <string name="wear_add_none">Keine</string>
     <string name="wear_done">Fertig</string>
+    <string name="wear_edit_task">Bearbeiten</string>
+    <string name="wear_save">Speichern</string>
+    <string name="wear_saved">Gespeichert</string>
 </resources>

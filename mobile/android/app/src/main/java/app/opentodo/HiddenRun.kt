@@ -7,6 +7,7 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
 import androidx.work.OutOfQuotaPolicy
+import android.webkit.CookieManager
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -29,6 +30,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 /**
@@ -48,7 +52,13 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         // android-quick-add-notification D4: a reply's run knows its text and the id to create it with.
         val addText = inputData.getString(QUICK_ADD_TEXT)
         val addId = inputData.getString(QUICK_ADD_ID)
+        val wearPatchId = inputData.getString(WEAR_PATCH_ID)
+        val wearPatchJson = inputData.getString(WEAR_PATCH_JSON)
         val origin = Prefs(applicationContext).server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
+        if (!wearPatchId.isNullOrEmpty() && !wearPatchJson.isNullOrEmpty()) {
+            val patchOk = withContext(Dispatchers.IO) { patchTask(origin, wearPatchId, wearPatchJson) }
+            if (!patchOk && runAttemptCount + 1 < ACTION_ATTEMPTS) return Result.retry()
+        }
         // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
         // chain that finds the queue empty has nothing to do.
         val path = if (inputData.getBoolean(WIDGET_RUN, false)) WidgetStore.takeCompletePath(applicationContext) ?: return Result.success()
@@ -86,6 +96,31 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         return if (retriesAction(path, heard, loadFailed, result, runAttemptCount)) Result.retry() else Result.success()
     }
 
+    /** Sends a same-origin REST `PATCH /api/v1/tasks/{id}` using the WebView's session cookie (wear-companion). */
+    private fun patchTask(origin: String, taskId: String, jsonBody: String): Boolean {
+        val url = "$origin/api/v1/tasks/${URLEncoder.encode(taskId, "UTF-8")}"
+        val cookies = try { CookieManager.getInstance().getCookie(origin) } catch (e: Exception) { null }
+        val conn = try { URL(url).openConnection() as HttpURLConnection } catch (e: Exception) { return false }
+        return try {
+            conn.requestMethod = "PATCH"
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 15_000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Origin", origin)
+            conn.setRequestProperty("Sec-Fetch-Site", "same-origin")
+            if (!cookies.isNullOrBlank()) conn.setRequestProperty("Cookie", cookies)
+            conn.outputStream.use { it.write(jsonBody.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            // Treat 2xx and 4xx (not found / validation) as terminal; retry only 5xx.
+            code in 200..499
+        } catch (e: Exception) {
+            false
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     /** A reply the run did not save comes back as a notification that opens quick add with it (D4). */
     private fun addFailed(text: String?, id: String?, added: Set<String>) {
         if (text != null && id != null && id !in added) QuickAddNotification.failed(applicationContext, text, id)
@@ -116,6 +151,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         const val WIDGET_RUN = "widget"
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
+        const val WEAR_PATCH_ID = "wearPatchId"
+        const val WEAR_PATCH_JSON = "wearPatchJson"
         private const val SYNC_CHANNEL = "sync"
         private const val SYNC_NOTIFICATION = 7301
     }
@@ -189,6 +226,21 @@ object HiddenRun {
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
             .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true))
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+    }
+
+    /**
+     * A Wear OS task reopen or edit (wear-companion): runs on the same serial queue as widget
+     * ticks so an undo never races an in-flight completion, patches via REST, then refreshes the
+     * hidden WebView so widgets and Wear converge.
+     */
+    fun enqueueWearPatch(context: Context, taskId: String, patchJson: String) {
+        if (Prefs(context).server == null) return
+        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
+            .setInputData(workDataOf(HiddenRunWorker.WEAR_PATCH_ID to taskId, HiddenRunWorker.WEAR_PATCH_JSON to patchJson))
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }

@@ -141,6 +141,16 @@ class Prefs(context: Context) {
         if (taskId !in queue) p.edit().putString("widgetQueue", org.json.JSONArray(queue + taskId).toString()).commit()
     }
 
+    /** Removes a previously queued tick (e.g. undone from Wear OS before the run started). */
+    fun unqueueWidgetCompletion(taskId: String) = synchronized(LOCK) {
+        val queue = queueOf(p.getString("widgetQueue", null))
+        val kept = queue.filterNot { it == taskId || it.startsWith("$taskId@") }
+        if (kept.size != queue.size) {
+            if (kept.isEmpty()) p.edit().remove("widgetQueue").commit()
+            else p.edit().putString("widgetQueue", org.json.JSONArray(kept).toString()).commit()
+        }
+    }
+
     /** The queued ids, removed from the queue at once, so each is sent to the web app once. */
     fun takeWidgetQueue(): List<String> = synchronized(LOCK) {
         val queue = queueOf(p.getString("widgetQueue", null))

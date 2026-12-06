@@ -1,6 +1,7 @@
 package app.opentodo
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Pure Wearable Data Layer protocol helpers shared between phone and tests (wear-companion D2). */
@@ -14,6 +15,17 @@ object WearProtocol {
 
     sealed interface Action {
         data class Complete(val taskId: String, val date: String? = null) : Action
+        data class Uncomplete(val taskId: String) : Action
+        data class Edit(
+            val taskId: String,
+            val title: String,
+            val priority: Int,
+            val dueDate: String? = null,
+            val dueTime: String? = null,
+            val projectId: String? = null,
+            val workspaceId: String? = null,
+            val labelIds: List<String> = emptyList(),
+        ) : Action
         data class Add(val text: String, val id: String) : Action
         data class Habit(val habitId: String) : Action
         data object Refresh : Action
@@ -28,6 +40,40 @@ object WearProtocol {
                 if (id.isEmpty()) return null
                 val date = o.optString("date").trim().takeIf { DATE.matches(it) }
                 Action.Complete(id, date)
+            }
+            "uncomplete" -> {
+                val id = o.optString("id").trim().take(200)
+                if (id.isEmpty()) return null
+                Action.Uncomplete(id)
+            }
+            "edit" -> {
+                val id = o.optString("id").trim().take(200)
+                val title = o.optString("title").trim().take(200)
+                if (id.isEmpty() || title.isEmpty()) return null
+                val priority = o.optInt("priority", 4).coerceIn(1, 4)
+                val dueDate = optNullableText(o, "dueDate", 10)?.takeIf { DATE.matches(it) }
+                val dueTime = if (dueDate != null) optNullableText(o, "dueTime", 16) else null
+                val projectId = optNullableText(o, "projectId", 100)
+                val workspaceId = optNullableText(o, "workspaceId", 100)
+                val rawLabels = o.optJSONArray("labels")
+                val labels = ArrayList<String>()
+                if (rawLabels != null) {
+                    for (i in 0 until rawLabels.length()) {
+                        val s = rawLabels.optString(i).trim().take(100)
+                        if (s.isNotEmpty()) labels += s
+                        if (labels.size >= 20) break
+                    }
+                }
+                Action.Edit(
+                    taskId = id,
+                    title = title,
+                    priority = priority,
+                    dueDate = dueDate,
+                    dueTime = dueTime,
+                    projectId = projectId,
+                    workspaceId = workspaceId,
+                    labelIds = labels,
+                )
             }
             "add" -> {
                 val text = o.optString("text").trim().take(QuickAddNotification.MAX_TEXT)
@@ -44,6 +90,32 @@ object WearProtocol {
             else -> null
         }
     }
+
+    /** REST `PATCH /api/v1/tasks/{id}` body to reopen a completed task. */
+    fun uncompletePatchJson(): String = JSONObject().put("completed_at", JSONObject.NULL).toString()
+
+    /** REST `PATCH /api/v1/tasks/{id}` body for a Wear task edit. */
+    fun editPatchJson(action: Action.Edit): String = JSONObject().apply {
+        put("title", action.title)
+        put("priority", action.priority.coerceIn(1, 4))
+        if (action.dueDate != null) {
+            val due = JSONObject().put("date", action.dueDate)
+            if (!action.dueTime.isNullOrBlank()) due.put("time", action.dueTime)
+            put("due", due)
+        } else {
+            put("due", JSONObject.NULL)
+        }
+        if (action.projectId != null) {
+            put("project_id", action.projectId)
+        } else {
+            put("project_id", JSONObject.NULL)
+            if (action.workspaceId != null) put("workspace_id", action.workspaceId)
+        }
+        put("labels", JSONArray(action.labelIds))
+    }.toString()
+
+    private fun optNullableText(o: JSONObject, key: String, max: Int): String? =
+        if (o.isNull(key)) null else o.optString(key).trim().take(max).ifEmpty { null }
 }
 
 /**
@@ -78,7 +150,13 @@ object WearSync {
     fun handleAction(context: Context, raw: String) {
         val app = context.applicationContext
         when (val action = WearProtocol.parseAction(raw)) {
-            is WearProtocol.Action.Complete -> WidgetStore.complete(app, action.taskId, action.date)
+            is WearProtocol.Action.Complete -> handleComplete(app, action.taskId, action.date)
+            is WearProtocol.Action.Uncomplete -> handleUncomplete(app, action.taskId)
+            is WearProtocol.Action.Edit -> {
+                if (Prefs(app).server != null) {
+                    HiddenRun.enqueueWearPatch(app, action.taskId, WearProtocol.editPatchJson(action))
+                }
+            }
             is WearProtocol.Action.Add -> {
                 if (Prefs(app).server != null) {
                     HiddenRun.enqueueOnce(app, QuickAddNotification.replyPath(action.text, action.id))
@@ -91,6 +169,33 @@ object WearSync {
                 if (prefs.server != null) HiddenRun.enqueueOnce(app, "/")
             }
             null -> {}
+        }
+    }
+
+    private fun handleComplete(context: Context, taskId: String, date: String?) {
+        val prefs = Prefs(context)
+        val model = WidgetModel.parse(prefs.widget)
+        when {
+            model != null && model.canComplete && date != null && model.row(taskId, date) != null ->
+                WidgetStore.complete(context, taskId, date)
+            model != null && model.canComplete && model.row(taskId, null) != null ->
+                WidgetStore.complete(context, taskId, null)
+            prefs.server != null ->
+                HiddenRun.enqueueWearPatch(context, taskId, JSONObject().put("completed_at", System.currentTimeMillis()).toString())
+        }
+    }
+
+    private fun handleUncomplete(context: Context, taskId: String) {
+        val prefs = Prefs(context)
+        prefs.unqueueWidgetCompletion(taskId)
+        val pending = WidgetPending.parse(prefs.widgetPending)
+        val cleaned = pending.filterKeys { it != taskId && !it.startsWith("$taskId@") }
+        if (cleaned.size != pending.size) {
+            prefs.widgetPending = WidgetPending.toJson(cleaned)
+            WidgetStore.redraw(context)
+        }
+        if (prefs.server != null) {
+            HiddenRun.enqueueWearPatch(context, taskId, WearProtocol.uncompletePatchJson())
         }
     }
 

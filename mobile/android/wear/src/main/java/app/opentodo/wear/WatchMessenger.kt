@@ -47,6 +47,21 @@ object WatchMessenger {
         send(context, WearSnapshot.encodeCompleteAction(taskId, date))
     }
 
+    fun sendCompleteInList(context: Context, task: WearSnapshot.TaskRow, listKey: String, index: Int) {
+        WearStore.markTaskChecked(context, task, listKey, index)
+        send(context, WearSnapshot.encodeCompleteAction(task.id, task.date))
+    }
+
+    fun sendUncomplete(context: Context, taskId: String) {
+        WearStore.unmarkTaskChecked(context, taskId)
+        send(context, WearSnapshot.encodeUncompleteAction(taskId))
+    }
+
+    fun sendEdit(context: Context, edit: WearSnapshot.TaskEdit) {
+        WearStore.savePendingEdit(context, edit)
+        send(context, WearSnapshot.encodeEditAction(edit))
+    }
+
     fun sendAdd(context: Context, text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return
@@ -59,6 +74,7 @@ object WatchMessenger {
     }
 
     fun requestRefresh(context: Context) {
+        WearStore.dismissCheckedOnRefresh(context)
         pullCachedSnapshot(context)
         send(context, WearSnapshot.encodeRefreshAction())
     }
