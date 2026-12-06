@@ -5,8 +5,8 @@ import org.json.JSONObject
 
 /**
  * Pure Kotlin model of the phone's published widget snapshot on Wear OS (wear-companion D2):
- * parses Today's tasks, counts, lock state, and optional Habits, and applies optimistic pending
- * completions and habit toggles for instant feedback on the watch. Unit-tested on the JVM.
+ * parses Today, Inbox, Upcoming, and Habits, and applies optimistic pending completions and habit
+ * toggles for instant feedback on the watch. Unit-tested on the JVM.
  */
 data class WearSnapshot(
     val updatedAt: Long,
@@ -17,7 +17,11 @@ data class WearSnapshot(
     val canComplete: Boolean,
     val canCheckHabits: Boolean,
     val tasks: List<TaskRow>,
-    val habits: List<HabitRow>,
+    val inboxTasks: List<TaskRow> = emptyList(),
+    val inboxCount: Int = 0,
+    val upcomingTasks: List<TaskRow> = emptyList(),
+    val upcomingCount: Int = 0,
+    val habits: List<HabitRow> = emptyList(),
 ) {
     data class TaskRow(
         val id: String,
@@ -39,15 +43,33 @@ data class WearSnapshot(
         val isTiny: Boolean get() = state == "tiny"
     }
 
-    /** Tasks still visible after applying optimistic pending completions. */
+    /** Today tasks still visible after applying optimistic pending completions. */
     fun visibleTasks(pendingCompleteIds: Set<String>): List<TaskRow> =
         if (locked) emptyList() else tasks.filterNot { it.id in pendingCompleteIds }
 
-    /** Open count adjusted for optimistic completions. */
+    /** Today open count adjusted for optimistic completions. */
     fun visibleCount(pendingCompleteIds: Set<String>): Int {
         if (locked) return count
         val hidden = tasks.count { it.id in pendingCompleteIds }
         return (count - hidden).coerceAtLeast(0)
+    }
+
+    fun visibleInbox(pendingCompleteIds: Set<String>): List<TaskRow> =
+        if (locked) emptyList() else inboxTasks.filterNot { it.id in pendingCompleteIds }
+
+    fun visibleInboxCount(pendingCompleteIds: Set<String>): Int {
+        if (locked) return inboxCount
+        val hidden = inboxTasks.count { it.id in pendingCompleteIds }
+        return (inboxCount - hidden).coerceAtLeast(0)
+    }
+
+    fun visibleUpcoming(pendingCompleteIds: Set<String>): List<TaskRow> =
+        if (locked) emptyList() else upcomingTasks.filterNot { it.id in pendingCompleteIds }
+
+    fun visibleUpcomingCount(pendingCompleteIds: Set<String>): Int {
+        if (locked) return upcomingCount
+        val hidden = upcomingTasks.count { it.id in pendingCompleteIds }
+        return (upcomingCount - hidden).coerceAtLeast(0)
     }
 
     /** Habits with optimistic pending toggles applied. */
@@ -77,24 +99,14 @@ data class WearSnapshot(
             if (actions != null) {
                 for (i in 0 until actions.length()) actionSet += actions.optString(i)
             }
-            val tasks = ArrayList<TaskRow>()
-            val rawRows = o.optJSONArray("rows")
-            if (!locked && rawRows != null) {
-                for (i in 0 until rawRows.length()) {
-                    val r = rawRows.optJSONObject(i) ?: continue
-                    val id = r.optString("id").takeIf { it.isNotEmpty() } ?: continue
-                    tasks += TaskRow(
-                        id = id,
-                        title = text(r, "title", 200),
-                        overdue = r.optBoolean("overdue", false),
-                        priority = r.optInt("priority", 4).coerceIn(1, 4),
-                        date = text(r, "date", 10)?.takeIf { DATE.matches(it) },
-                        time = text(r, "time", 20),
-                        project = text(r, "project", 80),
-                    )
-                    if (tasks.size >= 30) break
-                }
-            }
+            val tasks = if (!locked) parseRows(o.optJSONArray("rows")) else emptyList()
+            val inboxObj = o.optJSONObject("inbox")
+            val inboxTasks = if (!locked && inboxObj != null) parseRows(inboxObj.optJSONArray("rows")) else emptyList()
+            val inboxCount = inboxObj?.optInt("count", inboxTasks.size)?.coerceAtLeast(0) ?: inboxTasks.size
+            val upcomingObj = o.optJSONObject("upcoming")
+            val upcomingTasks = if (!locked && upcomingObj != null) parseRows(upcomingObj.optJSONArray("rows")) else emptyList()
+            val upcomingCount = upcomingObj?.optInt("count", upcomingTasks.size)?.coerceAtLeast(0) ?: upcomingTasks.size
+
             val habits = ArrayList<HabitRow>()
             val rawHabits = o.optJSONArray("habits")
             if (!locked && rawHabits != null) {
@@ -120,8 +132,32 @@ data class WearSnapshot(
                 canComplete = !locked && "complete" in actionSet,
                 canCheckHabits = !locked && "habit-check" in actionSet,
                 tasks = tasks,
+                inboxTasks = inboxTasks,
+                inboxCount = inboxCount,
+                upcomingTasks = upcomingTasks,
+                upcomingCount = upcomingCount,
                 habits = habits,
             )
+        }
+
+        private fun parseRows(arr: JSONArray?): List<TaskRow> {
+            if (arr == null) return emptyList()
+            val out = ArrayList<TaskRow>()
+            for (i in 0 until arr.length()) {
+                val r = arr.optJSONObject(i) ?: continue
+                val id = r.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                out += TaskRow(
+                    id = id,
+                    title = text(r, "title", 200),
+                    overdue = r.optBoolean("overdue", false),
+                    priority = r.optInt("priority", 4).coerceIn(1, 4),
+                    date = text(r, "date", 10)?.takeIf { DATE.matches(it) },
+                    time = text(r, "time", 20),
+                    project = text(r, "project", 80),
+                )
+                if (out.size >= 30) break
+            }
+            return out
         }
 
         fun encodeCompleteAction(taskId: String, date: String?): String = JSONObject().apply {

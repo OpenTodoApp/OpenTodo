@@ -91,7 +91,11 @@ object WearStore {
 
     private fun prunePendingTasks(pending: Map<String, Long>, published: WearSnapshot?): Map<String, Long> {
         if (published == null) return emptyMap()
-        val stillPresent = published.tasks.mapTo(HashSet()) { it.id }
+        val stillPresent = HashSet<String>().apply {
+            published.tasks.forEach { add(it.id) }
+            published.inboxTasks.forEach { add(it.id) }
+            published.upcomingTasks.forEach { add(it.id) }
+        }
         return pending.filterKeys { it in stillPresent }
     }
 

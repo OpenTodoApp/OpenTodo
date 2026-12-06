@@ -20,6 +20,14 @@ class WearSnapshotTest {
                 {"id": "t1", "title": "Pay rent", "overdue": true, "priority": 1, "date": "2026-12-05", "project": "Home"},
                 {"id": "t2", "title": "Buy coffee", "overdue": false, "priority": 3, "time": "14:00"}
               ],
+              "inbox": {
+                "count": 1,
+                "rows": [{"id": "i1", "title": "Sort receipts", "priority": 4}]
+              },
+              "upcoming": {
+                "count": 1,
+                "rows": [{"id": "u1", "title": "Dentist", "date": "2026-12-08", "priority": 2}]
+              },
               "habits": [
                 {"id": "h1", "title": "Read 20m", "checked": false, "state": "pending", "streak": 7}
               ]
@@ -31,6 +39,9 @@ class WearSnapshotTest {
         snap!!
         assertEquals(2, snap.visibleTasks(emptySet()).size)
         assertEquals(3, snap.visibleCount(emptySet()))
+        assertEquals(1, snap.visibleInboxCount(emptySet()))
+        assertEquals(1, snap.visibleUpcomingCount(emptySet()))
+        assertEquals(0, snap.visibleInboxCount(setOf("i1")))
         assertTrue(snap.canComplete)
         assertTrue(snap.canCheckHabits)
 

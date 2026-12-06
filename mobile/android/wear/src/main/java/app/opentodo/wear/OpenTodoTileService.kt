@@ -34,7 +34,7 @@ class OpenTodoTileService : TileService() {
             .setWidth(expand())
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
 
-        // Header: Today + count
+        // Header: Today + expressive tonal count pill
         column.addContent(
             LayoutElementBuilders.Row.Builder()
                 .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
@@ -44,9 +44,31 @@ class OpenTodoTileService : TileService() {
                         .setPadding(ModifiersBuilders.Padding.Builder().setBottom(dp(8f)).build())
                         .build(),
                 )
-                .addContent(text(getString(R.string.wear_today), 14f, 0xFFF0F2F5.toInt(), bold = true))
+                .addContent(text(getString(R.string.wear_today), 14f, 0xFFF1F4FA.toInt(), bold = true))
                 .addContent(spacer(6f))
-                .addContent(text(if (snapshot == null) "–" else count.toString(), 14f, 0xFF6A9BFF.toInt(), bold = true))
+                .addContent(
+                    LayoutElementBuilders.Box.Builder()
+                        .setModifiers(
+                            ModifiersBuilders.Modifiers.Builder()
+                                .setBackground(
+                                    ModifiersBuilders.Background.Builder()
+                                        .setColor(argb(0xFF1D3F8A.toInt()))
+                                        .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(10f)).build())
+                                        .build(),
+                                )
+                                .setPadding(
+                                    ModifiersBuilders.Padding.Builder()
+                                        .setStart(dp(7f))
+                                        .setEnd(dp(7f))
+                                        .setTop(dp(1f))
+                                        .setBottom(dp(1f))
+                                        .build(),
+                                )
+                                .build(),
+                        )
+                        .addContent(text(if (snapshot == null) "–" else count.toString(), 12f, 0xFFDCE6FF.toInt(), bold = true))
+                        .build(),
+                )
                 .build(),
         )
 
@@ -129,7 +151,7 @@ class OpenTodoTileService : TileService() {
             }
         }
 
-        // Bottom "+ Add task" button
+        // Bottom expressive primary "+ Add" pill button
         column.addContent(vSpacer(4f))
         column.addContent(
             LayoutElementBuilders.Box.Builder()
@@ -138,22 +160,22 @@ class OpenTodoTileService : TileService() {
                     ModifiersBuilders.Modifiers.Builder()
                         .setBackground(
                             ModifiersBuilders.Background.Builder()
-                                .setColor(argb(0xFF2F6FEB.toInt()))
-                                .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(16f)).build())
+                                .setColor(argb(0xFF93B8FF.toInt()))
+                                .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(18f)).build())
                                 .build(),
                         )
                         .setPadding(
                             ModifiersBuilders.Padding.Builder()
-                                .setStart(dp(14f))
-                                .setEnd(dp(14f))
-                                .setTop(dp(6f))
-                                .setBottom(dp(6f))
+                                .setStart(dp(16f))
+                                .setEnd(dp(16f))
+                                .setTop(dp(7f))
+                                .setBottom(dp(7f))
                                 .build(),
                         )
                         .setClickable(clickable("voice-add", openVoiceAdd))
                         .build(),
                 )
-                .addContent(text("+ " + getString(R.string.wear_add_task), 12f, 0xFFFFFFFF.toInt(), bold = true))
+                .addContent(text("+ " + getString(R.string.wear_add_task), 12f, 0xFF072152.toInt(), bold = true))
                 .build(),
         )
 

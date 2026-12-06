@@ -13,8 +13,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,24 +24,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -55,39 +54,85 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Colors
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.PositionIndicator
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.TimeText
-import androidx.wear.compose.material.Vignette
-import androidx.wear.compose.material.VignettePosition
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.foundation.pager.HorizontalPager
+import androidx.wear.compose.foundation.pager.rememberPagerState
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
+import androidx.wear.compose.material3.ColorScheme
+import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.EdgeButtonSize
+import androidx.wear.compose.material3.FilledTonalButton
+import androidx.wear.compose.material3.HorizontalPagerScaffold
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 
-private val OledBlack = Color(0xFF000000)
-private val CardSurface = Color(0xFF16191F)
-private val CardBorder = Color(0xFF262B35)
-private val TextPrimary = Color(0xFFF0F2F5)
-private val TextMuted = Color(0xFF9AA3B2)
-private val AccentBlue = Color(0xFF6A9BFF)
-private val AccentSolid = Color(0xFF2F6FEB)
-private val OverdueRed = Color(0xFFFF7A73)
-private val Priority1 = Color(0xFFF87171)
-private val Priority2 = Color(0xFFFB923C)
-private val Priority3 = Color(0xFF60A5FA)
-private val Priority4 = Color(0xFF7B8494)
+// Expressive Material 3 dark tonal palette tuned for OLED Wear OS displays.
+private val ExpressiveColors = ColorScheme(
+    primary = Color(0xFF93B8FF),
+    primaryDim = Color(0xFF6A9BFF),
+    primaryContainer = Color(0xFF1D3F8A),
+    onPrimary = Color(0xFF072152),
+    onPrimaryContainer = Color(0xFFDCE6FF),
+    secondary = Color(0xFFB5C7EE),
+    secondaryDim = Color(0xFF97ACDA),
+    secondaryContainer = Color(0xFF242F45),
+    onSecondary = Color(0xFF1C2942),
+    onSecondaryContainer = Color(0xFFDCE5FA),
+    tertiary = Color(0xFF8BD8C5),
+    tertiaryDim = Color(0xFF6BC2AD),
+    tertiaryContainer = Color(0xFF15473C),
+    onTertiary = Color(0xFF05332A),
+    onTertiaryContainer = Color(0xFFC2F5E8),
+    surfaceContainerLow = Color(0xFF12151C),
+    surfaceContainer = Color(0xFF1A1F29),
+    surfaceContainerHigh = Color(0xFF242B38),
+    onSurface = Color(0xFFF1F4FA),
+    onSurfaceVariant = Color(0xFFA0AAC0),
+    outline = Color(0xFF566075),
+    outlineVariant = Color(0xFF2D3545),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFF1F4FA),
+    error = Color(0xFFFFB4AB),
+    errorDim = Color(0xFFFF897D),
+    errorContainer = Color(0xFF5B1B1D),
+    onError = Color(0xFF540008),
+    onErrorContainer = Color(0xFFFFDAD6),
+)
+
+private val Priority1 = Color(0xFFFF7B7B)
+private val Priority2 = Color(0xFFFFA552)
+private val Priority3 = Color(0xFF79AEFF)
+private val Priority4 = Color(0xFF8792A8)
 
 /**
- * OpenTodo Wear OS companion app (wear-companion): OLED-first Compose UI with Today tasks,
- * one-tap optimistic completion, RemoteInput voice/keyboard Quick Add, and Habits check-in.
+ * OpenTodo Wear OS companion app (wear-companion): Material 3 Expressive Compose UI with
+ * [AppScaffold], [HorizontalPagerScaffold], [TransformingLazyColumn] morphing cards, bezel-hugging
+ * [EdgeButton] voice capture, Today / Habits / Inbox / Upcoming views, and optimistic sync.
  */
 class MainActivity : ComponentActivity() {
     private val voiceAdd = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != RESULT_OK) return@registerForActivityResult
         val spoken = RemoteInput.getResultsFromIntent(result.data)?.getCharSequence(EXTRA_VOICE_TEXT)?.toString()?.trim()
+        if (!spoken.isNullOrEmpty()) {
+            WatchMessenger.sendAdd(this, spoken)
+            Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val speechAdd = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
         if (!spoken.isNullOrEmpty()) {
             WatchMessenger.sendAdd(this, spoken)
             Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
@@ -102,8 +147,8 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            OpenTodoWearTheme {
-                WearApp(
+            MaterialTheme(colorScheme = ExpressiveColors) {
+                WearExpressiveApp(
                     onAddTask = { launchVoiceAdd() },
                     onRefresh = {
                         WatchMessenger.requestRefresh(this)
@@ -137,7 +182,6 @@ class MainActivity : ComponentActivity() {
         try {
             voiceAdd.launch(intent)
         } catch (e: Exception) {
-            // Fallback for older/non-standard Wear input providers: standard recognizer intent.
             val speech = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(
                     android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -153,42 +197,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private val speechAdd = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode != RESULT_OK) return@registerForActivityResult
-        val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
-        if (!spoken.isNullOrEmpty()) {
-            WatchMessenger.sendAdd(this, spoken)
-            Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
-        }
-    }
-
     companion object {
         const val EXTRA_START_VOICE_ADD = "app.opentodo.wear.START_VOICE_ADD"
         private const val EXTRA_VOICE_TEXT = "voice_text"
     }
 }
 
-@Composable
-private fun OpenTodoWearTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colors = Colors(
-            primary = AccentBlue,
-            primaryVariant = AccentSolid,
-            secondary = AccentBlue,
-            background = OledBlack,
-            surface = CardSurface,
-            error = OverdueRed,
-            onPrimary = Color.Black,
-            onBackground = TextPrimary,
-            onSurface = TextPrimary,
-            onSurfaceVariant = TextMuted,
-        ),
-        content = content,
-    )
-}
+private enum class WatchPage { TODAY, HABITS, INBOX, UPCOMING }
 
 @Composable
-private fun WearApp(
+private fun WearExpressiveApp(
     onAddTask: () -> Unit,
     onRefresh: () -> Unit,
 ) {
@@ -204,48 +222,70 @@ private fun WearApp(
     val snapshot = remember(revision) { WearStore.snapshot(context) }
     val pendingTasks = remember(revision) { WearStore.pendingTasks(context) }
     val pendingHabits = remember(revision) { WearStore.pendingHabits(context) }
-    val tasks = remember(snapshot, pendingTasks) { snapshot?.visibleTasks(pendingTasks).orEmpty() }
+
+    val todayTasks = remember(snapshot, pendingTasks) { snapshot?.visibleTasks(pendingTasks).orEmpty() }
+    val todayCount = remember(snapshot, pendingTasks) { snapshot?.visibleCount(pendingTasks) ?: 0 }
     val habits = remember(snapshot, pendingHabits) { snapshot?.effectiveHabits(pendingHabits).orEmpty() }
-    val openCount = remember(snapshot, pendingTasks) { snapshot?.visibleCount(pendingTasks) ?: 0 }
+    val inboxTasks = remember(snapshot, pendingTasks) { snapshot?.visibleInbox(pendingTasks).orEmpty() }
+    val inboxCount = remember(snapshot, pendingTasks) { snapshot?.visibleInboxCount(pendingTasks) ?: 0 }
+    val upcomingTasks = remember(snapshot, pendingTasks) { snapshot?.visibleUpcoming(pendingTasks).orEmpty() }
+    val upcomingCount = remember(snapshot, pendingTasks) { snapshot?.visibleUpcomingCount(pendingTasks) ?: 0 }
 
-    val pageCount = if (habits.isNotEmpty()) 2 else 1
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { pageCount })
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(OledBlack),
-    ) {
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-            when (page) {
-                0 -> TodayPage(
-                    snapshot = snapshot,
-                    tasks = tasks,
-                    openCount = openCount,
-                    onAddTask = onAddTask,
-                    onRefresh = onRefresh,
-                )
-                else -> HabitsPage(
-                    habits = habits,
-                    canCheck = snapshot?.canCheckHabits == true,
-                    onRefresh = onRefresh,
-                )
-            }
+    val pages = remember(habits.isNotEmpty(), inboxCount > 0 || inboxTasks.isNotEmpty(), upcomingCount > 0 || upcomingTasks.isNotEmpty()) {
+        buildList {
+            add(WatchPage.TODAY)
+            if (habits.isNotEmpty()) add(WatchPage.HABITS)
+            if (inboxCount > 0 || inboxTasks.isNotEmpty()) add(WatchPage.INBOX)
+            if (upcomingCount > 0 || upcomingTasks.isNotEmpty()) add(WatchPage.UPCOMING)
         }
-        if (pageCount > 1) {
-            Row(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                for (i in 0 until pageCount) {
-                    val active = pagerState.currentPage == i
-                    Box(
-                        Modifier
-                            .size(if (active) 6.dp else 4.dp)
-                            .clip(CircleShape)
-                            .background(if (active) AccentBlue else Color(0xFF454C59)),
+    }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size })
+
+    AppScaffold {
+        HorizontalPagerScaffold(pagerState = pagerState) {
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { idx ->
+                when (pages.getOrElse(idx) { WatchPage.TODAY }) {
+                    WatchPage.TODAY -> TaskListScreen(
+                        title = stringResource(R.string.wear_today),
+                        count = todayCount,
+                        emptyMessage = stringResource(R.string.wear_empty),
+                        snapshot = snapshot,
+                        tasks = todayTasks,
+                        accentTint = MaterialTheme.colorScheme.primary,
+                        badgeContainer = MaterialTheme.colorScheme.primaryContainer,
+                        badgeContent = MaterialTheme.colorScheme.onPrimaryContainer,
+                        onAddTask = onAddTask,
+                        onRefresh = onRefresh,
+                    )
+                    WatchPage.HABITS -> HabitsScreen(
+                        habits = habits,
+                        canCheck = snapshot?.canCheckHabits == true,
+                        updatedAt = snapshot?.updatedAt,
+                        onRefresh = onRefresh,
+                    )
+                    WatchPage.INBOX -> TaskListScreen(
+                        title = stringResource(R.string.wear_inbox),
+                        count = inboxCount,
+                        emptyMessage = stringResource(R.string.wear_inbox_empty),
+                        snapshot = snapshot,
+                        tasks = inboxTasks,
+                        accentTint = MaterialTheme.colorScheme.secondary,
+                        badgeContainer = MaterialTheme.colorScheme.secondaryContainer,
+                        badgeContent = MaterialTheme.colorScheme.onSecondaryContainer,
+                        onAddTask = onAddTask,
+                        onRefresh = onRefresh,
+                    )
+                    WatchPage.UPCOMING -> TaskListScreen(
+                        title = stringResource(R.string.wear_upcoming),
+                        count = upcomingCount,
+                        emptyMessage = stringResource(R.string.wear_upcoming_empty),
+                        snapshot = snapshot,
+                        tasks = upcomingTasks,
+                        accentTint = MaterialTheme.colorScheme.tertiary,
+                        badgeContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                        badgeContent = MaterialTheme.colorScheme.onTertiaryContainer,
+                        onAddTask = onAddTask,
+                        onRefresh = onRefresh,
                     )
                 }
             }
@@ -254,88 +294,175 @@ private fun WearApp(
 }
 
 @Composable
-private fun TodayPage(
+private fun TaskListScreen(
+    title: String,
+    count: Int,
+    emptyMessage: String,
     snapshot: WearSnapshot?,
     tasks: List<WearSnapshot.TaskRow>,
-    openCount: Int,
+    accentTint: Color,
+    badgeContainer: Color,
+    badgeContent: Color,
     onAddTask: () -> Unit,
     onRefresh: () -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
-    val listState = rememberScalingLazyListState()
+    val listState = rememberTransformingLazyColumnState()
+    val spec = rememberTransformationSpec()
 
-    Scaffold(
-        timeText = { TimeText() },
-        vignette = { Vignette(vignettePosition = VignettePosition.TopAndBottom) },
-        positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
-    ) {
-        ScalingLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = PaddingValues(top = 26.dp, bottom = 58.dp, start = 8.dp, end = 8.dp),
+        edgeButton = {
+            EdgeButton(
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    onAddTask()
+                },
+                buttonSize = EdgeButtonSize.Small,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                modifier = Modifier.scrollable(
+                    state = listState,
+                    orientation = Orientation.Vertical,
+                    reverseDirection = true,
+                ),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PlusIcon(MaterialTheme.colorScheme.onPrimary, sizeDp = 14f)
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = stringResource(R.string.wear_add_task),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        },
+    ) { contentPadding ->
+        TransformingLazyColumn(
             state = listState,
-            contentPadding = PaddingValues(top = 28.dp, bottom = 36.dp, start = 10.dp, end = 10.dp),
+            contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "header") {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(bottom = 2.dp),
+                ListHeader(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
                 ) {
-                    Text(
-                        text = stringResource(R.string.wear_today),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary,
-                    )
-                    if (snapshot != null) {
-                        Spacer(Modifier.width(6.dp))
-                        Box(
-                            Modifier
-                                .clip(CircleShape)
-                                .background(AccentSolid.copy(alpha = 0.28f))
-                                .padding(horizontal = 7.dp, vertical = 1.dp),
-                        ) {
-                            Text(
-                                text = openCount.toString(),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = AccentBlue,
-                            )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        if (snapshot != null) {
+                            Spacer(Modifier.width(7.dp))
+                            Box(
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(badgeContainer)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = count.toString(),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = badgeContent,
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            item(key = "add") {
-                AddTaskPill(onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    onAddTask()
-                })
+            item(key = "quick-add") {
+                Button(
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onAddTask()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        PlusIcon(MaterialTheme.colorScheme.onPrimary, sizeDp = 14f)
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            text = stringResource(R.string.wear_add_task),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
             }
 
             when {
                 snapshot == null -> {
-                    item(key = "empty-phone") {
-                        StatusCard(stringResource(R.string.wear_open_phone))
+                    item(key = "no-phone") {
+                        ExpressiveStatusCard(
+                            message = stringResource(R.string.wear_open_phone),
+                            accent = accentTint,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, spec),
+                            transformation = SurfaceTransformation(spec),
+                        )
                     }
                 }
                 snapshot.locked -> {
                     item(key = "locked") {
-                        StatusCard(stringResource(R.string.wear_locked))
+                        ExpressiveStatusCard(
+                            message = stringResource(R.string.wear_locked),
+                            accent = accentTint,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, spec),
+                            transformation = SurfaceTransformation(spec),
+                        )
                     }
                 }
                 tasks.isEmpty() -> {
-                    item(key = "clear") {
-                        StatusCard(stringResource(R.string.wear_empty))
+                    item(key = "empty") {
+                        ExpressiveStatusCard(
+                            message = emptyMessage,
+                            accent = accentTint,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, spec),
+                            transformation = SurfaceTransformation(spec),
+                        )
                     }
                 }
                 else -> {
                     items(tasks, key = { it.id }) { task ->
-                        TaskCard(
+                        ExpressiveTaskCard(
                             task = task,
                             canComplete = snapshot.canComplete,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, spec),
+                            transformation = SurfaceTransformation(spec),
                             onComplete = {
                                 view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                                 WatchMessenger.sendComplete(context, task.id, task.date)
@@ -345,126 +472,166 @@ private fun TodayPage(
                 }
             }
 
-            item(key = "footer") {
-                RefreshFooter(
-                    updatedAt = snapshot?.updatedAt,
-                    onRefresh = {
-                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        onRefresh()
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HabitsPage(
-    habits: List<WearSnapshot.HabitRow>,
-    canCheck: Boolean,
-    onRefresh: () -> Unit,
-) {
-    val context = LocalContext.current
-    val view = LocalView.current
-    val listState = rememberScalingLazyListState()
-    val done = habits.count { it.checked }
-
-    Scaffold(
-        timeText = { TimeText() },
-        vignette = { Vignette(vignettePosition = VignettePosition.TopAndBottom) },
-        positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
-    ) {
-        ScalingLazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = PaddingValues(top = 28.dp, bottom = 36.dp, start = 10.dp, end = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            item(key = "habits-header") {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(bottom = 2.dp),
+            item(key = "refresh") {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .transformedHeight(this, spec),
                 ) {
-                    Text(
-                        text = stringResource(R.string.wear_habits),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary,
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Box(
-                        Modifier
-                            .clip(CircleShape)
-                            .background(AccentSolid.copy(alpha = 0.28f))
-                            .padding(horizontal = 7.dp, vertical = 1.dp),
+                    FilledTonalButton(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            onRefresh()
+                        },
+                        transformation = SurfaceTransformation(spec),
                     ) {
                         Text(
-                            text = "$done/${habits.size}",
+                            text = stringResource(R.string.wear_refresh),
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AccentBlue,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    val updatedAt = snapshot?.updatedAt
+                    if (updatedAt != null && updatedAt > 0L) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.wear_updated, DateFormat.getTimeFormat(context).format(updatedAt)),
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
+        }
+    }
+}
 
-            if (habits.isEmpty()) {
-                item(key = "habits-empty") {
-                    StatusCard(stringResource(R.string.wear_habits_empty))
+@Composable
+private fun HabitsScreen(
+    habits: List<WearSnapshot.HabitRow>,
+    canCheck: Boolean,
+    updatedAt: Long?,
+    onRefresh: () -> Unit,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val listState = rememberTransformingLazyColumnState()
+    val spec = rememberTransformationSpec()
+    val done = habits.count { it.checked }
+    val progress = if (habits.isEmpty()) 0f else done.toFloat() / habits.size.toFloat()
+
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = PaddingValues(top = 26.dp, bottom = 58.dp, start = 8.dp, end = 8.dp),
+        edgeButton = {
+            EdgeButton(
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    onRefresh()
+                },
+                buttonSize = EdgeButtonSize.Small,
+                colors = ButtonDefaults.filledTonalButtonColors(),
+                modifier = Modifier.scrollable(
+                    state = listState,
+                    orientation = Orientation.Vertical,
+                    reverseDirection = true,
+                ),
+            ) {
+                Text(
+                    text = stringResource(R.string.wear_refresh),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        },
+    ) { contentPadding ->
+        TransformingLazyColumn(
+            state = listState,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            item(key = "habits-header") {
+                ListHeader(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        ProgressRing(
+                            progress = progress,
+                            track = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            active = MaterialTheme.colorScheme.tertiary,
+                        )
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            text = stringResource(R.string.wear_habits),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Box(
+                            Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiaryContainer)
+                                .padding(horizontal = 7.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = "$done/${habits.size}",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            )
+                        }
+                    }
                 }
-            } else {
-                items(habits, key = { it.id }) { habit ->
-                    HabitCard(
-                        habit = habit,
-                        enabled = canCheck,
-                        onToggle = {
-                            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                            WatchMessenger.sendHabitToggle(context, habit.id, !habit.checked)
-                        },
+            }
+
+            items(habits, key = { it.id }) { habit ->
+                ExpressiveHabitCard(
+                    habit = habit,
+                    enabled = canCheck,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                    onToggle = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                        WatchMessenger.sendHabitToggle(context, habit.id, !habit.checked)
+                    },
+                )
+            }
+
+            if (updatedAt != null && updatedAt > 0L) {
+                item(key = "habits-updated") {
+                    Text(
+                        text = stringResource(R.string.wear_updated, DateFormat.getTimeFormat(context).format(updatedAt)),
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
                     )
                 }
             }
-
-            item(key = "habits-refresh") {
-                RefreshFooter(updatedAt = null, onRefresh = onRefresh)
-            }
         }
     }
 }
 
 @Composable
-private fun AddTaskPill(onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(AccentSolid)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Canvas(Modifier.size(14.dp)) {
-            val s = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
-            drawLine(Color.White, Offset(size.width / 2f, 1.dp.toPx()), Offset(size.width / 2f, size.height - 1.dp.toPx()), s.width, StrokeCap.Round)
-            drawLine(Color.White, Offset(1.dp.toPx(), size.height / 2f), Offset(size.width - 1.dp.toPx(), size.height / 2f), s.width, StrokeCap.Round)
-        }
-        Spacer(Modifier.width(7.dp))
-        Text(
-            text = stringResource(R.string.wear_add_task),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White,
-        )
-    }
-}
-
-@Composable
-private fun TaskCard(
+private fun ExpressiveTaskCard(
     task: WearSnapshot.TaskRow,
     canComplete: Boolean,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
     onComplete: () -> Unit,
 ) {
     val circleColor = when (task.priority) {
@@ -473,47 +640,138 @@ private fun TaskCard(
         3 -> Priority3
         else -> Priority4
     }
-    val shape = RoundedCornerShape(20.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(CardSurface)
-            .border(1.dp, CardBorder, shape)
-            .clickable(enabled = canComplete, onClick = onComplete)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val container = if (task.overdue) {
+        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+
+    Card(
+        onClick = onComplete,
+        enabled = canComplete,
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = container,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        transformation = transformation,
     ) {
-        Canvas(Modifier.size(20.dp)) {
-            val r = size.minDimension / 2f - 1.5.dp.toPx()
-            if (task.priority in 1..2) {
-                drawCircle(color = circleColor.copy(alpha = 0.18f), radius = r)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 42.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 2.dp),
+            ) {
+                Canvas(Modifier.size(22.dp)) {
+                    val r = size.minDimension / 2f - 1.5.dp.toPx()
+                    if (task.priority in 1..2) {
+                        drawCircle(color = circleColor.copy(alpha = 0.22f), radius = r)
+                    }
+                    drawCircle(color = circleColor, radius = r, style = Stroke(width = 2.2.dp.toPx()))
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = task.title ?: stringResource(R.string.wear_untitled),
+                        fontSize = 14.sp,
+                        lineHeight = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val meta = buildList {
+                        if (task.overdue) add(task.date ?: stringResource(R.string.wear_overdue))
+                        else if (!task.date.isNullOrEmpty()) add(task.date)
+                        if (!task.time.isNullOrEmpty()) add(task.time)
+                        if (!task.project.isNullOrEmpty()) add(task.project)
+                    }
+                    if (meta.isNotEmpty()) {
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = meta.joinToString(" · "),
+                            fontSize = 11.sp,
+                            fontWeight = if (task.overdue) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (task.overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
-            drawCircle(color = circleColor, radius = r, style = Stroke(width = 2.dp.toPx()))
         }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = task.title ?: stringResource(R.string.wear_untitled),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val meta = buildList {
-                if (task.overdue) add(task.date ?: stringResource(R.string.wear_overdue))
-                if (!task.time.isNullOrEmpty()) add(task.time)
-                if (!task.project.isNullOrEmpty()) add(task.project)
+    }
+}
+
+@Composable
+private fun ExpressiveHabitCard(
+    habit: WearSnapshot.HabitRow,
+    enabled: Boolean,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
+    onToggle: () -> Unit,
+) {
+    val active = habit.checked
+    val bg = if (active) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainer
+    val titleColor = if (active) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
+    val accent = MaterialTheme.colorScheme.tertiary
+    val checkColor = MaterialTheme.colorScheme.onTertiary
+
+    Card(
+        onClick = onToggle,
+        enabled = enabled,
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = bg, contentColor = titleColor),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        transformation = transformation,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 2.dp),
+        ) {
+            Canvas(Modifier.size(24.dp)) {
+                val r = size.minDimension / 2f - 1.5.dp.toPx()
+                if (active) {
+                    drawCircle(color = accent, radius = r)
+                    val p = Path().apply {
+                        moveTo(size.width * 0.28f, size.height * 0.52f)
+                        lineTo(size.width * 0.44f, size.height * 0.68f)
+                        lineTo(size.width * 0.74f, size.height * 0.34f)
+                    }
+                    drawPath(p, checkColor, style = Stroke(2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                } else {
+                    drawCircle(color = accent, radius = r, style = Stroke(2.2.dp.toPx()))
+                }
             }
-            if (meta.isNotEmpty()) {
-                Spacer(Modifier.height(1.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = meta.joinToString(" · "),
-                    fontSize = 11.sp,
-                    color = if (task.overdue) OverdueRed else TextMuted,
-                    maxLines = 1,
+                    text = habit.title ?: stringResource(R.string.wear_habits),
+                    fontSize = 14.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = titleColor,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.wear_streak, habit.streak),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = accent,
+                    maxLines = 1,
                 )
             }
         }
@@ -521,105 +779,62 @@ private fun TaskCard(
 }
 
 @Composable
-private fun HabitCard(
-    habit: WearSnapshot.HabitRow,
-    enabled: Boolean,
-    onToggle: () -> Unit,
+private fun ExpressiveStatusCard(
+    message: String,
+    accent: Color,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
 ) {
-    val shape = RoundedCornerShape(20.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(CardSurface)
-            .border(1.dp, if (habit.checked) AccentBlue.copy(alpha = 0.45f) else CardBorder, shape)
-            .clickable(enabled = enabled, onClick = onToggle)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Card(
+        onClick = {},
+        enabled = false,
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
+        transformation = transformation,
     ) {
-        Canvas(Modifier.size(22.dp)) {
-            val r = size.minDimension / 2f - 1.5.dp.toPx()
-            if (habit.checked) {
-                drawCircle(color = AccentBlue, radius = r)
-                val check = Path().apply {
-                    moveTo(size.width * 0.28f, size.height * 0.52f)
-                    lineTo(size.width * 0.44f, size.height * 0.68f)
-                    lineTo(size.width * 0.74f, size.height * 0.34f)
-                }
-                drawPath(check, Color.Black, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            } else {
-                drawCircle(color = AccentBlue, radius = r, style = Stroke(2.dp.toPx()))
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = habit.title ?: stringResource(R.string.wear_habits),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.wear_streak, habit.streak),
-                fontSize = 11.sp,
-                color = AccentBlue,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatusCard(message: String) {
-    val shape = RoundedCornerShape(18.dp)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(CardSurface)
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = message,
-            fontSize = 12.sp,
-            color = TextMuted,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun RefreshFooter(updatedAt: Long?, onRefresh: () -> Unit) {
-    val context = LocalContext.current
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(top = 4.dp),
-    ) {
-        Box(
-            Modifier
-                .clip(CircleShape)
-                .background(CardSurface)
-                .border(1.dp, CardBorder, CircleShape)
-                .clickable(onClick = onRefresh)
-                .padding(horizontal = 14.dp, vertical = 7.dp),
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
         ) {
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(accent),
+            )
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.wear_refresh),
+                text = message,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
-        if (updatedAt != null && updatedAt > 0L) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.wear_updated, DateFormat.getTimeFormat(context).format(updatedAt)),
-                fontSize = 10.sp,
-                color = Color(0xFF6C7484),
-            )
+    }
+}
+
+@Composable
+private fun PlusIcon(tint: Color, sizeDp: Float) {
+    Canvas(Modifier.size(sizeDp.dp)) {
+        val w = 2.2.dp.toPx()
+        drawLine(tint, Offset(size.width / 2f, 1.dp.toPx()), Offset(size.width / 2f, size.height - 1.dp.toPx()), w, StrokeCap.Round)
+        drawLine(tint, Offset(1.dp.toPx(), size.height / 2f), Offset(size.width - 1.dp.toPx(), size.height / 2f), w, StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun ProgressRing(progress: Float, track: Color, active: Color) {
+    Canvas(Modifier.size(16.dp)) {
+        val stroke = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
+        val pad = 1.5.dp.toPx()
+        val sz = Size(size.width - pad * 2, size.height - pad * 2)
+        drawArc(track, 0f, 360f, false, Offset(pad, pad), sz, style = stroke)
+        if (progress > 0f) {
+            drawArc(active, -90f, 360f * progress.coerceIn(0f, 1f), false, Offset(pad, pad), sz, style = stroke)
         }
     }
 }
