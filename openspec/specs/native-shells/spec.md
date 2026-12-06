@@ -1311,6 +1311,24 @@ When a widget's own sheet (the Android Project widget's picker or a widget's app
 - **WHEN** someone taps the Project widget's title, picks "Garden" in place of "Work", and the sheet closes
 - **THEN** the widget's title reads "Garden" and its list shows Garden's tasks
 
+### Requirement: Configurable View and Workspace widget on Android
+The Android shell SHALL provide a resizable home-screen widget ("View") whose workspace and view are configured per widget instance, reusing the web app's widget publication and task completion pipeline.
+
+#### Scenario: Choosing workspace and view when placing or reconfiguring the widget
+- **WHEN** a user places a View widget, reconfigures it from the launcher, or taps its header
+- **THEN** a native sheet rendered with OpenTodo's synced theme lets the user select a workspace ("All workspaces" or a published workspace) and a view (Today, Upcoming, Inbox, or a project in that workspace)
+- **AND** saving updates that widget immediately with matching rows, count, and header title
+
+#### Scenario: Completing or opening tasks from a View widget
+- **WHEN** the user taps a task's completion circle in a View widget
+- **THEN** the widget hides the row optimistically and queues completion through the existing background web run
+- **WHEN** the user taps a task row
+- **THEN** the app opens directly to that task
+
+#### Scenario: Locked account hides task content
+- **WHEN** the account is encrypted and locked
+- **THEN** the View widget shows no task titles, workspace names, or project names, displaying only the locked state and task count
+
 ### Requirement: Add task from outside the app opens the native sheet
 
 On Android with native screens on, Add task from the launcher shortcut or the quick settings tile SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.
