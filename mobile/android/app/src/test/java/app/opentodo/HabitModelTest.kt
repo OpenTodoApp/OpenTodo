@@ -216,4 +216,42 @@ class HabitModelTest {
         assertEquals(4, fullApplied.streak)
         assertEquals("done", fullApplied.days.last().state)
     }
+
+    @Test fun habitCompatRestLogBodyCoversDoneTinyClearAndAmount() {
+        val check = HabitCompat.parseWireEntry("h-read@2026-12-07:check")!!
+        assertEquals("h-read", check.id)
+        assertEquals("2026-12-07", check.date)
+        assertEquals("check", check.op)
+        assertNull(HabitCompat.parseWireEntry("malformed"))
+
+        val doneBody = org.json.JSONObject(HabitCompat.restLogBody(check, null, "Europe/Berlin"))
+        assertEquals("2026-12-07", doneBody.getString("date"))
+        assertEquals("done", doneBody.getString("state"))
+        assertEquals("Europe/Berlin", doneBody.getString("timezone"))
+
+        val tiny = HabitCompat.parseWireEntry("h-read@2026-12-07:tiny")!!
+        assertEquals("tiny", org.json.JSONObject(HabitCompat.restLogBody(tiny, null, "UTC")).getString("state"))
+
+        val uncheck = HabitCompat.parseWireEntry("h-read@2026-12-07:uncheck")!!
+        assertEquals("clear", org.json.JSONObject(HabitCompat.restLogBody(uncheck, null, "UTC")).getString("state"))
+
+        val amountHabit = HabitModel.Habit(
+            id = "h-water",
+            title = "Water",
+            checked = false,
+            state = "due",
+            streak = 0,
+            days = emptyList(),
+            goal = 8.0,
+            step = 1.0,
+            unit = "glasses",
+        )
+        val addBody = org.json.JSONObject(HabitCompat.restLogBody(check, amountHabit, "UTC"))
+        assertEquals(1.0, addBody.getDouble("amount"), 0.001)
+        assertFalse(addBody.has("state"))
+
+        val clearAmtBody = org.json.JSONObject(HabitCompat.restLogBody(uncheck, amountHabit, "UTC"))
+        assertEquals(0, clearAmtBody.getInt("set_amount"))
+        assertFalse(clearAmtBody.has("state"))
+    }
 }

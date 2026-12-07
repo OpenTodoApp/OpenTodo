@@ -18,6 +18,40 @@ import org.json.JSONObject
 object HabitCompat {
     const val COMPAT_FLAG = "_habitCompat"
 
+    /** Parsed wire entry `<id>@<YYYY-MM-DD>:<check|tiny|uncheck>` queued by [WidgetStore.toggleHabit]. */
+    data class HabitAction(val id: String, val date: String, val op: String)
+
+    private val WIRE_RE = Regex("^(.+)@(\\d{4}-\\d{2}-\\d{2}):(check|tiny|uncheck)$")
+
+    fun parseWireEntry(entry: String): HabitAction? {
+        val m = WIRE_RE.matchEntire(entry) ?: return null
+        return HabitAction(m.groupValues[1], m.groupValues[2], m.groupValues[3])
+    }
+
+    /**
+     * JSON body for `POST /api/v1/habits/{id}/log` matching `internal/httpapi/habits.go`.
+     * Sends no plaintext note, so it also succeeds on end-to-end encrypted accounts.
+     */
+    fun restLogBody(action: HabitAction, habit: HabitModel.Habit?, timezone: String): String =
+        JSONObject().apply {
+            put("date", action.date)
+            if (timezone.isNotEmpty()) put("timezone", timezone)
+            if (habit?.isAmount == true) {
+                if (action.op == HabitPending.OP_UNCHECK) {
+                    put("set_amount", 0)
+                } else {
+                    put("amount", habit.step)
+                }
+            } else {
+                val state = when (action.op) {
+                    HabitPending.OP_TINY -> "tiny"
+                    HabitPending.OP_UNCHECK -> "clear"
+                    else -> "done"
+                }
+                put("state", state)
+            }
+        }.toString()
+
     /** True when [json] is an unlocked widget payload that lacks a `habits` array and hasn't been enriched yet. */
     fun needsEnrich(json: String?): Boolean {
         if (json.isNullOrEmpty()) return false
