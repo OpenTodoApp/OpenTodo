@@ -1,7 +1,7 @@
 # android-widget-theme Specification
 
 ## Purpose
-TBD - created by archiving change android-widget-theme. Update Purpose after archive.
+Each Android home-screen widget follows the system light or dark theme, or a theme chosen for that widget alone, so it reads well on any wallpaper.
 
 ## Requirements
 
