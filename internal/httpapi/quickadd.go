@@ -16,6 +16,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/origin"
 	"github.com/OpenTodoApp/opentodo/internal/quickadd"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
+	"github.com/OpenTodoApp/opentodo/internal/templatelib"
 )
 
 // Quick-add parse (OpenSpec change extension-v2, design D1): one read route that
@@ -145,8 +146,8 @@ type parseAccountData struct {
 	names  map[string]string // project id → name
 	lang   string
 	loc    *time.Location
-	// The Time format preference: "12h" writes a due chip's time as "9:00 PM";
-	// otherwise it stays as stored ("21:00"), as formatTime does in the app.
+	// The Time format preference: a due chip's time on that clock ("9:00 PM" or
+	// "21:00"; "system" follows the language, as in the server's other texts).
 	timeFormat string
 }
 
@@ -396,27 +397,7 @@ func dueText(d *quickadd.Due, lang, timeFormat string) string {
 	if d.Time == "" {
 		return mail.FormatDay(d.Date, lang)
 	}
-	return mail.FormatDay(d.Date, lang) + " " + clockText(d.Time, timeFormat)
-}
-
-// clockText writes a stored "HH:MM" on the account's clock: "9:00 PM" with
-// the 12-hour Time format, the stored value otherwise (quick-add-chip-time-format).
-func clockText(hhmm, timeFormat string) string {
-	var h, m int
-	if timeFormat != "12h" || len(hhmm) != 5 {
-		return hhmm
-	}
-	if _, err := fmt.Sscanf(hhmm, "%d:%d", &h, &m); err != nil || h < 0 || h > 23 || m < 0 || m > 59 {
-		return hhmm
-	}
-	period := "AM"
-	if h >= 12 {
-		period = "PM"
-	}
-	if h%12 == 0 {
-		return fmt.Sprintf("12:%02d %s", m, period)
-	}
-	return fmt.Sprintf("%d:%02d %s", h%12, m, period)
+	return mail.FormatDay(d.Date, lang) + " " + templatelib.FormatTime(d.Time, templatelib.Hour12(timeFormat, lang))
 }
 
 func minutesText(m int) string {

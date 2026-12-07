@@ -4,13 +4,13 @@
 
 ## Decisions
 
-### D1. The app's 12-hour text, with `AM`/`PM`
+### D1. The server's own clock text
 
-For `12h` the time is written `h:MM AM/PM`, as `formatTime` writes it in the web app. The app takes the day period from the locale and falls back to `AM`/`PM`; the server has no locale data, so it always uses the fallback.
+The time is written by `templatelib.FormatTime` with `templatelib.Hour12`, which the server's other texts (routine emails, notes) already use: `h:MM AM/PM` on a 12-hour clock, `HH:MM` on a 24-hour one.
 
-### D2. `system` keeps the stored time
+### D2. `system` follows the language
 
-On `system` the app's `formatTime` returns the stored value, and the server does not know the client's language well enough to resolve a clock, so `system`, `24h`, an unset and an unknown value all keep `HH:MM`, as before. Only `12h` accounts see a change.
+The server cannot read the client's locale, so `system` and an unset value take the clock of the account's language, as `templatelib.Hour12` does elsewhere: 12-hour for English, 24-hour otherwise.
 
 ## Data model
 

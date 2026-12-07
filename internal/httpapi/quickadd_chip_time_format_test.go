@@ -3,24 +3,23 @@ package httpapi
 import (
 	"strings"
 	"testing"
+
+	"github.com/OpenTodoApp/opentodo/internal/quickadd"
 )
 
 // TestQuickAddChipFollowsTimeFormat (OpenSpec change
 // quick-add-chip-time-format): a due chip writes its time on the account's
 // clock; the parsed field stays "HH:MM".
 func TestQuickAddChipFollowsTimeFormat(t *testing.T) {
-	for _, c := range []struct{ in, format, want string }{
-		{"21:00", "12h", "9:00 PM"},
-		{"00:05", "12h", "12:05 AM"},
-		{"12:30", "12h", "12:30 PM"},
-		{"09:00", "12h", "9:00 AM"},
-		{"21:00", "24h", "21:00"},
-		{"21:00", "system", "21:00"},
-		{"21:00", "", "21:00"},
-		{"7:00", "12h", "7:00"},
+	for _, c := range []struct{ format, lang, want string }{
+		{"12h", "de", "9:00 PM"},
+		{"24h", "en", "21:00"},
+		{"system", "en", "9:00 PM"},
+		{"", "en", "9:00 PM"},
+		{"system", "de", "21:00"},
 	} {
-		if got := clockText(c.in, c.format); got != c.want {
-			t.Errorf("clockText(%q, %q) = %q, want %q", c.in, c.format, got, c.want)
+		if got := dueText(&quickadd.Due{Date: "2026-12-05", Time: "21:00"}, c.lang, c.format); !strings.HasSuffix(got, " "+c.want) {
+			t.Errorf("dueText(21:00, %q, %q) = %q, want it to end in %q", c.lang, c.format, got, c.want)
 		}
 	}
 	e := ownerEnv(t)

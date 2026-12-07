@@ -4,7 +4,7 @@ The due chip that `POST /api/v1/quick-add/parse` returns joins the date with the
 
 ## What Changes
 
-- The due chip of `POST /api/v1/quick-add/parse` writes its time on the account's clock: `9:00 PM` when the time format is `12h`, the stored `HH:MM` otherwise (`24h`, `system`, never set). The parsed `fields.due.time` stays `HH:MM`.
+- The due chip of `POST /api/v1/quick-add/parse` writes its time on the account's clock: `9:00 PM` when the time format is `12h`, `HH:MM` when it is `24h`, and on `system` or never set the clock of the account's language (12-hour for English). The parsed `fields.due.time` stays `HH:MM`.
 
 Out of scope: the chip's date order and the deadline chip's text, which do not carry a time. No ROADMAP row: a small API fix.
 
