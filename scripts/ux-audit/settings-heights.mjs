@@ -14,19 +14,11 @@
 // Pages are found by following the links of the section list (`data-settings-link`)
 // and of each overview (`data-settings-subpage`), so new sub-pages are measured
 // without changing this file. Changes nothing in the repository.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { launch, loadPlaywright, startServer } from '../lib/harness.mjs'
 import { seed } from './seed.mjs'
 
-const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
 const TEXT_SIZE = Number(process.env.TEXT_SIZE ?? 16)
 const LIMIT = Number(process.env.LIMIT ?? 1.5)
 const SHOTS = process.env.SHOTS
@@ -47,25 +39,13 @@ const FEATURES = {
   OPENTODO_EMAIL_ADDRESS: 'todo@example.invalid', OPENTODO_EMAIL_POLL_SECONDS: '3600',
 }
 
-const freePort = () => new Promise((ok) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)) }) })
-const dataDir = mkdtempSync(join(tmpdir(), 'opentodo-settings-heights-'))
-const port = await freePort()
-const base = `http://127.0.0.1:${port}`
-const server = spawn(BIN, [], { env: { ...process.env, ...FEATURES, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_DATA_DIR: dataDir }, stdio: 'ignore' })
-let llm = null
-const cleanup = () => { if (server.exitCode === null) server.kill(); llm?.close(); rmSync(dataDir, { recursive: true, force: true }) }
-process.on('exit', cleanup)
-for (let i = 0; ; i++) {
-  try { if ((await fetch(`${base}/healthz`)).ok) break } catch { /* starting */ }
-  if (i > 100) throw new Error(`${BIN} did not start on ${base}`)
-  await new Promise((r) => setTimeout(r, 100))
-}
+const pw = await loadPlaywright()
+const { base } = await startServer({ env: FEATURES })
 
 debug('seeding')
 const seeded = await seed({ base, pw })
 debug('seeded')
-llm = seeded.llm
-const browser = await pw.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const browser = await launch(pw)
 {
   // The switches without an environment override, and a second webhook and app password.
   const ctx = await browser.newContext({ storageState: seeded.storageState })
@@ -138,6 +118,7 @@ for (const size of SIZES) {
   await ctx.close()
 }
 await browser.close()
+seeded.llm?.close()
 
 if (process.env.JSON === '1') console.log(JSON.stringify(rows, null, 2))
 else {

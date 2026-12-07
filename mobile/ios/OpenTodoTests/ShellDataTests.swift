@@ -300,7 +300,7 @@ final class ReminderTests: XCTestCase {
         for name in ["reminders", "reminders-encrypted", "reminders-urgent", "reminders-signed-out"] {
             let file = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-                .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")
+                .appendingPathComponent("contract/fixtures/\(name).json")
             let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any], name)
             XCTAssertEqual(fixture["method"] as? String, "scheduleReminders", name)
             let nowMs = try XCTUnwrap(fixture["now"] as? Double, name)
@@ -462,7 +462,7 @@ final class WidgetPublicationTests: XCTestCase {
     private func bridgeFixture(_ name: String) throws -> [String: Any] {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")
+            .appendingPathComponent("contract/fixtures/\(name).json")
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any], name)
     }
 
@@ -483,6 +483,59 @@ final class WidgetPublicationTests: XCTestCase {
             XCTAssertEqual(Completed.parse(Data(payload.utf8)), expected, name)
         }
         XCTAssertNil(Completed.parse(Data(try XCTUnwrap(try bridgeFixture("widget")["payload"] as? String).utf8)))
+    }
+
+    /// ios-app-icon-badge D1, D2: the badge of the shared bridge fixtures widget-badge and widget-badge-off
+    /// (written by the web app's tests): the counts as published, and the number set at each moment,
+    /// the app's logical today with its day start; nil leaves the badge as it is.
+    func testTheBadgeReadsTheSharedPayloads() throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        for name in ["widget-badge", "widget-badge-off"] {
+            let fixture = try bridgeFixture(name)
+            XCTAssertEqual(fixture["method"] as? String, "publishWidget", name)
+            let want = try XCTUnwrap(fixture["expect"] as? [String: Any], name)
+            let payload = try XCTUnwrap(fixture["payload"] as? String, name)
+            let decoded = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(payload.utf8))
+            let counts = try XCTUnwrap(want["counts"] as? [String: Int], name)
+            XCTAssertEqual(decoded.badge, WidgetPublication.Badge(counts: counts), name)
+            for moment in try XCTUnwrap(want["at"] as? [[String: Any]], name) {
+                let now = Date(timeIntervalSince1970: try XCTUnwrap(moment["now"] as? Double, name) / 1000)
+                XCTAssertEqual(decoded.badgeCount(now: now, calendar: utc), moment["count"] as? Int, "\(name) at \(now)")
+            }
+        }
+        // The fixtures of a shell without `badge` carry none: the badge is left alone.
+        let plain = try JSONDecoder().decode(WidgetPublication.Publication.self,
+                                             from: Data(try XCTUnwrap(try bridgeFixture("widget")["payload"] as? String).utf8))
+        XCTAssertNil(plain.badge)
+        XCTAssertNil(plain.badgeCount())
+    }
+
+    /// ios-app-icon-badge D1: an older web app sends no badge, and one that cannot be read is left
+    /// out without costing the publication; days only, and never below zero.
+    func testTheBadgeIsReadLeniently() throws {
+        let base = #""updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[]"#
+        func decode(_ badge: String) throws -> WidgetPublication.Publication {
+            try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\(base)\(badge)}".utf8))
+        }
+        XCTAssertNil(try decode("").badge)
+        XCTAssertNil(try decode(#","badge":"nonsense""#).badge)
+        XCTAssertNil(try decode(#","badge":{}"#).badge)
+        XCTAssertNil(try decode(#","badge":{"counts":{"2026-10-22":"3"}}"#).badge)
+        XCTAssertEqual(try decode(#","badge":{"counts":{"2026-10-22":-2,"later":4}}"#).badge,
+                       WidgetPublication.Badge(counts: ["2026-10-22": 0]))
+        // Locked: the count is published as usual, it carries no task content.
+        XCTAssertEqual(try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(
+            #"{"updatedAt":1,"locked":true,"count":2,"overdue":1,"tasks":[],"badge":{"counts":{"2026-10-22":2}}}"#.utf8)).badge?.count(today: "2026-10-22"), 2)
+    }
+
+    /// ios-app-icon-badge D2: the decision, pure. No counts clears it, a day without one leaves it.
+    func testTheBadgeDecision() {
+        let badge = WidgetPublication.Badge(counts: ["2026-10-22": 3, "2026-10-23": 0])
+        XCTAssertEqual(badge.count(today: "2026-10-22"), 3)
+        XCTAssertEqual(badge.count(today: "2026-10-23"), 0)
+        XCTAssertNil(badge.count(today: "2026-11-05"))
+        XCTAssertEqual(WidgetPublication.Badge(counts: [:]).count(today: "2026-10-22"), 0)
     }
 
     /// The cases of Android's CompletedModelTest.
@@ -522,13 +575,13 @@ final class WidgetPublicationTests: XCTestCase {
     }
 
     /// The web app's publishWidget payloads of the shared bridge fixtures (the Android app's
-    /// BridgeFixtureTest reads them too): the list, a locked app and a sign-out. `more` is the
+    /// BridgeFixtureTest reads them too): the list and the Inbox, a locked app and a sign-out. `more` is the
     /// Android widget's own count of rows it has no room for, so it is not read here.
     func testTheSharedWidgetPayloadsReadAsTheFixtureSays() throws {
-        for name in ["widget", "widget-locked", "widget-signed-out"] {
+        for name in ["widget", "widget-deadline-dates", "widget-locked", "widget-signed-out"] {
             let file = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-                .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")
+                .appendingPathComponent("contract/fixtures/\(name).json")
             let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any], name)
             XCTAssertEqual(fixture["method"] as? String, "publishWidget", name)
             let payload = try XCTUnwrap(fixture["payload"] as? String, name)
@@ -543,14 +596,78 @@ final class WidgetPublicationTests: XCTestCase {
                 tasks: try rows.map { r in
                     WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: r["time"] as? String,
                                            priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: try XCTUnwrap(r["overdue"] as? Bool, name),
-                                           due: r["due"] as? String)
+                                           due: r["due"] as? String, deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]))
                 },
-                actions: decoded.actions)
+                actions: decoded.actions,
+                // inbox-widget D1: the Inbox in the app's order, title and priority only.
+                inbox: try (want["inbox"] as? [String: Any]).map { i in
+                    WidgetPublication.Inbox(count: try XCTUnwrap(i["count"] as? Int, name), tasks: try XCTUnwrap(i["rows"] as? [[String: Any]], name).map { r in
+                        WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: nil,
+                                               priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: false,
+                                               deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]))
+                    })
+                },
+                today: want["today"] as? String,
+                dayStart: want["dayStart"] as? Int,
+                deadlineDates: decoded.deadlineDates)
+            // widget-rows-like-app D2: deadlines as dates only when the web app says so.
+            XCTAssertEqual(decoded.deadlineDates ?? false, try XCTUnwrap(want["deadlineDates"] as? Bool, name), name)
             XCTAssertEqual(decoded, expected, name)
             // ios-widget-complete D1: the circle, and whether a tick names its occurrence (Android's WidgetModel).
             XCTAssertEqual(decoded.canComplete, try XCTUnwrap(want["canComplete"] as? Bool, name), name)
             XCTAssertEqual(decoded.canCompleteOn, try XCTUnwrap(want["canCompleteOn"] as? Bool, name), name)
         }
+    }
+
+    /// A fixture row's subtasks, done of all (widget-rows-like-app D1).
+    private func subtasks(_ value: Any?) -> WidgetPublication.Subtasks? {
+        guard let o = value as? [String: Any], let done = o["done"] as? Int, let total = o["total"] as? Int else { return nil }
+        return WidgetPublication.Subtasks(done: done, total: total)
+    }
+
+    // MARK: widget-rows-like-app
+
+    /// D1: the details are read leniently; one that cannot be read is left out, never the row or the publication.
+    func testRowDetailsAreReadLeniently() throws {
+        let json = #"{"updatedAt":1,"locked":false,"count":3,"overdue":0,"tasks":[{"id":"a","priority":1,"overdue":false,"deadline":"2026-10-25","subtasks":{"done":1,"total":3}},{"id":"b","priority":4,"overdue":false,"deadline":"soon","subtasks":{"done":4,"total":3}},{"id":"c","priority":4,"overdue":false,"deadline":7,"subtasks":"2/3"}],"inbox":{"count":1,"tasks":[{"id":"i","priority":2,"deadline":"2026-11-02","subtasks":{"done":"x"}}]},"deadlineDates":true}"#
+        let p = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(json.utf8))
+        XCTAssertEqual(p.tasks.map(\.deadline), ["2026-10-25", nil, nil])
+        XCTAssertEqual(p.tasks.map(\.subtasks), [WidgetPublication.Subtasks(done: 1, total: 3), nil, nil])
+        XCTAssertEqual(p.inbox?.tasks.first?.deadline, "2026-11-02")
+        XCTAssertNil(p.inbox?.tasks.first?.subtasks)
+        XCTAssertEqual(p.deadlineDates, true)
+    }
+
+    /// D2: the countdown's days from the app's logical today, and when a deadline reads as late.
+    func testTheDeadlineCountdown() {
+        XCTAssertEqual(WidgetPublication.deadlineDays("2026-10-25", today: "2026-10-22"), 3)
+        XCTAssertEqual(WidgetPublication.deadlineDays("2026-10-22", today: "2026-10-22"), 0)
+        XCTAssertEqual(WidgetPublication.deadlineDays("2026-10-20", today: "2026-10-22"), -2)
+        XCTAssertEqual(WidgetPublication.deadlineDays("2027-01-01", today: "2026-12-31"), 1)
+        XCTAssertNil(WidgetPublication.deadlineDays("2026-02-30", today: "2026-10-22"))
+        XCTAssertFalse(WidgetPublication.deadlineLate(days: 3, deadline: "2026-10-25", due: "2026-10-22"))
+        XCTAssertTrue(WidgetPublication.deadlineLate(days: 0, deadline: "2026-10-22", due: nil))
+        XCTAssertTrue(WidgetPublication.deadlineLate(days: 3, deadline: "2026-10-25", due: "2026-10-26"))
+    }
+
+    /// D2: the logical today, as Android's WidgetModel.logicalToday: the day start first, then the published day.
+    func testTheLogicalToday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        let at = Date(timeIntervalSince1970: 1_792_634_400) // 2026-10-22 02:00 UTC
+        let base = WidgetPublication.Publication(updatedAt: 1, locked: false, count: 0, overdue: 0, tasks: [])
+        var p = base
+        p.dayStart = 240
+        XCTAssertEqual(p.logicalToday(now: at, calendar: calendar), "2026-10-21")
+        p = base
+        p.today = "2026-10-20"
+        XCTAssertEqual(p.logicalToday(now: at, calendar: calendar), "2026-10-20")
+        XCTAssertEqual(base.logicalToday(now: at, calendar: calendar), "2026-10-22")
+        // The next day start: 04:00 today while it is 02:00, midnight tomorrow without a day start.
+        p = base
+        p.dayStart = 240
+        XCTAssertEqual(p.nextDayStart(after: at, calendar: calendar), Date(timeIntervalSince1970: 1_792_641_600))
+        XCTAssertEqual(base.nextDayStart(after: at, calendar: calendar), Date(timeIntervalSince1970: 1_792_713_600))
     }
 
     // MARK: ios-widget-complete
@@ -657,6 +774,58 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(WidgetPublication.nextReturn(after: taken), taken.addingTimeInterval(30 * 60))
     }
 
+    /// inbox-widget D1: a tick in the Inbox widget hides its row and lowers the Inbox's count, leaves
+    /// Today alone, and queues the task itself (an Inbox task has no due date to name).
+    func testAnInboxTickHidesTheRowAndQueuesTheTask() throws {
+        try publishFixture()
+        let publication = try XCTUnwrap(WidgetPublication.load())
+        XCTAssertEqual(publication.visibleInbox(hidden: []).map(\.id), ["ask", "idea", "step"])
+        XCTAssertTrue(WidgetPublication.complete(taskID: "idea"))
+        let hidden = WidgetPublication.hidden()
+        XCTAssertEqual(publication.visibleInbox(hidden: hidden).map(\.id), ["ask", "step"])
+        XCTAssertEqual(publication.visibleInboxCount(hidden: hidden), 2)
+        XCTAssertEqual(publication.visibleCount(hidden: hidden), publication.count)
+        XCTAssertEqual(WidgetPublication.loadQueue(), ["idea"])
+        XCTAssertEqual(WidgetPublication.takeCompletePath(), "/?complete=idea")
+        // Still listed by the next publication: still hidden; left out: confirmed.
+        XCTAssertTrue(WidgetPublication.publish(try XCTUnwrap(try bridgeFixture("widget")["payload"] as? String)))
+        XCTAssertEqual(WidgetPublication.hidden(), ["idea"])
+        XCTAssertTrue(WidgetPublication.publish(#"{"updatedAt":2,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","complete-on"],"inbox":{"count":1,"tasks":[{"id":"ask","title":"Ask","priority":4}]}}"#))
+        XCTAssertTrue(WidgetPublication.loadPending().isEmpty)
+    }
+
+    /// Locked: the Inbox's count without rows, and no tick.
+    func testALockedInboxShowsTheCountOnly() throws {
+        try publishFixture("widget-locked")
+        let publication = try XCTUnwrap(WidgetPublication.load())
+        XCTAssertEqual(publication.inbox?.count, 3)
+        XCTAssertTrue(publication.visibleInbox(hidden: []).isEmpty)
+        XCTAssertFalse(WidgetPublication.complete(taskID: "idea"))
+    }
+
+    /// A malformed Inbox reads as an empty one: the Today list of the same publication still decodes.
+    func testAMalformedInboxNeverBreaksTheTodayWidget() throws {
+        let today = #""updatedAt":1,"locked":false,"count":1,"overdue":0,"tasks":[{"id":"a","priority":4,"overdue":false}],"actions":["complete"]"#
+        for inbox in [#""inbox":"nonsense""#, #""inbox":[1,2]"#, #""inbox":{"count":"three","tasks":{"id":"x"}}"#, #""inbox":{}"#] {
+            let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\(today),\(inbox)}".utf8))
+            XCTAssertEqual(publication.tasks.map(\.id), ["a"], inbox)
+            XCTAssertEqual(publication.inbox, WidgetPublication.Inbox(count: 0, tasks: []), inbox)
+        }
+        // Bad rows are left out, the good ones kept.
+        let mixed = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{\#(today),"inbox":{"count":3,"tasks":[{"title":"no id"},7,{"id":"","priority":1},{"id":"b","title":"Task b","priority":"high"},{"id":"c","priority":2}]}}"#.utf8))
+        XCTAssertEqual(mixed.inbox, WidgetPublication.Inbox(count: 3, tasks: [.init(id: "c", title: nil, time: nil, priority: 2, overdue: false)]))
+        XCTAssertTrue(WidgetPublication.publish(#"{\#(today),"inbox":"nonsense"}"#))
+        addTeardownBlock { self.clearWidget() }
+    }
+
+    /// A tap on the Inbox widget opens the Inbox.
+    @MainActor
+    func testTheInboxWidgetOpensTheInbox() throws {
+        let model = AppModel()
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://inbox")))
+        XCTAssertEqual(model.pendingPath, "/inbox")
+    }
+
     /// A hidden run opens the queue's address on the configured server.
     func testTheHiddenRunOpensTheCompletionAddress() throws {
         let origin = try XCTUnwrap(URL(string: "https://todo.example.com"))
@@ -761,7 +930,7 @@ final class BridgeTests: XCTestCase {
 
     func testCapabilitiesFollowTheDevice() {
         XCTAssertEqual(Bridge.capabilities(biometric: false, share: true),
-                       ["reminders", "widgets", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics"])
+                       ["reminders", "widgets", "badge", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
         XCTAssertTrue(Bridge.capabilities(biometric: true, share: true).contains("biometric"))
     }
 
@@ -770,7 +939,7 @@ final class BridgeTests: XCTestCase {
     func testHapticsNeedAScreenAndFilesAreNeverListed() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, haptics: true).contains("haptics"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, haptics: false).contains("haptics"))
-        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "background"])
+        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "background"])
         XCTAssertFalse(Bridge.capabilities(biometric: true, share: false, haptics: true).contains("haptics"))
         for share in [true, false] {
             XCTAssertFalse(Bridge.capabilities(biometric: true, share: share).contains("files"))
@@ -784,7 +953,7 @@ final class BridgeTests: XCTestCase {
     func testCapabilityListsFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/capabilities.json")
+            .appendingPathComponent("contract/fixtures/capabilities.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let visibleOnly = Set(try XCTUnwrap(fixture["visibleOnly"] as? [String]))
         let backgroundOnly = Set(try XCTUnwrap(fixture["backgroundOnly"] as? [String]))
@@ -802,13 +971,16 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(background.isSuperset(of: both), "\(background)")
         XCTAssertTrue(background.isDisjoint(with: visibleOnly), "\(background)")
         XCTAssertFalse(background.contains("biometric"))
+        XCTAssertTrue(background.contains("badge"))
 
         for biometric in [true, false] {
             for haptics in [true, false] {
                 let visible = Set(Bridge.capabilities(biometric: biometric, share: true, haptics: haptics))
                 XCTAssertTrue(visible.isSuperset(of: both), "\(visible)")
                 XCTAssertTrue(visible.isDisjoint(with: backgroundOnly), "\(visible)")
-                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability])), "\(visible)")
+                // `badge` is the iPhone app's own (ios-app-icon-badge D1), listed in either run.
+                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge"])), "\(visible)")
+                XCTAssertTrue(visible.contains("badge"))
                 XCTAssertTrue(visible.contains(ScrollTop.capability))
                 XCTAssertTrue(visible.contains("links"))
                 XCTAssertFalse(visible.contains("alarm-settings"))
@@ -851,7 +1023,7 @@ final class BridgeTests: XCTestCase {
     func testCompletionSoundMatchesWebSamples() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/completion-sound.json")
+            .appendingPathComponent("contract/fixtures/completion-sound.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let rate = try XCTUnwrap(fixture["sampleRate"] as? Int)
         let frames = try XCTUnwrap(fixture["frames"] as? Int)
@@ -870,7 +1042,7 @@ final class BridgeTests: XCTestCase {
     func testHapticKindsFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/haptics.json")
+            .appendingPathComponent("contract/fixtures/haptics.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["method"] as? String, "haptic")
         let kinds = try XCTUnwrap(fixture["kinds"] as? [String])
@@ -886,7 +1058,7 @@ final class BridgeTests: XCTestCase {
     func testScrollTopFollowsTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/scroll-top.json")
+            .appendingPathComponent("contract/fixtures/scroll-top.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["capability"] as? String, ScrollTop.capability)
         XCTAssertEqual(fixture["script"] as? String, ScrollTop.script)
@@ -909,7 +1081,7 @@ final class BridgeTests: XCTestCase {
     func testPullRefreshFollowsTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/pull.json")
+            .appendingPathComponent("contract/fixtures/pull.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["capability"] as? String, PullRefresh.capability)
         XCTAssertEqual(fixture["method"] as? String, PullRefresh.method)
@@ -929,7 +1101,7 @@ final class BridgeTests: XCTestCase {
     func testFirstPaintFollowsTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/painted.json")
+            .appendingPathComponent("contract/fixtures/painted.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["capability"] as? String, FirstPaint.capability)
         XCTAssertEqual(fixture["method"] as? String, FirstPaint.method)
@@ -1016,7 +1188,7 @@ final class BridgeTests: XCTestCase {
     func testAppLinksFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/app-links.json")
+            .appendingPathComponent("contract/fixtures/app-links.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let handed = try XCTUnwrap(fixture["handed"] as? [[String: String]])
         XCTAssertEqual(handed.count, 1)
@@ -1043,7 +1215,7 @@ final class BridgeTests: XCTestCase {
     func testObsidianNoteLinksFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/external-links.json")
+            .appendingPathComponent("contract/fixtures/external-links.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let handed = try XCTUnwrap(fixture["handed"] as? [String])
         let accepted = try XCTUnwrap(fixture["accepted"] as? [String])
@@ -1059,7 +1231,7 @@ final class BridgeTests: XCTestCase {
     func testSystemBarsFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/system-bars.json")
+            .appendingPathComponent("contract/fixtures/system-bars.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["method"] as? String, "setSystemBars")
         let handed = try XCTUnwrap(fixture["handed"] as? [[String: Any]])
@@ -1181,7 +1353,7 @@ final class AppModelTests: XCTestCase {
     private func actionsFixture() throws -> [String: Any] {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/actions.json")
+            .appendingPathComponent("contract/fixtures/actions.json")
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
     }
 
@@ -1196,13 +1368,16 @@ final class AppModelTests: XCTestCase {
     }
 
     func testReminderActionsBuildTheFixturesAddresses() throws {
-        let cases = try XCTUnwrap(try actionsFixture()["reminderActions"] as? [[String: String]])
-        XCTAssertEqual(Set(cases.filter { $0["id"] == "abc" }.compactMap { $0["action"] }), Set(Notifications.actions))
+        let all = try XCTUnwrap(try actionsFixture()["reminderActions"] as? [[String: Any]])
+        // A case with `at` (the occurrence's time) is Android's: iOS's Done carries no `at` yet (#2367).
+        let cases = all.filter { $0["at"] == nil }
+        XCTAssertFalse(cases.isEmpty)
+        XCTAssertEqual(Set(cases.filter { $0["id"] as? String == "abc" }.compactMap { $0["action"] as? String }), Set(Notifications.actions))
         let model = AppModel()
         for c in cases {
-            let id = try XCTUnwrap(c["id"])
-            let path = try XCTUnwrap(c["path"])
-            model.show(reminder: id, action: c["action"])
+            let id = try XCTUnwrap(c["id"] as? String)
+            let path = try XCTUnwrap(c["path"] as? String)
+            model.show(reminder: id, action: c["action"] as? String)
             let built = try XCTUnwrap(model.pendingPath)
             // Android writes a space as "+", this shell as "%20": the same query for the web app,
             // and the same address for every id without a space.
@@ -1548,7 +1723,7 @@ final class FocusActivityTests: XCTestCase {
     private func fixture(_ name: String) throws -> [String: Any] {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/\(name)")
+            .appendingPathComponent("contract/fixtures/\(name)")
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
     }
 

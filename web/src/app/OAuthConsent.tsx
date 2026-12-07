@@ -4,10 +4,11 @@
 // server for one. A link someone else sent therefore grants nothing unless the
 // person reads who is asking and agrees.
 import { useEffect, useState } from 'react'
-import { Button, Dialog } from '../ui'
+import { Button, Dialog, DialogFooter } from '../ui'
 import { api } from '../lib/api'
 import type { McpConsentInfo } from '../lib/assistants'
 import { t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { APP_CLIENT_ID } from '../lib/appSessions'
 import { AppSignIn } from './AppSignIn'
 import { useWorkspaceChoices, WorkspaceChoice } from './WorkspaceChoice'
@@ -25,7 +26,15 @@ export interface OAuthConsentViewProps {
 
 /** Pure rendering of the consent dialog. */
 export function OAuthConsentView({ info, busy, onAllow, onDeny, workspaces = [], only = null, onOnlyChange }: OAuthConsentViewProps) {
+  // A self-registered client is named after its platform; the name it chose
+  // is only quoted below, never the identity (oauth-self-registered-consent).
   const client = info.client.name
+  const host = info.redirectHost
+  const origin = !info.client.dynamic
+    ? t('Your server’s owner added this app. It receives the answer at {host}.', { host })
+    : info.client.claimedName
+      ? t('This app registered itself with your server as “{name}”. It receives the answer at {host}.', { name: info.client.claimedName, host })
+      : t('This app registered itself with your server. It receives the answer at {host}.', { host })
   return (
     <Dialog title={t('Connect {client} to your account?', { client })} onClose={onDeny} dismissable={false} size="md" testId="oauth-consent">
       <div className="space-y-3 text-body">
@@ -34,18 +43,14 @@ export function OAuthConsentView({ info, busy, onAllow, onDeny, workspaces = [],
             ? t('{client} will be able to read your tasks, projects and notes and, where you allow AI assistants to make changes, create and change them.', { client })
             : t('{client} will be able to read your tasks, projects and notes.', { client })}
         </p>
-        <p className="text-muted">
-          {info.client.dynamic
-            ? t('This app registered itself with your server. It receives the answer at {host}.', { host: info.redirectHost })
-            : t('Your server’s owner added this app. It receives the answer at {host}.', { host: info.redirectHost })}
-        </p>
+        <p className="text-muted">{origin}</p>
         <p className="text-muted">{t('Only allow this if you started connecting {client} yourself just now.', { client })}</p>
         {workspaces.length > 1 && <WorkspaceChoice workspaces={workspaces} only={only} onChange={(v) => onOnlyChange?.(v)} />}
       </div>
-      <div className="mt-4 flex justify-end gap-2">
+      <DialogFooter className="mt-4">
         <Button variant="ghost" onClick={onDeny} disabled={busy} data-oauth-deny>{t('Cancel')}</Button>
         <Button variant="primary" onClick={onAllow} disabled={busy || (only !== null && only.length === 0)} data-oauth-allow>{t('Allow')}</Button>
-      </div>
+      </DialogFooter>
     </Dialog>
   )
 }
@@ -64,23 +69,17 @@ export function OAuthConsent({ query, onDone }: { query: string; onDone: () => v
 function McpConsent({ query, onDone }: { query: string; onDone: () => void }) {
   const [info, setInfo] = useState<McpConsentInfo | null>(null)
   const [failed, setFailed] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useAction({ holdOnSuccess: true, describe: () => null, onError: () => setFailed(true) })
   const workspaces = useWorkspaceChoices()
   const [only, setOnly] = useState<string[] | null>(null)
   useEffect(() => {
     api.getMcpConsent(query).then(setInfo, () => setFailed(true))
   }, [query])
-  const answer = async (allow: boolean) => {
-    setBusy(true)
-    try {
-      const { redirect } = await api.answerMcpConsent(query, allow, allow && only ? only : undefined)
-      if (/^https:\/\//.test(redirect)) window.location.assign(redirect)
-      else onDone()
-    } catch {
-      setBusy(false)
-      setFailed(true)
-    }
-  }
+  const answer = (allow: boolean) => run(async () => {
+    const { redirect } = await api.answerMcpConsent(query, allow, allow && only ? only : undefined)
+    if (/^https:\/\//.test(redirect)) window.location.assign(redirect)
+    else onDone()
+  })
   if (failed) {
     return (
       <Dialog title={t('This connection request can’t be used')} onClose={onDone} size="sm" testId="oauth-consent-failed">

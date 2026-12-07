@@ -1,7 +1,7 @@
-import { Button, EmptyState, Icon, PageBody, PageHeader, TruncatedText } from '../ui'
+import { ActionMenu, Button, EmptyState, ErrorText, Icon, MenuItem, PageBody, PageHeader, TruncatedText } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { navigate } from './router'
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, use, useEffect, useMemo, useState } from 'react'
 import { useAllProjects, useDeletedTasks, useMembershipMap, useMeta } from '../lib/localData'
 import { mutate, restoreProject, restoreTask } from '../lib/ops'
 import { useNoteRows } from '../lib/noteRows'
@@ -12,6 +12,7 @@ import { useShortcutScope } from './shortcuts'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { ProjectMark } from './ProjectMark'
+import { ItemRowDrawContext } from './task-list/rowDraw'
 
 const NO_PURGES: PurgeRequest[] = []
 
@@ -33,7 +34,10 @@ export function TrashView() {
   const pendingKeys = useMemo(() => new Set(pending.map((p) => `${p.entity}:${p.id}`)), [pending])
   const taskById = useMemo(() => new Map(tasks.map((tk) => [tk.id, tk])), [tasks])
   const noteById = useMemo(() => new Map(notes.map((n) => [n.id, n])), [notes])
-  const [selected, setSelected] = useState(0)
+  // No row is the cursor until the keyboard or a click picks one (rows-one-system D6).
+  const [selected, setSelected] = useState<number | null>(null)
+  const [menuFor, setMenuFor] = useState<string | null>(null)
+  const drawItem = use(ItemRowDrawContext)
   const [confirm, setConfirm] = useState<TrashItem | 'all' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const now = Date.now()
@@ -67,14 +71,14 @@ export function TrashView() {
   }
 
   useEffect(() => {
-    if (selected >= items.length && items.length > 0) setSelected(items.length - 1)
+    if (selected !== null && selected >= items.length && items.length > 0) setSelected(items.length - 1)
   }, [items.length, selected])
 
   // The Trash's `view` scope: j / k select, r restores, Delete asks, Enter confirms, Esc cancels.
-  const it = items[selected]
+  const it = selected === null ? undefined : items[selected]
   useShortcutScope('view', {
-    'trash.down': () => { if (confirm) return false; setSelected((i) => Math.min(i + 1, items.length - 1)) },
-    'trash.up': () => { if (confirm) return false; setSelected((i) => Math.max(i - 1, 0)) },
+    'trash.down': () => { if (confirm) return false; setSelected((i) => (i === null ? 0 : Math.min(i + 1, items.length - 1))) },
+    'trash.up': () => { if (confirm) return false; setSelected((i) => (i === null ? 0 : Math.max(i - 1, 0))) },
     'trash.restore': () => { if (confirm || !it || !allowed(it)) return false; void restore(it) },
     'trash.purge': () => { if (confirm || !it || !allowed(it)) return false; setConfirm(it) },
     'trash.confirm': () => { if (!confirm) return false; void purge(confirm) },
@@ -84,16 +88,15 @@ export function TrashView() {
   return (
     <PageBody width="list">
       <PageHeader title={t('Trash')} help="trash"
-        meta={retention > 0 ? t('Deleted permanently after {retention} days', { retention }) : t('Kept until you delete them permanently')}
-        actions={items.length > 0 ? <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirm('all')}>{t('Empty Trash')}</Button> : undefined} />
-      {error && <p role="alert" className="mb-3 text-body text-danger">{error}</p>}
+        overflow={items.length > 0 ? <MenuItem label={t('Empty Trash')} icon="trash-2" danger onSelect={() => setConfirm('all')} /> : undefined} />
+      {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
       {confirm && (
         <div role="alertdialog" aria-label={t('Confirm permanent deletion')} className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-danger bg-danger-soft px-3 py-2 text-body text-on-danger-soft">
           <span className="flex-1">
             {confirm === 'all' ? t('{n, plural, one {Permanently delete # item? This cannot be undone.} other {Permanently delete all # items? This cannot be undone.}}', { n: items.length }) : confirm.entity === 'project' ? t('Permanently delete “{title}” and its tasks? This cannot be undone.', { title: confirm.title }) : t('Permanently delete “{title}”? This cannot be undone.', { title: confirm.title })}
           </span>
-          <button className="ui-btn ui-btn--primary ui-btn--sm bg-danger text-meta hover:bg-danger/90" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</button>
-          <button className="ui-btn ui-btn--ghost ui-btn--sm text-meta" onClick={() => setConfirm(null)}>{t('Cancel')}</button>
+          <Button variant="danger" size="sm" className="border border-current text-meta hover:bg-surface active:bg-surface" autoFocus onClick={() => void purge(confirm)}>{t('Delete permanently')}</Button>
+          <Button variant="ghost" size="sm" className="text-meta" onClick={() => setConfirm(null)}>{t('Cancel')}</Button>
         </div>
       )}
       {items.length === 0 ? (
@@ -101,34 +104,39 @@ export function TrashView() {
           <EmptyState illustration="trash-empty" title={t('The Trash is empty.')} action={{ label: t('Open Inbox'), onClick: () => navigate({ view: 'inbox' }), shortcut: keysOf('go.inbox') }} />
         </div>
       ) : (
-        <ul className="divide-y divide-(--ot-border)" aria-label={t('Deleted items')}>
+        <ul aria-label={t('Deleted items')} data-phone-rows={drawItem ? '' : undefined}>
           {items.map((it, i) => {
             const days = remainingDays(it.deletedAt, retention, now)
             const isPending = pendingKeys.has(`${it.entity}:${it.id}`)
-            const ok = allowed(it)
+            const key = `${it.entity}:${it.id}`
+            const line = [
+              it.entity === 'project' ? t('Project') : it.entity === 'note' ? [t('Note'), it.projectName].filter(Boolean).join(' · ') : it.projectName,
+              t('deleted {instant}', { instant: dt.formatInstant(it.deletedAt, 'datetime') }),
+              isPending ? t('pending permanent deletion') : days !== null ? t('{n, plural, one {# day left} other {# days left}}', { n: days }) : '',
+            ].filter(Boolean).join(' · ')
+            // A deleted task has no check: its mark says what it was (rows-one-system D6).
+            const mark = it.project ? <ProjectMark project={it.project} /> : <Icon name={it.entity === 'note' ? 'notebook-pen' : 'list-checks'} size="sm" />
+            const menu = allowed(it) ? (
+              <ActionMenu label={t('Actions for {name}', { name: it.title })} title={it.title} width="sm:w-56"
+                open={menuFor === key} onOpenChange={(open) => setMenuFor(open ? key : null)} groups={[
+                  { items: [{ kind: 'action', id: 'restore', label: t('Restore'), icon: 'rotate-ccw', shortcut: keysOf('trash.restore'), onSelect: () => restore(it) }] },
+                  { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', tone: 'danger', shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
+                ]} triggerClassName={drawItem
+                  ? 'touch-target flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted'
+                  : 'hover-reveal touch-target flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-faint hover:bg-hover hover:text-default'} />
+            ) : null
+            if (drawItem) return <Fragment key={key}>{drawItem({ id: key, title: it.title, line, mark, end: menu, selected: i === selected, onHold: menu ? () => setMenuFor(key) : undefined, attrs: { 'data-trash-id': it.id } })}</Fragment>
             return (
-              <li key={`${it.entity}:${it.id}`} data-trash-id={it.id} onClick={() => setSelected(i)}
-                className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control px-2 py-2 text-body ${i === selected ? 'bg-selected-row' : ''}`}>
-                <span className="flex w-5 items-center justify-center" aria-hidden>
-                  {it.project ? <ProjectMark project={it.project} /> : <Icon name={it.entity === 'note' ? 'notebook-pen' : 'circle'} size="xs" />}
-                </span>
-                {/* At least 12rem for the name: on a phone Restore and Delete permanently wrap under it instead of squeezing it. */}
-                <span className="min-w-0 flex-[1_1_12rem]">
+              // The list's row (rows-one-system D6): the mark in the checkbox's place, the title and one
+              // muted line, Restore and Delete permanently in the row's menu, shown on hover or focus.
+              <li key={key} data-trash-id={it.id} onClick={() => setSelected(i)} aria-current={i === selected || undefined}
+                className={`group relative flex items-start gap-2 rounded-control px-2 row-pad text-body ${i === selected ? 'row-selected' : 'row-hover'}`}>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-faint" aria-hidden>{mark}</span>
+                <span className="min-w-0 flex-1">
                   <TruncatedText className="block" text={it.title} />
-                  <span className="block text-meta text-faint">
-                    {[
-                      it.entity === 'project' ? t('Project') : it.entity === 'note' ? [t('Note'), it.projectName].filter(Boolean).join(' · ') : it.projectName,
-                      t('deleted {instant}', { instant: dt.formatInstant(it.deletedAt, 'datetime') }),
-                      isPending ? t('pending permanent deletion') : days !== null ? t('{n, plural, one {# day left} other {# days left}}', { n: days }) : '',
-                    ].filter(Boolean).join(' · ')}
-                  </span>
+                  <span className="block truncate text-meta text-muted">{line}</span>
                 </span>
-                {ok && (
-                  <span className="flex gap-1">
-                    <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta" onClick={() => void restore(it)}>{t('Restore')}</button>
-                    <button className="ui-btn ui-btn--ghost ui-btn--sm px-2 py-0.5 text-meta text-danger" disabled={isPending} onClick={() => setConfirm(it)}>{t('Delete permanently')}</button>
-                  </span>
-                )}
+                {menu}
               </li>
             )
           })}

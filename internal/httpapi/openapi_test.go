@@ -9,6 +9,7 @@ import (
 	"maps"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -109,8 +110,13 @@ func buildOpenAPI(t *testing.T) (map[string]any, int, map[string]bool) {
 			r = maps.Clone(r)
 			r["request"] = fields
 		}
+		r = withRouteAnswer(pattern, r)
 		op, n := openAPIOperation(method, path, r, docs, entities)
 		unknown += n
+		for _, q := range routeAnswers[pattern].query {
+			params, _ := op["parameters"].([]any)
+			op["parameters"] = append(params, q)
+		}
 		id := op["operationId"].(string)
 		if ids[id]++; ids[id] > 1 {
 			op["operationId"] = fmt.Sprintf("%s%d", id, ids[id])
@@ -221,7 +227,7 @@ func openAPIOperation(method, path string, r map[string]any, docs []docRoute, en
 	}
 	unknown := 0
 	if req, ok := r["request"].(map[string]any); ok && len(req) > 0 && method != "GET" {
-		body, n := buildBody(withFieldTypes(method+" "+path, req), true)
+		body, n := buildBody(withFieldTypes(method+" "+path, req))
 		unknown += n
 		// A handler whose reader refuses an empty body needs one (surfaceRoutes "body").
 		op["requestBody"] = schema{"required": r["body"] == "required", "content": schema{"application/json": schema{"schema": body}}}
@@ -229,7 +235,7 @@ func openAPIOperation(method, path string, r map[string]any, docs []docRoute, en
 	var resBody schema
 	if res, ok := r["response"].(map[string]any); ok && len(res) > 0 {
 		var n int
-		resBody, n = buildBody(withFieldTypes(method+" "+path, res), false)
+		resBody, n = buildBody(withFieldTypes(method+" "+path, res))
 		unknown += n
 		resBody = useEntities(resBody, entities)
 	}
@@ -331,7 +337,7 @@ func openAPIDoc(method, path string, docs []docRoute) docRoute {
 func operationID(method, path string) string {
 	var b strings.Builder
 	b.WriteString(strings.ToLower(method))
-	for _, seg := range strings.Split(strings.TrimPrefix(path, "/api/v1/"), "/") {
+	for seg := range strings.SplitSeq(strings.TrimPrefix(path, "/api/v1/"), "/") {
 		if m := openAPIParam.FindStringSubmatch(seg); m != nil {
 			b.WriteString("By" + camel(m[1]))
 			continue
@@ -509,7 +515,7 @@ func docHeadingText(t *testing.T) map[string]string {
 	}
 	out := map[string]string{}
 	heading, fence := "", false
-	for _, line := range strings.Split(string(b), "\n") {
+	for line := range strings.SplitSeq(string(b), "\n") {
 		if strings.HasPrefix(line, "```") {
 			fence = !fence
 			continue
@@ -572,6 +578,14 @@ func TestOpenAPIDescription(t *testing.T) {
 	}
 	want := openAPIJSON(t, doc)
 	t.Logf("openapi: %d paths, %d fields of unknown type", len(doc["paths"].(map[string]any)), unknown)
+	// A response member marked required is a promise to clients (docs/api.md):
+	// it may not quietly disappear, also not when the file is rewritten.
+	if committed, err := os.ReadFile(openAPIDocFile); err == nil && os.Getenv("OPENAPI_DROP_REQUIRED") != "1" {
+		if lost := lostRequired(committed, want); len(lost) > 0 {
+			t.Fatalf("%d response members are no longer required (first: %s); a field the server stops always sending needs a new major version (docs/stability.md), or set OPENAPI_DROP_REQUIRED=1 when the mark was wrong",
+				len(lost), strings.Join(lost[:min(len(lost), 5)], "; "))
+		}
+	}
 	if os.Getenv("UPDATE_OPENAPI") == "1" {
 		if err := os.WriteFile(openAPIDocFile, want, 0o644); err != nil {
 			t.Fatal(err)
@@ -593,6 +607,67 @@ func TestOpenAPIDescription(t *testing.T) {
 	if !bytes.Equal(embedded, want) {
 		t.Fatalf("%s differs from docs/openapi.json; run UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription", openAPIEmbedFile)
 	}
+}
+
+// lostRequired lists the response members required in the old description
+// and not in the new one ("GET /api/v1/me 200 › user › email").
+func lostRequired(old, new []byte) []string {
+	var lost []string
+	was, is := responseRequired(old), responseRequired(new)
+	for _, k := range slices.Sorted(maps.Keys(was)) {
+		if !is[k] {
+			lost = append(lost, k)
+		}
+	}
+	return lost
+}
+
+// responseRequired is every required member of the JSON success responses of
+// a description, by operation, status and path inside the body.
+func responseRequired(raw []byte) map[string]bool {
+	var doc map[string]any
+	_ = json.Unmarshal(raw, &doc)
+	out := map[string]bool{}
+	var walk func(v any, at string)
+	walk = func(v any, at string) {
+		s, ok := v.(map[string]any)
+		if !ok {
+			return
+		}
+		req, _ := s["required"].([]any)
+		for _, r := range req {
+			out[fmt.Sprintf("%s › %v", at, r)] = true
+		}
+		props, _ := s["properties"].(map[string]any)
+		for name, p := range props {
+			walk(p, at+" › "+name)
+		}
+		walk(s["items"], at+"[]")
+		walk(s["additionalProperties"], at+"{}")
+		for _, k := range []string{"anyOf", "oneOf", "allOf"} {
+			alts, _ := s[k].([]any)
+			for i, a := range alts {
+				walk(a, fmt.Sprintf("%s %s[%d]", at, k, i))
+			}
+		}
+	}
+	paths, _ := doc["paths"].(map[string]any)
+	for path, ops := range paths {
+		ops, _ := ops.(map[string]any)
+		for method, op := range ops {
+			op, _ := op.(map[string]any)
+			responses, _ := op["responses"].(map[string]any)
+			for status, r := range responses {
+				r, _ := r.(map[string]any)
+				content, _ := r["content"].(map[string]any)
+				media, _ := content["application/json"].(map[string]any)
+				if strings.HasPrefix(status, "2") && media != nil {
+					walk(media["schema"], strings.ToUpper(method)+" "+path+" "+status)
+				}
+			}
+		}
+	}
+	return out
 }
 
 // lintOpenAPI checks what makes a description usable by tools: every
@@ -831,6 +906,14 @@ func TestOpenAPIShapes(t *testing.T) {
 				}
 			}
 		}
+	}
+	// An owner switch (switchRoutes): the PUT body is the required value, owner only.
+	put := op("put", "/api/v1/settings/caldav")
+	if got, _ := json.Marshal(put["requestBody"].(map[string]any)["content"].(map[string]any)["application/json"].(map[string]any)["schema"]); string(got) != `{"properties":{"enabled":{"type":"boolean"}},"required":["enabled"],"type":"object"}` {
+		t.Errorf("PUT /api/v1/settings/caldav body: %s", got)
+	}
+	if put["x-opentodo-policy"] != "owner-only" {
+		t.Errorf("PUT /api/v1/settings/caldav policy: %v", put["x-opentodo-policy"])
 	}
 	// Every entity of the collections is a component schema with its fields.
 	comps := d["components"].(map[string]any)["schemas"].(map[string]any)

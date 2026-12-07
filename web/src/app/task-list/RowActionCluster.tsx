@@ -17,6 +17,8 @@ import { t } from '../../lib/i18n'
 import { priorityUndoable } from '../../lib/undoActions'
 import { Icon, IconButton, Menu, MenuItem } from '../../ui'
 import { slotAction, slotLabel, useSlotState } from './slotActions'
+import { focusMenuLabel, runFocusPress, useFocusMenuState } from '../focus/focusRequest'
+import { useRoute } from '../router'
 
 const RowSchedule = lazy(() => import('./RowSchedule'))
 
@@ -44,6 +46,9 @@ export function RowActionCluster({ task, onMore, force = false, editable = true,
   // Take a slot / Give back the slot on Today with a limit (today-closed-list D3); personal, so viewers too.
   const slot = useSlotState(task.id)
   const slotRun = slotAction(task.id, slot)
+  // Add to today's focus / Remove from focus on Today (fewer-destinations D5), as `f` does; personal, so viewers too.
+  const onToday = useRoute().view === 'today'
+  const focus = useFocusMenuState(task)
   // Esc on an action goes back to the row's open control.
   const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
     if (e.key !== 'Escape' || scheduling) return
@@ -60,7 +65,7 @@ export function RowActionCluster({ task, onMore, force = false, editable = true,
   const shown = force || scheduling ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-has-[[data-project]_:focus-visible]:pointer-events-none! group-has-[[data-project]_:focus-visible]:opacity-0! group-has-[[data-row-meta]_:focus-visible]:pointer-events-none! group-has-[[data-row-meta]_:focus-visible]:opacity-0! group-has-[[data-urgency-chip]:focus-visible]:pointer-events-none! group-has-[[data-urgency-chip]:focus-visible]:opacity-0!'
   return (
     <span data-row-actions="" onKeyDown={onKeyDown} onFocus={(e) => reveal(e.target as HTMLElement)}
-      className={`absolute top-px inset-e-1 z-10 hidden items-center gap-2 rounded-control border border-strong bg-pop px-0.5 shadow-2 transition-opacity duration-(--duration-ui) md:pointer-fine:flex ${shown}`}>
+      className={`absolute top-px inset-e-1 z-raised hidden items-center gap-2 rounded-control border border-strong bg-pop px-0.5 shadow-2 transition-opacity duration-(--duration-ui) md:pointer-fine:flex ${shown}`}>
       {editable && onEdit ? (
         <IconButton icon="pencil" size="sm" label={t('Edit')} shortcut={keysOf('list.edit-inline')} data-row-action="edit"
           // The editor replaces the actions: the click must not reach the row as a click on its empty area.
@@ -74,10 +79,14 @@ export function RowActionCluster({ task, onMore, force = false, editable = true,
       {slot && slotRun && (
         <IconButton icon={slot === 'waiting' ? 'arrow-up' : 'undo-2'} size="sm" label={slotLabel(slot)} data-row-action="slot" onClick={slotRun} />
       )}
+      {onToday && focus && (
+        <IconButton icon={focus === 'remove' ? 'x' : 'sun'} size="sm" label={focusMenuLabel(focus)} shortcut={keysOf('today.focus')}
+          aria-pressed={focus === 'remove'} data-row-action="today-focus" onClick={() => runFocusPress(task.id)} />
+      )}
       {editable && <>
       <IconButton ref={schedule} icon="calendar-days" size="sm" label={t('Schedule')} aria-haspopup="dialog" aria-expanded={scheduling}
         data-row-action="schedule" onClick={() => setScheduling(true)} />
-      <Menu kind="menu" label={`${t('Priority')}: ${priorityShort(task.priority)}`} tip={t('Priority')} tipShortcut={keysOf('list.priority')} align="end"
+      <Menu kind="menu" label={`${t('Priority')}: ${priorityShort(task.priority)}`} tip={t('Priority')} tipShortcut={keysOf('list.priority')} align="end" width="sm:w-40"
         triggerProps={{ 'data-row-action': 'priority' }}
         trigger={<Icon name="flag" size="sm" />}
         triggerClassName="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm">

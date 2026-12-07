@@ -8,7 +8,7 @@ import { useBlockHabit } from '../../../lib/assistantBlockData'
 import { logicalToday } from '../../../lib/dates'
 import { habitStats, streakLabel } from '../../../lib/habits'
 import { t } from '../../../lib/i18n'
-import { Icon, ToneText } from '../../../ui'
+import { Button, Icon, ToneText } from '../../../ui'
 import { HabitHistory } from '../../HabitHistory'
 import { openTaskPanel } from '../../panel'
 
@@ -31,9 +31,7 @@ export default function HabitBlock({ block }: { block: Extract<AssistantBlock, {
         )}
       </p>
       <HabitHistory series={series} records={data.records} today={today} />
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm -ms-2 gap-1" onClick={() => openTaskPanel(series.id)}>
-        <Icon name="arrow-right" size="sm" />{t('Open task')}
-      </button>
+      <Button variant="ghost" size="sm" icon="arrow-right" className="-ms-2 gap-1" onClick={() => openTaskPanel(series.id)}>{t('Open task')}</Button>
     </div>
   )
 }

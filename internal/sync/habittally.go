@@ -1,10 +1,5 @@
 package sync
 
-import (
-	"database/sql"
-	"errors"
-)
-
 // Habit tallies (OpenSpec change `habit-targets`, design D2). A tally is one
 // device's count toward one day of an amount habit: an entity in the op log
 // that lives in the scope of its habit series (the day's occurrence record
@@ -101,31 +96,15 @@ func (r *resolver) resolveTally(op Op) (scope, reason string, err error) {
 		return st.scope, "", nil
 	}
 	b := r.batchTally[op.EntityID]
-	if b == nil || idValue([]byte(b[0])) == "" || keyChanged(op, *b) {
+	if b == nil || StringOf([]byte(b[0])) == "" || keyChanged(op, *b) {
 		return "", ReasonForbidden, nil
 	}
-	series := idValue([]byte(b[0]))
-	scope, found, err := r.existingTaskScope(series)
-	if err != nil {
-		return "", "", err
+	series := StringOf([]byte(b[0]))
+	scope, reason, err = r.newChildScope(series)
+	if err != nil || reason != "" {
+		return "", reason, err
 	}
-	if !found {
-		if !r.batchTasks[series] {
-			var one int
-			err := r.tx.QueryRowContext(r.ctx, `SELECT 1 FROM purges WHERE entity = 'task' AND entity_id = ? LIMIT 1`, series).Scan(&one)
-			if err == nil {
-				return "", reasonDiscard, nil
-			}
-			if !errors.Is(err, sql.ErrNoRows) {
-				return "", "", err
-			}
-			return "", ReasonForbidden, nil
-		}
-		if scope, err = r.scopeOfChild("task", series); err != nil {
-			return "", "", err
-		}
-	}
-	if scope == "" || !r.acc.canSee(scope) || !CanWrite(r.acc.roleIn(scope), "task", "completed_at") {
+	if !CanWrite(r.acc.roleIn(scope), "task", "completed_at") {
 		return "", ReasonForbidden, nil
 	}
 	return scope, "", nil

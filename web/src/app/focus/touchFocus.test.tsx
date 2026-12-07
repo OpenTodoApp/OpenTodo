@@ -1,20 +1,19 @@
 // @vitest-environment happy-dom
-// Today's focus by touch (OpenSpec change phone-touch-focus, tasks 2.1–2.5): an
-// empty Bento slot and the Three tasks Add to focus row open the picker, the task
+// Today's focus by touch (OpenSpec change phone-touch-focus, tasks 2.1–2.5): the task
 // menus add and remove by the rules `f` follows, a full focus refuses, a viewer's
-// task joins the user's own focus, and every change has Undo.
+// task joins the user's own focus, and every change has Undo. The Daily check's empty
+// slot and Add to focus row left with it (fewer-destinations D5).
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setFocusStyle } from '../../lib/bento'
 import { db } from '../../lib/db'
-import { createTask, resetDeviceId } from '../../lib/ops'
-import { toggleFocus } from '../../lib/review'
+import { createTask, mutate, resetDeviceId } from '../../lib/ops'
 import type { Task, User } from '../../lib/types'
 import { click, render, waitFor } from '../../ui/test-utils'
 import { bulkMenuGroups } from '../bulk/BulkActions'
 import { bulkToast } from '../bulk/toastStore'
-import { flatItems } from '../menus/ActionMenu'
+import { flatItems } from '../../ui'
 import { undoToast } from '../bulk/UndoToast'
 import { resetPanel, setPanelTaskId } from '../panel'
 import { navigate } from '../router'
@@ -47,9 +46,6 @@ afterEach(() => {
 const q = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)
 const review = () => db.review.get('me')
 const focusIds = async () => ((await review())?.focus_date === TODAY ? (await review())!.focus.split(',').filter(Boolean) : [])
-const slotTitle = (slot: 'L' | 'M' | 'S') => q(`[data-bento-slot="${slot}"] [data-task-id]`)?.textContent ?? null
-const options = () => [...document.querySelectorAll('[data-testid="focus-picker"] [role="option"]')].map((o) => o.textContent ?? '')
-const option = (title: string) => [...document.querySelectorAll<HTMLElement>('[data-testid="focus-picker"] [role="option"]')].find((o) => o.textContent?.includes(title))
 const task = (title: string, estimate: number | null, extra: Record<string, unknown> = {}) =>
   createTask({ title, due: { date: TODAY }, estimate_minutes: estimate, ...extra })
 
@@ -67,67 +63,11 @@ async function panelMenu(id: string, label: string) {
   await click(q(`[data-menu-label="${label}"]`)!)
 }
 
-describe('Empty slot by touch', () => {
-  it('Tapping the empty Large slot lists today’s long tasks first; choosing one fills Large, and Undo empties it', async () => {
-    await setFocusStyle('bento')
-    await task('Call the bank', 15)
-    await task('Tidy the desk', null)
-    const report = await task('Write the report', 120)
-    await createTask({ title: 'Paint the fence', estimate_minutes: 180 })
-    const r = await shell({ view: 'review', step: 'daily' })
-    await waitFor(() => !!q('[data-bento-fill="L"]'), 'the empty Large slot')
-    await click(q('[data-bento-fill="L"]')!)
-    await waitFor(() => options().length === 4, 'the picker')
-    expect(options().map((o) => o.split(/\d/)[0])).toEqual(['Write the report', 'Tidy the desk', 'Call the bank', 'Paint the fence'])
-    await click(option('Write the report')!)
-    await waitFor(() => slotTitle('L')?.includes('Write the report') ?? false, 'Large filled')
-    expect((await review())?.focus_slots).toBe(`L:${report}`)
-    expect(q('[data-testid="focus-picker"]')).toBeNull()
-    await waitFor(() => !!bulkToast()?.undoId, 'Undo offered')
-    await act(async () => { await undoToast(bulkToast()!.undoId!) })
-    await waitFor(() => !!q('[data-bento-fill="L"]'), 'Large free again')
-    expect(await focusIds()).toEqual([])
-    await r.unmount()
-  })
-})
-
-describe('Three tasks by touch', () => {
-  it('With one focus task the Daily check shows Add to focus; its picker adds the second', async () => {
-    const first = await task('First', null)
-    const second = await task('Second', null)
-    await toggleFocus(await review(), TODAY, await db.tasks.toArray(), first)
-    const r = await shell({ view: 'review', step: 'daily' })
-    await waitFor(() => !!q('[data-group="focus"] [data-focus-add]'), 'Add to focus')
-    await click(q('[data-group="focus"] [data-focus-add]')!)
-    await waitFor(() => !!option('Second'), 'the picker')
-    expect(option('First')).toBeUndefined()
-    await click(option('Second')!)
-    await waitFor(async () => (await focusIds()).length === 2, 'two in focus')
-    expect(await focusIds()).toEqual([first, second])
-    await waitFor(() => bulkToast()?.label === 'Second is in today’s focus.', 'the toast')
-    expect(bulkToast()?.undoId).toBeTruthy()
-    await r.unmount()
-  })
-
-  it('The Loop home offers Add to focus while there is room', async () => {
-    const id = await task('Water the plants', null)
-    await db.userPrefs.put({ id: 'me', method_mode: 'first' } as never)
-    const r = await shell({ view: 'loop', move: 'do' })
-    await waitFor(() => !!q('[data-loop-focus] [data-focus-add]'), 'Add to focus on the Loop home')
-    await click(q('[data-loop-focus] [data-focus-add]')!)
-    await waitFor(() => !!option('Water the plants'), 'the picker')
-    await click(option('Water the plants')!)
-    await waitFor(async () => (await focusIds()).includes(id), 'in focus')
-    await waitFor(() => !!q('[data-loop-focus] [data-task-id]'), 'listed on the Loop home')
-    await r.unmount()
-  })
-})
-
 describe('Task menu', () => {
   it('Add to focus, then Remove from focus, each with Undo', async () => {
     const id = await task('Book the dentist', null)
     const r = await shell({ view: 'today' })
-    await panelMenu(id, 'Add to focus')
+    await panelMenu(id, 'Add to today’s focus')
     await waitFor(async () => (await focusIds()).includes(id), 'added')
     await waitFor(() => !!bulkToast()?.undoId, 'Undo offered')
     await panelMenu(id, 'Remove from focus')
@@ -140,11 +80,11 @@ describe('Task menu', () => {
 
   it('Full: a fourth task is refused and nothing is written', async () => {
     const ids = [await task('One', null), await task('Two', null), await task('Three', null)]
-    for (const id of ids) await toggleFocus(await review(), TODAY, await db.tasks.toArray(), id)
+    await mutate('review', 'me', { focus_date: TODAY, focus: ids.join(',') })
     const fourth = await task('Four', null)
     const r = await shell({ view: 'today' })
     const before = await db.outbox.count()
-    await panelMenu(fourth, 'Add to focus')
+    await panelMenu(fourth, 'Add to today’s focus')
     await waitFor(() => bulkToast()?.label === 'Today’s focus holds 3 tasks. Take one out first.', 'the refusal')
     expect(await db.outbox.count()).toBe(before)
     expect(await focusIds()).toEqual(ids)
@@ -170,7 +110,7 @@ describe('Task menu', () => {
     await db.memberships.put({ projectId: shared, role: 'viewer', ownerId: 'other', members: [] })
     await db.tasks.put({ ...(await db.tasks.get(await task('Mine', 20)))!, id: 'bins', title: 'Bins', project_id: shared })
     const r = await shell({ view: 'today' })
-    await panelMenu('bins', 'Add to focus')
+    await panelMenu('bins', 'Add to today’s focus')
     await waitFor(async () => (await focusIds()).includes('bins'), 'in focus')
     await r.unmount()
   })
@@ -186,7 +126,7 @@ describe('Actions menu (the phone’s selection bar, right-click, More)', () => 
     expect(focusMenuState(one, null, { focus_style: 'bento' }, TODAY)).toBe('slot')
     expect(focusMenuState(one, today, { focus_style: 'bento' }, TODAY)).toBe('remove')
     expect(focusMenuState({ ...one, completed_at: 1 }, today, null, TODAY)).toBeNull()
-    expect(items('add').find((i) => i.id === 'today-focus')?.label).toBe('Add to focus')
+    expect(items('add').find((i) => i.id === 'today-focus')?.label).toBe('Add to today’s focus')
     expect(items('slot').find((i) => i.id === 'today-focus')?.label).toBe('Put in a slot')
     expect(items('remove').find((i) => i.id === 'today-focus')?.label).toBe('Remove from focus')
     expect(items('add', [one, { ...one, id: 't2' }]).some((i) => i.id === 'today-focus')).toBe(false)

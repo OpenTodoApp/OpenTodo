@@ -4,7 +4,7 @@
 // turns it into actions with makeListActions (vim/actions.ts). Every write goes
 // through the same mutate()-backed helpers as the buttons and default shortcuts,
 // so it works offline and converges.
-import { todayISO } from '../lib/dates'
+import { addDaysISO } from '../lib/dates'
 import type { Priority, Task } from '../lib/types'
 import type { Route } from './router'
 
@@ -98,13 +98,9 @@ export function taskDefaults(route: Route, today: string, userId?: string): { pr
     // A task added in Someday is parked (someday-and-evening D5).
     ...(route.view === 'someday' ? { start: 'someday' } : {}),
     project_id: route.view === 'project' ? route.id : null,
-    due: route.view === 'today' ? { date: today } : route.view === 'upcoming' ? { date: addDays(today, 1) } : null,
+    due: route.view === 'today' ? { date: today } : route.view === 'upcoming' ? { date: addDaysISO(today, 1) } : null,
     labels: route.view === 'label' ? [route.id] : [],
     ...(route.view === 'assigned' && userId ? { assignee_id: userId } : {}),
   }
 }
 
-export function addDays(iso: string, n: number): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  return todayISO(new Date(y, m - 1, d + n))
-}

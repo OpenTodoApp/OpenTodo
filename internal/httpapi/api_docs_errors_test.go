@@ -18,7 +18,7 @@ var statusCode = regexp.MustCompile(`\d{3}`)
 func errorCodeRows(doc string) map[string][]string {
 	out := map[string][]string{}
 	in := false
-	for _, l := range strings.Split(doc, "\n") {
+	for l := range strings.SplitSeq(doc, "\n") {
 		if strings.HasPrefix(l, "#") {
 			in = strings.TrimSpace(strings.TrimLeft(l, "#")) == "Error codes"
 			continue

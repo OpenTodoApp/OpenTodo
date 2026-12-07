@@ -1,6 +1,6 @@
 # iPad and Android tablets in the shells: pointer, keyboard and windows
 
-Part of the umbrella change `mobile-native-feel` (read its design for the order and the measure of success).
+Part of the umbrella change `native-surfaces` (phase 4 for Android, phase 5 for the iPad; read its design D9 for the order, D12 for the measure of success and its "Device checks name the hardware" requirement for running the iPad rows in a simulator). It started under `mobile-native-feel`, archived on 2026-12-05.
 
 ## Why
 

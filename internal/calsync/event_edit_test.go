@@ -96,8 +96,7 @@ func (f *editFix) edit(r calfeed.EventRow, e EventEdit, by *Assistant) (*EventRe
 }
 
 func code(err error) string {
-	var e *EventError
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*EventError](err); ok {
 		return e.Code + ":" + e.Reason
 	}
 	if err == nil {
@@ -396,12 +395,12 @@ func TestEditEventRedirectsAreNeverFollowed(t *testing.T) {
 func TestDoOnceKeepsSiteAndOutboundChecks(t *testing.T) {
 	f := newEditFix(t)
 	sent := 0
-	d := NewDAV(&http.Client{Transport: roundTrip(func(*http.Request) { sent++ })}, "https://dav.example.com/", func(h http.Header) { h.Set("Authorization", "secret") }, "t")
+	d := NewDAV(&http.Client{Transport: roundTrip(func(*http.Request) { sent++ })}, "https://dav.example.com/", func(h http.Header) { h.Set("Authorization", "secret") }, "t", nil)
 	if _, err := d.DoOnce(f.ctx, http.MethodPut, "https://evil.example.net/x.ics", nil, nil); reasonOf(err) != ReasonRedirect || sent != 0 {
 		t.Fatalf("another host = %v (sent %d)", err, sent)
 	}
 	// A private address is refused by the outbound dialer before anything is sent.
-	priv := NewDAV(NewHTTPClient(func(context.Context) bool { return false }), f.srv.URL, func(h http.Header) { h.Set("Authorization", "secret") }, "t")
+	priv := NewDAV(NewHTTPClient(func(context.Context) bool { return false }), f.srv.URL, func(h http.Header) { h.Set("Authorization", "secret") }, "t", nil)
 	before := f.srv.Count(http.MethodPut)
 	if _, err := priv.DoOnce(f.ctx, http.MethodPut, f.srv.CalendarURL("home")+"x.ics", nil, nil); reasonOf(err) != ReasonPrivateTarget || f.srv.Count(http.MethodPut) != before {
 		t.Fatalf("private = %v", err)
@@ -503,12 +502,10 @@ func TestEditEventNeverInterleaves(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make([]error, 2)
 	for i := range errs {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			name := []string{"One", "Two"}[i]
 			_, errs[i] = f.edit(r, EventEdit{Summary: &name}, nil)
-		}()
+		})
 	}
 	wg.Wait()
 	ok, changed := 0, 0

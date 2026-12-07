@@ -14,7 +14,7 @@ func showService(t *testing.T, p Provider) (*Service, Settings, *fixture) {
 	st := NewStore(f.sync.DB(), t.TempDir(), func() time.Time { return time.Date(2026, 11, 6, 17, 0, 0, 0, time.UTC) })
 	ctx := context.Background()
 	set := anthropicOn()
-	if _, err := st.SaveSettings(ctx, "owner", set, KeyChange{Anthropic: strp("sk-test")}, nil, nil); err != nil {
+	if _, err := st.SaveSettings(ctx, "owner", set, KeyChange{Anthropic: new("sk-test")}, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.SetConsent(ctx, "u1", Anthropic, true, true); err != nil {

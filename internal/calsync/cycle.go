@@ -139,7 +139,7 @@ func (r *cycle) loadTasks(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	now := r.w.clock().UTC()
+	now := r.w.Now().UTC()
 	from := now.AddDate(0, 0, -calfeed.FeedPastDays).Format("2006-01-02")
 	to := now.AddDate(0, 0, calfeed.FeedFutureDays).Format("2006-01-02")
 	r.tasks = map[string]calfeed.FeedTask{}
@@ -226,7 +226,7 @@ func (r *cycle) changed(ctx context.Context, link *Link, obj remote) error {
 		// Both sides changed: the newer change wins.
 		seen := ev.LastModified
 		if seen == 0 {
-			seen = r.w.clock().UnixMilli()
+			seen = r.w.Now().UnixMilli()
 		}
 		if !inSet || task.Modified >= seen {
 			r.counts.Conflicts++
@@ -234,7 +234,7 @@ func (r *cycle) changed(ctx context.Context, link *Link, obj remote) error {
 			return r.w.Store.SaveLink(ctx, r.c.ID, link)
 		}
 	}
-	ts := r.w.Sync.ServerTSAt(r.w.clock().UnixMilli())
+	ts := r.w.Sync.ServerTSAt(r.w.Now().UnixMilli())
 	ops, ch := EventOps(r.c.ID, link.TaskID, obj.Version, from, remote, ev.Summary, r.encrypted, ts)
 	if err := r.apply(ctx, ops); err != nil {
 		if !refused(err) {
@@ -256,7 +256,7 @@ func (r *cycle) removed(ctx context.Context, link *Link) error {
 	case inSet && TaskSnapshot(task, r.encrypted) != link.Snapshot:
 		r.counts.Conflicts++ // the task changed too: it is written again
 	case inSet:
-		ops := UnscheduleOps(r.c.ID, link.TaskID, link.ETag+"\x00"+link.Href, r.w.Sync.ServerTSAt(r.w.clock().UnixMilli()))
+		ops := UnscheduleOps(r.c.ID, link.TaskID, link.ETag+"\x00"+link.Href, r.w.Sync.ServerTSAt(r.w.Now().UnixMilli()))
 		if err := r.apply(ctx, ops); err != nil {
 			if !refused(err) {
 				return err
@@ -346,7 +346,7 @@ func (r *cycle) push(ctx context.Context) error {
 
 // write creates or replaces one task's event.
 func (r *cycle) write(ctx context.Context, t calfeed.FeedTask, want Snapshot, link *Link) error {
-	opts := calfeed.FeedOptions{Now: r.w.clock(), BaseURL: r.w.BaseURL, Encrypted: r.encrypted, FloatingZone: r.writeZone()}
+	opts := calfeed.FeedOptions{Now: r.w.Now(), BaseURL: r.w.BaseURL, Encrypted: r.encrypted, FloatingZone: r.writeZone()}
 	var status int
 	var href, etag string
 	var err error

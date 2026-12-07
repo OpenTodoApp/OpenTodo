@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"sort"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // DeleteAccountData removes an account's server data inside the account
@@ -67,7 +69,7 @@ func (s *Service) ObserveAccountDeletion(ctx context.Context, d *AccountDeletion
 func (s *Service) DeleteAccountData(ctx context.Context, tx *sql.Tx, userID string) ([]string, error) {
 	notify := map[string]bool{}
 
-	owned, err := stringColumn(ctx, tx, `SELECT project_id FROM project_scopes WHERE owner_id = ?`, userID)
+	owned, err := store.AppendRows(ctx, tx, nil, store.ScanString, `SELECT project_id FROM project_scopes WHERE owner_id = ?`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +95,7 @@ func (s *Service) DeleteAccountData(ctx context.Context, tx *sql.Tx, userID stri
 		}
 	}
 
-	joined, err := stringColumn(ctx, tx, `SELECT project_id FROM project_members WHERE user_id = ?`, userID)
+	joined, err := store.AppendRows(ctx, tx, nil, store.ScanString, `SELECT project_id FROM project_members WHERE user_id = ?`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -158,23 +160,6 @@ func deleteScope(ctx context.Context, tx *sql.Tx, scope string) error {
 	return nil
 }
 
-func stringColumn(ctx context.Context, q querier, query string, args ...any) ([]string, error) {
-	rows, err := q.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var v string
-		if err := rows.Scan(&v); err != nil {
-			return nil, err
-		}
-		out = append(out, v)
-	}
-	return out, rows.Err()
-}
-
 // WorkspaceHandover is what happened to one created workspace a deleted
 // account owned (workspaces design D10), for the audit event.
 type WorkspaceHandover struct {
@@ -197,7 +182,7 @@ func WithWorkspaceHandovers(ctx context.Context, out *[]WorkspaceHandover) conte
 // when it has no projects and no other member, or otherwise passes to the
 // server owner. Every member of an affected workspace is told.
 func handOverWorkspaces(ctx context.Context, tx *sql.Tx, userID string, notify map[string]bool) error {
-	member, err := stringColumn(ctx, tx, `SELECT DISTINCT m2.user_id FROM workspace_members m
+	member, err := store.AppendRows(ctx, tx, nil, store.ScanString, `SELECT DISTINCT m2.user_id FROM workspace_members m
 		JOIN workspace_members m2 ON m2.workspace_id = m.workspace_id WHERE m.user_id = ?`, userID)
 	if err != nil {
 		return err
@@ -205,7 +190,7 @@ func handOverWorkspaces(ctx context.Context, tx *sql.Tx, userID string, notify m
 	for _, u := range member {
 		notify[u] = true
 	}
-	owned, err := stringColumn(ctx, tx, `SELECT id FROM workspaces WHERE owner_id = ? AND kind = 'created' ORDER BY id`, userID)
+	owned, err := store.AppendRows(ctx, tx, nil, store.ScanString, `SELECT id FROM workspaces WHERE owner_id = ? AND kind = 'created' ORDER BY id`, userID)
 	if err != nil {
 		return err
 	}
@@ -221,7 +206,7 @@ func handOverWorkspaces(ctx context.Context, tx *sql.Tx, userID string, notify m
 			if err != nil {
 				return err
 			}
-			others, err := stringColumn(ctx, tx, `SELECT user_id FROM workspace_members WHERE workspace_id = ? AND user_id != ?`, ws, userID)
+			others, err := store.AppendRows(ctx, tx, nil, store.ScanString, `SELECT user_id FROM workspace_members WHERE workspace_id = ? AND user_id != ?`, ws, userID)
 			if err != nil {
 				return err
 			}

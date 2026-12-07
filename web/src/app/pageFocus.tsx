@@ -28,10 +28,16 @@ export function pageHeading(frame: ParentNode | null): HTMLElement | null {
   return frame.querySelector<HTMLElement>('h1[data-page-title]') ?? frame.querySelector<HTMLElement>('h1[data-phone-title]') ?? frame.querySelector<HTMLElement>('h1')
 }
 
-/** The heading's text; a rename field in the heading gives its value. */
+/**
+ * The heading's text; a rename field in the heading gives its value. A heading
+ * that is a path (a sub-project's "Work › Hiring › Interviews",
+ * project-ancestors-path) names the page by its current step, not by all the
+ * names run together (GitHub issue #2455).
+ */
 function headingText(h: HTMLElement | null): string {
   if (!h) return ''
-  return h.textContent?.trim() || h.querySelector('input')?.value || ''
+  const own = h.querySelector<HTMLElement>('[aria-current="page"]')
+  return own?.textContent?.trim() || h.textContent?.trim() || h.querySelector('input')?.value || ''
 }
 
 /** Moves focus to an element that is not focusable by itself, without scrolling. */
@@ -148,7 +154,7 @@ export function SkipLink({ frame, content }: { frame: RefObject<HTMLElement | nu
         const target = pageHeading(content.current) ?? pageHeading(frame.current) ?? content.current
         if (target) focusHeading(target)
       }}
-      className="sr-only focus:not-sr-only focus:fixed focus:inset-s-3 focus:top-3 focus:z-[60] focus:rounded-control focus:bg-surface focus:px-3 focus:py-2 focus:text-body focus:text-strong focus:shadow-2 focus:outline-2 focus:outline-focus">
+      className="sr-only focus:not-sr-only focus:fixed focus:inset-s-3 focus:top-3 focus:z-cover focus:rounded-control focus:bg-surface focus:px-3 focus:py-2 focus:text-body focus:text-strong focus:shadow-2 focus:outline-2 focus:outline-focus">
       {t('Skip to content')}
     </a>
   )

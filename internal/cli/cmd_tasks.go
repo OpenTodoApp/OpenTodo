@@ -478,7 +478,7 @@ func (f *taskFlags) bind(fs *flag.FlagSet, edit bool) {
 	fs.BoolVar(&f.noDefault, "no-default-reminder", false, "add no default reminder when the task gets a due date (--remind also leaves it out)")
 	if !edit {
 		fs.Var(&f.remind, "remind", "reminder: \"30 min before\", \"at 9\", \"tomorrow at 9\" (repeatable)")
-		fs.BoolVar(&f.natural, "natural", false, "parse the title like the app's quick add (dates, #project, @label, p1, every …, remind me …)")
+		fs.BoolVar(&f.natural, "natural", false, "parse the title like the app's quick add (dates, #project, @label, &name, p1, every …, remind me …)")
 		fs.StringVar(&f.lang, "lang", "", "languages for --natural and --remind, e.g. de,en (default: the locale, English always)")
 		fs.BoolVar(&f.done, "done", false, "log a win: create the task already completed now (refuses --repeat and --remind)")
 		fs.BoolVar(&f.fresh, "new", false, "in a reusable list, create a new task even when an item with the same title is there")
@@ -759,8 +759,7 @@ func (a *App) createReminders(ctx context.Context, c *client, taskID string, bod
 			headers = map[string]string{"Idempotency-Key": fmt.Sprintf("%s.r%d", key, n+1)}
 		}
 		if _, _, err := c.do(ctx, "POST", "/reminders", rb, headers); err != nil {
-			var ee *exitError
-			if errors.As(err, &ee) {
+			if ee, ok := errors.AsType[*exitError](err); ok {
 				return 0, &exitError{code: ee.code, jsonCode: ee.jsonCode, envelope: ee.envelope,
 					msg: fmt.Sprintf("%s (the task was created: %s; add the reminder in the app or with the API)", ee.msg, taskID)}
 			}

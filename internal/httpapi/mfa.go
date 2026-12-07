@@ -88,8 +88,7 @@ func (s *Server) secondStep(w http.ResponseWriter, r *http.Request, u *auth.User
 }
 
 func (s *Server) handleMFALogin(w http.ResponseWriter, r *http.Request) {
-	if !s.mfaLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.mfaLimiter) {
 		return
 	}
 	if !s.originAllowed(r) {
@@ -149,16 +148,14 @@ func (s *Server) handleMFALogin(w http.ResponseWriter, r *http.Request) {
 // recordMFAFailure writes mfa.challenge_failed with the reason, never the code,
 // and counts the failure against the account.
 func (s *Server) recordMFAFailure(r *http.Request, err error) {
-	var f *auth.MFAFailure
-	if errors.As(err, &f) {
+	if f, ok := errors.AsType[*auth.MFAFailure](err); ok {
 		s.accountLimiter.hit(accountKey(f.UserID))
 		s.audit.Record(r.Context(), audit.MFAChallengeFailed(f.UserID, f.Reason))
 	}
 }
 
 func (s *Server) handleReauth(w http.ResponseWriter, r *http.Request) {
-	if !s.reauthLimiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	if !allowAttempt(w, r, s.reauthLimiter) {
 		return
 	}
 	sess := sessionFrom(r.Context())

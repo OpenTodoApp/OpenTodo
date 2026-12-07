@@ -20,11 +20,10 @@ import { isDocField } from './docfields'
 import { writesOwnRow } from './authored'
 import { db, entityTables, getMeta, setMeta, tableOf, type EntityRow } from './db'
 import {
-  CONTENT_FIELDS, contentFromString, contentToString, currentKey, isContentField, isEnabled, isRecordMissing, K_DISCARD, publishEncryption, recordOlderVersions, refreshFromServer, syncBlocked, UNDECRYPTABLE,
+  CONTENT_FIELDS, contentFromString, contentToString, currentKey, isContentField, isEnabled, isRecordMissing, K_DISCARD, keepSealed, personalProjects, publishEncryption, seedSealedProjects, recordOlderVersions, refreshFromServer, syncBlocked, UNDECRYPTABLE,
   type OlderVersion,
 } from './e2ee'
 import { getDeviceId, mutateMany, mutationTables, readField, APPEND_PREFIX, FIELD_VALUE_PREFIX, type Change } from './ops'
-import { membershipMap } from './sharing'
 import type { Entity, Op, RowEncryption } from './types'
 import { t } from './i18n'
 import { uuid } from './ids'
@@ -50,9 +49,10 @@ export class LockedError extends Error {
  * only scope that is ever encrypted. A task's scope follows its project (and
  * never changes: moves across scopes are copies); sections follow their project,
  * comments and attachments their task; labels and views are always personal.
+ * A project this device keeps sealed stays personal (personal-stays-sealed D1).
  */
-async function personalResolver(batch: Op[]): Promise<(entity: Entity, id: string) => Promise<boolean>> {
-  const memberships = await membershipMap()
+async function personalResolver(batch: Op[]): Promise<Resolver> {
+  const projectPersonal = await personalProjects()
   const latest = new Map<string, unknown>()
   for (const op of batch) {
     if (op.field === 'project_id' || op.field === 'task_id') latest.set(`${op.entity}:${op.entityId}:${op.field}`, op.value)
@@ -63,28 +63,33 @@ async function personalResolver(batch: Op[]): Promise<(entity: Entity, id: strin
     const row = await tableOf(entity).get(id)
     return (row?.[field] as string | null | undefined) ?? null
   }
-  const projectPersonal = (pid: string | null) => !pid || !memberships.has(pid)
-  return async (entity, id) => {
+  /** The project an entity's scope follows; null for the Inbox and kinds that are always personal. */
+  const projectOf = async (entity: Entity, id: string): Promise<string | null> => {
     switch (entity) {
-      case 'project': return projectPersonal(id)
-      case 'task': return projectPersonal(await ref('task', id, 'project_id'))
-      case 'section': return projectPersonal(await ref('section', id, 'project_id'))
-      case 'field': return projectPersonal(await ref('field', id, 'project_id'))
+      case 'project': return id
+      case 'task':
+      case 'section':
+      case 'field':
       // A routine of a shared project is the project's: plaintext (routines-shared D10).
-      case 'rule': return projectPersonal(await ref('rule', id, 'project_id'))
+      case 'rule':
       // A note with a project follows its project (notes-overview).
-      case 'note': return projectPersonal(await ref('note', id, 'project_id'))
+      case 'note':
+        return ref(entity, id, 'project_id')
       // Time entries follow their task's scope (time-tracking D1), like comments.
       case 'time_entry':
       case 'comment':
       case 'attachment': {
         const taskId = await ref(entity, id, 'task_id')
-        return taskId ? projectPersonal(await ref('task', taskId, 'project_id')) : true
+        return taskId ? ref('task', taskId, 'project_id') : null
       }
-      default: return true
+      default: return null
     }
   }
+  const personal = async (entity: Entity, id: string) => projectPersonal(await projectOf(entity, id))
+  return Object.assign(personal, { projectOf })
 }
+
+type Resolver = ((entity: Entity, id: string) => Promise<boolean>) & { projectOf: (entity: Entity, id: string) => Promise<string | null> }
 
 /** The plaintext an outgoing op encrypts, or null when it stays as it is (not content, empty, null, already an envelope). */
 function plaintextOf(op: Op): string | null {
@@ -108,28 +113,43 @@ export async function prepareOutgoing(ops: (Op & { seal?: true })[]): Promise<Op
     const { seal: _seal, ...rest } = o
     return rest
   }
-  if (ops.length === 0 || !(await isEnabled())) return ops.map(wire)
+  if (!(await isEnabled())) return ops.map(wire)
+  // Once per device: the projects it already holds sealed (personal-stays-sealed D2).
+  await seedSealedProjects()
+  if (ops.length === 0) return []
   const key = await currentKey()
   if (!key || (await isRecordMissing())) throw new LockedError()
   const personal = await personalResolver(ops)
   const out: Op[] = []
+  const held = new Set<string>()
   for (const op of ops) {
     const text = plaintextOf(op)
-    if (text !== null && (await personal(op.entity, op.entityId))) {
-      out.push({ ...wire(op), value: await sealText(key, op.entity, op.entityId, op.field, text, op.ts) })
-    } else if (text !== null && op.seal) {
-      // An encrypted import's content whose target is no longer personal is
-      // never sent in plaintext: it is dropped (encrypted-reimport D4).
-      continue
-    } else {
+    if (text === null) {
+      // A project this device creates in the person's own scope is held as personal (D2).
+      if (op.entity === 'project' && op.field === 'created_at' && (await personal('project', op.entityId))) held.add(op.entityId)
       out.push(wire(op))
+      continue
     }
+    if (!(await personal(op.entity, op.entityId))) {
+      if (!op.seal) {
+        out.push(wire(op))
+        continue
+      }
+      // An encrypted import's content is sealed whatever its target's scope
+      // now, and its project is held as personal (personal-stays-sealed D5).
+      const pid = await personal.projectOf(op.entity, op.entityId)
+      if (pid) held.add(pid)
+    }
+    out.push({ ...wire(op), value: await sealText(key, op.entity, op.entityId, op.field, text, op.ts) })
   }
+  await keepSealed(held)
   return out
 }
 
 export interface Incoming {
   ops: Op[]
+  /** Projects whose own, task or section content arrived sealed and authenticated (personal-stays-sealed D2). */
+  held?: string[]
   wire: Map<string, WireInfo>
   /** Ciphertext arrived (any scope). */
   ciphertext: boolean
@@ -174,6 +194,7 @@ export async function decryptIncoming(ops: Op[], opts: { downgrade?: boolean } =
   if (ops.length === 0) return res
   const key = await currentKey()
   let personal: ((e: Entity, id: string) => Promise<boolean>) | null = null
+  const sealedIn: Op[] = []
   // Fields held as v2, with their clock: read once per entity kind for the
   // batch's ciphertext ops (one bulkGet each), then moved by its own winners.
   const held = new Map<string, { v2: boolean; clock?: { ts: number; device: string } }>()
@@ -222,6 +243,7 @@ export async function decryptIncoming(ops: Op[], opts: { downgrade?: boolean } =
         if (!key) throw new Error('no key')
         const value = contentFromString(op.entity, op.field, await decryptValue(key, op.entity, op.entityId, op.field, op.value, op.ts))
         res.ops.push({ ...op, value })
+        if (EVIDENCE.has(op.entity)) sealedIn.push(op)
         res.wire.set(op.id, { kind: 'c', ...(isV2(op.value) ? { v2: true } : {}) })
       } catch {
         res.ops.push({ ...op, value: UNDECRYPTABLE })
@@ -237,9 +259,49 @@ export async function decryptIncoming(ops: Op[], opts: { downgrade?: boolean } =
       res.wire.set(op.id, { kind: 'p' })
     }
   }
+  if (sealedIn.length) res.held = await heldBy(sealedIn, ops, rows)
   // Recorded for Settings even when the batch waits for an unlock: once per op.
   await recordOlderVersions(res.refused)
   return res
+}
+
+/** Kinds whose sealed content shows that their project is personal (personal-stays-sealed D2). */
+const EVIDENCE: ReadonlySet<Entity> = new Set<Entity>(['project', 'task', 'section', 'comment', 'note', 'time_entry'])
+/** Kinds that count only while the sealed value is the field's current one: older clients sealed some in shared projects. */
+const CURRENT_ONLY: ReadonlySet<Entity> = new Set<Entity>(['note', 'time_entry'])
+
+/**
+ * The projects that sealed, authenticated values of a batch belong to: a
+ * project's own value names it by its bound id; other kinds follow their
+ * project as the batch and the stored rows give it.
+ */
+async function heldBy(sealed: Op[], batch: Op[], rows: Map<string, EntityRow | undefined>): Promise<string[]> {
+  const latest = new Map<string, { ts: number; device: string }>()
+  for (const op of batch) {
+    const k = `${op.entity}:${op.entityId}:${op.field}`
+    const cur = latest.get(k) ?? rows.get(`${op.entity}:${op.entityId}`)?._clock?.[op.field]
+    if (wins(op.ts, op.device, cur)) latest.set(k, { ts: op.ts, device: op.device })
+    else if (cur && !latest.has(k)) latest.set(k, cur)
+  }
+  const { projectOf } = await personalResolver(batch)
+  const held = new Set<string>()
+  for (const op of sealed) {
+    if (CURRENT_ONLY.has(op.entity)) {
+      const top = latest.get(`${op.entity}:${op.entityId}:${op.field}`)
+      if (!top || top.ts !== op.ts || top.device !== op.device) continue
+    }
+    const pid = await projectOf(op.entity, op.entityId)
+    if (pid) held.add(pid)
+  }
+  return [...held]
+}
+
+/**
+ * Hold the projects an incoming batch showed sealed (personal-stays-sealed D2),
+ * before the batch's scopes are stored.
+ */
+export async function holdSealedIncoming(inc: Incoming): Promise<void> {
+  if (inc.held?.length) await keepSealed(inc.held)
 }
 
 /**
@@ -271,7 +333,7 @@ export async function reconcileMode(inc: Incoming): Promise<'ok' | 'locked'> {
  */
 export async function markSent(original: Op[], sent: Op[]): Promise<void> {
   const byId = new Map(sent.map((o) => [o.id, o]))
-  // An op prepareOutgoing dropped was never sent: its row keeps what it had.
+  // Only ops that went out change what the server holds.
   const relevant = original.filter((o) => isContentField(o.entity, o.field) && byId.has(o.id))
   if (relevant.length === 0) return
   await db.transaction('rw', entityTables(), async () => {
@@ -311,6 +373,7 @@ export async function normalizeOnSight(inc: Incoming): Promise<number> {
   const enabled = await isEnabled()
   const key = await currentKey()
   const discard = await getMeta<boolean>(K_DISCARD, false)
+  let personal: Resolver | null = null
   const patches = new Map<string, Change>()
   const now = Date.now()
   for (const op of inc.ops) {
@@ -319,6 +382,11 @@ export async function normalizeOnSight(inc: Incoming): Promise<number> {
     const rewrite = (enabled && key && info.kind === 'p') || (!enabled && key && info.kind === 'c')
     const tombstone = !enabled && discard && info.kind === 'x'
     if (!rewrite && !tombstone) continue
+    // The scope as it stands now that the batch's memberships are stored.
+    if (enabled && info.kind === 'p') {
+      personal ??= await personalResolver(inc.ops)
+      if (!(await personal(op.entity, op.entityId))) continue
+    }
     const row = await tableOf(op.entity).get(op.entityId)
     const c = row?._clock?.[op.field]
     if (!row || !c || c.ts !== op.ts || c.device !== op.device) continue
@@ -332,7 +400,6 @@ export async function normalizeOnSight(inc: Incoming): Promise<number> {
     if (Object.keys(change.patch).length) patches.set(k, change)
   }
   if (patches.size === 0) return 0
-  // Shared-scope plaintext was filtered when the wire info was recorded.
   await mutateMany([...patches.values()])
   return patches.size
 }
@@ -352,7 +419,7 @@ const runs = new Map<string, Promise<boolean>>()
  */
 export const MIGRATION_ORDER: readonly Entity[] = [
   'project', 'label', 'section', 'view', 'field', 'task', 'comment', 'attachment', 'objective',
-  'note', 'time_entry', 'rule', 'frame', 'slot', 'place', 'review', 'memory', 'user_prefs',
+  'note', 'time_entry', 'rule', 'frame', 'slot', 'place', 'review', 'memory', 'user_prefs', 'form',
 ]
 /** The kinds the last complete run of the job on this device covered (catchUpEncryption). */
 const K_COVERED = 'e2ee.covered'
@@ -398,10 +465,6 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
       return
     }
     const patch: Record<string, unknown> = {}
-    // Ciphertext in a shared project: never right (shared projects stay plaintext),
-    // left by clients that encrypted notes and time entries there before
-    // encryption-rewrite-coverage. The encrypt job writes it back as plaintext.
-    const misplaced: Record<string, unknown> = {}
     // A task's custom field values are content too (custom-fields D4): one entry each.
     // So are pending appends (notes-overview D13).
     const keys = entity === 'task' ? [...fields, ...Object.keys((row.fields ?? {}) as object).map((id) => FIELD_VALUE_PREFIX + id)] : [...fields]
@@ -409,17 +472,13 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
     for (const f of keys) {
       const v = readField(row, f)
       if (!contentToString(entity, f, v) || row._e2ee?.raw?.[f]) continue
-      if (row._e2ee?.wire?.[f] === target) {
-        if (mode === 'encrypt') misplaced[f] = v
-        continue
-      }
+      if (row._e2ee?.wire?.[f] === target) continue
       patch[f] = v
     }
-    const hasPatch = Object.keys(patch).length > 0
-    if (!hasPatch && Object.keys(misplaced).length === 0) return
-    const mine = await personal(entity, row.id as string)
-    if (mine && hasPatch) out.push({ id: row.id as string, patch })
-    else if (!mine && Object.keys(misplaced).length) out.push({ id: row.id as string, patch: misplaced })
+    if (Object.keys(patch).length === 0) return
+    // The encrypt job only ever encrypts: it never writes a value back as
+    // plaintext while the account encrypts (personal-stays-sealed D6).
+    if (await personal(entity, row.id as string)) out.push({ id: row.id as string, patch })
   }
   const page = Number.isFinite(limit) ? Math.max(1, limit) : SCAN_PAGE
   let cursor = after

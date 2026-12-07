@@ -49,7 +49,7 @@ func (r *run) all(ctx context.Context) error {
 	}
 	r.prog.RepoIndex, r.prog.Page = 0, 0
 	r.prog.SinceMs = max(r.prog.SinceMs, r.newest)
-	now := r.w.clock().UnixMilli()
+	now := r.w.Now().UnixMilli()
 	if first {
 		// The first run lists every open matching issue: nothing to reconcile.
 		r.prog.ReconciledAt = now
@@ -149,8 +149,8 @@ func (r *run) labelIndex(ctx context.Context) (*LabelIndex, error) {
 // apply turns one page of issues into one batch of ops through ApplyStrict and
 // records the links of the applied page (design D5, D9).
 func (r *run) apply(ctx context.Context, list []Issue) error {
-	ts := r.w.Sync.ServerTSAt(r.w.clock().UnixMilli())
-	nowMs := r.w.clock().UnixMilli()
+	ts := r.w.Sync.ServerTSAt(r.w.Now().UnixMilli())
+	nowMs := r.w.Now().UnixMilli()
 	var ops []opsync.Op
 	var links []*Link
 	var counts RunCounts

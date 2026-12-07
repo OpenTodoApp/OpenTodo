@@ -3,12 +3,14 @@
 // [ and ] outside text fields) to the previous and next day. A day without one
 // shows its draft, the filled template, and writes the note only at the first
 // change (D3): the key typed or the text pasted is applied once the editor opens.
-import { useEffect, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import type { ClipboardEvent, KeyboardEvent } from 'react'
 import { dailyDraft, dailyNoteId, dailyTemplateOf, dailyTitle, ensureDailyNote, shiftDay, type DailyDraft } from '../../lib/dailyNotes'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
 import { useNoteRow, useNoteRows } from '../../lib/noteRows'
 import { useMe } from '../../lib/sharing'
+import { useAction } from '../../lib/useAction'
+import { useLoaded } from '../../lib/useLoaded'
 import { IconButton, PageBody, PageHeader } from '../../ui'
 import { act } from '../actionError'
 import { Markdown } from '../Markdown'
@@ -45,14 +47,9 @@ function useDaily(day: string) {
   const notes = useNoteRows()
   const id = me ? dailyNoteId(me, day) : null
   const note = useNoteRow(id)
-  const [draft, setDraft] = useState<DailyDraft | null>(null)
   const template = dailyTemplateOf(prefs, notes)
   const key = JSON.stringify(template)
-  useEffect(() => {
-    let live = true
-    void dailyDraft(day, template).then((d) => { if (live) setDraft(d) })
-    return () => { live = false }
-  }, [day, key]) // eslint-disable-line react-hooks/exhaustive-deps -- the template by its content
+  const { data: draft } = useLoaded<DailyDraft | null>(() => dailyDraft(day, template), [day, key], { initial: null }) // eslint-disable-line react-hooks/exhaustive-deps -- the template by its content
   const live = note && !note.deleted_at ? note : null
   return { id, note: live, loading: note === undefined, draft, prefs }
 }
@@ -60,11 +57,9 @@ function useDaily(day: string) {
 /** The draft: the filled template, ready to type; nothing is written until the first change (D3). */
 export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
   const prefs = useUserPrefsRow()
-  const [busy, setBusy] = useState(false)
+  const creating = useAction()
   const start = (text: string) => {
-    if (busy) return
-    setBusy(true)
-    act(ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) }).finally(() => setBusy(false)))
+    act(creating.act(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -79,7 +74,7 @@ export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
   }
   return (
     <div className="notes-host" data-daily-draft={day}>
-      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
+      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={creating.busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
         {draft.description ? <Markdown source={draft.description} /> : <p className="text-faint">{t('Add notes…')}</p>}
       </div>
     </div>

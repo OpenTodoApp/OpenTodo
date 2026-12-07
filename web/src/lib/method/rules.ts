@@ -1,6 +1,7 @@
 // The Open Loops rules (OpenSpec change open-loops-method, design D3, spec
 // method-views): what is actionable, a project's next action, projects without a
-// next action, stalled projects, what waits, and contexts. Pure functions over
+// next action, stalled projects (each muted by maintenance and by
+// no_next_action, loop-next-structure D2), what waits, and contexts. Pure functions over
 // local rows, nothing stored. `withoutNextAction` has a Go port in
 // internal/digest (WithoutNextAction); both evaluate
 // internal/digest/testdata/next_action_fixture.json and must agree.
@@ -112,6 +113,11 @@ export class MethodRules {
     return inMaintenance(this.working.find((p) => p.id === projectId))
   }
 
+  /** Needs no next action (loop-next-structure D2, method-views "Projects that need no next action are not flagged"): never stalled, never without a next action. */
+  needsNoNext(projectId: string): boolean {
+    return !!this.working.find((p) => p.id === projectId)?.no_next_action
+  }
+
   /** The project's open top-level tasks in list order: no section first, then sections in order, manual order within. */
   inListOrder(projectId: string): Task[] {
     const sections = (this.input.sections ?? []).filter((s) => s.project_id === projectId && !s.deleted_at).sort(compareByPosition)
@@ -158,9 +164,9 @@ export class MethodRules {
     return (this.openTop.get(projectId) ?? []).filter((t) => isDeferred(t, this.input.today))
   }
 
-  /** Without a next action: not an area, not in maintenance, and nothing actionable, nothing waiting and nothing deferred. */
+  /** Without a next action: not an area, not in maintenance, not marked as needing none, and nothing actionable, nothing waiting and nothing deferred. */
   needsNextAction(projectId: string): boolean {
-    if (this.isArea(projectId) || this.inMaintenance(projectId)) return false
+    if (this.isArea(projectId) || this.inMaintenance(projectId) || this.needsNoNext(projectId)) return false
     const list = this.openTop.get(projectId) ?? []
     return !list.some((t) => this.actionable(t) || this.waiting(t) || isDeferred(t, this.input.today))
   }
@@ -170,7 +176,7 @@ export class MethodRules {
    * than STALLED_DAYS ago, and no task of the project completed since then.
    */
   stalled(projectId: string, now: number): boolean {
-    if (this.inMaintenance(projectId)) return false
+    if (this.inMaintenance(projectId) || this.needsNoNext(projectId)) return false
     const list = this.openTop.get(projectId) ?? []
     if (!list.length) return false
     const since = now - STALLED_DAYS * DAY_MS

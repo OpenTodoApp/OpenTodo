@@ -1,18 +1,19 @@
 // The in-app assistant's side sheet (in-app-assistant, assistant-skills). Since
-// web-component-structure the state lives in useAssistantConversation and the
-// sheet, the body and the composer in their own files; this component wires them.
+// web-component-structure the state lives in useAssistantConversation, the body and
+// the composer in their own files, in the kit's side Dialog; this component wires them.
 // The Assistant page (assistant-surface D1) wires the same parts in a page.
 import { useEffect } from 'react'
 import { useOnline } from '../../lib/online'
 import { useAgentExclusions } from '../../lib/agentAccess'
 import { t } from '../../lib/i18n'
+import { Dialog } from '../../ui'
 import { Composer } from './AssistantComposer'
 import { AssistantPanelBody, OFFLINE_MESSAGE } from './AssistantPanelBody'
-import { AssistantSheet } from './AssistantSheet'
 import { stopActiveRamble } from './useRamble'
 import { useAssistantConversation, type ConversationOptions } from './useAssistantConversation'
 import { JumpToLatest, useFollowStream } from './useFollowStream'
 import { focusComposer } from './focusComposer'
+import { Button } from '../../ui'
 
 export { EncryptionOffHint } from './AssistantPanelBody'
 
@@ -99,21 +100,21 @@ export function AssistantPanel({ onClose, context, onApplied, name = '' }: Assis
   const { skill } = composer
   const headerExtra = status?.enabled && status.reason !== 'encryption_enabled' ? (
     <>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target gap-1 px-2 text-meta" onClick={() => void c.toggleThreads()} aria-expanded={!!c.threads}>{t('History')}</button>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target gap-1 px-2 text-meta" onClick={c.startNew}>{t('New chat')}</button>
+      <Button variant="ghost" size="sm" className="touch-target gap-1 px-2 text-meta" onClick={() => void c.toggleThreads()} aria-expanded={!!c.threads}>{t('History')}</Button>
+      <Button variant="ghost" size="sm" className="touch-target gap-1 px-2 text-meta" onClick={c.startNew}>{t('New chat')}</Button>
     </>
   ) : null
   return (
-    <AssistantSheet title={t('Assistant')} onClose={onClose} onEscape={onEscape} headerExtra={headerExtra}
+    <Dialog placement="side" size="md" title={t('Assistant')} onClose={onClose} onEscape={onEscape} actions={headerExtra} className="pb-3" data-assistant-panel
       footer={status?.reason === 'encryption_enabled' || !status?.enabled ? undefined : (
         <div className="space-y-1">
           <JumpToLatest follow={follow} />
           <Composer draft={composer.draft} onDraft={composer.setDraft} onSend={() => void c.send()} onStop={c.stop} streaming={!!streaming} connected={connected} disabled={!ready}
             skills={composer.skills} skill={skill} onSkill={composer.chooseSkill} pasted={composer.pasted} onPasted={composer.setPasted}
-            context={contextName(ctx.view, composer.selection?.length ?? ctx.selected?.length ?? 0)} {...captureProps(c, ready)} />
+            context={contextName(ctx.view, composer.selection?.length ?? ctx.selected?.length ?? 0)} starters={(c.thread?.messages.length ?? 0) === 0 && !streaming && !c.threads} {...captureProps(c, ready)} />
           <div className="flex flex-wrap items-center justify-between gap-x-2 text-meta text-faint">
             <span data-testid="assistant-hint">{keptAway ? t('This project is kept away from assistants') : !connected ? t(OFFLINE_MESSAGE) : status ? `${status.provider === 'compatible' ? t('Model server') : status.provider_label}${status.model ? ` · ${status.model}` : ''}` : ''}</span>
-            {c.threads && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</button>}
+            {c.threads && <Button variant="ghost" size="sm" className="touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</Button>}
           </div>
         </div>
       )}>
@@ -125,6 +126,6 @@ export function AssistantPanel({ onClose, context, onApplied, name = '' }: Assis
         name={name} skills={composer.skills} onStarter={(s) => { composer.chooseSkill(s); focusComposer() }} layout="sheet" device={c.device} onStatus={c.consent.update} followRef={follow.contentRef}
         onRegenerate={c.regenerate} onEditLast={() => { c.editLast(); focusComposer() }} canRedo={c.canRedo} onChoose={(o) => void c.choose(o)}
         onFollowUp={(s) => void c.followUp(s)} />
-    </AssistantSheet>
+    </Dialog>
   )
 }

@@ -10,33 +10,18 @@ import (
 // is unique (ios-push-relay D8).
 func TestAppleDeviceMigration(t *testing.T) {
 	ctx := context.Background()
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	m, err := migrations.ReadFile("migrations/0077_apple_devices.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for i := 0; i < 2; i++ {
-		if _, err := db.ExecContext(ctx, string(m)); err != nil {
-			t.Fatalf("run %d: %v", i+1, err)
-		}
+	db := openTest(t)
+	for range 2 {
+		rerunMigration(t, db, "0077_apple_devices.sql")
 	}
 	row := `INSERT INTO apple_devices(id,user_id,session_hash,device_id,handle,handle_expires_at,wake_key,due_token_hash,created_at,updated_at)
 		VALUES(?,?,?,?,'h1.x',1,'k',?,1,1)`
-	for _, q := range []string{
+	execAll(t, db,
 		`INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES('u','u@example.org','u','x','owner',1)`,
 		`INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES('v','v@example.org','v','x','member',1)`,
 		`INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES('s1','u',1,2)`,
 		`INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES('s2','u',1,2)`,
-		`INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES('s3','v',1,2)`,
-	} {
-		if _, err := db.ExecContext(ctx, q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
+		`INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES('s3','v',1,2)`)
 	for _, r := range [][]any{{"a", "u", "s1", "phone", "d1"}, {"b", "u", "s2", "ipad", "d2"}, {"c", "v", "s3", "phone", "d3"}} {
 		if _, err := db.ExecContext(ctx, row, r...); err != nil {
 			t.Fatal(err)

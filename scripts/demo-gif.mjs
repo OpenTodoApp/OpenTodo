@@ -85,7 +85,8 @@ await page.getByRole('combobox', { name: 'Add a task' }).pressSequentially('Adde
 await page.getByRole('combobox', { name: 'Add a task' }).press('Enter')
 await pause(1400)
 await ctx.setOffline(false)
-await page.getByText('Synced').first().waitFor({ timeout: 15000 }).catch(() => undefined)
+// Synced again: the status leaves the sidebar's end (sync-indicator-attention).
+await page.locator('[data-sync-attention]').waitFor({ state: 'detached', timeout: 15000 }).catch(() => undefined)
 await pause(1500)
 
 await ctx.close()

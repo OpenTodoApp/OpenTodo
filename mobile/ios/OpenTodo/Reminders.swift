@@ -55,18 +55,12 @@ final class Reminders {
 
     /// Each entry on its own: one the shell cannot read is left out, never the whole schedule.
     static func parse(_ json: String) -> [Handed] {
-        guard let data = json.data(using: .utf8),
-              let list = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else { return [] }
-        return list.compactMap { item in
-            guard let o = item as? [String: Any],
-                  let id = o["id"] as? String, (1...100).contains(id.count),
-                  let taskId = o["taskId"] as? String, (1...100).contains(taskId.count),
-                  let number = o["fireAt"] as? NSNumber, number.doubleValue >= 0
-            else { return nil }
-            let title = (o["title"] as? String).map { String($0.prefix(200)) }
-            let due = (o["due"] as? String).map { String($0.prefix(100)) }
-            return Handed(id: id, taskId: taskId, fireAt: number.doubleValue, title: title?.isEmpty == false ? title : nil,
-                          urgent: (o["urgent"] as? Bool) == true, due: due?.isEmpty == false ? due : nil)
+        Contract.decodeEach(ShellReminder.self, from: json).compactMap { r in
+            guard (1...100).contains(r.id.count), (1...100).contains(r.taskId.count), r.fireAt >= 0 else { return nil }
+            let title = r.title.map { String($0.prefix(200)) }
+            let due = r.due.map { String($0.prefix(100)) }
+            return Handed(id: r.id, taskId: r.taskId, fireAt: Double(r.fireAt), title: title?.isEmpty == false ? title : nil,
+                          urgent: r.urgent == true, due: due?.isEmpty == false ? due : nil)
         }
     }
 
@@ -144,6 +138,8 @@ final class Reminders {
                 _ = await AlarmScheduler.replace([], interactive: false)
                 return "denied"
             }
+            // The badge waited for this answer (ios-app-icon-badge D3).
+            Self.showBadge()
         }
         registerCategory()
         // Urgent reminders still ahead ring as alarms where AlarmKit is there and allowed; the
@@ -180,6 +176,7 @@ final class Reminders {
     func test() async -> Bool {
         let center = UNUserNotificationCenter.current()
         guard await requestAuthorization(center) else { return false }
+        Self.showBadge()
         registerCategory()
         let content = UNMutableNotificationContent()
         content.title = String(localized: "OpenTodo reminder")
@@ -189,6 +186,15 @@ final class Reminders {
         content.userInfo = ["reminder": Notifications.testReminder, "task": ""]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
         return (try? await center.add(UNNotificationRequest(identifier: Self.identifierPrefix + "test", content: content, trigger: trigger))) != nil
+    }
+
+    /// The app icon badge (ios-app-icon-badge D2): the count the stored publication gives for the
+    /// app's today, set when it is published, when the app becomes active and once notifications
+    /// are allowed. Never asks: iOS shows it only once notifications (with `.badge`, which every
+    /// request here includes) are allowed, and refuses quietly before that.
+    nonisolated static func showBadge(_ publication: WidgetPublication.Publication? = WidgetPublication.load(), now: Date = Date()) {
+        guard let count = publication?.badgeCount(now: now) else { return }
+        UNUserNotificationCenter.current().setBadgeCount(count) { _ in }
     }
 
     /// Deletes the schedule: sign-out, a locked encrypted account, a changed server.

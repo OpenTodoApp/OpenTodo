@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -23,6 +24,9 @@ import (
 // (blockers in scope and acyclic, a saved location that exists) so a planned
 // batch never fails late.
 
+// MaxBillingText is the longest billing text, as on the devices (billable-tasks D1).
+const MaxBillingText = 5000
+
 // planningProps are the schema properties of the five fields.
 func planningProps() map[string]any {
 	return map[string]any{
@@ -36,6 +40,9 @@ func planningProps() map[string]any {
 			"description": "The part of the day the task belongs to: morning, afternoon or evening (This Evening); null for any time. Sets evening too; wins over evening when both are sent."},
 		"energy": map[string]any{"type": []string{"string", "null"}, "enum": []any{"deep", "medium", "low", nil},
 			"description": "The energy the task asks for: deep (focused work), medium or low (routine); null for none."},
+		// Billing (OpenSpec change billable-tasks, design D9).
+		"billable":     map[string]any{"type": "boolean", "description": "true marks the task billable; false takes its own flag off (a task of a billable project stays billable)."},
+		"billing_text": map[string]any{"type": "string", "maxLength": MaxBillingText, "description": "The text for the invoice, one line per item of work; \"\" clears it."},
 		"flow_mode": map[string]any{"type": "string", "enum": []string{"", flow.Parallel, flow.Sequential},
 			"description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel or \"\" offers them all together."},
 		"sector": map[string]any{"type": []string{"string", "null"}, "pattern": `^\d{4}-(W\d{2}|\d{2}|Q[1-4])$`,
@@ -56,9 +63,7 @@ func planningProps() map[string]any {
 
 // addPlanningProps merges the five fields into a tool's item properties.
 func addPlanningProps(props map[string]any) map[string]any {
-	for k, v := range planningProps() {
-		props[k] = v
-	}
+	maps.Copy(props, planningProps())
 	return props
 }
 
@@ -93,7 +98,7 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 		}
 	}
 	// This Evening and the span flag (OpenSpec change multi-day-tasks): booleans.
-	for _, f := range []string{"evening", "span"} {
+	for _, f := range []string{"evening", "span", "billable"} {
 		if v, ok := it[f]; ok {
 			var b bool
 			if json.Unmarshal(v, &b) != nil {
@@ -101,6 +106,12 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 			}
 			patch[f] = raw(b)
 		}
+	}
+	// The billing text (billable-tasks D9): user-written content.
+	if v, has, err := it.contentText(c, "billing_text", false, MaxBillingText); err != nil {
+		return argErr(p + err.Error())
+	} else if has {
+		patch["billing_text"] = raw(v)
 	}
 	// The part of the day (OpenSpec change day-parts): both fields, paired.
 	if v, ok := it["day_part"]; ok {
@@ -113,9 +124,7 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 				return argErr(p + "day_part: must be morning, afternoon, evening or null")
 			}
 		}
-		for f, val := range daypart.Fields(part) {
-			patch[f] = val
-		}
+		maps.Copy(patch, daypart.Fields(part))
 	}
 	// The energy (OpenSpec change task-energy): a level, or null or "" for none.
 	if v, ok := it["energy"]; ok {
@@ -267,7 +276,7 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 					missing = append(missing, id)
 					continue
 				}
-				proj = rawStr(t, "project_id")
+				proj = t.String("project_id")
 			}
 			if snap.scopeKey(proj) != snap.scopeKey(e.project) {
 				return argErr(fmt.Sprintf("%sblocked_by: task %s is in a project shared differently; a task can only wait for tasks of the same sharing", e.prefix, id))
@@ -297,9 +306,9 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 		}
 		// Planned edits earlier in the turn (in-app overlay) are in the snapshot.
 		for _, t := range snap.tasks {
-			if snap.scopeKey(rawStr(t, "project_id")) == key {
+			if snap.scopeKey(t.String("project_id")) == key {
 				if l := stringList(t, "blocked_by"); len(l) > 0 {
-					g[rawStr(t, "id")] = l
+					g[t.String("id")] = l
 				}
 			}
 		}
@@ -315,31 +324,12 @@ func (r *Registry) checkBlockers(ctx context.Context, c Caller, snap *snapshot, 
 	for _, e := range entries {
 		g := graphs[snap.scopeKey(e.project)]
 		for _, id := range e.list {
-			if reaches(g, []string{id}, e.taskID) {
+			if opsync.Reaches(g, []string{id}, e.taskID) {
 				return argErr(fmt.Sprintf("%sblocked_by: waiting for %s would close a cycle (that task already waits for this one, directly or through others)", e.prefix, id))
 			}
 		}
 	}
 	return nil
-}
-
-// reaches reports whether target is reachable from any of start (the sync rule).
-func reaches(graph map[string][]string, start []string, target string) bool {
-	seen := map[string]bool{}
-	stack := append([]string(nil), start...)
-	for len(stack) > 0 {
-		id := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		if id == target {
-			return true
-		}
-		if seen[id] {
-			continue
-		}
-		seen[id] = true
-		stack = append(stack, graph[id]...)
-	}
-	return false
 }
 
 // blockedNow reports whether any blocker is a live open task (task-dependencies

@@ -17,11 +17,12 @@ import { createProject } from '../../lib/ops'
 import { isAvailable, reasonText, useCatalogue } from '../../lib/rules/catalogue'
 import { draftTypes } from '../../lib/rules/draft'
 import { outputNames, stepName } from '../../lib/rules/sentence'
+import { useLoaded } from '../../lib/useLoaded'
 import { loadStarters, missingChoices, pick, searchStarters, starterDraft, starterNeeds, type Starter, type StarterChoice } from '../../lib/rules/starters'
 import { conditionParts, triggerText } from '../../lib/rules/summary'
 import type { Label, Project, RoutineStep } from '../../lib/types'
 import type { TemplateCategory } from '../../lib/templateLibrary'
-import { Button, Icon, Input, isIconName, PageBody, PageHeader, Skeleton, WordButton } from '../../ui'
+import { Button, ErrorText, Icon, Input, isIconName, PageBody, PageHeader, Skeleton, WordButton } from '../../ui'
 import { Markdown } from '../Markdown'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
@@ -36,13 +37,7 @@ const CATEGORY = translatedMap<string>({ personal: msg('Personal'), home: msg('H
 
 /** The starters of this release, loaded once (null while loading). */
 export function useStarters(): Starter[] | null {
-  const [list, setList] = useState<Starter[] | null>(null)
-  useEffect(() => {
-    let live = true
-    loadStarters().then((l) => { if (live) setList(l.starters) }, () => { if (live) setList([]) })
-    return () => { live = false }
-  }, [])
-  return list
+  return useLoaded<Starter[] | null>(() => loadStarters().then((l) => l.starters, () => []), [], { initial: null }).data
 }
 
 const cards = (root: HTMLElement | null) => [...(root?.querySelectorAll<HTMLButtonElement>('[data-starter-card]') ?? [])]
@@ -216,7 +211,7 @@ function ChoiceRow({ name, choice, value, names, lang, used, onChange }: {
           haspopup="listbox" expanded={open} onClick={() => setOpen(true)} />
       </p>
       <p className="text-meta text-muted">{used}</p>
-      {error && <p role="alert" className="text-meta text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <ChoicePopover open={open} onClose={() => { setOpen(false); requestAnimationFrame(() => anchor.current?.focus()) }} anchor={anchor} label={label} choices={choices} />
     </li>
   )

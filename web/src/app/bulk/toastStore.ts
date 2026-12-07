@@ -42,7 +42,7 @@ export function showActionToast(label: string): void {
   actions.set({ key: ++actionSeq, label })
 }
 
-/** The background action's message now shown, if any. */
+/** The background action's message now shown, if any. @internal */
 export const actionToast = actions.get
 export const useActionToast = actions.use
 export function hideActionToast(key?: number): void {
@@ -50,9 +50,21 @@ export function hideActionToast(key?: number): void {
   actions.set(null)
 }
 
+/** Rewords an offer before it shows (the Inbox names where a scheduled task went, inbox-scheduled-held D3). */
+type Reword = (toast: BulkToast) => BulkToast
+let reword: Reword | null = null
+resettable('bulkToastReword', () => { reword = null })
+
+/** Sets the rewording of offers until the returned function runs. */
+export function rewordToasts(fn: Reword): () => void {
+  reword = fn
+  return () => { if (reword === fn) reword = null }
+}
+
 /** Show (or replace) the toast for a bulk action. */
 export function showBulkToast(label: string, undoId: string | null, opts: { ttl?: number; action?: BulkToast['action']; second?: BulkToast['second'] } = {}): void {
-  store.set({ key: ++seq, label, undoId, ...(opts.ttl ? { ttl: opts.ttl } : {}), ...(opts.action ? { action: opts.action } : {}), ...(opts.second ? { second: opts.second } : {}) })
+  const toast: BulkToast = { key: ++seq, label, undoId, ...(opts.ttl ? { ttl: opts.ttl } : {}), ...(opts.action ? { action: opts.action } : {}), ...(opts.second ? { second: opts.second } : {}) }
+  store.set(reword ? reword(toast) : toast)
 }
 
 /** Five seconds: the offer after one task's own action (task-list-presentation "Completion feedback"). */
@@ -70,9 +82,9 @@ export function useToastTimer(key: number | undefined, message: string | undefin
   useEffect(() => { left.current = ttl }, [key, message, ttl])
   useEffect(() => {
     if (key === undefined || held) return
-    const started = Date.now()
+    const started = performance.now()
     const timer = setTimeout(() => hide.current(key), left.current)
-    return () => { clearTimeout(timer); left.current = Math.max(0, left.current - (Date.now() - started)) }
+    return () => { clearTimeout(timer); left.current = Math.max(0, left.current - (performance.now() - started)) }
   }, [key, message, held])
 }
 

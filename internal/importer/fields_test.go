@@ -2,7 +2,6 @@ package importer
 
 import (
 	"context"
-	"encoding/json"
 	"testing"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -48,17 +47,17 @@ func TestOwnExportRoundTripKeepsFields(t *testing.T) {
 	if job.Status != StatusDone {
 		t.Fatalf("job = %+v", job)
 	}
-	get := func(entity, id string) map[string]json.RawMessage {
+	get := func(entity, id string) opsync.Entity {
 		e, err := h.sync.Get(context.Background(), h.uid, entity, id)
 		if err != nil || e == nil {
 			t.Fatalf("%s %s: %v %v", entity, id, e, err)
 		}
 		return e
 	}
-	if f := get("field", "f-cost"); str(f, "name") != "Cost" || str(f, "type") != "number" || !opsync.IsNull(f["deleted_at"]) {
+	if f := get("field", "f-cost"); f.String("name") != "Cost" || f.String("type") != "number" || !opsync.IsNull(f["deleted_at"]) {
 		t.Fatalf("cost = %v", f)
 	}
-	if f := get("field", "f-old"); opsync.IsNull(f["deleted_at"]) || str(f, "options") != "Acme\nGlobex" {
+	if f := get("field", "f-old"); opsync.IsNull(f["deleted_at"]) || f.String("options") != "Acme\nGlobex" {
 		t.Fatalf("deleted definition = %v", f)
 	}
 	t1 := get("task", "t1")
@@ -108,11 +107,53 @@ func TestOwnExportRoundTripKeepsWorkspaceFields(t *testing.T) {
 	if err != nil || f == nil {
 		t.Fatalf("field: %v %v", f, err)
 	}
-	if str(f, "project_id") != "" || !opsync.IsNull(f["workspace_id"]) || str(f, "name") != "Client" {
+	if f.String("project_id") != "" || !opsync.IsNull(f["workspace_id"]) || f.String("name") != "Client" {
 		t.Fatalf("workspace field = %v", f)
 	}
 	task, err := h.sync.Get(context.Background(), h.uid, "task", "t1")
 	if err != nil || string(task["fields.f-client"]) != `"Acme"` {
 		t.Fatalf("t1 = %v %v", task, err)
+	}
+}
+
+// Global fields (OpenSpec change global-fields): an export's "*" stays a
+// global field, through the export's workspace mapping and into a chosen
+// workspace (design D6).
+const globalFieldExport = `{
+  "format": "opentodo-export", "version": 1,
+  "workspaces": [{"id": "x-default", "name": "Personal", "default": true, "role": "owner"}],
+  "projects": [{"id": "p1", "name": "Kitchen", "color": "#ef4444", "position": 1, "archived": false, "parent_id": null, "created_at": 1, "deleted_at": null}],
+  "fields": [
+    {"id": "f-billable", "name": "Billable", "project_id": "", "workspace_id": "*", "type": "checkbox", "options": "", "position": 1, "created_at": 2, "deleted_at": null}
+  ],
+  "tasks": [
+    {"id": "t1", "title": "Tiles", "project_id": "p1", "priority": 4, "labels": [], "position": 1, "created_at": 3, "completed_at": null, "deleted_at": null,
+     "fields": {"f-billable": true}}
+  ]
+}`
+
+func TestImportKeepsGlobalFields(t *testing.T) {
+	for _, into := range []string{"", "Work"} {
+		t.Run("into "+into, func(t *testing.T) {
+			h := newHarness(t)
+			opts := Options{}
+			if into != "" {
+				opts.Workspace = h.workspace(h.uid, into)
+			}
+			if job := h.run(globalFieldExport, opts); job.Status != StatusDone {
+				t.Fatalf("job = %+v", job)
+			}
+			f, err := h.sync.Get(context.Background(), h.uid, "field", "f-billable")
+			if err != nil || f == nil {
+				t.Fatalf("field: %v %v", f, err)
+			}
+			if !opsync.IsGlobalField(f) {
+				t.Fatalf("global field = %v", f)
+			}
+			task, err := h.sync.Get(context.Background(), h.uid, "task", "t1")
+			if err != nil || string(task["fields.f-billable"]) != `true` {
+				t.Fatalf("t1 = %v %v", task, err)
+			}
+		})
 	}
 }

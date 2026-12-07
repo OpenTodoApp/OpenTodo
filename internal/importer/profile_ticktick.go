@@ -28,7 +28,7 @@ func tickTickRecords(data []byte) (pre [][]string, header []string, r *csvReader
 	r = newCSVReader(trimBOM(data))
 	r.FieldsPerRecord = -1
 	r.LazyQuotes = true
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		rec, err := r.Read()
 		if err != nil {
 			return nil, nil, nil, err
@@ -58,8 +58,7 @@ func (tickTickProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 		return nil, err
 	}
 	pre, header, r, err := tickTickRecords(data)
-	var le *LimitError
-	if errors.As(err, &le) {
+	if le, ok := errors.AsType[*LimitError](err); ok {
 		return nil, le
 	}
 	if err != nil {
@@ -118,7 +117,7 @@ func (tickTickProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 		if strings.EqualFold(get("Kind"), "CHECKLIST") {
 			out.Rows = append(out.Rows, row)
 			n := 0
-			for _, item := range strings.Split(content, "\n") {
+			for item := range strings.SplitSeq(content, "\n") {
 				done, text := tickTickItem(item)
 				if text == "" {
 					continue
@@ -173,7 +172,7 @@ func tickTickTaskFields(row *Row, get func(string) string, loc *time.Location) {
 		}
 	}
 	if rem := get("Reminder"); rem != "" {
-		for _, part := range strings.Split(rem, ",") {
+		for part := range strings.SplitSeq(rem, ",") {
 			if part = strings.TrimSpace(part); part == "" {
 				continue
 			}

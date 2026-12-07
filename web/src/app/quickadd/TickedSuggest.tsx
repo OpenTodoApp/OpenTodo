@@ -91,13 +91,13 @@ export function useTickedSuggest<I extends TickedItem>({ items, query, enabled, 
 
   const list = shown ? (
     <ul id={listId} role="listbox" aria-label={next ? t('Open tasks') : t('Completed')} data-ticked-suggestions={kind}
-      className="surface-overlay absolute inset-s-0 inset-e-0 top-full z-30 mt-1 max-h-64 overflow-y-auto overscroll-contain p-1 sm:inset-e-auto sm:w-72">
+      className="surface-overlay absolute inset-s-0 inset-e-0 top-full z-panel mt-1 max-h-64 overflow-y-auto overscroll-contain p-1 sm:inset-e-auto sm:w-72">
       {matches.map((item, i) => {
         const hint = hintOf?.(item)
         return (
           <li key={item.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}
             // Hover only highlights: nothing is chosen for Enter until an arrow key says so.
-            className={`flex items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11 hover:bg-sunken dark:hover:bg-raised ${i === active ? 'bg-sunken dark:bg-raised' : ''}`}
+            className={`pop-option hover:bg-hover ${i === active ? 'bg-selected' : ''}`}
             // Keep focus in the field: the pick happens on mouse down.
             onMouseDown={(e) => { e.preventDefault(); pick(item) }} data-ticked-suggestion={item.id}>
             <Icon name={next ? 'circle' : 'rotate-ccw'} size="xs" className="text-faint" />

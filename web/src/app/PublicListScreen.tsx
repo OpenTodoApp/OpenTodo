@@ -2,18 +2,19 @@
 // project's open tasks for anyone with the link, ticked from here when the link
 // allows it. No sign-in, no sync and no local copy: the list is read from the
 // server, refreshed every 30 seconds while the page is visible and after a tick.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Clock, useNow } from './display/Clock'
 import { DisplayColumn, type DisplayRowData } from './display/DisplayColumn'
 import { parseDisplayOptions, type DisplayOptions } from './display/displayOptions'
 import { useDisplayKeys, useRootPresentation, useWakeLock } from './display/displayHooks'
 import { hueFor, Notice, ReadAs, TruncatedText } from '../ui'
 import { ApiError, isNetworkError, publicApi } from '../lib/api'
-import { formatShort, formatTime } from '../lib/dates'
+import { formatShort, formatTime, hhmmOf } from '../lib/dates'
 import type { PublicList } from '../lib/types'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { appendTo } from '../lib/collections'
+import { useRefreshWhileVisible } from '../lib/useRefreshWhileVisible'
 
 /** Refresh interval while the page is visible. */
 export const PUBLIC_REFRESH_MS = 30_000
@@ -71,19 +72,7 @@ export function PublicListScreen({ token }: { token: string }) {
     }
   }, [token])
 
-  useEffect(() => {
-    void load()
-    const tick = () => { if (document.visibilityState === 'visible' && busy.current === 0) void load() }
-    const id = setInterval(tick, PUBLIC_REFRESH_MS)
-    const onVisible = () => { if (document.visibilityState === 'visible') void load() }
-    document.addEventListener('visibilitychange', onVisible)
-    window.addEventListener('online', onVisible)
-    return () => {
-      clearInterval(id)
-      document.removeEventListener('visibilitychange', onVisible)
-      window.removeEventListener('online', onVisible)
-    }
-  }, [load])
+  useRefreshWhileVisible(load, PUBLIC_REFRESH_MS, busy)
 
   async function toggle(item: Task, completed: boolean) {
     setError(null)
@@ -108,7 +97,7 @@ export function PublicListScreen({ token }: { token: string }) {
   const board = list?.layout === 'board' && groups.length > 0
   // Display mode (display-mode "Public link display"): `display=1` with the presentation options.
   const [display] = useState(() => publicDisplayOptions(typeof location === 'undefined' ? '' : location.search))
-  const updatedLine = stale ? t('Could not refresh: you seem to be offline. Showing the last list; it updates when the connection returns.') : updatedAt ? t('Updated {time}', { time: formatTime(`${String(new Date(updatedAt).getHours()).padStart(2, '0')}:${String(new Date(updatedAt).getMinutes()).padStart(2, '0')}`) }) : ''
+  const updatedLine = stale ? t('Could not refresh: you seem to be offline. Showing the last list; it updates when the connection returns.') : updatedAt ? t('Updated {time}', { time: formatTime(hhmmOf(new Date(updatedAt))) }) : ''
 
   if (display) {
     return <PublicDisplay options={display} state={state} groups={groups} pending={pending} error={error} updatedLine={updatedLine} onToggle={(entry, done) => void toggle(entry, done)} />

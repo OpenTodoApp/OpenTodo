@@ -49,8 +49,7 @@ func (a routineAI) Complete(ctx context.Context, uid string, c rules.AICall) (ru
 	if err == nil {
 		return out, nil
 	}
-	var re *assistant.RoutineError
-	if errors.As(err, &re) {
+	if re, ok := errors.AsType[*assistant.RoutineError](err); ok {
 		return out, &rules.AIError{Code: re.Code, Msg: re.Msg}
 	}
 	if pe, ok := assistant.AsProviderError(err); ok {

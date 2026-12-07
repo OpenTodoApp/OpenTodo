@@ -26,19 +26,19 @@ func TestDailyNoteStep(t *testing.T) {
 	day := h.clock.UTC().Format("2006-01-02")
 	id := opsync.DailyNoteID("alice", day)
 	n := h.getNote("alice", id)
-	if strOf(n["day"]) != day || strOf(n["project_id"]) != "journal" || strOf(n["title"]) == "" {
+	if opsync.StringOf(n["day"]) != day || opsync.StringOf(n["project_id"]) != "journal" || opsync.StringOf(n["title"]) == "" {
 		t.Fatalf("daily note %v", n)
 	}
-	if strOf(n["description"]) == "" || len(appendedOf(n)) != 1 {
+	if opsync.StringOf(n["description"]) == "" || len(appendedOf(n)) != 1 {
 		t.Fatalf("template text or the appended line missing: %v", n)
 	}
 
 	// Converges with a device: the phone, offline, had created the same day's
 	// note with the same text; after it syncs there is still one note.
-	h.write("alice", "phone", "note", id, map[string]any{"title": strOf(n["title"]), "day": day, "description": strOf(n["description"])})
+	h.write("alice", "phone", "note", id, map[string]any{"title": opsync.StringOf(n["title"]), "day": day, "description": opsync.StringOf(n["description"])})
 	count := 0
 	for _, e := range h.notes("alice") {
-		if strOf(e["day"]) == day {
+		if opsync.StringOf(e["day"]) == day {
 			count++
 		}
 	}
@@ -76,7 +76,7 @@ func TestDailyNoteRoutineAndOfflineDevice(t *testing.T) {
 		t.Fatalf("run %+v %v", res.Run, statuses(res))
 	}
 	n := h.getNote("alice", id)
-	template := strOf(n["description"])
+	template := opsync.StringOf(n["description"])
 	if template == "" {
 		t.Fatalf("no template text: %v", n)
 	}
@@ -100,24 +100,24 @@ func TestDailyNoteRoutineAndOfflineDevice(t *testing.T) {
 	// then the document and its projection with the line typed offline.
 	doc := "yjs:v1:" + base64.StdEncoding.EncodeToString([]byte("the phone's document"))
 	typed := template + "\n\nCall the bank"
-	h.write("alice", "phone", "note", id, map[string]any{"title": strOf(n["title"]), "day": day, "description": template})
+	h.write("alice", "phone", "note", id, map[string]any{"title": opsync.StringOf(n["title"]), "day": day, "description": template})
 	h.clock = h.clock.Add(time.Minute)
 	h.write("alice", "phone", "note", id, map[string]any{"notes_doc": doc, "description": typed})
 
 	count := 0
 	for _, e := range h.notes("alice") {
-		if strOf(e["day"]) == day {
+		if opsync.StringOf(e["day"]) == day {
 			count++
 		}
 	}
 	got := h.getNote("alice", id)
-	if count != 1 || strOf(got["day"]) != day {
+	if count != 1 || opsync.StringOf(got["day"]) != day {
 		t.Fatalf("%d notes for %s, day %v", count, day, got["day"])
 	}
-	if strOf(got["notes_doc"]) != doc {
+	if opsync.StringOf(got["notes_doc"]) != doc {
 		t.Fatalf("the phone's document was not kept: %v", got["notes_doc"])
 	}
-	text := strOf(got["description"])
+	text := opsync.StringOf(got["description"])
 	if strings.Count(text, template) != 1 || !strings.Contains(text, "Call the bank") {
 		t.Fatalf("want the template once and the typed line, got %q", text)
 	}

@@ -2,6 +2,7 @@ package assistant
 
 import (
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 )
@@ -21,9 +22,7 @@ var supportedFormats = map[string]bool{"date-time": true, "time": true, "date": 
 func strictSchema(s map[string]any, nullableTypes bool) map[string]any {
 	out := make(map[string]any, len(s))
 	var notes []string
-	for k, v := range s {
-		out[k] = v
-	}
+	maps.Copy(out, s)
 	for _, k := range droppedKeywords {
 		if v, ok := out[k]; ok {
 			notes = append(notes, fmt.Sprintf("%s %v", k, v))

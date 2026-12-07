@@ -3,6 +3,7 @@ package mcpoauth
 import (
 	"errors"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -89,10 +90,8 @@ func (p Platform) Registration() []string {
 // Matches reports whether uri is one of this platform's redirect addresses
 // (design D2).
 func (p Platform) Matches(uri string) bool {
-	for _, e := range p.Exact {
-		if uri == e {
-			return true
-		}
+	if slices.Contains(p.Exact, uri) {
+		return true
 	}
 	for _, pre := range p.Prefixes {
 		if strings.HasPrefix(uri, pre) && opaqueSegment(uri[len(pre):]) {
@@ -105,21 +104,14 @@ func (p Platform) Matches(uri string) bool {
 // holds reports whether entry is one of this platform's stored addresses: an
 // exact address or a prefix itself.
 func (p Platform) holds(entry string) bool {
-	for _, e := range p.Exact {
-		if entry == e {
-			return true
-		}
+	if slices.Contains(p.Exact, entry) {
+		return true
 	}
 	return isPrefixOf(p, entry)
 }
 
 func isPrefixOf(p Platform, entry string) bool {
-	for _, pre := range p.Prefixes {
-		if entry == pre {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(p.Prefixes, entry)
 }
 
 // PlatformOf returns the platform a requested redirect address belongs to.
@@ -159,6 +151,60 @@ func keepsRefreshEntry(entry string) bool {
 func GoogleRegistration() []string {
 	p, _ := PlatformByID("google")
 	return p.Registration()
+}
+
+// platformHolding returns the platform a stored redirect entry belongs to: one
+// of its exact addresses or prefixes, or an address under a prefix.
+func platformHolding(entry string) (Platform, bool) {
+	for _, p := range Platforms {
+		if p.holds(entry) || p.Matches(entry) {
+			return p, true
+		}
+	}
+	return Platform{}, false
+}
+
+// DisplayName is the name a person is shown for this client (OpenSpec change
+// oauth-self-registered-consent): the name an owner gave a client created in
+// Settings, never the name an anonymous registrant chose. A self-registered
+// client is named after the platform its registered redirect addresses belong
+// to, or after the host of its first address when they belong to no single
+// platform.
+func (c Client) DisplayName() string {
+	if !c.Dynamic {
+		return c.Name
+	}
+	var platform Platform
+	for i, r := range c.RedirectURIs {
+		p, ok := platformHolding(r)
+		if !ok || (i > 0 && p.ID != platform.ID) {
+			platform = Platform{}
+			break
+		}
+		platform = p
+	}
+	if platform.Name != "" {
+		return platform.Name
+	}
+	if len(c.RedirectURIs) > 0 {
+		if u, err := url.Parse(c.RedirectURIs[0]); err == nil && u.Hostname() != "" {
+			return u.Hostname()
+		}
+	}
+	return "MCP client"
+}
+
+// ClaimedName is the name a self-registered client gave itself when it differs
+// from its DisplayName, and empty otherwise: what the consent screen may quote
+// but never present as the app's identity.
+func (c Client) ClaimedName() string {
+	if !c.Dynamic {
+		return ""
+	}
+	if name := strings.TrimSpace(c.Name); name != c.DisplayName() {
+		return name
+	}
+	return ""
 }
 
 // opaqueSegment is the one path segment a platform prefix may be followed by:

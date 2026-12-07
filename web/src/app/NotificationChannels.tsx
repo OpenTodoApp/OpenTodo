@@ -4,7 +4,7 @@
 // renders every state; NotificationChannelsCard loads and acts. Channels are server
 // data: offline, the last loaded rows stay with every control off.
 import { useState } from 'react'
-import { Badge, Button, ConfirmDialog, Icon, Input, Menu, MenuItem, Notice, SettingRow, SettingsSection, Switch, StatusIndicator, toneForHue } from '../ui'
+import { Badge, Button, ConfirmDialog, CopyButton, Icon, Input, Menu, MenuItem, Notice, SettingRow, SettingsSection, Switch, StatusIndicator, toneForHue } from '../ui'
 import { useEncryption } from '../lib/e2ee'
 import { useOnline } from '../lib/online'
 import { useServerList } from '../lib/useServerList'
@@ -18,7 +18,6 @@ import {
 } from './NotificationChannelEditor'
 import { useSettingsPending } from './settingsPending'
 import { ago } from '../lib/dates'
-import { copyText } from '../lib/clipboard'
 
 /** The row's second line: why it is off, the last error, or when it last delivered. */
 export function channelStatus(c: NotificationChannel, now = Date.now()): string {
@@ -85,16 +84,15 @@ function ChannelRow({ c, p, disabled, onDelete }: { c: NotificationChannel; p: C
 }
 
 function SecretNotice({ secret, onSeen }: { secret: { name: string; value: string }; onSeen: () => void }) {
-  const [copied, setCopied] = useState(false)
+  const [failed, setFailed] = useState(false)
   return (
     <Notice tone="success" action={<Button size="sm" onClick={onSeen}>{t('Done')}</Button>}>
       <span className="block">{t('Signing secret of {name}. Copy it now; it is never shown again.', { name: secret.name })}</span>
       <span className="mt-2 flex flex-wrap items-center gap-2">
         <Input aria-label={t('Signing secret')} readOnly value={secret.value} className="font-mono" onFocus={(e) => e.currentTarget.select()} />
-        <Button size="sm" icon="copy" onClick={() => void copyText(secret.value).then(() => setCopied(true)).catch(() => undefined)}>
-          {copied ? t('Copied') : t('Copy')}
-        </Button>
+        <CopyButton size="sm" icon="copy" text={secret.value} onCopy={(ok) => setFailed(!ok)}>{t('Copy')}</CopyButton>
       </span>
+      <span className="mt-2 block text-meta empty:hidden" role="status" data-secret-copy-failed>{failed ? t('Copying is blocked here; select the text above and copy it.') : ''}</span>
     </Notice>
   )
 }
@@ -114,7 +112,7 @@ export function ChannelsView(p: ChannelsViewProps) {
           control={p.isOwner && <Switch checked={on} disabled={disabled} onChange={p.onToggle} label={t('Allow delivery channels on this server')} hideLabel />} />
       )}
       {p.error && !p.draft && <Notice tone="danger">{p.error}</Notice>}
-      {p.secret && <SecretNotice secret={p.secret} onSeen={p.onSecretSeen} />}
+      {p.secret && <SecretNotice key={p.secret.value} secret={p.secret} onSeen={p.onSecretSeen} />}
       {on && (
         <>
           <SettingRow {...rowCopy('notification-channels', 'channels')}

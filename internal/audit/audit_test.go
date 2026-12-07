@@ -39,6 +39,7 @@ func allConstructors() []Event {
 		ProjectAgentAccess("o", "p1", "allowed", "kept_away"),
 		TaskPagePublished("o", "tp1", "reply"),
 		TaskPageRevoked("o", "tp1"),
+		FormLinkCreated("o", "fl1", "f1", "p1"), FormLinkRevoked("o", "fl1", "f1", "p1"),
 		MCPOAuthClientCreated("u", "c", "read", "manual"),
 		MCPOAuthClientCreated("", "c", "read", "dynamic"),
 		MCPOAuthClientDeleted("u", "c"),
@@ -262,7 +263,7 @@ func TestPruneByRetention(t *testing.T) {
 	now := time.Now()
 	day := 24 * time.Hour
 	insert := func(age time.Duration, n int) {
-		for i := 0; i < n; i++ {
+		for range n {
 			if _, err := db.Exec("INSERT INTO audit_events(ts,name,outcome) VALUES(?, 'logout', 'success')", now.Add(-age).UnixMilli()); err != nil {
 				t.Fatal(err)
 			}
@@ -326,7 +327,7 @@ func TestNextPruneIsTheRetentionDeadline(t *testing.T) {
 func TestListFiltersAndCursor(t *testing.T) {
 	r, _ := newRecorder(t)
 	ctx := context.Background()
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		r.Record(ctx, LoginFailed("u1", "u1@example.com", ReasonWrongPassword))
 		r.Record(ctx, LoginSucceeded("u2", "u2@example.com", "password"))
 	}

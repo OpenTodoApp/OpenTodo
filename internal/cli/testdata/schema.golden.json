@@ -138,7 +138,7 @@
         {
           "name": "natural",
           "type": "bool",
-          "description": "parse the title like the app's quick add: dates, #project, @label, p1, +30m, every …, remind me …"
+          "description": "parse the title like the app's quick add: dates, #project, @label, &name, p1, +30m, every …, remind me …"
         },
         {
           "name": "lang",
@@ -3252,6 +3252,11 @@
       "code": "body_changed",
       "exit": 1,
       "meaning": "the note changed since the command read it (on a device or by another write); nothing was replaced: read it again"
+    },
+    {
+      "code": "note_ahead",
+      "exit": 1,
+      "meaning": "the note's document has newer text than its plain-text copy; nothing was replaced: edit it in the app, or append"
     },
     {
       "code": "too_many_objectives",

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"strings"
@@ -100,6 +101,8 @@ var publicRouteClasses = map[string]publicClass{
 	"GET /api/v1/pages/{secret}/maps/tiles/{z}/{x}/{y}":         pubSecret,
 	"GET /api/v1/pages/{secret}/maps/fonts/{fontstack}/{range}": pubSecret,
 	"GET /api/v1/pages/{secret}/maps/sprites/{file}":            pubSecret,
+	"GET /api/v1/forms/{token}":                                 pubSecret,
+	"POST /api/v1/forms/{token}/submit":                         pubSecret,
 
 	"POST /api/v1/auth/register":        pubSignIn,
 	"POST /api/v1/auth/login":           pubSignIn,
@@ -300,12 +303,10 @@ func (m *matrixEnv) publicPass(t *testing.T, routes []matrixRoute, checked map[s
 	}
 }
 
-func mergeAnswers(maps ...map[string]answer) map[string]answer {
+func mergeAnswers(sets ...map[string]answer) map[string]answer {
 	out := map[string]answer{}
-	for _, mp := range maps {
-		for k, v := range mp {
-			out[k] = v
-		}
+	for _, mp := range sets {
+		maps.Copy(out, mp)
 	}
 	return out
 }

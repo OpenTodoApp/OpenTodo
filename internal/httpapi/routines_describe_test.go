@@ -145,7 +145,7 @@ func TestRoutineDraftGuards(t *testing.T) {
 	<-done
 	// 10 drafts an hour, then 429 rate_limited.
 	llm.set(reply([]fakeBlock{{text: "No."}}, "end_turn"))
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		if _, err := e.db.Exec(`DELETE FROM assistant_usage`); err != nil {
 			t.Fatal(err)
 		}

@@ -1,9 +1,11 @@
 package httpapi
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	gotoken "go/token"
+	"maps"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -27,9 +29,7 @@ func ref(name string) schema { return schema{"$ref": "#/components/schemas/" + n
 func nullable(s schema) schema {
 	if t, ok := s["type"].(string); ok {
 		out := schema{}
-		for k, v := range s {
-			out[k] = v
-		}
+		maps.Copy(out, s)
 		out["type"] = []any{t, "null"}
 		return out
 	}
@@ -44,7 +44,7 @@ var kindSchemas = map[string]schema{
 	"clock":    {"type": "string", "description": "A wall-clock time, HH:MM.", "pattern": `^\d{2}:\d{2}$`},
 	"weekdays": {"type": "string", "description": "Weekdays as a string of ISO weekday numbers (1 Monday … 7 Sunday)."},
 	// A task's energy and sector: REST answers null for none and takes null or
-	// "" to clear (presentEnergy, checkEnergy, presentSector, checkSector).
+	// "" to clear (presentOptional, checkEnergy, checkSector).
 	"energy":           {"type": []any{"string", "null"}, "description": "The energy a task needs: deep, medium or low; null for none (a write also takes \"\")."},
 	"sector":           {"type": []any{"string", "null"}, "description": "A time sector: a week (2026-W45), a month (2026-11) or a quarter (2026-Q4); null for none (a write also takes \"\")."},
 	"objective_title":  {"type": "string"},
@@ -83,6 +83,9 @@ var kindSchemas = map[string]schema{
 	"routine_steps":    {"description": "A routine's steps (docs/routines.md)."},
 	"reactions":        {"description": "A comment's reactions: emoji to the ids of the people who reacted."},
 	"theme_doc":        {"description": "A theme document (docs/themes.md)."},
+	"requester":        {"description": "Who opened a desk request: {name, email}, ciphertext on an end-to-end encrypted account, or null."},
+	"form_fields":      {"description": "A request form's fields: [{key, target, label, help?, required?, kind?}] (docs/api.md \"Service desks\")."},
+	"form_presets":     {"description": "What every request from a form starts with: {labels?, section_id?, assignee_id?, priority?, billable?}, or null."},
 }
 
 // kindComponents are the compound value shapes the kinds refer to.
@@ -160,6 +163,54 @@ var requestDefaults = map[string][]string{
 	"POST /api/v1/tasks/{id}/note/append": {"id"},
 }
 
+// routeAnswer corrects what the analysis cannot see of one route: a handler
+// that answers 204 through a helper whose other answers it never gives, and
+// its query parameters.
+type routeAnswer struct {
+	// only keeps this top-level field of the analysed answer, required.
+	only     string
+	statuses []string
+	query    []schema
+}
+
+// subprojectsQuery is the `subprojects` switch of a removal
+// (share-sub-projects): true also removes from the sub-projects.
+var subprojectsQuery = schema{"name": "subprojects", "in": "query", "required": false,
+	"description": "`true` also removes from the sub-projects the caller may change, and answers 200 with what it reached; otherwise 204.",
+	"schema":      schema{"type": "boolean"}}
+
+// routeAnswers: removing a member or a group grant answers 204, or 200 with
+// only {subprojects} when the removal included the sub-projects.
+var routeAnswers = map[string]routeAnswer{
+	"DELETE /api/v1/projects/{id}/members/{userId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
+	"DELETE /api/v1/projects/{id}/grants/{groupId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
+}
+
+// withRouteAnswer applies routeAnswers[route] to a route of the surface.
+func withRouteAnswer(route string, r map[string]any) map[string]any {
+	a, ok := routeAnswers[route]
+	if !ok {
+		return r
+	}
+	r = maps.Clone(r)
+	if a.only != "" {
+		res, _ := r["response"].(map[string]any)
+		kept := map[string]any{}
+		for k, v := range res {
+			if k == a.only {
+				kept[k] = strings.TrimSuffix(strings.TrimSuffix(fmt.Sprint(v), "?"), "|null")
+			} else if strings.HasPrefix(k, a.only+".") {
+				kept[k] = v
+			}
+		}
+		r["response"] = kept
+	}
+	if a.statuses != nil {
+		r["statuses"] = a.statuses
+	}
+	return r
+}
+
 // withRequestDefaults marks a route's requestDefaults optional. It reports a
 // listed field the request does not have.
 func withRequestDefaults(route string, fields map[string]any) (map[string]any, []string) {
@@ -192,6 +243,9 @@ func withFieldTypes(route string, fields map[string]any) map[string]any {
 		out[k] = v
 		typ, _ := v.(string)
 		bare, optional := strings.CutSuffix(typ, "?")
+		if bare == "null" { // a key set to nil only (surfaceStatic's accurate pass): the "any" of the surface
+			bare = "any"
+		}
 		ft, ok := fieldTypes[k[strings.LastIndex(k, ".")+1:]]
 		if !ok || bare != ft.when {
 			continue
@@ -217,6 +271,8 @@ func typeSchema(typ string) (schema, bool) {
 	switch typ {
 	case "boolean":
 		return schema{"type": "boolean"}, true
+	case "null":
+		return schema{"type": "null"}, true
 	case "object":
 		return schema{"type": "object"}, true
 	case "array":
@@ -259,9 +315,7 @@ func typeSchema(typ string) (schema, bool) {
 
 func copySchema(s schema) schema {
 	out := schema{}
-	for k, v := range s {
-		out[k] = v
-	}
+	maps.Copy(out, s)
 	return out
 }
 
@@ -272,12 +326,13 @@ type bodyNode struct {
 	children map[string]*bodyNode
 	array    bool   // the path continued with "[]": an array of the children
 	elem     string // the type of a list's elements ("tags[]"), when they are not objects
+	mapOf    bool   // the path continued with "{}": a map, its values the children or elem
 }
 
 // buildBody turns a surface field set into a schema. In a request, a field
-// without "?" is required; a response lists its fields without requiring them.
+// without "?" is required, in a response as in a request.
 // It returns the number of fields whose type is unknown.
-func buildBody(fields map[string]any, request bool) (schema, int) {
+func buildBody(fields map[string]any) (schema, int) {
 	root := &bodyNode{children: map[string]*bodyNode{}}
 	keys := make([]string, 0, len(fields))
 	for k := range fields {
@@ -290,6 +345,7 @@ func buildBody(fields map[string]any, request bool) (schema, int) {
 		segs := strings.Split(path, ".")
 		for i, seg := range segs {
 			name, isArray := strings.CutSuffix(seg, "[]")
+			name, isMap := strings.CutSuffix(name, "{}")
 			if name == "(type)" {
 				break
 			}
@@ -301,8 +357,11 @@ func buildBody(fields map[string]any, request bool) (schema, int) {
 			if isArray {
 				child.array = true
 			}
+			if isMap {
+				child.mapOf = true
+			}
 			switch {
-			case i == len(segs)-1 && isArray:
+			case i == len(segs)-1 && (isArray || isMap):
 				child.elem = strings.TrimSuffix(typ, "?")
 			case i == len(segs)-1:
 				child.typ, child.optional = strings.CutSuffix(typ, "?")
@@ -311,10 +370,10 @@ func buildBody(fields map[string]any, request bool) (schema, int) {
 		}
 	}
 	unknown := 0
-	return root.schema(request, &unknown), unknown
+	return root.schema(&unknown), unknown
 }
 
-func (n *bodyNode) schema(request bool, unknown *int) schema {
+func (n *bodyNode) schema(unknown *int) schema {
 	if len(n.children) == 0 {
 		s, ok := typeSchema(n.typ)
 		if !ok {
@@ -332,8 +391,18 @@ func (n *bodyNode) schema(request bool, unknown *int) schema {
 	sort.Strings(names)
 	for _, name := range names {
 		c := n.children[name]
-		cs := c.schema(request, unknown)
-		if c.array && len(c.children) > 0 {
+		cs := c.schema(unknown)
+		if c.mapOf {
+			var values any = cs
+			if len(c.children) == 0 {
+				if v, known := typeSchema(c.elem); known {
+					values = v
+				} else {
+					values = true // any value
+				}
+			}
+			cs = schema{"type": "object", "additionalProperties": values}
+		} else if c.array && len(c.children) > 0 {
 			cs = schema{"type": "array", "items": cs}
 		} else if c.array {
 			items, ok := typeSchema(c.elem)
@@ -342,11 +411,11 @@ func (n *bodyNode) schema(request bool, unknown *int) schema {
 			}
 			cs = schema{"type": "array", "items": items}
 		}
-		if strings.Contains(c.typ, "null") && len(c.children) > 0 {
+		if strings.Contains(c.typ, "null") && (len(c.children) > 0 || c.mapOf) {
 			cs = nullable(cs)
 		}
 		props[name] = cs
-		if request && !c.optional {
+		if !c.optional {
 			required = append(required, name)
 		}
 	}
@@ -360,7 +429,7 @@ func (n *bodyNode) schema(request bool, unknown *int) schema {
 // entityName is an entity's component schema name: "time_entry" → "TimeEntry".
 func entityName(entity string) string {
 	var b strings.Builder
-	for _, p := range strings.Split(entity, "_") {
+	for p := range strings.SplitSeq(entity, "_") {
 		if p != "" {
 			b.WriteString(strings.ToUpper(p[:1]) + p[1:])
 		}

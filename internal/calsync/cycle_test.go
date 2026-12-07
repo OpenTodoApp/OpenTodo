@@ -48,7 +48,7 @@ func TestDiscovery(t *testing.T) {
 }
 
 func TestRedirectToAnotherSiteIsRefused(t *testing.T) {
-	d := NewDAV(nil, "https://caldav.icloud.com", nil, "t")
+	d := NewDAV(nil, "https://caldav.icloud.com", nil, "t", nil)
 	for host, want := range map[string]bool{"p52-caldav.icloud.com": true, "icloud.com": true, "evil.example": false, "caldav.icloud.com.evil.example": false} {
 		if d.sameSite(host) != want {
 			t.Errorf("sameSite(%s) = %v", host, !want)
@@ -192,7 +192,7 @@ func TestExistingEventIsAdoptedAndServerWithoutETags(t *testing.T) {
 	}
 	// Without an ETag from PUT, the next cycles learn it and change nothing.
 	puts := h.srv.Count("PUT")
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if n := h.cycle(h.conn(c.ID)); n.Moved != 0 || n.Written != 0 || n.Conflicts != 0 {
 			t.Fatalf("cycle %d = %+v", i, n)
 		}

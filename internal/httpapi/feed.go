@@ -25,7 +25,7 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	uid := userFrom(ctx).ID
 	q := r.URL.Query()
-	limit, ok := activityLimit(w, r)
+	limit, ok := queryLimit(w, r, ActivityPageSize, ActivityMaxPageSize)
 	if !ok {
 		return
 	}
@@ -56,7 +56,7 @@ func (f feedFilter) keeps(e activity.Event) bool {
 // answering 400 for an unknown one.
 func feedKinds(w http.ResponseWriter, v string) (map[string]bool, bool) {
 	out := map[string]bool{}
-	for _, k := range strings.Split(v, ",") {
+	for k := range strings.SplitSeq(v, ",") {
 		if k = strings.TrimSpace(k); k == "" {
 			continue
 		}

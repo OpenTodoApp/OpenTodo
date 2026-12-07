@@ -2,6 +2,8 @@
 // task beside a list in the shell's panel slot, on a page that keeps a split (the
 // Inbox, task-full-page D3). Everywhere else a task opens as its page (TaskPageView);
 // both read the same model (useTaskDetail) and the same parts.
+import { FeatureScopeProvider } from '../../lib/features'
+import { useWorkspaceIdOfTask } from '../../lib/allWorkspaces'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { roleOf } from '../../lib/sharing'
 import type { Label, Project, Task } from '../../lib/types'
@@ -17,6 +19,7 @@ import { AttachmentsRow } from './AttachmentsRow'
 import { ConversationTabs } from './ConversationTabs'
 import { Facets } from './Facets'
 import { FieldsGroup } from './FieldsGroup'
+import { BillingSlot } from './BillingSlot'
 import { Subtasks } from './Subtasks'
 import { TaskActionsMenu } from './TaskActionsMenu'
 import { startFocusOn } from '../focus/startFocus'
@@ -53,7 +56,12 @@ export interface TaskDetailProps {
   onToggleComplete?: (task: Task) => void
 }
 
-export function TaskDetail({ taskId, initial, userId, projects, labelMap, onClose, onDismiss, onOpen, onToggleComplete, readOnly: viewer = false, entering = false }: TaskDetailProps) {
+/** The panel; in All workspaces, under its task's own workspace's feature switches (all-workspaces D5). */
+export function TaskDetail(props: TaskDetailProps) {
+  return <FeatureScopeProvider value={useWorkspaceIdOfTask(props.taskId)}><TaskDetailBody {...props} /></FeatureScopeProvider>
+}
+
+function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, onDismiss, onOpen, onToggleComplete, readOnly: viewer = false, entering = false }: TaskDetailProps) {
   const panel = useRef<HTMLElement>(null)
   const m = useTaskDetail({ taskId, initial, readOnly: viewer, projects, labelMap, onClose, onOpen, onToggleComplete, scope: panel })
   // On This occurrence a series' values show without editing them: an edit there
@@ -91,7 +99,7 @@ export function TaskDetail({ taskId, initial, userId, projects, labelMap, onClos
 
   return (
     <aside ref={panel} data-detail-for={task.id} data-detail-variant="panel"
-      className={`fixed inset-y-0 inset-e-0 z-30 flex w-full flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 md:max-w-md min-[56.25rem]:relative min-[56.25rem]:z-auto min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none ${entering ? 'panel-enter' : ''}`}>
+      className={`fixed inset-y-0 inset-e-0 z-panel flex w-full flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 md:max-w-md min-[56.25rem]:relative min-[56.25rem]:z-auto min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none ${entering ? 'panel-enter' : ''}`}>
       <PanelResizeHandle />
       {/* Sticky header (ux-overhaul, web-app "Task panel layout"): the checkbox, the title, the menu, Close. */}
       <div data-panel-header className="border-b border-default pt-[max(0.5rem,var(--safe-top))]">
@@ -132,6 +140,8 @@ export function TaskDetail({ taskId, initial, userId, projects, labelMap, onClos
             parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
           {/* Custom field values of the task's project (custom-fields). */}
           <FieldsGroup task={task} readOnly={locked} />
+          {/* Billable and the billing text, for people with Billing on (billable-tasks). */}
+          <BillingSlot task={task} readOnly={locked} />
           <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} onToggle={m.toggle} onOpen={onOpen} />
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
           <TaskNotes task={task} readOnly={locked} />

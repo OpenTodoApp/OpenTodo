@@ -6,6 +6,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -187,7 +188,11 @@ type Server struct {
 	davLimiter      *rateLimiter
 	// Issue import (issue-import): the switch, the poller and the
 	// shared limit of hand-triggered checks and syncs.
-	issuesOn    *settings.Switch
+	issuesOn *settings.Switch
+	// Service desks (desk-forms): the owner switch, the public form limits and
+	// the key that signs a form page's load time; see forms.go.
+	desksOn     *settings.Switch
+	forms       formLimiters
 	issueWorker *issues.Worker
 	// Calendar sync (calendar-two-way): the switch, the worker and the shared
 	// limit of hand-triggered checks and syncs; see calsync.go.
@@ -296,7 +301,7 @@ func newServer(set *services.Set, web http.Handler) *Server {
 		mcpSettings: set.MCP, mcpOAuth: set.MCPOAuth, push: set.Push, channels: set.Channels, email: set.Email, calWorker: set.Calendar,
 		issueWorker: set.Issues, calsync: set.CalSync, mail: set.Mail, demo: set.Demo, rules: set.Rules,
 		ruleSwitch: set.RuleSwitch, oidc: set.OIDC, blobs: set.Blobs, maps: set.Maps, stt: set.STT, hosted: set.Hosted != nil,
-		caldavOn: set.CalDAV, caldavPushOn: set.CalDAVPush, calFeedsOn: set.CalendarFeeds, issuesOn: set.IssuesOn, calsyncOn: set.CalendarSync,
+		caldavOn: set.CalDAV, caldavPushOn: set.CalDAVPush, calFeedsOn: set.CalendarFeeds, issuesOn: set.IssuesOn, desksOn: set.Desks, calsyncOn: set.CalendarSync,
 		membersInviteOn: set.MembersInvite}
 	// An away period's today is the user's own, the same for reminders, digests
 	// and POST /api/v1/away (away-periods D4).
@@ -366,3 +371,33 @@ func (s *Server) wireServices() {
 // internal answers 500 (or 503 while every password-hashing slot is busy) and
 // logs the cause.
 func (s *Server) internal(w http.ResponseWriter, err error) { httpx.Internal(w, s.log, err) }
+
+// liveEntity loads the {id} entity of kind the caller can see and that is not
+// deleted; it answers 404 with msg otherwise (an id never reveals anything).
+func (s *Server) liveEntity(w http.ResponseWriter, r *http.Request, kind, msg string) (opsync.Entity, bool) {
+	e, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, kind, r.PathValue("id"))
+	if err != nil {
+		s.internal(w, err)
+		return nil, false
+	}
+	if e == nil || e.Deleted() {
+		writeError(w, http.StatusNotFound, "not_found", msg)
+		return nil, false
+	}
+	return e, true
+}
+
+// queryLimit reads the optional ?limit= of a list route: def when absent, else
+// an integer from 1 to max. ok is false after it wrote the 400.
+func queryLimit(w http.ResponseWriter, r *http.Request, def, max int) (int, bool) {
+	v := r.URL.Query().Get("limit")
+	if v == "" {
+		return def, true
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 1 || n > max {
+		writeError(w, http.StatusBadRequest, "invalid_input", "limit: must be an integer from 1 to "+strconv.Itoa(max))
+		return 0, false
+	}
+	return n, true
+}

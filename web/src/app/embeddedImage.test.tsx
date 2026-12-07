@@ -51,6 +51,15 @@ describe('embedded images', () => {
     expect(img.getAttribute('alt')).toBe('The wall')
   })
 
+  it('keeps its shape: as wide as the text allows, its own height, never a fixed box (GitHub issue 2085)', async () => {
+    await file('att-shape', task)
+    const v = await mount('![Phone screenshot](attachment:att-shape)')
+    await waitFor(() => !!v.container.querySelector('img'))
+    const classes = [...v.container.querySelector('img')!.classList]
+    expect(classes).toEqual(expect.arrayContaining(['max-w-full', 'h-auto']))
+    expect(classes.filter((c) => /^(max-h|h|w|aspect|object)-(?!auto$|full$)/.test(c))).toEqual([])
+  })
+
   it("Reference to another task's file: a placeholder, nothing loaded", async () => {
     await file('att-2', other)
     const v = await mount('![x](attachment:att-2)')

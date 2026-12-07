@@ -2,19 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { describeEvent, guestActorLabel, isPending, mergeOlder, usePendingOpIds } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
 import { useAllProjects, useProjectsLoaded, useTasksByIdRead, useMembershipMap } from '../lib/localData'
-import { countsAsUnread, dayOf, fetchFeed, filterFeed, groupByDay, markEventsSeen, seenTimes, type FeedKind, useSharedProjectIds, useFeedEvents } from '../lib/feed'
+import { countsAsUnread, dayOf, FEED_KINDS, fetchFeed, filterFeed, groupByDay, markEventsSeen, seenTimes, type FeedKind, useSharedProjectIds, useFeedEvents } from '../lib/feed'
 import { useOnline } from '../lib/online'
 import { memberName, useCurrentUserId } from '../lib/sharing'
 import type { ActivityEvent } from '../lib/types'
-import { navigate } from './router'
+import { navigate, routePath } from './router'
 import { openTaskInList } from './signals'
 import { isActivationTarget, useShortcutScope } from './shortcuts'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { hueFor, PageBody, PageHeader, Skeleton, useMediaQuery } from '../ui'
-import { Tooltip } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, ErrorText, hueFor, Icon, ListGroupHeader, Menu, MenuGroup, MenuItem, PageBody, PageHeader, Skeleton, Tooltip, useMediaQuery } from '../ui'
 import { t } from '../lib/i18n'
 import { ProjectMark } from './ProjectMark'
-import { KindsMenu } from './KindsMenu'
 
 /**
  * The activity feed (OpenSpec `activity-feed`): every shared project's recent
@@ -97,6 +95,7 @@ export function FeedView() {
   // By touch a tap on a row opens what it is about, as a row of a list does; with a mouse a click selects and a double click opens.
   // A tap on the row's own controls, or on a word that explains itself in a tooltip (tooltip-tap), is theirs.
   const coarse = useMediaQuery('(pointer: coarse)')
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const idx = shown.findIndex((x) => x.id === selected)
   useShortcutScope('view', {
     'feed.down': () => setSelected(shown[Math.min(shown.length - 1, idx + 1)]?.id ?? null),
@@ -129,26 +128,29 @@ export function FeedView() {
 
   return (
     <PageBody width="list">
-      <PageHeader title={t('Updates')} meta={t('What changed in your shared projects')} help="updates">
-        <label className="flex items-center gap-1 text-meta text-muted">
-          {t('Project')}
-          <select className="ui-input w-40 py-0.5 text-meta" value={project} onChange={(e) => setProject(e.target.value)} aria-label={t('Filter feed by project')}>
-            <option value="">{t('All shared projects')}</option>
-            {(shared ?? []).map((id) => <option key={id} value={id}>{projectName(id)}</option>)}
-          </select>
-        </label>
-        <label className="flex items-center gap-1 text-meta text-muted">
-          {t('Person')}
-          <select className="ui-input w-40 py-0.5 text-meta" value={actor} onChange={(e) => setActor(e.target.value)} aria-label={t('Filter feed by person')}>
-            <option value="">{t('Everyone')}</option>
-            {actors.map((a) => <option key={a} value={a}>{name(a)}</option>)}
-          </select>
-        </label>
-        <span className="flex items-center gap-1 text-meta text-muted">
-          {t('Kind')}
-          <KindsMenu kinds={kinds} onChange={setKinds} label={t('Kind')} />
-        </span>
-      </PageHeader>
+      {/* Project, Person and Kind are one Filter menu in the header (a sheet on a phone), never a row of selects (header-diet). */}
+      <PageHeader title={t('Updates')} help="updates" barActions={!desktop}
+        actions={(
+          <Menu kind="menu" label={t('Filter')} align="end" width="sm:w-64" triggerProps={{ 'data-feed-filter': true }}
+            triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1 ${project || actor || kinds.length ? 'text-accent' : ''}`}
+            trigger={<Icon name="filter" />}>
+            <MenuGroup label={t('Project')}>
+              <MenuItem label={t('All shared projects')} checked={!project} onSelect={() => setProject('')} />
+              {(shared ?? []).map((id) => <MenuItem key={id} label={projectName(id)} checked={project === id} onSelect={() => setProject(id)} data-feed-project={id} />)}
+            </MenuGroup>
+            <MenuGroup label={t('Person')}>
+              <MenuItem label={t('Everyone')} checked={!actor} onSelect={() => setActor('')} />
+              {actors.map((a) => <MenuItem key={a} label={name(a)} checked={actor === a} onSelect={() => setActor(a)} data-feed-actor={a} />)}
+            </MenuGroup>
+            <MenuGroup label={t('Kind')}>
+              {FEED_KINDS.map((k) => (
+                <MenuItem key={k.value} label={k.label} checked={kinds.includes(k.value)} keepOpen data-kind-item={k.value}
+                  onSelect={() => setKinds(FEED_KINDS.map((x) => x.value).filter((v) => (v === k.value ? !kinds.includes(v) : kinds.includes(v))))} />
+              ))}
+              <MenuItem label={t('All changes')} checked={kinds.length === 0} onSelect={() => setKinds([])} data-kind-item="all" />
+            </MenuGroup>
+          </Menu>
+        )} />
       {loading ? <Skeleton shape="row" count={6} label={t('Loading activity')} /> : shared.length === 0 ? (
         <p className="py-12 text-center text-body text-faint">{t('Share a project to see what others change here.')}</p>
       ) : shown.length === 0 && local ? (
@@ -157,9 +159,12 @@ export function FeedView() {
       <div className="space-y-4">
         {!loading && groups.map((g) => (
           <section key={g.day} aria-label={dayLabel(g.day)}>
-            <h2 className="mb-1 text-meta font-semibold uppercase tracking-wide text-faint">{dayLabel(g.day)}</h2>
+            {/* A day is a group bar in sentence case, as every list's groups are (header-diet). */}
+            <ListGroupHeader title={dayLabel(g.day)} bar />
             <ol className="divide-y divide-(--ot-border)" aria-label={t('Activity')}>
-              {g.events.map((e) => {
+              {g.events.map((e, i) => {
+                // The project once per run of its rows (header-diet): a row repeats it only when it changes.
+                const sameProject = i > 0 && (g.events[i - 1].projectId ?? null) === (e.projectId ?? null)
                 const title = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
                 const p = e.projectId ? projectById.get(e.projectId) : undefined
                 const fresh = isNew(e)
@@ -173,17 +178,19 @@ export function FeedView() {
                       <span className="text-muted">{describeEvent(e, name, (id) => projectName(id))}</span>
                       {title && e.entity !== 'project' && (
                         <> {e.entity === 'comment' ? t('on', { context: 'comment' }) : '·'}{' '}
-                          <button type="button" className="text-default underline decoration-dotted" onClick={() => open(e)}>{title}</button>
+                          {/* A link, not a button: it stays inline and wraps with its sentence on a phone (header-diet). */}
+                          <a href={e.taskId ? routePath({ view: 'task', id: e.taskId }) : '#'} className="text-default underline decoration-dotted"
+                            onClick={(ev) => { if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); open(e) }}>{title}</a>
                         </>
                       )}
                       {isPending(e, pending) && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip text-meta italic text-warning" tabIndex={0}>{t('(pending)')}</span></Tooltip>}
-                      <span className="mt-0.5 flex items-center gap-1 text-meta text-faint">
+                      {!sameProject && <span className="mt-0.5 flex items-center gap-1 text-meta text-faint" data-feed-project-line>
                         {p ? <ProjectMark project={p} size="xs" />
                           : <span className="inline-block h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(undefined)} aria-hidden />}
                         <button type="button" className="min-h-6 min-w-0 truncate text-start hover:underline" onClick={() => e.projectId && navigate({ view: 'project', id: e.projectId })}>
                           {projectName(e.projectId, e.projectName)}
                         </button>
-                      </span>
+                      </span>}
                     </span>
                     <time className="shrink-0 text-meta text-faint" dateTime={new Date(e.ts).toISOString()}>
                       {dt.formatInstant(e.ts, 'time')}
@@ -196,11 +203,11 @@ export function FeedView() {
         ))}
       </div>
       {!loading && more && online && shared && shared.length > 0 && (
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm mt-3 text-meta" disabled={state === 'loading'} onClick={() => void loadOlder()}>
+        <Button variant="ghost" size="sm" className="mt-3 text-meta" disabled={state === 'loading'} onClick={() => void loadOlder()}>
           {state === 'loading' ? t('Fetching older updates…') : t('Load older updates')}
-        </button>
+        </Button>
       )}
-      {state === 'error' && <p className="mt-2 text-meta text-danger">{t('Older updates could not be loaded.')}</p>}
+      {state === 'error' && <ErrorText className="mt-2">{t('Older updates could not be loaded.')}</ErrorText>}
     </PageBody>
   )
 }

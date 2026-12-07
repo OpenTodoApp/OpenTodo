@@ -17,8 +17,9 @@ order: 4
 | --- | --- |
 | `make lint` | `go vet` and the web type check |
 | `make web-lint` | ESLint: Rules of Hooks, effect dependencies, functions over 250 lines, no fixed waits in tests; then knip (`npm run knip`, config `web/knip.json`) in production and default mode: no unused files, exports, types or dependencies and no duplicate exports; an export only tests or stories read carries `/** @internal */` |
-| `make staticcheck` | Go static analysis, after `make deadcode` |
+| `make staticcheck` | Go static analysis, after `make deadcode` and `make modernize` |
 | `make deadcode` | no Go function unreachable from the commands and tests (`deadcode -test`) |
+| `make modernize` | no finding from Go's `modernize` analyzer; the same command with `-fix` applies them |
 | `make test` | `go test ./...`, the web tests (vitest), the extension and the Obsidian plugin |
 | `make fmt-check` | `gofmt` |
 | `make ui-lint` | design-system rules: tokens, `<Icon>`, no untranslated English in JSX |
@@ -55,11 +56,15 @@ Changing the public surface (a route, a field, an error code, an MCP tool, an `o
 
 ## Screens
 
+To see the app with realistic data, run `make preview`: it builds, starts a server on `http://127.0.0.1:8090` filled with the account every screen check uses (two people, nested projects, tasks in every state, comments, views, a dashboard), and prints the sign-in. `make shots SCREENS=today,inbox:task-detail` photographs screens of it at 1280 and 390 px, light and dark, into `shots/` (`make shots LIST=1` names the screens and overlays). AI agents follow the same loop through the `ui` skill and the `ui-reviewer` agent in `.claude/`.
+
 - `make layout-check`: every screen and overlay in a browser, including axe-core accessibility. A new screen or overlay is added to `scripts/e2e-layout.mjs`. Below 768 px it shows the phone screens, and fails when a screen of the app has neither the phone header nor a phone screen.
 - `make safe-area-check`: the same screens and overlays as the installed app on an iPhone with a Dynamic Island (insets emulated, portrait and landscape); fails when a control sits under the island, the home indicator or a rounded side, or when a screen draws text under the status bar or lacks the opaque backdrop that keeps Safari from blurring it (at load, after an overlay closes and after a cold start).
 - `make screens`: PNGs of the core screens at 1280×800 and 390×844, light and dark. Run it on `main` with `OUT_DIR=dist/screens-before make screens`, then on your branch, and attach the pairs your change affects.
 - `make storybook` and `make ui-check`: the shared components in `web/src/ui`, each with stories.
 - `make bundle-budget`: the first load of the web app against `web/bundle-budget.json`.
+
+Every browser script starts its own throwaway server on a free port and a fresh data directory, and shares Playwright, contexts and screen sizes through `scripts/lib/harness.mjs` ([scripts/README.md](../../scripts/README.md)); a new script uses it rather than its own copy. Playwright's version is in `.playwright-version`, read by the Makefile and every workflow; install it with `npm i -g playwright@$(cat .playwright-version)`.
 
 ## CI tiers
 

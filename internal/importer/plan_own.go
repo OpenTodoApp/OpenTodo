@@ -178,7 +178,7 @@ func (pl *planner) ownAttachment(row Row, fields []field, res *RowResult) ([]fie
 			f.value = raw(pl.st.UserID)
 		case "comment_id":
 			var id string
-			if json.Unmarshal(f.value, &id) != nil || !pl.keepsComment(id, str(row.Entity, "task_id")) {
+			if json.Unmarshal(f.value, &id) != nil || !pl.keepsComment(id, opsync.StringOf(row.Entity["task_id"])) {
 				f.value = json.RawMessage("null")
 			}
 		}

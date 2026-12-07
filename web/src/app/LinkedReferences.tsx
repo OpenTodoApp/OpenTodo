@@ -9,8 +9,10 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { readString, writeString } from '../lib/deviceStorage'
 import { t } from '../lib/i18n'
+import { useUserPrefsRow } from '../lib/localData'
+import { unlinkedMentionsOn } from '../lib/userPrefs'
 import { connectedNow, projectName, useReferences, watchLinks, type LinkKind, type Reference } from '../lib/noteLinks'
-import { Icon } from '../ui'
+import { Button, Icon } from '../ui'
 import { CONNECTIONS_ICON, LINK_ICON } from './LinkOption'
 import { openNote } from './notes/openNote'
 import { openConnections } from './signals'
@@ -63,6 +65,8 @@ export function ReferenceRow({ r, project, onOpen, after }: { r: Reference; proj
 
 export default function LinkedReferences({ kind, id, folded = false }: { kind: LinkKind; id: string; folded?: boolean }) {
   const refs = useReferences(kind, id)
+  // The person's switch in How you work (GitHub issue #2246); Linked references stay either way.
+  const unlinked = unlinkedMentionsOn(useUserPrefsRow())
   const shown = !!refs && refs.length > 0
   useEffect(() => {
     if (!shown) return
@@ -78,7 +82,7 @@ export default function LinkedReferences({ kind, id, folded = false }: { kind: L
       {refs && refs.length > 0 && <ReferencesSection target={`${kind}:${id}`} refs={refs} folded={folded} project={(r) => (r.kind === 'project' ? null : projectName(r.projectId))}
         onGraph={() => openConnections(kind, id)} />}
       {/* The notes that name the item without linking it (unlinked-mentions), once the index is built. */}
-      {refs && <UnlinkedMentions kind={kind} id={id} folded={folded} />}
+      {refs && unlinked && <UnlinkedMentions kind={kind} id={id} folded={folded} />}
     </>
   )
 }
@@ -105,10 +109,10 @@ export function ReferencesSection({ target, refs, folded, project, onGraph }: { 
           : <h2 className="linked-refs__head">{heading}</h2>}
         {/* The item's Connections (notes-graph D3), inside the content's own heading. */}
         {onGraph && (
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target ms-auto px-1.5 text-muted" aria-label={t('Show connections')}
+          <Button variant="ghost" size="sm" className="touch-target ms-auto px-1.5 text-muted" aria-label={t('Show connections')}
             onClick={onGraph} data-connections-open>
             <Icon name={CONNECTIONS_ICON} size="sm" />
-          </button>
+          </Button>
         )}
       </div>
       {open && <ul id={listId} className="space-y-0.5">{refs.map((r) => <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={project(r)} />)}</ul>}

@@ -289,7 +289,10 @@ func (s *Server) handleOAuthConsentInfo(w http.ResponseWriter, r *http.Request) 
 		host = target.Host
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"client":       map[string]any{"id": req.client.ID, "name": req.client.Name, "dynamic": req.client.Dynamic},
+		// A self-registered client is named after its platform; the name it
+		// chose is only quoted (oauth-self-registered-consent).
+		"client": map[string]any{"id": req.client.ID, "name": req.client.DisplayName(), "dynamic": req.client.Dynamic,
+			"claimedName": req.client.ClaimedName()},
 		"scope":        req.scope,
 		"redirectHost": host,
 	})
@@ -431,24 +434,16 @@ func (s *Server) oauthRefresh(w http.ResponseWriter, r *http.Request, c mcpoauth
 		return
 	}
 	if err := s.mcpOAuth.Live(g); err != nil {
-		oauthError(w, http.StatusBadRequest, "invalid_grant", "the grant was revoked or has expired; authorize again")
+		mcpGrantFlow.invalidGrant(w, mcpGrantFlow.gone)
 		return
 	}
 	refresh := plain
 	if c.RotatesRefresh() {
-		refresh, err = s.mcpOAuth.RotateRefresh(r.Context(), g.ID, plain)
-		switch {
-		case errors.Is(err, mcpoauth.ErrReused):
-			// Another request exchanged this token between the read and the
-			// rotation: the same token was presented twice.
-			s.revokeReusedGrant(r, g)
-			oauthError(w, http.StatusBadRequest, "invalid_grant", "the refresh token was already used; authorize again")
-			return
-		case errors.Is(err, mcpoauth.ErrRevoked), errors.Is(err, mcpoauth.ErrNotFound):
-			oauthError(w, http.StatusBadRequest, "invalid_grant", "the grant was revoked or has expired; authorize again")
-			return
-		case err != nil:
-			s.internal(w, err)
+		var ok bool
+		refresh, ok = s.rotateRefresh(w, mcpGrantFlow,
+			func() (string, error) { return s.mcpOAuth.RotateRefresh(r.Context(), g.ID, plain) },
+			func() { s.revokeReusedGrant(r, g) })
+		if !ok {
 			return
 		}
 	}
@@ -474,7 +469,7 @@ func (s *Server) oauthRefreshReused(w http.ResponseWriter, r *http.Request, c mc
 		if !g.Revoked() {
 			s.revokeReusedGrant(r, g)
 		}
-		oauthError(w, http.StatusBadRequest, "invalid_grant", "the refresh token was already used; authorize again")
+		mcpGrantFlow.invalidGrant(w, mcpGrantFlow.reused)
 	}
 }
 
@@ -489,53 +484,37 @@ func (s *Server) revokeReusedGrant(r *http.Request, g mcpoauth.Grant) {
 	s.audit.Record(r.Context(), audit.MCPOAuthRefreshReused(g.UserID, g.ClientID))
 }
 
-// oauthSwapAttempts bounds how often issueOAuthAccess re-reads a grant that
-// another request changed between its read and its swap.
-const oauthSwapAttempts = 3
-
 // issueOAuthAccess mints an access token of the grant's scope that expires
 // after AccessTTL and swaps it onto the grant, then retires the token the
-// grant held, so a person's token list carries one row per grant (D2). The
-// swap only succeeds while the grant still holds the token this request read:
-// when a concurrent refresh got there first, the grant is read again and the
-// new token replaces that one instead; when the grant was revoked or its
-// client deleted, the minted token is dropped and the client is told to
-// authorize again. No minted token is ever left without a grant pointing to
-// it, and the expiry bounds one left by a crash between the two steps.
+// grant held, so a person's token list carries one row per grant (D2). When
+// a concurrent refresh got there first, the swap is retried on the grant as it
+// now is; when the grant was revoked or its client deleted, the minted token
+// is dropped and the client is told to authorize again (swapAccess). No minted
+// token is ever left without a grant pointing to it, and the expiry bounds one
+// left by a crash between the two steps.
 func (s *Server) issueOAuthAccess(w http.ResponseWriter, r *http.Request, c mcpoauth.Client, g mcpoauth.Grant) (string, bool) {
 	ctx := r.Context()
 	var tok *auth.Token
 	var plain string
 	var err error
 	if g.Workspaces != nil {
-		tok, plain, err = s.auth.CreateTokenExpiringIn(ctx, g.UserID, "MCP: "+c.Name, tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL), g.Workspaces)
+		tok, plain, err = s.auth.CreateTokenExpiringIn(ctx, g.UserID, "MCP: "+c.DisplayName(), tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL), g.Workspaces)
 	} else {
-		tok, plain, err = s.auth.CreateTokenExpiring(ctx, g.UserID, "MCP: "+c.Name, tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL))
+		tok, plain, err = s.auth.CreateTokenExpiring(ctx, g.UserID, "MCP: "+c.DisplayName(), tokenScope(g.Scope), s.now().Add(mcpoauth.AccessTTL))
 	}
 	if err != nil {
 		s.internal(w, err)
 		return "", false
 	}
-	for attempt := 0; attempt < oauthSwapAttempts; attempt++ {
-		swapped, err := s.mcpOAuth.SwapGrantToken(ctx, g.ID, g.TokenID, tok.ID)
-		if err != nil {
-			_ = s.auth.DeleteToken(ctx, g.UserID, tok.ID)
-			s.internal(w, err)
-			return "", false
-		}
-		if swapped {
-			if g.TokenID != "" {
-				_ = s.auth.DeleteToken(ctx, g.UserID, g.TokenID)
-			}
-			return plain, true
-		}
-		if g, err = s.mcpOAuth.GrantByID(ctx, g.ID); err != nil || s.mcpOAuth.Live(g) != nil {
-			break
-		}
+	if !s.swapAccess(ctx, w, mcpGrantFlow, g.UserID, g.TokenID, tok.ID,
+		func(previous, next string) (bool, error) { return s.mcpOAuth.SwapGrantToken(ctx, g.ID, previous, next) },
+		func() (string, bool) {
+			now, err := s.mcpOAuth.GrantByID(ctx, g.ID)
+			return now.TokenID, err == nil && s.mcpOAuth.Live(now) == nil
+		}) {
+		return "", false
 	}
-	_ = s.auth.DeleteToken(ctx, g.UserID, tok.ID)
-	oauthError(w, http.StatusBadRequest, "invalid_grant", "the grant was revoked or changed while this request ran; authorize again")
-	return "", false
+	return plain, true
 }
 
 // handleOAuthRevoke is RFC 7009. The client authenticates as at the token
@@ -745,7 +724,7 @@ func grantedScope(clientScope, requested string) string {
 	if strings.TrimSpace(requested) == "" {
 		return clientScope
 	}
-	for _, want := range strings.Fields(requested) {
+	for want := range strings.FieldsSeq(requested) {
 		if want == mcpoauth.ScopeRead || want == mcpoauth.ScopeAgent {
 			return mcpoauth.ScopeRead
 		}

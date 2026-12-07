@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"net/http"
 	"sync"
 	"time"
 
@@ -8,7 +9,7 @@ import (
 )
 
 // rateLimiter is a fixed-window per-key counter, enough to blunt password
-// guessing. Keys that are IPv6 addresses count per /64 (addrKey). Expired
+// guessing. Keys that are IPv6 addresses count per /64 (prefixKey). Expired
 // windows are removed by a background sweep, never while counting a hit
 // (trusted-client-identity). A limiter made with Server.limit is kept by the
 // tenant's ratelimit.Store, so its windows survive a restart
@@ -54,7 +55,7 @@ func (s *Server) limitStore() *ratelimit.Store {
 }
 
 // key is the map key of a caller's key: its /64 for IPv6, hashed when stored.
-func (l *rateLimiter) key(key string) string { return l.store.Key(addrKey(key)) }
+func (l *rateLimiter) key(key string) string { return l.store.Key(prefixKey(key, 64)) }
 
 // changed marks key's window for the store (l.mu held).
 func (l *rateLimiter) changed(k string) {
@@ -123,6 +124,16 @@ func (l *rateLimiter) allow(key string) bool {
 	return ok
 }
 
+// allowAttempt counts one attempt from the client's address; over the limit it
+// answers 429 and returns false.
+func allowAttempt(w http.ResponseWriter, r *http.Request, l *rateLimiter) bool {
+	if l.allow(clientIP(r)) {
+		return true
+	}
+	writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+	return false
+}
+
 // hit counts one attempt for key. firstRefusal is true for exactly one refused
 // attempt per window: the first one over the limit.
 func (l *rateLimiter) hit(key string) (allowed, firstRefusal bool) {
@@ -141,6 +152,48 @@ func (l *rateLimiter) hit(key string) (allowed, firstRefusal bool) {
 	l.mu.Unlock()
 	l.store.Changed()
 	return allowed, firstRefusal
+}
+
+// reserve counts one use of key only while its window has room, in one step,
+// so concurrent callers can't all pass a check and overrun the limit. ok is
+// false, and nothing is counted, when the window is full. release gives the
+// use back (once) while the same window lasts: callers that count only
+// successes reserve first and release when nothing came of it.
+func (l *rateLimiter) reserve(key string) (release func(), ok bool) {
+	k := l.key(key)
+	l.mu.Lock()
+	now := time.Now()
+	w, has := l.hits[k]
+	switch {
+	case !has || now.Sub(w.start) > l.window:
+		w = &window{start: now, count: 1}
+		l.hits[k] = w
+	case w.count >= l.limit:
+		l.mu.Unlock()
+		return func() {}, false
+	default:
+		w.count++
+	}
+	start := w.start
+	l.changed(k)
+	l.mu.Unlock()
+	l.store.Changed()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			l.mu.Lock()
+			cur, has := l.hits[k]
+			back := has && cur.start.Equal(start) && cur.count > 0
+			if back {
+				cur.count--
+				l.changed(k)
+			}
+			l.mu.Unlock()
+			if back {
+				l.store.Changed()
+			}
+		})
+	}, true
 }
 
 // sweep removes the windows that ended before now. The store drops their rows

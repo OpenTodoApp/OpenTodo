@@ -182,6 +182,17 @@ export const Sector: StoryObj = {
   ),
 }
 
+/** Scheduled out of the Inbox while it is on screen (inbox-scheduled-held D2): the title is muted, its date says where it went. */
+export const HeldInInbox: StoryObj = {
+  render: () => (
+    <List>
+      <TaskRow {...base} task={task({ id: 't1', title: 'Call the bank' })} />
+      <TaskRow {...base} held task={task({ id: 't2', title: 'Renew passport', due: { date: TOMORROW } })} />
+      <TaskRow {...base} held task={task({ id: 't3', title: 'Learn the guitar', start: 'someday' })} />
+    </List>
+  ),
+}
+
 /** Blocked by open tasks: the title is muted and a lock item counts the blockers. */
 export const Blocked: StoryObj = {
   render: () => (
@@ -452,8 +463,7 @@ export const WithOrigins: StoryObj = {
 
 /**
  * Tasks imported from Todoist (row-title-first-on-phones, GitHub issue 844): the import's
- * id is not shown in the row, so the title keeps the row's width; the Inbox's source line
- * sits under the title. At 375 px each row is the phone row, the Inbox row with its source line under it.
+ * id is not shown in the row, so the title keeps the row's width. At 375 px each row is the phone row.
  */
 export const ImportedOrigins: StoryObj = {
   render: () => {
@@ -464,26 +474,9 @@ export const ImportedOrigins: StoryObj = {
         <TaskRow {...base} onExpand={noop} task={task({ id: 'im-1', title: 'Küche aufräumen und den Kühlschrank abtauen', due: { date: TOMORROW }, recurrence: 'every week', origin: todoist('dfc92cb10aed05a4:1') })} />
         <TaskRow {...base} onExpand={noop} depth={2} task={task({ id: 'im-2', title: 'Geschenke für die Familie besorgen', origin: todoist('32dc159c4ebf721d:1') })} />
         <TaskRow {...base} onExpand={noop} task={task({ id: 'im-3', title: 'Move the onboarding checklist into the new board', origin: trello })} />
-        <TaskRow {...base} onExpand={noop} source task={task({ id: 'im-4', title: 'Unterlagen für die Steuererklärung zusammensuchen', created_at: Date.now() - 19 * 3600_000, origin: todoist('b3e8862820356c2e:1') })} />
+        <TaskRow {...base} onExpand={noop} task={task({ id: 'im-4', title: 'Unterlagen für die Steuererklärung zusammensuchen', created_at: Date.now() - 19 * 3600_000, origin: todoist('b3e8862820356c2e:1') })} />
       </List>
     )
-  },
-}
-
-/**
- * The Inbox's source line at a tablet or landscape phone width (GitHub issue 1258): beside the
- * title, at most 16 rem and 40 % of the row, cut with an ellipsis, so a long title keeps most of it.
- */
-export const InboxSourceWidths: StoryObj = {
-  render: () => {
-    const mail = { kind: 'issue' as const, provider: 'github', id: 'opentodoapp/a-long-repository-name#1258', url: 'https://github.com/opentodoapp/a-long-repository-name/issues/1258' }
-    const rows = (w: string) => (
-      <ul key={w} style={{ width: w }} className="space-y-0.5 rounded-card border border-default bg-surface p-2 shadow-1">
-        <TaskRow {...base} onExpand={noop} source task={task({ id: `sw-${w}-1`, title: 'Kassenbon für die Steuer einscannen und ablegen', created_at: Date.now() - 5 * 86_400_000, origin: mail })} />
-        <TaskRow {...base} onExpand={noop} source task={task({ id: `sw-${w}-2`, title: 'Call the dentist', created_at: Date.now() - 3 * 86_400_000, origin: mail })} />
-      </ul>
-    )
-    return <div className="space-y-4">{['44rem', '56rem'].map(rows)}</div>
   },
 }
 

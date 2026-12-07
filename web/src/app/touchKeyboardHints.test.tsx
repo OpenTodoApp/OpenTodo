@@ -11,8 +11,8 @@ import { render } from '../ui/test-utils'
 import { MenuItem } from '../ui/Menu'
 import { Tooltip } from '../ui/Tooltip'
 import { KEYBOARD_ATTR } from '../lib/keyboardSeen'
-import { Kbd } from './shortcuts/Kbd'
-import { HINTS_KEY, setShortcutHints } from './shortcuts/hints'
+import { Kbd } from '../ui'
+import { HINTS_KEY, setShortcutHints } from '../lib/shortcutHints'
 
 const css = readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8')
 
@@ -37,7 +37,7 @@ describe('the stylesheet rule', () => {
 describe('the markers', () => {
   it('a key inside a sentence is kept, a badge on its own is not', async () => {
     setShortcutHints(true)
-    const r = await render(<><p data-prose>Open it with <Kbd k="a" />.</p><p data-chrome>Close <Kbd k="Esc" only /></p></>)
+    const r = await render(<><p data-prose>Open it with <Kbd hint k="a" />.</p><p data-chrome>Close <Kbd hint k="Esc" only /></p></>)
     expect(r.container.querySelector('[data-prose] kbd')!.hasAttribute('data-kbd-keep')).toBe(true)
     expect(r.container.querySelector('[data-chrome] kbd')!.hasAttribute('data-kbd-keep')).toBe(false)
     await r.unmount()

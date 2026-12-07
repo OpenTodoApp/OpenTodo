@@ -34,7 +34,7 @@ export function LinkedRefs(props: LinkedReferencesProps) {
 /** An attachment of the task shown in place, or a placeholder naming its state. */
 export function EmbeddedImage({ id, alt, taskId }: { id: string; alt: string; taskId: string | null }) {
   const s = useEmbeddedImage(id, taskId)
-  if (s.kind === 'ready') return <img src={s.src} alt={alt} className="embedded-image max-h-96 max-w-full rounded-control" />
+  if (s.kind === 'ready') return <img src={s.src} alt={alt} className="embedded-image h-auto max-w-full rounded-control" />
   const text = s.kind === 'removed' ? t('Removed image')
     : s.kind === 'locked' ? t('Encrypted image')
       : s.kind === 'uploading' ? t('{name}: uploading', { name: s.name })

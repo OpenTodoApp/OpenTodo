@@ -3,7 +3,7 @@
 // ordered list of parts. The words are the list row's (describeDue, the deadline
 // countdown, formatMinutes), expanded where the panel has room, so the row and the
 // panel tell the same story. Pure: everything the words need comes in `ctx`.
-import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatTime, logicalToday, type ResolvedDateTime } from './dates'
+import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatTime, hhmmOfMinutes, logicalToday, type ResolvedDateTime } from './dates'
 import { formatMinutes } from './duration'
 import { t } from './i18n'
 import { ruleWords } from './recurrenceWords'
@@ -60,6 +60,9 @@ export interface FacetContext {
   blockerTitles: string[]
   blocks: number
   assigneeName?: string | null
+  /** A desk request's status in words and its requester (desk-forms D2), or null. */
+  requestStatus?: string | null
+  requesterName?: string | null
   /** Optional properties the Add menu revealed without a value yet. */
   revealed?: ReadonlySet<string>
   today?: string
@@ -80,8 +83,7 @@ function deadlineText(deadline: string, ctx: FacetContext, today: string): strin
 /** The end of a block starting at `time` (HH:MM) and lasting `minutes`, kept on its day as the calendar draws it (23:59 at the latest). */
 export function blockEnd(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number)
-  const end = Math.min(h * 60 + m + minutes, 24 * 60 - 1)
-  return `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
+  return hhmmOfMinutes(Math.min(h * 60 + m + minutes, 24 * 60 - 1))
 }
 
 /** Builds the four facet lines of a task. */
@@ -136,7 +138,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
 
   // How: priority, estimate, energy (task-energy), labels.
   // No priority (level 4, unnamed) is the faint placeholder the other unset parts use (priority-none).
-  const how: FacetPart[] = [isNoPriority(task.priority) ? { id: 'priority', text: t('Priority'), empty: true } : { id: 'priority', text: priorityShort(task.priority) }]
+  const how: FacetPart[] = [...(ctx.requestStatus ? [{ id: 'request', text: ctx.requestStatus }] : []), isNoPriority(task.priority) ? { id: 'priority', text: t('Priority'), empty: true } : { id: 'priority', text: priorityShort(task.priority) }]
   if (task.estimate_minutes !== null) how.push({ id: 'estimate', text: formatMinutes(task.estimate_minutes) })
   else if (revealed.has('estimate')) how.push({ id: 'estimate', text: t('Estimate'), empty: true })
   const energy = energyOf(task)
@@ -147,6 +149,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
 
   // Who: assignee, blocked by, blocks; the line is shown only when it has a part.
   const who: FacetPart[] = []
+  if (ctx.requesterName) who.push({ id: 'requester', text: ctx.requesterName, fixed: true })
   if (ctx.assigneeName) who.push({ id: 'assignee', text: ctx.assigneeName })
   else if (revealed.has('assignee')) who.push({ id: 'assignee', text: t('Unassigned'), empty: true })
   if (ctx.blockerTitles.length) {

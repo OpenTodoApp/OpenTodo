@@ -10,7 +10,7 @@ import (
 func TestFitsAnthropicStrict(t *testing.T) {
 	opt := func(n int) map[string]any {
 		props := map[string]any{}
-		for i := 0; i < n; i++ {
+		for i := range n {
 			props[fmt.Sprintf("p%d", i)] = map[string]any{"type": "string"}
 		}
 		return map[string]any{"type": "object", "properties": props, "required": []string{"p0"}}

@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 	"time"
 )
@@ -221,12 +222,7 @@ func (a *audience) UnmarshalJSON(b []byte) error {
 }
 
 func (a audience) contains(v string) bool {
-	for _, x := range a {
-		if x == v {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(a, v)
 }
 
 // numeric is a NumericDate (seconds, possibly fractional).

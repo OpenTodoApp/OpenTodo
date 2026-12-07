@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One task of the Today widget (android-widget-list D1, D4). Colours come from the layout only,
-     so the launcher resolves light and dark itself (#966). -->
+<!-- One task of the Today, Upcoming and Inbox widgets (android-widget-list D1, D4), drawn as the
+     app's compact row (widget-rows-like-app D1, D4): the priority circle, the title on one line,
+     and a muted line of details. Colours come from the layout only, so the launcher resolves
+     light and dark itself (#966). A widget inflates framework views, so the marks are
+     android:drawableStart, not AppCompat's. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="48dp"
-    android:orientation="horizontal">
+    android:minHeight="40dp"
+    android:orientation="horizontal"
+    tools:ignore="UseCompatTextViewDrawableXml">
 
     <ImageView
         android:id="@+id/check"
-        android:layout_width="40dp"
-        android:layout_height="48dp"
+        android:layout_width="36dp"
+        android:layout_height="40dp"
         android:contentDescription="@null"
         android:paddingStart="0dp"
-        android:paddingTop="12dp"
+        android:paddingTop="10dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="12dp"
+        android:paddingBottom="10dp"
         android:src="@drawable/widget_circle" />
 
     <LinearLayout
@@ -24,17 +29,19 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:minHeight="40dp"
+        android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingTop="6dp"
+        android:paddingTop="3dp"
         android:paddingEnd="8dp"
-        android:paddingBottom="6dp">
+        android:paddingBottom="3dp">
 
         <TextView
             android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textColor="@color/widget_text"
             android:textSize="14sp" />
 
@@ -42,6 +49,7 @@
             android:id="@+id/details"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -54,9 +62,52 @@
                 android:textSize="12sp" />
 
             <TextView
-                android:id="@+id/meta"
+                android:id="@+id/time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:textColor="@color/widget_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/deadline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:drawablePadding="2dp"
+                android:drawableStart="@drawable/widget_deadline"
+                android:maxLines="1"
+                android:textColor="@color/widget_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/deadline_late"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:drawablePadding="2dp"
+                android:drawableStart="@drawable/widget_deadline_late"
+                android:maxLines="1"
+                android:textColor="@color/overdue"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/subtasks"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:drawablePadding="2dp"
+                android:drawableStart="@drawable/widget_subtasks"
+                android:maxLines="1"
+                android:textColor="@color/widget_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/project"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/widget_muted"

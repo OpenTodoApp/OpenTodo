@@ -12,7 +12,7 @@ import { LineDateButton, type LineDate } from './LineDatePicker'
 
 const LINE_TOOLS: FieldKind[] = ['priority', 'project', 'label']
 
-export function LineTools({ chips, date, onEdit }: { chips: readonly Chip[]; date?: LineDate; onEdit: (row: FieldRow) => void }) {
+export function LineTools({ chips, date, onEdit }: { chips: readonly Chip[]; date?: LineDate; onEdit: (row: FieldRow, from: HTMLElement) => void }) {
   return (
     <span className="flex items-center" role="group" aria-label={t('Add details')} data-quick-add-tools>
       {date && <LineDateButton date={date} />}
@@ -21,7 +21,7 @@ export function LineTools({ chips, date, onEdit }: { chips: readonly Chip[]; dat
         const chip = chipIndex >= 0 ? chips[chipIndex] : undefined
         return (
           <button key={kind} type="button" data-quick-add-tool={kind} data-set={chip ? '' : undefined} aria-label={FIELD_NAME[kind]}
-            onMouseDown={(e) => e.preventDefault()} onClick={() => onEdit(chip && kind !== 'label' ? { kind, chip, chipIndex } : { kind })}
+            onMouseDown={(e) => e.preventDefault()} onClick={(e) => onEdit(chip && kind !== 'label' ? { kind, chip, chipIndex } : { kind }, e.currentTarget)}
             className={`inline-flex h-7 w-7 items-center justify-center rounded-control hover:bg-hover hover:text-default max-sm:hidden ${chip ? 'text-default' : 'text-faint'}`}>
             <Icon name={FIELD_ICON[kind]} size={16} />
           </button>

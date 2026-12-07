@@ -50,7 +50,7 @@ Provider notes:
 
 - **Authentik**: Applications → Providers → OAuth2/OpenID Provider. The issuer is `https://auth.example.com/application/o/<application-slug>/`.
 - **Keycloak**: create a client with *Client authentication* on and *Standard flow* on. The issuer is `https://sso.example.com/realms/<realm>`. Users need *Email verified* set for linking.
-- **Authelia**: add a client under `identity_providers.oidc.clients` with `redirect_uris`, `scopes: [openid, email, profile]` and `require_pkce: true`. The issuer is your Authelia URL.
+- **Authelia**: add a client under `identity_providers.oidc.clients` with `redirect_uris`, `scopes: [openid, email, profile]` and `require_pkce: true`. The issuer is your Authelia URL. From 4.39 Authelia sends the email and name only from its UserInfo endpoint; OpenTodo reads them from there when the identity token has none, so no claims policy is needed.
 - **Zitadel / hosted services**: use a Web application with PKCE and the code flow; the issuer is shown on the application page.
 - **Synology SSO Server** (DSM 7.4): add an application under **Application List** with the redirect URI above. The issuer is the **Well-known URL** without `/.well-known/openid-configuration`. It sends no `email_verified`, so a first sign-in is refused until you choose one of the two ways in [Providers without email_verified](#providers-without-email_verified).
 

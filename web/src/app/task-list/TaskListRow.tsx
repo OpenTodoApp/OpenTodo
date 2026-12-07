@@ -6,10 +6,11 @@ import type { Label, Task } from '../../lib/types'
 import { Icon } from '../../ui'
 import { act } from '../actionError'
 import { isGhost, useDeparture } from '../motion'
-import { MAX_INDENT, TaskRow, type RowMotion, type TaskRowProps } from '../TaskRow'
+import { rowIndent, TaskRow, type RowMotion, type TaskRowProps } from '../TaskRow'
 import type { RowClickIntent } from '../rowClick'
 import { UrgencyChip, UrgencyContext } from '../useUrgency'
 import { LineField } from '../LineField'
+import { useHeldRow } from '../../lib/inboxHold'
 
 /** The list's row handlers, stable for the life of the list (large-list-performance D1). */
 export interface RowActions {
@@ -72,6 +73,8 @@ export function rowMotion(task: Task, departure: ReturnType<typeof useDeparture>
 export const TaskListRow = memo(function TaskListRow({ task, labelMap, draggable, reorderable, collapsible, expandable, swipeEditTitle, editInPlace, handlers: actions, ...rest }: TaskListRowProps) {
   const labels = useMemo(() => resolveLabels(task.labels, labelMap), [task.labels, labelMap])
   const departure = useDeparture(task.id)
+  // Scheduled out of the Inbox while it is on screen: dimmed until the user leaves (inbox-scheduled-held D2).
+  const held = useHeldRow(task)
   // Under the urgency order a top-level row shows its score (urgency-sort D4).
   const urgency = use(UrgencyContext)
   // A departing row leaves by itself when its moment ends (or Undo turns it into a
@@ -83,6 +86,7 @@ export const TaskListRow = memo(function TaskListRow({ task, labelMap, draggable
     <TaskRow
       {...rest}
       motion={motion}
+      held={held}
       task={task}
       labels={labels}
       onPointerDown={draggable ? (e) => actions.drag(e, task) : undefined}
@@ -131,7 +135,7 @@ export function AddLine({ depth, timeColumn = false, placeholder, label, add, on
     // keeps to the field's first line when the title wraps: its box is one line of the field
     // (30 px; 44 px on a touch screen, where a field is at least 44 px tall and its padding
     // keeps one line in the middle, as the one-line input had it).
-    <form data-add-line onSubmit={(e) => act(submit(e))} className="row-pad flex items-start gap-2 pe-2" style={{ paddingInlineStart: `${Math.min(depth, MAX_INDENT) * 1.5 + 2}rem` }}>
+    <form data-add-line onSubmit={(e) => act(submit(e))} className="row-pad flex items-start gap-2 pe-2" style={{ paddingInlineStart: `calc(${rowIndent(depth)} + var(--row-lead))` }}>
       <span aria-hidden className="flex h-7.5 w-5 shrink-0 items-center justify-center text-accent pointer-coarse:h-11">+</span>
       {timeColumn && <span aria-hidden data-row-time="" className="w-(--row-time-w) shrink-0" />}
       <LineField
@@ -177,10 +181,10 @@ export function SubtaskAddLine({ parent, depth, timeColumn = false, selected, op
             type="button"
             aria-label={parent.title ? t('Add a subtask to {title}', { title: parent.title }) : t('Add a subtask to this task')}
             className="row-pad flex min-h-8 w-full items-start gap-2 rounded-control px-2 text-start text-faint hover:text-default pointer-coarse:min-h-11 pointer-coarse:items-center"
-            style={{ paddingInlineStart: `${Math.min(depth, MAX_INDENT) * 1.5 + 0.5}rem` }}
+            style={{ paddingInlineStart: rowIndent(depth) }}
             onClick={onOpen}
           >
-            <span aria-hidden className="mt-0.5 flex h-5 w-4 shrink-0 items-center justify-center" />
+            <span aria-hidden className="row-lead" />
             <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center"><Icon name="plus" size="sm" /></span>
             {timeColumn && <span aria-hidden data-row-time="" className="mt-px flex h-5 w-(--row-time-w) shrink-0 items-center" />}
             <span className="mt-0.5 flex h-5 items-center text-meta">{t('Add a subtask')}</span>

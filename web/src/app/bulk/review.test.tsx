@@ -55,6 +55,25 @@ describe('bulk review', () => {
     await r.unmount()
   })
 
+  it('a failed apply ends the wait and says why; Apply works again', async () => {
+    const { plan } = await sixIntoShared()
+    let fail = true
+    const flaky = { ...plan, resolve: (ids: readonly string[]) => (fail ? Promise.reject(new Error('That project is not available any more.')) : plan.resolve(ids)) }
+    let closed = false
+    const r = await render(<BulkReview title="Move 6 tasks to Home" plan={flaky} onClose={() => { closed = true }} />)
+    await waitFor(() => document.querySelectorAll('[data-bulk-review] input[type="checkbox"]').length === 6)
+    const apply = () => document.querySelector('[data-assistant-apply]') as HTMLButtonElement
+    await act(async () => { apply().click() })
+    await waitFor(() => !!document.querySelector('[data-bulk-error]'), 'the error')
+    expect(document.querySelector('[data-bulk-error]')!.textContent).toBe('That project is not available any more.')
+    expect(apply().getAttribute('aria-busy')).toBe('false')
+    expect(closed).toBe(false)
+    fail = false
+    await act(async () => { apply().click() })
+    await waitFor(() => closed, 'applied on the second try')
+    await r.unmount()
+  })
+
   it('Escape writes nothing', async () => {
     const { plan } = await sixIntoShared()
     let closed = false

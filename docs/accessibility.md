@@ -129,7 +129,6 @@ The automated gate runs on every pull request; "not toured" screens are only rea
 | `week` | core | pass | 2 of 6 passes done, 4 pending |
 | `event-editor` | rare | not toured (see note) | not in the manual audit |
 | `month` | core | pass | 2 of 6 passes done, 4 pending |
-| `year` | core | pass | 2 of 6 passes done, 4 pending |
 | `quarter` | rare | pass | not in the manual audit |
 | `plan` | core | pass | 2 of 6 passes done, 4 pending |
 | `timeline` | core | pass | 2 of 6 passes done, 4 pending |
@@ -139,11 +138,9 @@ The automated gate runs on every pull request; "not toured" screens are only rea
 | `anytime` | core | pass | 2 of 6 passes done, 4 pending |
 | `next` | core | pass | 2 of 6 passes done, 4 pending |
 | `waiting` | core | pass | 2 of 6 passes done, 4 pending |
-| `loop` | core | pass | 2 of 6 passes done, 4 pending |
 | `focus` | core | pass | 2 of 6 passes done, 4 pending |
 | `review` | core | pass | 2 of 6 passes done, 4 pending |
 | `review-close` | core | pass | 2 of 6 passes done, 4 pending |
-| `review-daily` | core | pass | 2 of 6 passes done, 4 pending |
 | `stats` | core | pass | 2 of 6 passes done, 4 pending |
 | `habits` | rare | pass | not in the manual audit |
 | `habit` | rare | pass | not in the manual audit |

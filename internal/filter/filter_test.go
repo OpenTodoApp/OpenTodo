@@ -51,6 +51,8 @@ func TestFilterParserAcceptsDocsExamples(t *testing.T) {
 		"no origin & #Work", "origin: github & open", "!origin",
 		// Energy terms (task-energy).
 		"energy", "no energy", "energy: deep", "energy:LOW", `energy: "medium"`, "energy: low & unblocked & today", "energy: deep & #Work", `"energy" = 3`,
+		// Request terms (desk-forms).
+		"request", "!request", "request: new", "request:waiting", `request: "Resolved"`, "REQUEST: closed", "request: new | request: open", `"request" = 3`,
 		// Time sector terms (time-sectors).
 		"sector", "no sector", "carried", "sector: this week", "sector:next-month", `sector: "this quarter"`, "SECTOR: Next Quarter",
 		"sector: 2026-W44", "sector:2026-11", "sector: 2026-q4", "#Work & sector: this week", "carried | sector: this week", "!sector & open",
@@ -82,7 +84,7 @@ func TestFilterParserAcceptsFormatted(t *testing.T) {
 		t.Fatal(err)
 	}
 	n := 0
-	for _, line := range strings.Split(string(b), "\n") {
+	for line := range strings.SplitSeq(string(b), "\n") {
 		if line == "" || strings.HasPrefix(line, "# ") {
 			continue
 		}

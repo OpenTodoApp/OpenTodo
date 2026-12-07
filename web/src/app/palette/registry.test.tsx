@@ -10,11 +10,10 @@ import type { Label, Project, Section, Task, User, View } from '../../lib/types'
 import type { ListState } from '../listActions'
 import { render } from '../../ui/test-utils'
 import { labelMenuGroups } from '../LabelsView'
-import { ActionMenu, type ActionGroup } from '../menus/ActionMenu'
 import { projectMenuGroups } from '../ProjectHeader'
 import { sectionMenuGroups } from '../Sections'
 import { viewMenuGroups } from '../ViewsView'
-import { HUES } from '../../ui'
+import { HUES, ActionMenu, type ActionGroup } from '../../ui'
 import { commands, type PaletteContext } from './registry'
 import { readFocus } from '../../lib/focus/state'
 import { bulkToast, hideBulkToast } from '../bulk/toastStore'
@@ -52,7 +51,7 @@ const noop = () => {}
 const menus: [string, () => Promise<string[]>][] = [
   ['project', () => menuLabels(projectMenuGroups(project, { ...ctx.project!, mode: 'companion' }, { rename: noop, pin: noop }), <>{HUES.map((h) => <button key={h.name} data-menu-label={`Colour ${h.name}`} />)}</>)],
   ['view', () => menuLabels(viewMenuGroups(other, ctx.view!.peers, false, { rename: noop, move: noop, pin: noop, startView: noop, remove: noop }))],
-  ['label', () => menuLabels(labelMenuGroups(label2, ctx.label!.labels, { edit: noop, rename: noop, move: noop, pin: { checked: false, toggle: noop } }))],
+  ['label', () => menuLabels(labelMenuGroups(label2, ctx.label!.labels, { rename: noop, move: noop, pin: { checked: false, toggle: noop } }))],
   ['section', () => menuLabels(sectionMenuGroups('Backlog', ctx.section!, { rename: noop, move: noop, remove: noop }))],
 ]
 
@@ -70,7 +69,8 @@ describe('registry completeness', () => {
   it('Pin to sidebar is a command for projects and labels too (sidebar-favourites)', () => {
     expect(available.has('project|Pin to sidebar')).toBe(true)
     expect(available.has('label|Pin to sidebar')).toBe(true)
-    expect(available.has('view|Pin to sidebar')).toBe(true)
+    // The view in this context is pinned: its item reads Unpin from sidebar (menus-one-order).
+    expect(available.has('view|Unpin from sidebar')).toBe(true)
   })
 
   it('Go to Projects opens the All projects page with g Shift+P', () => {
@@ -101,6 +101,14 @@ describe('Focus commands (focus-mode D8)', () => {
   it('a completed or trashed task has no Start focus', () => {
     expect(commands({ ...base, list, task: { ...task, completed_at: 1 } as Task }).some((x) => x.id === 'task:focus')).toBe(false)
     expect(commands({ ...base, list, task: { ...task, deleted_at: 1 } as Task }).some((x) => x.id === 'task:focus')).toBe(false)
+  })
+
+  it('today’s focus: Add or Remove by the task’s state, with `f` on Today (fewer-destinations D5)', () => {
+    const add = commands({ ...base, route: { view: 'today' }, list, task, todayFocus: 'add' }).find((x) => x.id === 'task:today-focus')!
+    expect([add.label, add.shortcut]).toEqual(['Add “Write the report” to today’s focus', 'f'])
+    expect(commands({ ...base, list, task, todayFocus: 'slot' }).find((x) => x.id === 'task:today-focus')?.shortcut).toBeUndefined()
+    expect(commands({ ...base, list, task, todayFocus: 'remove' }).find((x) => x.id === 'task:today-focus')?.label).toBe('Remove “Write the report” from today’s focus')
+    expect(commands({ ...base, list, task, todayFocus: null }).some((x) => x.id === 'task:today-focus')).toBe(false)
   })
 
   it('without a selected task only "Go to Focus", with its shortcut', () => {

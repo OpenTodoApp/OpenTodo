@@ -42,7 +42,7 @@ oapi-codegen -generate types,client -package opentodo openapi.json > opentodo.go
 
 The server allows any site to read the description (`Access-Control-Allow-Origin: *`), so a browser-based viewer can load it straight from your server; the API itself still needs a token, and other sites only if the owner [allows them](#calling-the-api-from-another-site).
 
-What it does not cover: the op payloads of [`/api/v1/sync`](sync.md) beyond their envelope, [CalDAV](caldav.md), [MCP](mcp.md) and [webhook payloads](webhooks.md). A few fields the generator can't type are left open (`{}`); this page has their shapes. Within 1.x the description only grows, like the API ([stability](stability.md)).
+What it does not cover: the op payloads of [`/api/v1/sync`](sync.md) beyond their envelope, [CalDAV](caldav.md), [MCP](mcp.md) and [webhook payloads](webhooks.md). A response field marked `required` is in every answer of this server's version; a client may still meet an older 1.x server that does not send fields added since. A map is an object with `additionalProperties`. A few fields the generator can't type are left open (`{}`); this page has their shapes. Within 1.x the description only grows, like the API ([stability](stability.md)).
 
 ## Authentication
 
@@ -193,7 +193,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/notifications` | yes | your in-app notifications and the unread count, see [Assignment and notifications](#assignment-and-notifications) |
 | POST | `/api/v1/notifications/{id}/read` | yes | mark one read → 204 |
 | GET | `/api/v1/push/vapid-key` | yes | `{publicKey}`; with `?device={id}` also `subscription` (that device's status or `null`), see [Reminders and push](#reminders-and-push) |
-| POST | `/api/v1/push/subscriptions` | yes | `{deviceId, endpoint, keys:{p256dh, auth}, includeContent?}` → 201 `{subscription}` (200 when the device's subscription was replaced) |
+| POST | `/api/v1/push/subscriptions` | yes | `{deviceId, endpoint, keys:{p256dh, auth}, includeContent?, notify?}` → 201 `{subscription}` (200 when the device's subscription was replaced) |
 | DELETE | `/api/v1/push/subscriptions/{id}` | yes | 204, or 404 `not_found` |
 | POST | `/api/v1/push/test` | yes | `{deviceId}` → 200 `{outcome, testId?, subscription, status?, error?}`: sends one real test push to that device; 5 per account per 10 minutes, see [Reminders and push](#reminders-and-push) |
 | POST | `/api/v1/push/apple` | session | `{deviceId, token, environment, dueToken, includeContent}` → 201 `{registration:{id, deviceId, includeContent, expiresAt, createdAt}}`: registers this iPhone with the push relay; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy |
@@ -236,13 +236,13 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/activity` | yes | the activity feed across every shared project you are a member of; `?cursor=&limit=&project=&actor=&kind=`; see [Activity feed](#activity-feed) |
 | GET | `/api/v1/workspaces/{id}/activity` | yes | every actor's events in the workspace's projects and Inbox that you can read; `?cursor=&limit=&from=&to=&project=&actor=&kind=`; see [Workspace activity](#workspace-activity) |
 | GET | `/api/v1/projects/{id}/members` | member | `{projectId, role, ownerId, members:[{userId,name,email,role}], pending?}`; `pending` (owners and admins only) lists the open [invitations](#membership-invitations) `[{id,email,role,invitedBy,createdAt,expiresAt}]`, see [Sharing](#sharing) |
-| POST | `/api/v1/projects/{id}/members` | owner, admin of the project | `{email, role}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`) |
+| POST | `/api/v1/projects/{id}/members` | owner, admin of the project | `{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](#including-sub-projects) |
 | DELETE | `/api/v1/projects/{id}/member-invitations/{invitationId}` | owner, admin of the project | cancel an open invitation → 204; 404 `not_found` |
 | GET | `/api/v1/me/member-invitations` | session, `full` or `admin` token | your open invitations `{invitations:[{id,kind,targetId,targetName,role,inviterId,inviterName,createdAt,expiresAt}]}`, see [Membership invitations](#membership-invitations) |
 | POST | `/api/v1/me/member-invitations/{id}/accept` | session, `full` or `admin` token | join → 200 `{kind, targetId, role}`; 410 `invitation_stale` when the inviter can no longer add you; 404 `not_found` |
 | POST | `/api/v1/me/member-invitations/{id}/decline` | session, `full` or `admin` token | decline → 204; you are not asked again for this project or workspace until it would have expired |
 | PATCH | `/api/v1/projects/{id}/members/{userId}` | owner, admin of the project | `{role}` → membership |
-| DELETE | `/api/v1/projects/{id}/members/{userId}` | member | remove a member, or leave with your own id or `me` → 204 |
+| DELETE | `/api/v1/projects/{id}/members/{userId}` | member | remove a member, or leave with your own id or `me` → 204; with `?subprojects=true` also from the sub-projects → 200 `{subprojects}`, see [Sub-projects](#including-sub-projects) |
 | POST | `/api/v1/projects/{id}/transfer` | owner of the project | `{userId}` → membership; the previous owner becomes an admin |
 | GET | `/api/v1/projects/{id}/invites` | owner, admin of the project | pending invite links `{invites:[…]}`, see [Project invite links](#project-invite-links) |
 | POST | `/api/v1/projects/{id}/invites` | owner, admin of the project, fresh | `{role, email?, expiresInHours?, send?}` → 201 `{invite, link, newAccounts, sent?}` (link shown once; `send` mails it to `email`) |
@@ -269,6 +269,13 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/pages/{secret}/tick` | none (a `tick` page) | `{taskId, completed, name}` → `{taskId, completed_at}` |
 | GET | `/api/v1/pages/{secret}/files/{fileId}` | none | a file of the task, as a download; of a note page, a raster image inline |
 | GET | `/api/v1/pages/{secret}/maps/…` | none | the page's map style, tiles, fonts and sprites, see [Maps](#maps) |
+| GET | `/api/v1/settings/desks` | yes | `{enabled}`, the owner switch `desks.enabled`, see [Service desks](#service-desks) |
+| PUT | `/api/v1/settings/desks` | owner | `{enabled: true\|false}` → the same shape |
+| POST | `/api/v1/forms/{id}/link` | owner or admin of the form's desk; fresh; full token | → 201 the form's link (shown once); replaces an active one |
+| GET | `/api/v1/forms/{id}/link` | the same | the active link's status (never the secret) |
+| DELETE | `/api/v1/forms/{id}/link` | the same | revoke → 204 |
+| GET | `/api/v1/forms/{token}` | none | the form as a visitor sees it, with a signed `stamp` |
+| POST | `/api/v1/forms/{token}/submit` | none | the visitor's values as a form body → 201 `{confirmation, redirectUrl, pageLink}` |
 | GET | `/api/v1/settings/project-invites` | yes | `{membersCanInviteNewPeople}` (the owner switch) |
 | PUT | `/api/v1/settings/project-invites` | owner | `{membersCanInviteNewPeople: true\|false}` → the same shape |
 | POST | `/api/v1/sync` | yes (not `read`) | device sync, see [sync.md](sync.md#exchange); the response carries the log `generation`; with `"features": ["push_only"]` the ops are applied and nothing is pulled (for devices that only write) |
@@ -632,7 +639,7 @@ An `agent` token may write through REST on this fixed list of routes only, and o
 
 | Route | What an agent token may send |
 | --- | --- |
-| `POST /api/v1/tasks` | `title`, `description`, `project_id`, `section_id`, `parent_id`, `priority`, `due`, `labels`, `estimate_minutes`, `deadline`, `start`, `evening`, `span`, `day_part`, `energy`, `flow_mode`, `sector`, `blocked_by`, `location`, `recurrence`, `fields` (custom field values keyed by field id, as for a session), `origin` |
+| `POST /api/v1/tasks` | `title`, `description`, `project_id`, `section_id`, `parent_id`, `priority`, `due`, `labels`, `estimate_minutes`, `deadline`, `start`, `evening`, `span`, `day_part`, `energy`, `flow_mode`, `sector`, `blocked_by`, `location`, `billable`, `billing_text`, `recurrence`, `fields` (custom field values keyed by field id, as for a session), `origin` |
 | `PATCH /api/v1/tasks/{id}` | the same edit fields (not `parent_id`), `due`, `project_id`, `section_id`, `completed_at` (complete or reopen) and `deleted_at` (to the Trash, only tasks the same token created) |
 | `DELETE /api/v1/tasks/{id}` | only tasks the same token created (to the Trash) |
 | `POST /api/v1/projects` | `name`, `color`, `parent_id`, `icon`, `flow_mode` (`archived: false` is accepted) |
@@ -672,6 +679,8 @@ Every other write route (tokens, settings, sync, sharing and members, invitation
 
 `GET /api/v1/places` lists your saved locations (`{places:[{id, name, address, geo:{lat, lon}, position, created_at}]}`), any token scope, so a client can set a task's location by name; saved locations are written through sync.
 
+`PUT /api/v1/places/home-assistant` keeps [Home Assistant](home-assistant.md#zones)'s zones as saved locations. Send the whole list, `{"zones":[{"id":"zone.home","name":"Home","lat":45.4642,"lon":9.19}]}` (at most 100; `id` is the zone's entity id, at most 255 characters; `name` 1 to 200 characters; `lat` and `lon` required), and the server makes your saved locations from Home Assistant match it: a new zone is added after your other locations, a renamed or moved one changes only that, a missing one is deleted (tasks keep the location as it was set), and one that comes back is restored. Locations you made are never touched. The answer is `{created, updated, removed}`; the same list again writes nothing. These locations carry `managed_by: "homeassistant"`, and the app does not let you edit or delete them. A session or a `full` token; `read` and `agent` tokens get 403 `insufficient_scope`, an invalid list 400 `invalid_input` with nothing written, and an end-to-end encrypted account 409 `encryption_enabled`.
+
 ### Keeping a project away from assistants
 
 The owner of a project, or an admin of a shared one, can keep it and its sub-projects away from every AI assistant surface: MCP (whatever the token's scope), the agent content routes above and the in-app assistant then act as if it did not exist. Ordinary REST with a session, a `full` or an `admin` token, sync, CalDAV, feeds and the export are unaffected. It is server access state like membership: never an operation, never exported.
@@ -702,6 +711,8 @@ The owner of a project, or an admin of a shared one, can keep it and its sub-pro
 | `span` | boolean | draw the task as a span across the days from its `start` date to its `due` date, both included ([calendar views](calendar-views.md)). Only drawing changes: `start` still defers and `due` stays the do-on date. The flag is stored whatever the dates say; it draws as a span only when `start` is a date and `due.date` is later, otherwise as a plain task. Anything but a boolean is refused with `invalid_input` |
 | `day_part` | `"morning"`, `"afternoon"` or null | the [part of the day](day-parts.md) besides Evening, which stays `evening`. A task whose `evening` is true reads as Evening whatever this holds. Set a part with both fields (`morning` with `evening: false`, Evening with `day_part: null`); a body that sets `morning` or `afternoon` without `evening` gets `evening: false` added. Anything else, `"evening"` included, is refused with `invalid_input` |
 | `energy` | `"deep"`, `"medium"`, `"low"` or null | the energy the task asks for ([Energy levels](method/set-up.md#energy-levels)); null when none. `POST` and `PATCH` accept the three levels, or `null` or `""` to clear; anything else is refused with `400 invalid_energy` and nothing is written. Not end-to-end encrypted, like `priority`. CalDAV serves it as `X-OPENTODO-ENERGY`, the vault as `[energy:: …]` |
+| `billable` | boolean | the task is [billable](billing.md); a task of a project whose `billable` is true is billable too, whatever this holds. Anything but a boolean is refused with `invalid_input` |
+| `billing_text` | string | the text for the invoice, several lines; kept when the task stops being billable. End-to-end encrypted on an encrypted account. Anything but a string is refused with `invalid_input` |
 | `flow_mode` | `""`, `"parallel"` or `"sequential"` | how the task's own subtasks flow ([Subtasks one at a time](project-flows.md#subtasks-one-at-a-time)): `sequential` offers its open subtasks one at a time in list order; `""` and `parallel` all together. `POST` and `PATCH` accept the three, or `null` to clear; anything else is refused with `400 invalid_input` and nothing is written. Not end-to-end encrypted |
 | `sector` | `"2026-W45"`, `"2026-11"`, `"2026-Q4"` or null | the [time sector](time-sectors.md): the ISO week, month or quarter the task is planned for without a date; null when none. A sector with no `due` takes the task out of the Inbox and Anytime and is never overdue. `POST` and `PATCH` accept a period (`YYYY-Www` with `W53` only in a year that has one, `YYYY-MM` or `YYYY-Qn`, years 2000–2999), or `null` or `""` to clear; anything else, relative words such as `this week` included, is refused with `400 invalid_input` and nothing is written. Written exactly as sent: setting a sector does not clear `due` (the app clears it in the same change), and a task with both is placed by its `due`. Not end-to-end encrypted, like `due`. CalDAV serves it as `X-OPENTODO-SECTOR`, the vault as `[sector:: …]` |
 | `blocked_by` | array of task ids | the tasks this one waits for (at most 50, distinct, never its own id), in the same project sharing; a list that would make the task wait for itself, or an id of a task shared differently, is refused with `400 invalid_input` naming the id. See [Dependencies](sync.md#dependencies) |
@@ -828,7 +839,7 @@ curl -sS -X POST "$OT/api/v1/tasks/<study>/split" -H "Authorization: Bearer $TOK
 
 ### Quick-add parse
 
-`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
+`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). `now` also sets the date: a time without a date that is already past at `now` is due the next day (`Get milk at 4pm` at 16:05 is tomorrow), so send the device's own time; `today 4pm` keeps today. The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
 
 The answer is `{title, fields, chips, unmatched, origin}`:
 
@@ -860,6 +871,8 @@ curl -X PATCH -H "Authorization: Bearer $T" -d '{"status":"maintenance"}' $BASE/
 curl -X PATCH -H "Authorization: Bearer $T" -d '{"status":"paused"}' $BASE/api/v1/projects/$PROJECT
 # 400 {"error":{"code":"invalid_input","message":"project.status must be active or maintenance, got \"paused\""}}
 ```
+
+`no_next_action` (boolean) is `true` for a project that needs no next action (OpenSpec change `loop-next-structure`, guide: [Place](method/place.md#projects-that-never-have-a-next-step)): it is never stalled or without a next action, in the app and in the weekly digest, while its tasks and health are unchanged. It is shared with the project's members and written by the owner and admins (`403` for editors and viewers). Every representation carries it, `false` when it was never set; a value that is not a boolean is refused with `400 invalid_input`. The agent tools' `update_project` accepts it and their project output carries it.
 
 `reusable` and `aisles` (booleans) are the reusable-list mode (OpenSpec change `reusable-lists`, guide: [Reusable lists](reusable-lists.md)). Every representation carries both, `false` when never set; `aisles` reads `false` while `reusable` is `false`. Editors, admins and the owner may write them (`403` for viewers); anything but `true` or `false` is `400 invalid_input`.
 
@@ -908,7 +921,7 @@ A note is a page of writing that is not a task (OpenSpec change `notes-overview`
 
 Every read of a task, a project or a note carries `body_version`, an opaque string that changes whenever its text changes, and a task or note also carries `appends`, the [appended text](#appending-to-a-note) no device has added to the document yet, oldest first: `[{id, text}]`. The text a person sees is `description` followed by each pending append, a blank line between.
 
-**Replacing the text.** A `PATCH` that writes `description` replaces the note's text; the next device that opens it turns the Markdown into formatted content. Send `If-Match: "<body_version>"` with the version you read: when the note changed since (someone typed in it on a phone), the write is refused 409 `body_changed`, nothing is written, and the error carries the current `body_version`. A `PATCH` without `If-Match` replaces the text whatever happened, as before.
+**Replacing the text.** A `PATCH` that writes `description` replaces the note's text; the next device that opens it turns the Markdown into formatted content. Send `If-Match: "<body_version>"` with the version you read: when the note changed since (someone typed in it on a phone), the write is refused 409 `body_changed`, nothing is written, and the error carries the current `body_version`. A `PATCH` without `If-Match` replaces the text whatever happened, as before. A note too long for its plain text to sync holds newer text than `description` shows: a replacement is then refused 409 `note_ahead` with or without `If-Match`; edit it in the app, or append.
 
 ```sh
 curl -sS -X POST "$OT/api/v1/notes" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
@@ -971,20 +984,20 @@ curl -X POST -H "Authorization: Bearer $T" -d '{"name":"Doing","project_id":"mis
 
 ### Custom fields
 
-A custom field definition gives the tasks of one project a typed value (OpenSpec change `custom-fields`, see [the guide](custom-fields.md)), or the tasks of every project of one workspace (OpenSpec change `workspace-fields`). Definitions are soft-deleted like everything else, live in the sharing scope of their project (editors and up may write them, viewers read them) or, for a workspace field, in its owner's own data, and appear in the export under `fields`, deleted ones included. Tasks carry their values in the `fields` object of [Task fields](#task-fields).
+A custom field definition gives the tasks of one project a typed value (OpenSpec change `custom-fields`, see [the guide](custom-fields.md)), the tasks of every project of one workspace (OpenSpec change `workspace-fields`), or the tasks of every project of yours (OpenSpec change `global-fields`). Definitions are soft-deleted like everything else, live in the sharing scope of their project (editors and up may write them, viewers read them) or, for a workspace or global field, in its owner's own data, and appear in the export under `fields`, deleted ones included. Tasks carry their values in the `fields` object of [Task fields](#task-fields).
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `name` | string | required, not blank, at most 100 characters, unique ignoring case among the fields that apply to the project (its workspace's, its parents' and its own); a workspace field's name is unique among the workspace's fields and every project's own fields in it |
+| `name` | string | required, not blank, at most 100 characters, unique ignoring case among the fields that apply to the project (the global ones, its workspace's, its parents' and its own); a workspace field's name is unique among the global fields, the workspace's fields and every project's own fields in it; a global field's among the global fields, the fields of every workspace you own and every project's own fields |
 | `type` | string | required on create: `text`, `number`, `date`, `choice`, `link` or `checkbox`; cannot change afterwards |
 | `project_id` | string | on create, an existing, non-deleted project, or none for a workspace field; cannot change afterwards |
-| `workspace_id` | string or null | on create without `project_id`: a workspace you own (`null` in a row is the default workspace); the field then applies to every project of that workspace, before their own fields. Giving both, or neither, is `400 invalid_input`; cannot change afterwards |
+| `workspace_id` | string or null | on create without `project_id`: a workspace you own (`null` in a row is the default workspace); the field then applies to every project of that workspace, before their own fields. `"*"` makes a global field, which applies to every project of yours in every workspace, before the workspace's fields; a token limited to workspaces reads global fields and cannot change them (`token_restricted`). Giving both, or neither, is `400 invalid_input`; cannot change afterwards |
 | `options` | string | a choice field's options, one per line (at most 50 of 100 characters); `""` for every other type (the default) |
 | `position` | number | ascending order within the project; defaults to now (last) |
 | `created_at` | number | set by the server when omitted |
 | `deleted_at` | number or null | set by `DELETE`; the values on tasks stay, hidden by the app |
 
-A project has at most 30 live definitions, its workspace's and its parents' included; one more is refused with `400 invalid_input` naming the limit and the project that would pass it. Values must match their definition's type: text of at most 2,000 characters, a finite number, a date `"YYYY-MM-DD"`, one of a choice's options, an `http` or `https` link of at most 2,000 characters, or a boolean; `null` clears. Unknown fields are refused with `400 invalid_input`; requests without credentials get `401 unauthorized`.
+A project has at most 30 live definitions, the global ones, its workspace's and its parents' included; one more is refused with `400 invalid_input` naming the limit and the project that would pass it. Values must match their definition's type: text of at most 2,000 characters, a finite number, a date `"YYYY-MM-DD"`, one of a choice's options, an `http` or `https` link of at most 2,000 characters, or a boolean; `null` clears. Unknown fields are refused with `400 invalid_input`; requests without credentials get `401 unauthorized`.
 
 ```sh
 # Define a number field, set a value on a task, then read it back
@@ -1020,7 +1033,7 @@ A saved view is a named filter query with presentation options (OpenSpec `custom
 | `name` | string | required on create, must not be blank |
 | `query` | string | required on create for list views; must parse under the grammar in [`docs/filters.md`](filters.md), at most 4,096 characters and 64 levels of `(` and `!`; otherwise 400 with the parser's message (`view.query: Unknown term "urgent" at position 6`); may be empty for dashboards |
 | `kind` | `"list"` or `"dashboard"` | default `list`; cannot be changed after creation |
-| `group_by` | `"project"`, `"due"`, `"priority"`, `"label"` or `"none"` | default `project` |
+| `group_by` | `"project"`, `"due"`, `"deadline"`, `"priority"`, `"label"` or `"none"` | default `project` |
 | `sort_by` | `due`, `priority`, `position`, `created`, `deadline`, `title`, `urgency` or `field:<definition-id>` (canonical UUID) | default `due` (undated tasks last; tasks without a deadline last under `deadline`); `urgency` orders by the [urgency score](urgency-order.md), computed on each device and never stored |
 | `sort_dir` | `"asc"` or `"desc"` | default `asc`; for `priority`, `desc` lists priority 1 first; for `urgency`, `asc` lists the most urgent first (like a rank, so a client without the order shows the view's default order, not its reverse) |
 | `pinned` | boolean | shown in the sidebar's Favourites group (every view is listed in the Views group); default `false` |
@@ -1071,7 +1084,7 @@ curl -s -X POST "$OT/api/v1/reminders" -H "Authorization: Bearer $TOKEN" \
  "keys": {"p256dh": "BCVx…", "auth": "BTBZ…"}, "includeContent": false}
 ```
 
-It answers 201 `{"subscription": {"id", "deviceId", "includeContent", "createdAt", "lastOkAt", "lastError", "failures", "needsRenewal"}}`; the endpoint and keys are never returned. Posting again for the same device replaces its subscription (200). A body without an `https` endpoint URL, an uncompressed P-256 `p256dh` key or a 16-byte `auth` secret is rejected with 400 `invalid_input`. A subscription created with a browser session is deleted when that session signs out or is revoked; the push service answering 404/410 deletes it as well, and `needsRenewal` turns true after 5 consecutive failed sends. After 20 consecutive failed sends and a day without a delivery (since the last success, or since it was registered) the server stops sending to it; posting it again from the device ("Re-enable") starts it afresh. An account keeps at most 20 subscriptions: registering a new device beyond that replaces the one registered least recently. Reminders are sent for up to 8 accounts at a time, and one account's sends take at most 20 seconds per pass; what is left is sent on another pass 30 seconds later while the reminder is less than an hour overdue. With `OPENTODO_PUSH=off` every `/api/v1/push/` route answers 404 `not_found`.
+It answers 201 `{"subscription": {"id", "deviceId", "includeContent", "notify", "createdAt", "lastOkAt", "lastError", "failures", "needsRenewal"}}`; the endpoint and keys are never returned. `notify` is the device's push categories, `{reminder, assigned, mentioned, unblocked, status, page, routine}`, named as the [delivery channels' events](notification-channels.md); a new device gets `reminder` only. Posting `notify` sets `assigned` and `status` as posted and every other category it names; one left out keeps its stored value, and a request without `notify` keeps them all. Every push's payload says its category in `type` (`test` for a test push). Posting again for the same device replaces its subscription (200). A body without an `https` endpoint URL, an uncompressed P-256 `p256dh` key or a 16-byte `auth` secret is rejected with 400 `invalid_input`. A subscription created with a browser session is deleted when that session signs out or is revoked; the push service answering 404/410 deletes it as well, and `needsRenewal` turns true after 5 consecutive failed sends. After 20 consecutive failed sends and a day without a delivery (since the last success, or since it was registered) the server stops sending to it; posting it again from the device ("Re-enable") starts it afresh. An account keeps at most 20 subscriptions: registering a new device beyond that replaces the one registered least recently. Reminders are sent for up to 8 accounts at a time, and one account's sends take at most 20 seconds per pass; what is left is sent on another pass 30 seconds later while the reminder is less than an hour overdue. With `OPENTODO_PUSH=off` every `/api/v1/push/` route answers 404 `not_found`.
 
 **Test push.** `POST /api/v1/push/test` with `{"deviceId": "…"}` sends one real push to the caller's subscription for that device, through the same encryption, VAPID signature and push service as a reminder, and records it in the subscription's delivery status (`lastOkAt`, `failures`, removal when gone). The payload is `{"type":"test","testId":"…","sentAt":…}` and carries no task data; the service worker always shows it as a system notification and reports receipt to the open page. A push-service outcome is a successful diagnostic, so it answers 200:
 
@@ -1409,7 +1422,7 @@ The server records security-relevant events in its own database (never synced to
 | `mfa.challenge_failed` | failure | target = account | `reason` (`wrong_code`, `wrong_recovery_code`; never the code) |
 | `passkey.registered`, `passkey.deleted` | success | actor = user | `passkey_id`, `passkey_name` |
 | `identity.linked`, `identity.unlinked` | success | actor = user | `provider` |
-| `role.changed` | success | actor = owner, target = account | `from`, `to` (account roles, or `project.<role>` for project membership) |
+| `role.changed` | success | actor = owner, target = account | `from`, `to` (account roles, or `project.<role>` for project membership, then with `shared_project_id`) |
 | `user.deactivated`, `user.reactivated` | success | actor = owner or admin, target = account | |
 | `user.deleted` | success | actor = owner or admin, target = account | `email` (snapshot) |
 | `password.reset_issued` | success | actor = owner or admin (none from the server shell), target = account | `reset_id` |
@@ -1421,6 +1434,8 @@ The server records security-relevant events in its own database (never synced to
 | `project.agent_access` | success | actor = owner or admin of the project | `access_project_id`, `from`, `to` (`allowed` or `kept_away`); never the project's name |
 | `task_page.published` | success | actor = publisher | `task_page_id`, `link_rights` (`view`, `reply` or `tick`); never the secret, the label or a share key |
 | `task_page.revoked` | success | actor = publisher, or owner or admin of the project (also when a page is replaced by a new one) | `task_page_id` |
+| `form_link.created` | success | actor = the desk's owner or admin | `form_link_id`, `link_form_id`, `shared_project_id`; never the secret, the form's name or its fields |
+| `form_link.revoked` | success | actor = owner or admin (also when a link is replaced by a new one) | `form_link_id`, `link_form_id`, `shared_project_id` |
 | `password.changed` | success | actor = user | |
 | `sessions.revoked` | success | actor = user | `session_count`, `device_count`, `token_count`, `app_password_count`, `oauth_grant_count`: what "Sign out everywhere" ended |
 | `owner.transferred` | success | actor = previous owner, target = new owner | `from` (`owner`), `to` (`admin`): the previous owner's role change |
@@ -1504,6 +1519,19 @@ curl -X POST … -d '{"userId":"<bob>"}' $BASE/api/v1/projects/$P/transfer
 Collections, single reads and the export include the shared projects and their tasks; a shared project carries the read-only keys `role` (yours) and `owner_id`. They are ignored when sent back in a write. REST writes are checked with the same role table as sync: a refused write answers `403 forbidden` and stores nothing. A task cannot change sharing scope: `PATCH` of `project_id` to a project shared differently (or to the Inbox from a shared project) answers `400 scope_change`; create a copy in the destination and delete the original instead, which is what the web app does.
 
 Membership changes are recorded in the audit log as `role.changed` with `from`/`to` values such as `none` → `project.editor`.
+
+#### Including sub-projects
+
+Adding a person or granting a group can include the project's sub-projects with `"subprojects": true`, and removing them can with `?subprojects=true` (OpenSpec `share-sub-projects`). The server walks `parent_id` down over the projects you can see (your own and the shared projects you are a member of), follows a sub-project only when its owner can see its parent, skips deleted ones and what is below them, stops on a cycle, and reaches at most 200 sub-projects. It makes the same change on each one as if you made it there alone, all in the transaction of the project's own change, which must succeed first. A sub-project another account keeps private is never changed or named. An add never lowers a role someone already holds on a sub-project; a removal takes away only that person's direct grant (or that group's grant), never the owner, so access through another group stays. Each sub-project stays a separately shared project, and one created or moved under the project later stays private until shared. Changing a role stays per project.
+
+The answer adds `subprojects: {changed: [{projectId}], skipped: [{projectId, reason}]}`; `reason` is `forbidden` (your role there does not allow it), `already_member` (an equal or higher role is already there), `not_in_workspace`, `project_id_conflict`, `encrypted` (an account with [encryption](e2ee.md) on cannot share a project that is not shared yet), `owner_must_transfer` (leaving a sub-project you own) or `limit` (past the first 200, in walk order; share it from a deeper project). Sub-projects with nothing to do, such as one the person is not on, are in neither list. An add that becomes an [invitation](#membership-invitations) records the sub-projects it would reach then; accepting reaches those still under the project, with the inviter's rights at that moment, and never one added since. Project invite links stay single-project. A project's `parent_id` must name a project its author can see (or none): naming a shared project you are not a member of, or another account's private project, is refused with `forbidden`. Each role change is recorded as `role.changed` with `shared_project_id`.
+
+```sh
+curl -X POST … -d '{"email":"bob@example.com","role":"editor","subprojects":true}' $BASE/api/v1/projects/$P/members
+# 201 {…membership…, "subprojects":{"changed":[{"projectId":"…"},{"projectId":"…"}],"skipped":[{"projectId":"…","reason":"forbidden"}]}}
+curl -X DELETE -H "Authorization: Bearer $T" "$BASE/api/v1/projects/$P/members/<bob>?subprojects=true"
+# 200 {"subprojects":{"changed":[…],"skipped":[]}}
+```
 
 #### Membership invitations
 
@@ -1605,7 +1633,7 @@ Members carry names, never emails. Limits are 409 `limit_reached` naming the lim
 
 **A created workspace is a closed directory**: a project in it can be shared only with its members (`POST /projects/{id}/members` with anyone else: 409 `not_in_workspace`; a project invite link accepted from outside: 404 `invitation_invalid`). In the default workspace projects share by email as before. A member of a shared project who is not in its workspace sees it in their default workspace.
 
-**Group grants** — `POST /api/v1/projects/{id}/grants` `{groupId, role}` → 201 member list; `PATCH …/grants/{groupId}` `{role}`; `DELETE …/grants/{groupId}` → 204. The project's member rules apply (an admin grants viewer and editor), and only groups of the project's workspace (404 otherwise). A member's role is the highest of their direct grant and their groups'; the member list adds `via` (the groups a role comes from, `[]` for a direct grant) and `grants`. Changing a group changes every project it is on in the same request, without writing an op.
+**Group grants** — `POST /api/v1/projects/{id}/grants` `{groupId, role, subprojects?}` → 201 member list; `PATCH …/grants/{groupId}` `{role}`; `DELETE …/grants/{groupId}` → 204 (with `?subprojects=true`, 200 `{subprojects}`; see [Sub-projects](#including-sub-projects)). The project's member rules apply (an admin grants viewer and editor), and only groups of the project's workspace (404 otherwise). A member's role is the highest of their direct grant and their groups'; the member list adds `via` (the groups a role comes from, `[]` for a direct grant) and `grants`. Changing a group changes every project it is on in the same request, without writing an op.
 
 **Invite links** — `POST /api/v1/workspaces/{id}/invites` `{role: member|admin, email?, expiresInHours?, send?}` (owner or admin; `admin` links only by the owner) → 201 `{invite, link, newAccounts}` with a `/invite/w/otw_…` link, as [project invite links](#project-invite-links): 20 per hour, `GET …/invites` lists pending links, `DELETE …/invites/{inviteId}` revokes. `GET /api/v1/workspace-invites/{token}` (no authentication; 404 `invitation_invalid` on a demo) → `{inviterName, workspaceName, role, email, expiresAt, canCreateAccount, alreadyMember?}`; `POST …/accept` → `{workspaceId, role}` (409 `already_member`); `POST /api/v1/auth/register` with `workspaceInvite` creates the account under the project-link rule.
 
@@ -2513,6 +2541,22 @@ One standalone note published read-only at `/n/<secret>[/<label>]` (OpenSpec `no
 
 **The page** — `GET /api/v1/pages/{secret}` answers `kind: "note"`, `rights: "view"` and, live, `title`, `text` (the Markdown with links to notes, tasks and projects reduced to their text), `changedAt`, `links` and `files` (each with `image` for a raster image served inline through `/files/{fileId}`); never labels, the project, account ids or Linked references. An encrypted page returns `snapshot` and `snapshotAt`, and shows no files. Replies and ticks answer 403. The page is invalid once the note is in the Trash or purged, its project deleted or archived, or its publisher no longer allowed.
 
+## Service desks
+
+A project in desk mode takes requests from people without an account through its request forms (OpenSpec `desk-forms`). Off until the owner turns on `PUT /api/v1/settings/desks`; refused on the public demo.
+
+**Desk mode** — `project.desk` (owner and admins). A write that turns it on answers `409 desk_unavailable` with the reason while the owner switch is off or the account has end-to-end encryption. A desk's task with a `requester` (`{name, email}`, content) is a request; its `request_status` is `new`, `open`, `waiting`, `resolved` or `closed` (REST refuses any other value with `400 invalid_input`; an unknown stored value reads as open). A comment's `visibility` is `""` (an internal note on a request) or `public` (a reply the requester sees), written once when the comment is created.
+
+**Forms** — the synced entity `form` in its desk's scope: `project_id`, `name`, `fields` (`[{key, target, label, help?, required?, kind?}]`, at most 20, `target` one of `title`, `description`, `priority`, `due`, `deadline` or `field:<definition id>`, a required `title` field; `name`, `email`, `website` and `stamp` are not keys), `presets` (`{labels?, section_id?, assignee_id?, priority?, billable?}`), `confirmation`, `redirect_url`, `origins`, `attachments`, `confirm_email`. Owners, admins and editors write it, except `redirect_url`, `origins`, `presets` and `attachments`, which only owners and admins write (an editor's op is rejected `forbidden`); it is in the export as `forms`.
+
+**The link** — `POST /api/v1/forms/{id}/link` answers `{id, formId, createdAt, link}` with the link `/f/<token>` shown once; a new one revokes the one before, `DELETE` revokes it. An editor or viewer gets `403 forbidden`, a form of a project that is not a desk, or with desks unavailable, `409 desk_unavailable`. Creating, replacing and revoking a link are audit events (`form_link.created`, `form_link.revoked`).
+
+**The form** — `GET /api/v1/forms/{token}` needs no authentication and answers `name`, `fields` (`key`, `label`, `help`, `required`, `kind`: `text`, `textarea`, `priority`, `date` or a custom field's type, with `options` for a choice), `confirmEmail`, `honeypot` (the name of a field that must stay empty) and `stamp` (the signed time the form was served); never the desk, its ids or the presets. Every unusable link (unknown, revoked, the form deleted or without a title field, a custom field gone, the project no longer a desk or archived, the creator deactivated, no longer an owner or admin or with encryption, the switch off) answers the same `404 form_invalid`.
+
+**Submitting** — `POST /api/v1/forms/{token}/submit` takes `multipart/form-data` or `application/x-www-form-urlencoded` of at most 64 KB: `name` (1 to 40 characters on one line), `email`, `stamp`, the honeypot field (`website`) and one value per field `key`. A missing or invalid value answers `400 invalid_input` naming the key, a missing, forged or day-old `stamp` `400 form_expired`, a file part `400` (attachments come later), a form with `confirm_email` `409 confirmation_unavailable` (not offered yet), and a preset the desk no longer allows `409 form_unavailable`. A filled honeypot, or a submission less than 3 seconds after the stamp, answers like a success and creates nothing. Otherwise the request is a task in the desk written by the link's creator from the device `form:<form-id>`, with `origin` `{kind: "form", id: <form id>, title: <form name>}`, the `requester`, `request_status: "new"` and the presets, and its request page is published (reply rights, label `request`, no expiry, outside the 100-page limit); the answer is `201 {confirmation, redirectUrl, pageLink}`. Limits: 10 submissions an hour per address and form, 200 requests created a day per form (each submission reserves its place before it is checked and gives it back when it creates nothing, so refused, expired and bot submissions don't count and submissions sent at once can't overrun it), 120 requests a minute per address and 2,400 per link; unknown links count against the address's sign-in limit. The limits per address read `X-Forwarded-For` only from a peer in `OPENTODO_TRUSTED_PROXIES`: set it to your reverse proxy, or every visitor shares the proxy's address (or, trusting too much, a client picks its own). Responses carry `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+
+**Request pages** — a page of a request (a page published by a form, whatever its task's `requester` is now, and any page of a task with a `requester`) answers `request: {status, requesterName}` and, among the comments, only public ones, whenever they were written; never its subtasks, links, files or place, and never served from an encrypted snapshot. A reply there takes the requester's name, whatever `name` says (the typed `name` when the requester was cleared), is public, and moves a `waiting` request, or a `resolved` one completed in the last 14 days, back to `open` (reopening it). A task has one page, so publishing an ordinary page on a request (`POST /api/v1/tasks/{id}/page`) revokes the requester's page and its link stops working.
+
 ## Examples
 
 ### Checked examples
@@ -2741,7 +2785,7 @@ An option outside the allowed set, or a query that does not parse, is refused an
 ```bash
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"p1","group_by":"colour"}'
-# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, priority, label, none"}}
+# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, deadline, priority, label, none"}}
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"@work p1"}'
 # 400 {"error":{"code":"invalid_input","message":"view.query: Expected \"\u0026\" or \"|\" before \"p1\" at position 7"}}
@@ -2885,6 +2929,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `invalid_aisle` | 400 | a section's `aisle` that is not one of the listed aisles, see [Sections](#sections) |
 | `too_many_objectives` | 409 | a sixth open objective for the same week or quarter, see [Objectives](#objectives) |
 | `body_changed` | 409 | a note edit whose base no longer matches the stored note: read it again and retry |
+| `note_ahead` | 409 | replacing the text of a note whose document holds newer text than its `description`: edit it in the app, or append |
 | `too_many_appends` | 409 | appending to a note that already holds 100 appends no device has merged yet |
 | `not_recurring` | 400 | an occurrence route on a task that is not an open recurring task |
 | `not_an_occurrence` | 400 | an occurrence route with a date that is not an occurrence of the task from its current one on |
@@ -2930,6 +2975,11 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `stt_unavailable` | 502 | the speech-to-text service did not answer or refused the audio |
 | `page_invalid` | 404 | an unknown, expired or revoked [task page](#task-pages) |
 | `page_not_encrypted` | 409 | sending a snapshot for a task page that is served live |
+| `desk_unavailable` | 409 | turning a project into a [desk](#service-desks), or publishing a form, while desks are off, on an end-to-end encrypted account, or for a project that is not a desk |
+| `form_invalid` | 404 | an unknown, revoked or no longer usable [request form](#service-desks) link |
+| `form_expired` | 400 | a form submission without a valid stamp from the last day: reload the form |
+| `form_unavailable` | 409 | a form submission whose presets the desk no longer allows |
+| `confirmation_unavailable` | 409 | a submission to a form that needs email confirmation, not offered yet |
 | `not_encrypted` | 409 | the [device relay](#device-relay) or a device-run routine on an account without end-to-end encryption |
 | `not_opted_in` | 403 | a relay or routine request from a device that has not opted in from this session |
 | `session_only` | 403 | running a routine on a device with an API token instead of a signed-in session |

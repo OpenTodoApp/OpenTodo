@@ -70,7 +70,7 @@ func (w *Worker) Cycle(ctx context.Context, c *Connection) (RunCounts, error) {
 	if err := w.Store.Success(ctx, c.ID, own.syncToken, own.ver.key(), total); err != nil {
 		return total, err
 	}
-	w.log().Debug("calendar sync: cycle", "connection", c.ID, "moved", total.Moved, "written", total.Written, "removed", total.Removed)
+	w.Logger().Debug("calendar sync: cycle", "connection", c.ID, "moved", total.Moved, "written", total.Written, "removed", total.Removed)
 	return total, nil
 }
 
@@ -98,20 +98,19 @@ func (w *Worker) fail(ctx context.Context, r *cycle, err error) error {
 		reason = ReasonTimeout
 	}
 	if reason == "internal_error" {
-		w.log().Error("calendar sync: cycle", "connection", r.c.ID, "err", err)
+		w.Logger().Error("calendar sync: cycle", "connection", r.c.ID, "err", err)
 	} else {
-		w.log().Debug("calendar sync: cycle failed", "connection", r.c.ID, "reason", reason)
+		w.Logger().Debug("calendar sync: cycle failed", "connection", r.c.ID, "reason", reason)
 	}
 	var until time.Time
-	var e *Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*Error](err); ok {
 		until = e.Until
 	}
 	if reason == ReasonUnauthorized {
 		w.Forget(r.c.ID)
 	}
 	if rerr := w.Store.Failure(ctx, r.c, reason, until, r.counts); rerr != nil {
-		w.log().Error("calendar sync: record failure", "err", rerr)
+		w.Logger().Error("calendar sync: record failure", "err", rerr)
 	}
 	return &CycleError{Reason: reason}
 }
@@ -136,12 +135,12 @@ func (w *Worker) DiscoverCalDAV(ctx context.Context, start, username, password s
 
 func basicDAV(w *Worker, base, username, password string) *DAV {
 	auth := "Basic " + base64.StdEncoding.EncodeToString([]byte(username+":"+password))
-	return NewDAV(w.HTTP, base, func(h http.Header) { h.Set("Authorization", auth) }, w.Version)
+	return NewDAV(w.HTTP, base, func(h http.Header) { h.Set("Authorization", auth) }, w.Version, w.Now)
 }
 
 // DiscoverGoogle runs discovery for a Google account with a fresh access token.
 func (w *Worker) DiscoverGoogle(ctx context.Context, access string) (*Discovery, error) {
-	dav := NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version)
+	dav := NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version, w.Now)
 	return dav.Discover(ctx, w.GoogleBase)
 }
 

@@ -29,7 +29,7 @@ export default function AssistantPage({ name }: { name: string }) {
   const composerFor = (large: boolean) => (
     <Composer draft={composer.draft} onDraft={composer.setDraft} onSend={() => void c.send()} onStop={c.stop} streaming={!!streaming} connected={connected} disabled={!ready}
       skills={composer.skills} skill={composer.skill} onSkill={composer.chooseSkill} pasted={composer.pasted} onPasted={composer.setPasted}
-      context={contextName(undefined, composer.selection?.length ?? 0)} large={large} {...captureProps(c, ready)}
+      context={contextName(undefined, composer.selection?.length ?? 0)} large={large} starters={large} {...captureProps(c, ready)}
       placeholder={large ? t('Ask about your tasks, or tell me what to plan…') : t('Reply or ask for changes…')} />
   )
   return (
@@ -67,7 +67,7 @@ export default function AssistantPage({ name }: { name: string }) {
           {composerFor(false)}
           <div className="flex flex-wrap items-center justify-between gap-x-2 text-meta text-faint">
             <span data-testid="assistant-hint">{!connected ? t(OFFLINE_MESSAGE) : status ? `${status.provider === 'compatible' ? t('Model server') : status.provider_label}${status.model ? ` · ${status.model}` : ''}` : ''}</span>
-            {c.threads && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</button>}
+            {c.threads && <Button variant="ghost" size="sm" className="touch-target px-2 text-meta" onClick={() => void c.clearAll()}>{t('Clear conversations')}</Button>}
           </div>
         </div>
       )}

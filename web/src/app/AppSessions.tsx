@@ -1,11 +1,11 @@
 // The signed-in OpenTodo apps, listed with the sessions in Settings → Account
 // (OpenSpec change app-sign-in, account-access "App sessions
 // alongside other sessions"). Signing one out refuses the app's next request.
-import { useEffect, useState } from 'react'
 import { Icon, ListRow, Menu, MenuItem } from '../ui'
 import { listAppSessions, revokeAppSession, type AppSession } from '../lib/appSessions'
 import { relativeTime } from '../lib/dates'
 import { t } from '../lib/i18n'
+import { useLoaded } from '../lib/useLoaded'
 
 /** "OpenTodo app · iPhone", or "OpenTodo app" when the app sent no device name. */
 export function appSessionLabel(device: string): string {
@@ -18,12 +18,7 @@ export function AppSessions({ load = listAppSessions, revoke = revokeAppSession,
   revoke?: (id: string) => Promise<void>
   now?: number
 }) {
-  const [apps, setApps] = useState<AppSession[]>([])
-  useEffect(() => {
-    let live = true
-    load().then((list) => { if (live) setApps(list) }, () => undefined)
-    return () => { live = false }
-  }, [load])
+  const { data: apps, setData: setApps } = useLoaded(() => load(), [load], { initial: [] })
   const signOut = async (id: string) => {
     try {
       await revoke(id)

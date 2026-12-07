@@ -1,0 +1,67 @@
+{
+  "description": "The account's theme for the native surfaces (native-kit D2): the colour roles of both sides as the web app resolved them, and the shape and type the theme sets. Sent as the `theme` event when the channel opens and on every change.",
+  "$defs": {
+    "ShellRoles": {
+      "description": "Colour roles by name (`canvas`, `textStrong`, `accent`, `p1`, `hueRedSoft`, ...), each `#rrggbb` or `#rrggbbaa`. The fixture `theme-default.json` lists every role; a role the shell does not know is ignored, and a missing one falls back to the shell's generated table (`FallbackRoles`).",
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$" },
+      "x-since": 1
+    },
+    "ShellRadius": {
+      "description": "The corner radii in px, the theme's or OpenTodo's own.",
+      "type": "object",
+      "properties": {
+        "chip": { "type": "number" },
+        "control": { "type": "number" },
+        "card": { "type": "number" },
+        "surface": { "type": "number" },
+        "popover": { "type": "number" },
+        "phoneCard": { "type": "number" }
+      },
+      "required": ["chip", "control", "card", "surface", "popover", "phoneCard"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellDensity": {
+      "description": "The account's row density (phone-row-density): 48 px rows, or 44 px in compact.",
+      "type": "string",
+      "enum": ["comfortable", "compact"],
+      "x-since": 1
+    },
+    "ShellTypeface": {
+      "description": "The typeface the theme picks: the bundled Inter, or the platform's sans-serif, serif or monospace face. A font installed on one device reads as `system`.",
+      "type": "string",
+      "enum": ["inter", "system", "serif", "mono"],
+      "x-since": 1
+    },
+    "ShellTheme": {
+      "description": "The `theme` event. `id` changes whenever anything in it changes, so a shell keeps the last one and skips a repeat. `light` and `dark` are both sides; the shell picks one by the system's appearance, or `side` when the account forces one.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "light": { "$ref": "#/$defs/ShellRoles" },
+        "dark": { "$ref": "#/$defs/ShellRoles" },
+        "side": { "$ref": "#/$defs/ShellThemeSide" },
+        "radius": { "$ref": "#/$defs/ShellRadius" },
+        "density": { "$ref": "#/$defs/ShellDensity" },
+        "typeface": { "$ref": "#/$defs/ShellTypeface" },
+        "listSize": { "type": "integer" },
+        "titleWeight": { "type": "integer" }
+      },
+      "required": ["id", "light", "dark", "radius", "density", "typeface"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellThemeSide": {
+      "description": "The side the account forces; absent when the system's appearance decides.",
+      "type": "string",
+      "enum": ["light", "dark"],
+      "x-since": 1
+    }
+  },
+  "x-channel": {
+    "events": {
+      "theme": { "since": 1, "from": "page", "data": "ShellTheme" }
+    }
+  }
+}

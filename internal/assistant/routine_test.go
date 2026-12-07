@@ -17,7 +17,7 @@ func routineService(t *testing.T, p Provider, routines bool) (*Service, Settings
 	ctx := context.Background()
 	set := anthropicOn()
 	set.MonthlyTokenCap = 1000
-	if _, err := st.SaveSettings(ctx, "owner", set, KeyChange{Anthropic: strp("sk-test")}, nil, nil); err != nil {
+	if _, err := st.SaveSettings(ctx, "owner", set, KeyChange{Anthropic: new("sk-test")}, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.SetConsent(ctx, "u1", Anthropic, true, routines); err != nil {

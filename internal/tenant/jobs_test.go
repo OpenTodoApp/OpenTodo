@@ -297,7 +297,7 @@ func TestHousekeepingReportsABrokenAuditChain(t *testing.T) {
 	}
 	defer tn.Close()
 	rec := tn.Auth.Audit()
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		rec.Record(ctx, audit.Logout("u"))
 	}
 	if _, err := tn.DB.Exec("UPDATE audit_events SET actor_id = 'v' WHERE id = (SELECT MIN(id) + 1 FROM audit_events)"); err != nil {

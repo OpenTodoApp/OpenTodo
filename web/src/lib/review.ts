@@ -164,11 +164,6 @@ export function monthlyDue(monthlyAt: number | null | undefined, now = Date.now(
   return !monthlyAt || now - monthlyAt > MONTHLY_INTERVAL_MS
 }
 
-/** Whether the Daily check is due: not done on the user's logical today (day-boundary D4). */
-export function dailyDue(dailyAt: number | null | undefined, today: string): boolean {
-  return !dailyAt || logicalDay(dailyAt, currentDayStart()) !== today
-}
-
 /** When the last review was, in words: "today", "yesterday", "9 days ago" or "never". */
 export function reviewAgo(completedAt: number | null | undefined, now = Date.now()): string {
   if (!completedAt) return t('never')
@@ -188,22 +183,6 @@ export function storedFocus(review: Pick<Review, 'focus' | 'focus_date'> | null 
 export function focusTasks(review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, today: string, tasks: readonly Task[]): Task[] {
   const byId = new Map(tasks.map((x) => [x.id, x]))
   return storedFocus(review, today).map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at)
-}
-
-/**
- * Toggles a task in today's focus; 'full' when it would be a fourth. Completed or
- * deleted tasks no longer count, so they free their place without a write of their own.
- * @internal
- */
-export async function toggleFocus(review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, today: string, tasks: readonly Task[], id: string): Promise<'added' | 'removed' | 'full'> {
-  const current = focusTasks(review, today, tasks).map((x) => x.id)
-  if (current.includes(id)) {
-    await mutate('review', REVIEW_ID, { focus_date: today, focus: current.filter((x) => x !== id).join(',') })
-    return 'removed'
-  }
-  if (current.length >= FOCUS_MAX) return 'full'
-  await mutate('review', REVIEW_ID, { focus_date: today, focus: [...current, id].join(',') })
-  return 'added'
 }
 
 /** An area of the Monthly look: a top-level project holding sub-projects, and those of them that need attention. */
@@ -228,11 +207,6 @@ export function areasOf(input: ReviewInput): Area[] {
 /** Records a finished weekly review through the op log (offline-safe; the latest finish wins on every device). */
 export function finishReview(now = Date.now()): Promise<void> {
   return mutate('review', REVIEW_ID, { completed_at: now })
-}
-
-/** Records a finished Daily check. */
-export function finishDailyCheck(now = Date.now()): Promise<void> {
-  return mutate('review', REVIEW_ID, { daily_at: now })
 }
 
 /** Records a finished Monthly look. */
@@ -336,6 +310,11 @@ export function carryOverOf(review: Pick<Review, 'carry_over'> | null | undefine
   } catch {
     return null
   }
+}
+
+/** The stamp of the latest close as stored now (Close the day checks whether its Undo put the day back). */
+export async function closedAtNow(): Promise<number> {
+  return (await db.review.get(REVIEW_ID))?.closed_at ?? 0
 }
 
 /** Whether "Reopen the day" is offered: the user's logical `today` is closed. */

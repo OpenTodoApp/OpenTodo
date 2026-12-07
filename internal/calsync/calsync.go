@@ -13,6 +13,7 @@ import (
 	"errors"
 	"time"
 
+	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/syncscope"
 )
@@ -52,10 +53,10 @@ const (
 // Reasons stored on a connection (design D11).
 const (
 	ReasonUnauthorized    = "unauthorized"
-	ReasonPrivateTarget   = "private_target"
+	ReasonPrivateTarget   = ob.ReasonPrivateTarget
 	ReasonCalendarMissing = "calendar_missing"
-	ReasonTimeout         = "timeout"
-	ReasonConnection      = "connection_failed"
+	ReasonTimeout         = ob.ReasonTimeout
+	ReasonConnection      = ob.ReasonConnection
 	ReasonRedirect        = "redirect_refused"
 	ReasonTooLarge        = "too_large"
 	ReasonInvalid         = "invalid_response"
@@ -99,12 +100,10 @@ func (e *Error) Error() string { return "calendar sync: " + e.Reason }
 // reasonOf returns the stored reason of an error ("internal_error" for one
 // that is not a calendar's answer).
 func reasonOf(err error) string {
-	var e *Error
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*Error](err); ok {
 		return e.Reason
 	}
-	var rej *opsync.RejectedError
-	if errors.As(err, &rej) {
+	if rej, ok := errors.AsType[*opsync.RejectedError](err); ok {
 		return rej.Reason
 	}
 	return "internal_error"

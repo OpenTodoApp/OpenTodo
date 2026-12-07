@@ -49,8 +49,7 @@ func (s *Server) restoreError(w http.ResponseWriter, err error) {
 	case errors.As(err, &de):
 		writeError(w, http.StatusBadGateway, "destination_error", err.Error())
 	default:
-		var maxErr *http.MaxBytesError
-		if errors.As(err, &maxErr) {
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			writeError(w, http.StatusInsufficientStorage, "insufficient_storage", "the archive is larger than the free disk space can hold for a restore")
 			return
 		}

@@ -3,42 +3,16 @@ package store
 import (
 	"context"
 	"fmt"
-	"io/fs"
-	"strconv"
-	"strings"
 	"testing"
 )
-
-func writeToolsMigration(t *testing.T) (string, int) {
-	t.Helper()
-	entries, err := fs.ReadDir(migrations, "migrations")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), "_mcp_write_tools.sql") {
-			v, err := strconv.Atoi(strings.SplitN(e.Name(), "_", 2)[0])
-			if err != nil {
-				t.Fatal(err)
-			}
-			return e.Name(), v
-		}
-	}
-	t.Fatal("no *_mcp_write_tools.sql migration embedded")
-	return "", 0
-}
 
 // TestMigrationAgentTablesIdempotent upgrades a database at the previous
 // version, runs the migration body again, and checks both side tables and
 // their cascades.
 func TestMigrationAgentTablesIdempotent(t *testing.T) {
 	ctx := context.Background()
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	name, version := writeToolsMigration(t)
+	db := openTest(t)
+	name, version := migrationFile(t, "_mcp_write_tools.sql")
 	for _, tbl := range []string{"api_token_agent", "user_agent_access"} {
 		if _, err := db.ExecContext(ctx, "DROP TABLE "+tbl); err != nil {
 			t.Fatal(err)
@@ -50,11 +24,8 @@ func TestMigrationAgentTablesIdempotent(t *testing.T) {
 	if err := Migrate(ctx, db); err != nil {
 		t.Fatal(err)
 	}
-	body, _ := migrations.ReadFile("migrations/" + name)
-	for i := 0; i < 2; i++ {
-		if _, err := db.ExecContext(ctx, string(body)); err != nil {
-			t.Fatalf("re-run %d: %v", i, err)
-		}
+	for range 2 {
+		rerunMigration(t, db, name)
 	}
 	if _, err := db.ExecContext(ctx, `INSERT INTO users(id,email,password_hash,role,created_at) VALUES('u1','a@example.com','h','member',1);
 		INSERT INTO api_tokens(id,user_id,name,token_hash,created_at) VALUES('tk','u1','assistant','hash',1);
@@ -79,11 +50,7 @@ func TestMigrationAgentTablesIdempotent(t *testing.T) {
 // api_token_scopes CHECK still refuses anything but full and read.
 func TestAgentTokenIsReadForOldBinaries(t *testing.T) {
 	ctx := context.Background()
-	db, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
+	db := openTest(t)
 	if _, err := db.ExecContext(ctx, `INSERT INTO users(id,email,password_hash,role,created_at) VALUES('u1','a@example.com','h','owner',1);
 		INSERT INTO api_tokens(id,user_id,name,token_hash,created_at) VALUES('tk','u1','assistant','hash',1);
 		INSERT INTO api_token_scopes(token_id,scope) VALUES('tk','read');

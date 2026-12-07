@@ -105,8 +105,7 @@ func (s *Server) readResource(ctx context.Context, userID string, params json.Ra
 	}
 	loc, err := agenttools.ParseZone(u.Query().Get("tz"), "tz")
 	if err != nil {
-		var ae *agenttools.ArgError
-		if errors.As(err, &ae) {
+		if ae, ok := errors.AsType[*agenttools.ArgError](err); ok {
 			return nil, invalidParams(ae.Msg)
 		}
 		return nil, err

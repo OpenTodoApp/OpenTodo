@@ -154,7 +154,7 @@ A tooltip that shows a shortcut SHALL show a key sequence as its steps joined by
 - **THEN** it shows one badge reading "Ctrl+K", without "then"
 
 ### Requirement: Group and order keys
-In a project's list (List layout), on a label's page, in a saved view, and on Today, Upcoming and the Inbox, the client SHALL offer key sequences that change the list's Display options: `r g` followed by `s` (Section), `j` (Project), `n` (None), `d` (Due date), `p` (Priority), `l` (Label) or `t` (Time of day) SHALL set Group by; `r o` followed by `m` (Manual order), `p` (Priority), `d` (Due date), `c` (Created), `l` (Deadline) or `t` (Title) SHALL set Order by; `r r` SHALL switch the direction between ascending and descending. A sequence SHALL work only where the page's panel offers that choice and SHALL do nothing elsewhere, including the New view page and a project's board, timeline and calendar layouts: `r g` does nothing on Upcoming, `r g t` works only on Today, and `r o m` does nothing on Today and Upcoming. The keys SHALL write the same setting as the panel, through the same operations, so the change works offline, reaches the user's other devices with sync and converges by last-writer-wins per field. After each sequence the client SHALL show a notice with the setting now in effect, in the panel's words, in a live region read by screen readers. The keys SHALL NOT fire while a text field has focus, SHALL NOT fire while single-key shortcuts are turned off, and SHALL keep working with Vim keybindings on. The `?` sheet and the keyboard guide SHALL list them under "Group and order", generated from the registry.
+In a project's list (List layout), on a label's page, in a saved view, and on Today, Upcoming and the Inbox, the client SHALL offer key sequences that change the list's Display options: `r g` followed by `s` (Section), `j` (Project), `n` (None), `d` (Due date), `e` (Deadline), `p` (Priority), `l` (Label) or `t` (Time of day) SHALL set Group by; `r o` followed by `m` (Manual order), `p` (Priority), `d` (Due date), `c` (Created), `l` (Deadline) or `t` (Title) SHALL set Order by; `r r` SHALL switch the direction between ascending and descending. A sequence SHALL work only where the page's panel offers that choice and SHALL do nothing elsewhere, including the New view page and a project's board, timeline and calendar layouts: `r g` does nothing on Upcoming, `r g t` works only on Today, and `r o m` does nothing on Today and Upcoming. The keys SHALL write the same setting as the panel, through the same operations, so the change works offline, reaches the user's other devices with sync and converges by last-writer-wins per field. After each sequence the client SHALL show a notice with the setting now in effect, in the panel's words, in a live region read by screen readers. The keys SHALL NOT fire while a text field has focus, SHALL NOT fire while single-key shortcuts are turned off, and SHALL keep working with Vim keybindings on. The `?` sheet and the keyboard guide SHALL list them under "Group and order", generated from the registry.
 
 #### Scenario: Group a project by priority
 - **WHEN** the user presses `r`, `g`, `p` in the list of the project "Home"
@@ -191,6 +191,10 @@ In a project's list (List layout), on a label's page, in a saved view, and on To
 #### Scenario: Upcoming has no grouping
 - **WHEN** the user presses `r g p` on Upcoming
 - **THEN** nothing happens, and `r o p` orders each day by priority
+
+#### Scenario: Group by deadline
+- **WHEN** the user presses `r g e` on Today, in a project, on a label's page, in a saved view or in the Inbox
+- **THEN** the list is grouped by deadline and the notice reads "Group by: Deadline"; on Upcoming nothing happens
 
 ### Requirement: Single-key shortcuts can be turned off
 The client SHALL offer a per-device switch "Single-key shortcuts" in Settings → General → Keyboard, on by default. While it is off, no shortcut whose first key is a single letter, number, punctuation or symbol character pressed without Ctrl, Alt or ⌘ SHALL run, including the sequences that start with one (`g` then a key); shortcuts with Ctrl, Alt or ⌘ and the named keys (arrows, Enter, Escape, Tab, Delete, the function keys, Space) SHALL keep working, and typing in a text field is unaffected either way (WCAG 2.2 2.1.4 Character Key Shortcuts).
@@ -258,7 +262,7 @@ The web shortcut dispatcher SHALL resolve an eligible binding by the typed chara
 - **THEN** the bare fallback shortcut does not run
 
 ### Requirement: Keyboard hints only where a key can be pressed
-The app SHALL show shortcut key badges and lines that only name keys (such as "Enter toggles or creates · Esc closes") only on a device where a key can be pressed. A device counts as such when it has a fine pointer or a pointer that hovers (a mouse, a trackpad, a hovering pen: every computer, and a phone or tablet with one attached), or once the page has received a key press that an on-screen keyboard cannot make: a key pressed outside a text field, a chord with Ctrl, Alt or Meta, or Tab or Escape. On any other device (a phone or tablet used by touch alone) no badge and no keys-only line SHALL be shown, in menus, sheets, buttons, tooltips, the command palette, fields and prompts, whatever the "Show shortcut hints" preference says.
+The app SHALL show shortcut key badges and lines that only name keys (such as the tooltip's "· G then T") only on a device where a key can be pressed. A device counts as such when it has a fine pointer or a pointer that hovers (a mouse, a trackpad, a hovering pen: every computer, and a phone or tablet with one attached), or once the page has received a key press that an on-screen keyboard cannot make: a key pressed outside a text field, a chord with Ctrl, Alt or Meta, or Tab or Escape. On any other device (a phone or tablet used by touch alone) no badge and no keys-only line SHALL be shown, in menus, sheets, buttons, tooltips, the command palette, fields and prompts, whatever the "Show shortcut hints" preference says.
 
 A hidden hint SHALL leave no empty gap, no separator and no "then" or "or" behind. The change SHALL apply without a reload when a pointer is attached or the first such key is pressed, and SHALL last until the page is closed or reloaded; nothing is stored, so it needs no network, changes no task data and syncs nothing.
 
@@ -273,8 +277,8 @@ The cheat sheet and the keyboard guide in Help are reference and SHALL list thei
 - **THEN** Complete shows `c`, Labels `Shift+L` and Move to trash `Delete / Backspace`, as before
 
 #### Scenario: A picker's hint line
-- **WHEN** the label picker opens on a phone with nothing attached
-- **THEN** the line "Enter toggles or creates · Esc closes" is not shown and the dialog has no empty line in its place
+- **WHEN** the label picker opens on a phone or on a computer
+- **THEN** no line naming Enter or Esc is shown under it, and the dialog has no empty line in its place
 
 #### Scenario: A search field
 - **WHEN** the user opens Settings on a phone with nothing attached
@@ -341,3 +345,33 @@ While an input method is composing in a text field of the web app, Enter, Escape
 #### Scenario: The inline title editor while composing
 - **WHEN** an input method is composing in a task's inline title editor and the user presses Escape or Shift+Enter
 - **THEN** the editor stays open, the title is not changed and no task page opens
+
+### Requirement: Keys are not printed as instructions
+A screen SHALL NOT print a sentence, footer or badge whose purpose is to teach keys: no line under a calendar grid (Month, Plan, Quarter, Year), above the timeline's grid, at the top of the Daily check or at the foot of a picker dialog (labels, assignee), no prefix sentence in the command palette and no keycap inside a button such as the Inbox's Process. A shortcut SHALL be discoverable where the interface guide's rule 5 puts it: a control's tooltip, its menu item, the palette's command rows, the cheat sheet, the keyboard guide in Help and the sequence spotlight, or as a badge in the chrome only while "Show shortcut hints" is on. The keys themselves are unchanged. Nothing here touches data, so it is the same offline and on every device.
+
+#### Scenario: Month on a computer
+- **WHEN** the user opens Month at 1280 px with a mouse
+- **THEN** nothing is printed under the grid, and `?` lists the arrows, `j`, `k` and `q` for the calendar
+
+#### Scenario: A picker dialog
+- **WHEN** the user presses `L` on a task in a list with a mouse attached
+- **THEN** the Labels dialog shows the picker and no line naming Enter or Esc
+
+#### Scenario: Process the Inbox
+- **WHEN** the Inbox has tasks to sort at 1280 px
+- **THEN** the Process button reads "Process" with its icon and no `P` keycap, and its tooltip names the key
+
+#### Scenario: Daily check
+- **WHEN** the user opens the Daily check at 390 px or 1280 px
+- **THEN** no sentence about `f`, `c` or Enter is printed above the groups
+
+### Requirement: One key for the quick add popup
+`Shift+Q` SHALL open the command bar in Add mode on every screen outside a text field and an open dialog, including list screens that have their own quick add, where `q` keeps focusing that quick add. The task SHALL take the screen's defaults as in "Add mode". A screen that binds `Shift+Q` itself (the Notes page's note from a template) SHALL keep it. The key SHALL be listed under Everywhere in Help → Keyboard shortcuts.
+
+#### Scenario: From Today
+- **WHEN** the user is on Today, outside a text field, and presses `Shift+Q`
+- **THEN** the command bar opens in Add mode with focus in its field, and a task added there is due today
+
+#### Scenario: Notes keep their key
+- **WHEN** the user presses `Shift+Q` on the Notes page
+- **THEN** a new note from a template starts, as before

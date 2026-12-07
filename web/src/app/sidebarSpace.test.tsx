@@ -54,6 +54,22 @@ describe('the switch', () => {
     await r.unmount()
   })
 
+  it('the two halves are equal columns of the row, the same in both spaces (sidebar-edge-toggle D1)', async () => {
+    const r = await render(<Sidebar route={{ view: 'today' }} user={user} />)
+    await waitFor(() => !!segment(r.container, 'notes'), 'the switch')
+    const row = () => r.container.querySelector<HTMLElement>('[data-space-switch]')!
+    const before = row().className
+    expect(before).toMatch(/auto-cols-\[minmax\(0,1fr\)\]/)
+    expect(before.split(' ')).toContain('w-full')
+    await click(segment(r.container, 'notes'))
+    await r.rerender(<Sidebar route={{ view: 'notes' }} user={user} />)
+    await waitFor(() => segment(r.container, 'notes').getAttribute('aria-checked') === 'true', 'the Notes space')
+    expect(row().className).toBe(before)
+    // The scroller that holds it keeps its scrollbar's room in both (index.css, `[data-sidebar-scroll]`).
+    expect(row().closest('[data-sidebar-scroll]')).not.toBeNull()
+    await r.unmount()
+  })
+
   it('the Notes space lists All notes, Pinned in the favourites order and Recent', async () => {
     await createProject({ name: 'Home' })
     const wifi = await createNote({ title: 'Wi-Fi' })
@@ -90,6 +106,25 @@ describe('the switch', () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => !!r.container.querySelector('[data-destination="inbox"]'))
     expect(r.container.querySelector('[data-testid="sidebar-favourites"]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('an open New project form survives a trip to the Notes space', async () => {
+    await createProject({ name: 'Home' })
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !!r.container.querySelector('[data-project-id]'), 'the projects')
+    await click(r.container.querySelector('[data-sidebar-group="Projects"] button[aria-label="Add or fold projects"]')!)
+    const newProject = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('New project'))
+    await waitFor(() => !!newProject(), 'the + menu')
+    await click(newProject()!)
+    const form = () => r.container.querySelector('form[data-new-project-form]')
+    await waitFor(() => !!form(), 'the form')
+    await r.rerender(<Sidebar route={{ view: 'notes' }} user={user} />)
+    await waitFor(() => !r.container.querySelector('[data-project-id]'), 'the Notes space')
+    expect(form()).toBeNull()
+    await r.rerender(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !!r.container.querySelector('[data-project-id]'), 'the Tasks space')
+    expect(form()).not.toBeNull()
     await r.unmount()
   })
 })

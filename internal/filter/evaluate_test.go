@@ -2,6 +2,7 @@ package filter
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"slices"
 	"testing"
@@ -59,15 +60,14 @@ func (p vectorPlace) Project(id string) string {
 	return p.def
 }
 func (p vectorPlace) Default() string     { return p.def }
-func (p vectorPlace) Owns(ws string) bool { return p.owned[ws] }
+func (p vectorPlace) Owns(ws string) bool { return ws == allWorkspaces || p.owned[ws] }
+func (p vectorPlace) Mine(id string) bool { return id != "" && !p.foreign[id] }
 
 // taskRow fills the defaults a materialised task row has.
 func taskRow(m map[string]json.RawMessage) Row {
 	r := Row{"labels": json.RawMessage("[]"), "priority": json.RawMessage("4"), "created_at": json.RawMessage("1792454400000"),
 		"completed_at": json.RawMessage("null"), "deleted_at": json.RawMessage("null"), "due": json.RawMessage("null"), "description": json.RawMessage(`""`)}
-	for k, v := range m {
-		r[k] = v
-	}
+	maps.Copy(r, m)
 	return r
 }
 

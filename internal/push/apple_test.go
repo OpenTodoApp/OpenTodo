@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
@@ -148,14 +149,16 @@ func TestRegistrationKeepsNoToken(t *testing.T) {
 	if e.tap.count() != 1 || e.tap.paths[0] != "/v1/register" {
 		t.Fatalf("relay requests %v", e.tap.paths)
 	}
+	// Compared field by field: the wake key is random base64, so a substring
+	// search for "u1" or "phone" in the raw body matches it about once in a
+	// hundred runs.
 	body := e.tap.bodies[0]
-	for _, k := range []string{`"token"`, `"environment"`, `"wakeKey"`} {
-		if !strings.Contains(body, k) {
-			t.Errorf("registration lacks %s: %s", k, body)
-		}
+	var sent map[string]string
+	if err := json.Unmarshal([]byte(body), &sent); err != nil {
+		t.Fatalf("registration body %s: %v", body, err)
 	}
-	if strings.Contains(body, in.DueToken) || strings.Contains(body, "phone") || strings.Contains(body, "u1") || strings.Count(body, `":`) != 3 {
-		t.Fatalf("registration carries more: %s", body)
+	if len(sent) != 3 || sent["token"] != in.Token || sent["environment"] != in.Environment || sent["wakeKey"] != base64.RawURLEncoding.EncodeToString(d.WakeKey) {
+		t.Fatalf("registration carries more or other than the token, the environment and the wake key: %s", body)
 	}
 	// The database holds the handle, the wake key and the due token's hash only.
 	dump := dumpTable(t, e, "apple_devices")

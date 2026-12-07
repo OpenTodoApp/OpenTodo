@@ -68,7 +68,7 @@ export function useViewOrderDrag(host: OrderHost | null, rows: readonly ViewRow[
     const el = e.currentTarget
     const group = groupOfKey(key)
     const start = latest.current.opts.projectGroups?.depthOf(key) ?? 0
-    const step = indentStep()
+    const step = indentStep(el.closest('li') ?? el)
     let current: ViewDrop | null = null
     const show = (d: ViewDrop | null) => {
       const unchanged = d?.key === current?.key && d?.zone === current?.zone && d?.depth === current?.depth && d?.note === current?.note

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, NumberInput, Select, SettingRow, SettingsSection } from '../ui'
+import { Button, ErrorText, NumberInput, Select, SettingRow, SettingsSection } from '../ui'
 import { useUserPrefsRow } from '../lib/localData'
 import { offsetLabel } from '../lib/reminderTime'
 import { msg, t, translatedList } from '../lib/i18n'
@@ -108,7 +108,7 @@ function CustomOffset({ initial, onSave, onCancel }: { initial: number; onSave: 
       </Select>
       <Button type="submit" variant="primary" size="sm">{t('Save')}</Button>
       <Button type="button" variant="ghost" size="sm" onClick={onCancel}>{t('Cancel')}</Button>
-      {error && <p role="alert" className="w-full text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="w-full">{error}</ErrorText>}
     </form>
   )
 }

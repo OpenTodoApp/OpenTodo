@@ -12,14 +12,14 @@ func (snap *snapshot) isKept(t opsync.Entity) bool {
 	if snap.kept == nil {
 		snap.kept = kept.OfRows(snap.tasks)
 	}
-	return snap.kept[rawStr(t, "id")]
+	return snap.kept[t.String("id")]
 }
 
 // openDescendants are the open tasks below id at any depth, parents first.
 func (snap *snapshot) openDescendants(id string) []opsync.Entity {
 	kids := map[string][]opsync.Entity{}
 	for _, t := range snap.tasks {
-		if p := rawStr(t, "parent_id"); p != "" {
+		if p := t.String("parent_id"); p != "" {
 			kids[p] = append(kids[p], t)
 		}
 	}
@@ -29,7 +29,7 @@ func (snap *snapshot) openDescendants(id string) []opsync.Entity {
 		var next []string
 		for _, p := range level {
 			for _, k := range kids[p] {
-				kid := rawStr(k, "id")
+				kid := k.String("id")
 				if seen[kid] {
 					continue
 				}

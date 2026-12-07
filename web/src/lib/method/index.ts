@@ -8,7 +8,6 @@ import vocabulary from './vocabulary.json'
 export const METHOD_NAME = vocabulary.name
 
 export type MoveId = 'catch' | 'clarify' | 'place' | 'do' | 'review'
-export type RhythmId = 'daily' | 'weekly' | 'monthly'
 
 export interface Term<Id extends string = string> {
   id: Id
@@ -20,7 +19,6 @@ export interface Term<Id extends string = string> {
 }
 
 export const MOVES = vocabulary.moves as Term<MoveId>[]
-export const RHYTHMS = vocabulary.rhythms as Term<RhythmId>[]
 
 /** A term's name in the interface language (English when a catalog lacks it), in the `method` context the extractor gives it. */
 export const termName = (term: Term): string => t(term.name, { context: 'method' })

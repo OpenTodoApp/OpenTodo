@@ -77,7 +77,7 @@ func frameTitle(e opsync.Entity) string {
 }
 
 func frameOf(e opsync.Entity) frames.Frame {
-	f := frames.Frame{ID: rawStr(e, "id"), Weekdays: rawStr(e, "weekdays"), Start: rawStr(e, "start"), End: rawStr(e, "end")}
+	f := frames.Frame{ID: e.String("id"), Weekdays: e.String("weekdays"), Start: e.String("start"), End: e.String("end")}
 	_ = json.Unmarshal(e["from_date"], &f.FromDate)
 	_ = json.Unmarshal(e["until_date"], &f.UntilDate)
 	_ = json.Unmarshal(e["position"], &f.Position)
@@ -118,14 +118,14 @@ func (r *Registry) listFrames(ctx context.Context, userID string, a args) (map[s
 	byID := map[string]opsync.Entity{}
 	list := make([]frames.Frame, 0, len(rows))
 	for _, e := range rows {
-		byID[rawStr(e, "id")] = e
+		byID[e.String("id")] = e
 		list = append(list, frameOf(e))
 	}
 	out := []frameOccurrenceOut{}
 	for _, o := range frames.Occurrences(list, from, to) {
 		e := byID[o.ID]
 		out = append(out, frameOccurrenceOut{FrameID: o.ID, Untrusted: frameText{Title: frameTitle(e)}, Date: o.Date, Start: o.Start, End: o.End,
-			Source: rawStr(e, "source"), Color: rawStr(e, "color")})
+			Source: e.String("source"), Color: e.String("color")})
 	}
 	return map[string]any{"occurrences": out, "from": from, "to": to, "timezone": loc.String(), "server_time": r.serverTime()}, nil
 }
@@ -141,7 +141,7 @@ func (r *Registry) FramesResource(ctx context.Context, userID string) (map[strin
 	for _, e := range rows {
 		f := frameOf(e)
 		out = append(out, frameOut{ID: f.ID, Untrusted: frameText{Title: frameTitle(e)}, Weekdays: f.Weekdays, Start: f.Start, End: f.End,
-			FromDate: f.FromDate, UntilDate: f.UntilDate, Source: rawStr(e, "source"), Color: rawStr(e, "color"), Drawn: frames.TimesValid(f.Start, f.End)})
+			FromDate: f.FromDate, UntilDate: f.UntilDate, Source: e.String("source"), Color: e.String("color"), Drawn: frames.TimesValid(f.Start, f.End)})
 	}
 	return noticed(map[string]any{"frames": out}), nil
 }

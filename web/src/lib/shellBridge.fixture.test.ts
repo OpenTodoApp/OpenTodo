@@ -2,7 +2,7 @@
 // The Android bridge contract (OpenSpec native-shells "The bridge is optional"):
 // the exact strings this web app hands the shell, built by the real builders
 // (shellReminders, shellWidget, forgetShellData) from fixed rows, with what the
-// shell must make of them. Written to mobile/android/app/src/test/resources/bridge/,
+// shell must make of them. Written to mobile/contract/fixtures/,
 // where the Kotlin unit tests (BridgeFixtureTest) parse the same files. This test
 // fails when the files are out of date; `UPDATE_BRIDGE_FIXTURES=1 npx vitest run
 // src/lib/shellBridge.fixture.test.ts` rewrites them.
@@ -14,8 +14,10 @@ import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, op
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
-import { shellCalendar, shellCompleted, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { progressMap } from './subtasks'
 import { parseRoute } from '../app/router'
+import { shellBadge } from './appBadge'
 import { focusPayload } from './focus/shellPublish'
 import { FOCUS_DEFAULTS } from './focus/prefs'
 import { finish, idleState, pause, resume, start } from './focus/timer'
@@ -27,9 +29,18 @@ import type { Place, Reminder, Task } from './types'
 import { SCROLL_TOP_EVENT } from '../ui/scrollTop'
 import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
+import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
+import { shellCounts, tabCountsOf } from '../app/tabCounts'
+import type { ShellChannelMessage, ShellCounts, ShellRoles, ShellTheme } from '../generated/bridge'
+import css from '../index.css?raw'
+import { parseRgba, toHex } from '../ui/tokens/resolve'
+import { deriveTheme } from './theme/derive'
+import type { ThemeDocument } from './theme/format'
+import { modeTokens } from './theme/generate'
+import { NATIVE_ROLES, nativeTheme, roleName } from './theme/nativeRoles'
 
 // Vitest runs in web/ (happy-dom's URL cannot resolve file: addresses).
-const dir = path.resolve(process.cwd(), '../mobile/android/app/src/test/resources/bridge')
+const dir = path.resolve(process.cwd(), '../mobile/contract/fixtures')
 const update = process.env.UPDATE_BRIDGE_FIXTURES === '1'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -42,12 +53,21 @@ const reminder = (id: string, taskId: string, fireAt: number, extra: Partial<Rem
   ({ id, task_id: taskId, kind: 'absolute', offset_minutes: null, fire_at: fireAt, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, ...extra }) as unknown as Reminder
 
 const tasks = [
-  task('call', { title: 'Call the plumber ☎', due: { date: TODAY, time: '09:30' }, priority: 1 }),
+  // widget-rows-like-app D1: a passed deadline, two subtasks (one done), a deadline ahead.
+  task('call', { title: 'Call the plumber ☎', due: { date: TODAY, time: '09:30' }, priority: 1, deadline: '2026-10-21' }),
   task('late', { title: 'Überweisung «Miete»', due: { date: '2026-10-20' }, priority: 2, project_id: 'home' }),
+  task('late-1', { title: 'Find the IBAN', parent_id: 'late', completed_at: NOW - HOUR }),
+  task('late-2', { title: 'Sign it', parent_id: 'late' }),
   task('plain', { title: 'Water the plants', due: { date: TODAY } }),
   task('later', { title: 'Not today', due: { date: '2026-10-25' } }),
-  task('dentist', { title: 'Book the dentist', due: { date: '2026-10-23', time: '08:15' }, project_id: 'home' }),
+  task('dentist', { title: 'Book the dentist', due: { date: '2026-10-23', time: '08:15' }, project_id: 'home', deadline: '2026-10-30' }),
   task('done', { title: 'Done', due: { date: TODAY }, completed_at: NOW - HOUR }),
+]
+// The Inbox widget (inbox-widget D1): two undated tasks without a project, one with a subtask.
+const inboxed = [
+  task('idea', { title: 'Idee für «Garten»', position: 2, priority: 2 }),
+  task('ask', { title: 'Ask Sam about the 🚲', position: 1 }),
+  task('step', { title: 'Sketch it', parent_id: 'idea', position: 1 }),
 ]
 const reminders = [
   reminder('r-late', 'plain', NOW + 3 * HOUR),
@@ -180,13 +200,36 @@ function fixtures(): Record<string, Fixture> {
   // ios-urgent-alarms D3: the soon reminder urgent, the later one not.
   const urgent = shellReminders(reminders.map((r) => (r.id === 'r-soon' ? { ...r, urgent: true } : r)), tasks, NOW, { titles: true, encrypted: false })
   const projects = [{ id: 'home', name: 'Zuhause' }]
-  // As publishToday hands them over: Today, Upcoming and the calendar's days (android-upcoming-calendar-widgets D1).
-  const widget = { ...shellWidget(tasks, TODAY, NOW, false, null, projects), today: TODAY, dayStart: 240, upcoming: shellUpcoming(tasks, TODAY, false, null, projects), calendar: shellCalendar(tasks, [], TODAY, false, 1, true) }
-  const locked = { ...shellWidget(tasks, TODAY, NOW, true, null, projects), today: TODAY, dayStart: 240, upcoming: shellUpcoming(tasks, TODAY, true, null, projects), calendar: shellCalendar(tasks, [], TODAY, true, 1, true) }
-  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority })), more: Math.max(0, u.count - u.tasks.length) })
+  // The Project widget (android-project-widget D1): the sidebar's projects as the store holds them.
+  const projectRows = [{ id: 'home', name: 'Zuhause', parent_id: null, position: 1, archived: false, deleted_at: null }, { id: 'empty', name: 'Garten «neu»', parent_id: null, position: 2, archived: false, deleted_at: null }]
+  // As publishToday hands them over: Today, Upcoming, the calendar's days (android-upcoming-calendar-widgets D1) and the Inbox (inbox-widget D1).
+  const all = [...tasks, ...inboxed]
+  // The rows' details (widget-rows-like-app D1): each parent's subtasks over every stored row.
+  const progress = progressMap(all)
+  const widget = { ...shellWidget(all, TODAY, NOW, false, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, false, null, projects, progress), calendar: shellCalendar(all, [], TODAY, false, 1, true), inbox: shellInbox(all, all, false, { progress }), projects: shellProjects(all, projectRows, false, progress) }
+  const locked = { ...shellWidget(all, TODAY, NOW, true, null, projects, progress), today: TODAY, dayStart: 240, upcoming: shellUpcoming(all, TODAY, true, null, projects, progress), calendar: shellCalendar(all, [], TODAY, true, 1, true), inbox: shellInbox(all, all, true, { progress }), projects: shellProjects(all, projectRows, true, progress) }
+  // A row's details as the shells read them: null when not published (widget-rows-like-app D1).
+  const details = (t: { deadline?: string; subtasks?: { done: number; total: number } }) => ({ deadline: t.deadline ?? null, subtasks: t.subtasks ?? null })
+  const inboxExpect = (i: typeof widget.inbox) => ({ count: i.count, rows: i.tasks.map((t) => ({ id: t.id, title: t.title ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, i.count - i.tasks.length) })
+  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, u.count - u.tasks.length) })
+  const projectsExpect = (ps: typeof widget.projects) => ps.map((p) => ({ id: p.id, name: p.name ?? null, count: p.count, rows: p.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, due: t.due ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, p.count - p.tasks.length) }))
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
+  const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox), projects: projectsExpect(widget.projects) }
+  const datesWidget = { ...widget, deadlineDates: true as const }
   const completedWidget = { ...widget, completed: shellCompleted(doneTasks, [], [], null, TODAY, false) }
   const completedLocked = { ...locked, completed: shellCompleted(doneTasks, [], [], null, TODAY, true) }
+  // The app icon badge (ios-app-icon-badge D1, D2): the counts of the next 7 days, and when the shell reads which.
+  // `at`: the moments a shell reads the badge (UTC, day start 04:00) and the number it sets; null leaves it as it is.
+  const badgeWidget = { ...widget, badge: shellBadge(all, TODAY, null, 'today') }
+  const badgeOff = { ...widget, badge: shellBadge(all, TODAY, null, 'off') }
+  const badgeAt = (counts: Record<string, number>, off: boolean) => [
+    { now: NOW, count: off ? 0 : counts[TODAY] },
+    // Before the day start, still the app's today.
+    { now: Date.UTC(2026, 9, 23, 3, 0), count: off ? 0 : counts[TODAY] },
+    { now: Date.UTC(2026, 9, 23, 5, 0), count: off ? 0 : counts['2026-10-23'] },
+    // Past the 7 days published: no count for the day, so the badge is left alone.
+    { now: Date.UTC(2026, 10, 5, 12, 0), count: off ? 0 : null },
+  ]
   const signOut = captureSignOut()
   const signedOutWidget = { ...JSON.parse(signOut.widget), updatedAt: NOW }
   const geo = shellGeofences(locationReminders, placeTasks, places, { titles: true, encrypted: false })
@@ -240,19 +283,34 @@ function fixtures(): Record<string, Fixture> {
       method: 'scheduleReminders', payload: signOut.reminders, now: NOW, expect: [],
     },
     'widget.json': {
-      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1).",
+      description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1); the sidebar's projects in its order, each with its name, count and tasks in the project's order with their due date and time (android-project-widget D1). Each row's details, as the app's row: the deadline as stored and the subtasks done of all, when set (widget-rows-like-app D1); deadlineDates absent, so the shells write a deadline as the countdown.",
       method: 'publishWidget', payload: JSON.stringify(widget), now: NOW,
-      expect: { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue })), more: Math.max(0, widget.count - widget.tasks.length), upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar) },
+      expect: widgetExpect,
+    },
+    'widget-deadline-dates.json': {
+      description: 'The account shows deadlines as dates (deadline-dates D1): the same lists with deadlineDates true, so the shells write a row\'s deadline as its date in the countdown\'s place, and still say the countdown in its accessible name (widget-rows-like-app D2).',
+      method: 'publishWidget', payload: JSON.stringify(datesWidget), now: NOW,
+      expect: { ...widgetExpect, deadlineDates: true },
     },
     'widget-locked.json': {
-      description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming its count only, the calendar no days.',
+      description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming, the Inbox and each project their counts only (no project names), the calendar no days.',
       method: 'publishWidget', payload: JSON.stringify(locked), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar) },
+      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox), projects: projectsExpect(locked.projects) },
+    },
+    'widget-badge.json': {
+      description: 'The app icon badge (ios-app-icon-badge), sent only to a shell that lists badge (the iPhone app; the Android app does not, and ignores it): the Today count of each of the next 7 days for this device\'s Count setting, numbers and dates only, also while locked. The shell sets the icon to the count of the app\'s logical today (dayStart included) on every publication, when the app becomes active and after notifications are allowed; a day with no count leaves the badge as it is.',
+      method: 'publishWidget', payload: JSON.stringify(badgeWidget), now: NOW,
+      expect: { counts: badgeWidget.badge.counts, at: badgeAt(badgeWidget.badge.counts, false) },
+    },
+    'widget-badge-off.json': {
+      description: 'Count set to Off, or signed out: no counts, so the shell clears the badge whatever the day.',
+      method: 'publishWidget', payload: JSON.stringify(badgeOff), now: NOW,
+      expect: { counts: {}, at: badgeAt({}, true) },
     },
     'widget-signed-out.json': {
       description: 'Sign-out: an empty, locked widget.',
       method: 'publishWidget', payload: JSON.stringify(signedOutWidget), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, today: null, dayStart: null, rows: [], more: 0 },
+      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, today: null, dayStart: null, rows: [], more: 0, deadlineDates: false },
     },
   }
 }
@@ -264,7 +322,12 @@ function actions() {
     // A time reminder's buttons in the shell's order (reminder-done-action): Done, Snooze 10 min, Dismiss.
     reminderActions: [
       { id: 'abc', action: 'done' }, { id: 'abc', action: 'snooze' }, { id: 'abc', action: 'dismiss' }, { id: 'r 1/ü', action: 'snooze' },
-    ].map(({ id, action }) => ({ id, action, path: `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}` })),
+      // #2183: the firing the notification showed, so a repeated Done does not complete a later occurrence.
+      { id: 'r-at', action: 'done', at: 1800000000000 },
+    ].map(({ id, action, at }: { id: string; action: string; at?: number }) => {
+      const path = `/?reminder=${encodeURIComponent(id).replace(/%20/g, '+')}&action=${action}${at ? `&at=${at}` : ''}`
+      return { id, action, ...(at ? { at } : {}), path }
+    }),
     taskPaths: ['t1', 't/1'].map((taskId) => ({ taskId, path: `/?task=${encodeURIComponent(taskId)}` })),
     // location-reminders D2: a crossing's notification offers Done (complete the task) and Dismiss.
     locationActions: [
@@ -397,7 +460,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'push']
   const called: string[] = []
@@ -498,15 +561,17 @@ function quickAdd() {
   window.opentodoShell = { bridge: 1, platform: 'android', app: '1.8.0', capabilities: ['background'], backgroundDone: (json?: string) => void done.push(json) }
   backgroundDone({ added: ids.slice(0, 2) })
   backgroundDone({ added: [] })
+  // A run whose notification action was not stored (#2183).
+  backgroundDone({ added: [], failed: true })
   delete window.opentodoShell
   return {
-    description: 'The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply\'s text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills.',
+    description: 'The quick-add notification (android-quick-add-notification): a shell that lists the capability takes quickAddNotification(json) with one of calls (on absent: only read the state and take reply) and answers one of answers; a reply\'s text and a new id become path (text trimmed, at most 500 characters; none when empty), which the web app reads back as add and id in a background run and saves once as the task with that id. The run hands the saved ids to backgroundDone as one of done (absent: nothing saved); a reply not among them is offered again at open, which the visible app only prefills. failed is true when the run\'s notification action was not stored (it failed or did not finish), and the shell runs that action again.',
     capability: 'quick-add-notification' satisfies ShellCapability,
     method: 'quickAddNotification' as const,
     calls: calls.map((json) => ({ json, ...(JSON.parse(json) as object) })),
     answers: ['on', 'off', 'denied'],
     replies,
-    done: done.map((json) => ({ json: json ?? null, added: json ? (JSON.parse(json) as { added: string[] }).added : [] })),
+    done: done.map((json) => { const r = json ? (JSON.parse(json) as { added: string[]; failed?: boolean }) : null; return { json: json ?? null, added: r?.added ?? [], failed: r?.failed ?? false } }),
   }
 }
 
@@ -520,14 +585,130 @@ function scrollTop() {
   }
 }
 
+/**
+ * bridge-contract D8: the `counts` view from the real builder over the fixture's tasks, at noon
+ * local time: signed in with titles, signed in to an encrypted account (no titles), locked, and
+ * an account with no tasks. `expect` is what a shell shows.
+ */
+function countsFixtures(): Record<string, unknown> {
+  const now = new Date(2026, 9, 22, 12, 0)
+  const live = [...tasks, ...inboxed, task('mum', { title: 'Call Mum 📞', due: { date: TODAY, time: '17:45' } }), task('gone', { title: 'Before noon', due: { date: TODAY, time: '11:00' } })]
+  const view = (description: string, c: ShellCounts) => ({
+    description: `The counts view (bridge-contract D8): ${description}`,
+    view: 'counts',
+    data: JSON.stringify(c),
+    expect: { inbox: c.inbox, today: c.today, locked: c.locked, encrypted: c.encrypted ?? false, tabs: c.tabs ?? null, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
+  })
+  return {
+    'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, the first timed task still ahead today with its title, and the order of the tab bar.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: true, tabs: ['today', 'upcoming', 'inbox'] })),
+    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false, encrypted: true })),
+    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true, encrypted: true })),
+    'counts-empty.json': view('no tasks: zero, no next task; the shell shows no badge.', shellCounts(tabCountsOf([], TODAY, 'me', false), [], TODAY, now, { locked: false, titles: true })),
+  }
+}
+
+/**
+ * bridge-contract D4 to D7: messages of the version 2 channel, each way, that a shell and the
+ * web app must read (`messages`, with what each carries), and messages each side drops or
+ * answers `invalid` (`refused`, with why). Strings, as they cross the bridge.
+ */
+function channelFixtures(): Record<string, unknown> {
+  const one = [task('a', { due: { date: TODAY, time: '18:00' } })]
+  const counts = shellCounts(tabCountsOf(one, TODAY, 'me', false), one, TODAY, new Date(2026, 9, 22, 12, 0), { locked: false, titles: false })
+  const m = (from: 'shell' | 'page', message: ShellChannelMessage, carries: string) => ({ from, message: JSON.stringify(message), carries })
+  return {
+    'channel-messages.json': {
+      description: 'Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.',
+      version: 1,
+      messages: [
+        m('shell', { v: 2, id: 'q-1', kind: 'query', name: 'counts' }, 'a one-off read of counts'),
+        m('page', { v: 2, id: 'q-1', kind: 'answer', data: counts as unknown as Record<string, unknown> }, 'the answer to q-1: ShellCounts'),
+        m('shell', { v: 2, id: 's-1', kind: 'subscribe', name: 'counts' }, 'a subscription: an answer, then pushes with the same id'),
+        m('page', { v: 2, id: 's-1', kind: 'answer', seq: 0, data: counts as unknown as Record<string, unknown> }, 'the first value of s-1, seq 0'),
+        m('page', { v: 2, id: 's-1', kind: 'push', name: 'counts', seq: 1, data: { ...counts, today: 2 } as unknown as Record<string, unknown> }, 'a later value of s-1; seq grows by one per push'),
+        m('shell', { v: 2, id: 's-1', kind: 'unsubscribe' }, 'the end of s-1: no more pushes'),
+        m('shell', { v: 2, id: 'q-2', kind: 'query', name: 'agenda' }, 'a view this web app does not know'),
+        m('page', { v: 2, id: 'q-2', kind: 'answer', error: { code: 'invalid', message: 'unknown view agenda' } }, 'the answer to q-2: failed, invalid'),
+        m('page', { v: 2, id: 'q-3', kind: 'answer', error: { code: 'teapot' as 'invalid' } }, 'a failure with a code this shell does not know: failed, no code'),
+        m('page', { v: 2, id: 'e-1', kind: 'event', name: 'ready' }, 'the ready event: no data'),
+        m('page', { v: 2, id: 'e-2', kind: 'event', name: 'navigated', data: { route: '/today', title: 'Today', canGoBack: false } }, 'the navigated event: ShellNavigated'),
+        m('page', { v: 2, id: 'e-3', kind: 'event', name: 'locked', data: { future: true } }, 'the locked event with a field this shell does not know: read as locked'),
+        m('shell', { v: 2, id: 'e-4', kind: 'event', name: 'hidden' }, 'the hidden event from the shell'),
+        // native-chrome-android: the frame's messages.
+        m('shell', { v: 2, id: 'e-5', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } }, 'the frame event: ShellFrame, Native screens on and drawing the chrome'),
+        m('page', { v: 2, id: 'e-6', kind: 'event', name: 'navigated', data: { route: '/task/a', title: 'Call Mum', canGoBack: true, depth: 2, step: 'push', painted: false } }, 'a pushed page, before it is painted: the frame starts its push'),
+        m('page', { v: 2, id: 'e-7', kind: 'event', name: 'navigated', data: { route: '/task/a', title: 'Call Mum', canGoBack: true, depth: 2, step: 'push', painted: true } }, 'the same page painted: the frame lets the snapshot go'),
+        m('page', { v: 2, id: 'e-8', kind: 'event', name: 'chrome', data: { shown: true, minimised: true, add: false } }, 'the chrome event: ShellChrome, the bar minimised by scrolling, no add button on this page'),
+        m('page', { v: 2, id: 'e-9', kind: 'event', name: 'frame-setting', data: { on: false } }, 'the frame-setting event: ShellFrameSetting, turned off in Settings'),
+        m('shell', { v: 2, id: 'i-1', kind: 'intent', name: 'tab', args: { tab: 'inbox', hold: true } }, 'the tab intent: ShellTabPress, a hold on Inbox'),
+        m('shell', { v: 2, id: 'i-2', kind: 'intent', name: 'navigate', args: { route: '/upcoming' } }, 'the navigate intent: ShellNavigate'),
+        m('shell', { v: 2, id: 'i-3', kind: 'intent', name: 'back' }, 'the back intent: no args'),
+        m('shell', { v: 2, id: 'i-4', kind: 'intent', name: 'open-drawer' }, 'the open-drawer intent'),
+        m('shell', { v: 2, id: 'i-5', kind: 'intent', name: 'open-quick-add' }, 'the open-quick-add intent'),
+        m('page', { v: 2, id: 'i-1', kind: 'answer', data: { status: 'applied' } }, 'the answer to i-1: ShellIntentResult'),
+      ],
+    },
+    'channel-refused.json': {
+      description: 'Messages that do not follow the envelope (bridge-contract D4): the receiver acts on none of them. A request among them with a readable id is answered with error invalid; anything else is dropped and counted.',
+      refused: [
+        { message: 'not json', why: 'not JSON' },
+        { message: '[]', why: 'not an object' },
+        { message: JSON.stringify({ v: 1, id: 'x', kind: 'query', name: 'counts' }), why: 'v is not 2' },
+        { message: JSON.stringify({ v: 2, kind: 'query', name: 'counts' }), why: 'no id' },
+        { message: JSON.stringify({ v: 2, id: '', kind: 'query', name: 'counts' }), why: 'an empty id' },
+        { message: JSON.stringify({ v: 2, id: 'x'.repeat(101), kind: 'query', name: 'counts' }), why: 'an id over 100 characters' },
+        { message: JSON.stringify({ v: 2, id: 'x', kind: 'shout', name: 'counts' }), why: 'an unknown kind' },
+        { message: JSON.stringify({ v: 2, id: 'x', kind: 'push', name: 'counts', data: [1] }), why: 'data is not an object' },
+        { message: JSON.stringify({ v: 2, id: 'x', kind: 'push', name: 'counts', seq: 1.5, data: {} }), why: 'seq is not an integer' },
+      ],
+    },
+  }
+}
+
+/**
+ * native-kit D2: the `theme` event for OpenTodo's own themes (the stylesheet's roles, which the
+ * shells' generated table also holds), Solarized on both sides (a palette whose colours the
+ * derivation adapted to pass their contrast pairs), and a user's theme with its own shape and
+ * type on the dark side, forced dark, in compact rows. `expect` names a few roles a shell checks.
+ */
+function themeFixtures(): Record<string, unknown> {
+  const byte = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0')
+  const stylesheet = (kind: 'light' | 'dark'): ShellRoles => {
+    const tokens = modeTokens(css, kind)
+    return Object.fromEntries(NATIVE_ROLES.map((n) => {
+      const c = parseRgba(tokens[n], (k) => tokens[k])
+      return [roleName(n), toHex(c) + (c.a < 1 ? byte(c.a) : '')]
+    }))
+  }
+  const doc = (id: string) => JSON.parse(readFileSync(path.join(__dirname, `theme/builtin/${id}.json`), 'utf8')) as ThemeDocument
+  const applied = (d: ThemeDocument) => ({ ...deriveTheme(d), hash: 'fixture' })
+  const user: ThemeDocument = { opentodoTheme: 1, id: 'night-study', name: 'Night study', author: '', licence: '', kind: 'dark',
+    seeds: { canvas: '#14161c', surface: '#1b1e26', text: '#e6e1d6', accent: '#d9a441' }, shape: { radius: { card: 4 } }, type: { family: 'serif', list: 15 }, titleWeight: 600 }
+  const pick = (r: ShellRoles) => ({ canvas: r.canvas, surface: r.surface, textStrong: r.textStrong, accent: r.accent, onAccent: r.onAccent, p1: r.p1 })
+  const event = (description: string, t: ShellTheme) => ({
+    description: `The theme event (native-kit D2): ${description}`,
+    event: 'theme',
+    data: JSON.stringify(t),
+    expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
+  })
+  return {
+    'theme-default.json': event("OpenTodo Light and Dark, emerald, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
+      nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: stylesheet })),
+    'theme-palette.json': event('Solarized Light and Dark, with the colours the derivation adapted to pass their pairs.',
+      nativeTheme({ themes: { light: applied(doc('solarized-light')), dark: applied(doc('solarized-dark')) }, mode: 'system', density: 'comfortable', shown: 'dark', probe: stylesheet })),
+    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is OpenTodo's.",
+      nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet })),
+  }
+}
+
 afterEach(() => {
   delete window.opentodoShell
 })
 
 describe('Android bridge fixtures', () => {
-  it('are current (mobile/android/app/src/test/resources/bridge)', () => {
+  it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -535,6 +716,58 @@ describe('Android bridge fixtures', () => {
     for (const [name, body] of Object.entries(want)) {
       const file = path.join(dir, name)
       expect(existsSync(file) ? readFileSync(file, 'utf8') : '(missing)', `${name} is out of date: UPDATE_BRIDGE_FIXTURES=1 npx vitest run src/lib/shellBridge.fixture.test.ts`).toBe(body)
+    }
+  })
+
+  it('follow the bridge contract (mobile/contract/schema)', () => {
+    const json = (s: string) => JSON.parse(s) as unknown
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures() }) as [string, { method?: string; payload?: string }][]) {
+      const def = f.method && METHODS[f.method]
+      if (def && f.payload !== undefined) expect(validate(def, json(f.payload)), name).toBeNull()
+    }
+    for (const h of systemBars().handed) expect(validate('ShellSystemBars', json(h.payload))).toBeNull()
+    for (const r of systemBars().refused) expect(validate('ShellSystemBars', r === 'not json' ? r : json(r)), r).not.toBeNull()
+    for (const c of saveFileCalls().calls) expect(validate('ShellFileChunk', json(c))).toBeNull()
+    for (const r of saveFileCalls().refused) expect(validate('ShellFileChunk', r === 'not json' ? r : json(r)), r).not.toBeNull()
+    for (const c of quickAdd().calls) expect(validate('ShellQuickAddRequest', json(c.json))).toBeNull()
+    for (const k of haptics().kinds) expect(validate('ShellHaptic', k)).toBeNull()
+    const push = pushBridge()
+    expect(validate('ShellPushSubscription', push.subscription)).toBeNull()
+    for (const e of push.errors) expect(validate('ShellPushError', e)).toBeNull()
+    for (const st of push.states) expect(validate('ShellPushState', st)).toBeNull()
+    const caps = capabilities()
+    for (const c of [...caps.visibleOnly, ...caps.backgroundOnly, ...caps.both]) expect(validate('ShellCapability', c), c).toBeNull()
+    expect(validate('ShellHaptic', haptics().unknown)).not.toBeNull()
+  })
+
+  it('theme events follow the contract (mobile/contract/schema/theme.json)', () => {
+    for (const [name, f] of Object.entries(themeFixtures()) as [string, { data: string }][]) {
+      const t = JSON.parse(f.data) as ShellTheme
+      expect(validate('ShellTheme', t), name).toBeNull()
+      expect(Object.keys(t.light), name).toEqual(NATIVE_ROLES.map(roleName))
+      expect(Object.keys(t.dark), name).toEqual(NATIVE_ROLES.map(roleName))
+    }
+  })
+
+  it('channel messages and views follow the contract (mobile/contract/schema/channel.json)', () => {
+    for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
+    const ch = channelFixtures()
+    const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null
+    for (const { message } of (ch['channel-messages.json'] as { messages: { message: string }[] }).messages) {
+      const msg = JSON.parse(message) as ShellChannelMessage
+      // An unknown error code is the one tolerated difference: it reads as absent.
+      const strict = msg.error && !known(msg.error.code) ? { ...msg, error: { ...msg.error, code: undefined } } : msg
+      expect(validate('ShellChannelMessage', JSON.parse(JSON.stringify(strict))), message).toBeNull()
+      const entry = msg.name ? (msg.kind === 'event' ? CHANNEL.events : CHANNEL.views)[msg.name] : undefined
+      if (entry?.data && msg.data && !('future' in msg.data)) expect(validate(entry.data, msg.data), message).toBeNull()
+      const intent = msg.kind === 'intent' ? CHANNEL.intents[msg.name!] : undefined
+      if (msg.kind === 'intent') expect(intent, message).toBeDefined()
+      if (intent?.args) expect(validate(intent.args, msg.args), message).toBeNull()
+    }
+    for (const { message, why } of (ch['channel-refused.json'] as { refused: { message: string; why: string }[] }).refused) {
+      let v: unknown
+      try { v = JSON.parse(message) } catch { continue }
+      expect(validate('ShellChannelMessage', v), why).not.toBeNull()
     }
   })
 
@@ -574,7 +807,7 @@ describe('Android bridge fixtures', () => {
 
   it('every address the shell opens is read back by the web app', () => {
     const a = actions()
-    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action })
+    for (const r of [...a.reminderActions, ...a.locationActions]) expect(shellUrlAction(new URL(r.path, 'https://x').search)).toEqual({ kind: 'reminder', id: r.id, action: r.action, ...('at' in r ? { at: r.at } : {}) })
     expect(shellUrlAction(new URL(a.quickAdd.path, 'https://x').search)).toEqual({ kind: 'add', text: '' })
     for (const c of a.completePaths) {
       const on = Object.fromEntries(c.taskIds.filter((t) => t.includes('@')).map((t) => t.split('@')))

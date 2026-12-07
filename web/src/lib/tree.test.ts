@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { getMeta, setMeta, useDatabase } from './db'
 import { applyOps, createSubtask, createTask, resetDeviceId, setTaskCompleted } from './ops'
 import {
-  buildProjectTree, descendantIds, expandAncestorsOf, getCollapsedProjects, isDescendant as isProjectDescendant,
+  buildProjectTree, descendantIds, expandAncestorsOf, getCollapsedProjects, projectAncestors,
   rollUpCounts, setCollapsedProjects, toggleCollapsedProject, type ProjectTree,
 } from './projects'
 import { breadcrumbOf, buildTaskTree, progressOf } from './subtasks'
@@ -74,6 +74,17 @@ describe('buildTree', () => {
     expect(new Set(results).size).toBe(1)
     // Y's parent change is newer, so Y is shown at the top level with X beneath it.
     expect(JSON.parse(results[0])).toEqual([['Y', 0, null], ['X', 1, 'Y']])
+  })
+
+  it('lists the ancestors the sidebar nests a project under: archived parents and cycles end the path', () => {
+    const ids = (id: string, items: Project[]) => projectAncestors(id, items).map((p) => p.id)
+    const items = [project('work', null), project('hiring', 'work'), project('interviews', 'hiring')]
+    expect(ids('interviews', items)).toEqual(['hiring', 'work'])
+    expect(ids('interviews', [items[0], project('hiring', 'work', { archived: true }), items[2]])).toEqual([])
+    // X's parent pointer is the newest, so the sidebar puts X on top and Y under it.
+    const loop = [project('X', 'Y', { _clock: { parent_id: { ts: 200, device: 'B' } } }), project('Y', 'X', { _clock: { parent_id: { ts: 100, device: 'A' } } })]
+    expect(ids('X', loop)).toEqual([])
+    expect(ids('Y', loop)).toEqual(['X'])
   })
 
   it('breaks a three-member cycle and keeps its tail reachable', () => {
@@ -202,9 +213,9 @@ describe('buildProjectTree', () => {
   it('answers descendant questions over the raw pointers', () => {
     const items = [project('work', null), project('clientA', 'work'), project('q4', 'clientA'), project('home', null)]
     expect([...descendantIds('work', items)].sort()).toEqual(['clientA', 'q4'])
-    expect(isProjectDescendant('q4', 'work', items)).toBe(true)
-    expect(isProjectDescendant('work', 'work', items)).toBe(true)
-    expect(isProjectDescendant('home', 'work', items)).toBe(false)
+    expect(isDescendant('q4', 'work', items)).toBe(true)
+    expect(isDescendant('work', 'work', items)).toBe(true)
+    expect(isDescendant('home', 'work', items)).toBe(false)
   })
 
   it('concurrent moves form a cycle: identical output for both op orders, newest parent clock on top', async () => {

@@ -10,6 +10,7 @@ import { listState } from './listActions'
 import { navigate, parseRoute } from './router'
 import { selectTask } from './signals'
 import { resettable } from '../lib/moduleState'
+import { taskOpening } from './taskOpenHooks'
 
 export interface TaskTrail {
   /** The address the task was opened from (path, query and hash). */
@@ -35,6 +36,8 @@ const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((fn) => fn())
 
 const TASK_PATH = /^\/task\//
+/** The task page shown last, for a return by the system's Back. */
+let shownTask = ''
 
 function content(): HTMLElement | null {
   return typeof document === 'undefined' ? null : document.getElementById('content')
@@ -44,6 +47,9 @@ function content(): HTMLElement | null {
 function pageLabel(): string {
   if (typeof document === 'undefined') return ''
   const el = document.querySelector<HTMLElement>('[data-page-title]') ?? document.querySelector<HTMLElement>('[data-phone-title]')
+  // A view's heading is "Views" and the name in separate elements: keep a space between them.
+  const crumb = el?.querySelector<HTMLElement>('[data-views-crumb]')
+  if (crumb) return [...crumb.children].map((c) => c.textContent?.trim()).filter(Boolean).join(' ')
   return el?.textContent?.trim() ?? ''
 }
 
@@ -76,6 +82,7 @@ interface PageEntry { taskTrail?: number; taskStep?: number }
  * list to return to when the task is opened from somewhere that is not one.
  */
 export function openTaskPage(id: string, origin?: { from: string; label?: string }, step = false): void {
+  taskOpening()
   const here = currentAddress()
   if (TASK_PATH.test(here)) {
     if (origin) trail = { from: origin.from, label: origin.label ?? '', ids: [], scroll: 0, list: true, depth: 0 }
@@ -154,7 +161,18 @@ export function leaveTaskPage(id: string, fallback: () => void): void {
  * dropped once the user goes anywhere other than a task page.
  */
 export function settleTrail(address: string): void {
-  if (trail && !TASK_PATH.test(address)) { trail = null; emit() }
+  if (TASK_PATH.test(address)) shownTask = decodeURIComponent(address.slice('/task/'.length).split(/[/?#]/)[0])
+  const t = trail
+  if (t && !TASK_PATH.test(address)) {
+    trail = null
+    emit()
+    // The system's Back (Android's gesture, the browser's button) to the list the task
+    // was opened from: the same return as the page's own Back (GitHub issue #2121).
+    if (!returning && address === t.from) {
+      if (t.list && shownTask) selectTask.set(shownTask)
+      restoreScroll(t.scroll, shownTask)
+    }
+  }
   const r = returning
   if (!r) return
   returning = null
@@ -179,6 +197,18 @@ function restoreScroll(top: number, id: string): void {
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
+}
+
+/**
+ * Whether the page now at `address` is the end of a task page's return to it: the page's
+ * own back (`leaveTaskPage`) or the browser's Back to the address the task was opened
+ * from, read while that page renders, before the shell settles the trail. A page that
+ * restores something of its own on return (Statistics focusing the opened entry,
+ * statistics-time-entries D4) asks this instead of keeping its own guess.
+ */
+export function returningTo(address: string): boolean {
+  if (returning) return returning.from === address
+  return !!trail && trail.from === address
 }
 
 export function taskTrail(): TaskTrail | null {

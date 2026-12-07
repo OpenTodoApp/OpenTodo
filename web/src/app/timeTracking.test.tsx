@@ -110,6 +110,30 @@ describe('the y key in Today (time-tracking "Start and stop from the web app")',
     expect(r.container.querySelector('[data-page-meta]')!.textContent).toContain('3h planned · 1h 20m tracked')
   })
 
+  it("Today's tracked total is a link to Statistics on Today; the planned half stays text (statistics-time-entries D7)", async () => {
+    const a = await createTask({ title: 'Plan', due: { date: '2026-10-14' }, estimate_minutes: 180 })
+    await logTime(a, new Date(2026, 9, 14, 9, 0).getTime(), new Date(2026, 9, 14, 10, 20).getTime())
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    await waitFor(() => !!r.container.querySelector('[data-page-meta] [data-tracked-link]'), 'the link')
+    const link = r.container.querySelector<HTMLAnchorElement>('[data-page-meta] [data-tracked-link]')!
+    expect(r.container.querySelector('[data-page-meta]')!.textContent).toContain('3h planned · 1h 20m tracked')
+    expect(link.textContent).toBe('1h 20m tracked')
+    expect(link.getAttribute('href')).toBe('/stats?period=today')
+    expect(link.className).toContain('lead-link')
+    expect(r.container.querySelectorAll('[data-page-meta] a')).toHaveLength(1)
+    await click(link)
+    expect(location.pathname + location.search).toBe('/stats?period=today')
+    await r.unmount()
+  })
+
+  it('No link while nothing is tracked today', async () => {
+    await createTask({ title: 'Plan', due: { date: '2026-10-14' }, estimate_minutes: 180 })
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    await waitFor(() => !!r.container.querySelector('[data-page-meta]')?.textContent?.includes('3h planned'), 'the planned figure')
+    expect(r.container.querySelector('[data-tracked-link]')).toBeNull()
+    await r.unmount()
+  })
+
   it('Triage keeps its key: y parks the task in Someday and starts no entry', async () => {
     const id = await createTask({ title: 'Inbox thing' })
     const r = await render(<TriageView />)

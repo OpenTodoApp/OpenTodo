@@ -162,6 +162,14 @@ const (
 	// design D1): 1 to MaxMemoryText characters after trimming, on one line, or
 	// an encrypted account's ciphertext string in its place.
 	kMemoryText
+	// kRequester is a desk request's requester (OpenSpec change desk-forms,
+	// design D1): null, ciphertext, or {name, email} checked in forms.go.
+	kRequester
+	// kFormFields is a request form's field list and kFormPresets its presets
+	// (desk-forms D3): whole values checked in forms.go; the field list may be
+	// ciphertext, the presets may be null.
+	kFormFields
+	kFormPresets
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -215,6 +223,9 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kObjectivePeriod: checkObjectivePeriod,
 	kRadius:          orNull(checkRadius),
 	kMemoryText:      checkMemoryText,
+	kRequester:       orNull(checkRequester),
+	kFormFields:      checkFormFields,
+	kFormPresets:     orNull(checkFormPresets),
 }
 
 // checkRadius accepts a whole number of metres from MinReminderRadius to
@@ -231,7 +242,7 @@ func checkRadius(raw json.RawMessage) error {
 // characters after trimming, or ciphertext (plan-objectives D1).
 func checkObjectiveTitle(raw json.RawMessage) error {
 	var v string
-	if err := json.Unmarshal(raw, &v); err != nil || isNullValue(raw) {
+	if err := json.Unmarshal(raw, &v); err != nil || IsNull(raw) {
 		return errors.New("must be a string")
 	}
 	if e2ee.IsCiphertext(v) {
@@ -248,7 +259,7 @@ func checkObjectiveTitle(raw json.RawMessage) error {
 // after trimming, or ciphertext (assistant-memory D1).
 func checkMemoryText(raw json.RawMessage) error {
 	var v string
-	if err := json.Unmarshal(raw, &v); err != nil || isNullValue(raw) {
+	if err := json.Unmarshal(raw, &v); err != nil || IsNull(raw) {
 		return errors.New("must be a string")
 	}
 	if e2ee.IsCiphertext(v) {
@@ -266,7 +277,7 @@ func checkMemoryText(raw json.RawMessage) error {
 func checkObjectivePeriod(raw json.RawMessage) error {
 	var v string
 	_ = json.Unmarshal(raw, &v)
-	if p, ok := sector.Parse(v); !ok || isNullValue(raw) || p.Kind == sector.Month {
+	if p, ok := sector.Parse(v); !ok || IsNull(raw) || p.Kind == sector.Month {
 		return errors.New(`must be a quarter "YYYY-Qn" or an ISO week "YYYY-Www"`)
 	}
 	return nil
@@ -275,7 +286,7 @@ func checkObjectivePeriod(raw json.RawMessage) error {
 // checkSector accepts "" or a valid time sector (time-sectors D1); null is refused.
 func checkSector(raw json.RawMessage) error {
 	var v string
-	if err := json.Unmarshal(raw, &v); err != nil || isNullValue(raw) || sector.Check(v) != nil {
+	if err := json.Unmarshal(raw, &v); err != nil || IsNull(raw) || sector.Check(v) != nil {
 		return errors.New(`must be "" or a time sector "YYYY-Www", "YYYY-MM" or "YYYY-Qn"`)
 	}
 	return nil
@@ -294,12 +305,10 @@ func checkThemeDoc(raw json.RawMessage) error {
 	return nil
 }
 
-func isNullValue(raw json.RawMessage) bool { return string(raw) == "null" }
-
 // orNull accepts JSON null and otherwise runs check.
 func orNull(check func(json.RawMessage) error) func(json.RawMessage) error {
 	return func(raw json.RawMessage) error {
-		if isNullValue(raw) {
+		if IsNull(raw) {
 			return nil
 		}
 		return check(raw)
@@ -342,7 +351,7 @@ func checkNullableNumber(raw json.RawMessage) error {
 // null (OpenSpec change habits: a non-boolean flag is invalid).
 func checkBool(raw json.RawMessage) error {
 	var b bool
-	if err := json.Unmarshal(raw, &b); err != nil || isNullValue(raw) {
+	if err := json.Unmarshal(raw, &b); err != nil || IsNull(raw) {
 		return errors.New("must be a boolean")
 	}
 	return nil
@@ -386,7 +395,7 @@ var EnergyLevels = []string{"deep", "medium", "low"}
 
 func checkEnergy(raw json.RawMessage) error {
 	var e string
-	if err := json.Unmarshal(raw, &e); err != nil || isNullValue(raw) || (e != "" && !slices.Contains(EnergyLevels, e)) {
+	if err := json.Unmarshal(raw, &e); err != nil || IsNull(raw) || (e != "" && !slices.Contains(EnergyLevels, e)) {
 		return errors.New(`must be "", "deep", "medium" or "low"`)
 	}
 	return nil
@@ -405,7 +414,7 @@ func checkClock(raw json.RawMessage) error {
 // (focus-session-readable D2).
 func checkFocusSession(raw json.RawMessage) error {
 	var n int64
-	if err := json.Unmarshal(raw, &n); err != nil || isNullValue(raw) || n < 0 || n > MaxFocusSession {
+	if err := json.Unmarshal(raw, &n); err != nil || IsNull(raw) || n < 0 || n > MaxFocusSession {
 		return fmt.Errorf("must be an integer from 0 to %d", MaxFocusSession)
 	}
 	return nil
@@ -421,7 +430,7 @@ func checkWeekdays(raw json.RawMessage) error {
 		return nil
 	}
 	seen := map[string]bool{}
-	for _, d := range strings.Split(w, ",") {
+	for d := range strings.SplitSeq(w, ",") {
 		if len(d) != 1 || d[0] < '1' || d[0] > '7' || seen[d] {
 			return errors.New(`must be "" or a comma list of distinct weekdays 1 to 7`)
 		}
@@ -584,7 +593,7 @@ func checkNullableText(raw json.RawMessage) error {
 
 func checkDoc(raw json.RawMessage) error {
 	var s string
-	if err := json.Unmarshal(raw, &s); isNullValue(raw) || err != nil || !ValidDoc(s) {
+	if err := json.Unmarshal(raw, &s); IsNull(raw) || err != nil || !ValidDoc(s) {
 		return fmt.Errorf(`must be "" or a document envelope "<format>:v<n>:<base64>" of at most %d characters`, MaxDocBytes)
 	}
 	return nil

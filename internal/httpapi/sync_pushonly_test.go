@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"bufio"
-	"context"
 	"net/http"
 	"strings"
 	"testing"
@@ -23,15 +22,14 @@ func TestPushOnlyAppliesWithoutPulling(t *testing.T) {
 	se := newShareEnv(t)
 	alice := se.alice
 	// History the push-only device must not receive.
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		resp, out := alice.do("POST", "/api/v1/tasks", map[string]any{"title": "Old"})
 		alice.mustStatus(resp, 201, out)
 	}
 	_, head, _ := syncAll(alice, "W", 0)
 
 	// Another device listens on the event stream.
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	req, _ := http.NewRequestWithContext(ctx, "GET", alice.srv.URL+"/api/v1/sync/events?device=W", nil)
 	stream, err := alice.client.Do(req)
 	if err != nil {

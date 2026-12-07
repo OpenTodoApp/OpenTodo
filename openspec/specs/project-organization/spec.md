@@ -348,18 +348,18 @@ A project MAY carry an icon from the icon catalogue (`design-system` "Icon catal
 - **THEN** the field is ignored and the project renders with its dot as before
 
 ### Requirement: Pin a project
-Every project menu (the sidebar row, the project header, the All projects page) SHALL offer a checkable "Pin to sidebar" that adds the project to, or removes it from, the user's favourites. The project SHALL stay in the Projects tree either way. Pinning SHALL be a change to the user's own preference, never to the project, so members of a shared project do not see each other's pins.
+Every project menu (the sidebar row, the project header, the All projects page) SHALL offer "Pin to sidebar", or "Unpin from sidebar" while the project is pinned, with the pin icon (`action-menus` "Stateful items show their state"), that adds the project to, or removes it from, the user's favourites. The project SHALL stay in the Projects tree either way. Pinning SHALL be a change to the user's own preference, never to the project, so members of a shared project do not see each other's pins.
 
 #### Scenario: Pin from the header
-- **WHEN** the user opens a project's header menu and checks "Pin to sidebar"
-- **THEN** the project appears in the Favourites group with its count, the item reads as checked in every menu of that project, and the project is still listed in the tree
+- **WHEN** the user opens a project's header menu and chooses "Pin to sidebar"
+- **THEN** the project appears in the Favourites group with its count, every menu of that project offers "Unpin from sidebar", and the project is still listed in the tree
 
 #### Scenario: Shared project pinned by one member
 - **WHEN** Ada pins a project shared with Bob
 - **THEN** Bob's sidebar is unchanged and no project operation is written
 
 ### Requirement: All projects page
-The app SHALL offer an All projects page at `/projects`, reachable with `g Shift+P`, from the palette and from an "All" action on the Projects header, using the page template: Active and Archived tabs with their counts, a find field that narrows the tree keeping ancestors, New project and From a template as actions, and the projects as a table. The table SHALL keep the project tree (sub-projects indented under their parent, fold and unfold, Collapse all and Expand all in the page menu) and SHALL show for each project its name with icon and colour, its health (statistics "Project health") with its detail, its progress as a ring and a percentage, its open task count, its next due date in the danger colour when it is before today, the members of a shared project as avatars (up to three, then "+n"), when it last changed, and its menu; a click anywhere on a row SHALL open the project. A row's figures SHALL follow the sidebar's rule: a folded row includes its live, unarchived sub-projects, an expanded row only its own tasks. A note under the table SHALL say that health is worked out on the device. Every column but People SHALL sort by its header among siblings, so the tree stays a tree: the first activation in the column's natural direction (health from the most urgent, last change from the newest, the others ascending), the second reversed, the third back to the user's own order, with missing values last in both directions and the sorted column marked for assistive technology; the sort lasts while the page is open. The rows SHALL be reachable by keyboard: Up and Down (and `j`, `k`), Home and End move between rows, Left folds a row or moves to its parent, Right unfolds it, Enter opens the project, and Down from the find field enters the table. The table SHALL drop columns from its end as it narrows (Updated under 68 rem, People under 60 rem, Progress under 52 rem, Next due under 44 rem, Open and the health detail under 36 rem), so a phone shows the name and the health word without scrolling sideways; when the table is narrower than 18 rem (a phone with a large text size), the health word SHALL move under the project name and its column SHALL be hidden, so the name keeps its width. Where the health detail is dropped, the health word SHALL still say why: it SHALL show the detail in a tooltip on hover and keyboard focus and in place under the word on a tap, without opening the project, and assistive technology SHALL read the detail at every width. The page SHALL render from local data, work offline, and update live after sync.
+The app SHALL offer an All projects page at `/projects`, reachable with `g Shift+P`, from the palette and from an "All" action on the Projects header, using the page template: Active and Archived tabs with their counts while a project is archived (without one, the active list alone), a find field that narrows the tree keeping ancestors, New project and From a template as actions (below 768 px New project as the bar's one add and From a template in the page's menu), and the projects as a table. The table SHALL keep the project tree (sub-projects indented under their parent, fold and unfold, Collapse all and Expand all in the page menu) and SHALL show for each project its name with icon and colour, its health (statistics "Project health") with its detail, its progress as a ring and a percentage, its open task count, its next due date in the danger colour when it is before today, the members of a shared project as avatars (up to three, then "+n"), when it last changed, and its menu; a click anywhere on a row SHALL open the project. A row's figures SHALL follow the sidebar's rule: a folded row includes its live, unarchived sub-projects, an expanded row only its own tasks. A note under the table SHALL say that health is worked out on the device. Every column but People SHALL sort by its header among siblings, so the tree stays a tree: the first activation in the column's natural direction (health from the most urgent, last change from the newest, the others ascending), the second reversed, the third back to the user's own order, with missing values last in both directions and the sorted column marked for assistive technology; the sort lasts while the page is open. The rows SHALL be reachable by keyboard: Up and Down (and `j`, `k`), Home and End move between rows, Left folds a row or moves to its parent, Right unfolds it, Enter opens the project, and Down from the find field enters the table. The table SHALL drop columns from its end as it narrows (Updated under 68 rem, People under 60 rem, Progress under 52 rem, Next due under 44 rem, Open, Health and the health detail under 36 rem), so a phone shows the name without scrolling sideways; under 36 rem the health word SHALL move under the project name, the Health column and the visible header row SHALL be hidden, so the name keeps the row's width. Where the health detail is dropped, the health word SHALL still say why: it SHALL show the detail in a tooltip on hover and keyboard focus and in place under the word on a tap, without opening the project, and assistive technology SHALL read the detail at every width. The page SHALL render from local data, work offline, and update live after sync.
 
 #### Scenario: Find a project
 - **WHEN** the user presses `g Shift+P` and types "des"
@@ -391,7 +391,7 @@ The app SHALL offer an All projects page at `/projects`, reachable with `g Shift
 
 #### Scenario: Phone width
 - **WHEN** the page is opened at 360 px wide
-- **THEN** each row shows the project's name and its health word, no column is cut and the page does not scroll sideways
+- **THEN** each row shows the project's name across the row with its health word under it, no header row and no tabs while nothing is archived, and the page does not scroll sideways
 
 #### Scenario: Why on a phone
 - **WHEN** the page is opened at 360 px wide and the user taps "Overdue" on Home renovation's row
@@ -572,15 +572,15 @@ Where a project picker displays a colour dot next to a project name, it SHALL di
 - **THEN** the option retains its existing symbol and selection behaviour
 
 ### Requirement: The sidebar's project menu
-A project's menu in the sidebar, in the Projects tree and in Favourites, SHALL be the project header's menu: the same items for the person's role, with the same handlers, confirmations and dialogs, led by the header's Share button as Share project (Members for a role that only sees the members), which opens the same Share dialog, and followed by Move up and Move down for the row where the person may reorder it. A right-click on a sidebar row that has a menu SHALL open that menu and suppress the browser's own, except in a text field (the inline rename) and over selected text; a right-click raised by touch SHALL be suppressed and left to the touch hold. Archiving or deleting a project from the sidebar SHALL go to the Inbox only when that project's page is open, and leave any other page as it is. The All projects page keeps its own row menu.
+A project's menu in the sidebar, in the Projects tree and in Favourites, SHALL be the project header's menu: the same items for the person's role, with the same handlers, confirmations and dialogs, led by the header's Share button as Share project (Members for a role that only sees the members), which opens the same Share dialog, and with Move up and Move down for the row, where the person may reorder it and the row can go, in their place in the order of every object menu (`action-menus`), after Pin to sidebar. A right-click on a sidebar row that has a menu SHALL open that menu and suppress the browser's own, except in a text field (the inline rename) and over selected text; a right-click raised by touch SHALL be suppressed and left to the touch hold. Archiving or deleting a project from the sidebar SHALL go to the Inbox only when that project's page is open, and leave any other page as it is. The All projects page keeps its own row menu.
 
 #### Scenario: The whole menu from the sidebar
-- **WHEN** the owner right-clicks a project in the sidebar
-- **THEN** its menu opens with Share project and the header's items (Duplicate, Save as template, Fields, Move to, Rename, Icon, Archive, Delete, Activity, History, Routines, Display mode, the colours) and Move up and Move down, and the browser's menu does not appear
+- **WHEN** the owner right-clicks the second of three projects in the sidebar
+- **THEN** its menu opens with Share project, then Rename, Appearance… and Pin to sidebar, Move up and Move down, and the header's other items (Move to, Duplicate, Save as template, Fields, Activity, History, Routines, Display mode, Archive, Delete last), and the browser's menu does not appear
 
 #### Scenario: The same role rules
 - **WHEN** an editor of a shared project opens its sidebar menu
-- **THEN** it offers what the header offers an editor, without Rename, Icon, the colours, Archive or Delete
+- **THEN** it offers what the header offers an editor, without Rename, Appearance…, Archive or Delete
 
 #### Scenario: Share from the sidebar
 - **WHEN** the owner chooses Share project in a sidebar project's menu
@@ -641,3 +641,80 @@ Wherever the app heads or names the place of tasks without a project, it SHALL s
 #### Scenario: Inbox tasks keep the Inbox heading
 - **WHEN** the Anytime view lists two tasks without a project, neither scheduled
 - **THEN** their group is headed "Inbox"
+
+### Requirement: The path above a sub-project
+From 768 px, a sub-project's page header SHALL show the projects above it before its name, in the same pattern as a task's path: the top-level project first, then the parents down to the nearest one, each followed by a chevron, then the sub-project's mark and name as the page's title, which can still be renamed there. Every project above SHALL be reachable from the path by pointer and by keyboard: the top-level project and the nearest parent are steps that open their project with a click, Enter or Space, and two or more projects between them fold into one "…" menu button whose items open them, as a task's parents in between do. The path SHALL be a navigation landmark named "Project path" and SHALL read from the start of the line in a right-to-left language, its chevrons pointing along it. A top-level project's header SHALL be as before, with no path. The path SHALL name the projects the sidebar nests the sub-project under: a missing, deleted or archived parent ends it, and a cycle from concurrent moves breaks where the sidebar breaks it, so no project is shown as its own ancestor. It is derived from local data, so it is correct offline and follows a project moved on another device once that syncs, without a reload; it writes nothing.
+
+#### Scenario: Three levels
+- **WHEN** the user opens "Client A", under "Halloween" under "Clients", in a 1280 px window
+- **THEN** the header reads "Clients › Halloween › Client A" with "Client A" as the title, and activating "Halloween" opens Halloween, whose header reads "Clients › Halloween"
+
+#### Scenario: Four levels
+- **WHEN** "Clients" is itself under "Work" and the user opens "Client A"
+- **THEN** the header reads "Work › … › Halloween › Client A", and the "…" menu lists "Clients"
+
+#### Scenario: By keyboard
+- **WHEN** focus is before the header of that four-level "Client A" and the user presses Tab
+- **THEN** focus reaches "Work", the "…" button, "Halloween" and the name "Client A" in that order; Enter on "…" opens the menu with "Clients" focused, and Enter there opens Clients
+
+#### Scenario: A top-level project
+- **WHEN** the user opens "Clients", which has no parent
+- **THEN** the header shows its mark and name as before, with no path
+
+#### Scenario: Right to left
+- **WHEN** the app is in Arabic and the user opens "Client A"
+- **THEN** the path starts at the right edge with "Clients", its chevrons point to the left, and Tab moves through it from right to left
+
+#### Scenario: Moved on another device
+- **WHEN** "Client A" is open and another device moves "Halloween" under "Seasonal", which syncs
+- **THEN** the header reads "Seasonal › Halloween › Client A" without a reload
+
+#### Scenario: A parent that is gone
+- **WHEN** "Halloween" is deleted while "Client A" still names it as parent
+- **THEN** "Client A" shows no path, as it shows at the top level of the sidebar
+
+#### Scenario: An archived parent
+- **WHEN** "Halloween" is archived while "Client A" is not
+- **THEN** "Client A" shows no path, as it shows at the top level of the sidebar
+
+#### Scenario: A cycle from concurrent moves
+- **WHEN** one device puts "Halloween" under "Client A" while another puts "Client A" under "Halloween", and the sidebar shows "Client A" on top with "Halloween" under it
+- **THEN** "Client A" shows no path and "Halloween" reads "Client A › Halloween"
+
+### Requirement: Needs a next action setting
+A project SHALL have an additive boolean field `no_next_action`, false by default, shown as the setting "Needs a next action", which is on while the field is false. While it is off, the project follows method-views "Projects that need no next action are not flagged"; its tasks are listed, counted, dated and reminded exactly as before.
+
+Sync and storage:
+- It SHALL be written as an ordinary project operation, applied locally at once (offline too), synced to every member of a shared project, and converge by last-writer-wins.
+- A missing value SHALL read as false. It is not user-written content and is never encrypted.
+- It SHALL be included in the JSON export.
+
+Where it is set:
+- The project menu (page header, sidebar and the All projects row menu) SHALL offer "Needs a next action" as a check item. In `lists` mode it SHALL be shown only while the setting is off.
+- The command palette SHALL offer "Doesn't need a next action" or, while it is off, "Needs a next action" for each project.
+- The Loop home's Place move SHALL offer "Doesn't need a next action" on each project it lists.
+- Each choice SHALL write one operation and offer Undo. In a shared project only those who may change the project's other fields (owner and admins) SHALL be offered it.
+
+Through the API:
+- The `projects` collection SHALL accept `no_next_action` on create and patch under the same authentication and role rules, refusing a value that is not a boolean with `400 invalid_input`, and every representation SHALL carry it (`false` when unset).
+- The agent tools' `update_project` SHALL accept it, and project output SHALL carry it.
+
+#### Scenario: Turn it off from the project menu
+- **WHEN** the owner of "Family" unchecks "Needs a next action" in its menu while offline
+- **THEN** one operation is written, a toast offers Undo, "Family" leaves Place at once, and the change reaches the other members after the next sync
+
+#### Scenario: An editor
+- **WHEN** an editor of the shared project "Family" opens its menu
+- **THEN** "Needs a next action" is not offered
+
+#### Scenario: Refused over REST
+- **WHEN** a client patches a project with `{"no_next_action": "yes"}`
+- **THEN** the server answers `400 invalid_input` and nothing is written
+
+#### Scenario: Without authentication
+- **WHEN** a request patches `no_next_action` without a session or token
+- **THEN** the server answers `401` and nothing is written
+
+#### Scenario: Through the agent tools
+- **WHEN** an assistant calls `update_project` with `no_next_action: true` for "Family"
+- **THEN** the field is written as one operation and `list_projects` returns `no_next_action: true` for it

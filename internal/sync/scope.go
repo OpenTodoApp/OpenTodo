@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Scopes (OpenSpec change `project-sharing`, design D1): every op and every
@@ -125,17 +127,26 @@ func CanWrite(role, entity, field string) bool {
 	case RoleAdmin:
 		// Only the owner deletes a shared project or moves it to another of
 		// their workspaces (OpenSpec change workspaces, design D12).
-		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" || (entity == "project" && field != "deleted_at" && field != "workspace_id")
+		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" || entity == "form" || (entity == "project" && field != "deleted_at" && field != "workspace_id")
 	case RoleEditor:
 		// Editors may write the project's note but nothing else of the project
 		// (OpenSpec change project-notes, design D2), except the reusable-list
 		// switches, which shape how they add items (reusable-lists D1). Editors
-		// and admins write the project's routines (routines-shared D2).
+		// and admins write the project's routines (routines-shared D2). A
+		// desk's form is theirs too, except what it does with a visitor
+		// (desk-forms D4): only those who publish its link set those.
 		return entity == "task" || entity == "section" || entity == "field" || entity == "note" || entity == "rule" ||
+			(entity == "form" && !formPublishField[field]) ||
 			(entity == "project" && (field == "description" || field == "notes_doc" || field == "reusable" || field == "aisles"))
 	}
 	return false
 }
+
+// formPublishField names a form's fields that shape what its public link does
+// with a visitor: where they go after sending, which sites may embed the form,
+// what every request starts with and whether visitors may upload files
+// (desk-forms D4). Like the link itself, only the owner and admins write them.
+var formPublishField = map[string]bool{"redirect_url": true, "origins": true, "presets": true, "attachments": true}
 
 // resolver decides the scope of each incoming op (design D2) inside the batch
 // transaction and caches what it learns.
@@ -160,14 +171,14 @@ type resolver struct {
 	// batchNotes: the notes this batch writes (a note attachment may arrive with its note).
 	batchNotes   map[string]bool
 	batchComment map[string]*batchComment
-	comments     map[string]*commentState
+	comments     map[string]*childState
 	// allowComment counts one comment creation against the author's rate limit;
 	// nil means unlimited.
 	allowComment func() bool
 	// Attachments (attachments.go): creation fields per new attachment, what is
 	// known about each attachment id, and the per-file size limit (0 = none).
 	batchAttachment map[string]*batchAttachment
-	attachments     map[string]*attachmentState
+	attachments     map[string]*childState
 	attachmentLimit int64
 	// attachmentQuota is the per-account quota in bytes (0 = none), checked when
 	// a removed attachment is restored (attachment_quota.go).
@@ -180,7 +191,7 @@ type resolver struct {
 	// Time entries (timeentries.go): creation fields per new entry and what is
 	// known about each entry id.
 	batchTimeEntry map[string]*batchTimeEntry
-	timeEntries    map[string]*timeEntryState
+	timeEntries    map[string]*childState
 	// Habit tallies (habittally.go): the key fields per new tally, and
 	// what is known about each tally id.
 	batchTally map[string]*tallyKey
@@ -210,9 +221,9 @@ type resolver struct {
 func newResolver(ctx context.Context, tx querier, acc *access, ops []Op) *resolver {
 	r := &resolver{ctx: ctx, tx: tx, acc: acc, shared: map[string]bool{}, childScope: map[string]string{}, batchProject: map[string]Op{}, assignable: map[string]bool{},
 		claims: map[string]bool{}, misplaced: map[string]bool{}, workspaces: map[string]bool{},
-		batchTasks: map[string]bool{}, batchNotes: map[string]bool{}, batchComment: map[string]*batchComment{}, comments: map[string]*commentState{},
-		batchAttachment: map[string]*batchAttachment{}, attachments: map[string]*attachmentState{},
-		batchTimeEntry: map[string]*batchTimeEntry{}, timeEntries: map[string]*timeEntryState{},
+		batchTasks: map[string]bool{}, batchNotes: map[string]bool{}, batchComment: map[string]*batchComment{}, comments: map[string]*childState{},
+		batchAttachment: map[string]*batchAttachment{}, attachments: map[string]*childState{},
+		batchTimeEntry: map[string]*batchTimeEntry{}, timeEntries: map[string]*childState{},
 		batchTally: map[string]*tallyKey{}, tallies: map[string]*tallyState{}}
 	for _, op := range ops {
 		r.noteComment(op)
@@ -243,7 +254,7 @@ func newResolver(ctx context.Context, tx querier, acc *access, ops []Op) *resolv
 // tasks (project-sharing D2) and sections (board-view: a section of a shared
 // project lives in that project's scope), and routines (routines-shared D1:
 // a rule with a project_id; null keeps it personal).
-var projectChild = map[string]bool{"task": true, "section": true, "field": true, "note": true, "rule": true}
+var projectChild = map[string]bool{"task": true, "section": true, "field": true, "note": true, "rule": true, "form": true}
 
 func (r *resolver) projectShared(pid string) (bool, error) {
 	if v, ok := r.shared[pid]; ok {
@@ -261,7 +272,7 @@ func (r *resolver) projectShared(pid string) (bool, error) {
 // scopeOfProject is where a project's data lives: its own scope once shared,
 // otherwise the author's personal scope (null = Inbox = personal).
 func (r *resolver) scopeOfProject(raw json.RawMessage) (string, error) {
-	pid := idValue(raw)
+	pid := StringOf(raw)
 	if pid == "" {
 		return r.acc.personal, nil
 	}
@@ -336,7 +347,10 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 		if reason, err := r.checkWorkspace(op); err != nil || reason != "" {
 			return "", reason, err
 		}
-	case "task", "section", "field", "note", "rule":
+		if reason, err := r.checkParent(op, scope); err != nil || reason != "" {
+			return "", reason, err
+		}
+	case "task", "section", "field", "note", "rule", "form":
 		if scope, err = r.scopeOfChild(op.Entity, op.EntityID); err != nil {
 			return "", "", err
 		}
@@ -416,7 +430,7 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 		}
 	}
 	if op.Entity == "task" && op.Field == "assignee_id" {
-		if assignee := idValue(op.Value); assignee != "" {
+		if assignee := StringOf(op.Value); assignee != "" {
 			ok, err := r.canBeAssigned(scope, assignee)
 			if err != nil {
 				return "", "", err
@@ -478,7 +492,7 @@ func (r *resolver) restoreOps(refused []Op) ([]Op, error) {
 		seen[key] = true
 		var scope string
 		switch op.Entity {
-		case "task", "section", "field", "note", "rule":
+		case "task", "section", "field", "note", "rule", "form":
 			sc, found, err := r.existingChildScope(op.Entity, op.EntityID)
 			if err != nil {
 				return nil, err
@@ -552,32 +566,10 @@ func scopeUsers(ctx context.Context, q querier, scope string) ([]string, error) 
 		return []string{uid}, nil
 	}
 	pid, _ := strings.CutPrefix(scope, "project:")
-	rows, err := q.QueryContext(ctx, `SELECT user_id FROM project_members WHERE project_id = ? ORDER BY user_id`, pid)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var u string
-		if err := rows.Scan(&u); err != nil {
-			return nil, err
-		}
-		out = append(out, u)
-	}
-	return out, rows.Err()
+	return store.AppendRows(ctx, q, nil, store.ScanString, `SELECT user_id FROM project_members WHERE project_id = ? ORDER BY user_id`, pid)
 }
 
 // ScopeUsers lists the users who can see a scope (webhooks fan out per member).
 func (s *Service) ScopeUsers(ctx context.Context, scope string) ([]string, error) {
 	return scopeUsers(ctx, s.db, scope)
-}
-
-func idValue(raw json.RawMessage) string {
-	if len(raw) == 0 || string(raw) == "null" {
-		return ""
-	}
-	var v string
-	_ = json.Unmarshal(raw, &v)
-	return v
 }

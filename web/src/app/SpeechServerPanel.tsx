@@ -6,6 +6,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, isNetworkError } from '../lib/api'
 import { errorMessage, t } from '../lib/i18n'
+import { useAction } from '../lib/useAction'
 import { cardCopy, noticeCopy } from '../lib/settingsCopy'
 import type { SpeechSettings, SpeechSettingsInput } from '../lib/types'
 import { setSpeechService } from '../lib/voice/speechService'
@@ -32,8 +33,7 @@ export interface SpeechServerViewProps {
 export function SpeechServerView({ settings, onSave, onTest }: SpeechServerViewProps) {
   const form = useDraft({ url: settings.url, model: settings.model, key: '' })
   const { url, model, key } = form.draft
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, setError, run } = useAction({ describe: failure })
   const [result, setResult] = useState<SpeechTestResult | null>(null)
   const locked = (f: keyof typeof VARIABLE) => settings.locked.includes(f)
   const draft = (): SpeechSettingsInput => ({
@@ -42,17 +42,11 @@ export function SpeechServerView({ settings, onSave, onTest }: SpeechServerViewP
   const save = async (e?: FormEvent) => {
     e?.preventDefault()
     if (!form.dirty) return
-    setBusy(true)
-    setError(null)
-    try {
+    await run(async () => {
       await onSave(draft())
       // The saved settings come back as new props; the typed key is never shown again.
       form.set({ key: '' })
-    } catch (err) {
-      setError(failure(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
   const test = async () => {
     setResult(null)

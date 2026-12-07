@@ -21,6 +21,7 @@ import { nextTimedToday, useTabCounts } from './tabCounts'
 import { openTaskPage } from './taskTrail'
 import { navigate, type Route } from './router'
 import { TAB_FRAME, TAB_HEIGHT, tabBarFrame } from './phoneFrame'
+import { type FrameChrome, reportChrome, setFrameActions } from './nativeFrame'
 
 /** The bar's height (a 56 px tab and its 4 px padding each side) and the 8 px it floats above the safe area. */
 export const TAB_BAR_HEIGHT_REM = 4
@@ -57,8 +58,6 @@ const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
 
 /** How long a press on a tab is held before it does the tab's hold (phone-delight D7). */
 export const TAB_HOLD_MS = 450
-/** The badge's largest number; more reads as this and a plus. */
-const BADGE_MAX = 99
 
 /**
  * The hold of a tab (phone-delight D7): after TAB_HOLD_MS without the finger moving away it
@@ -84,30 +83,47 @@ function useTabHold() {
   }
 }
 
+/**
+ * A tab's name: at most two lines broken at spaces only (`break-keep` also for Chinese and Japanese),
+ * balanced, with an ellipsis when a word does not fit. As wide as its tab and 0.75 px into the 2 px gap
+ * on each side, so a name that just fits ("Demnächst", "Aujourd’hui", "Rechercher") is not cut by a
+ * fraction of a pixel, and stays clear of the next tab's.
+ */
+const TAB_LABEL = 'w-[calc(100%+1.5px)] shrink-0 text-center whitespace-normal break-keep text-balance line-clamp-2 text-ellipsis leading-[1.1]'
+
+/**
+ * What each tab does (app-shell "Phone navigation"): a tap opens its list or Search, a hold
+ * on Today opens the day's next timed task (else Today) and on Inbox opens the Inbox with
+ * quick add. The web tab bar and the native frame's (native-chrome-android D4) share it.
+ */
+export function useTabActions(onSearch: () => void): { tap: (id: string) => void; holds: Record<string, (() => void) | undefined> } {
+  const open = useOpenTasks()
+  return {
+    tap: (id) => { const route = TAB_BY_ID[id]?.route; if (route) navigate(route); else onSearch() },
+    holds: {
+      today: () => { const next = nextTimedToday(open, logicalToday(), new Date()); if (next) openTaskPage(next.id, { from: '/today', label: t('Today') }); else navigate({ view: 'today' }) },
+      inbox: () => { navigate({ view: 'inbox' }); setTimeout(() => requestQuickAddSheet(), 0) },
+    },
+  }
+}
+
 export function TabBar({ route, onSearch, minimised = false, withAdd = false }: { route: Route; onSearch: () => void; minimised?: boolean; withAdd?: boolean }) {
   // Search is not a destination: it stays last, whatever order the three lists are in.
   const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.search]
   const nav = useRef<HTMLElement>(null)
   useTabBarRoom(nav)
   const counts = useTabCounts()
-  const open = useOpenTasks()
   const hold = useTabHold()
-  const holds: Record<string, (() => void) | undefined> = {
-    // Today: the day's next timed task, else Today itself.
-    today: () => { const next = nextTimedToday(open, logicalToday(), new Date()); if (next) openTaskPage(next.id, { from: '/today', label: t('Today') }); else navigate({ view: 'today' }) },
-    // Inbox: the Inbox, with quick add open to add to it.
-    inbox: () => { navigate({ view: 'inbox' }); setTimeout(() => requestQuickAddSheet(), 0) },
-  }
+  const { tap: tapTab, holds } = useTabActions(onSearch)
   return (
     <>
     {/* The content fades into the page under the bar, so a row's text does not show through it (phone-calm D8). */}
-    <div aria-hidden data-tab-fade className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(var(--tab-bar-h,5rem)+1.5rem)] bg-linear-to-t from-canvas via-canvas/80 to-transparent md:hidden" />
+    <div aria-hidden data-tab-fade className="pointer-events-none fixed inset-x-0 bottom-0 z-panel h-[calc(var(--tab-bar-h,5rem)+1.5rem)] bg-linear-to-t from-canvas via-canvas/80 to-transparent md:hidden" />
     <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar data-minimised={minimised || undefined}
       className={tabBarFrame(withAdd && !minimised)}>
       {tabs.map((item) => {
         const active = !!item.route && route.view === item.route.view
-        const tap = item.route ? () => navigate(item.route!) : onSearch
-        const onClick = () => { if (hold.held.current) { hold.held.current = false; return } tap() }
+        const onClick = () => { if (hold.held.current) { hold.held.current = false; return } tapTab(item.id) }
         // The current tab's screen lists its tasks: no count there (phone-calm D8).
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
         return (
@@ -116,15 +132,13 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
             className={`${TAB_FRAME} text-hint transition-[min-height] duration-(--duration-ui) press-selected select-none [-webkit-touch-callout:none] ${minimised ? 'min-h-10' : TAB_HEIGHT} ${active ? 'bg-selected text-strong' : 'text-muted'}`}>
             <span className="relative flex">
               <Icon name={item.icon} size="md" />
-              {/* The open count on the icon (phone-delight D7); the name says it in words. */}
-              {count > 0 && (
-                <span aria-hidden data-tab-count={count} className="absolute -top-1.5 start-3.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-hint leading-none font-semibold text-on-accent tabular-nums">
-                  {count > BADGE_MAX ? `${BADGE_MAX}+` : count}
-                </span>
-              )}
+              {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
+              {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
-            {/* Minimised, the word stays the tab's name for assistive technology. */}
-            <span data-tab-label className={minimised ? 'sr-only' : 'truncate'}>{item.label}</span>
+            {/* Minimised, the word stays the tab's name for assistive technology. As wide as the tab: a name
+                too long for it (a large text size, a long translation) wraps at a space to two lines, and a
+                word too long for the tab ends in an ellipsis inside it. */}
+            <span data-tab-label className={minimised ? 'sr-only' : TAB_LABEL}>{item.label}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
@@ -140,9 +154,34 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
   return (
     <button ref={ref} type="button" onClick={onClick} aria-label={note ? t('New note') : t('Add task')} aria-haspopup={note ? undefined : 'dialog'} aria-expanded={note ? undefined : open} data-add-button data-focus-key="add-button"
       data-away={away || undefined} tabIndex={away ? -1 : undefined} aria-hidden={away || undefined}
-      className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-40 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover transition-transform duration-(--duration-ui) md:hidden ${away ? 'pointer-events-none translate-y-[calc(100%+6rem)]' : ''}`}
+      className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover transition-transform duration-(--duration-ui) md:hidden ${away ? 'pointer-events-none translate-y-[calc(100%+6rem)]' : ''}`}
       style={{ bottom: `calc(${TAB_BAR_LIFT_REM}rem + var(--safe-bottom))` }}>
       <Icon name="plus" size="lg" />
     </button>
   )
 })
+
+/**
+ * In the native frame (native-chrome-android D3, D4) the app draws the tab bar and the add
+ * button: this hands it what the web ones do, reports the bar's minimising from the page's
+ * scroll, and keeps the room the native bar takes under the last row (`--tab-bar-h`).
+ */
+export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBottom }: { onSearch: () => void; onDrawer: () => void; onQuickAdd: () => void; chrome: FrameChrome; insetBottom: number }) {
+  const { tap, holds } = useTabActions(onSearch)
+  const latest = useRef({ tap, holds, onDrawer, onQuickAdd })
+  latest.current = { tap, holds, onDrawer, onQuickAdd }
+  useLayoutEffect(() => setFrameActions({
+    tab: (id, hold) => { const l = latest.current; const act = hold ? l.holds[id] : undefined; if (act) act(); else l.tap(id) },
+    openDrawer: () => latest.current.onDrawer(),
+    openQuickAdd: () => latest.current.onQuickAdd(),
+  }), [])
+  const { shown, minimised, add } = chrome
+  useLayoutEffect(() => { reportChrome({ shown, minimised, add }) }, [shown, minimised, add])
+  // The room under the last row: the native bar's, where it is shown.
+  useLayoutEffect(() => {
+    const root = document.documentElement.style
+    root.setProperty('--tab-bar-h', `${shown ? insetBottom : 0}px`)
+    return () => void root.removeProperty('--tab-bar-h')
+  }, [shown, insetBottom])
+  return null
+}

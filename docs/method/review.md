@@ -11,9 +11,9 @@ order: 6
 
 Look over the whole system on a rhythm, so you can trust it. Trust is what lets you stop holding things in your head: you know that everything is caught, placed and will come back when it matters.
 
-## Three rhythms
+## Rhythms
 
-- **Daily check** (5 minutes, <kbd>g</kbd> <kbd>Shift+R</kbd>): the Inbox, what is open from earlier, today's focus.
+- **Today's focus** (a few minutes, <kbd>g</kbd> <kbd>t</kbd>): the Inbox, what is open from earlier, and <kbd>f</kbd> on up to three tasks.
 - **Weekly review** (30 minutes, <kbd>g</kbd> <kbd>r</kbd>): the whole system, in three phases.
 - **Monthly look** (20 minutes): your areas, old Someday items and the four-week trend.
 
@@ -29,4 +29,4 @@ The project walk is the heart of it: one card per project that is due, with its 
 
 ## Keep the rhythm
 
-The sidebar's Review entry shows **Due** when a review is late. With the full Open Loops method, the app offers the Daily check once a day. A skipped review is not a failure: the next one simply takes a little longer.
+The sidebar's Review entry shows **Due** when a review is late. A skipped review is not a failure: the next one simply takes a little longer.

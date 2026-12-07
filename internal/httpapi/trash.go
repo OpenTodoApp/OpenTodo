@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -140,12 +141,20 @@ func (s *Server) purgeHandler(entity string) http.HandlerFunc {
 	}
 }
 
+// emptyTrashTimeout is how long the answer to Empty Trash may take to write, past
+// the server's 60 s WriteTimeout: a Trash of thousands of items takes longer. It
+// matches the client's transfer timeout (web/src/lib/http.ts).
+const emptyTrashTimeout = 10 * time.Minute
+
 func (s *Server) handleEmptyTrash(w http.ResponseWriter, r *http.Request) {
+	// A connection deadline is wall-clock time, not the server's (pinnable) clock.
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(emptyTrashTimeout))
 	res, err := s.sync.PurgeTrash(r.Context(), userFrom(r.Context()).ID)
+	// Batches committed before an error are purged: their devices must hear of it.
+	s.sync.NotifyMembership(res.Audience)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	s.sync.NotifyMembership(res.Audience)
 	writeJSON(w, http.StatusOK, map[string]any{"purged": res})
 }

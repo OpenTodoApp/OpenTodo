@@ -22,6 +22,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/habits"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 	"github.com/OpenTodoApp/opentodo/internal/webhook"
@@ -120,7 +121,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 	if err != nil || prefs == nil {
 		return false, err
 	}
-	away := jsonString(prefs["away"])
+	away := opsync.StringOf(prefs["away"])
 	if away == "" {
 		return false, nil
 	}
@@ -128,7 +129,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 	if s.zone != nil {
 		loc = s.zone(ctx, uid)
 	}
-	return opsync.QuietOn(away, habits.LogicalToday(now, loc, digest.DayStart(jsonString(prefs["day_start"])))), nil
+	return opsync.QuietOn(away, habits.LogicalToday(now, loc, digest.DayStart(opsync.StringOf(prefs["day_start"])))), nil
 }
 
 // New wires a Service. Keys are created on first need, not here.
@@ -410,32 +411,10 @@ func (s *Service) dueReminders(ctx context.Context, nowMs int64) ([]dueReminder,
 			if !ok {
 				continue
 			}
-			held, seen := away[d.UserID]
-			if !seen {
-				if held, err = s.awayQuiet(ctx, d.UserID, time.UnixMilli(nowMs)); err != nil {
-					return nil, err
-				}
-				away[d.UserID] = held
-			}
-			if held {
-				// Away with reminders paused: dropped, not delivered later
-				// (away-periods D4); the reminder stays on the task.
-				if err := s.recordDismissed(ctx, d.UserID, d.ID, nowMs); err != nil {
-					return nil, err
-				}
+			if keep, err := s.deliverable(ctx, &d, nowMs, away, sealed); err != nil {
+				return nil, err
+			} else if !keep {
 				continue
-			}
-			// An end-to-end encrypted account pushes no content at all, not even a
-			// due or a title that happens to be plaintext (push-due-date D3).
-			enc, seen := sealed[d.UserID]
-			if !seen {
-				if enc, err = e2ee.NewStore(s.db).Enabled(ctx, d.UserID); err != nil {
-					return nil, err
-				}
-				sealed[d.UserID] = enc
-			}
-			if enc {
-				d.Title, d.Due = "", nil
 			}
 			out = append(out, d)
 			if len(out) == batchLimit {
@@ -443,10 +422,59 @@ func (s *Service) dueReminders(ctx context.Context, nowMs int64) ([]dueReminder,
 			}
 		}
 		if len(cands) < scanPage {
-			return out, nil
+			break
 		}
 		after = &cands[len(cands)-1]
 	}
+	// Repeating tasks left open fire again on each later occurrence day
+	// (missed-occurrence-reminders); a firing time of its own each day.
+	repeats, err := s.dueRepeats(ctx, nowMs, quiet)
+	if err != nil {
+		return nil, err
+	}
+	for i := range repeats {
+		d := repeats[i]
+		if keep, err := s.deliverable(ctx, &d, nowMs, away, sealed); err != nil {
+			return nil, err
+		} else if !keep {
+			continue
+		}
+		out = append(out, d)
+		if len(out) == batchLimit {
+			break
+		}
+	}
+	return out, nil
+}
+
+// deliverable applies the account-wide rules to an eligible reminder: dropped
+// (and dismissed) while its user is away with reminders paused (away-periods
+// D4), and without title or due for an end-to-end encrypted account
+// (push-due-date D3). away and sealed cache the answers for the pass.
+func (s *Service) deliverable(ctx context.Context, d *dueReminder, nowMs int64, away, sealed map[string]bool) (bool, error) {
+	held, seen := away[d.UserID]
+	if !seen {
+		var err error
+		if held, err = s.awayQuiet(ctx, d.UserID, time.UnixMilli(nowMs)); err != nil {
+			return false, err
+		}
+		away[d.UserID] = held
+	}
+	if held {
+		return false, s.recordDismissed(ctx, d.UserID, d.ID, nowMs)
+	}
+	enc, seen := sealed[d.UserID]
+	if !seen {
+		var err error
+		if enc, err = e2ee.NewStore(s.db).Enabled(ctx, d.UserID); err != nil {
+			return false, err
+		}
+		sealed[d.UserID] = enc
+	}
+	if enc {
+		d.Title, d.Due = "", nil
+	}
+	return true, nil
 }
 
 // candidates runs dueQuery: undelivered reminders firing at or before
@@ -459,24 +487,18 @@ func (s *Service) candidates(ctx context.Context, maxFireMs int64, limit int, af
 		q += ` AND (CAST(f.value AS REAL), f.scope_id, f.entity_id) > (?, ?, ?)`
 		args = append(args, float64(a.FireAt), opsync.PersonalScope(a.UserID), a.ID)
 	}
-	rows, err := s.db.QueryContext(ctx, q+dueOrder+" LIMIT ?", append(args, limit)...)
+	cands, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (d dueReminder, err error) {
+		var scope string
+		var fire float64
+		err = row.Scan(&scope, &d.ID, &fire, &d.TaskID)
+		d.UserID = strings.TrimPrefix(scope, "user:")
+		d.FireAt = int64(fire)
+		return d, err
+	}, q+dueOrder+" LIMIT ?", append(args, limit)...)
 	if err != nil {
 		return nil, fmt.Errorf("scan due reminders: %w", err)
 	}
-	defer rows.Close()
-	var cands []dueReminder
-	for rows.Next() {
-		var d dueReminder
-		var scope string
-		var fire float64
-		if err := rows.Scan(&scope, &d.ID, &fire, &d.TaskID); err != nil {
-			return nil, err
-		}
-		d.UserID = strings.TrimPrefix(scope, "user:")
-		d.FireAt = int64(fire)
-		cands = append(cands, d)
-	}
-	return cands, rows.Err()
+	return cands, nil
 }
 
 // eligible reports whether a candidate fires: only reminders on an open task
@@ -498,7 +520,7 @@ func (s *Service) eligible(ctx context.Context, d *dueReminder, quiet map[string
 	if !opsync.IsNull(t["completed_at"]) || !recurrence.Available(t["habit_graduated_at"]) {
 		return false, true, nil
 	}
-	waits, err := s.inQuietProject(ctx, d.UserID, jsonString(t["project_id"]), quiet)
+	waits, err := s.inQuietProject(ctx, d.UserID, opsync.StringOf(t["project_id"]), quiet)
 	if err != nil {
 		return false, false, err
 	}
@@ -564,6 +586,8 @@ func (s *Service) NextDue(ctx context.Context) (time.Time, bool, error) {
 	if err != nil {
 		return time.Time{}, false, err
 	}
+	var next time.Time
+	found := false
 	quiet := map[string]bool{}
 	for _, d := range cands {
 		ok, _, err := s.eligible(ctx, &d, quiet)
@@ -571,10 +595,20 @@ func (s *Service) NextDue(ctx context.Context) (time.Time, bool, error) {
 			return time.Time{}, false, err
 		}
 		if ok {
-			return time.UnixMilli(d.FireAt), true, nil
+			next, found = time.UnixMilli(d.FireAt), true
+			break
 		}
 	}
-	return time.Time{}, false, nil
+	// A repeating task left open fires again on its next occurrence day
+	// (missed-occurrence-reminders).
+	rep, ok, err := s.nextRepeatDue(ctx, s.now().UnixMilli())
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	if ok && (!found || rep.Before(next)) {
+		next, found = rep, true
+	}
+	return next, found, nil
 }
 
 // pushedDue is a task's due as the payload carries it: an object with a date,
@@ -589,6 +623,7 @@ func pushedDue(raw json.RawMessage) json.RawMessage {
 	return raw
 }
 
+// jsonString stays for the title ciphertext checks; elsewhere use opsync.StringOf.
 func jsonString(raw json.RawMessage) string {
 	var v string
 	_ = json.Unmarshal(raw, &v)
@@ -622,9 +657,7 @@ func (s *Service) Tick(ctx context.Context) (int, error) {
 	)
 	work := make(chan string)
 	for range min(SendWorkers, len(users)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for uid := range work {
 				n, err := s.tickUser(ctx, now, uid, byUser[uid])
 				recorded.Add(int64(n))
@@ -632,7 +665,7 @@ func (s *Service) Tick(ctx context.Context) (int, error) {
 					errOnce.Do(func() { firstErr = err })
 				}
 			}
-		}()
+		})
 	}
 	for _, uid := range users {
 		work <- uid
@@ -658,7 +691,9 @@ func (s *Service) tickUser(ctx context.Context, now time.Time, userID string, du
 		}
 		attempted, transient, deferred := 0, 0, false
 		for _, sub := range subs {
-			if sub.Disabled(now) {
+			// A device that turned reminders off is skipped like one without a
+			// subscription: the firing is still recorded (push-categories D2).
+			if sub.Disabled(now) || !sub.Notify.Reminder {
 				continue
 			}
 			if time.Since(start) >= s.userBudget {

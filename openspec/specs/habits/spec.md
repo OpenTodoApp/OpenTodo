@@ -220,23 +220,35 @@ While Habits is on, the app SHALL offer a **Habits** screen as a destination of 
 - **THEN** the shortcut does nothing, More has no Habits entry, and the address shows that Habits is off with a link to How you work
 
 ### Requirement: Habits strip in Today
-While Habits is on, Today SHALL show its habits as one quiet line above its first task group, without a group heading, count or fold: a "Habits" link that opens the Habits screen, then each habit whose current occurrence is due on the logical today or earlier and is not done, as a small ring in its hue followed by its title, in part-of-the-day order; a habit done today SHALL stay with a filled ring until the day ends. The ring SHALL check in the habit with one Undo; the title SHALL open the habit page. The line SHALL never take more than one line at any width; the habits that do not fit SHALL fold into a "+N" link that opens the Habits screen. Those habits SHALL then not be listed among Today's task rows, and SHALL not count toward the Today limit, as before. When no habit is due or done today, the line SHALL not be shown. While Habits is not decided or off, habits SHALL be ordinary Today rows, as before.
+While Habits is on, Today SHALL show its habits as one row of cards above its first task group, under a quiet "Habits" link that opens the Habits screen, without a group heading, count or fold. A card SHALL stand for each habit whose current occurrence is due on the logical today or earlier and is not done, in part-of-the-day order. A habit done today SHALL stay until the day ends, its card tinted with its hue. A card SHALL show the habit's day mark in its hue, as on the Habits screen: an empty ring while due, filled with a check when kept, half filled for the tiny version, and filled by its share of the day's amount for an amount habit. It SHALL also show the title and, on a wide list, the measure with its span ("5 of last 7", "Back on track", "2 of 3 this week", "3 of 8 glasses"); the titles of a row SHALL line up whether or not a card has a measure. On a narrow list the mark SHALL sit above the title and the measure SHALL be read to assistive technology only. The mark SHALL check in the habit with one Undo. On a kept habit it SHALL be a pressed toggle that takes the check-in back. On an amount habit it SHALL add a step and be named for it, the unit named only for a step of more than one ("Add one to Water", "Add 2 glasses to Water"). The rest of the card SHALL open the habit page, and both SHALL be reachable with the keyboard. The cards SHALL share one row at every width, each the width of one column of an even grid that larger text makes wider. The habits that do not fit SHALL fold into a narrow "+N" link at the end of the row that opens the Habits screen; at least one habit SHALL show beside it. Those habits SHALL then not be listed among Today's task rows, and SHALL not count toward the Today limit, as before. When no habit is due or done today, the row SHALL not be shown. While Habits is not decided or off, habits SHALL be ordinary Today rows, as before. The cards SHALL render from the device's rows and tallies only, offline too.
 
 #### Scenario: No habit shown twice
 - **WHEN** Habits is on and Read is due today
-- **THEN** Read is in Today's habits line and not a row among Today's tasks
+- **THEN** Read is a card in Today's habits and not a row among Today's tasks
 
 #### Scenario: A weekly habit on another day
 - **WHEN** Run repeats `every mon, wed, fri` and today is Tuesday
-- **THEN** Run is not in the line
+- **THEN** Run has no card
 
 #### Scenario: Through to Habits
-- **WHEN** the user presses "Habits" at the start of the line
+- **WHEN** the user presses "Habits" above the cards
 - **THEN** the Habits screen opens
+
+#### Scenario: Kept today
+- **WHEN** the user presses the ring on Read's card
+- **THEN** Read is checked in with one Undo, its ring fills with a check, its card takes Read's tint and stays there until the day ends, and pressing the ring again takes the check-in back
+
+#### Scenario: An amount on its way
+- **WHEN** Water's goal is 8 glasses and 3 are logged today
+- **THEN** Water's ring is filled by three eighths, its card reads "3 of 8 glasses", and its ring is named "Add one to Water"
+
+#### Scenario: A laptop
+- **WHEN** seven habits are due today and the list is 950 px wide
+- **THEN** six habits show as cards, followed by a "+1" link
 
 #### Scenario: Narrow screen
 - **WHEN** nine habits are due today on a 360 px screen
-- **THEN** the line stays one line and ends with a "+N" link that opens Habits
+- **THEN** the cards stay on one row, the mark above the title, three habits and a "+6" link that opens Habits
 
 ### Requirement: New habit and Make it a habit
 While Habits is on, **New habit** on the Habits screen and in the command palette, and **Make it a habit** in a task's menu and its page, and **Edit** on a habit's page SHALL open one form with the title, how often (Every day, Days of the week, or any calendar rule typed as in the repeat editor), the tiny version, the anchor, the part of the day and the colour, and create or change the task in one batch of operations with one Undo. The Tiny version and After labels SHALL each have a "?" control that shows a one-line explanation in a tooltip on hover and on keyboard focus. The form SHALL show no other task field. A new habit SHALL have no project unless one is chosen. **Make it a habit** on a task with a calendar rule SHALL keep that rule; on a task without one it SHALL propose `every day`; a task with a rule and no due date SHALL get its first date from the rule; on a task with a completion-relative rule it SHALL ask for a calendar rule first. Everything SHALL work offline and converge as ordinary field operations.
@@ -326,7 +338,7 @@ Each habit SHALL show one of the 12 palette hues: its own colour (`habit_color`,
 - **THEN** the filled mark, the line and the new number appear without animation
 
 ### Requirement: Habit page
-While Habits is on, a habit SHALL open a page of its own at `/habits/<id>` from its row, Today's strip and links, and wherever its task page or panel would open for an open habit series. The page SHALL show a way back to Habits, the title, one line with how often, the part of the day and the anchor, the tiny version, strength, kept and both streaks, a Check in button for the current occurrence, the month history with editable past days, and a menu with Edit, Graduate or Resume, Open as a task, Stop tracking as a habit and Delete. It SHALL show no task-only fields (sections, deadlines, estimates, dependencies, subtasks) and no task-series wording such as the past-occurrences scope note. **Open as a task** SHALL show the task's ordinary page. An occurrence record SHALL still open as a task. The page SHALL render from the device's rows only, offline too, and be operable with the keyboard alone.
+While Habits is on, a habit SHALL open a page of its own at `/habits/<id>` from its row, Today's strip and links, and wherever its task page or panel would open for an open habit series. The page SHALL show a way back to Habits, the title, one line with how often, the part of the day and the anchor, the tiny version, strength, kept and both streaks, today's log row, the month history with editable past days, and a menu with Edit, Graduate or Resume, Open as a task, Stop tracking as a habit and Delete. Today's log row SHALL come first in the page, at every width, and SHALL hold a Check in button for the current occurrence and, beside it, **Tiny version** while the occurrence is not kept and the habit has no amount, and **Skip**, named Skip this day in its tooltip, where "Skip this day" offers it; once kept, it SHALL hold Done today alone. Tiny version SHALL log the tiny version as "Tiny version and anchor" specifies, and its tooltip SHALL name the habit's tiny version when it has one. A graduated habit SHALL show no log row. The page's menu SHALL not repeat Tiny version or Skip this day. The page SHALL show no task-only fields (sections, deadlines, estimates, dependencies, subtasks) and no task-series wording such as the past-occurrences scope note. **Open as a task** SHALL show the task's ordinary page. An occurrence record SHALL still open as a task. The page SHALL render from the device's rows only, offline too, and be operable with the keyboard alone.
 
 #### Scenario: Open a habit
 - **WHEN** the user opens Read from the Habits screen
@@ -339,6 +351,22 @@ While Habits is on, a habit SHALL open a page of its own at `/habits/<id>` from 
 #### Scenario: Edit
 - **WHEN** the user chooses Edit, changes the title to "Read a book" and saves
 - **THEN** the series has the new title in one batch with one Undo, and no question about past occurrences is asked
+
+#### Scenario: Three ways to log today
+- **WHEN** the user opens Read, due today and not yet kept, whose tiny version is "One page"
+- **THEN** Check in, Tiny version and Skip stand side by side at the top of the page, Tiny version's tooltip reads "Log the tiny version: One page", Skip's reads "Skip this day", and the menu offers neither
+
+#### Scenario: Log the tiny version from the page
+- **WHEN** the user presses Tiny version on Read's page
+- **THEN** today reads tiny, Read moves on as for a check-in, the row shows Done today alone, and one Undo takes it back, offline too
+
+#### Scenario: Skip from the page
+- **WHEN** the user presses Skip on Run's page on a Wednesday
+- **THEN** Wednesday reads skipped, Run's streak holds, and Run is due on Friday
+
+#### Scenario: A target habit's page
+- **WHEN** the user opens Gym, "3 times a week", not yet checked in today
+- **THEN** the row shows Check in and Tiny version, and no Skip
 
 ### Requirement: The habit's note
 A habit's own note SHALL be its task note, shown first on the habit's page while Habits is on, written, linked, searched and synced exactly as any task note, offline included. An occurrence record of a habit SHALL not copy the habit's note when it is written, on any device or on the server, so a day's note starts empty; records written before this change keep what they hold.
@@ -538,7 +566,7 @@ While Habits is on, the check control of a habit kept today (its row's button, t
 - **THEN** a glass is added, as before
 
 ### Requirement: Skip this day
-While Habits is on, a habit's row menu, the phone row's sheet and the habit page's menu SHALL offer **Skip this day** when its current occurrence is due today or earlier and is not kept, unless the habit has a target or an amount. It SHALL skip the current occurrence exactly as Skip does in a repeating task's menu, keeping the streak, with one Undo, offline too.
+While Habits is on, a habit's row menu, the phone row's sheet and the habit page's log row (as **Skip**) SHALL offer **Skip this day** when its current occurrence is due today or earlier and is not kept, unless the habit has a target or an amount. It SHALL skip the current occurrence exactly as Skip does in a repeating task's menu, keeping the streak, with one Undo, offline too.
 
 #### Scenario: A rest day
 - **WHEN** the person chooses Skip this day on Run on a Wednesday
@@ -614,3 +642,14 @@ While Habits is on, a habit's page SHALL show its numbers as tiles: the current 
 #### Scenario: The numbers
 - **WHEN** Read was kept 26 of its last 30 days and runs 22 days
 - **THEN** the tiles read 22 days, the best streak, the strength and "26 of 30"
+
+### Requirement: More reminder times a day
+Under **Remind me at**, the habit form SHALL offer **Another time**, up to five more times the same day. Saving SHALL make the earliest time Remind me at's, as "A reminder in the habit form" says, and each other one a reminder at its minutes after the due time, on every scheduled day, in the form's one batch with one Undo, with ids derived from the habit and the time's place so two devices end with the same reminders. The form SHALL show them again in order; a time removed SHALL remove its reminder; clearing Remind me at SHALL remove them all. A reminder's **Done** on a habit SHALL be the habit's check-in: one step of a daily amount, or the day done; on an amount habit the later reminders of the day SHALL still fire while the amount is not reached. It SHALL work offline.
+
+#### Scenario: Push-ups three times a day
+- **WHEN** Push-ups has a daily amount of 30 with each check adding 10, Remind me at 10:00 and Another time 15:00 and 20:00, and the person chooses Done on the 10:00 reminder
+- **THEN** today's amount is 10 of 30, and the 15:00 and 20:00 reminders still fire today
+
+#### Scenario: Remove a time
+- **WHEN** the person removes 15:00 from Push-ups and saves
+- **THEN** Push-ups reminds at 10:00 and 20:00 only

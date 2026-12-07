@@ -66,7 +66,7 @@ func (p *Partition) Task(id string) string {
 	if !ok {
 		return p.Default
 	}
-	for i := 0; i < maxDepth; i++ {
+	for range maxDepth {
 		if _, ok := p.Projects[cur.ProjectID]; cur.ProjectID != "" && ok {
 			return p.Project(cur.ProjectID)
 		}

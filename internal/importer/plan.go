@@ -218,14 +218,6 @@ func raw(v any) json.RawMessage {
 	return b
 }
 
-func str(e opsync.Entity, f string) string {
-	var s string
-	if v, ok := e[f]; ok {
-		_ = json.Unmarshal(v, &s)
-	}
-	return s
-}
-
 // validateFields runs the op schema check on every field so a row that the op log
 // would refuse is reported as a row error instead of failing a whole batch.
 func validateFields(entity, id string, fields []field) error {
@@ -316,28 +308,28 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 	for kind, list := range map[string][]opsync.Entity{KindProject: st.Projects, KindLabel: st.Labels, KindTask: st.Tasks,
 		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory, KindComment: st.Comments} {
 		for _, e := range list {
-			id := str(e, "id")
+			id := e.String("id")
 			pl.byKind[kind][id] = e
 		}
 	}
 	for _, e := range st.Projects {
-		if n := strings.ToLower(strings.TrimSpace(str(e, "name"))); n != "" && !e.Deleted() && pl.inTarget(KindProject, e) {
+		if n := strings.ToLower(strings.TrimSpace(e.String("name"))); n != "" && !e.Deleted() && pl.inTarget(KindProject, e) {
 			if _, ok := pl.projectByName[n]; !ok {
-				pl.projectByName[n] = str(e, "id")
+				pl.projectByName[n] = e.String("id")
 			}
 		}
 	}
 	for _, e := range st.Sections {
-		if n := strings.TrimSpace(str(e, "name")); n != "" && !e.Deleted() {
-			if _, ok := pl.sectionByKey[sectionKey(str(e, "project_id"), n)]; !ok {
-				pl.sectionByKey[sectionKey(str(e, "project_id"), n)] = str(e, "id")
+		if n := strings.TrimSpace(e.String("name")); n != "" && !e.Deleted() {
+			if _, ok := pl.sectionByKey[sectionKey(e.String("project_id"), n)]; !ok {
+				pl.sectionByKey[sectionKey(e.String("project_id"), n)] = e.String("id")
 			}
 		}
 	}
 	for _, e := range st.Labels {
-		if n := strings.ToLower(strings.TrimSpace(str(e, "name"))); n != "" && !e.Deleted() && pl.inTarget(KindLabel, e) {
+		if n := strings.ToLower(strings.TrimSpace(e.String("name"))); n != "" && !e.Deleted() && pl.inTarget(KindLabel, e) {
 			if _, ok := pl.labelByName[n]; !ok {
-				pl.labelByName[n] = str(e, "id")
+				pl.labelByName[n] = e.String("id")
 			}
 		}
 	}
@@ -351,13 +343,13 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		if v := e["due"]; !opsync.IsNull(v) {
 			_ = json.Unmarshal(v, &due)
 		}
-		place := str(e, "project_id")
+		place := e.String("project_id")
 		if place == "" && st.Partition != nil {
-			place = fingerprintPlace("", st.Partition.Task(str(e, "id")))
+			place = fingerprintPlace("", st.Partition.Task(e.String("id")))
 		}
-		key := fingerprint(str(e, "title"), place, due.Date)
+		key := fingerprint(e.String("title"), place, due.Date)
 		if _, ok := pl.fingerprints[key]; !ok {
-			pl.fingerprints[key] = str(e, "id")
+			pl.fingerprints[key] = e.String("id")
 		}
 	}
 
@@ -529,7 +521,7 @@ func (pl *planner) resolveProject(row Row, bySource, byFileName map[string]*proj
 			return pp.id, pp.name, true
 		}
 		if id, ok := pl.remembered(KindProject, row.ProjectSourceID); ok {
-			return id, str(pl.byKind[KindProject][id], "name"), true
+			return id, pl.byKind[KindProject][id].String("name"), true
 		}
 		if row.ProjectName == "" {
 			res.Warnings = append(res.Warnings, "project not found; imported into the target project")
@@ -538,7 +530,7 @@ func (pl *planner) resolveProject(row Row, bySource, byFileName map[string]*proj
 	if name := strings.TrimSpace(row.ProjectName); name != "" {
 		key := strings.ToLower(name)
 		if id, ok := pl.projectByName[key]; ok {
-			return id, str(pl.byKind[KindProject][id], "name"), true
+			return id, pl.byKind[KindProject][id].String("name"), true
 		}
 		if pp, ok := byFileName[key]; ok {
 			return pp.id, pp.name, true
@@ -553,14 +545,14 @@ func (pl *planner) resolveProject(row Row, bySource, byFileName map[string]*proj
 		return ip.id, ip.name, true
 	}
 	if pl.opts.TargetProject != "" {
-		return pl.opts.TargetProject, str(pl.byKind[KindProject][pl.opts.TargetProject], "name"), false
+		return pl.opts.TargetProject, pl.byKind[KindProject][pl.opts.TargetProject].String("name"), false
 	}
 	return "", "", false
 }
 
 func (pl *planner) projectLabel(id string) string {
 	if e := pl.byKind[KindProject][id]; e != nil {
-		return str(e, "name")
+		return e.String("name")
 	}
 	if ip, ok := pl.implicitByID[id]; ok {
 		return ip.name

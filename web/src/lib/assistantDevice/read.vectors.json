@@ -2928,6 +2928,7 @@
       "result": {
         "tasks": [
           {
+            "billable": false,
             "blocked": false,
             "blocked_by": [],
             "completed": true,
@@ -3025,6 +3026,7 @@
             "fields": [],
             "flow_mode": "parallel",
             "id": "move",
+            "no_next_action": false,
             "open_count": 2,
             "reusable": false,
             "shared": false,
@@ -3044,6 +3046,7 @@
             "fields": [],
             "flow_mode": "parallel",
             "id": "work",
+            "no_next_action": false,
             "open_count": 0,
             "reusable": false,
             "shared": false,

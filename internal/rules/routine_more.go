@@ -26,7 +26,7 @@ func (st *runState) prefs() opsync.Entity {
 
 // lang is the account's interface language for library text ("en" by default).
 func (st *runState) lang() string {
-	l := str(st.prefs(), "language")
+	l := st.prefs().String("language")
 	if l == "" || l == "system" {
 		return "en"
 	}
@@ -39,10 +39,11 @@ func (st *runState) lang() string {
 func (st *runState) quickAddLine(line string, item map[string]any) {
 	prefs := st.prefs()
 	ws := int(st.w.weekStart)
-	ctx := quickadd.Context{Today: st.w.today, Now: time.UnixMilli(st.nowMs).In(time.FixedZone("", st.w.offset*60)).Format("15:04"),
-		Languages: []string{st.lang()}, WeekStart: &ws, Energy: st.env.Energy, DayParts: str(prefs, "day_parts") == "on"}
+	ctx := quickadd.Context{Today: st.w.today, Now: time.UnixMilli(st.nowMs).In(time.FixedZone("", st.w.offset*60)).Format("15:04"), DayStart: ruleval.DayStartMinutes(st.w.dayStart),
+		RollPastTime: new(bool), // a late run reads times on the run's day (quick-add-past-time-tomorrow D4)
+		Languages:    []string{st.lang()}, WeekStart: &ws, Energy: st.env.Energy, DayParts: prefs.String("day_parts") == "on"}
 	for id, p := range st.projects {
-		ctx.Projects = append(ctx.Projects, quickadd.Project{ID: id, Name: str(p, "name"), ParentID: str(p, "parent_id"), Deleted: !opsync.IsNull(p["deleted_at"]),
+		ctx.Projects = append(ctx.Projects, quickadd.Project{ID: id, Name: p.String("name"), ParentID: p.String("parent_id"), Deleted: !opsync.IsNull(p["deleted_at"]),
 			Archived: !opsync.IsNull(p["archived_at"]) && len(p["archived_at"]) > 0})
 	}
 	res := quickadd.Parse(line, ctx)
@@ -124,7 +125,7 @@ func (st *runState) clearNote(s *ruleval.Step, in map[string]ruleval.Value) (rul
 		}
 	}
 	patch := map[string]json.RawMessage{}
-	if str(row, "description") != "" || str(row, "notes_doc") != "" {
+	if row.String("description") != "" || row.String("notes_doc") != "" {
 		patch["description"], patch["notes_doc"] = raw(""), raw("")
 	}
 	for f, v := range row {
@@ -161,7 +162,7 @@ func (st *runState) setFocus(s *ruleval.Step, in map[string]ruleval.Value) (rule
 		tasks[id] = ft
 	}
 	prefs := st.prefs()
-	fp := ruleval.PlanSetFocus(ids, tasks, str(prefs, "focus_style"), str(prefs, "bento_order"), st.w.today)
+	fp := ruleval.PlanSetFocus(ids, tasks, prefs.String("focus_style"), prefs.String("bento_order"), st.w.today)
 	patch := map[string]json.RawMessage{"focus_date": raw(fp.FocusDate), "focus": raw(fp.Focus)}
 	if fp.Slots != nil {
 		patch["focus_slots"] = raw(*fp.Slots)
@@ -189,7 +190,7 @@ func (st *runState) projectOf(s *ruleval.Step, in map[string]ruleval.Value) (rul
 	if !ok {
 		return none(), "", failf(ErrCodeNotFound, "%s %s not found", v.Type, v.ID)
 	}
-	return ruleval.Value{Type: ruleval.TProject, ID: str(t, "project_id")}, "", nil
+	return ruleval.Value{Type: ruleval.TProject, ID: t.String("project_id")}, "", nil
 }
 
 // dateStep is Get the date: today by default, in the user's time zone and day start.
