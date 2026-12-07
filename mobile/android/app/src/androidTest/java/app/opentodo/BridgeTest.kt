@@ -132,7 +132,7 @@ class BridgeTest {
         // Covered by another activity, the shell says hidden; back in front, visible.
         scenario.moveToState(Lifecycle.State.STARTED)
         scenario.moveToState(Lifecycle.State.RESUMED)
-        web.waitForJs("window.__channelSent.join(',')", "\"subscribe:counts,subscribe:lag,event:hidden,event:visible\"")
+        web.waitForJs("window.__channelSent.join(',')", "\"event:frame,subscribe:counts,subscribe:lag,event:hidden,event:visible\"")
     }
 
     @Test fun theBridgeIsThereOnTheServersOrigin() {

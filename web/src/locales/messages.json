@@ -10849,6 +10849,10 @@
   "Native channel": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Native screens (beta)": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Natural-language parsing, its languages and the date order": [
     "web/src/app/settingsIndex.ts"
   ],
@@ -18529,6 +18533,9 @@
   ],
   "The app could not show a notification. Allow notifications for OpenTodo in the iPhone's Settings.": [
     "web/src/app/ShellNotifications.tsx"
+  ],
+  "The app draws the tab bar and page transitions itself, on this device.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "The app showed a test notification on this device.": [
     "web/src/app/ShellNotifications.tsx"

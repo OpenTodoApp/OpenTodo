@@ -8,6 +8,8 @@
 //   THEMES=light,dark    (default)
 //   OUT=shots            (default) where the PNGs go, as <screen>[-<overlay>]-<width>-<theme>.png
 //   FULL=1               the whole page instead of the viewport
+//   FRAMED=64            in a stand-in for the Android app's native frame (native-chrome-
+//                        android): no web tab bar, 64 px kept for the app's own
 //   LIST=1               print the screen and overlay names and exit
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -31,6 +33,15 @@ const widths = list(process.env.WIDTHS, '1280,390').map(Number)
 const themes = list(process.env.THEMES, 'light,dark')
 const OUT = process.env.OUT ?? 'shots'
 const HEIGHT = (w) => (w < 768 ? 844 : w < 1280 ? 1024 : 800)
+// A stand-in shell on bridge version 2 that lists `frame`, and answers `ready` with the frame on.
+const framed = (insetBottom) => {
+  const port = { onmessage: null, postMessage(json) {
+    const m = JSON.parse(json)
+    if (m.kind === 'event' && m.name === 'ready') setTimeout(() => port.onmessage?.({ data: JSON.stringify({ v: 2, id: 'frame', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom } }) }), 0)
+  } }
+  window.opentodoShell = { bridge: 1, platform: 'android', app: '0.0.0-shots', capabilities: ['surfaces', 'frame'], schema: 1 }
+  window.opentodoShellChannel = port
+}
 mkdirSync(OUT, { recursive: true })
 
 const targets = wanted.map((w) => {
@@ -54,7 +65,8 @@ for (const width of widths) for (const theme of themes) {
     // A screen declared for some widths only (Columns: 768 and up) is skipped at the others.
     if (t.screen.widths && !t.screen.widths.some((w) => (w < 768) === (width < 768))) { console.log(`skip ${t.file} at ${width}: not a screen at this width`); continue }
     const p = await (t.screen.anon ? anon : signedIn).newPage()
-    const file = join(OUT, `${t.file}-${width}-${theme}.png`)
+    if (process.env.FRAMED) await p.addInitScript(framed, Number(process.env.FRAMED))
+    const file = join(OUT, `${t.file}${process.env.FRAMED ? '-framed' : ''}-${width}-${theme}.png`)
     try {
       await openScreen(p, state.base + t.screen.path)
       await (t.screen.ready ? t.screen.ready(p) : p.waitForLoadState('networkidle'))

@@ -101,4 +101,12 @@
     <string name="focus_resume">Sürdür</string>
     <string name="focus_done">Oturum bitti</string>
     <string name="focus_break_over">Mola bitti</string>
+    <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_search">Ara</string>
+    <string name="frame_add_task">Görev ekle</string>
+    <string name="frame_tabs">Birincil hedefler</string>
+    <plurals name="frame_tasks">
+        <item quantity="one">%d görev</item>
+        <item quantity="other">%d görev</item>
+    </plurals>
 </resources>

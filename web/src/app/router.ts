@@ -483,6 +483,15 @@ export function routeBeforeFocus(): Route {
   return parseRoute(beforeFocus)
 }
 
+// How the current route was reached (native-chrome-android D3): the native frame mirrors history with it.
+let step: 'push' | 'pop' | 'replace' = 'replace'
+resettable('routeStep', () => { step = 'replace' })
+
+/** How the current route was reached: a new history entry, a step back through history, or the entry replaced. */
+export function routeStep(): 'push' | 'pop' | 'replace' {
+  return step
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
     // The browser's Back already left the page: put its address back and ask (D4). An
@@ -495,6 +504,7 @@ if (typeof window !== 'undefined') {
     }
     const from = current
     track(addressOf(location))
+    if (from !== current) step = 'pop'
     // An overlay's marker entry shares the page's address: stepping over it changes no page.
     if (from === current) emit()
     else show(emit, from, current, true)
@@ -514,6 +524,7 @@ export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
   const onMarker = ((history.state as { overlay?: number } | null)?.overlay ?? 0) > 0
   if (opts.replace || onMarker) history.replaceState(null, '', path)
   else history.pushState(null, '', path)
+  step = opts.replace ? 'replace' : 'push'
   const from = current
   track(path)
   show(emit, from, path, false)
