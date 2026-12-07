@@ -1546,6 +1546,7 @@
   "All day": [
     "web/src/app/CalendarEvents.tsx",
     "web/src/app/calendar/TodayAgenda.tsx",
+    "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/themes/ThemePreview.tsx"
   ],
   "All done for today.": [
@@ -2831,6 +2832,7 @@
     "web/src/app/calendar/SidebarSchedule.tsx",
     "web/src/app/calendar/TodayAgenda.tsx",
     "web/src/app/calendar/eventActions.ts",
+    "web/src/app/surfaces/useTodayView.ts",
     "web/src/lib/calendarEventEdits.ts"
   ],
   "Busy calendar events add to each day in Day, Week and Month.": [
@@ -3664,12 +3666,14 @@
     "web/src/ui/overlay/Popover.tsx"
   ],
   "Close again": [
-    "web/src/app/CloseDayRow.tsx"
+    "web/src/app/CloseDayRow.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Close the day": [
     "web/src/app/CloseDayRow.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/CloseDay.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Close the day progress": [
@@ -3921,6 +3925,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-detail/OccurrenceScope.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/task-list/RowSwipe.tsx"
@@ -3985,6 +3990,7 @@
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -4830,7 +4836,8 @@
     "web/src/app/CloseDayRow.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/review/DoneForToday.tsx",
-    "web/src/app/sidebarDestinations.tsx"
+    "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Day length": [
     "web/src/app/CalendarSettings.tsx",
@@ -5556,6 +5563,7 @@
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/CloseDay.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/lib/listGroups.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
@@ -7955,6 +7963,7 @@
     "web/src/app/method/HowYouWorkSection.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
@@ -9412,6 +9421,7 @@
   ],
   "Late": [
     "web/src/app/ProjectsTable.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "Later": [
@@ -9919,6 +9929,7 @@
   "Log a win": [
     "web/src/app/palette/BarParts.tsx",
     "web/src/app/palette/registry.ts",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListGroups.tsx"
   ],
   "Log as": [
@@ -10588,7 +10599,8 @@
   ],
   "Move to Trash": [
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/notes/NoteBulkActions.tsx"
+    "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Move to a project": [
     "web/src/app/TriageView.tsx"
@@ -11164,6 +11176,7 @@
     "web/src/app/palette/registry.ts",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/dates.ts",
@@ -12123,6 +12136,7 @@
     "web/src/lib/push.ts"
   ],
   "Nothing due today.": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Nothing else scheduled today.": [
@@ -15094,6 +15108,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -16016,7 +16031,8 @@
     "web/src/app/calendar/SidebarSchedule.tsx"
   ],
   "Schedule…": [
-    "web/src/app/bulk/BulkActions.tsx"
+    "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Schema version": [
     "web/src/app/RestoreSection.tsx"
@@ -16204,6 +16220,7 @@
     "web/src/app/settingsIndex.ts"
   ],
   "Select": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Select a task to decide where it goes, or press {key} to process {count, plural, one {it} other {all #, one at a time}}.": [
@@ -20714,6 +20731,8 @@
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/task-list/useListScreen.tsx",
@@ -20797,6 +20816,7 @@
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/dates.ts",
@@ -21618,6 +21638,7 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Up next": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "Up to 5. Each one chooses the events it receives.": [

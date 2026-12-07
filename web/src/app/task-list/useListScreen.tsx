@@ -4,7 +4,6 @@
 // its prompts, the row menu, the keyboard, the row actions and the header's actions.
 // The desktop list (TaskListView) and the phone list (src/phone) both draw from it,
 // so neither holds list logic of its own.
-import { useFeature } from '../../lib/features'
 import { useWithMethod } from '../help/MethodLink'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
@@ -25,14 +24,11 @@ import { canEditTasks, roleOf } from '../../lib/sharing'
 import { isNarrowed } from '../../lib/completedDisplay'
 import { createTaskThenSuggest } from '../../lib/assistantSuggest'
 import { getPlace, locationFromPlace } from '../../lib/locations'
-import { dayTotalsParts } from '../../lib/time'
 import { TrackedLink } from './TrackedLink'
-import { useDayTotals } from '../../lib/timeEntries'
 import { nextViewMode, saveListColumns, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
 import { parentReadyToComplete } from '../../lib/subtasks'
 import type { AccountRole, Task } from '../../lib/types'
 import { act } from '../actionError'
-import { useAwayMeta } from '../away/AwayMenu'
 import { offerArchiveAfterCompletion } from '../ArchivePrompt'
 import { useWorkspaceName } from '../workspaceNav'
 import { useListReady } from './useListReady'
@@ -65,7 +61,7 @@ import { useListShortcuts, type ListUi } from './useListShortcuts'
 import { noteTodayOpened } from '../../lib/firstDay'
 import { useTodayAgenda } from '../calendar/TodayAgenda'
 import { useUpcomingList } from '../calendar/UpcomingAgenda'
-import { closedListMeta } from './useClosedList'
+import { useTodayLead } from './useTodayLead'
 import { addManyToList, createUnlessReused } from '../reuseAdd'
 
 // The Completed view's controls load with the view (completed-view-review: bundle budget).
@@ -377,11 +373,9 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const methodMove = route.view === 'inbox' ? 'catch' as const : route.view === 'someday' ? 'place' as const : undefined
   // Today's planned and tracked totals sit in the header's meta, not a new row (time-tracking D4).
   const listedTasks = useMemo(() => (route.view === 'today' ? m.ownRows.map((r) => r.task) : []), [route.view, m.ownRows])
-  const totals = useDayTotals(listedTasks, today, route.view === 'today'), tracking = useFeature('time-tracking') // the totals belong to Time tracking (workspace-feature-switches D4)
-  const totalParts = tracking ? dayTotalsParts(totals.planned, totals.tracked) : null
-  const todayText /* with the closed list's "3 of 5 · 4 done" (today-closed-list D1, D6) and "Away until Friday" (away-periods D4) */ = [m.dt.formatDate(today, 'heading'), useAwayMeta(today, route.view === 'today'), closedListMeta(m.closed), totalParts?.planned].filter(Boolean).join(' · ')
+  const lead = useTodayLead(route.view === 'today', today, m.dt.formatDate(today, 'heading'), listedTasks, m.closed)
   // The tracked total opens Statistics on Today, where the day's entries are listed (statistics-time-entries D7).
-  const todayMeta = totalParts?.tracked ? <>{todayText} · <TrackedLink text={totalParts.tracked} /></> : todayText
+  const todayMeta = lead.tracked ? <>{lead.text} · <TrackedLink text={lead.tracked} /></> : lead.text
   const meta = useWithMethod(methodMove, route.view === 'today' ? todayMeta : route.view === 'label' ? rows.length : route.view === 'inbox' ? inbox.meta : undefined)
   const methodSubtitle = useWithMethod(methodMove, undefined)
   const title = listTitle(route.view, currentProject?.name, currentLabel?.name, currentPlace?.name)

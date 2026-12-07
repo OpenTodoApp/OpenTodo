@@ -3,14 +3,19 @@
 // `server-upgraded` and `signed-out` (design D7, D8), and `theme` (native-kit D2). For the
 // native frame (native-chrome-android D3): the `frame` event in, `chrome` and `frame-setting`
 // out, `navigated` with depth, step and paint, and the intents `navigate`, `back`, `tab`,
-// `open-drawer` and `open-quick-add`. Loaded lazily by ShellChannelGate, only in a shell
-// that opens the channel.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFrame, ShellNavigate, ShellTabPress } from '../generated/bridge'
+// `open-drawer` and `open-quick-add`. For the native Today (native-today-android D1, D2): the
+// `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
+// by ShellChannelGate, only in a shell that opens the channel.
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
+import { lazy } from '../lib/lazy'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
 import { useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
+import type { Task } from '../lib/types'
+import { requestSelect } from '../lib/surfaceRequests'
+import { logWinRequest } from './signals'
 import { LIST_READY } from '../lib/perfMarks'
 import { useUserPrefsRow } from '../lib/localData'
 import { shell } from '../lib/shell'
@@ -80,7 +85,17 @@ function useFirstListDrawn(framed: boolean, view: string): boolean {
   return drawn
 }
 
-export default function ShellChannelHost(): null {
+const TodayViewHost = lazy(() => import('./surfaces/TodayViewHost'))
+const NO_TASKS: readonly Task[] = []
+
+/** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
+function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) {
+  if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
+  else if (sheet === 'select' && view) requestSelect(view)
+  else if (sheet === 'win') logWinRequest.request('today')
+}
+
+export default function ShellChannelHost() {
   const counts = useShellCounts()
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
@@ -89,9 +104,29 @@ export default function ShellChannelHost(): null {
   const [channel, setChannel] = useState<ShellChannel | null>(null)
   const latest = useRef<{ value: ShellCounts | null; emits: Set<(d: Record<string, unknown>) => void> }>({ value: null, emits: new Set() })
 
+  // The `today` view's feed: its subscribers, the last view and the day order (TodayViewHost).
+  const [today] = useState<{ emits: Set<(view: ShellListView) => void>; last: ShellListView | null; dayOrder: readonly Task[] }>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS }))
+  const [todayWanted, setTodayWanted] = useState(false)
+  const live = useLiveTasks()
+  const liveRef = useRef(live)
+  liveRef.current = live
+
   useEffect(() => {
     const ch = openShellChannel(shell())
     if (!ch) return
+    ch.view('today', (emit) => {
+      const send = emit as unknown as (view: ShellListView) => void
+      today.emits.add(send)
+      if (today.last) send(today.last)
+      setTodayWanted(true)
+      return () => {
+        today.emits.delete(send)
+        if (today.emits.size === 0) setTodayWanted(false)
+      }
+    })
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet }
+    ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
+    ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     const s = latest.current
     ch.view('counts', (emit) => {
       s.emits.add(emit)
@@ -106,7 +141,7 @@ export default function ShellChannelHost(): null {
       ch.event('signed-out')
       resetShellChannel()
     }
-  }, [])
+  }, [today])
 
   useEffect(() => {
     const s = latest.current
@@ -165,7 +200,7 @@ export default function ShellChannelHost(): null {
     if (channel && upgrade === 'release') channel.event('server-upgraded')
   }, [channel, upgrade])
 
-  return null
+  return todayWanted ? <Suspense fallback={null}><TodayViewHost feed={today} /></Suspense> : null
 }
 
 const done = async () => ({ status: 'applied' as const })

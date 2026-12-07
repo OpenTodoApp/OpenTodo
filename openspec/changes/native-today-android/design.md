@@ -16,13 +16,13 @@
 
 ### D1. The `today` view reuses the phone's row model
 
-`views/today.ts` calls the same selectors the phone Today calls (the closed-list Today query, `rowModel.tsx`'s details, the tiles' counts and the groups' order), and maps the result to the contract's `ListView`: `{ header: { title, subtitle, menu: MenuItem[] }, tiles: Tile[], sections: Section[], cards: Card[], empty?: Empty, locked: boolean }`. A `Section` has `{ id, title, count, action?, rows: RowView[], collapsed?, reorderable }`. A `RowView` has `{ id, title, detail, tone, priority, state, badges[], actions[], a11y }`. Each `actions` entry is one of the contract's intents with its prepared arguments (for example `reschedule` with the group's choices). The surface never builds an intent's arguments itself.
+`web/src/app/surfaces/todayView.ts` maps what the phone Today draws to the contract's `ShellListView`: the groups of the phone's own list model (`useListModel`), the row facts of `rowModel.tsx` (`factsOf`, `shownTitle`), the glance's tiles (`glanceOf`) and the briefing. `useTodayView.ts` gathers those inputs; `TodayViewHost.tsx` is mounted by the channel host only while a surface subscribes, in its own chunk. The view is `{ view, title, subtitle?, menu, tiles, cards, sections, empty?, locked }`. A section is `{ id, title?, count?, rows, more?, folded?, reorderable, actions?, tone?, hint? }`, with at most 200 rows and the rest counted in `more`. A row is `{ id, title, done, priority, depth?, contextual?, facts, actions, route, a11y }`; a fact is `{ kind, text, tone?, color? }` (the time, the date, the deadline, the project with its colour, the labels, the subtasks), so the native row draws the same details in the same order as the phone row. Each action carries the `task` intent it sends, with its arguments ready (Earlier's Reschedule carries the dates of Today, Tomorrow and Next week). The surface never builds an intent's arguments itself. The subtitle is the phone's lead line (`useTodayLead`: the day, Away until, the closed list's fill and the planned and tracked totals). Today's calendar events, while shown, are cards after the briefing, at most six. Kinds (`kind` of a fact, a tile or a card) are plain strings, so a later kind is drawn plainly or skipped rather than refusing the view.
 
 `ListView`, `Section`, `RowView`, `Tile`, `Card` and `MenuItem` are generic: Inbox, Upcoming and projects reuse them in `native-lists-android`.
 
 ### D2. Intents call the phone's own actions
 
-`intents/tasks.ts` maps each intent to the function the phone row or menu calls (`completeTask`, `rescheduleTasks`, `setPriority`, `moveToProject`, `deleteTasks`, `reorderWithin`). It gets the undo entry and toast message from the same code, so the native toast says exactly what the web toast says. A repeating task's completion moves it to its next occurrence, as on the web. `reorder` is offered only on sections the phone lets the person reorder.
+`web/src/lib/intents/tasks.ts` answers one `task` intent, `{ action, ids, date?, priority?, before?, after?, sheet?, view? }`, through the functions the web row and the bulk bar call (`completeUndoable`, `trashUndoable`, `applyBulk`, `moveInViewOrder`), and the `undo` intent through `undoBatch`. The answer carries the Undo token and the toast's words from that same code, so the native toast says exactly what the web toast says. A repeating task's completion moves it to its next occurrence, as on the web. `reorder` is offered only on sections the phone lets the person reorder. `sheet` opens a web sheet over the native screen: the date sheet of the row's left swipe, quick add with Log as done on (Done today's Log a win), or the web Today in selection mode (Select in the menu), where moving to a project, labels and every bulk action stay. A one-task move to a project is not offered in the hold menu yet: there is no one-task project sheet on the phone to reuse; `native-lists-android` adds it.
 
 ### D3. The surface: a lazy list with stable ids
 
@@ -59,7 +59,7 @@ Selection and bulk actions are complex and rarely used on a phone. Choosing Sele
 - Data model: none. No op field. The stored view is device storage under the widget rules.
 - Web first load: unchanged (providers and handlers are lazy).
 - Android: about 0.15 MB.
-- Interface budget: Today keeps the phone's chrome (the header plus the tiles row, so 2 rows above the first group), at most 7 properties per row (the row view has at most title, detail, priority and three badges), the frame's 4 tab destinations, and one vertical scroll region.
+- Interface budget: Today keeps the phone's chrome (the header plus the tiles row, so 2 rows above the first group), at most 7 properties per row (the row view has at most title, priority and five facts), the frame's 4 tab destinations, and one vertical scroll region.
 
 ## Risks / Trade-offs
 

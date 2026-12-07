@@ -100,6 +100,126 @@ export interface ShellFrame {
   insetBottom?: number
 }
 
+/** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */
+export type ShellListTone = "accent" | "danger" | "muted"
+
+/** What a `task` intent does (native-today-android D2), each through the function the web app's own row or menu calls: complete or reopen, set the date (`date`) or clear it, set the priority, delete, reorder among the section's rows (`before`/`after`), or open a web sheet over the native screen (`sheet`). */
+export type ShellTaskAction = "complete" | "reopen" | "reschedule" | "clear-date" | "priority" | "delete" | "reorder" | "sheet"
+
+/** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win). */
+export type ShellSheet = "date" | "move" | "display" | "select" | "win"
+
+/** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
+export interface ShellTaskIntent {
+  action: ShellTaskAction
+  ids: string[]
+  /** `reschedule`: the day, YYYY-MM-DD. */
+  date?: string
+  /** `priority`: 1 (highest) to 4 (none). */
+  priority?: number
+  /** `reorder`: the section the row is dropped in. */
+  section?: string
+  /** `reorder`: the row now above it, absent at the top. */
+  before?: string
+  /** `reorder`: the row now below it, absent at the end. */
+  after?: string
+  sheet?: ShellSheet
+  /** `sheet`: the list the sheet is for (`display`, `select`). */
+  view?: string
+}
+
+/** The `undo` intent: the token an intent's answer gave. */
+export interface ShellUndo {
+  token: string
+}
+
+/** An action a native row, section or menu offers: its label (and icon name from the web app's set), and the `task` intent it sends. */
+export interface ShellRowAction {
+  id: string
+  label: string
+  icon?: string
+  destructive?: boolean
+  task: ShellTaskIntent
+}
+
+/** One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+export interface ShellRowFact {
+  kind: string
+  text: string
+  tone?: ShellListTone
+  color?: string
+}
+
+/** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). */
+export interface ShellRowView {
+  id: string
+  title: string
+  done: boolean
+  priority: number
+  depth?: number
+  contextual?: boolean
+  facts: ShellRowFact[]
+  actions: ShellRowAction[]
+  route: string
+  a11y: string
+}
+
+/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone. */
+export interface ShellListSection {
+  id: string
+  title?: string
+  count?: number
+  rows: ShellRowView[]
+  more?: number
+  folded?: boolean
+  reorderable: boolean
+  actions?: ShellRowAction[]
+  tone?: ShellListTone
+  hint?: string
+}
+
+/** A tile under the list's title (Today at a glance): its kind (`next`, `done`, `late`), label, figure and words; `done` of `total` draws the ring; it opens a route or scrolls to a section. */
+export interface ShellListTile {
+  kind: string
+  label: string
+  value: string
+  detail?: string
+  done?: number
+  total?: number
+  route?: string
+  section?: string
+  a11y: string
+}
+
+/** A part of the list that stays web (native-today-android D4): its kind (`briefing`, `agenda`, `habits`, `away`, `close-day`, `totals`, `log-win`; an unknown one is drawn plain), title, summary and tone, above the sections or below them (`end`), and the route it opens. */
+export interface ShellListCard {
+  kind: string
+  title: string
+  summary?: string
+  tone?: ShellListTone
+  end?: boolean
+  route?: string
+}
+
+/** What an empty list says. */
+export interface ShellListEmpty {
+  title: string
+  body?: string
+}
+
+/** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */
+export interface ShellListView {
+  view: string
+  title: string
+  subtitle?: string
+  menu: ShellRowAction[]
+  tiles: ShellListTile[]
+  cards: ShellListCard[]
+  sections: ShellListSection[]
+  empty?: ShellListEmpty
+  locked: boolean
+}
+
 /** The `frame-setting` event: the person turned Native screens on or off in Settings. */
 export interface ShellFrameSetting {
   on: boolean
@@ -426,6 +546,7 @@ export const CONTRACT_VERSION = 1
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
   "counts": { args: undefined; data: ShellCounts }
+  "today": { args: undefined; data: ShellListView }
 }
 
 /** The intents of the version 2 channel: their arguments and the data of an applied answer. */
@@ -435,6 +556,8 @@ export interface ChannelIntents {
   "tab": { args: ShellTabPress; data: ShellIntentResult }
   "open-drawer": { args: undefined; data: ShellIntentResult }
   "open-quick-add": { args: undefined; data: ShellIntentResult }
+  "task": { args: ShellTaskIntent; data: ShellIntentResult }
+  "undo": { args: ShellUndo; data: ShellIntentResult }
 }
 
 /** The events of the version 2 channel: who sends each and its data. */
@@ -471,6 +594,19 @@ export const SINCE = {
   ShellNavigate: 1,
   ShellChrome: 1,
   ShellFrame: 1,
+  ShellListTone: 1,
+  ShellTaskAction: 1,
+  ShellSheet: 1,
+  ShellTaskIntent: 1,
+  ShellUndo: 1,
+  ShellRowAction: 1,
+  ShellRowFact: 1,
+  ShellRowView: 1,
+  ShellListSection: 1,
+  ShellListTile: 1,
+  ShellListCard: 1,
+  ShellListEmpty: 1,
+  ShellListView: 1,
   ShellFrameSetting: 1,
   ShellFileChunk: 0,
   ShellFocusState: 0,

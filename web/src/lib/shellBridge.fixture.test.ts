@@ -31,7 +31,9 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts, ShellRoles, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellListView, ShellRoles, ShellTheme } from '../generated/bridge'
+import { SECTION_PAGE, todayView, type TodayInput } from '../app/surfaces/todayView'
+import type { ListGroup, ListRow } from './listGroups'
 import css from '../index.css?raw'
 import { parseRgba, toHex } from '../ui/tokens/resolve'
 import { deriveTheme } from './theme/derive'
@@ -608,6 +610,45 @@ function countsFixtures(): Record<string, unknown> {
 }
 
 /**
+ * native-today-android D1: the `today` view from the real builder (todayView) over groups as
+ * the list model hands them: a seeded day (Earlier, Today, the glance, the briefing, Close the
+ * day), an empty day, a locked account and an Earlier of 250 tasks sent a page at a time.
+ * `expect` is what the native Today draws.
+ */
+function todayFixtures(): Record<string, unknown> {
+  const row = (t: Task, extra: Partial<ListRow> = {}): ListRow => ({ task: t, depth: 0, parent: null, hasChildren: false, collapsed: false, breadcrumb: null, ...extra })
+  const projectMap = new Map([['home', { id: 'home', name: 'Zuhause', color: 'blue' }]]) as unknown as TodayInput['projectMap']
+  const progress = progressMap([...tasks, ...inboxed])
+  const base = (groups: ListGroup[], extra: Partial<TodayInput> = {}): TodayInput => ({
+    title: 'Today', subtitle: 'Thursday 22 October', groups, today: TODAY, projectMap, labelMap: new Map(), progress,
+    collapsedGroups: new Set(), reorderable: (g) => g.key !== 'earlier' && g.key !== 'done', glance: { done: 1, total: 3, next: null, late: 0, open: 2 },
+    formatTime: (hhmm) => hhmm, briefing: null, habits: false, locked: false, ...extra,
+  })
+  const byId = (id: string) => tasks.find((t) => t.id === id)!
+  const earlier: ListGroup = { key: 'earlier', heading: 'Earlier', rows: [row(byId('late'), { hasChildren: true })] }
+  const day: ListGroup = { key: 'today', heading: null, rows: [row(byId('call')), row(byId('plain'))], daySlot: {} }
+  const many: ListGroup = { key: 'earlier', heading: 'Earlier', count: 250, rows: Array.from({ length: 250 }, (_, i) => row(task(`old-${i}`, { title: `Old ${i + 1}`, due: { date: '2026-10-01' } }))) }
+  const view = (description: string, v: ShellListView) => ({
+    description: `The today view (native-today-android D1): ${description}`,
+    view: 'today',
+    data: JSON.stringify(v),
+    expect: {
+      locked: v.locked, empty: v.empty?.title ?? null, tiles: v.tiles.map((t) => t.kind), cards: v.cards.map((c) => c.kind),
+      sections: v.sections.map((s) => ({ id: s.id, title: s.title ?? null, count: s.count ?? null, rows: s.rows.length, more: s.more ?? 0, folded: s.folded ?? false, reorderable: s.reorderable })),
+    },
+  })
+  return {
+    'today-seeded.json': view('a late task with subtasks, a timed task with a passed deadline and a plain one; Up next, Done today and Late, the briefing and Close the day.', todayView(base([earlier, day], {
+      glance: { done: 1, total: 3, next: byId('call'), late: 1, open: 3 },
+      briefing: { mode: 'today', facts: [], open: 3, planned: 0 },
+    }))),
+    'today-empty.json': view('nothing due: the empty line, Close the day alone.', todayView(base([{ key: 'today', heading: null, rows: [] }], { glance: { done: 0, total: 0, next: null, late: 0, open: 0 } }))),
+    'today-locked.json': view('a locked account: the title alone, nothing listed.', todayView(base([earlier, day], { locked: true }))),
+    'today-paged.json': view(`an Earlier of 250 tasks: the first ${SECTION_PAGE} sent, the rest counted in more.`, todayView(base([many], { glance: { done: 0, total: 0, next: null, late: 250, open: 0 } }))),
+  }
+}
+
+/**
  * bridge-contract D4 to D7: messages of the version 2 channel, each way, that a shell and the
  * web app must read (`messages`, with what each carries), and messages each side drops or
  * answers `invalid` (`refused`, with why). Strings, as they cross the bridge.
@@ -708,7 +749,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -751,6 +792,7 @@ describe('Android bridge fixtures', () => {
 
   it('channel messages and views follow the contract (mobile/contract/schema/channel.json)', () => {
     for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
+    for (const [name, f] of Object.entries(todayFixtures()) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
     const ch = channelFixtures()
     const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null
     for (const { message } of (ch['channel-messages.json'] as { messages: { message: string }[] }).messages) {

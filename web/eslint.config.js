@@ -152,8 +152,9 @@ export default [
   // phone screen imports from src/app only the shared hooks, models and editors
   // listed in PHONE_MAY_IMPORT, never a desktop screen.
   ...[
-    { files: ['src/app/**/*.{ts,tsx}'], ignores: ['src/app/Shell.tsx'], extra: [{ regex: '(^|/)phone(/|$)', message: 'Only Shell.tsx imports the phone UI (phone-ui-trial D1).' }] },
-    { files: ['src/app/Shell.tsx'], ignores: [], extra: [] },
+    // The native surfaces' views (native-today-android D1) are the phone screens' data for a native list: they read the phone's row model and glance.
+    { files: ['src/app/**/*.{ts,tsx}'], ignores: ['src/app/Shell.tsx', 'src/app/surfaces/**'], extra: [{ regex: '(^|/)phone(/|$)', message: 'Only Shell.tsx imports the phone UI (phone-ui-trial D1).' }] },
+    { files: ['src/app/Shell.tsx', 'src/app/surfaces/**/*.{ts,tsx}'], ignores: [], extra: [] },
     { files: ['src/phone/**/*.{ts,tsx}'], ignores: [], extra: [{ regex: `(^|/)app/(?!(${PHONE_MAY_IMPORT.join('|')})$)`, message: 'A phone screen imports from src/app only what PHONE_MAY_IMPORT lists (shared hooks, models and editors), never a desktop screen (phone-ui-trial D1).' }] },
   ].map(({ files, ignores, extra }) => ({
     files,

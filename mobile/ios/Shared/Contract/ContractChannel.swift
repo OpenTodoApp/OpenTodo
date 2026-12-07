@@ -314,6 +314,480 @@ public struct ShellFrame: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
+/// A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted.
+public enum ShellListTone: String, Codable, CaseIterable, Sendable {
+    case accent
+    case danger
+    case muted
+}
+
+/// What a `task` intent does (native-today-android D2), each through the function the web app's own row or menu calls: complete or reopen, set the date (`date`) or clear it, set the priority, delete, reorder among the section's rows (`before`/`after`), or open a web sheet over the native screen (`sheet`).
+public enum ShellTaskAction: String, Codable, CaseIterable, Sendable {
+    case complete
+    case reopen
+    case reschedule
+    case clearDate = "clear-date"
+    case priority
+    case delete
+    case reorder
+    case sheet
+}
+
+/// A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win).
+public enum ShellSheet: String, Codable, CaseIterable, Sendable {
+    case date
+    case move
+    case display
+    case select
+    case win
+}
+
+/// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
+public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
+    public var action: ShellTaskAction
+    public var ids: [String]
+    /// `reschedule`: the day, YYYY-MM-DD.
+    public var date: String?
+    /// `priority`: 1 (highest) to 4 (none).
+    public var priority: Int?
+    /// `reorder`: the section the row is dropped in.
+    public var section: String?
+    /// `reorder`: the row now above it, absent at the top.
+    public var before: String?
+    /// `reorder`: the row now below it, absent at the end.
+    public var after: String?
+    public var sheet: ShellSheet?
+    /// `sheet`: the list the sheet is for (`display`, `select`).
+    public var view: String?
+
+    public init(action: ShellTaskAction, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil) {
+        self.action = action
+        self.ids = ids
+        self.date = date
+        self.priority = priority
+        self.section = section
+        self.before = before
+        self.after = after
+        self.sheet = sheet
+        self.view = view
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case action
+        case ids
+        case date
+        case priority
+        case section
+        case before
+        case after
+        case sheet
+        case view
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        action = try values.decode(ShellTaskAction.self, forKey: .action)
+        ids = try values.decode([String].self, forKey: .ids)
+        date = try values.decodeIfPresent(String.self, forKey: .date)
+        priority = try values.decodeIfPresent(Int.self, forKey: .priority)
+        section = try values.decodeIfPresent(String.self, forKey: .section)
+        before = try values.decodeIfPresent(String.self, forKey: .before)
+        after = try values.decodeIfPresent(String.self, forKey: .after)
+        sheet = try values.decodeIfPresent(String.self, forKey: .sheet).flatMap(ShellSheet.init(rawValue:))
+        view = try values.decodeIfPresent(String.self, forKey: .view)
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard ids.count <= 1000 else { throw ContractError.invalid("ShellTaskIntent.ids") }
+        for item in ids {
+            guard item.utf16.count >= 1 else { throw ContractError.invalid("ShellTaskIntent.ids") }
+            guard item.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskIntent.ids") }
+        }
+        if let v = date {
+            guard v.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellTaskIntent.date") }
+        }
+        if let v = section {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskIntent.section") }
+        }
+        if let v = before {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskIntent.before") }
+        }
+        if let v = after {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskIntent.after") }
+        }
+        if let v = view {
+            guard v.utf16.count <= 40 else { throw ContractError.invalid("ShellTaskIntent.view") }
+        }
+    }
+}
+
+/// The `undo` intent: the token an intent's answer gave.
+public struct ShellUndo: Codable, Equatable, Sendable, ContractValidating {
+    public var token: String
+
+    public init(token: String) {
+        self.token = token
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard token.utf16.count >= 1 else { throw ContractError.invalid("ShellUndo.token") }
+        guard token.utf16.count <= 100 else { throw ContractError.invalid("ShellUndo.token") }
+    }
+}
+
+/// An action a native row, section or menu offers: its label (and icon name from the web app's set), and the `task` intent it sends.
+public struct ShellRowAction: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var label: String
+    public var icon: String?
+    public var destructive: Bool?
+    public var task: ShellTaskIntent
+
+    public init(id: String, label: String, icon: String? = nil, destructive: Bool? = nil, task: ShellTaskIntent) {
+        self.id = id
+        self.label = label
+        self.icon = icon
+        self.destructive = destructive
+        self.task = task
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellRowAction.id") }
+        guard id.utf16.count <= 60 else { throw ContractError.invalid("ShellRowAction.id") }
+        guard label.utf16.count <= 200 else { throw ContractError.invalid("ShellRowAction.label") }
+        if let v = icon {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellRowAction.icon") }
+        }
+        try task.validate()
+    }
+}
+
+/// One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour.
+public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
+    public var kind: String
+    public var text: String
+    public var tone: ShellListTone?
+    public var color: String?
+
+    public init(kind: String, text: String, tone: ShellListTone? = nil, color: String? = nil) {
+        self.kind = kind
+        self.text = text
+        self.tone = tone
+        self.color = color
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case kind
+        case text
+        case tone
+        case color
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        kind = try values.decode(String.self, forKey: .kind)
+        text = try values.decode(String.self, forKey: .text)
+        tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
+        color = try values.decodeIfPresent(String.self, forKey: .color)
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard kind.utf16.count <= 20 else { throw ContractError.invalid("ShellRowFact.kind") }
+        guard text.utf16.count <= 300 else { throw ContractError.invalid("ShellRowFact.text") }
+        if let v = color {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellRowFact.color") }
+        }
+    }
+}
+
+/// A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`).
+public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String
+    public var done: Bool
+    public var priority: Int
+    public var depth: Int?
+    public var contextual: Bool?
+    public var facts: [ShellRowFact]
+    public var actions: [ShellRowAction]
+    public var route: String
+    public var a11y: String
+
+    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, facts: [ShellRowFact], actions: [ShellRowAction], route: String, a11y: String) {
+        self.id = id
+        self.title = title
+        self.done = done
+        self.priority = priority
+        self.depth = depth
+        self.contextual = contextual
+        self.facts = facts
+        self.actions = actions
+        self.route = route
+        self.a11y = a11y
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellRowView.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellRowView.id") }
+        guard title.utf16.count <= 2000 else { throw ContractError.invalid("ShellRowView.title") }
+        guard facts.count <= 5 else { throw ContractError.invalid("ShellRowView.facts") }
+        for item in facts {
+            try item.validate()
+        }
+        guard actions.count <= 12 else { throw ContractError.invalid("ShellRowView.actions") }
+        for item in actions {
+            try item.validate()
+        }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellRowView.route") }
+        guard a11y.utf16.count <= 3000 else { throw ContractError.invalid("ShellRowView.a11y") }
+    }
+}
+
+/// A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone.
+public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String?
+    public var count: Int?
+    public var rows: [ShellRowView]
+    public var more: Int?
+    public var folded: Bool?
+    public var reorderable: Bool
+    public var actions: [ShellRowAction]?
+    public var tone: ShellListTone?
+    public var hint: String?
+
+    public init(id: String, title: String? = nil, count: Int? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, tone: ShellListTone? = nil, hint: String? = nil) {
+        self.id = id
+        self.title = title
+        self.count = count
+        self.rows = rows
+        self.more = more
+        self.folded = folded
+        self.reorderable = reorderable
+        self.actions = actions
+        self.tone = tone
+        self.hint = hint
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case count
+        case rows
+        case more
+        case folded
+        case reorderable
+        case actions
+        case tone
+        case hint
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        title = try values.decodeIfPresent(String.self, forKey: .title)
+        count = try values.decodeIfPresent(Int.self, forKey: .count)
+        rows = try values.decode([ShellRowView].self, forKey: .rows)
+        more = try values.decodeIfPresent(Int.self, forKey: .more)
+        folded = try values.decodeIfPresent(Bool.self, forKey: .folded)
+        reorderable = try values.decode(Bool.self, forKey: .reorderable)
+        actions = try values.decodeIfPresent([ShellRowAction].self, forKey: .actions)
+        tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
+        hint = try values.decodeIfPresent(String.self, forKey: .hint)
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellListSection.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellListSection.id") }
+        if let v = title {
+            guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.title") }
+        }
+        guard rows.count <= 200 else { throw ContractError.invalid("ShellListSection.rows") }
+        for item in rows {
+            try item.validate()
+        }
+        if let v = actions {
+            guard v.count <= 6 else { throw ContractError.invalid("ShellListSection.actions") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = hint {
+            guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.hint") }
+        }
+    }
+}
+
+/// A tile under the list's title (Today at a glance): its kind (`next`, `done`, `late`), label, figure and words; `done` of `total` draws the ring; it opens a route or scrolls to a section.
+public struct ShellListTile: Codable, Equatable, Sendable, ContractValidating {
+    public var kind: String
+    public var label: String
+    public var value: String
+    public var detail: String?
+    public var done: Int?
+    public var total: Int?
+    public var route: String?
+    public var section: String?
+    public var a11y: String
+
+    public init(kind: String, label: String, value: String, detail: String? = nil, done: Int? = nil, total: Int? = nil, route: String? = nil, section: String? = nil, a11y: String) {
+        self.kind = kind
+        self.label = label
+        self.value = value
+        self.detail = detail
+        self.done = done
+        self.total = total
+        self.route = route
+        self.section = section
+        self.a11y = a11y
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard kind.utf16.count <= 20 else { throw ContractError.invalid("ShellListTile.kind") }
+        guard label.utf16.count <= 100 else { throw ContractError.invalid("ShellListTile.label") }
+        guard value.utf16.count <= 100 else { throw ContractError.invalid("ShellListTile.value") }
+        if let v = detail {
+            guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellListTile.detail") }
+        }
+        if let v = route {
+            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellListTile.route") }
+        }
+        if let v = section {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellListTile.section") }
+        }
+        guard a11y.utf16.count <= 1000 else { throw ContractError.invalid("ShellListTile.a11y") }
+    }
+}
+
+/// A part of the list that stays web (native-today-android D4): its kind (`briefing`, `agenda`, `habits`, `away`, `close-day`, `totals`, `log-win`; an unknown one is drawn plain), title, summary and tone, above the sections or below them (`end`), and the route it opens.
+public struct ShellListCard: Codable, Equatable, Sendable, ContractValidating {
+    public var kind: String
+    public var title: String
+    public var summary: String?
+    public var tone: ShellListTone?
+    public var end: Bool?
+    public var route: String?
+
+    public init(kind: String, title: String, summary: String? = nil, tone: ShellListTone? = nil, end: Bool? = nil, route: String? = nil) {
+        self.kind = kind
+        self.title = title
+        self.summary = summary
+        self.tone = tone
+        self.end = end
+        self.route = route
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case kind
+        case title
+        case summary
+        case tone
+        case end
+        case route
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        kind = try values.decode(String.self, forKey: .kind)
+        title = try values.decode(String.self, forKey: .title)
+        summary = try values.decodeIfPresent(String.self, forKey: .summary)
+        tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
+        end = try values.decodeIfPresent(Bool.self, forKey: .end)
+        route = try values.decodeIfPresent(String.self, forKey: .route)
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard kind.utf16.count <= 40 else { throw ContractError.invalid("ShellListCard.kind") }
+        guard title.utf16.count <= 300 else { throw ContractError.invalid("ShellListCard.title") }
+        if let v = summary {
+            guard v.utf16.count <= 1000 else { throw ContractError.invalid("ShellListCard.summary") }
+        }
+        if let v = route {
+            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellListCard.route") }
+        }
+    }
+}
+
+/// What an empty list says.
+public struct ShellListEmpty: Codable, Equatable, Sendable, ContractValidating {
+    public var title: String
+    public var body: String?
+
+    public init(title: String, body: String? = nil) {
+        self.title = title
+        self.body = body
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard title.utf16.count <= 300 else { throw ContractError.invalid("ShellListEmpty.title") }
+        if let v = body {
+            guard v.utf16.count <= 1000 else { throw ContractError.invalid("ShellListEmpty.body") }
+        }
+    }
+}
+
+/// A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it.
+public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
+    public var view: String
+    public var title: String
+    public var subtitle: String?
+    public var menu: [ShellRowAction]
+    public var tiles: [ShellListTile]
+    public var cards: [ShellListCard]
+    public var sections: [ShellListSection]
+    public var empty: ShellListEmpty?
+    public var locked: Bool
+
+    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, locked: Bool) {
+        self.view = view
+        self.title = title
+        self.subtitle = subtitle
+        self.menu = menu
+        self.tiles = tiles
+        self.cards = cards
+        self.sections = sections
+        self.empty = empty
+        self.locked = locked
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard view.utf16.count <= 40 else { throw ContractError.invalid("ShellListView.view") }
+        guard title.utf16.count <= 300 else { throw ContractError.invalid("ShellListView.title") }
+        if let v = subtitle {
+            guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellListView.subtitle") }
+        }
+        guard menu.count <= 12 else { throw ContractError.invalid("ShellListView.menu") }
+        for item in menu {
+            try item.validate()
+        }
+        guard tiles.count <= 4 else { throw ContractError.invalid("ShellListView.tiles") }
+        for item in tiles {
+            try item.validate()
+        }
+        guard cards.count <= 10 else { throw ContractError.invalid("ShellListView.cards") }
+        for item in cards {
+            try item.validate()
+        }
+        guard sections.count <= 60 else { throw ContractError.invalid("ShellListView.sections") }
+        for item in sections {
+            try item.validate()
+        }
+        if let v = empty {
+            try v.validate()
+        }
+    }
+}
+
 /// The `frame-setting` event: the person turned Native screens on or off in Settings.
 public struct ShellFrameSetting: Codable, Equatable, Sendable, ContractValidating {
     public var on: Bool
