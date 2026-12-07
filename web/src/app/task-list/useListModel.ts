@@ -56,6 +56,16 @@ import { useInboxVisit } from './inboxVisit'
 /** No completed tasks by section: they are in the tree (completed-in-place D1). */
 const NO_DONE: Map<string, Task[]> = new Map()
 
+/**
+ * Completed tasks kept in place join the tree, under their parent and in their section
+ * (completed-in-place D1), when the project's list shows completed tasks.
+ */
+function useCompletedInPlace(projectId: string | null, shown: boolean, tasks: readonly Task[], allTasks: readonly Task[], keep: ((task: Task) => boolean) | null) {
+  const inPlace = useCompletedInPlacePref(projectId) && shown && !!projectId
+  const treeTasks = useMemo(() => (inPlace && projectId ? withCompletedInPlace(tasks, allTasks, projectId, keep) : tasks), [inPlace, projectId, tasks, allTasks, keep])
+  return { inPlace, treeTasks }
+}
+
 export type ListRoute = Extract<Route, ListScope>
 
 /**
@@ -281,11 +291,9 @@ export function useListModel(route: ListRoute, userId?: string) {
   // The split, the tree and the section buckets follow the rows a write changed (incremental-list-updates D2).
   const partsOf = useRef(new Derived<TreeParts, [boolean, boolean, string, string | null, Section[], boolean]>(treeParts,
     (prev, changes, tasks) => patchTreeParts(prev, changes, (id) => taskHasChildren(tasks, id)))).current
-  // Completed tasks kept in place join the tree, under their parent and in their section (completed-in-place D1).
   const showCompletedPref = useShowCompletedPref(projectId)
   const reusable = !!projectId && isReusable(projectMap.get(projectId))
-  const inPlace = useCompletedInPlacePref(projectId) && showCompletedPref && !!projectId && !reusable && !board && !layout.timeline
-  const treeTasks = useMemo(() => (inPlace && projectId ? withCompletedInPlace(tasks, allTasks, projectId, keep) : tasks), [inPlace, projectId, tasks, allTasks, keep])
+  const { inPlace, treeTasks } = useCompletedInPlace(projectId, showCompletedPref && !reusable && !board && !layout.timeline, tasks, allTasks, keep)
   const { split, tree, buckets } = partsOf.get(treeTasks, treeView, board, today, sectionHome, sections, inbox)
   const laterTasks = split?.later ?? NO_TASKS
   // Sections with only completed tasks keep a header with "n completed" and Show
