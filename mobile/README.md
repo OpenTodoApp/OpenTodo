@@ -201,6 +201,15 @@ The kit (`app/…/kit/` on Android, `OpenTodo/Kit/` on iOS) is the small set of 
 
 **The gallery.** Every component state is a gallery state: `KitGallery.kt` (debug source set, `KitGalleryActivity`) and `KitGallery.swift` (debug builds). `KitGalleryShots` photographs each state in light and dark at two text sizes; CI uploads the PNGs as the `kit-gallery-android` and `kit-gallery-ios` artifacts. To add a state, add an entry to `GALLERY_ROWS` (Android) and to the list in `KitGallery.swift` with the same name, then compare the two artifacts side by side: the same name must look like the same thing. Each artifact holds `contact-sheet.png` (`scripts/contact-sheet.mjs`): one row per state, one column per variant in the order the job summary lists them, on grey, so a transparent edge shows.
 
+## The native frame (Android)
+
+With **Native screens** on (`Prefs.nativeScreens`, set from the web app's Settings through `frame-setting`) and a window under 600 dp, `frame/Frame.kt` draws the tab bar (`frame/TabBar.kt`, Compose, over the web view) and moves between screens itself (native-chrome-android). The web app is told with the shell event `frame { setting, hosted, insetBottom }` and, while hosted, leaves out its own tab bar, add button, page transitions and edge swipe (`web/src/app/nativeFrame.ts`).
+
+- **What the bar shows** comes from the page: `counts` (the counts and the person's tab order), and `chrome { shown, minimised, add }`, sent when the page would show, minimise or hide its own bar. A tap or a hold is the `tab` intent, so the web app's own tap and hold code runs; the add button is `open-quick-add`.
+- **Screens.** There is one web view. `frame/NavStack.kt` mirrors the web history from `navigated` (`step` push, pop or replace, `depth`) and keeps a picture of each screen (`frame/Snapshot.kt`: `PixelCopy` at half scale, at most eight, dropped on `memory-low`, a lock and a sign-out). A push slides the page in over the old picture once `navigated` says `painted` (or after 250 ms); a pop slides the leaving picture off. Back, its predictive preview and the 20 dp left-edge swipe show the picture below while they move, then send `back`; the swipe at a root sends `open-drawer`.
+- **Cold start.** On stop, the list on screen is kept as a picture with its counts (`frame/ColdStart.kt`); the next launch draws it with the bar in place of the launch screen and fades it into the page on `painted`. Never for an encrypted account (`counts.encrypted`), deleted on a lock, a sign-out and a server change.
+- The frame's rules are plain functions (`NavStack.framed`, `NavStack.move`) with JVM tests; the bar has Compose UI tests (`FrameTabBarTest`) and the gallery state `frame-tab-bar`.
+
 **Parity.** `mobile/contract/parity.json` lists, per native surface, the web requirements it mirrors and the date it was last brought in line; `make repo-check` fails on an unknown requirement and warns when a mirrored one changed since (`scripts/native-parity.mjs`).
 
 ## Testing
