@@ -9,6 +9,7 @@ import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
+import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import type { ShellChannelMessage, ShellCounts, ShellTheme } from '../generated/bridge'
@@ -62,7 +63,7 @@ describe('the channel host', () => {
     await waitFor(() => events().includes('ready'), 'ready')
     fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
     await waitFor(() => lastCounts() !== undefined, 'the first counts')
-    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: false })
+    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: false, tabs: ['inbox', 'today', 'upcoming'] })
 
     const call = await createTask({ title: 'Call the plumber', due: { date: DAY, time: '17:30' } })
     await createTask({ title: 'Buy stamps' })
@@ -101,9 +102,14 @@ describe('the channel host', () => {
     await waitFor(() => lastCounts()?.nextTimedToday !== undefined, 'the next task')
     expect(lastCounts()!.nextTimedToday!.title).toBeUndefined()
 
+    document.title = 'Secret – OpenTodo'
+    navigate({ view: 'upcoming' } as never)
+    await waitFor(() => sent.some((m) => m.name === 'navigated' && (m.data as { route: string }).route === '/upcoming'), 'navigated')
+    expect(sent.filter((m) => m.name === 'navigated').every((m) => !('title' in m.data!))).toBe(true)
+
     publishEncryption({ enabled: true, unlocked: false })
     await waitFor(() => lastCounts()?.locked === true, 'locked counts')
-    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: true })
+    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: true, tabs: ['inbox', 'today', 'upcoming'], encrypted: true })
     expect(events()).toContain('locked')
     publishEncryption({ enabled: true, unlocked: true })
     await waitFor(() => events().includes('unlocked'), 'unlocked')
@@ -129,5 +135,75 @@ describe('the channel host', () => {
     expect(themes()).toHaveLength(2)
     applyAppearance(readAppearance(null))
     await r.unmount()
+  })
+
+  it('says ready to the native frame only once the list it opened on has drawn its rows (native-chrome-android D5)', async () => {
+    navigate({ view: 'today' } as never)
+    performance.clearMarks('ot:list-ready')
+    asShell(['surfaces', 'frame'])
+    const r = await render(<ShellChannelGate />)
+    fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+    await waitFor(() => lastCounts() !== undefined, 'the counts')
+    // The counts are in, the rows not yet: the cold start's picture stays.
+    expect(events()).not.toContain('ready')
+    performance.mark('ot:list-ready')
+    await waitFor(() => events().includes('ready'), 'ready')
+    await r.unmount()
+  })
+
+  it('hosts the page in the native frame: state, navigation steps, intents and its reports (native-chrome-android)', async () => {
+    asShell(['surfaces', 'frame'])
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    expect(frameState()).toMatchObject({ available: true, hosted: false })
+    reportChrome({ shown: true, minimised: true, add: true })
+    expect(events()).not.toContain('chrome')
+
+    fromShell({ id: 'f1', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } })
+    expect(isFramed()).toBe(true)
+    expect(frameState()).toEqual({ available: true, setting: true, hosted: true, insetBottom: 64 })
+
+    const navs = () => sent.filter((m) => m.name === 'navigated').map((m) => m.data as { route: string; title?: string; depth: number; step: string; painted: boolean })
+    navigate({ view: 'inbox' } as never)
+    await waitFor(() => navs().some((n) => n.route === '/' && n.painted), 'inbox painted')
+    const today = navs().filter((n) => n.route === '/')
+    expect(today.map((n) => n.painted)).toEqual([false, true])
+    expect(today[0]).toMatchObject({ depth: 0, step: 'push' })
+
+    // A link into a task, then the frame's Back: a push to depth 2, then a pop to the list's 0.
+    navigate({ view: 'task', id: 't-1' } as never)
+    await waitFor(() => navs().some((n) => n.route === '/task/t-1' && n.painted), 'the task painted')
+    expect(navs().find((n) => n.route === '/task/t-1')).toMatchObject({ depth: 2, step: 'push' })
+    const before = navs().length
+    fromShell({ id: 'b1', kind: 'intent', name: 'back' })
+    await waitFor(() => navs().slice(before).some((n) => n.painted), 'back painted')
+    expect(navs().slice(before)[0]).toMatchObject({ depth: 0, step: 'pop' })
+    expect(navs().every((n) => typeof n.title === 'string' || n.title === undefined)).toBe(true)
+
+    const answer = (id: string) => sent.find((m) => m.id === id && m.kind === 'answer')
+    fromShell({ id: 'n1', kind: 'intent', name: 'navigate', args: { route: '/settings' } })
+    await waitFor(() => answer('n1') !== undefined, 'navigate answered')
+    await waitFor(() => navs().some((n) => n.route.startsWith('/settings')), 'settings navigated')
+    expect(navs().find((n) => n.route.startsWith('/settings'))).toMatchObject({ step: 'push' })
+    expect(navs().find((n) => n.route.startsWith('/settings'))!.depth).toBeGreaterThan(0)
+
+    fromShell({ id: 't1', kind: 'intent', name: 'tab', args: { tab: 'today' } })
+    await waitFor(() => answer('t1') !== undefined, 'tab answered')
+    expect(answer('t1')!.error?.code).toBe('not-found')
+    const tab = vi.fn()
+    const off = setFrameActions({ tab, openDrawer: vi.fn(), openQuickAdd: vi.fn() })
+    fromShell({ id: 't2', kind: 'intent', name: 'tab', args: { tab: 'inbox', hold: true } })
+    await waitFor(() => answer('t2') !== undefined, 'tab answered')
+    expect(answer('t2')!.error).toBeUndefined()
+    expect(tab).toHaveBeenCalledWith('inbox', true)
+    off()
+
+    reportChrome({ shown: true, minimised: true, add: false })
+    requestFrameSetting(false)
+    expect(sent.filter((m) => m.name === 'chrome').map((m) => m.data)).toEqual([{ shown: true, minimised: true, add: false }])
+    expect(sent.filter((m) => m.name === 'frame-setting').map((m) => m.data)).toEqual([{ on: false }])
+
+    await r.unmount()
+    expect(frameState().hosted).toBe(false)
   })
 })

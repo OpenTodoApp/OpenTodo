@@ -32,6 +32,7 @@ import { deadlineDatesOn, setDeadlineDates } from '../lib/deadlineDates'
 import { fullTitlesOn, setFullTitles } from '../lib/fullTitles'
 import { canVibrate } from './motion'
 import { canSetZoom, setAllowZoom, useAllowZoom } from '../lib/touchZoom'
+import { requestFrameSetting, useFrameState } from './nativeFrame'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
@@ -76,6 +77,8 @@ export interface AppearanceViewProps {
   completionSound?: { on: boolean; onChange: (on: boolean) => void }
   /** The pinch-zoom switch, only on a touch device (design-system "Fields never zoom the screen on touch", #1386). */
   zoom?: { on: boolean; onChange: (on: boolean) => void }
+  /** Native screens (native-chrome-android D3), only in an app that offers the native frame; this device only. */
+  nativeScreens?: { on: boolean; onChange: (on: boolean) => void }
   /** This device's text size (text-size, #1414): Default follows the device. */
   textSize?: { value: TextSize; onChange: (v: TextSize) => void }
   /** The theme of each side (theme-engine D14): the lists to show and writing a choice. */
@@ -132,7 +135,7 @@ function TilePreview() {
 
 const TILE = 'flex min-w-0 flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
 
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, textSize, themes }: AppearanceViewProps) {
+export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -225,6 +228,10 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       {zoom && (
         <SettingRow id="appearance-zoom" {...rowCopy('appearance', 'zoom')} htmlFor="appearance-zoom-switch"
           control={<Switch id="appearance-zoom-switch" checked={zoom.on} onChange={zoom.onChange} label={t('Allow pinch zoom')} hideLabel />} />
+      )}
+      {nativeScreens && (
+        <SettingRow id="appearance-native-screens" {...rowCopy('appearance', 'nativeScreens')} htmlFor="appearance-native-screens-switch"
+          control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens (beta)')} hideLabel />} />
       )}
     </SettingsSection>
   )
@@ -350,6 +357,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
   const row = usePrefsRow()
   const value = readAppearance(row)
   const allowZoom = useAllowZoom()
+  const frame = useFrameState()
   const textSize = useTextSize()
   const values = useCustomValues(value.custom)
   const catalogue = useCatalogue()
@@ -366,6 +374,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
     haptics={canVibrate() ? { on: hapticsPrefOn(row), onChange: (on) => act(setHapticsPref(on)) } : undefined}
     completionSound={canPlayCompletionSound() ? { on: completionSoundOn(row), onChange: (on) => act(setCompletionSound(on)) } : undefined}
     zoom={canSetZoom() ? { on: allowZoom, onChange: setAllowZoom } : undefined}
+    nativeScreens={frame.available ? { on: frame.setting, onChange: requestFrameSetting } : undefined}
     textSize={{ value: textSize, onChange: setTextSize }} />
 }
 

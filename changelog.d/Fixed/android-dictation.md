@@ -1,1 +1,0 @@
-- **The microphone in the Android app's quick add no longer sends you back to Today or Inbox.** Android's web view has no speech recognition of its own, and starting it closed the sheet without listening. The Android app now offers dictation only through your server's speech service, and no longer shows a microphone that cannot listen (#2469).

@@ -363,7 +363,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-surfaces`](openspec/changes/native-surfaces/) | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | |
 | [`bridge-contract`](openspec/changes/bridge-contract/) | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | |
 | [`native-kit`](openspec/changes/archive/2026-12-05-native-kit/) | **Shipped.** Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | |
-| [`native-chrome-android`](openspec/changes/native-chrome-android/) | The Android app's native tab bar, add button, navigation and predictive back around the web pages | |
+| [`native-chrome-android`](openspec/changes/archive/2026-12-07-native-chrome-android/) | **Shipped.** The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | |
 | [`native-today-android`](openspec/changes/native-today-android/) | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | |
 | `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | |
 | `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | |

@@ -1,1 +1,0 @@
-- **Double-tap opens a task in the calendar on a touch screen.** In Day, Week and Month, a second tap on the same task opens it, as a double-click does with a mouse; the first tap still selects it (#2098).

@@ -1,1 +1,0 @@
-- **Labels on phone rows.** A task's labels now show on its row in the phone lists, after its date and project, and **Show on rows** in Display options turns them off, as on a computer (#2427).

@@ -1,1 +1,0 @@
-- **A Project widget on Android.** A new home-screen widget lists one project's open tasks, with circles to complete them. Pick the project when you add it, and tap its name at the top of the widget to switch to another without opening the app; each Project widget keeps its own project (#2458).

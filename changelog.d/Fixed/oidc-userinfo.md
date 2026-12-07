@@ -1,1 +1,0 @@
-- **Sign in with Authelia 4.39 and later works on the first try.** A provider that sends the email and name only from its UserInfo endpoint, as Authelia does by default from 4.39, refused every first sign-in with "email not verified". OpenTodo now reads those claims from UserInfo when the identity token has none, so no claims policy is needed (#2494).
