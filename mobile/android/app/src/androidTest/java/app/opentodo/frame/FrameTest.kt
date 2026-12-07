@@ -160,8 +160,13 @@ class FrameTest {
         assertEquals(5L, f.ui.today)
         lateinit var web2: WebView
         second.onActivity { web2 = it.findViewById(R.id.web) }
-        web2.waitForJs("window.__frame && window.__frame.hosted", "true")
+        web2.waitForJs("typeof window.__send", "\"function\"")
+        // Painted before the tasks are loaded: the picture stays, the empty list never shows.
         web2.navigated("/today", 0, "replace")
+        Thread.sleep(500)
+        assertTrue("the picture waits for the tasks", f.coldShowing)
+        web2.event("ready", "null")
+        web2.waitForJs("window.__frame && window.__frame.hosted", "true")
         waitUntil("the page painted, the picture gone") { !f.coldShowing }
         // Signed out: no picture of the account's pages stays on the device.
         web2.event("signed-out", "null")

@@ -17,6 +17,7 @@ Web tasks run `npm test` and `npm run build` in `web/`. Android tasks run `make 
 - [ ] 2.4 Snapshot of the view under the widget rules (stored on stop and every 10th push, not while locked, deleted on lock, sign-out and server change), drawn on cold start. Verified by JVM tests of the storage rules and an instrumented cold-start test.
 - [ ] 2.5 Accessibility: each row's name and custom actions from the view, the tiles and cards as buttons with their summaries, the order of focus, 200% font scale, and reduced motion. Verified by a Compose UI test of the semantics tree and the device check's TalkBack rows.
 - [ ] 2.6 `parity.json`: Today's entry with the mirrored requirements and the `hosted` parts (cards, selection, date sheet). Verified by `make repo-check`.
+- [ ] 2.7 The headless entry: the first frame (the cold start's picture, then the native Today) drawn before the web view is created, which takes about 1.7 s before anything can draw on a OnePlus 6 (`native-chrome-android` design, measurements). The web view is created after that frame and every path that used it at once (the start, a share, a notification) waits for it. Verified by an instrumented test (the first frame drawn with no web view in the hierarchy, then the page) and `am start -W` on both phones.
 
 ## 3. Measure and check
 

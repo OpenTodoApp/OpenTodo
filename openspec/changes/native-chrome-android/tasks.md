@@ -19,7 +19,7 @@ Web tasks run `npm test` and `npm run build` in `web/`, plus `make shots` at 390
 
 ## 3. Measure and check
 
-- [ ] 3.1 `FrameTimingTest` (`am start -W`) on the CI emulator, and by hand on both phones (`am start -W`, `dumpsys gfxinfo`): launcher to first frame, launcher to `painted`, tab switch, push and pop frame times. Record the numbers in this design. Verified by the recorded table and the umbrella budget (first frame from snapshot within 400 ms on the slowest phone).
+- [ ] 3.1 `FrameTimingTest` (`am start -W`) on the CI emulator, and by hand on both phones (`am start -W`, `dumpsys gfxinfo`): launcher to first frame, launcher to `painted`, tab switch, push and pop frame times. Record the numbers in this design. Verified by the recorded table. The umbrella budget (first frame from the snapshot within 400 ms on the slowest phone) needs the first frame before the web view exists, which the frame cannot give: it moves to `native-today-android` 2.7 (the headless entry), as the design records.
 - [ ] 3.2 Device check rows in `mobile/AUDIT.md`: tabs and counts, holds, minimising, push and back to every depth, predictive back, edge swipe at a root and on a page, Settings round trip, switch on and off, cold start, locked account, TalkBack on the tab bar, 200% font scale. Run on both Android phones. Verified by each row's result and hardware recorded.
 - [x] 3.3 `docs/android-app.md`: Native screens (beta), what changes, how to turn it off. `mobile/README.md`: the frame and hosted mode. Changelog fragment `changelog.d/Added/native-chrome-android.md`. Verified by `make docs-check`.
 - [ ] 3.4 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.

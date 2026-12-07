@@ -260,7 +260,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         @Suppress("DEPRECATION")
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+        // UI_HIDDEN (20) is the app leaving the screen, not low memory: on a OnePlus 6 it came just
+        // before onStop and took the picture the cold start keeps (native-chrome-android 3.2).
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             bridge?.channel?.takeIf { it.connected }?.event("memory-low")
             frame?.forgetPictures()
         }

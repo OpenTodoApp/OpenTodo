@@ -23,6 +23,6 @@ object FrameTestPage {
         })();
         </script>""".trimIndent()
 
-    /** The same page in another colour, so the cold start's picture and the live page differ. */
-    val WAITING = PAGE.replace("#3366cc", "#cc6633")
+    /** The same page in another colour, so the cold start's picture and the live page differ, still loading its tasks: no `ready` until the test sends it. */
+    val WAITING = PAGE.replace("#3366cc", "#cc6633").replace("window.__send('ready');", "")
 }

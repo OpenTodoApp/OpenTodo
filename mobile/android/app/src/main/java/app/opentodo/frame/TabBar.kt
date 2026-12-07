@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.Image
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -50,6 +52,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.opentodo.R
 import app.opentodo.contract.ShellTab
@@ -85,6 +88,8 @@ class FrameUi {
             (tabs?.filter { it != ShellTab.SEARCH }?.distinct()?.takeIf { it.isNotEmpty() } ?: DEFAULT_TABS) + ShellTab.SEARCH
     }
 }
+
+private const val MAX_LABEL_SCALE = 1.5f
 
 /** The bar's height (a 56 dp tab and its 4 dp padding each side) and the 8 dp it floats above the bottom: the page keeps this room. */
 const val TAB_BAR_ROOM_DP = 72
@@ -165,7 +170,14 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
         }
-        if (!minimised) BasicText(label, style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (!minimised) {
+            // The names grow with the font up to 1.5×, so "Upcoming" fits four tabs across a phone;
+            // TalkBack reads the whole name whatever the scale.
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(MAX_LABEL_SCALE))) {
+                BasicText(label, style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 

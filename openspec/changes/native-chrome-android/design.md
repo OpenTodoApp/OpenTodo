@@ -58,6 +58,11 @@ The time from the launcher tap to the first frame, and to `painted`, are measure
 | --- | --- | --- | --- |
 | CI emulator (API 34, software drawing, warm process, median of 3) | 269 ms | 176 ms | not measured: animations off |
 | OnePlus 6, Android 11 (first check, before the cold-start fix) | 1.52 s (switch on and off alike) | none: the picture was never kept | 24 ms on, 32 ms off (Janky 31% and 28%); tab switches 20 ms |
+| OnePlus 6, second check (43c80853, picture kept with a local patch) | 1.74 s median | 1.82 s median: the picture is the first frame, but no sooner | not comparable: later pops did not slide (fixed since) |
+
+**The 400 ms budget is not met, and the frame cannot meet it alone.** On the OnePlus 6 the first frame comes about 1.7 s after the tap with or without the picture: the time goes before anything can draw, in the activity's `onCreate`, which creates the web view (the engine's first load in the process). The picture still removes the empty page and the empty list that showed before. Drawing the first frame before the web view exists is the "headless entry" of the umbrella's risks; `native-today-android` takes it as its task 2.7, before its own cold-start budget (its task 3.1).
+
+**Second device check, as fixed.** `onTrimMemory(UI_HIDDEN)` arrives just before `onStop` on that phone and is not low memory: it no longer drops the pictures, which had left the cold start nothing to keep. The cold start's picture now stays until the web app is `ready` (its tasks loaded) and the web view has drawn, so the empty list no longer shows through. A page's picture taken while its slide still ran was skipped, so later pops had nothing to slide: the picture is now taken once the slide ends, retried while anything moves. A push waits up to 400 ms (was 250 ms) for the web view's draw. The tab names grow with the font scale up to 1.5×, so all four fit across a phone at 200%; TalkBack reads the whole name.
 | Owner's phone 2 | to measure | to measure | to measure |
 
 ### D6. The switch

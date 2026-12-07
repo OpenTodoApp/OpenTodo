@@ -44,6 +44,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var counts: ShellCounts? = null
     /** The last screen's picture is drawn over the page until the page has painted (D5). */
     private var coldShown = false
+    /** The web app said `ready`: its tasks are loaded, so its lists show them (not their empty state). */
+    private var loaded = false
     private val stack = NavStack<Bitmap>(PICTURES)
     /** The picture under the page (the screen below, while it slides). */
     private val under = layer()
@@ -90,10 +92,16 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         this.server = server
         bridge = b
         webPage = web
+        loaded = false
         stack.clear()
         val ch = b.channel ?: return
         // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
-        ch.on("ready") { update(force = true) }
+        ch.on("ready") {
+            loaded = true
+            update(force = true)
+            // The cold start's picture stays until the lists are drawn with their tasks.
+            if (coldShown) afterWebDraw { endColdStart() }
+        }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
@@ -122,7 +130,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         hosted = now
         if (!now) { settle(); endColdStart() }
         // Hosted now: a picture of the screen as it is, for the cold start and the first push.
-        if (changed && now) page.postDelayed({ capture(force = true) }, Tokens.Duration.EMPHASIS.toLong())
+        if (changed && now) page.postDelayed({ captureSoon() }, Tokens.Duration.EMPHASIS.toLong())
         follow(now)
         showChrome()
         if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
@@ -167,6 +175,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         over.isClickable = true
         over.visibility = View.VISIBLE
         coldShown = true
+        page.postDelayed({ endColdStart() }, COLD_MAX_MS)
         chrome = ShellChrome(shown = true, minimised = false, add = true)
         last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
         showChrome()
@@ -222,10 +231,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             // The page has drawn in the web app; the web view shows it a few frames later (the
             // push's ghost on a OnePlus 6): reveal once the web view itself has drawn it.
             afterWebDraw {
-                endColdStart()
-                reveal()
-                // What the page looks like now, for the screen above it to slide over later.
-                page.postDelayed({ capture(force = true) }, Tokens.Duration.EMPHASIS.toLong())
+                if (loaded) endColdStart()
+                // What the page looks like now, for the screen above it to slide over later:
+                // once it has slid in, or now if nothing slides.
+                if (!reveal { captureSoon() }) captureSoon()
             }
             return
         }
@@ -241,7 +250,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun afterWebDraw(block: () -> Unit) {
         val web = webPage() as? android.webkit.WebView ?: return block()
         web.postVisualStateCallback(0, object : android.webkit.WebView.VisualStateCallback() {
-            override fun onComplete(requestId: Long) { page.postOnAnimation { block() } }
+            // One frame more: the web view's drawn frame reaches the screen with the next one.
+            override fun onComplete(requestId: Long) { page.postOnAnimation { page.postOnAnimation { block() } } }
         })
     }
 
@@ -258,15 +268,17 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         page.postDelayed(due, REVEAL_WAIT_MS)
     }
 
-    private fun reveal() {
-        val due = revealDue ?: return
+    /** The pushed page slides in; [then] once it is in place. False when no push waits. */
+    private fun reveal(then: () -> Unit = {}): Boolean {
+        val due = revealDue ?: return false
         revealDue = null
         page.removeCallbacks(due)
         animate(Tokens.Duration.EMPHASIS.toLong(), from = page.translationX / width(), to = 0f, onStep = { f ->
             page.translationX = f * width()
             under.translationX = -(1 - f) * width() * PARALLAX
             under.alpha = 1 - (1 - f) * DIM
-        }) { settle() }
+        }) { settle(); then() }
+        return true
     }
 
     /** The leaving page, as a picture, slides off to the end over the page below. */
@@ -398,6 +410,15 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     // --- Pictures and animation -------------------------------------------------------------
 
+    /** A picture of the page as soon as nothing moves on it (an animation, a push waiting): Back slides it off later. */
+    private fun captureSoon(tries: Int = 10) {
+        if (animator != null || revealDue != null || dragging) {
+            if (tries > 0) page.postDelayed({ captureSoon(tries - 1) }, CAPTURE_RETRY_MS)
+            return
+        }
+        capture(force = true)
+    }
+
     /** Keeps a picture of the page as it is now, for the screens that slide over it (at most every 300 ms unless [force]). */
     private fun capture(force: Boolean) {
         if (!hosted || dragging || animator != null || revealDue != null) return
@@ -456,7 +477,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     companion object {
         const val PICTURES = 8
         /** How long a push waits for the new page's paint before it slides in anyway (D1). */
-        const val REVEAL_WAIT_MS = 250L
+        const val REVEAL_WAIT_MS = 400L
+        const val CAPTURE_RETRY_MS = 100L
+        /** The cold start's picture goes after this, whatever the page says. */
+        const val COLD_MAX_MS = 6_000L
         const val CAPTURE_EVERY_MS = 300L
         /** How long Back's cover waits for the web app's `navigated`. */
         const val COVER_WAIT_MS = 600L
