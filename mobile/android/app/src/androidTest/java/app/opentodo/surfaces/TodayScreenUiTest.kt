@@ -128,7 +128,7 @@ class TodayScreenUiTest {
         compose.waitForIdle()
         assertEquals("complete", intents("task").last().getJSONObject("args").getString("action"))
 
-        compose.onNodeWithContentDescription("Call the plumber ☎", substring = true).performClick()
+        compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).performClick()
         compose.waitForIdle()
         assertEquals("/task/call", intents("navigate").single().getJSONObject("args").getString("route"))
 
@@ -145,7 +145,7 @@ class TodayScreenUiTest {
     @Test
     fun theSemanticsTreeCarriesTheViewsWordsAndActions() {
         show(scale = 2f)
-        val row = compose.onNodeWithContentDescription("Call the plumber ☎", substring = true).fetchSemanticsNode()
+        val row = compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).fetchSemanticsNode()
         val labels = row.config[SemanticsActions.CustomActions].map { it.label }
         assertEquals(listOf("Complete", "Schedule…", "Priority 2", "Priority 3", "No priority", "Move to Trash"), labels)
         // A custom action sends what the view prepared, as the menu does.
