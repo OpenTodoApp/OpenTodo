@@ -13,9 +13,11 @@ import { useUserPrefsRow } from '../../lib/localData'
 import { cardCopy, rowCopy } from '../../lib/settingsCopy'
 import { useMethodMode } from '../../lib/method/mode'
 import { openStartGuide } from '../../lib/startGuide'
-import { firstRunDone, formattingButtonOn, setFormattingButton } from '../../lib/userPrefs'
+import { firstRunDone, formattingButtonOn, setFormattingButton, setUnlinkedMentions, unlinkedMentionsOn } from '../../lib/userPrefs'
 import { readBentoOrder, readFocusStyle, setBentoOrder, setFocusStyle, type BentoOrder, type FocusStyle } from '../../lib/bento'
 import { energyLevelsOn, setEnergyLevels } from '../../lib/energy'
+import { billingOn, setBilling } from '../../lib/billing'
+import { BillingSnippetsRow } from './BillingSnippetsRow'
 import { timeSectorsOn } from '../../lib/sectorNames'
 import { setTimeSectors } from '../../lib/sectorPrefs'
 import { objectivesOn, setObjectivesOn } from '../../lib/objectivePrefs'
@@ -32,7 +34,7 @@ export function openStartGuideInInbox(): void {
 
 /**
  * Daily focus and, only with Bento, its Order (bento-daily-check D4): the synced
- * user_prefs.focus_style and bento_order, as in the Daily check's header menu.
+ * user_prefs.focus_style and bento_order: how `f` fills today's focus on Today.
  */
 export function DailyFocusRows({ style, order, onStyle, onOrder }: { style: FocusStyle; order: BentoOrder; onStyle: (s: FocusStyle) => void; onOrder: (o: BentoOrder) => void }) {
   return (
@@ -90,6 +92,13 @@ export function HowYouWorkSection() {
       {/* Off by default in every mode; turning it off hides the choice, never a value (task-energy D3). */}
       <SettingRow {...rowCopy('how-you-work', 'energy')} id="energy-levels" htmlFor="energy-levels-switch"
         control={<span data-energy-levels-switch><Switch id="energy-levels-switch" checked={energyLevelsOn(prefs)} onChange={(on) => act(setEnergyLevels(on))} label={t('Energy levels')} hideLabel /></span>} />
+      {/* Off by default; off hides every billing control, never a value (billable-tasks D3, D6). */}
+      <SettingRow {...rowCopy('how-you-work', 'billing')} id="billing" htmlFor="billing-switch"
+        control={<span data-billing-switch><Switch id="billing-switch" checked={billingOn(prefs)} onChange={(on) => act(setBilling(on))} label={t('Billing')} hideLabel /></span>} />
+      {billingOn(prefs) && <BillingSnippetsRow stored={prefs?.billing_snippets ?? ''} />}
+      {/* On by default; off hides the folded Unlinked mentions line, never a link (GitHub issue #2246). */}
+      <SettingRow {...rowCopy('how-you-work', 'unlinked')} id="unlinked-mentions" htmlFor="unlinked-mentions-switch"
+        control={<span data-unlinked-mentions-switch><Switch id="unlinked-mentions-switch" checked={unlinkedMentionsOn(prefs)} onChange={(on) => act(setUnlinkedMentions(on))} label={t('Unlinked mentions')} hideLabel /></span>} />
       {/* On by default; off hides the Formatting toggle of notes and comments on a computer (notes-toolbar-desktop D4). */}
       <SettingRow {...rowCopy('how-you-work', 'formatting')} id="formatting-button" htmlFor="formatting-button-switch"
         control={<span data-formatting-button-switch><Switch id="formatting-button-switch" checked={formattingButtonOn(prefs)} onChange={(on) => act(setFormattingButton(on))} label={t('Formatting button')} hideLabel /></span>} />

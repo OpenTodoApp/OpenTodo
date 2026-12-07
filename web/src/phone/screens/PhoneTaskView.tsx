@@ -1,12 +1,12 @@
 // The task page on a phone, as a drawing (OpenSpec change phone-ui-trial, "Phone
 // task page"): the title and the note first, because that is the task; then what
-// the task has, as cards of rows; then what it could have, as buttons. Everything
+// the task has, as cards of rows, the last row Add for what it could have. Everything
 // comes in as props, so the screen (fed by the hooks the desktop page runs on) and
 // the stories draw the same thing.
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { t } from '../../lib/i18n'
 import { Icon } from '../../ui'
-import { FactCard, FactChips, FactRow, type FactAnchor, type FactModel } from '../components/FactRow'
+import { FactCard, FactRow, type FactAnchor, type FactModel } from '../components/FactRow'
 import { PhoneHeader } from '../components/PhoneHeader'
 
 export interface PhoneTaskViewProps {
@@ -21,8 +21,10 @@ export interface PhoneTaskViewProps {
   /** The facts the task has, in cards: when, then where and what. */
   schedule: FactModel[]
   details: FactModel[]
-  /** The facts it does not have. */
-  unset: Pick<FactModel, 'id' | 'label' | 'icon'>[]
+  /** The last row of the cards: the Add menu of the facts it does not have, and Attach. */
+  add?: ReactNode
+  /** The facts' container (where focus goes back to Add when a fact added empty leaves). */
+  factsRef?: RefObject<HTMLElement | null>
   /** The fact whose sheet is open. */
   openFact?: string | null
   factAnchor?: FactAnchor
@@ -31,12 +33,10 @@ export interface PhoneTaskViewProps {
   /** Under the title: the parent and the repeating task it belongs to. */
   relations?: ReactNode
   notes: ReactNode
-  /** Between the cards and the buttons: the labels, a rotation's line. */
+  /** Under the cards: a rotation's line, the location's map. */
   extra?: ReactNode
   /** Subtasks, custom fields, attachments and the conversation, drawn by the screen. */
   rest?: ReactNode
-  /** The last of the chips: Attach (phone-calm D1). */
-  chipEnd?: ReactNode
   menu?: ReactNode
   onBack: () => void
   onToggle: () => void
@@ -46,6 +46,13 @@ export interface PhoneTaskViewProps {
 const RING: Record<number, string> = { 1: 'border-p1', 2: 'border-p2', 3: 'border-p3', 4: 'border-input' }
 
 export function PhoneTaskView(p: PhoneTaskViewProps) {
+  // Add ends the last card; a task with no fact to show has a card of Add alone.
+  const add = !p.readOnly && p.add ? <li data-fact-add>{p.add}</li> : null
+  const cards = [
+    { id: 'schedule', label: t('Schedule'), facts: p.schedule },
+    { id: 'details', label: t('Details'), facts: p.details },
+  ].filter((c) => c.facts.length > 0)
+  if (!cards.length && add) cards.push({ id: 'details', label: t('Details'), facts: [] })
   return (
     // The conversation's tab bar pins just under the bar: it reads the bar's height here, as on the desktop page.
     <div data-phone-screen="task" className="min-h-full bg-canvas [--panel-header-h:calc(3rem+max(0.25rem,var(--safe-top)))]">
@@ -76,15 +83,14 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
         {/* The whole width, not the title's column: a repeating task's scope control needs it in a long language at 360 px. */}
         {p.relations}
 
-        <div className="contents" data-facts>
-        {p.schedule.length > 0 && (
-          <FactCard label={t('Schedule')}>{p.schedule.map((f) => <FactRow key={f.id} fact={f} open={p.openFact === f.id} anchor={p.factAnchor} onOpen={p.onFact} />)}</FactCard>
-        )}
-        {p.details.length > 0 && (
-          <FactCard label={t('Details')}>{p.details.map((f) => <FactRow key={f.id} fact={f} open={p.openFact === f.id} anchor={p.factAnchor} onOpen={p.onFact} />)}</FactCard>
-        )}
+        <div ref={p.factsRef as RefObject<HTMLDivElement | null> | undefined} className="contents" data-facts>
+        {cards.map((c, i) => (
+          <FactCard key={c.id} label={c.label}>
+            {c.facts.map((f) => <FactRow key={f.id} fact={f} open={p.openFact === f.id} anchor={p.factAnchor} onOpen={p.onFact} />)}
+            {i === cards.length - 1 && add}
+          </FactCard>
+        ))}
         {p.extra}
-        {!p.readOnly && <FactChips label={t('Add')} facts={p.unset} open={p.openFact} anchor={p.factAnchor} onOpen={p.onFact} end={p.chipEnd} />}
         </div>
         {p.rest}
       </div>

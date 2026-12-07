@@ -43,6 +43,7 @@ Open changes, most of them part built.
 | [`ios-microphone-origin`](openspec/changes/ios-microphone-origin/) | The iPhone app grants the microphone to the configured server only, without a second prompt |  |
 | [`ios-quick-look`](openspec/changes/ios-quick-look/) | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first |  |
 | [`ios-web-location`](openspec/changes/ios-web-location/) | "Use my location" in a task's location editor works in the iPhone app |  |
+| [`home-assistant-zones`](openspec/changes/home-assistant-zones/) | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | [#2188](https://github.com/OpenTodoApp/OpenTodo/issues/2188) |
 | [`click-selects-title`](openspec/changes/click-selects-title/) | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; "Click a task to" goes | [#1405](https://github.com/OpenTodoApp/OpenTodo/issues/1405) |
 | [`day-manual-order`](openspec/changes/archive/2026-11-24-day-manual-order/) | **Shipped.** Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | [#1480](https://github.com/OpenTodoApp/OpenTodo/issues/1480) |
 | [`new-project-top-level`](openspec/changes/new-project-top-level/) | New project in the sidebar starts at the top level, whatever project is on screen | [#1759](https://github.com/OpenTodoApp/OpenTodo/issues/1759) |
@@ -134,10 +135,13 @@ Phones, Apple, Obsidian and voice.
 | [`board-completed-column`](openspec/changes/archive/2026-11-14-board-completed-column/) | Show completed tasks on a project board: a Completed column at the end; drop a card there to complete it | [#1291](https://github.com/OpenTodoApp/OpenTodo/issues/1291) |
 | [`completed-view-review`](openspec/changes/archive/2026-11-14-completed-view-review/) | Completed for reviews: narrow to projects, group by project, search, and done rows without a strikethrough | [#1325](https://github.com/OpenTodoApp/OpenTodo/issues/1325) |
 | [`quick-add-links`](openspec/changes/archive/2026-11-22-quick-add-links/) | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | [#1743](https://github.com/OpenTodoApp/OpenTodo/issues/1743) |
+| [`row-link`](openspec/changes/archive/2026-12-05-row-link/) | A task's first link opens from the end of its row, without opening the task | [#2464](https://github.com/OpenTodoApp/OpenTodo/issues/2464) |
+| [`quick-add-assignee`](openspec/changes/archive/2026-12-04-quick-add-assignee/) | **Shipped.** `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | [#2172](https://github.com/OpenTodoApp/OpenTodo/issues/2172) |
 | [`away-periods`](openspec/changes/archive/2026-11-20-away-periods/) | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | [#805](https://github.com/OpenTodoApp/OpenTodo/issues/805) |
 | [`workspace-activity`](openspec/changes/archive/2026-11-20-workspace-activity/) | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | [#1443](https://github.com/OpenTodoApp/OpenTodo/issues/1443) |
 | [`workspace-feature-switches`](openspec/changes/archive/2026-11-24-workspace-feature-switches/) | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | [#1637](https://github.com/OpenTodoApp/OpenTodo/issues/1637) |
 | [`workspace-fields`](openspec/changes/archive/2026-11-25-workspace-fields/) | Fields a workspace's owner defines once for every project of the workspace | [#2029](https://github.com/OpenTodoApp/OpenTodo/issues/2029) |
+| [`global-fields`](openspec/changes/archive/2026-12-05-global-fields/) | Fields a person defines once for every project of theirs, in every workspace | [#2029](https://github.com/OpenTodoApp/OpenTodo/issues/2029) |
 | [`caldav-push`](openspec/changes/archive/2026-11-21-caldav-push/) | Push to calendar apps: a change on any device wakes a subscribed CalDAV client (WebDAV-Push), off until the owner turns it on | [#1585](https://github.com/OpenTodoApp/OpenTodo/issues/1585) |
 | [`drag-ticked-together`](openspec/changes/archive/2026-11-20-drag-ticked-together/) | Drag several ticked tasks within a list to reorder or nest them in one move, with one Undo | [#1498](https://github.com/OpenTodoApp/OpenTodo/issues/1498) |
 | [`quarter-view-and-plan-spans`](openspec/changes/archive/2026-11-20-quarter-view-and-plan-spans/) | A Quarter view in the Calendar (three months at a glance, `g q`), and 3-day and custom Plan spans | [#1026](https://github.com/OpenTodoApp/OpenTodo/issues/1026) |
@@ -165,6 +169,7 @@ Phones, Apple, Obsidian and voice.
 | [`theme-catalogue`](openspec/changes/archive/2026-11-01-theme-catalogue/) | Built-in editor palettes (Solarized, Gruvbox, Catppuccin, Rosé Pine, Tokyo Night, One, Nord, Dracula), credited and AA-checked | [#709](https://github.com/OpenTodoApp/OpenTodo/issues/709) |
 | [`theme-editor`](openspec/changes/archive/2026-11-01-theme-editor/) | Your own themes: seeds, every token, live preview and contrast fixes, files, VS Code theme import | [#710](https://github.com/OpenTodoApp/OpenTodo/issues/710) |
 | [`theme-instance-default`](openspec/changes/archive/2026-11-01-theme-instance-default/) | The owner's default theme and server themes for every member | [#711](https://github.com/OpenTodoApp/OpenTodo/issues/711) |
+| [`theme-library`](openspec/changes/theme-library/) | Themes from a link or a paste, one click from the public theme library, with the theme kit in the site bundle | [#638](https://github.com/OpenTodoApp/OpenTodo/issues/638) |
 
 ### [0.21 "Horizons and home"](https://github.com/OpenTodoApp/OpenTodo/milestone/5)
 
@@ -348,6 +353,28 @@ The phone apps stay web-view shells and are made to feel like apps, in the order
 | [`phone-ui-default`](openspec/changes/phone-ui-default/) | The phone screens are what a phone shows by default; the switch stays as the way back on a device | |
 | [`phone-ui-only`](openspec/changes/phone-ui-only/) | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | |
 | [`shell-push`](openspec/changes/archive/2026-11-21-shell-push/) | Reminders by push to the Android app through UnifiedPush, with no Google service and no new server feature; the iPhone stays on its background refresh | [#1344](https://github.com/OpenTodoApp/OpenTodo/issues/1344) |
+
+### Native surfaces
+
+One engine, native screens: the web app stays the only engine (sync, encryption, the parser, the rules), and the screens people use every day are drawn natively on Android and iOS phones, tablets and watches. Everything else stays web inside the same app. The plan, its calendar and the rules every step follows are in [`native-surfaces`](openspec/changes/native-surfaces/). Each step ships behind **Native screens (beta)** until it passes its parity and device checks. Changes without a link are written when the phase before them reaches its milestone.
+
+| Change | What | Issues |
+| --- | --- | --- |
+| [`native-surfaces`](openspec/changes/native-surfaces/) | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | |
+| [`bridge-contract`](openspec/changes/bridge-contract/) | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | |
+| [`native-kit`](openspec/changes/archive/2026-12-05-native-kit/) | **Shipped.** Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | |
+| [`native-chrome-android`](openspec/changes/archive/2026-12-07-native-chrome-android/) | **Shipped.** The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | |
+| [`native-today-android`](openspec/changes/native-today-android/) | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | |
+| `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | |
+| `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | |
+| [`tablet-shells`](openspec/changes/tablet-shells/) | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | |
+| `native-tablet-android` | A sidebar, list and detail on Android tablets | |
+| `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | |
+| `native-chrome-ios`, `native-today-ios`, `native-lists-ios`, `native-tablet-ios` | The same native set on iPhone and iPad | |
+| `watch-companion-ios` | An Apple Watch app with complications | |
+| [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
+| `native-default` | Native screens on by default | |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
 
 ## Future ideas
 

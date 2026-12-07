@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Subscribed calendars' events in every calendar view (OpenSpec change
 // calendar-events-all-views, GitHub issue #733): the phone's Week agenda, the Month's
-// cells and its phone day list, and the Year's marks; all follow the Calendars toggle
+// cells and its phone day list, and the Quarter's marks; all follow the Calendars toggle
 // and the enabled calendars, and stay read-only.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +14,7 @@ import { CalendarView } from './CalendarView'
 import { MonthView } from './MonthView'
 import { resetPanel } from './panel'
 import { resetTaskPage } from './taskPage.testkit'
-import YearView from './YearView'
+import QuarterView from './QuarterView'
 
 const work: CalendarSubscription = { id: 'sub1', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: Date.now() }
 const old: CalendarSubscription = { id: 'sub2', name: 'Old', color: '#16a34a', enabled: false, lastSuccessAt: Date.now() }
@@ -163,31 +163,31 @@ describe('Month', () => {
   })
 })
 
-describe('Year', () => {
+describe('Quarter', () => {
   it('marks days with events apart from the density, names them and shows them in the tip', async () => {
     await seed()
-    const r = await render(<YearView />)
+    const r = await render(<QuarterView />)
     await waitFor(() => r.container.querySelector('[data-year-day="2026-11-18"][data-events]') !== null)
     const day = (d: string) => r.container.querySelector<HTMLElement>(`[data-year-day="${d}"]`)!
     expect(day('2026-11-18').getAttribute('data-events')).toBe('1')
     expect(day('2026-11-18').querySelector('[data-event-mark]')).not.toBeNull()
     // Events never count toward the density.
-    expect(day('2026-11-18').getAttribute('data-density')).toBe('0')
+    expect(day('2026-11-18').getAttribute('data-count')).toBe('0')
     expect(day('2026-11-18').querySelector('.sr-only')!.textContent).toBe('November 18, 1 event')
     // The two-day all-day event marks both days; the disabled calendar's event marks nothing more.
     expect(day('2026-11-19').getAttribute('data-events')).toBe('1')
     expect(day('2026-11-20').getAttribute('data-events')).toBe('1')
     expect(day('2026-11-21').hasAttribute('data-events')).toBe(false)
     day('2026-11-18').focus()
-    await waitFor(() => document.querySelector('[data-year-tip="2026-11-18"]') !== null)
-    expect(document.querySelector('[data-year-tip="2026-11-18"]')!.textContent).toBe('1 event')
+    await waitFor(() => document.querySelector('[data-quarter-tip="2026-11-18"]') !== null)
+    expect(document.querySelector('[data-quarter-tip="2026-11-18"]')!.textContent).toBe('1 event')
     await r.unmount()
   })
 
   it('shows no marks while the Calendars toggle hides events', async () => {
     await seed()
     await setShowEvents(false)
-    const r = await render(<YearView />)
+    const r = await render(<QuarterView />)
     await waitFor(() => r.container.querySelector('[data-calendars-menu]') !== null)
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- it proves that nothing appears, and no event marks "nothing"
     await flush(30)

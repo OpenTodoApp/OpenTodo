@@ -11,7 +11,7 @@ import { Icon, Kbd, KeySequence, Switch } from '../../ui'
 import { HelpLink } from '../help/HelpLink'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
 import { openAssistantWith } from '../../lib/assistantStatus'
-import { MODE_LABEL, PREFIX_OF, type BarMode } from './modes'
+import { MODE_LABEL, type BarMode } from './modes'
 import { inlineKey } from '../../lib/direction'
 
 /** A command's keys at the right of its row (palette-quick-add D5): each alternative as keycaps, a sequence with "then". */
@@ -53,9 +53,8 @@ export function ModeSwitch({ modes, mode, onMode }: { modes: BarMode[]; mode: Ba
   )
 }
 
-/** Search and Commands' footer: the keys that choose and run, the prefixes and Help (palette-quick-add D6). */
-export function BarFooter({ ask: withAsk }: { ask: boolean }) {
-  const key = (k: string) => <Kbd k={k} />
+/** Search and Commands' footer: the keys that choose and run, and Help (palette-quick-add D6; the prefixes are in the cheat sheet, quiet-interface). */
+export function BarFooter() {
   return (
     <div className="flex items-center gap-3.5 border-t border-default bg-raised px-3.5 py-2 text-meta text-muted" data-bar-hint>
       <span className="hidden items-center gap-3.5 sm:pointer-fine:flex">
@@ -64,12 +63,7 @@ export function BarFooter({ ask: withAsk }: { ask: boolean }) {
         </span>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Kbd k="Enter" only />{t('Run')}</span>
       </span>
-      <span className="hidden min-w-0 flex-1 truncate text-end sm:pointer-fine:block">
-        {withAsk
-          ? t.rich('Type {add} to add, {commands} for commands, {ask} to ask', { add: key(PREFIX_OF.add), commands: key(PREFIX_OF.commands), ask: key(PREFIX_OF.ask) })
-          : t.rich('Type {add} to add, {commands} for commands', { add: key(PREFIX_OF.add), commands: key(PREFIX_OF.commands) })}
-      </span>
-      <span className="flex-1 sm:pointer-fine:hidden" />
+      <span className="flex-1" />
       <HelpLink screen="palette" topic={t('Search and commands')} />
     </div>
   )
@@ -79,8 +73,10 @@ export function BarFooter({ ask: withAsk }: { ask: boolean }) {
  * Add mode: the quick-add palette (field rows, the title and the keys). Enter adds and
  * keeps the field, empty and focused; Shift+Enter adds and opens the task.
  */
-export function AddPanel({ onAdd, onAddMany, onAddAndOpen, initial, escape, win }: {
+export function AddPanel({ onAdd, onAddMany, onAddAndOpen, initial, escape, win, projectId = null }: {
   onAdd: (input: QuickAddInput) => Promise<unknown>
+  /** The project a line without a #project lands in (the list the bar was opened from): `&name` names its members (quick-add-assignee). */
+  projectId?: string | null
   /** A pasted list confirmed as one task per line (paste-to-tasks). */
   onAddMany?: (inputs: QuickAddInput[]) => Promise<unknown>
   onAddAndOpen: (input: QuickAddInput) => Promise<unknown>
@@ -103,7 +99,7 @@ export function AddPanel({ onAdd, onAddMany, onAddAndOpen, initial, escape, win 
   return (
     <div data-bar-add data-log-done={logging ? '' : undefined}>
       <QuickAdd layout="palette" autoFocus hideHint initialValue={initial} placeholder={logging ? t('What did you get done?') : t('Add a task…')} label={logging ? t('Log a win') : t('Add a task')}
-        projects={writable} labels={labels} logDone={!!logging}
+        projects={writable} labels={labels} logDone={!!logging} projectId={projectId}
         onAdd={async (input) => { await (logging ? logging.onLog(input, false) : onAdd(input)) }}
         onAddMany={!logging && onAddMany ? (async (inputs) => { await onAddMany(inputs) }) : undefined}
         onAddAndOpen={async (input) => { await (logging ? logging.onLog(input, true) : onAddAndOpen(input)) }} escape={escape} />

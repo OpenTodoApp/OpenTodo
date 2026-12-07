@@ -18,7 +18,7 @@ function Demo({ opens }: { opens: Opens }) {
   const [duration, setDuration] = useState<DurationFilter | null>(opens === 'active' ? 'quick' : null)
   const [query, setQuery] = useState(opens === 'active' || opens === 'custom' ? '@errand' : '')
   const labels = useMemo(() => [label('l1', 'errand', HEX.orange), label('l2', 'call', HEX.blue), label('l3', 'deep work', HEX.violet)], [])
-  const filter = useMemo<QueryFilter>(() => ({ query, test: null, ctx: { today: TODAY, labels, projects: [] }, setQuery }), [query, labels])
+  const filter = useMemo<QueryFilter>(() => ({ query, test: null, ctx: { today: TODAY, labels, projects: [] }, setQuery, loading: false }), [query, labels])
   useEffect(() => {
     let frame = 0
     const step = opens === 'custom' ? 'custom' : opens === 'edit' ? 'edit' : null

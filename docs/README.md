@@ -17,7 +17,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Your first task](your-first-task.md) | The card the Inbox shows on your first visit, adding a task, giving it a date as you type, completing it, and getting the app on your phone. |
 | [Open Loops](method/overview.md) | OpenTodo's own method for everything on your mind, inspired by GTD: five moves, seven principles, and how prominent the app makes it. |
 | &nbsp;&nbsp;↳ [Catch](method/catch.md), [Clarify](method/clarify.md), [Place](method/place.md), [Do](method/do.md), [Review](method/review.md) | The five moves, one page each, with the screen and keys that serve them. |
-| &nbsp;&nbsp;↳ [Places](method/places.md), [Rhythms](method/rhythms.md), [Horizons](method/horizons.md) | Where a task can live, the Daily check, weekly review and Monthly look, and next steps, projects and areas. |
+| &nbsp;&nbsp;↳ [Places](method/places.md), [Rhythms](method/rhythms.md), [Horizons](method/horizons.md) | Where a task can live, today's focus, weekly review and Monthly look, and next steps, projects and areas. |
 | &nbsp;&nbsp;↳ [Set up in ten minutes](method/set-up.md), [Coming from GTD](method/coming-from-gtd.md) | Turn the method on and start; the GTD words you know and where they live here. |
 | [Installing the app](install-app.md) | Put OpenTodo on your home screen or desktop so it opens in its own window and works offline, on iPhone, Android, Windows, macOS and Linux. |
 | &nbsp;&nbsp;↳ [Install on your phone](install-phone.md) | Add OpenTodo to the home screen of an iPhone, iPad or Android phone, step by step, so it opens full screen and can show reminders. |
@@ -60,7 +60,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Default reminders](default-reminders.md) | A reminder added to every task that gets a date or a time, set once for all your devices, and when it is or isn't added. |
 | [Time blocking](time-blocking.md) | Estimate how long tasks take, then place them on the Day or Week calendar to see whether your plan fits the day. |
 | &nbsp;&nbsp;↳ [Day, Week and Month](calendar-views.md) | Open the calendar, read the Day and Week grids, and use the Month overview to see six weeks at once and move tasks between days. |
-| &nbsp;&nbsp;↳ [Several months and the year](months-and-year.md) | Stack two, three or six months in the Month, and see the twelve months of a year with a mark for how busy each day is. |
+| &nbsp;&nbsp;↳ [Several months](months-and-year.md) | Stack two, three or six months in the Month. |
 | &nbsp;&nbsp;↳ [Completed tasks on the calendar](completed-on-the-calendar.md) | Show finished tasks with struck-through titles in Day, Week, Month and Plan, with a choice remembered on each device. |
 | &nbsp;&nbsp;↳ [Frames](frames.md) | Shade the hours you keep for one kind of work, such as deep work every weekday morning, behind Day and Week, and plan tasks into them. |
 | &nbsp;&nbsp;↳ [Slots](slots.md) | Put several small tasks into one block of Day and Week, such as Admin from 16:00 to 16:45, and tick them off from a checklist inside it. |

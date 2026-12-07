@@ -8,6 +8,7 @@
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { Badge, Button, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
+import { DOCS_URL, WEBSITE_URL } from '../lib/website'
 import { t } from '../lib/i18n'
 import type { User } from '../lib/types'
 import { navigate } from './router'
@@ -17,11 +18,13 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { shell, shellOutdated, type OpenTodoShell } from '../lib/shell'
 import { useServerVersion } from '../lib/serverVersion'
 import { AppCodeRow } from './AppCodeRow'
+import { ChannelRow } from './ChannelRow'
+import { useChannelState } from '../lib/shellChannelState'
+import { channelOffered } from './ShellChannelGate'
 
 const WhatsNew = lazy(() => import('./WhatsNew'))
 
-export const WEBSITE_URL = 'https://open-todo.app'
-export const DOCS_URL = 'https://open-todo.app/docs/'
+export { DOCS_URL, WEBSITE_URL }
 
 function ExternalLink({ href, label, testId }: { href: string; label: string; testId: string }) {
   return (
@@ -55,10 +58,12 @@ export function AboutSection({ user }: { user: User }) {
   const s = shell()
   const app = s ? { platform: s.platform, version: s.app, outdated: shellOutdated(), server: window.location.origin } : null
   const [note, setNote] = useState(false)
+  const channel = useChannelState()
   return (
     <>
       <SettingsSection {...cardCopy('about', { variant: version ? 'version' : 'plain', values: { version } })}>
         <ShellAppRow app={app} />
+        <ChannelRow state={channelOffered() ? channel : null} />
         <AppCodeRow serverVersion={version} />
         <SettingRow id="about-help" {...rowCopy('about', 'help')}
           control={<Button size="sm" onClick={() => navigate({ view: 'help' })} data-about-help>{t('Open Help')}</Button>} />

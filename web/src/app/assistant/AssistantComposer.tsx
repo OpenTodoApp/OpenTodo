@@ -7,7 +7,8 @@ import { type KeyboardEvent, useRef } from 'react'
 import type { PreparedPhoto } from '../../lib/assistantImages'
 import { isMaterial, type AssistantSkill } from '../../lib/assistantSkills'
 import { t } from '../../lib/i18n'
-import { Button, ComposerFrame, Icon, Menu, MenuGroup, MenuItem } from '../../ui'
+import { Button, ComposerFrame, Icon, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
+import { hideStarters, starterSkills, useStartersHidden } from './AssistantWelcome'
 import { OFFLINE_MESSAGE } from './assistantHints'
 import { useComposerCapture } from './ComposerCapture'
 import { composing } from '../../lib/composeKey'
@@ -23,6 +24,8 @@ export interface ComposerProps {
   placeholder?: string
   /** A taller field for the empty page, where the composer is the page's centre. */
   large?: boolean
+  /** The starter cards are on screen with this composer: the Skills menu offers to hide them. */
+  starters?: boolean
   /** The microphone (voice-ramble D2): offered when the assistant can take input. */
   voice?: boolean
   /** A new value starts listening (the palette's "Ramble into tasks"). */
@@ -33,9 +36,10 @@ export interface ComposerProps {
   photoProvider?: string | null
 }
 
-export function Composer({ draft, onDraft, onSend, onStop, streaming, connected, disabled, skills = [], skill = null, onSkill, pasted = null, onPasted, context, placeholder, large,
+export function Composer({ draft, onDraft, onSend, onStop, streaming, connected, disabled, skills = [], skill = null, onSkill, pasted = null, onPasted, context, placeholder, large, starters = false,
   voice, listenRequest, photos = [], onPhotos, photoProvider }: ComposerProps) {
   const field = useRef<HTMLTextAreaElement>(null)
+  const startersShown = !useStartersHidden() && starters && starterSkills(skills).length > 0
   // Recording and photos work offline: the composer keeps them until the person sends (design D10).
   const capture = useComposerCapture({ draft, onDraft, voice, listenRequest, photos, onPhotos, photoProvider, disabled, fieldRef: field })
   const ready = !!draft.trim() || !!skill || !!pasted || photos.length > 0
@@ -79,6 +83,7 @@ export function Composer({ draft, onDraft, onSend, onStop, streaming, connected,
           <MenuGroup label={t('Skills')}>
             {skills.map((sk) => <MenuItem key={sk.id} label={sk.name} description={sk.description} checked={skill?.id === sk.id} onSelect={() => onSkill(sk)} />)}
           </MenuGroup>
+          {startersShown && <><MenuSeparator /><MenuItem label={t('Hide the skill suggestions')} icon="eye-off" onSelect={hideStarters} /></>}
         </Menu>
       )}
       {capture.tools}

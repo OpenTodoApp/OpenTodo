@@ -17,6 +17,12 @@ export type { TaskRowProps }
 export const RowPreviewContext = createContext<((task: Task) => ReactNode) | null>(null)
 
 /**
+ * The sheet that schedules one row from its menu (OpenSpec change phone-one-date-sheet, design
+ * D1): the phone UI gives its date sheet, the one its swipe opens; without it the list sheet.
+ */
+export const ScheduleSheetDrawContext = createContext<((task: Task, onClose: () => void) => ReactNode) | null>(null)
+
+/**
  * A task in one of the calendar's lists (Week's days, Month's chosen day, Plan's agenda;
  * OpenSpec change phone-calendar, design D1): what the list says of the task on that day.
  * The lists keep their own rows; the phone UI gives one drawing for the three.
@@ -33,5 +39,25 @@ export interface CalendarRowProps {
   readOnly?: boolean
   project?: Project
 }
+
+/**
+ * A list item that is not a task (the Trash's deleted tasks, projects and notes; OpenSpec
+ * change rows-one-system, design D6): its mark in the check's place, its title, one line,
+ * and a control at its end. The phone UI draws it as its row; without it the screen keeps its own.
+ */
+export interface ItemRowProps {
+  id: string
+  title: string
+  line: string
+  mark: ReactNode
+  end: ReactNode
+  /** The keyboard's cursor row. */
+  selected: boolean
+  /** A touch hold or a tap on the row: opens the row's menu. */
+  onHold?: () => void
+  attrs?: Record<`data-${string}`, string>
+}
+
+export const ItemRowDrawContext = createContext<((props: ItemRowProps) => ReactNode) | null>(null)
 
 export const CalendarRowDrawContext = createContext<((props: CalendarRowProps) => ReactNode) | null>(null)

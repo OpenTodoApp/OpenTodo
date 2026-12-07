@@ -18,7 +18,7 @@ function SelfFocusing() {
   return <button ref={ref} type="button" data-own>Row</button>
 }
 
-function Harness({ page, heading = page, self = false }: { page: string; heading?: string; self?: boolean }) {
+function Harness({ page, heading = page, self = false, path }: { page: string; heading?: string; self?: boolean; path?: string[] }) {
   const frame = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
   usePageFocus(page, frame, content)
@@ -28,7 +28,9 @@ function Harness({ page, heading = page, self = false }: { page: string; heading
       <nav><button type="button" data-nav>{page}</button></nav>
       <main ref={frame}>
         <div ref={content} key={page}>
-          <h1 data-page-title>{heading}</h1>
+          <h1 data-page-title>{path
+            ? <nav>{path.map((p, i) => <span key={p} {...(i === path.length - 1 ? { 'aria-current': 'page' as const } : {})}>{p}</span>)}</nav>
+            : heading}</h1>
           {self && <SelfFocusing />}
         </div>
       </main>
@@ -55,6 +57,12 @@ describe('page focus and title', () => {
     await waitFor(() => document.title === 'Inbox – OpenTodo', 'title from the heading')
     await r.rerender(<Harness page="inbox" heading="Groceries" />)
     await waitFor(() => document.title === 'Groceries – OpenTodo', 'title follows the heading')
+    await r.unmount()
+  })
+
+  it('a sub-project path heading names the project, not the names run together (#2455)', async () => {
+    const r = await render(<Harness page="project" path={['myproject', 'sub project 1']} />)
+    await waitFor(() => document.title === 'sub project 1 – OpenTodo', 'title from the current step')
     await r.unmount()
   })
 

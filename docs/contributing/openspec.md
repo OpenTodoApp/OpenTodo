@@ -40,6 +40,10 @@ The rules every artifact follows are in `openspec/config.yaml`. Check the whole 
 
 Archiving merges the delta into `openspec/specs/` and moves the folder to `openspec/changes/archive/<date>-<name>/`. It happens in the pull request that finishes the change, together with the changelog entry (`changelog.d/<Section>/<change-name>.md`, see [changelog.d/README.md](../../changelog.d/README.md)) and the **Shipped** mark in `ROADMAP.md`. The [roadmap page](../roadmap.md) dates a shipped change by the oldest release whose changelog section names it, else by its archive date; a change archived in a later release than the one it shipped in records that release as `shipped_in: x.y.z` in its `.openspec.yaml`.
 
+## Umbrella changes and rolling-wave plans
+
+A plan of many steps is an umbrella change: it holds the architecture, the order, the calendar and the requirements every step shares, and each step is its own change, applied and archived on its own (`native-surfaces` is one). The umbrella writes full change folders only for the steps that start next; each later step is written when the phase before it reaches its milestone, from the scope the umbrella already gives it.
+
 ## What reviewers check
 
 - The spec says what happens offline and how two devices converge, for anything that touches data.

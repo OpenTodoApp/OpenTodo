@@ -1,5 +1,7 @@
 package app.opentodo
 
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellFileChunk
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -86,14 +88,9 @@ class FileSave(private val dir: File) {
 
         /** The chunk of a payload, or null for a malformed one. */
         fun parse(json: String): Chunk? {
-            val o = try { JSONObject(json) } catch (e: Exception) { return null }
-            val id = (o.opt("id") as? String)?.takeIf { it.isNotEmpty() } ?: return null
-            val name = o.opt("name") as? String ?: return null
-            val type = o.opt("type") as? String ?: return null
-            val data = o.opt("data") as? String ?: return null
-            val last = o.opt("last") as? Boolean ?: return null
-            val bytes = try { Base64.getDecoder().decode(data) } catch (e: IllegalArgumentException) { return null }
-            return Chunk(id, name, type, bytes, last)
+            val c = try { ShellFileChunk.parse(json) } catch (e: ContractException) { return null }
+            val bytes = try { Base64.getDecoder().decode(c.data) } catch (e: IllegalArgumentException) { return null }
+            return Chunk(c.id, c.name, c.type, bytes, c.last)
         }
 
         /**

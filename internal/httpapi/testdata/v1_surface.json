@@ -1789,6 +1789,10 @@
       "400",
       "listed"
     ],
+    "confirmation_unavailable": [
+      "409",
+      "listed"
+    ],
     "conflict": [
       "409",
       "listed"
@@ -1828,6 +1832,10 @@
     ],
     "demo_token": [
       "403",
+      "listed"
+    ],
+    "desk_unavailable": [
+      "409",
       "listed"
     ],
     "destination_error": [
@@ -1889,6 +1897,18 @@
     ],
     "forbidden": [
       "403",
+      "listed"
+    ],
+    "form_expired": [
+      "400",
+      "listed"
+    ],
+    "form_invalid": [
+      "404",
+      "listed"
+    ],
+    "form_unavailable": [
+      "409",
       "listed"
     ],
     "google_not_configured": [
@@ -2399,7 +2419,8 @@
         "mentions": "string_list",
         "page_id": "nullable_string",
         "parent_id": "nullable_string",
-        "task_id": "id"
+        "task_id": "id",
+        "visibility": "string"
       },
       "fields": {
         "created_at": "number",
@@ -2431,6 +2452,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -2469,6 +2491,7 @@
         "deleted_at": "nullable_number",
         "geo": "geo",
         "id": "string",
+        "managed_by": "string",
         "name": "string",
         "position": "number"
       },
@@ -2476,6 +2499,7 @@
         "card_notes": "bool",
         "feed_seen_at": "number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "review_every": "string",
         "reviewed_at": "number",
@@ -2486,10 +2510,12 @@
       "projects": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "color": "string",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -2571,6 +2597,8 @@
       },
       "tasks": {
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
@@ -2607,6 +2635,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -2643,9 +2673,12 @@
       },
       "user_prefs": {
         "add_position": "string",
+        "all_workspaces_hidden": "string",
         "app_link_schemes": "string",
         "away": "string",
         "bento_order": "string",
+        "billing": "string",
+        "billing_snippets": "string",
         "briefing": "string",
         "calendars_hidden": "string",
         "complete_subtasks": "string",
@@ -2664,6 +2697,7 @@
         "focus_alert": "string",
         "focus_auto_start": "string",
         "focus_break_after_minutes": "number",
+        "focus_flow_ratio": "number",
         "focus_long_break_every": "number",
         "focus_long_break_minutes": "number",
         "focus_mode": "string",
@@ -2680,6 +2714,7 @@
         "haptics": "string",
         "id": "string",
         "inbox_group_by": "string",
+        "inbox_hidden_props": "string_list",
         "inbox_row_layout": "string",
         "inbox_sort_by": "string",
         "inbox_sort_dir": "string",
@@ -2715,13 +2750,16 @@
         "today_done": "string",
         "today_events": "string",
         "today_group_by": "string",
+        "today_hidden_props": "string_list",
         "today_limit": "number",
         "today_manual_order": "order_list",
         "today_row_layout": "string",
         "today_sort_by": "string",
         "today_sort_dir": "string",
         "today_subtasks": "string",
+        "unlinked_mentions": "string",
         "upcoming_events": "string",
+        "upcoming_hidden_props": "string_list",
         "upcoming_later": "string",
         "upcoming_row_layout": "string",
         "upcoming_sort_by": "string",
@@ -2765,6 +2803,7 @@
       "exportedAt": "string",
       "fields": "array",
       "format": "string",
+      "forms": "array",
       "frames": "array",
       "habit_tallies": "array",
       "labels": "array",
@@ -2904,6 +2943,8 @@
         "client_request_id": "string?",
         "items": "array",
         "items[].assignee": "string|null?",
+        "items[].billable": "boolean?",
+        "items[].billing_text": "string?",
         "items[].blocked_by": "array?",
         "items[].day_part": "string|null?",
         "items[].deadline": "string|null?",
@@ -3176,6 +3217,7 @@
         "_notice": "string",
         "server_time": "string",
         "tasks": "array",
+        "tasks[].billable": "boolean",
         "tasks[].blocked": "boolean",
         "tasks[].blocked_by": "array",
         "tasks[].completed": "boolean",
@@ -3373,6 +3415,7 @@
         "counts.overdue": "number",
         "counts.per_project": "array",
         "due_today": "array",
+        "due_today[].billable": "boolean",
         "due_today[].blocked": "boolean",
         "due_today[].blocked_by": "array",
         "due_today[].completed": "boolean",
@@ -3516,6 +3559,8 @@
       "arguments": {
         "updates": "array",
         "updates[].assignee": "string|null?",
+        "updates[].billable": "boolean?",
+        "updates[].billing_text": "string?",
         "updates[].blocked_by": "array?",
         "updates[].day_part": "string|null?",
         "updates[].deadline": "string|null?",
@@ -3592,7 +3637,8 @@
       "mentions": "string_list",
       "page_id": "nullable_string",
       "parent_id": "nullable_string",
-      "task_id": "id"
+      "task_id": "id",
+      "visibility": "string"
     },
     "field": {
       "created_at": "number",
@@ -3603,6 +3649,20 @@
       "project_id": "id",
       "type": "string",
       "workspace_id": "nullable_string"
+    },
+    "form": {
+      "attachments": "bool",
+      "confirm_email": "bool",
+      "confirmation": "string",
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "fields": "form_fields",
+      "name": "string",
+      "origins": "string_list",
+      "position": "number",
+      "presets": "form_presets",
+      "project_id": "id",
+      "redirect_url": "string"
     },
     "frame": {
       "color": "string",
@@ -3630,6 +3690,7 @@
       "created_at": "number",
       "deleted_at": "nullable_number",
       "group_by": "string",
+      "hidden_props": "string_list",
       "manual_order": "order_list",
       "name": "string",
       "position": "number",
@@ -3670,16 +3731,19 @@
       "created_at": "number",
       "deleted_at": "nullable_number",
       "geo": "geo",
+      "managed_by": "string",
       "name": "string",
       "position": "number"
     },
     "project": {
       "aisles": "bool",
       "archived": "bool",
+      "billable": "bool",
       "color": "string",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "description": "string",
+      "desk": "bool",
       "flow_mode": "string",
       "icon": "nullable_string",
       "name": "string",
@@ -3695,6 +3759,7 @@
       "card_notes": "bool",
       "feed_seen_at": "number",
       "group_by": "string",
+      "hidden_props": "string_list",
       "review_every": "string",
       "reviewed_at": "number",
       "row_layout": "string",
@@ -3765,6 +3830,8 @@
     },
     "task": {
       "assignee_id": "nullable_string",
+      "billable": "bool",
+      "billing_text": "string",
       "blocked_by": "id_list",
       "completed_at": "nullable_number",
       "completed_by": "nullable_string",
@@ -3800,6 +3867,8 @@
       "priority": "priority",
       "project_id": "nullable_string",
       "recurrence": "recurrence",
+      "request_status": "string",
+      "requester": "requester",
       "rotation": "id_list",
       "sample": "bool",
       "section_id": "nullable_string",
@@ -3834,9 +3903,12 @@
     },
     "user_prefs": {
       "add_position": "string",
+      "all_workspaces_hidden": "string",
       "app_link_schemes": "string",
       "away": "string",
       "bento_order": "string",
+      "billing": "string",
+      "billing_snippets": "string",
       "briefing": "string",
       "calendars_hidden": "string",
       "complete_subtasks": "string",
@@ -3855,6 +3927,7 @@
       "focus_alert": "string",
       "focus_auto_start": "string",
       "focus_break_after_minutes": "number",
+      "focus_flow_ratio": "number",
       "focus_long_break_every": "number",
       "focus_long_break_minutes": "number",
       "focus_mode": "string",
@@ -3870,6 +3943,7 @@
       "habits": "string",
       "haptics": "string",
       "inbox_group_by": "string",
+      "inbox_hidden_props": "string_list",
       "inbox_row_layout": "string",
       "inbox_sort_by": "string",
       "inbox_sort_dir": "string",
@@ -3905,13 +3979,16 @@
       "today_done": "string",
       "today_events": "string",
       "today_group_by": "string",
+      "today_hidden_props": "string_list",
       "today_limit": "number",
       "today_manual_order": "order_list",
       "today_row_layout": "string",
       "today_sort_by": "string",
       "today_sort_dir": "string",
       "today_subtasks": "string",
+      "unlinked_mentions": "string",
       "upcoming_events": "string",
+      "upcoming_hidden_props": "string_list",
       "upcoming_later": "string",
       "upcoming_row_layout": "string",
       "upcoming_sort_by": "string",
@@ -3991,6 +4068,9 @@
     },
     "DELETE /api/v1/fields/{id}": {
       "policy": "signed-in"
+    },
+    "DELETE /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens"
     },
     "DELETE /api/v1/frames/{id}": {
       "policy": "signed-in",
@@ -4125,8 +4205,17 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
-      }
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/projects/{id}/invites/{inviteId}": {
       "policy": "signed-in"
@@ -4153,9 +4242,16 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
+        "200",
         "204"
       ]
     },
@@ -4831,6 +4927,7 @@
       "response": {
         "connections": "array",
         "connections[].assistant_edits": "boolean",
+        "connections[].calendar_colors": "object",
         "connections[].calendars": "array",
         "connections[].calendars[].caps": "object|null",
         "connections[].calendars[].caps.create": "boolean",
@@ -4934,6 +5031,7 @@
         "encryption.wrappedByRecovery": "string",
         "exportedAt": "string",
         "format": "string",
+        "forms": "array",
         "habit_tallies": "array",
         "memory": "array",
         "places": "array",
@@ -4981,6 +5079,34 @@
         "type": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "GET /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "createdAt": "number",
+        "createdBy": "string",
+        "formId": "string",
+        "id": "string",
+        "lastUsedAt": "number|null",
+        "projectId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/forms/{token}": {
+      "policy": "public",
+      "response": {
+        "attachments": "boolean",
+        "confirmEmail": "boolean",
+        "fields": "array",
+        "honeypot": "string",
+        "name": "string",
+        "stamp": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/frames": {
       "policy": "signed-in",
@@ -5239,6 +5365,7 @@
         "labels[].created_at": "number",
         "labels[].deleted_at": "nullable_number",
         "labels[].group_by": "string",
+        "labels[].hidden_props": "string_list",
         "labels[].id": "string",
         "labels[].manual_order": "order_list",
         "labels[].name": "string",
@@ -5256,6 +5383,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -5474,6 +5602,7 @@
       "policy": "signed-in.session-only",
       "response": {
         "client": "object",
+        "client.claimedName": "string",
         "client.dynamic": "boolean",
         "client.id": "string",
         "client.name": "string",
@@ -6016,6 +6145,9 @@
         "links": "array",
         "location": "string",
         "mode": "string",
+        "request": "object",
+        "request.requesterName": "string",
+        "request.status": "string",
         "rights": "string",
         "serverTime": "number",
         "snapshot": "string",
@@ -6098,11 +6230,13 @@
         "projects": "array",
         "projects[].aisles": "bool",
         "projects[].archived": "bool",
+        "projects[].billable": "bool",
         "projects[].body_version": "string",
         "projects[].color": "string",
         "projects[].created_at": "number",
         "projects[].deleted_at": "nullable_number",
         "projects[].description": "string",
+        "projects[].desk": "bool",
         "projects[].flow_mode": "string",
         "projects[].icon": "nullable_string",
         "projects[].id": "string",
@@ -6121,11 +6255,13 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -6237,7 +6373,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -6322,7 +6464,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
-        "subscription.notify.status": "boolean"
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
+        "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean"
       },
       "statuses": [
         "200"
@@ -6786,6 +6933,15 @@
         "200"
       ]
     },
+    "GET /api/v1/settings/desks": {
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/settings/issues": {
       "policy": "signed-in",
       "response": {
@@ -7026,6 +7182,8 @@
         "tasks": "array",
         "tasks[].appends": "array",
         "tasks[].assignee_id": "nullable_string",
+        "tasks[].billable": "bool",
+        "tasks[].billing_text": "string",
         "tasks[].blocked_by": "id_list",
         "tasks[].body_version": "string",
         "tasks[].completed_at": "nullable_number",
@@ -7064,6 +7222,8 @@
         "tasks[].priority": "priority",
         "tasks[].project_id": "nullable_string",
         "tasks[].recurrence": "recurrence",
+        "tasks[].request_status": "string",
+        "tasks[].requester": "requester",
         "tasks[].rotation": "id_list",
         "tasks[].sample": "bool",
         "tasks[].section_id": "nullable_string",
@@ -7083,6 +7243,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -7121,6 +7283,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -7725,6 +7889,7 @@
       "policy": "signed-in",
       "request": {
         "assistant_edits": "boolean|null?",
+        "calendar_colors": "object|null?",
         "edit_events": "boolean|null?",
         "enabled": "boolean|null?",
         "include_date_only": "boolean|null?",
@@ -7742,6 +7907,7 @@
       "response": {
         "connection": "object|null",
         "connection.assistant_edits": "boolean",
+        "connection.calendar_colors": "object",
         "connection.calendars": "array",
         "connection.calendars[].caps": "object|null",
         "connection.calendars[].caps.create": "boolean",
@@ -7969,6 +8135,7 @@
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "group_by": "string?",
+        "hidden_props": "string_list?",
         "manual_order": "order_list?",
         "name": "string?",
         "position": "number?",
@@ -7982,6 +8149,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -8131,10 +8299,12 @@
       "request": {
         "aisles": "bool?",
         "archived": "bool?",
+        "billable": "bool?",
         "color": "string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "description": "string?",
+        "desk": "bool?",
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
@@ -8149,11 +8319,13 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -8188,7 +8360,13 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       }
     },
     "PATCH /api/v1/projects/{id}/members/{userId}": {
@@ -8213,7 +8391,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -8302,6 +8486,8 @@
       "policy": "signed-in",
       "request": {
         "assignee_id": "nullable_string?",
+        "billable": "bool?",
+        "billing_text": "string?",
         "blocked_by": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
@@ -8337,6 +8523,8 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "request_status": "string?",
+        "requester": "requester?",
         "rotation": "id_list?",
         "sample": "bool?",
         "section_id": "nullable_string?",
@@ -8353,6 +8541,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -8391,6 +8581,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -9067,6 +9259,7 @@
       "response": {
         "connection": "object|null",
         "connection.assistant_edits": "boolean",
+        "connection.calendar_colors": "object",
         "connection.calendars": "array",
         "connection.calendars[].caps": "object|null",
         "connection.calendars[].caps.create": "boolean",
@@ -9156,6 +9349,7 @@
       "response": {
         "connection": "object|null",
         "connection.assistant_edits": "boolean",
+        "connection.calendar_colors": "object",
         "connection.calendars": "array",
         "connection.calendars[].caps": "object|null",
         "connection.calendars[].caps.create": "boolean",
@@ -9294,6 +9488,30 @@
         "type": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "POST /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens.recent",
+      "response": {
+        "createdAt": "number",
+        "formId": "string",
+        "id": "string",
+        "lastUsedAt": "any",
+        "link": "string"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
+    "POST /api/v1/forms/{token}/submit": {
+      "policy": "public",
+      "response": {
+        "confirmation": "string",
+        "pageLink": "string",
+        "redirectUrl": "string"
+      },
+      "statuses": [
+        "201"
+      ]
     },
     "POST /api/v1/frames": {
       "policy": "signed-in",
@@ -9702,6 +9920,7 @@
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "group_by": "string?",
+        "hidden_props": "string_list?",
         "manual_order": "order_list?",
         "name": "string?",
         "position": "number?",
@@ -9715,6 +9934,7 @@
         "created_at": "number",
         "deleted_at": "nullable_number",
         "group_by": "string",
+        "hidden_props": "string_list",
         "id": "string",
         "manual_order": "order_list",
         "name": "string",
@@ -10488,10 +10708,12 @@
       "request": {
         "aisles": "bool?",
         "archived": "bool?",
+        "billable": "bool?",
         "color": "string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "description": "string?",
+        "desk": "bool?",
         "flow_mode": "string?",
         "icon": "nullable_string?",
         "name": "string?",
@@ -10506,11 +10728,13 @@
       "response": {
         "aisles": "bool",
         "archived": "bool",
+        "billable": "bool",
         "body_version": "string",
         "color": "string",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "description": "string",
+        "desk": "bool",
         "flow_mode": "string",
         "icon": "nullable_string",
         "id": "string",
@@ -10528,7 +10752,8 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "groupId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "boolean"
       },
       "response": {
         "grants": "array",
@@ -10546,7 +10771,13 @@
         "members[].via[].name": "string",
         "ownerId": "string",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       }
     },
     "POST /api/v1/projects/{id}/invites": {
@@ -10580,6 +10811,7 @@
       "request": {
         "email": "string",
         "role": "string",
+        "subprojects": "boolean",
         "userId": "string"
       },
       "response": {
@@ -10599,7 +10831,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "201",
@@ -10653,7 +10891,13 @@
         "ownerId": "string",
         "pending": "any",
         "projectId": "string",
-        "role": "string"
+        "role": "string",
+        "subprojects": "object|null",
+        "subprojects.changed": "array",
+        "subprojects.changed[].projectId": "string",
+        "subprojects.skipped": "array",
+        "subprojects.skipped[].projectId": "string",
+        "subprojects.skipped[].reason": "string"
       },
       "statuses": [
         "200"
@@ -10705,7 +10949,12 @@
         "keys.p256dh": "string",
         "notify": "object|null?",
         "notify.assigned": "boolean",
-        "notify.status": "boolean"
+        "notify.mentioned": "boolean|null?",
+        "notify.page": "boolean|null?",
+        "notify.reminder": "boolean|null?",
+        "notify.routine": "boolean|null?",
+        "notify.status": "boolean",
+        "notify.unblocked": "boolean|null?"
       },
       "response": {
         "subscription": "object",
@@ -10719,7 +10968,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
-        "subscription.notify.status": "boolean"
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
+        "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean"
       }
     },
     "POST /api/v1/push/test": {
@@ -10742,7 +10996,12 @@
         "subscription.needsRenewal": "boolean",
         "subscription.notify": "object",
         "subscription.notify.assigned": "boolean",
+        "subscription.notify.mentioned": "boolean",
+        "subscription.notify.page": "boolean",
+        "subscription.notify.reminder": "boolean",
+        "subscription.notify.routine": "boolean",
         "subscription.notify.status": "boolean",
+        "subscription.notify.unblocked": "boolean",
         "testId": "string"
       },
       "statuses": [
@@ -11413,6 +11672,8 @@
       "policy": "signed-in",
       "request": {
         "assignee_id": "nullable_string?",
+        "billable": "bool?",
+        "billing_text": "string?",
         "blocked_by": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
@@ -11448,6 +11709,8 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "request_status": "string?",
+        "requester": "requester?",
         "rotation": "id_list?",
         "sample": "bool?",
         "section_id": "nullable_string?",
@@ -11464,6 +11727,8 @@
       "response": {
         "appends": "array",
         "assignee_id": "nullable_string",
+        "billable": "bool",
+        "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
         "completed_at": "nullable_number",
@@ -11502,6 +11767,8 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "request_status": "string",
+        "requester": "requester",
         "rotation": "id_list",
         "sample": "bool",
         "section_id": "nullable_string",
@@ -12247,6 +12514,24 @@
         "200"
       ]
     },
+    "PUT /api/v1/places/home-assistant": {
+      "policy": "signed-in",
+      "request": {
+        "zones": "array",
+        "zones[].id": "string",
+        "zones[].lat": "number|null",
+        "zones[].lon": "number|null",
+        "zones[].name": "string"
+      },
+      "response": {
+        "created": "number",
+        "removed": "number",
+        "updated": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PUT /api/v1/projects/{id}/agent-access": {
       "policy": "signed-in.full-tokens",
       "response": {
@@ -12449,6 +12734,18 @@
         "refused_at": "any",
         "secret_set": "boolean",
         "tenant": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/settings/desks": {
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
       },
       "statuses": [
         "200"

@@ -95,6 +95,9 @@ type MemberChange struct {
 	// changes are the winning field changes of those ops, handed to the observer
 	// after commit like any Apply batch.
 	changes []Change
+	// Subprojects is what including the sub-projects did, nil when the change
+	// did not include them (share-sub-projects).
+	Subprojects *Subprojects
 }
 
 // ValidMemberRole reports whether role can be granted through add or change-role
@@ -340,20 +343,36 @@ func memberRole(ctx context.Context, tx *sql.Tx, projectID, userID string) (stri
 // member role; an admin may add viewers and editors. Sharing a project for the
 // first time creates its scope and relabels its history (see share).
 func (s *Service) AddMember(ctx context.Context, actorID, projectID, targetID, role string) (MemberChange, error) {
+	return s.AddMemberTree(ctx, actorID, projectID, targetID, role, TreeOptions{})
+}
+
+// AddMemberTree is AddMember that can also add the person to the project's
+// sub-projects (share-sub-projects): on each one the actor may grant the role
+// on, never lowering a role the person already holds there.
+func (s *Service) AddMemberTree(ctx context.Context, actorID, projectID, targetID, role string, opts TreeOptions) (MemberChange, error) {
 	if !ValidMemberRole(role) {
 		return MemberChange{}, fmt.Errorf("%w: role must be viewer, editor or admin", ErrInvalidMember)
 	}
-	return s.membershipTx(ctx, actorID, projectID, s.addMember(ctx, actorID, projectID, targetID, role))
+	return s.membershipTree(ctx, actorID, projectID, opts, func(pid string, sub bool) func(*sql.Tx, string, bool) (MemberChange, error) {
+		return s.addMember(ctx, actorID, pid, targetID, role, sub)
+	})
 }
 
-// addMember is AddMember's change, run by membershipTx or membershipIn.
-func (s *Service) addMember(ctx context.Context, actorID, projectID, targetID, role string) func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
+// addMember is AddMember's change, run by membershipTx or membershipIn. On a
+// sub-project (sub) an existing direct grant is raised to role, never lowered.
+func (s *Service) addMember(ctx context.Context, actorID, projectID, targetID, role string, sub bool) func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
 	return func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
 		if !CanGrant(actorRole, role) {
 			return MemberChange{}, ErrForbidden
 		}
 		if targetID == actorID {
 			return MemberChange{}, fmt.Errorf("%w: you are already on this project", ErrInvalidMember)
+		}
+		if sub {
+			// Checked before sharing, so a refused sub-project stays unshared.
+			if err := requireInDirectory(ctx, tx, projectID, targetID); err != nil {
+				return MemberChange{}, err
+			}
 		}
 		if !shared {
 			if err := s.share(ctx, tx, actorID, projectID); err != nil {
@@ -368,7 +387,7 @@ func (s *Service) addMember(ctx context.Context, actorID, projectID, targetID, r
 		if err != nil {
 			return MemberChange{}, err
 		}
-		if existing != "" {
+		if existing != "" && (!sub || !higherRole(role, existing)) {
 			return MemberChange{}, ErrAlreadyMember
 		}
 		from, err := memberRole(ctx, tx, projectID, targetID)
@@ -425,7 +444,7 @@ func (s *Service) AddMemberTx(ctx context.Context, tx *sql.Tx, actorID, projectI
 	if targetID == actorID {
 		return MemberChange{}, ErrAlreadyMember
 	}
-	return membershipIn(ctx, tx, actorID, projectID, s.addMember(ctx, actorID, projectID, targetID, role))
+	return membershipIn(ctx, tx, actorID, projectID, s.addMember(ctx, actorID, projectID, targetID, role, false))
 }
 
 // ProjectStatus reports whether a project exists and is not deleted, whether it
@@ -493,7 +512,7 @@ func (s *Service) share(ctx context.Context, tx *sql.Tx, ownerID, projectID stri
 	}
 	// Tasks, sections (board-view), fields, notes (notes-overview) and
 	// routines (routines-shared) of the project move with it.
-	rows, err := tx.QueryContext(ctx, `SELECT entity, entity_id, value FROM scope_fields WHERE scope_id = ? AND entity IN ('task','section','field','note','rule') AND field = 'project_id'`, personal)
+	rows, err := tx.QueryContext(ctx, `SELECT entity, entity_id, value FROM scope_fields WHERE scope_id = ? AND entity IN ('task','section','field','note','rule','form') AND field = 'project_id'`, personal)
 	if err != nil {
 		return err
 	}
@@ -642,7 +661,35 @@ func (s *Service) SetMemberRole(ctx context.Context, actorID, projectID, targetI
 // remaining members converge; the departed member's devices stop receiving the
 // project and purge it when their next sync no longer lists it.
 func (s *Service) RemoveMember(ctx context.Context, actorID, projectID, targetID string) (MemberChange, error) {
-	return s.membershipTx(ctx, actorID, projectID, func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
+	return s.RemoveMemberTree(ctx, actorID, projectID, targetID, TreeOptions{})
+}
+
+// RemoveMemberTree is RemoveMember that can also remove the person's direct
+// grant from the project's sub-projects (share-sub-projects), on each one the
+// actor may remove it from. Access through a group stays.
+func (s *Service) RemoveMemberTree(ctx context.Context, actorID, projectID, targetID string, opts TreeOptions) (MemberChange, error) {
+	opts.KeepUnshared = false // removing never shares anything
+	return s.membershipTree(ctx, actorID, projectID, opts, func(pid string, sub bool) func(*sql.Tx, string, bool) (MemberChange, error) {
+		return s.removeMember(ctx, actorID, pid, targetID, sub)
+	})
+}
+
+// removeMember is RemoveMember's change. On a sub-project (sub) a person
+// without a direct grant there is left out of the answer.
+func (s *Service) removeMember(ctx context.Context, actorID, projectID, targetID string, sub bool) func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
+	return func(tx *sql.Tx, actorRole string, shared bool) (MemberChange, error) {
+		if sub {
+			if !shared {
+				return MemberChange{}, errNothingToDo
+			}
+			direct, err := userGrant(ctx, tx, projectID, targetID)
+			if err != nil {
+				return MemberChange{}, err
+			}
+			if direct == "" {
+				return MemberChange{}, errNothingToDo
+			}
+		}
 		if targetID == actorID {
 			if actorRole == RoleOwner {
 				return MemberChange{}, ErrOwnerMustTransfer
@@ -671,7 +718,7 @@ func (s *Service) RemoveMember(ctx context.Context, actorID, projectID, targetID
 			return MemberChange{}, err
 		}
 		return s.recomputeFor(ctx, tx, actorID, projectID, targetID, current)
-	})
+	}
 }
 
 // unassignDeparted writes, inside the membership transaction, an

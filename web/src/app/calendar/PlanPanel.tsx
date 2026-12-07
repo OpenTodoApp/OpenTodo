@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { formatShort, formatTime } from '../../lib/dates'
 import { clockOf, frameSourceRequest, frameTarget } from '../../lib/frames'
 import { t } from '../../lib/i18n'
@@ -11,6 +12,7 @@ import { planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTOR
 import { useTimeSectors } from '../../lib/sectorPrefs'
 import { PlanRow, SectorGroups } from './SectorGroups'
 import { readString, writeString } from '../../lib/deviceStorage'
+import { useTapToPlace } from './tapPlace'
 
 const KIND_ICON: Record<PlanSourceKind, IconName> = { list: 'inbox', project: 'folder', label: 'tag', view: 'filter' }
 const LIST_ICON: Record<string, IconName> = { inbox: 'inbox', nodate: 'calendar-days', overdue: 'hourglass', [SECTORS_SOURCE]: 'calendar-range' }
@@ -41,6 +43,38 @@ export function usePlanActions(actions: React.RefObject<PlanActions>): void {
   }, [actions])
 }
 const current = (): PlanActions | null => mounted?.current ?? null
+
+/**
+ * The calendar's half of the page the list draws into where the list and the grid share
+ * a phone screen (phone-split-planning D1): the list stays the slot's occupant, only its
+ * place changes. Null while no calendar view offers one: the list is the usual sheet.
+ */
+let splitHost: HTMLElement | null = null
+const splitListeners = new Set<() => void>()
+function setPlanSplitHost(el: HTMLElement | null): void {
+  if (splitHost === el) return
+  splitHost = el
+  splitListeners.forEach((fn) => fn())
+}
+function usePlanSplitHost(): HTMLElement | null {
+  return useSyncExternalStore((fn) => { splitListeners.add(fn); return () => { splitListeners.delete(fn) } }, () => splitHost, () => null)
+}
+
+/**
+ * The calendar's content under its header: while the list is open below 900 px in a view
+ * with a time grid, the list's half and then `children` (the grid and its tap bar), stacked
+ * in portrait and side by side in landscape (phone-split-planning D2); `children` alone otherwise.
+ */
+export function PlanSplit({ gridShown, children }: { gridShown: boolean; children: ReactNode }) {
+  const shared = useTapToPlace(gridShown), open = usePanelOccupantKey() === PLAN_PANEL
+  const split = shared && open
+  return (
+    <div className={split ? 'flex min-h-0 min-w-0 flex-1 flex-col landscape:flex-row' : 'contents'}>
+      {split && <div ref={setPlanSplitHost} data-plan-split className="flex min-h-0 min-w-0 flex-1 basis-0 border-y border-default landscape:border-y-0 landscape:border-e" />}
+      <div className="flex min-h-0 min-w-0 flex-1 basis-0 flex-col">{children}</div>
+    </div>
+  )
+}
 
 /** Whether the planning list was left open on this device (plan-list-remembered D1). */
 export const PLAN_OPEN_KEY = 'opentodo.calendarPlan.open'
@@ -110,8 +144,9 @@ export function PlanPanel() {
   }, [request, sources])
   useEffect(() => () => { frameTarget.set(null); frameSourceRequest.set(null) }, [])
   const target = frameTarget.use()
-  return (
-    <PanelFrame title={t('Plan')} testId="calendar-plan" onClose={closePlan} onEscape={() => current()?.onEscape?.() ?? false}
+  const host = usePlanSplitHost()
+  const frame = (
+    <PanelFrame title={t('Plan')} testId="calendar-plan" inline={!!host} onClose={closePlan} onEscape={() => current()?.onEscape?.() ?? false}
       actions={(
         <>
           {/* The source picker is the Combobox (plan-list-sources D2): type to find a project, a label or a saved view. */}
@@ -157,4 +192,5 @@ export function PlanPanel() {
       )}
     </PanelFrame>
   )
+  return host ? createPortal(frame, host) : frame
 }

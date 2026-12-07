@@ -1,6 +1,9 @@
 package app.opentodo
 
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellGeofenceTrigger
 import org.json.JSONArray
+import app.opentodo.contract.ShellGeofence as ContractGeofence
 import org.json.JSONObject
 import kotlin.math.asin
 import kotlin.math.cos
@@ -71,20 +74,14 @@ object GeofenceSchedule {
         val out = ArrayList<ShellGeofence>()
         for (i in 0 until arr.length()) {
             if (out.size >= MAX) break
-            val r = arr.optJSONObject(i) ?: continue
-            val id = r.opt("id") as? String ?: continue
-            val taskId = r.opt("taskId") as? String ?: continue
-            if (id.isEmpty() || id.length > 100 || taskId.isEmpty() || taskId.length > 100) continue
-            val lat = number(r, "lat") ?: continue
-            val lon = number(r, "lon") ?: continue
-            if (lat < -90 || lat > 90 || lon < -180 || lon > 180) continue
-            val radius = number(r, "radius") ?: continue
-            if (radius < MIN_RADIUS || radius > MAX_RADIUS) continue
-            val on = r.opt("on") as? String ?: continue
-            if (on != "arrive" && on != "leave") continue
-            if (!seen.add(id)) continue
-            val title = (r.opt("title") as? String)?.take(200)?.ifEmpty { null }
-            out.add(ShellGeofence(id, taskId, lat, lon, radius.roundToInt(), on, title))
+            val o = arr.optJSONObject(i) ?: continue
+            val r = try { ContractGeofence.fromJson(o) } catch (e: ContractException) { continue }
+            if (r.id.isEmpty() || r.id.length > 100 || r.taskId.isEmpty() || r.taskId.length > 100) continue
+            if (r.lat < -90 || r.lat > 90 || r.lon < -180 || r.lon > 180) continue
+            if (r.radius < MIN_RADIUS || r.radius > MAX_RADIUS) continue
+            if (!seen.add(r.id)) continue
+            val on = if (r.on == ShellGeofenceTrigger.ARRIVE) "arrive" else "leave"
+            out.add(ShellGeofence(r.id, r.taskId, r.lat, r.lon, r.radius.roundToInt(), on, r.title?.take(200)?.ifEmpty { null }))
         }
         return GeofencePayload(ask, out)
     }

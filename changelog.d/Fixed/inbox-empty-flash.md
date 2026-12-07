@@ -1,0 +1,1 @@
+- **A list with a quick filter no longer flashes its empty state when it opens.** While the list's saved filter was still being read, the Inbox could show "Inbox zero" for a moment under its count of tasks to sort. The list now waits for the filter before it draws.

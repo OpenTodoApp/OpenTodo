@@ -128,8 +128,17 @@ export function resume(s: FocusState, now: number): FocusState {
   return { ...s, resumedAt: now, pausedReason: null }
 }
 
-function breakState(s: FocusState, at: number, kind: 'short' | 'long', prefs: FocusPrefs, ended: FocusEnded | null): FocusState {
-  return { ...s, phase: 'break', startedAt: at, resumedAt: at, accumulatedMs: 0, plannedMs: breakMs(kind, prefs), breakKind: kind, entryId: null, pausedReason: null, ended }
+/**
+ * Flowtime's break (GitHub issue #2130): one minute for every `flowRatio` minutes
+ * worked, rounded to whole minutes, at least one.
+ */
+export function flowBreakMs(workedMs: number, prefs: Pick<FocusPrefs, 'flowRatio'>): number {
+  return Math.max(1, Math.round(workedMs / MIN / prefs.flowRatio)) * MIN
+}
+
+function breakState(s: FocusState, at: number, kind: 'short' | 'long', prefs: FocusPrefs, ended: FocusEnded | null, workedMs = 0): FocusState {
+  const planned = s.mode === 'flowtime' ? flowBreakMs(workedMs, prefs) : breakMs(kind, prefs)
+  return { ...s, phase: 'break', startedAt: at, resumedAt: at, accumulatedMs: 0, plannedMs: planned, breakKind: kind, entryId: null, pausedReason: null, ended }
 }
 
 /**
@@ -172,7 +181,9 @@ export function takeBreak(s: FocusState, now: number, prefs: FocusPrefs): FocusS
   }
   const kind = s.phase === 'done' && s.ended?.nextBreak ? s.ended.nextBreak : s.mode === 'pomodoro' && s.cycle >= prefs.longBreakEvery ? 'long' : 'short'
   const ended: FocusEnded | null = s.phase === 'work' ? { kind: 'work', workedMs: elapsed(s, now), at: now, runStartedAt: s.startedAt } : null
-  return breakState(s, now, kind, prefs, ended)
+  // Flowtime sizes the break by the work just done: from a running session, or from its done state.
+  const worked = ended?.workedMs ?? (s.phase === 'done' && s.ended?.kind === 'work' ? s.ended.workedMs : 0)
+  return breakState(s, now, kind, prefs, ended, worked)
 }
 
 /** The task was completed (here or elsewhere): the session ends with the time worked; `nextTaskId` is shown next. */

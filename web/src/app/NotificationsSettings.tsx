@@ -7,6 +7,7 @@ import { Switch } from '../ui'
 import type { HueName } from '../ui'
 import type { PushNotify } from '../lib/types'
 import { getDeviceId } from '../lib/ops'
+import { CHANNEL_EVENTS } from '../lib/notificationChannels'
 import {
   disablePush, enablePush, loadPushState, localTestNotification, PushPermissionError, pushChecklist, sendTestPush, setIncludeContent, setPushNotify,
   type ChecklistStep, type PushState, type StepAction, type TestOutcome,
@@ -158,14 +159,11 @@ export function NotificationsView({ state: s, busy, message, onEnable, onInclude
           )}
           <SettingRow {...rowCopy('notifications', 'titles')}
             control={<Switch checked={s.includeContent} disabled={busy} onChange={onIncludeContent} label={t('Include task titles')} hideLabel />} />
-          {s.enabled && onNotify && (
-            <>
-              <SettingRow {...rowCopy('notifications', 'assigned')}
-                control={<Switch checked={s.notify.assigned} disabled={busy} onChange={(on) => onNotify({ ...s.notify, assigned: on })} label={t('Assigned to me')} hideLabel />} />
-              <SettingRow {...rowCopy('notifications', 'status')}
-                control={<Switch checked={s.notify.status} disabled={busy} onChange={(on) => onNotify({ ...s.notify, status: on })} label={t('Completed or reopened')} hideLabel />} />
-            </>
-          )}
+          {s.enabled && onNotify && CHANNEL_EVENTS.map((c) => {
+            const copy = rowCopy('notifications', c)
+            return <SettingRow key={c} {...copy}
+              control={<Switch checked={s.notify[c]} disabled={busy} onChange={(on) => onNotify({ ...s.notify, [c]: on })} label={copy.label} hideLabel />} />
+          })}
           {delivery && <div className="py-3">{delivery}</div>}
         </>
       )}

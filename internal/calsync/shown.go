@@ -46,6 +46,11 @@ func (r *cycle) readCalendars(ctx context.Context) error {
 		return err
 	}
 	changed := dropped > 0
+	// The colours the person chose win over the provider's (GitHub issue #2180).
+	chosen, err := r.w.Store.CalendarColors(ctx, r.c.ID)
+	if err != nil {
+		return err
+	}
 	for _, u := range urls {
 		cal := r.c.Calendar(u)
 		v := r.ver
@@ -63,7 +68,7 @@ func (r *cycle) readCalendars(ctx context.Context) error {
 				continue
 			}
 		}
-		m, err := feeds.EnsureManaged(ctx, r.c.UserID, r.c.ID, u, strings.TrimSpace(r.c.Name+" · "+cal.Name), cal.Color)
+		m, err := feeds.EnsureManaged(ctx, r.c.UserID, r.c.ID, u, strings.TrimSpace(r.c.Name+" · "+cal.Name), ShownColor(chosen[u], cal.Color, u))
 		if err != nil {
 			return err
 		}

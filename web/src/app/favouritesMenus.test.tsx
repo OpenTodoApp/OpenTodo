@@ -29,7 +29,9 @@ beforeEach(async () => {
 })
 afterEach(() => { vi.unstubAllGlobals(); resetPanel() })
 
-const pinItem = () => document.querySelector<HTMLElement>('[data-menu-label="Pin to sidebar"]')
+const pinItem = () => document.querySelector<HTMLElement>('[data-action="pin"]')
+// The item names the state (menus-one-order): "Pin to sidebar", or "Unpin from sidebar" once pinned.
+const pinLabel = () => pinItem()?.getAttribute('data-menu-label')
 const ops = async () => (await db.outbox.toArray()).map((o) => `${o.entity}.${o.field}=${JSON.stringify(o.value)}`).sort()
 
 async function openMenu(root: ParentNode, name: string) {
@@ -40,15 +42,15 @@ async function openMenu(root: ParentNode, name: string) {
 }
 
 describe('Pin to sidebar', () => {
-  it('Pin from the header: one preference op, checked in every menu of the project', async () => {
+  it('Pin from the header: one preference op, Unpin in every menu of the project', async () => {
     const r = await render(<ProjectHeader project={project} />)
     await openMenu(r.container, 'Project menu')
-    expect(pinItem()!.getAttribute('aria-checked')).toBe('false')
+    expect(pinLabel()).toBe('Pin to sidebar')
     await click(pinItem()!)
     await waitFor(async () => (await db.outbox.count()) > 0, 'the pin written')
     expect(await ops()).toEqual(['user_prefs.favourites="project:home"'])
     await openMenu(r.container, 'Project menu')
-    expect(pinItem()!.getAttribute('aria-checked')).toBe('true')
+    expect(pinLabel()).toBe('Unpin from sidebar')
     await r.unmount()
   })
 
@@ -63,7 +65,7 @@ describe('Pin to sidebar', () => {
     await r.unmount()
   })
 
-  it('Pin from the labels overview: one preference op, and the label view header menu reads it as checked', async () => {
+  it('Pin from the labels overview: one preference op, and the label view header menu offers Unpin', async () => {
     const r = await render(<LabelsView route={{ view: 'labels' }} />)
     await waitFor(() => r.container.querySelector('[data-label-row]') !== null)
     await openMenu(r.container, 'Menu for label errand')
@@ -74,14 +76,14 @@ describe('Pin to sidebar', () => {
     const header = await render(<LabelMenu label={label} />)
     await openMenu(header.container, 'Label menu')
     // The header reads the favourites from its own live query.
-    await waitFor(() => pinItem()?.getAttribute('aria-checked') === 'true', 'the pin checked in the header menu')
+    await waitFor(() => pinLabel() === 'Unpin from sidebar', 'the header menu offers Unpin')
     await header.unmount()
   })
 
   it('a saved filter pins with its flag and its entry in one batch, and unpins both', async () => {
     const r = await render(<ViewMenu view={view} />)
     await openMenu(r.container, 'Menu for view Waiting')
-    expect(pinItem()!.getAttribute('aria-checked')).toBe('false')
+    expect(pinLabel()).toBe('Pin to sidebar')
     await click(pinItem()!)
     await waitFor(async () => (await db.outbox.count()) > 0, 'the pin written')
     expect(await ops()).toEqual(['user_prefs.favourites="view:v1"', 'view.pinned=true'])
@@ -90,7 +92,7 @@ describe('Pin to sidebar', () => {
     await db.outbox.clear()
     await r.rerender(<ViewMenu view={(await db.views.get('v1'))!} />)
     await openMenu(r.container, 'Menu for view Waiting')
-    expect(pinItem()!.getAttribute('aria-checked')).toBe('true')
+    expect(pinLabel()).toBe('Unpin from sidebar')
     await click(pinItem()!)
     await waitFor(async () => (await db.outbox.count()) > 0, 'the pin written')
     expect(await ops()).toEqual(['user_prefs.favourites=""', 'view.pinned=false'])

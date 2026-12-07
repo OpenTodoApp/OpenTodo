@@ -156,22 +156,29 @@ func (w *propWorld) exchangeSplit(d *propDevice, cut int) {
 		if len(batch) == 0 {
 			continue
 		}
-		w.rng.Shuffle(len(batch), func(i, j int) { batch[i], batch[j] = batch[j], batch[i] })
-		res, err := w.s.Apply(w.ctx, d.user, batch)
+		// The request is shuffled; the device keeps its own order for what it
+		// queues again, as web's restampSkewed does (sent order, stable by
+		// time): re-queuing in the shuffled order could put a new task's other
+		// fields in an earlier request than its project_id (issue #2485).
+		req := slices.Clone(batch)
+		w.rng.Shuffle(len(req), func(i, j int) { req[i], req[j] = req[j], req[i] })
+		res, err := w.s.Apply(w.ctx, d.user, req)
 		if err != nil {
 			w.t.Fatal(err)
 		}
 		var refused []Op
 		var serverTime int64
+		skewed := map[string]bool{}
 		for _, r := range res.Rejected {
 			if r.Reason != ReasonClockSkew {
 				w.t.Fatalf("%s: unexpected rejection %+v", d.id, r)
 			}
 			serverTime = r.ServerTime
-			for _, o := range batch {
-				if o.ID == r.ID {
-					refused = append(refused, o)
-				}
+			skewed[r.ID] = true
+		}
+		for _, o := range batch {
+			if skewed[o.ID] {
+				refused = append(refused, o)
 			}
 		}
 		if len(refused) == 0 {
@@ -445,6 +452,15 @@ func TestConvergenceProperty(t *testing.T) {
 func TestConvergenceSharesAfterUpload(t *testing.T) {
 	t.Parallel()
 	runConvergence(t, 1793554386122448369)
+}
+
+// Seed 1796361451069159109 (merge queue of #2484, issue #2485) refuses a whole
+// outbox for clock skew, then splits it: queued again in the shuffled request's
+// order, a new task's title reached the server before its project_id, so the
+// task landed in the Inbox and its move into the shared project was refused.
+func TestConvergenceRequeuesInSentOrder(t *testing.T) {
+	t.Parallel()
+	runConvergence(t, 1796361451069159109)
 }
 
 // Issue #651 (seed 1793402778061697617), reduced: a device two hours fast

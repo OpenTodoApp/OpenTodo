@@ -1,4 +1,5 @@
-import { Children, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { resettable } from '../../lib/moduleState'
+import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 /**
  * Toast region (OpenSpec change `mobile-layout`): bottom-centred across the screen on
@@ -7,6 +8,54 @@ import { Children, useEffect, useRef, useState, type ReactNode, type RefObject }
  * the bottom left from 640 px (the toast primitive, moments-and-onboarding D9). From 768 px
  * it sits above the sidebar column, which it covers there (accessibility-aa), and under dialogs.
  */
+/**
+ * One column of toasts (state-fixes): every region on screen is stacked with the others on
+ * its side, the toast shown last nearest the edge and the earlier ones pushed up (down from
+ * the top), 8 px apart, so two toasts (a reminder and an Undo) never overlap. Each region keeps
+ * its own place in the DOM; only its offset, `--toast-stack`, is set from here.
+ */
+const shown = new Map<HTMLElement, number>()
+let shownCount = 0
+resettable('toastStack', () => { shown.clear(); shownCount = 0 })
+const TOAST_GAP = 8
+
+function restack() {
+  const bySide = new Map<string, HTMLElement[]>()
+  for (const el of shown.keys()) {
+    const side = el.dataset.toastSide ?? 'end'
+    bySide.set(side, [...(bySide.get(side) ?? []), el])
+  }
+  for (const els of bySide.values()) {
+    let offset = 0
+    for (const el of els.sort((a, b) => shown.get(b)! - shown.get(a)!)) {
+      el.style.setProperty('--toast-stack', `${offset}px`)
+      const h = el.getBoundingClientRect().height
+      if (h > 0) offset += h + TOAST_GAP
+    }
+  }
+}
+
+function useToastStack(ref: RefObject<HTMLDivElement | null>, side: ToastSide) {
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let had = el.getBoundingClientRect().height > 0
+    shown.set(el, had ? ++shownCount : 0)
+    restack()
+    if (typeof ResizeObserver === 'undefined') return () => { shown.delete(el); restack() }
+    const ro = new ResizeObserver(() => {
+      const has = el.getBoundingClientRect().height > 0
+      // A region that starts showing a toast is the newest: it takes the edge.
+      if (has && !had) shown.set(el, ++shownCount)
+      had = has
+      restack()
+    })
+    ro.observe(el)
+    return () => { ro.disconnect(); shown.delete(el); el.style.removeProperty('--toast-stack'); restack() }
+  }, [ref])
+  useLayoutEffect(() => { restack() }, [side])
+}
+
 export function ToastRegion({ children, live = 'polite', label, side, regionRef }: {
   children: ReactNode
   live?: 'polite' | 'assertive'
@@ -22,10 +71,11 @@ export function ToastRegion({ children, live = 'polite', label, side, regionRef 
   // 'top' (accessibility-aa): on a phone, a toast that would still cover the focused element
   // after scrolling moves under the top bar until the focus leaves it.
   const top = at === 'top'
+  useToastStack(ref, at)
   return (
     <div ref={ref} role="region" aria-live={live} aria-label={label} data-toast-region data-toast-side={at}
       className={`pointer-events-none fixed inset-x-0 z-bar md:z-toast flex flex-col items-stretch gap-2 ps-[max(0.75rem,var(--safe-start))] pe-[max(0.75rem,var(--safe-end))] sm:w-[22rem] sm:px-0 ${at === 'start' ? 'sm:inset-s-[calc(1rem+var(--safe-start))] sm:inset-e-auto' : 'sm:inset-s-auto sm:inset-e-[calc(1rem+var(--safe-end))]'}`}
-      style={top ? { top: 'calc(var(--safe-top) + 4rem)' } : { bottom: 'calc(var(--vv-bottom, 0px) + var(--toast-lift, 0px) + var(--selection-lift, 0px) + max(1rem, var(--safe-bottom)))' }}>
+      style={top ? { top: 'calc(var(--safe-top) + 4rem + var(--toast-stack, 0px))' } : { bottom: 'calc(var(--vv-bottom, 0px) + var(--toast-lift, 0px) + var(--selection-lift, 0px) + max(1rem, var(--safe-bottom)) + var(--toast-stack, 0px))' }}>
       {children}
     </div>
   )

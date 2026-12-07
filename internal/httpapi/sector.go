@@ -54,7 +54,7 @@ func taskBodyOK(w http.ResponseWriter, body map[string]json.RawMessage) bool {
 	if !energyOK(w, body) {
 		return false
 	}
-	for _, msg := range []string{checkSector(body), checkTaskFlow(body)} {
+	for _, msg := range []string{checkSector(body), checkTaskFlow(body), requestStatusOK(body)} {
 		if msg != "" {
 			writeError(w, http.StatusBadRequest, "invalid_input", msg)
 			return false

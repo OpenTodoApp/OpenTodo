@@ -122,14 +122,14 @@ class UpcomingCalendarWidgetTest {
         val tomorrow = LocalDate.now().plusDays(1)
         val requests = server.paths.size
         WidgetStore.publish(context, publication(tomorrow))
-        waitUntil("the count") { text(upcoming, R.id.count) == "3" }
+        waitForWidget("the count") { text(upcoming, R.id.count) == "3" }
         assertEquals(listOf(context.getString(R.string.widget_tomorrow), "Book the dentist", "Call Ana"), lines().take(3))
         assertEquals(5, lines().size)
         // The widgets never ask the server for anything themselves.
         assertEquals(requests, server.paths.size)
         tap(WidgetAction.fillComplete("b", tomorrow.toString()))
-        waitUntil("the row hidden") { "Call Ana" !in lines() }
-        waitUntil("the count") { text(upcoming, R.id.count) == "2" }
+        waitForWidget("the row hidden") { "Call Ana" !in lines() }
+        waitForWidget("the count") { text(upcoming, R.id.count) == "2" }
         assertEquals("/?complete=b", server.waitForPath("/?complete=", timeoutMs = 60_000))
     }
 
@@ -139,26 +139,26 @@ class UpcomingCalendarWidgetTest {
         val day = if (today.plusDays(3).month == today.month) today else today.withDayOfMonth(1)
         WidgetStore.publish(context, publication(day))
         val month = YearMonth.from(today)
-        waitUntil("the month") { text(calendar, R.id.month) == CalendarWidget.monthTitle(month) }
-        waitUntil("the marks") { day.dayOfMonth.toString() in markedDays() }
+        waitForWidget("the month") { text(calendar, R.id.month) == CalendarWidget.monthTitle(month) }
+        waitForWidget("the marks") { day.dayOfMonth.toString() in markedDays() }
         context.sendBroadcast(Intent(context, CalendarWidget::class.java).setAction(CalendarWidget.ACTION_MONTH)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, calendarId).putExtra(CalendarWidget.EXTRA_STEP, 1).setPackage(context.packageName))
-        waitUntil("the next month") { text(calendar, R.id.month) == CalendarWidget.monthTitle(month.plusMonths(1)) }
+        waitForWidget("the next month") { text(calendar, R.id.month) == CalendarWidget.monthTitle(month.plusMonths(1)) }
         assertEquals(1, Prefs(context).calendarOffset(calendarId))
     }
 
     @Test fun lockedShowsCountsAndNoMarks() {
         WidgetStore.publish(context, publication(LocalDate.now().plusDays(1), locked = true))
-        waitUntil("the locked Upcoming") { text(upcoming, R.id.message) == context.getString(R.string.widget_upcoming_locked, 3) }
-        waitUntil("the locked calendar") { text(calendar, R.id.updated) == context.getString(R.string.widget_calendar_locked) }
+        waitForWidget("the locked Upcoming") { text(upcoming, R.id.message) == context.getString(R.string.widget_upcoming_locked, 3) }
+        waitForWidget("the locked calendar") { text(calendar, R.id.updated) == context.getString(R.string.widget_calendar_locked) }
         assertTrue(lines().isEmpty())
         assertTrue(markedDays().isEmpty())
     }
 
     @Test fun anOlderWebAppAsksToOpenTheApp() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":0,"tasks":[]}""")
-        waitUntil("Upcoming") { text(upcoming, R.id.message) == context.getString(R.string.widget_open_app) }
-        waitUntil("Calendar") { text(calendar, R.id.updated) == context.getString(R.string.widget_open_app) }
+        waitForWidget("Upcoming") { text(upcoming, R.id.message) == context.getString(R.string.widget_open_app) }
+        waitForWidget("Calendar") { text(calendar, R.id.updated) == context.getString(R.string.widget_open_app) }
     }
 
     companion object { private const val HOST_ID = 4243 }
