@@ -7959,5 +7959,7 @@
   "last used {time}": "zuletzt verwendet {time}",
   "“{text}” is not a website address such as https://example.com": "„{text}“ ist keine Website-Adresse wie https://example.com",
   "Native channel": "Nativer Kanal",
-  "Dropped messages: {list}": "Verworfene Nachrichten: {list}"
+  "Dropped messages: {list}": "Verworfene Nachrichten: {list}",
+  "Native screens (beta)": "Native Bildschirme (Beta)",
+  "The app draws the tab bar and page transitions itself, on this device.": "Die App zeichnet die Tableiste und die Seitenübergänge selbst, auf diesem Gerät."
 }

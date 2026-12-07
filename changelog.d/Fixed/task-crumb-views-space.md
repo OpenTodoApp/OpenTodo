@@ -1,1 +1,0 @@
-- **A task opened from a view shows a space after "Views" in its breadcrumb.** The first crumb read "Viewstoday in all workspaces"; it now reads "Views today in all workspaces".

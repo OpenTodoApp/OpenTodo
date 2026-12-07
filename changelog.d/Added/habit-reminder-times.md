@@ -1,1 +1,0 @@
-- **Habits reminded several times a day.** **Remind me** in the habit form has **Another time**, up to six times a day, and a reminder's **Done** on a habit now checks in: ten push-ups at 10:00, 15:00 and 20:00 add up to 30 (#2459).

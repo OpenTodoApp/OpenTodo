@@ -1,1 +1,0 @@
-- **Done on the reminder in the app.** The reminder that appears in the corner of the app has **Done**, which completes the task without opening it, like Done on a notification (#2467).

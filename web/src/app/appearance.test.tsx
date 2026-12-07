@@ -8,6 +8,7 @@ import { setPromoted } from '../lib/appearance'
 import { setMethodMode } from '../lib/method/mode'
 import { click, flush, key, render, type, waitFor } from '../ui/test-utils'
 import { AppearanceProvider } from './AppearanceProvider'
+import { setFrameOut, setFrameState } from './nativeFrame'
 import { AppearanceSection, SidebarSection } from './AppearanceSection'
 
 beforeEach(async () => {
@@ -309,5 +310,35 @@ describe('Appearance → Text size (text-size 1.4)', () => {
     } finally {
       await r.unmount()
     }
+  })
+})
+
+describe('Appearance → Native screens (native-chrome-android 1.4)', () => {
+  afterEach(() => setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 }))
+
+  it('is hidden unless the app offers the native frame', async () => {
+    const r = await render(<AppearanceSection />)
+    await waitFor(() => r.container.textContent !== '', 'the section')
+    await flush()
+    expect(document.querySelector('#appearance-native-screens-switch')).toBeNull()
+    await r.unmount()
+  })
+
+  it('in an app with the frame it is off by default; turning it on asks the app, which answers with the new state', async () => {
+    const asked: boolean[] = []
+    const off = setFrameOut({ chrome: () => {}, setting: (on) => void asked.push(on) })
+    setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 })
+    const r = await render(<AppearanceSection />)
+    await waitFor(() => !!document.querySelector('#appearance-native-screens-switch'), 'the Native screens switch')
+    const sw = () => document.querySelector<HTMLButtonElement>('#appearance-native-screens-switch')!
+    expect(sw().getAttribute('aria-checked')).toBe('false')
+    await click(sw())
+    expect(asked).toEqual([true])
+    // Stored by the app, on this device only: nothing is synced.
+    expect((await db.outbox.toArray()).filter((o) => o.entity === 'user_prefs')).toEqual([])
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    await waitFor(() => sw().getAttribute('aria-checked') === 'true', 'the switch on')
+    off()
+    await r.unmount()
   })
 })
