@@ -1,7 +1,7 @@
 # android-widget-menu Specification
 
 ## Purpose
-TBD - created by archiving change android-widget-menu. Update Purpose after archive.
+Every Android list widget has a menu at its top for refreshing it, changing its settings and opening it in the app.
 
 ## Requirements
 
