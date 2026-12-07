@@ -1,9 +1,18 @@
 package app.opentodo.surfaces
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -49,9 +58,14 @@ class TodayScreenUiTest {
     private fun intents(name: String) = sent.filter { it.optString("kind") == "intent" && it.optString("name") == name }
     private fun checkNamed(label: String) = SemanticsMatcher("the check named $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
-    private fun show() {
+    private fun show(scale: Float = 1f) {
         surface.start()
-        compose.setContent { ProvideKit(theme, systemDark = false) { TodayScreen(surface, 64.dp) } }
+        compose.setContent {
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
+                ProvideKit(theme, systemDark = false) { TodayScreen(surface, 64.dp) }
+            }
+        }
         compose.runOnIdle { surface.received(JSONObject(seeded)) }
         compose.waitForIdle()
     }
@@ -125,5 +139,30 @@ class TodayScreenUiTest {
         assertEquals("select", select.getString("sheet"))
         assertEquals("today", select.getString("view"))
         assertTrue(sent.none { it.optString("kind") == "unsubscribe" })
+    }
+
+    /** 2.5: the screen reader reads each row by its name and offers the view's actions; tiles and cards are buttons with their summaries. */
+    @Test
+    fun theSemanticsTreeCarriesTheViewsWordsAndActions() {
+        show(scale = 2f)
+        val row = compose.onNodeWithContentDescription("Call the plumber ☎", substring = true).fetchSemanticsNode()
+        val labels = row.config[SemanticsActions.CustomActions].map { it.label }
+        assertEquals(listOf("Complete", "Schedule…", "Priority 2", "Priority 3", "No priority", "Move to Trash"), labels)
+        // A custom action sends what the view prepared, as the menu does.
+        compose.runOnIdle { row.config[SemanticsActions.CustomActions].first { it.label == "Schedule…" }.action() }
+        compose.waitForIdle()
+        assertEquals("date", intents("task").last().getJSONObject("args").getString("sheet"))
+
+        for (name in listOf("Up next, 09:30, Call the plumber ☎", "Done today, 1/3", "Close the day")) {
+            // At 200% the end card is below the fold: the list scrolls to it as a screen reader does.
+            compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription(name, substring = true))
+            val n = compose.onNodeWithContentDescription(name, substring = true).fetchSemanticsNode()
+            assertEquals(name, Role.Button, n.config.getOrNull(SemanticsProperties.Role))
+        }
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Earlier"))
+        // The headings come before their rows in the order of focus.
+        val earlier = compose.onNodeWithText("Earlier").fetchSemanticsNode()
+        val rent = compose.onNodeWithContentDescription("Überweisung «Miete»", substring = true).fetchSemanticsNode()
+        assertTrue(earlier.boundsInRoot.top < rent.boundsInRoot.top)
     }
 }
