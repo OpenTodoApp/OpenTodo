@@ -78,7 +78,11 @@ const WorkspaceActivity = lazy(() => import('./WorkspaceActivity'))
 // The phone UI's screens (phone-ui-trial D2): their own chunks, fetched only below 768 px.
 const PhoneChrome = lazy(() => import('../phone/PhoneChrome').then((m) => ({ default: m.PhoneChrome })))
 const PhoneList = lazy(() => import('../phone/screens/PhoneList').then((m) => ({ default: m.PhoneList })))
-const PhoneTaskPage = lazy(() => import('../phone/screens/PhoneTaskPage').then((m) => ({ default: m.PhoneTaskPage })))
+const PhoneTaskPage = preloadable(() => import('../phone/screens/PhoneTaskPage').then((m) => ({ default: m.PhoneTaskPage })))
+// Fetched once the phone UI is idle: the first task opened draws at once, not a blank page while its
+// chunks load (the native frame slides it in once painted, native-chrome-android D1).
+const preloadPhoneTask = () => Promise.all([PhoneTaskPage.preload(), import('./task-detail/TaskNotes').then((m) => m.preloadNotesEditor()), import('./linkedRefsChunk').then((m) => m.loadLinkedReferences()), import('./task-detail/RichComposerField')])
+const noLoad = () => Promise.resolve()
 // The Habits screen drawn for the phone (habits-complete D1): its chunk loads only below 768 px.
 const PhoneHabits = lazy(() => import('../phone/screens/PhoneHabits').then((m) => ({ default: m.PhoneHabits })))
 /** A task list: the phone UI's list below 768 px (phone-lists D7); a project in another layout keeps the present screen. */
@@ -355,6 +359,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 
   const openPalette = palette.openSearch
   const vim = useVimEnabled(), phoneUi = usePhoneUi()
+  useIdleLoad(phoneUi ? preloadPhoneTask : noLoad)
   const [vimHelp, setVimHelp] = useState<HelpSection | null>(null)
   const helpRequest = useHelpRequest()
   const connections = useConnectionsRequest()

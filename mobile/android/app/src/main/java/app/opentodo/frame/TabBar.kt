@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.opentodo.R
 import app.opentodo.contract.ShellTab
 import app.opentodo.kit.Kit
@@ -171,11 +173,17 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
         }
         if (!minimised) {
-            // The names grow with the font up to 1.5×, so "Upcoming" fits four tabs across a phone;
+            // The names grow with the font up to 1.5× as far as the tab's width lets them, and never
+            // below their size at 100%, so "Upcoming" stays whole (200% font on a OnePlus 6);
             // TalkBack reads the whole name whatever the scale.
             val d = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(MAX_LABEL_SCALE))) {
-                BasicText(label, style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val scale = d.fontScale.coerceAtMost(MAX_LABEL_SCALE)
+            val style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center)
+            CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
+                BasicText(
+                    label, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize / scale, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+                )
             }
         }
     }
