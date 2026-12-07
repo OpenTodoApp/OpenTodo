@@ -109,4 +109,9 @@
         <item quantity="one">%d görev</item>
         <item quantity="other">%d görev</item>
     </plurals>
+    <string name="widget_menu">Widget seçenekleri</string>
+    <string name="widget_menu_refresh">Yenile</string>
+    <string name="widget_menu_refreshing">Widget yenileniyor…</string>
+    <string name="widget_menu_configure">Widget ayarları</string>
+    <string name="widget_menu_open">OpenTodo’da aç</string>
 </resources>
