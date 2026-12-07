@@ -83,6 +83,18 @@ class ChannelTest {
         assertEquals(out[0].toString(), out.last().toString())
     }
 
+    /** native-today-android 2.3: a tap before the page is there is sent when it comes, in order, and once. */
+    @Test fun intentsBeforeThePageAreSentInOrderAndOnce() {
+        val ch = SurfaceChannel { "q${++n}" }
+        ch.intent("task", JSONObject().put("action", "complete")) {}
+        ch.intent("task", JSONObject().put("action", "delete")) {}
+        val out = mutableListOf<JSONObject>()
+        ch.connect { out += JSONObject(it) }
+        ch.receive("""{"v":2,"id":"e1","kind":"event","name":"ready"}""")
+        val sent = out.filter { it.getString("kind") == "intent" }.map { it.getJSONObject("args").getString("action") }
+        assertEquals(listOf("complete", "delete"), sent)
+    }
+
     @Test fun pageEventsCarryTheirData() {
         var route: String? = null
         ch.on("navigated") { route = it?.getString("route") }
