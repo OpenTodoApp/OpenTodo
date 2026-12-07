@@ -78,10 +78,12 @@ final class ContractFixtureTests: XCTestCase {
             XCTAssertEqual(c.inbox, want["inbox"] as? Int, name)
             XCTAssertEqual(c.today, want["today"] as? Int, name)
             XCTAssertEqual(c.locked, want["locked"] as? Bool, name)
+            XCTAssertEqual(c.encrypted ?? false, want["encrypted"] as? Bool, name)
             let next = want["next"] as? [String: Any]
             XCTAssertEqual(c.nextTimedToday?.id, next?["id"] as? String, name)
             XCTAssertEqual(c.nextTimedToday?.time, next?["time"] as? String, name)
             XCTAssertEqual(c.nextTimedToday?.title, next?["title"] as? String, name)
+            XCTAssertEqual(c.tabs?.map(\.rawValue), want["tabs"] as? [String], name)
         }
     }
 
@@ -117,9 +119,23 @@ final class ContractFixtureTests: XCTestCase {
             let raw = try XCTUnwrap(item["message"] as? String)
             let m = try Contract.decode(ShellChannelMessage.self, from: raw)
             switch m.kind {
+            case .answer where m.error == nil && m.id.hasPrefix("i-"): _ = try XCTUnwrap(m.data).decode(ShellIntentResult.self)
             case .push: _ = try XCTUnwrap(m.data).decode(ShellCounts.self)
             case .answer where m.error == nil: _ = try XCTUnwrap(m.data).decode(ShellCounts.self)
-            case .event where m.name == "navigated": XCTAssertEqual(try XCTUnwrap(m.data).decode(ShellNavigated.self).route, "/today")
+            case .event where m.name == "navigated":
+                // A pushed page carries its depth and step; an older page sends neither.
+                let n = try XCTUnwrap(m.data).decode(ShellNavigated.self)
+                XCTAssertEqual(n.step, n.route == "/today" ? nil : .push, raw)
+                XCTAssertEqual(n.depth, n.route == "/today" ? nil : 2, raw)
+            case .event where m.name == "frame": XCTAssertEqual(try XCTUnwrap(m.data).decode(ShellFrame.self).insetBottom, 64)
+            case .event where m.name == "chrome":
+                let c = try XCTUnwrap(m.data).decode(ShellChrome.self)
+                XCTAssertTrue(c.shown && c.minimised && !c.add)
+            case .event where m.name == "frame-setting": XCTAssertFalse(try XCTUnwrap(m.data).decode(ShellFrameSetting.self).on)
+            case .intent:
+                XCTAssertTrue(Contract.intents.contains(m.name ?? ""), raw)
+                if m.name == "tab" { let t = try XCTUnwrap(m.args).decode(ShellTabPress.self); XCTAssertEqual(t.tab, .inbox); XCTAssertEqual(t.hold, true) }
+                if m.name == "navigate" { XCTAssertEqual(try XCTUnwrap(m.args).decode(ShellNavigate.self).route, "/upcoming") }
             case .event: XCTAssertTrue(Contract.pageEvents.union(Contract.shellEvents).contains(m.name ?? ""), raw)
             default: break
             }
