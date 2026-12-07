@@ -123,12 +123,16 @@ func workspaceOf(p *Partition, entity string, e Entity) string {
 		return p.Project(e.String("id"))
 	case "task":
 		return p.Task(e.String("id"))
-	case "section":
+	case "section", "form":
 		return p.Project(e.String("project_id"))
 	case "field":
-		// A workspace field (workspace-fields D1) has no project.
+		// A workspace field (workspace-fields D1) has no project; a global
+		// field (global-fields D6) is in no one workspace.
 		if pid := e.String("project_id"); pid != "" {
 			return p.Project(pid)
+		}
+		if IsGlobalField(e) {
+			return ""
 		}
 		return p.Own(e.String("workspace_id"))
 	case "note", "rule":
@@ -149,7 +153,9 @@ func workspaceOf(p *Partition, entity string, e Entity) string {
 // inReach reports whether ctx may read an entity: always without a reach.
 func (s *Service) inReach(ctx context.Context, userID, entity string, e Entity) (bool, error) {
 	r := reachOf(ctx)
-	if r == nil || reachReadable[entity] {
+	if r == nil || reachReadable[entity] || entity == "field" && IsGlobalField(e) {
+		// A global field applies to projects in every workspace, so every
+		// reach reads it, and none writes it (global-fields D6).
 		return true, nil
 	}
 	p, err := s.partition(ctx, r, userID)
@@ -225,7 +231,7 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 			if err != nil {
 				return err
 			}
-			if cur != nil && !r.in[workspaceOf(p, op.Entity, cur)] {
+			if cur != nil && !r.in[workspaceOf(p, op.Entity, cur)] && !(op.Entity == "field" && IsGlobalField(cur)) {
 				return &RejectedError{Op: op, Reason: ReasonOutOfReach}
 			}
 			e = Entity{"id": json.RawMessage(QuoteJSON(op.EntityID))}

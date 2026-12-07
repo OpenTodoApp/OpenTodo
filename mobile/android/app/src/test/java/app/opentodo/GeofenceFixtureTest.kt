@@ -14,7 +14,7 @@ import org.junit.Test
  */
 class GeofenceFixtureTest {
     private fun fixture(name: String): JSONObject {
-        val url = javaClass.classLoader!!.getResource("bridge/$name")
+        val url = javaClass.classLoader!!.getResource("fixtures/$name")
         assertNotNull("missing bridge fixture $name (web: UPDATE_BRIDGE_FIXTURES=1)", url)
         return JSONObject(url!!.readText())
     }

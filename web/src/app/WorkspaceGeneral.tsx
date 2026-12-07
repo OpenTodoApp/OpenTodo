@@ -6,7 +6,10 @@
 // the workspace's Fields… dialog from here (workspace-fields).
 import { useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Button, ConfirmDialog, Field, IconPicker, Input, Menu, Select, SettingRow, SettingsSection, useDraft } from '../ui'
+import { Button, ConfirmDialog, Field, IconPicker, Input, Menu, Select, SettingRow, SettingsSection, Switch, useDraft } from '../ui'
+import { setShownInAll } from '../lib/allWorkspaces'
+import { useUserPrefsRow, useWorkspaceState } from '../lib/localData'
+import { readAllHidden } from '../lib/workspaces'
 import { SettingsSaveBar } from './SettingsSaveBar'
 import { act, actionErrorMessage } from './actionError'
 import { t } from '../lib/i18n'
@@ -26,6 +29,7 @@ export function WorkspaceGeneral({ ws, members, user, online }: { ws: Workspace;
       {manages(ws.role)
         ? <IdentitySection ws={ws} online={online} />
         : <p className="text-meta text-muted">{t('Only the owner and admins can change the name, colour and icon.')}</p>}
+      <ShowInAllRow ws={ws} />
       {ws.role === 'owner' && <FieldsRow ws={ws} />}
       {ws.default
         ? <p className="text-meta text-muted" data-default-workspace-note>{cardCopy('workspace-members', { variant: 'default' }).description}</p>
@@ -62,6 +66,22 @@ export function IdentitySection({ ws, online }: { ws: Workspace; online: boolean
         disabledReason={online ? undefined : t('Workspaces need a connection to your server. The lists below are from this device.')}
         onDiscard={() => { form.reset(); setError(null) }} onSave={() => void save()} />
     </SettingsSection>
+  )
+}
+
+/**
+ * "Show in All workspaces" (all-workspaces D3): the person's own choice, synced as one
+ * `user_prefs` op, so everyone sees it and it works offline. Only with two or more workspaces.
+ */
+function ShowInAllRow({ ws }: { ws: Workspace }) {
+  const state = useWorkspaceState()
+  const prefs = useUserPrefsRow()
+  if (state.list.length < 2 || prefs === undefined) return null
+  const shown = !readAllHidden(prefs).includes(ws.id)
+  return (
+    <SettingRow label={t('Show in All workspaces')} htmlFor="workspace-show-in-all" control={
+      <Switch id="workspace-show-in-all" checked={shown} onChange={(on) => act(setShownInAll(ws.id, on))} label={t('Show in All workspaces')} hideLabel />
+    } />
   )
 }
 

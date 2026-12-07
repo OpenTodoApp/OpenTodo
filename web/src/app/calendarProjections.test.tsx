@@ -80,11 +80,14 @@ describe('Projected occurrences in the calendar', () => {
 
   it('a date-only series is a chip in the lane and its estimate joins the capacity with "45m repeating"', async () => {
     await createTask({ title: 'Weekly report', due: { date: '2026-10-12' }, recurrence: 'every monday', estimate_minutes: 45 })
-    const r = await render(<CalendarView mode="week" date="2026-10-19" />)
+    let r = await render(<CalendarView mode="week" date="2026-10-19" />)
     await waitFor(() => projectedIn(r.container, '2026-10-19').length === 1, 'next Monday\'s projection')
     expect(r.container.querySelector('[data-drop-lane="2026-10-19"] [data-projected]')).toBeTruthy()
-    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')!.textContent).toContain('45m / 8h')
-    expect(r.container.querySelector('[data-day-header="2026-10-20"] [data-capacity]')!.textContent).toContain('0m / 8h')
+    // The Week names its days only; the Day view carries the capacity (rows-one-system D7).
+    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')).toBeNull()
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date="2026-10-19" />)
+    await waitFor(() => r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')?.textContent?.includes('45m / 8h') ?? false, 'the Day view\'s capacity')
     await r.unmount()
   })
 
@@ -99,7 +102,9 @@ describe('Projected occurrences in the calendar', () => {
     await click(item)
     await waitFor(() => r.container.querySelector('[data-projected]') === null, 'projections hidden')
     expect(localStorage.getItem(CALENDAR_PROJECTIONS_KEY)).toBe('0')
-    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')!.textContent).toContain('0m / 8h')
+    await r.unmount()
+    r = await render(<CalendarView mode="day" date="2026-10-19" />)
+    await waitFor(() => r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')?.textContent?.includes('0m / 8h') ?? false, 'the capacity without the series')
     await r.unmount()
 
     // A reload keeps the device's choice.
@@ -190,7 +195,7 @@ describe('Projected occurrences in the Month', () => {
     await r.unmount()
   })
 
-  it('at 360 px the grid counts tasks only and the day list shows the projections under the tasks', async () => {
+  it('at 360 px the grid marks and counts tasks only, and the day list shows the projections under the tasks', async () => {
     const original = window.matchMedia
     window.matchMedia = ((q: string) => ({
       matches: q.includes('max-width: 39.99rem') ? true : minWidthPx(q) <= 360, media: q, onchange: null,
@@ -199,9 +204,13 @@ describe('Projected occurrences in the Month', () => {
     try {
       await createTask({ title: 'Stretch', due: { date: '2026-10-12' }, recurrence: 'every day' })
       const r = await render(<MonthView date="2026-10-12" />)
-      await waitFor(() => r.container.querySelector('[data-month-count]') !== null)
-      // One task on the 12th; the projections of the 13th on are not counted.
-      expect([...r.container.querySelectorAll('[data-month-count]')].map((e) => e.textContent)).toEqual(['1'])
+      await waitFor(() => r.container.querySelector('[data-month-mark]') !== null)
+      // One task on the 12th; the projections of the 13th on are neither bars nor counted (phone-month-glance D2), only listed for the day.
+      const day = (d: string) => r.container.querySelector(`[data-month-day="${d}"]`)!
+      expect(day('2026-10-12').querySelectorAll('[data-month-mark="task"]')).toHaveLength(1)
+      expect(day('2026-10-12').querySelector('.sr-only')!.textContent).toContain('1 task')
+      expect(day('2026-10-13').querySelector('[data-month-mark]')).toBeNull()
+      expect(day('2026-10-13').querySelector('.sr-only')!.textContent).not.toContain('task')
       await click(r.container.querySelector('[data-month-day="2026-10-13"]')!)
       await waitFor(() => r.container.querySelector('[data-month-day-list] [data-projected]') !== null, 'the day list\'s projection')
       expect(r.container.querySelector('[data-month-day-list] [data-projected]')!.textContent).toContain('Stretch')

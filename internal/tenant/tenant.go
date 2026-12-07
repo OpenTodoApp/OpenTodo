@@ -103,20 +103,21 @@ func Open(ctx context.Context, cfg config.Config, o Options) (t *Tenant, err err
 		unlock()
 		return nil, err
 	}
-	t = &Tenant{DB: db, log: log, hosted: o.Hosted, unlock: unlock}
+	// A failure below closes what was opened. The deferred call uses tn, not the
+	// named result: `return nil, err` sets t to nil before deferred calls run.
+	tn := &Tenant{DB: db, log: log, hosted: o.Hosted, unlock: unlock}
 	defer func() {
 		if err != nil {
-			t.Close()
-			t = nil
+			tn.Close()
 		}
 	}()
-	if t.Reader, err = store.OpenReader(cfg.DataDir); err != nil {
+	if tn.Reader, err = store.OpenReader(cfg.DataDir); err != nil {
 		return nil, err
 	}
-	if err := t.wire(ctx, cfg, o); err != nil {
+	if err = tn.wire(ctx, cfg, o); err != nil {
 		return nil, err
 	}
-	return t, nil
+	return tn, nil
 }
 
 // wire builds every service of the tenant and its HTTP handler. Nothing is

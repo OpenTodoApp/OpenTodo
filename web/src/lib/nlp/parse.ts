@@ -3,7 +3,7 @@
 // the dismissed spans. No network, no clock reads, no randomness.
 import type { Due, Priority } from '../types'
 import { addDaysISO } from '../dateParts'
-import { matchDuration, matchEnergy, matchLabel, matchPriority, matchProject, matchSpent, projectMiss, type ProjectRef } from './attributes'
+import { matchDuration, matchEnergy, matchLabel, matchMember, matchPriority, matchProject, matchSpent, memberQuery, projectMiss, type MemberRef, type ProjectRef } from './attributes'
 import { compatibleRule, firstOccurrence } from '../recurrence'
 import { matchByTimeAt, matchDateAt, matchDeadlineAt, matchTimeAt, ordinalOutOfRangeAt, partWordAt, sectorPhraseAt, wordsAt, type DateContext, type DateMatch, type TimeMatch } from './dates'
 import { resolvePhrase, type SectorWord } from '../sectors'
@@ -13,7 +13,7 @@ import { findLinks, keptLinks, type LinkHit } from './links'
 import { stripSpans, tokenize, type Span, type Token } from './tokenize'
 import { vocabulariesFor, type DayMonthOrder } from './vocab'
 
-export type AttributeKind = 'due' | 'deadline' | 'someday' | 'sector' | 'evening' | 'daypart' | 'project' | 'label' | 'priority' | 'estimate' | 'spent' | 'recurrence' | 'reminder' | 'energy' | 'link'
+export type AttributeKind = 'due' | 'deadline' | 'someday' | 'sector' | 'evening' | 'daypart' | 'project' | 'label' | 'priority' | 'estimate' | 'spent' | 'recurrence' | 'reminder' | 'energy' | 'link' | 'assignee'
 
 /** One recognised attribute; drives a preview chip. `spans` are removed from the title. */
 export interface Chip {
@@ -21,8 +21,8 @@ export interface Chip {
   /** Stable within one parse: kind plus the first span start. */
   key: string
   spans: Span[]
-  /** Resolved value: Due, deadline date, project id, label name, priority, minutes, true (evening), the part (daypart), the canonical rule, a reminder, the energy or the URL (link). */
-  value: Due | string | number | boolean | ReminderPhrase
+  /** Resolved value: Due, deadline date, project id, label name, priority, minutes, true (evening), the part (daypart), the canonical rule, a reminder, the energy, the URL (link) or the member (assignee). */
+  value: Due | string | number | boolean | ReminderPhrase | MemberRef
 }
 
 export interface ParseContext {
@@ -54,6 +54,10 @@ export interface ParseContext {
   sectors?: boolean
   /** Read http(s) URLs as link attachments (quick-add-links D1), for the callers that attach them. */
   links?: boolean
+  /** The project the field adds to when the line names none (the list's project): an `&name` resolves among its members then (quick-add-assignee D2). */
+  projectId?: string | null
+  /** The people the field may assign, per project, only for the projects it offers (quick-add-assignee D2). */
+  members?: readonly MemberRef[]
 }
 
 export interface ParseResult {
@@ -85,14 +89,16 @@ export interface ParseResult {
   reminders: ReminderPhrase[]
   /** The URLs to attach, in line order (quick-add-links); empty without `links`. */
   links: string[]
+  /** The member an `&name` named in the line's target project (quick-add-assignee), or null. */
+  assigneeId: string | null
   /** One chip per attribute in line order (one per label and per reminder). */
   chips: Chip[]
   /** `#tokens` that name no project, or several, in line order; they stay in the title. */
   unmatched: Unmatched[]
 }
 
-/** A `#token` that resolved to no project (smart-title-tokens D4). */
-export type Unmatched = { span: Span; reason: 'none' } | { span: Span; reason: 'ambiguous'; count: number }
+/** A `#token` that resolved to no project (smart-title-tokens D4), or an `&name` to no member of a shared target (`of: 'member'`, quick-add-assignee D4). */
+export type Unmatched = ({ span: Span; reason: 'none' } | { span: Span; reason: 'ambiguous'; count: number }) & { of?: 'member' }
 
 function spanOf(line: string, tokens: readonly Token[], from: number, to: number): Span {
   const start = tokens[from].start
@@ -158,6 +164,23 @@ function lineDue(
   return due
 }
 
+/**
+ * The first `&name` naming a member of the target project (the line's #project, else the
+ * field's) is the assignee (quick-add-assignee D3); a name no member answers to stays
+ * text and is added to `unmatched` (D4).
+ */
+function resolveAssignee(people: readonly { q: string; span: Span }[], target: string | null | undefined, members: readonly MemberRef[] | undefined, unmatched: Unmatched[]) {
+  let assignee: { member: MemberRef; span: Span } | null = null
+  for (const p of people) {
+    const m = matchMember(p.q, target, members)
+    if (!m) continue
+    if ('member' in m) assignee ??= { member: m.member, span: p.span }
+    else unmatched.push({ span: p.span, ...m, of: 'member' })
+  }
+  unmatched.sort((a, b) => a.span.start - b.span.start)
+  return assignee
+}
+
 export function parse(line: string, ctx: ParseContext): ParseResult {
   const vocabs = vocabulariesFor(ctx.languages)
   const dctx: DateContext = {
@@ -202,14 +225,12 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   // Every energy token leaves the title; the last one is the value (task-energy D4).
   const energies: { value: 'deep' | 'medium' | 'low'; span: Span }[] = []
   const unmatched: Unmatched[] = []
+  const people: { q: string; span: Span }[] = [] // `&name` tokens, resolved once the line's #project is known (quick-add-assignee D3)
 
   let i = 0
   while (i < tokens.length) {
     const tok = tokens[i]
-    if (tok.quoted || links.has(i)) {
-      i++
-      continue
-    }
+    if (tok.quoted || links.has(i)) { i++; continue }
     const one = spanOf(line, tokens, i, i + 1)
     const free = !overlaps(one, dismissed)
 
@@ -226,12 +247,10 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
         const miss = projectMiss(tok.text, ctx.projects)
         if (miss) unmatched.push({ span: one, ...miss })
       }
+      const q = memberQuery(tok.text)
+      if (q !== null) { people.push({ q, span: one }); i++; continue }
       const label = matchLabel(tok.text)
-      if (label !== null) {
-        labels.push({ value: label, span: one })
-        i++
-        continue
-      }
+      if (label !== null) { labels.push({ value: label, span: one }); i++; continue }
       const energy = ctx.energy ? matchEnergy(tok.text) : null
       if (energy) {
         energies.push({ value: energy, span: one })
@@ -363,6 +382,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
 
   const due = lineDue(date, time, recurrence, deadline?.value, ctx)
 
+  const assignee = resolveAssignee(people, project?.id ?? ctx.projectId, ctx.members, unmatched)
   const chips: Chip[] = []
   const chip = (kind: AttributeKind, spans: Span[], value: Chip['value']) =>
     chips.push({ kind, key: `${kind}:${spans[0].start}`, spans, value })
@@ -382,6 +402,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   if (estimate) chip('estimate', [estimate.span], estimate.value)
   // The spent chip shares the token's span: dismissing either keeps the whole token as text.
   if (estimate && spent !== null) chip('spent', [estimate.span], spent)
+  if (assignee) chip('assignee', [assignee.span], assignee.member)
   const kept = keptLinks(line, chips.flatMap((c) => c.spans), quoteSpans, links)
   for (const l of kept) chip('link', [l.span], l.url)
   chips.sort((a, b) => a.spans[0].start - b.spans[0].start)
@@ -404,6 +425,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     recurrence: recurrence?.value ?? null,
     reminders: reminders.map((r) => r.value),
     links: kept.map((l) => l.url),
+    assigneeId: assignee?.member.id ?? null,
     chips,
     unmatched,
   }

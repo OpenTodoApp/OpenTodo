@@ -5,6 +5,7 @@
 // web-component-structure the days come from lib/calendarDays, the live reads from
 // lib/liveData, and the columns, agenda, planning list and keys live in ./calendar.
 import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from '../ui'
+import { CalendarLoading } from './calendar/calendarLoading'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { calendarTasks, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
@@ -28,12 +29,13 @@ import { useWide } from '../ui'
 import { setPanelTaskId, usePanelTaskId } from './panel'
 import { rememberCalendarMode } from '../lib/calendarMode'
 import { useToday, useViewerZone } from './useViews'
-import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
+import { NO_TASKS } from '../lib/liveTasks'
+import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
 import { DayColumn, DayHeader, HourGutter } from './calendar/DayColumn'
 import { formatTime, PX_PER_MIN, type Placement, type Preview } from './calendar/grid'
-import { usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
+import { PlanSplit, usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
 import { TapPlaceBar, usePlacementReturn, useTapPlace, type PlaceFrom } from './calendar/tapPlace'
 import { useCalendarKeys } from './calendar/useCalendarKeys'
 import { WeekAgenda } from './calendar/WeekAgenda'
@@ -123,8 +125,8 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const showCompleted = useCalendarShowCompleted()
 
   const projects = useLiveProjects()
-  const liveTasks = useLiveTasks()
-  const rawTasks = liveTasks ?? NO_TASKS
+  const liveTasks = useCalendarLiveTasks()
+  const loaded = liveTasks !== undefined, rawTasks = liveTasks ?? NO_TASKS // Until loaded the grid draws its frame only, never empty days (state-fixes).
   // The grid shows every due in the viewer's zone (absolute-datetimes): zoned dues
   // are converted here and edits are converted back with dueFromView.
   const zone = useViewerZone()
@@ -139,7 +141,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const feeds = useCalendarFeeds(from, to)
   const online = useOnline()
   // Slots (calendar-slots): one block per slot with the tasks it shows, which are not drawn again.
-  const { slotViews, obstacles } = useSlotViews(dates, taskMap, today)
+  const { slotViews, obstacles } = useSlotViews(dates, taskMap, today, loaded)
   const { projections, hue: projectionHue } = useCalendarProjections({ raw: rawTasks, viewed: taskMap, projects, keeps: chrome.keeps, hueOf: chrome.color.hueOf, today, from, to, zone })
   const days = useMemo(() => calendarDays(dates, drawn, feeds.visibleEvents, zone, slotViews, projections), [dates, drawn, feeds.visibleEvents, zone, slotViews, projections])
   const { slotIndex, heldBy } = useSlotIndex(days)
@@ -233,7 +235,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   // Re-plan the rest of the day (replan-the-day): the entry, the live proposal, the preview.
   const rp = useReplanPreview({ today, dates, nowMinutes, tasks: allTasks, rawMap, projects, hueOf: chrome.color.hueOf, prefs, events: feeds.visibleEvents, obstacles,
-    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded: liveTasks !== undefined, goTo })
+    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded, goTo })
   // Where the header has its own row the bar sits in its lead line and the grid shows ghosts; below, a bottom sheet (design D8).
   const desktopHead = useMediaQuery(DESKTOP_HEADER_QUERY)
   const previewing = !!rp.proposal
@@ -299,15 +301,15 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   const status = previewing && desktopHead
     ? <Suspense fallback={null}><ReplanPreview variant="bar" {...previewProps(rp, taskMap, today)} /></Suspense>
-    : rp.missed > 0 && !placing ? <span className="inline-flex max-w-full items-center gap-3">
+    : rp.missed > 0 && !placing ? <span className="inline-flex max-w-full flex-wrap items-center gap-x-3">
       <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
       <ReplanEntry count={rp.missed} onStart={rp.start} />
     </span>
-      : <CalendarStatus placing={placing} placingTask={placingTask} placingSlot={placingSlot ? slotName(placingSlot.slot) : undefined} status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
+      : <CalendarStatus placing={tap.tapping ? null : placing /* the tap bar says it (phone-split-planning D3) */} placingTask={placingTask} placingSlot={placingSlot ? slotName(placingSlot.slot) : undefined} status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   const overflow = <>
     <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
-    <CalendarCompletedToggle shown={showCompleted} menu />
+    <CalendarCompletedToggle shown={showCompleted} />
     <MenuItem label={planOpen ? t('Hide the planning list') : t('Plan from a list')} icon="list" description={t('Drag tasks onto a time, or press s on one')} onSelect={() => chrome.plan(planOpen, togglePlan)} />
     {rp.missed > 0 && !previewing && <MenuItem label={t('Re-plan the rest of the day')} icon="calendar-clock" data-replan-item onSelect={rp.start} />}
     <MenuItem label={t('Frames…')} icon="rows-2" description={t('Shade the hours you keep for one kind of work')} data-frames-item onSelect={() => requestFrames()} />
@@ -321,20 +323,20 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
               <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
               <Button variant="ghost" size="sm" icon="chevron-right" aria-label={mode === 'day' ? t('Next day') : t('Next week')} onClick={() => step(1)} />
             </span>
-            <CalendarCompletedToggle shown={showCompleted} />
             <CalendarRangeSwitch mode={mode} date={date} />
   </>
 
   return (
-    <PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode}>
+    <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} aria-busy={!loaded || undefined}>
         <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Below 900 px the open planning list shares the space under the header with the grid (phone-split-planning D2). */}
+        <PlanSplit gridShown={mode === 'day' || wide}>
 
         {/* Focusable, so the grid scrolls with the keyboard even when no block is in view (axe scrollable-region-focusable). */}
         <div ref={scroller} className="add-room-end relative min-h-0 flex-1 overflow-auto outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
           data-calendar-scroller data-main-scroller data-scroll-x tabIndex={0} role="region" aria-label={mode === 'week' ? t('Week calendar') : t('Day calendar')}>
           {mode === 'week' && !wide ? (
-            <WeekAgenda days={days} today={today} prefs={prefs} tasks={shown} meetings={meetings} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
+            <WeekAgenda days={days} today={today} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
               onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} />
           ) : (
             <CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
@@ -344,7 +346,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
           )}
         </div>
         {tap.tapping && placingTask && <TapPlaceBar title={placingTask.title} onCancel={() => setPlacing(null)} />}
-      </div>
+        </PlanSplit>
 
       {previewing && !desktopHead && <Suspense fallback={null}><ReplanPreview variant="sheet" {...previewProps(rp, taskMap, today)} /></Suspense>}
 
@@ -359,14 +361,17 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
           {drag.target?.type === 'resize-start' && ` · ${formatTime(drag.target.start)} · ${formatMinutes(drag.target.estimate)}`}
         </div>
       )}
-    </PageBody>
+    </PageBody></CalendarLoading.Provider>
   )
 }
 
-/** "3 blocks behind · Re-plan" in the header's lead line (replan-the-day D4). */
+/**
+ * "3 blocks behind · Re-plan" in the header's lead line (replan-the-day D4). It wraps
+ * rather than scroll the page sideways at 320 px in German (GitHub issue #2326).
+ */
 function ReplanEntry({ count, onStart }: { count: number; onStart: () => void }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1" data-replan-entry>
+    <span className="inline-flex max-w-full flex-wrap items-center gap-x-1" data-replan-entry>
       <span>{t('{n, plural, one {# block behind} other {# blocks behind}}', { n: count })}</span>
       <span aria-hidden>·</span>
       <Button variant="ghost" size="sm" className="px-1 py-0 text-accent" onClick={onStart} data-replan-start>{t('Re-plan')}</Button>

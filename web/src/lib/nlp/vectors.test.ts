@@ -5,7 +5,7 @@ import vectors from './quickadd.vectors.json'
 interface Case {
   name: string
   line: string
-  ctx: { today: string; now: string; languages: string[]; projects: { id: string; name: string }[]; dayParts?: boolean; energy?: boolean; sectors?: boolean; weekStart?: number; dayMonthOrder?: 'DM' | 'MD'; links?: boolean; dayStart?: number; rollPastTime?: boolean }
+  ctx: { today: string; now: string; languages: string[]; projects: { id: string; name: string }[]; dayParts?: boolean; energy?: boolean; sectors?: boolean; weekStart?: number; dayMonthOrder?: 'DM' | 'MD'; links?: boolean; dayStart?: number; rollPastTime?: boolean; projectId?: string; members?: { projectId: string; id: string; name: string; email?: string }[] }
   expect: Record<string, unknown>
 }
 
@@ -23,9 +23,11 @@ describe('shared quick-add vectors (quick-add-recurrence)', () => {
       const deadline = 'deadline' in c.expect ? { deadline: r.deadline ?? '' } : {}
       // And the links (quick-add-links).
       const links = 'links' in c.expect ? { links: r.links } : {}
+      // And the assignee (quick-add-assignee), '' for none as the Go result has it.
+      const assignee = 'assigneeId' in c.expect ? { assigneeId: r.assigneeId ?? '' } : {}
       expect({
         title: r.title, due: r.due, projectId: r.projectId, labels: r.labels, priority: r.priority,
-        estimateMinutes: r.estimateMinutes, spentMinutes: r.spentMinutes, recurrence: r.recurrence, reminders: r.reminders, ...parts, ...energy, ...sector, ...deadline, ...links,
+        estimateMinutes: r.estimateMinutes, spentMinutes: r.spentMinutes, recurrence: r.recurrence, reminders: r.reminders, ...parts, ...energy, ...sector, ...deadline, ...links, ...assignee,
       }).toEqual(c.expect)
     })
   }

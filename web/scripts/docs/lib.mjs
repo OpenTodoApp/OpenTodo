@@ -413,6 +413,11 @@ export function renderPage(body, ctx, target = 'site') {
         images.push(...found)
         return addImageAttrs(html, ctx)
       },
+      // A task list's box is read-only: it names its state, so it is not an
+      // unlabelled field (axe "label", WCAG 1.3.1 and 4.1.2; GitHub issue #2491).
+      checkbox({ checked }) {
+        return `<input ${checked ? 'checked="" ' : ''}disabled="" type="checkbox" aria-label="${checked ? 'Done' : 'Not done'}"> `
+      },
       code({ text, lang }) {
         const l = (lang || '').trim().split(/\s+/)[0]
         const cls = l ? ` class="language-${escapeHtml(l)}"` : ''

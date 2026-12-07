@@ -4,6 +4,7 @@
 // their `name` and OVERLAYS key, and its test reads both lists from this file.
 import { TINY_PNG } from './seed.mjs'
 import { settled } from './measure.mjs'
+import { chooseProjectLayout, setListColumns } from '../lib/harness.mjs'
 
 // Whether an overlay closes: waits for it to leave instead of a fixed pause, so a
 // loaded runner (four browsers at once in CI) does not report a slow re-render as
@@ -70,9 +71,7 @@ export function screens(ids, base) {
     ...(ids.date ? [{ name: 'month-september', path: `/month/${ids.date.slice(0, 4)}-09-30`, widths: [768], ready: (p) => p.locator('[data-month-grid]').waitFor() }] : []),
     // The Plan (planner-view 4.2): seven columns per row from 640 px, the agenda below it.
     { name: 'plan', path: '/plan', ready: (p) => p.locator('[data-plan-grid], [data-plan-agenda]').first().waitFor() },
-    // The Year (year-view 2.5): four, three or two columns of months; below 640 px a month is the touch target.
-    { name: 'year', path: '/year', ready: (p) => p.locator('[data-year-grid]').waitFor() },
-    // The Quarter (quarter-view-and-plan-spans): three compact month grids, the Year's density marks and keyboard grid.
+    // The Quarter (quarter-view-and-plan-spans): three compact month grids with density marks and one keyboard grid.
     { name: 'quarter', path: '/quarter', ready: (p) => p.locator('[data-quarter-grid]').waitFor() },
     // The Statistics dashboard (stats-dashboard 5.1): tiles and panels; the heatmap and
     // the dot grid scroll sideways inside their figures, never the page.
@@ -84,23 +83,22 @@ export function screens(ids, base) {
     { name: 'notes', path: '/notes', ready: heading('Notes') },
     // A standalone note's page (phone-rest): a long title, a long address and a code block that scrolls inside itself.
     ...(ids.note ? [{ name: 'note', path: `/notes/${ids.note}`, ready: (p) => p.locator('[data-note-page], [data-note-form]').first().waitFor() }] : []), // its own page on a phone, docked beside the list on a wide screen
-    // The method lists, the Loop home, the reviews, Habits and Focus (phone-rest): the screens the check did not open.
-    { name: 'next', path: '/next', ready: heading('Next') },
+    // The method lists, the reviews, Habits and Focus (phone-rest): the screens the check did not open.
+    // Anytime's next actions (fewer-destinations D1), once the Next view.
+    { name: 'next', path: '/anytime/first', ready: heading('Anytime') },
     { name: 'waiting', path: '/waiting', ready: heading('Waiting') },
-    { name: 'loop', path: '/loop', ready: heading('Loop home') },
     { name: 'review', path: '/review', ready: (p) => p.locator('[data-review-step]').waitFor() },
     { name: 'review-close', path: '/review/close', ready: (p) => p.locator('[data-close-step]').waitFor() },
-    { name: 'review-daily', path: '/review/daily', ready: heading('Daily check') },
     ...(ids.habit ? [
       { name: 'habits', path: '/habits', ready: (p) => p.locator('[data-habit-row]').first().waitFor() },
       { name: 'habit', path: `/habits/${ids.habit}`, ready: (p) => p.locator('[data-habit-page]').waitFor() },
     ] : []),
     { name: 'focus', path: '/focus', ready: (p) => p.locator('[data-focus]').first().waitFor() },
-    { name: 'trash', path: '/trash', ready: (p) => p.getByText('Old shopping list').first().waitFor() },
+    { name: 'trash', path: '/trash', ready: (p) => p.getByText('Old shopping list').first().waitFor(), overlays: ['trash-row-menu', 'trash-page-menu'] },
     { name: 'updates', path: '/updates', ready: heading('Updates') },
     // The old address still opens Updates (ux-overhaul vocabulary).
     { name: 'activity-redirect', path: '/activity', ready: heading('Updates') },
-    { name: 'project', path: `/project/${ids.home}`, ready: row('Pick paint colours'), overlays: ['project-menu', 'project-move-picker', 'section-menu', 'share', 'share-invite-link', 'mention-picker', 'assignee-picker', 'help-panel', 'project-picker', 'parent-picker', 'section-picker', 'when-popover', 'inline-editor', 'zone-control', 'location-editor', 'task-history', 'blocked-by-picker', 'duplicate-project', 'save-template'] },
+    { name: 'project', path: `/project/${ids.home}`, ready: row('Pick paint colours'), overlays: ['project-menu', 'project-appearance', 'project-move-picker', 'section-menu', 'share', 'share-invite-link', 'mention-picker', 'assignee-picker', 'help-panel', 'project-picker', 'parent-picker', 'section-picker', 'when-popover', 'inline-editor', 'zone-control', 'location-editor', 'task-history', 'blocked-by-picker', 'duplicate-project', 'save-template'] },
     { name: 'board', path: `/project/${ids.home}`, ready: row('Pick paint colours'), layout: 'Board' },
     { name: 'timeline', path: `/project/${ids.home}`, ready: row('Pick paint colours'), layout: 'Timeline' },
     // A project's Calendar layout (calendar-clarity 4.4): the calendar's phone rules inside the project page.
@@ -109,14 +107,13 @@ export function screens(ids, base) {
     // Custom fields (custom-fields): five columns at 768 px; below it the layout is not offered.
     { name: 'columns', path: `/project/${ids.work}`, widths: [768, 1280], overlays: ['fields-dialog'], ready: async (p) => {
       await row('Plan the team offsite')(p)
-      const toggle = p.locator('[data-columns-toggle]')
-      if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click()
+      await setListColumns(p, true)
       await p.getByRole('table', { name: 'Tasks and fields' }).waitFor()
     } },
     { name: 'saved-view', path: `/views/${ids.view}`, ready: heading(/Deep work/), overlays: ['view-header-menu'] },
     { name: 'dashboard', path: `/views/${ids.dashboard}`, ready: heading(/Weekly review/) },
     { name: 'label', path: `/label/${ids.label}`, ready: row('Renew passport') },
-    { name: 'labels', path: '/labels', ready: heading('Labels'), overlays: ['label-menu', 'label-edit', 'label-merge-picker', 'confirm-dialog', 'new-label'] },
+    { name: 'labels', path: '/labels', ready: heading('Labels'), overlays: ['label-menu', 'label-appearance', 'label-merge-picker', 'confirm-dialog', 'new-label'] },
     { name: 'views', path: '/views', ready: heading('Views'), overlays: ['view-menu', 'rename-view', 'new-dashboard'] },
     // All projects (sidebar-favourites D6): the tree, the find field, and the archived projects opened from Settings → Data.
     { name: 'projects', path: '/projects', ready: heading('Projects') },
@@ -195,12 +192,7 @@ async function openShare(p) {
   await p.getByRole('menuitem', { name: /^(Share project|Members)/ }).click()
   return menu
 }
-export async function chooseLayout(p, name) {
-  const group = p.getByRole('group', { name: 'Project layout' })
-  if (await group.isVisible().catch(() => false)) return group.getByRole('button', { name }).click()
-  await p.getByRole('button', { name: 'Project menu' }).first().click()
-  await p.getByRole('menuitemcheckbox', { name }).or(p.getByRole('menuitem', { name })).first().click()
-}
+export const chooseLayout = chooseProjectLayout
 async function openSidebar(p) {
   const burger = p.getByRole('button', { name: 'Open menu' })
   if (await burger.isVisible()) { await burger.click(); await p.waitForTimeout(350) }
@@ -209,6 +201,21 @@ async function openSidebar(p) {
 let assistantTurnLock = Promise.resolve()
 
 async function tickTwo(p) {
+  // A touch phone ticks by touch, as a person does: a key press would mark a hardware
+  // keyboard and show the keycaps a phone never draws (touch-keyboard-hints).
+  // Only the phone layout (its bar is drawn below 768 px) has this path; a tablet width or a
+  // landscape phone keeps the desktop header and ticks from the keyboard, as before.
+  const phoneBar = p.locator('[data-phone-header] button[aria-haspopup]').last()
+  if (await p.evaluate(() => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) && await phoneBar.isVisible()) {
+    await phoneBar.tap()
+    await p.getByRole('menuitem', { name: 'Select tasks' }).tap()
+    const ticks = p.locator('[data-phone-tick]')
+    await ticks.first().waitFor()
+    await ticks.nth(0).tap()
+    await ticks.nth(1).tap()
+    await p.locator('[data-selection-bar]').waitFor()
+    return
+  }
   await p.locator('main').click({ position: { x: 5, y: 5 } }).catch(() => {})
   await p.keyboard.press('j')
   await p.keyboard.press('x')
@@ -218,7 +225,7 @@ async function tickTwo(p) {
 
 /**
  * Opens a task panel property's editor (task-panel-facets): its part on a facet line
- * when shown, else Add › `label`. Returns the editor's popover and, when the part was
+ * or a fact row when shown, else Add › `label` (task-facts-set-only on the task page). Returns the editor's popover and, when the part was
  * there, the part as its trigger.
  */
 async function openProperty(p, field, label) {
@@ -227,9 +234,6 @@ async function openProperty(p, field, label) {
   // The lines settle after the panel's live queries (sections, parent) resolve.
   await panel.locator('[data-facets], [data-facts]').first().waitFor()
   const part = panel.locator(`[data-part="${field}"]`).first()
-  // A phone's stacked facts keep the unset ones behind More properties (precision-phone D4).
-  const more = panel.locator('[data-facts-more]')
-  if (await part.count() === 0 && await more.count() > 0) { await more.scrollIntoViewIfNeeded(); await more.click() }
   const shown = await part.waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false)
   // With the keyboard: on a wide touch screen the reminder toast can sit over the panel's
   // last line (Project, at 1280 px), which a click would wait on for good.
@@ -594,6 +598,12 @@ export const OVERLAYS = {
     const versions = panel.getByRole('list', { name: 'Versions' })
     await versions.waitFor({ timeout: 10000 })
     const first = versions.getByRole('button', { expanded: false }).first()
+    // A task with only its creation has one line and nothing to expand (task-facts-set-only).
+    if (await first.count() === 0) {
+      const created = versions.locator('[data-version-created]').first()
+      await created.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      return { overlay: created, kind: 'inline', after: async () => panel.getByRole('tab', { name: /^Comments/ }).click() }
+    }
     await first.focus()
     await p.keyboard.press('Enter')
     // The first change of the expanded version (values and its Restore action) is the
@@ -618,17 +628,37 @@ export const OVERLAYS = {
     await trigger.click()
     return { overlay: overlayLoc(p), trigger, kind: 'popover' }
   },
+  // rows-one-system D6: Restore and Delete permanently are the row menu's items; Empty Trash is the page menu's.
+  async 'trash-row-menu'(p) {
+    const trigger = p.locator('main [data-trash-id]').first().getByRole('button', { name: /^Actions for / })
+    await trigger.click()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover' }
+  },
+  async 'trash-page-menu'(p) {
+    const trigger = p.getByRole('button', { name: 'More actions' }).first()
+    if (!(await trigger.isVisible())) return null
+    await trigger.click()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover' }
+  },
   async 'label-menu'(p) {
     const trigger = p.locator('main').getByRole('button', { name: 'Menu for label errand' })
     await trigger.click()
     return { overlay: overlayLoc(p), trigger, kind: 'popover' }
   },
-  // labels-and-menus: the edit panel, the merge picker step and a destructive confirmation.
-  async 'label-edit'(p) {
+  // labels-and-menus, menus-one-order: the Appearance step, the merge picker step and a destructive confirmation.
+  async 'label-appearance'(p) {
     const trigger = p.locator('main').getByRole('button', { name: 'Menu for label errand' })
     await trigger.click()
-    await overlayLoc(p).getByRole('menuitem', { name: 'Edit…' }).click()
-    return { overlay: p.getByRole('dialog', { name: 'Edit label errand' }), kind: 'popover', after: async () => p.keyboard.press('Escape') }
+    await overlayLoc(p).getByRole('menuitem', { name: 'Appearance…' }).click()
+    await p.locator('[data-appearance-step]').waitFor()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover', escapes: 2 }
+  },
+  async 'project-appearance'(p) {
+    const trigger = p.getByRole('button', { name: 'Project menu' }).first()
+    await trigger.click()
+    await overlayLoc(p).getByRole('menuitem', { name: 'Appearance…' }).click()
+    await p.locator('[data-appearance-step]').waitFor()
+    return { overlay: overlayLoc(p), trigger, kind: 'popover', escapes: 2 }
   },
   async 'label-merge-picker'(p) {
     const trigger = p.locator('main').getByRole('button', { name: 'Menu for label errand' })
@@ -659,14 +689,26 @@ export const OVERLAYS = {
     return { overlay: overlayLoc(p), trigger, kind: 'popover' }
   },
   async 'rename-view'(p) {
-    await p.locator('main').getByRole('button', { name: /^Menu for view/ }).first().click()
+    // A saved view's menu: a built-in view's has no Rename (fewer-destinations).
+    await p.locator('main li:not([data-builtin-view])').getByRole('button', { name: /^Menu for view/ }).first().click()
     await overlayLoc(p).getByRole('menuitem', { name: 'Rename' }).click()
     return { overlay: p.getByRole('dialog', { name: 'Rename view' }), kind: 'dialog' }
   },
   async 'new-dashboard'(p) {
-    const trigger = p.getByRole('button', { name: 'New board' })
-    await trigger.click()
-    return { overlay: p.getByRole('dialog', { name: 'New board' }), trigger, kind: 'dialog' }
+    // On a phone New dashboard is an item of the page's menu (header-diet): reopening goes through the menu too.
+    const button = p.getByRole('button', { name: 'New dashboard' })
+    const overlay = p.getByRole('dialog', { name: 'New dashboard' })
+    if (await button.isVisible().catch(() => false)) { await button.click(); return { overlay, trigger: button, kind: 'dialog' } }
+    const trigger = p.getByRole('button', { name: 'More actions' }).first()
+    const reopen = async () => {
+      await trigger.click()
+      const item = p.getByRole('menuitem', { name: 'New dashboard' })
+      await item.waitFor()
+      await p.waitForTimeout(400) // the sheet slides in
+      await item.click()
+    }
+    await reopen()
+    return { overlay, trigger, kind: 'dialog', reopen }
   },
   async 'voice-consent'(p) {
     const box = p.getByRole('switch', { name: /Dictate tasks into quick add/ })

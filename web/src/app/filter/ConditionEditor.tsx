@@ -15,15 +15,16 @@ import { priorityAccessibleName, priorityShort } from '../../lib/priority'
 import { KEYWORD_NAME } from './conditionText'
 import { ENERGY_LEVELS, energyName, type Energy } from '../../lib/energy'
 import { SECTOR_WORDS } from '../../lib/sectors'
+import { REQUEST_STATUSES, requestStatusName, type RequestStatus } from '../../lib/requests'
 import { sectorWordName } from '../../lib/sectorNames'
 
-export type ConditionKind = 'label' | 'project' | 'section' | 'priority' | DateField | 'state' | 'assignee' | 'search' | 'notes' | 'origin' | 'workspace' | 'tracked' | 'field' | 'nofield' | 'energy' | 'sector'
+export type ConditionKind = 'label' | 'project' | 'section' | 'priority' | DateField | 'state' | 'assignee' | 'search' | 'notes' | 'origin' | 'workspace' | 'tracked' | 'field' | 'nofield' | 'energy' | 'sector' | 'request'
 
 const KIND_NAME = translatedMap<ConditionKind>({
   label: msg('Label'), project: msg('Project'), section: msg('Section'), priority: msg('Priority'),
   due: msg('Due date'), deadline: msg('Deadline'), start: msg('Start date'), created: msg('Created'), completed: msg('Completed date'),
   state: msg('State'), assignee: msg('Assignee'), search: msg('Title or notes'), notes: msg('Note'), origin: msg('Origin'), workspace: msg('Workspace'), tracked: msg('Tracked time'),
-  field: msg('Custom field'), nofield: msg('Custom field is empty'), energy: msg('Energy'), sector: msg('Time sector'),
+  field: msg('Custom field'), nofield: msg('Custom field is empty'), energy: msg('Energy'), sector: msg('Time sector'), request: msg('Request status'),
 })
 
 type When = 'today' | 'tomorrow' | 'yesterday' | 'this-week' | 'next-week' | 'last-week' | 'this-month' | 'next-month' | 'last-month' | 'days-ahead' | 'days-ago' | 'weeks-ago' | 'months-ago' | 'weekday' | 'date'
@@ -58,6 +59,8 @@ export interface Draft {
   value: string
   /** `energy: value` (task-energy D5). */
   energy: Energy
+  /** `request: status` (desk-forms). */
+  request: RequestStatus
   /** `me`, `unassigned`, or a member's name (today-assigned-filter). */
   assignee: string
   /** `tracked occurrence`: a repeating task's current occurrence only (tracked-time-api-compatible). */
@@ -109,7 +112,7 @@ function dateOf(d: Draft): DateExpr | null {
 export function draftOf(leaf: Leaf | null): Draft {
   const d: Draft = {
     kind: 'label', name: '', descendants: false, priority: 1, op: '<=', when: 'today', n: '3', weekday: 1, iso: '',
-    keyword: 'overdue', text: '', duration: '', value: '', energy: 'deep', assignee: 'me', occurrence: false,
+    keyword: 'overdue', text: '', duration: '', value: '', energy: 'deep', request: 'new', assignee: 'me', occurrence: false,
   }
   if (!leaf) return d
   switch (leaf.kind) {
@@ -124,6 +127,7 @@ export function draftOf(leaf: Leaf | null): Draft {
     case 'origin': return { ...d, kind: 'origin', text: leaf.value }
     case 'sector': return { ...d, kind: 'sector', text: leaf.value }
     case 'energy': return { ...d, kind: 'energy', energy: leaf.value }
+    case 'request': return { ...d, kind: 'request', request: leaf.value }
     case 'workspace': return { ...d, kind: 'workspace', name: leaf.name }
     case 'section': return { ...d, kind: 'section', name: leaf.name }
     case 'tracked': return { ...d, kind: 'tracked', op: leaf.op, duration: formatMinutes(leaf.minutes), occurrence: !!leaf.occurrence }
@@ -155,6 +159,7 @@ export function leafOf(d: Draft): Leaf | null {
     case 'notes': return d.text.trim() ? { kind: 'notes', text: d.text.trim() } : null
     case 'origin': return d.text.trim() ? { kind: 'origin', value: d.text.trim() } : null
     case 'energy': return { kind: 'energy', value: d.energy }
+    case 'request': return { kind: 'request', value: d.request }
     case 'sector': return { kind: 'sector', value: d.text || 'this-week' }
     case 'workspace': return name ? { kind: 'workspace', name, pos: 0 } : null
     case 'section': return name ? { kind: 'section', name, pos: 0 } : null
@@ -212,6 +217,8 @@ export function ConditionEditor({ leaf, not: initialNot, labels, projects, secti
   const fieldNames = useMemo(() => [...new Set(fields.filter((f) => !f.deleted_at).map((f) => f.name))].sort((a, b) => a.localeCompare(b)), [fields])
   const kinds: ConditionKind[] = ['label', 'project', 'section', 'priority', 'due', 'deadline', 'start', 'created', 'completed', 'state', 'assignee', 'search', 'notes', 'origin', 'tracked', 'energy', 'sector']
   if (workspaces.length > 1 || draft.kind === 'workspace') kinds.splice(kinds.indexOf('origin') + 1, 0, 'workspace')
+  // Request status (desk-forms): offered while a project is a desk.
+  if (projects.some((p) => p.desk && !p.deleted_at) || draft.kind === 'request') kinds.push('request')
   if (fieldNames.length || draft.kind === 'field' || draft.kind === 'nofield') kinds.push('field', 'nofield')
   // One choice per name: a section is matched by name in every project (section-filter).
   const sectionChoices = useMemo(() => [...new Map(sections.filter((s) => !s.deleted_at).map((s) => [nameKey(s.name), s])).values()], [sections])
@@ -265,6 +272,16 @@ export function ConditionEditor({ leaf, not: initialNot, labels, projects, secti
             {ENERGY_LEVELS.map((e) => (
               <Button key={e} variant={draft.energy === e ? 'primary' : 'secondary'} aria-pressed={draft.energy === e} onClick={() => set({ energy: e })}>
                 {energyName(e)}
+              </Button>
+            ))}
+          </div>
+        )}
+
+        {draft.kind === 'request' && (
+          <div role="group" aria-label={t('Request status')} className="flex flex-wrap gap-2">
+            {REQUEST_STATUSES.map((s) => (
+              <Button key={s} variant={draft.request === s ? 'primary' : 'secondary'} aria-pressed={draft.request === s} onClick={() => set({ request: s })}>
+                {requestStatusName(s)}
               </Button>
             ))}
           </div>

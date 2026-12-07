@@ -127,7 +127,8 @@ client reads only.
 | `POST /oauth/revoke` | RFC 7009 revocation by the client of its own access or refresh token |
 
 Every access token is an ordinary OpenTodo API token, so it appears in
-**Settings → Integrations → API tokens** as `MCP: <client name>`, is refused on
+**Settings → Integrations → API tokens** as `MCP: <client name>` (`MCP: Gemini` for a
+client that registered itself), is refused on
 everything except the MCP endpoint's tools, and dies with the account. Access
 tokens stop working after an hour. The refresh token lasts 180 days from its last use.
 
@@ -144,7 +145,12 @@ until the connection is revoked, the client is deleted, or 180 days pass without
 
 A code is issued only when you press **Allow** in the consent dialog, so a link
 someone sends you can't connect an app to your account on its own: only allow a
-connection you started yourself. The audit log records
+connection you started yourself. Anyone can register a client for Gemini's,
+ChatGPT's or Claude's address, under any name, so the dialog names a client that
+registered itself after its app (**Connect Gemini to your account?**) and shows
+the name it chose only in quotes; Connected apps and its `MCP:` token use the
+app's name too. If you did not just start connecting that app, press **Cancel**.
+The audit log records
 `mcp_oauth.client_created`, `mcp_oauth.granted`, `mcp_oauth.revoked`,
 `mcp_oauth.refresh_reused`, `mcp_oauth.disconnected` and `mcp_oauth.client_deleted` with the client id, never a secret
 or token.

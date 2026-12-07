@@ -28,9 +28,11 @@ describe('which pages are lists', () => {
     expect(listOf({ view: 'project', id: 'p1' })).toEqual({ view: 'project', id: 'p1' })
     expect(listOf({ view: 'label', id: 'l1' })).toEqual({ view: 'label', id: 'l1' })
     expect(listOf({ view: 'view', id: 'v1' })).toEqual({ view: 'view', id: 'v1' })
-    // A dated page reopens on today; the Loop's guided move reopens its home.
+    // A dated page reopens on today; a folded place reopens its replacement (fewer-destinations).
     expect(listOf({ view: 'week', date: '2026-01-05' } as never)).toEqual({ view: 'week' })
-    expect(listOf({ view: 'loop', move: 'clarify' } as never)).toEqual({ view: 'loop' })
+    expect(listOf({ view: 'loop', move: 'clarify' } as never)).toEqual({ view: 'today' })
+    expect(listOf({ view: 'next' })).toEqual({ view: 'anytime' })
+    expect(listOf({ view: 'year', date: '2026-01-05' } as never)).toEqual({ view: 'month' })
     for (const view of ['task', 'settings', 'filter', 'help', 'notes', 'focus', 'review', 'triage', 'display', 'import', 'trash']) {
       expect(listOf({ view, id: 'x' }), view).toBeNull()
     }

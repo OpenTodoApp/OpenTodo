@@ -23,7 +23,7 @@ Open **Settings → Workspaces**, pick the workspace and choose the **Features**
 - **Time tracking**, with the planned and tracked totals on Today
 - **Focus**
 - **Routines**
-- **Reviews**: the Daily check, Close the day, the weekly review, Statistics and Objectives
+- **Reviews**: Close the day, the weekly review, Statistics and Objectives
 - **Locations**, with maps
 
 Everything starts on. The owner and admins change the switches for everyone in the workspace, and it needs a connection to your server. Other members see the switches but cannot change them; their devices follow at the next sync.

@@ -4,7 +4,7 @@ import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
 import { seedInbox, seedToday, seedTracking, seeded, storyUser, withSeed } from './stories/fixtures'
 import { createProject, createTask } from '../lib/ops'
-import { storeWorkspaces, switchTo } from '../lib/workspaces'
+import { ALL_WORKSPACES, storeWorkspaces, switchTo } from '../lib/workspaces'
 import { setBranding } from '../lib/branding'
 
 // Core screen: the sidebar (OpenSpec change ux-overhaul, task 8.7; app-shell
@@ -263,6 +263,12 @@ async function seedWorkspaces(): Promise<void> {
 export const WorkspaceControl: StoryObj = {
   ...withSeed(seedWorkspaces),
   render: () => <Column><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column>,
+}
+
+/** All workspaces (all-workspaces D8): the stacked mark, "All workspaces", and Today, Upcoming and Calendar only. */
+export const AllWorkspaces: StoryObj = {
+  ...withSeed(async () => { await seedWorkspaces(); await switchTo(ALL_WORKSPACES) }),
+  render: () => <Column><Sidebar route={{ view: 'today' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column>,
 }
 
 // Only once the seeded workspaces are loaded (the trigger names the current one, Family):

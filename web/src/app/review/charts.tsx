@@ -555,13 +555,13 @@ export function DotGrid({ counts, max, rowLabels, columnLabels, tip, summary, se
     // Rows share the card's spare height, so a card stretched by its row has no empty band (statistics-inspect review).
     <div ref={box} className="relative flex min-w-0 flex-1 flex-col">
     <div ref={scroller} className="ui-scroller flex max-w-full flex-1 flex-col overflow-x-auto" data-scroll-x data-dot-grid>
-      <div className="grid min-w-max grid-cols-[2.5rem_repeat(24,minmax(var(--dot),1fr))] items-center [--dot:18px] pointer-coarse:[--dot:24px]" aria-hidden="true">
+      <div className="grid min-w-max grid-cols-[2.5rem_repeat(24,minmax(var(--dot),1fr))] items-center [--dot:16px] pointer-coarse:[--dot:24px]" aria-hidden="true">
         <span />
         {columnLabels.map((h, i) => <span key={i} className="text-center text-hint text-muted">{i % 6 === 0 ? h : ''}</span>)}
       </div>
       <div {...grid.gridProps} role="grid" aria-label={summary} className="grid min-w-max flex-1 auto-rows-fr" data-chart-grid>
         {counts.map((row, r) => (
-          <div key={r} role="row" className="grid min-w-max grid-cols-[2.5rem_repeat(24,minmax(var(--dot),1fr))] items-center [--dot:18px] pointer-coarse:[--dot:24px]">
+          <div key={r} role="row" className="grid min-w-max grid-cols-[2.5rem_repeat(24,minmax(var(--dot),1fr))] items-center [--dot:16px] pointer-coarse:[--dot:24px]">
             <span className="text-hint text-muted" aria-hidden="true">{rowLabels[r]}</span>
             {row.map((n, c) => {
               const d = n === 0 ? 3 : 5 + 11 * Math.sqrt(n / Math.max(1, max))

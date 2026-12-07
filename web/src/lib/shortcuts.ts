@@ -66,7 +66,7 @@ export const SHORTCUT_SECTIONS: { id: ShortcutSection; title: string }[] = [
   { id: 'tasks', title: 'Tasks in a list' },
   { id: 'board', title: 'Board and timeline' },
   { id: 'calendar', title: 'Calendar' },
-  { id: 'filter', title: 'Views and boards' },
+  { id: 'filter', title: 'Views and dashboards' },
   { id: 'arrange', title: 'Group and order' },
   { id: 'trash', title: 'Trash and projects' },
   { id: 'triage', title: 'Process the Inbox' },
@@ -90,16 +90,16 @@ export const VIEW_SCOPES: Record<string, ShortcutScope[]> = {
   inbox: ['list'], today: ['list'], upcoming: ['list'], anytime: ['list'], someday: ['list'], completed: ['list'], assigned: ['list'],
   project: ['list', 'board', 'timeline', 'calendar'], label: ['list'], filter: ['list'], view: ['list', 'board'], views: [], labels: [],
   // The Month view keys are its own `view` entries (month-and-timeline-views): it hosts no lane-and-blocks calendar.
-  dashboard: [], day: ['calendar'], week: ['calendar'], month: [], quarter: [], plan: [], year: [], trash: [], feed: [], ask: [], import: [], settings: [], share: [], task: ['panel'], help: [],
+  dashboard: [], day: ['calendar'], week: ['calendar'], month: [], quarter: [], plan: [], trash: [], feed: [], ask: [], import: [], settings: [], share: [], task: ['panel'], help: [],
   // Process the Inbox (inbox-triage): one card, no task list; its keys are `view` entries.
   triage: [],
   // Display mode (display-mode D5): no shell, no list; its keys are `view` entries.
   display: [],
-  // The reviews (open-loops-method D6): the project walk's and the Daily check's keys are
+  // The reviews (open-loops-method D6): the project walk's and Close the day's keys are
   // `view` entries; the step lists pause their list keys while the walk owns the keyboard.
   review: [],
-  // Open Loops (open-loops-method D9): Next and Waiting are lists; the Loop home is tiles.
-  next: ['list'], waiting: ['list'], loop: [],
+  // Waiting (open-loops-method D9) is a list.
+  waiting: ['list'],
   // Focus (focus-mode D7): one task and a timer, no list; Space, Enter, b, n and Esc are its `view` entries.
   focus: [],
   // Notes (notes-overview D7): the page's own list of notes, not a task list; `q` and `/` are its `view` entries.
@@ -131,6 +131,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'global.palette', keys: ['Ctrl+K', '⌘+K'], description: 'Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes)', section: 'everywhere', scope: 'global', typing: true, dialog: true },
   // Global since moments-and-onboarding D11: a list's own quick add where there is one, else the command bar in Add mode.
   { id: 'list.quick-add', keys: ['q'], description: 'Quick add a task (the command bar in Add mode on screens without a quick add)', section: 'everywhere', scope: 'global' },
+  { id: 'list.quick-add-bar', keys: ['Shift+Q'], description: 'Quick add a task in the command bar from any screen, with the screen\'s defaults', section: 'everywhere', scope: 'global' },
   // The command bar's prefixes (moments-and-onboarding D7): characters typed into the bar, not shortcuts.
   { id: 'note.bar-prefixes', keys: ['+ · > · ? (first character in the command bar)'], description: 'Add a task, run a command, ask the assistant; the same character again returns to Search', section: 'everywhere', scope: 'global', note: true },
   { id: 'palette.add-task', keys: ['Ctrl+Enter', '⌘+Enter'], description: 'In the command bar: add what you typed as a task', section: 'everywhere', scope: 'global', local: true },
@@ -162,14 +163,13 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'go.labels', keys: ['g l'], label: 'Labels', description: 'Go to Labels', section: 'go', scope: 'global' },
   { id: 'go.projects', keys: ['g Shift+P'], label: 'All projects', description: 'Go to All projects: every project with its health, find a project, archived projects', section: 'go', scope: 'global' },
   { id: 'go.filter', keys: ['g f'], label: 'New view', description: 'Open New view: build a query, then save it as a view', section: 'go', scope: 'global' },
-  { id: 'go.views', keys: ['g v'], label: 'Views', description: 'Go to Views: saved views and boards', section: 'go', scope: 'global' },
+  { id: 'go.views', keys: ['g v'], label: 'Views', description: 'Go to Views: built-in views, saved views and dashboards', section: 'go', scope: 'global' },
   { id: 'go.day', keys: ['g d'], label: 'Day', description: 'Go to the Calendar as Day (the sidebar opens it as last used)', section: 'go', scope: 'global' },
   { id: 'go.week', keys: ['g w'], label: 'Week', description: 'Go to the Calendar as Week', section: 'go', scope: 'global' },
   { id: 'go.month', keys: ['g m'], label: 'Month', description: 'Go to the Calendar as Month', section: 'go', scope: 'global' },
   { id: 'go.quarter', keys: ['g q'], label: 'Quarter', description: 'Go to the Calendar as Quarter: three months at a glance', section: 'go', scope: 'global' },
   // The Plan (planner-view D1): `g p` is the Inbox's triage and `g Shift+P` All projects, so the Calendar's plan takes the shifted C.
   { id: 'go.plan', keys: ['g Shift+C'], label: 'Plan', description: 'Go to the Calendar as Plan: the next days as columns with their capacity', section: 'go', scope: 'global' },
-  { id: 'go.year', keys: ['g y'], label: 'Year', description: 'Go to the Calendar as Year: twelve months with how busy each day is', section: 'go', scope: 'global' },
   { id: 'go.trash', keys: ['g x'], label: 'Trash', description: 'Go to the Trash', section: 'go', scope: 'global' },
   { id: 'go.triage', keys: ['g p'], label: 'Process Inbox', description: 'Process the Inbox one task at a time', section: 'go', scope: 'global' },
   { id: 'go.feed', keys: ['g h'], label: 'Updates', description: 'Go to Updates: what changed in your shared projects', section: 'go', scope: 'global' },
@@ -180,10 +180,7 @@ export const SHORTCUTS: Shortcut[] = [
   // Weekly review and Statistics (stats-and-review).
   { id: 'go.review', keys: ['g r'], label: 'Review', description: 'Go to the weekly Review', section: 'go', scope: 'global' },
   { id: 'go.stats', keys: ['g Shift+S'], label: 'Statistics', description: 'Go to Statistics: what you completed, created and let slip', section: 'go', scope: 'global' },
-  { id: 'go.loop', keys: ['g Shift+L'], label: 'Loop home', description: 'Go to the Loop home: the five moves of Open Loops at a glance', section: 'go', scope: 'global' },
-  { id: 'go.next', keys: ['g Shift+N'], label: 'Next|method', description: 'Go to Next: the next action of every project, by context', section: 'go', scope: 'global' },
   { id: 'go.waiting', keys: ['g Shift+W'], label: 'Waiting|method', description: 'Go to Waiting: what is assigned to someone else or blocked', section: 'go', scope: 'global' },
-  { id: 'go.daily', keys: ['g Shift+R'], label: 'Daily check|method', description: 'Go to the Daily check: the Inbox, what is open from earlier, today\'s focus', section: 'go', scope: 'global' },
   // Close the day (close-the-day D6): `g d` is the Day calendar and `Shift+D` alone duplicates in a list; a `g` sequence meets neither.
   { id: 'go.close', keys: ['g Shift+D'], label: 'Close the day', description: 'Close the day: how it went, carry over what is left, a line for tomorrow', section: 'go', scope: 'global' },
   // Habits (habits-home D9): `g h` is Updates, so the screen takes the shifted H; it does nothing while Habits is off.
@@ -312,16 +309,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'month.range-prev', keys: ['['], description: 'In Month: previous month', section: 'calendar', scope: 'view', views: ['month'], overrides: ['global.sidebar'] },
   { id: 'month.range-next', keys: [']'], description: 'In Month: next month', section: 'calendar', scope: 'view', views: ['month'] },
   { id: 'month.today', keys: ['t'], description: 'In Month: back to today', section: 'calendar', scope: 'view', views: ['month'] },
-  // The Year (year-view D5): one keyboard grid over the twelve months; it reads and navigates, it never moves tasks.
-  { id: 'year.move', keys: ['←', '→', '↑', '↓'], description: 'In Year: move the focused day a day or a week, across month edges', section: 'calendar', scope: 'view', views: ['year'] },
-  { id: 'year.month', keys: ['PageUp', 'PageDown'], description: 'In Year: the same day of the previous or next month', section: 'calendar', scope: 'view', views: ['year'] },
-  { id: 'year.edge', keys: ['Home', 'End'], description: 'In Year: the first or last day of the focused month', section: 'calendar', scope: 'view', views: ['year'] },
-  { id: 'year.open', keys: ['Enter'], description: 'In Year: open the focused day in Day view', section: 'calendar', scope: 'view', views: ['year'] },
-  { id: 'year.range-prev', keys: ['['], description: 'In Year: previous year, keeping the day', section: 'calendar', scope: 'view', views: ['year'], overrides: ['global.sidebar'] },
-  { id: 'year.range-next', keys: [']'], description: 'In Year: next year, keeping the day', section: 'calendar', scope: 'view', views: ['year'] },
-  { id: 'year.today', keys: ['t'], description: 'In Year: back to today', section: 'calendar', scope: 'view', views: ['year'] },
-  { id: 'year.escape', keys: ['Esc'], description: 'In Year: return the focus to the page header', section: 'calendar', scope: 'view', views: ['year'], hidden: true },
-  // The Quarter (quarter-view-and-plan-spans D3): the Year's grid over three months, stepping a quarter at a time.
+  // The Quarter (quarter-view-and-plan-spans D3): one keyboard grid over three months, stepping a quarter at a time; it reads and navigates, it never moves tasks.
   { id: 'quarter.move', keys: ['←', '→', '↑', '↓'], description: 'In Quarter: move the focused day a day or a week, across month edges', section: 'calendar', scope: 'view', views: ['quarter'] },
   { id: 'quarter.month', keys: ['PageUp', 'PageDown'], description: 'In Quarter: the same day of the previous or next month', section: 'calendar', scope: 'view', views: ['quarter'] },
   { id: 'quarter.edge', keys: ['Home', 'End'], description: 'In Quarter: the first or last day of the focused month', section: 'calendar', scope: 'view', views: ['quarter'] },
@@ -355,8 +343,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'dashboard.open-view', keys: ['o'], description: 'Open the focused dashboard panel’s view', section: 'filter', scope: 'view', views: ['dashboard'], hidden: true },
   { id: 'dashboard.complete', keys: ['c'], description: 'Complete the selected task of the dashboard panel', section: 'filter', scope: 'view', views: ['dashboard'], hidden: true },
   { id: 'dashboard.escape', keys: ['Esc'], description: 'Clear the dashboard selection', section: 'filter', scope: 'view', views: ['dashboard'], hidden: true },
-  { id: 'dashboard.move-prev', keys: ['Shift+←'], description: 'On a board: move the selected card to the previous panel that has a rule, applying it (the card stays selected)', section: 'filter', scope: 'view', views: ['dashboard'] },
-  { id: 'dashboard.move-next', keys: ['Shift+→'], description: 'On a board: move the selected card to the next panel that has a rule, applying it', section: 'filter', scope: 'view', views: ['dashboard'] },
+  { id: 'dashboard.move-prev', keys: ['Shift+←'], description: 'On a dashboard: move the selected card to the previous panel that has a rule, applying it (the card stays selected)', section: 'filter', scope: 'view', views: ['dashboard'] },
+  { id: 'dashboard.move-next', keys: ['Shift+→'], description: 'On a dashboard: move the selected card to the next panel that has a rule, applying it', section: 'filter', scope: 'view', views: ['dashboard'] },
   { id: 'filter.history', keys: ['↑', '↓'], description: 'In the query of New view: recall recent queries on this device', section: 'filter', scope: 'view', views: ['filter'], local: true, typing: true },
 
   // ---- group and order (display-keys): the Display options of a project's list, a label's page, a saved view, Today, Upcoming and the Inbox,
@@ -403,7 +391,7 @@ export const SHORTCUTS: Shortcut[] = [
   // daily-notes D5: in an open daily note, outside text fields; registered only while one is open.
   { id: 'notes.day-prev', keys: ['['], description: 'In a daily note: the previous day', section: 'notes', scope: 'view', views: ['notes'], overrides: ['global.sidebar'] },
   { id: 'notes.day-next', keys: [']'], description: 'In a daily note: the next day', section: 'notes', scope: 'view', views: ['notes'] },
-  { id: 'notes.from-template', keys: ['Shift+Q'], description: 'On the Notes page: start a new note from a template', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'notes.from-template', keys: ['Shift+Q'], description: 'On the Notes page: start a new note from a template', section: 'notes', scope: 'view', views: ['notes'], overrides: ['list.quick-add-bar'] },
   { id: 'notes.pin', keys: ['p'], description: 'On the Notes page: pin or unpin the focused note, or the ticked notes', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused note' },
   // notes-bulk-actions D2, D3: the task lists' ticking keys on standalone notes, handled by the list itself; `m` moves the ticked notes.
   { id: 'notes.tick', keys: ['x', 'Space'], description: 'On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused standalone note' },
@@ -439,7 +427,9 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'triage.open', keys: ['Enter'], description: 'Open the task’s panel to edit anything else', section: 'triage', scope: 'view', views: ['triage'] },
   { id: 'triage.title', keys: ['Tab'], description: 'Edit the title. Tab, Enter or a click away saves it and the decision keys work again. Esc restores it', section: 'triage', scope: 'view', views: ['triage'], local: true },
   { id: 'triage.escape', keys: ['Esc'], description: 'Close the panel, else back to the Inbox with this task selected', section: 'triage', scope: 'view', views: ['triage'] },
-  // ---- the reviews (open-loops-method D6): the weekly review's project walk and the Daily check
+  // Today's focus (fewer-destinations D5): the pin the Daily check had, on Today itself.
+  { id: 'today.focus', keys: ['f'], description: 'In Today: put the selected task in today\'s focus, or take it out', section: 'tasks', scope: 'view', views: ['today'] },
+  // ---- the reviews (open-loops-method D6): the weekly review's project walk and Close the day
   { id: 'review.prev-step', keys: ['['], description: 'Weekly review and Close the day: the previous step', section: 'review', scope: 'view', views: ['review'], overrides: ['global.sidebar'] },
   { id: 'review.next-step', keys: [']'], description: 'Weekly review and Close the day: the next step', section: 'review', scope: 'view', views: ['review'] },
   { id: 'review.walk-reviewed', keys: ['r'], description: 'Project walk: mark the project reviewed, then the next one', section: 'review', scope: 'view', views: ['review'] },
@@ -450,7 +440,6 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'review.walk-maintenance', keys: ['m'], description: 'Project walk: put the project in maintenance or end it', section: 'review', scope: 'view', views: ['review'] },
   { id: 'review.walk-skip', keys: ['j', 'Space'], description: 'Project walk: skip to the next project', section: 'review', scope: 'view', views: ['review'] },
   { id: 'review.walk-back', keys: ['k'], description: 'Project walk: back to the previous project', section: 'review', scope: 'view', views: ['review'] },
-  { id: 'review.focus', keys: ['f'], description: 'Daily check: put the selected task in today\'s focus (up to three), or take it out', section: 'review', scope: 'view', views: ['review'] },
   // Close the day (close-the-day-redesign D3): Enter continues, Esc leaves without writing; on What moves,
   // j / k move the row cursor and t, p, y, h, d set the current row's decision and move on.
   // The screen's rows pass the list's `y` (time tracking) through, so `y` reaches this entry there.
@@ -518,7 +507,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'vim.open-below', keys: ['o'], description: 'Quick add; in project lists and the Inbox the new task lands after the selection', section: 'vim', scope: 'vim', overrides: ['dashboard.open-view'] },
   { id: 'vim.insert', keys: ['i'], description: 'Open the selected task and edit its title (Insert mode)', section: 'vim', scope: 'vim' },
   { id: 'vim.priority', keys: ['1', '2', '3', '4'], description: 'Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)', section: 'vim', scope: 'vim', overrides: ['list.priority', 'panel.priority'] },
-  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'year.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'focus.escape', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
+  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'focus.escape', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
   { id: 'vim.command', keys: [':'], description: 'Open the command line (Tab completes, Enter runs, Esc cancels)', section: 'vim', scope: 'vim' },
 ]
 
@@ -561,8 +550,8 @@ export type SpotlightGroup = 'views' | 'calendar' | 'method' | 'arrange' | 'grou
 const SPOTLIGHT_GROUPS: Record<string, SpotlightGroup> = {
   'go.inbox': 'views', 'go.today': 'views', 'go.upcoming': 'views', 'go.anytime': 'views', 'go.someday': 'views', 'go.assigned': 'views',
   'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.trash': 'views', 'go.feed': 'views',
-  'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar', 'go.year': 'calendar',
-  'go.triage': 'method', 'go.review': 'method', 'go.loop': 'method', 'go.next': 'method', 'go.waiting': 'method', 'go.daily': 'method',
+  'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar',
+  'go.triage': 'method', 'go.review': 'method', 'go.waiting': 'method',
   'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.dailyNote': 'views',
 }
 export function spotlightGroup(id: string): SpotlightGroup {

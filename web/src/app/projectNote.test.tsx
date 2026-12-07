@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The project note (OpenSpec change project-notes, tasks 4.1-4.4): rendered at
-// the top of the project, "Add a note" for editors and nothing for viewers on an
-// empty note, Shift+P opens the editor and Esc returns, folding per device, and a
+// the top of the project, "Add a note" in the project menu for editors and nothing
+// for viewers on an empty note, Shift+P opens the editor and Esc returns, folding per device, and a
 // note above the board too.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -36,11 +36,17 @@ describe('project note', () => {
     await b.unmount()
   })
 
-  it('offers "Add a note" to an editor and nothing to a viewer on an empty note', async () => {
+  it('offers "Add a note" in the project menu to an editor, never as a row, and nothing to a viewer on an empty note (header-diet)', async () => {
     const p = await createProject({ name: 'Empty' })
     let r = await render(<TaskListView route={{ view: 'project', id: p }} />)
-    await waitFor(() => note(r.container)?.getAttribute('data-project-note') === 'empty')
-    expect(note(r.container)!.textContent).toContain('Add a note')
+    const menu = () => r.container.querySelector<HTMLElement>('[data-page-header] button[aria-label="Project menu"]')
+    await waitFor(() => !!menu())
+    expect(note(r.container)).toBeNull()
+    await click(menu()!)
+    const add = () => document.querySelector<HTMLElement>('[data-menu-label="Add a note"]')
+    await waitFor(() => !!add())
+    await click(add()!)
+    await waitFor(() => note(r.container)?.getAttribute('data-project-note') === 'editing')
     await r.unmount()
     await db.memberships.put({ projectId: p, role: 'viewer', ownerId: 'someone', members: [] })
     r = await render(<TaskListView route={{ view: 'project', id: p }} />)
@@ -79,16 +85,18 @@ describe('project note', () => {
     await r.unmount()
   })
 
-  // copy-code-block: the corner's width is a variable on the frame, so a code block's
-  // Copy button leaves the corner its room instead of sliding under the note's controls.
-  it("a code block's Copy button leaves the note's corner its room", async () => {
+  // copy-code-block: a code block takes no slot in the note's corner. Its Copy button
+  // sits at the block's own corner, so a note with no controls reserves no room for it.
+  it("a code block's Copy button sits at the block's own corner", async () => {
     const p = await createProject({ name: 'Deploy' })
     await updateProject(p, { description: 'Run:\n\n```bash\nmake dev\n```' })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
     await waitFor(() => !!r.container.querySelector('[data-project-note] [data-code-copy]'))
     const frame = r.container.querySelector<HTMLElement>('[data-project-note] .notes-frame')!
-    expect(frame.getAttribute('data-corner')).not.toBeNull()
-    expect(frame.style.getPropertyValue('--notes-corner')).toBe('2.25rem')
+    // Nothing to make room for: the block keeps the note's full width and the button
+    // ends where the block does.
+    expect(frame.getAttribute('data-corner')).toBeNull()
+    expect(frame.style.getPropertyValue('--notes-corner')).toBe('')
     await r.unmount()
   })
 

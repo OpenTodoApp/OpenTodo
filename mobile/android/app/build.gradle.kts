@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     // Kotlin is built into the Android Gradle Plugin from 9.0; no kotlin-android plugin.
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // The release version comes from the tag (OPENTODO_VERSION=0.10.0 in CI); local builds say "dev".
@@ -38,6 +39,9 @@ android {
         buildConfigField("boolean", "PLAY_BUILD", playBuild.toString())
     }
 
+    // The bridge contract's shared fixtures (mobile/contract/fixtures), read by the JVM tests as fixtures/<name>.
+    sourceSets.getByName("test").resources.srcDir("../../contract")
+
     // Only the Play build overlays the release manifest (tools:node="remove" on the location permissions).
     if (playBuild) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
 
@@ -62,7 +66,10 @@ android {
         }
     }
 
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        compose = true
+    }
 
     // Reproducible builds (play-production D4): no encrypted dependency block (F-Droid refuses it)
     // and no commit file, so the APK depends only on the source and the version from the tag.
@@ -96,6 +103,13 @@ dependencies {
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.biometric:biometric:1.1.0")
+    // The native kit (native-kit D6): Compose's foundation, ui and animation, and the ripple only;
+    // no material3. Pinned by the BOM.
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.animation:animation")
+    implementation("androidx.compose.material:material-ripple")
     testImplementation("junit:junit:4.13.2")
     // org.json on the JVM for unit tests (Android provides it on devices).
     testImplementation("org.json:json:20260814")
@@ -105,6 +119,10 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation("androidx.test.espresso:espresso-intents:3.6.1")
+    // The kit gallery's photographs (KitGalleryShots, native-kit 4.1): test and debug only.
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     // A local OpenTodo stand-in (health check, pages, the share screen), plain and with a self-signed certificate.
     androidTestImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
     androidTestImplementation("com.squareup.okhttp3:okhttp-tls:5.5.1")

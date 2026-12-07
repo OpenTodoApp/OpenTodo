@@ -1,0 +1,179 @@
+{
+  "description": "A sample covering every construct the generator supports.",
+  "$defs": {
+    "Colour": {
+      "description": "An enum, with a value that needs a mapped case name.",
+      "type": "string",
+      "enum": [
+        "red",
+        "dark-blue",
+        "default"
+      ],
+      "x-since": 0
+    },
+    "Tag": {
+      "description": "An object with every scalar, limits, a const and a nested ref.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-z$]+$",
+          "description": "A pattern with a dollar sign."
+        },
+        "weight": {
+          "type": "number"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "colour": {
+          "$ref": "#/$defs/Colour"
+        },
+        "v": {
+          "const": 1
+        },
+        "pinned": {
+          "const": true
+        },
+        "in": {
+          "type": "string",
+          "maxLength": 5,
+          "description": "A keyword as a name."
+        },
+        "shades": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Colour"
+          },
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "id",
+        "count",
+        "v"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "TextRow": {
+      "description": "A variant of Row.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "TagRow": {
+      "description": "Another variant of Row, added later.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "tag"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tag"
+          },
+          "maxItems": 3
+        },
+        "totals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "x-since": 2
+    },
+    "Row": {
+      "description": "A oneOf by kind.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TextRow"
+        },
+        {
+          "$ref": "#/$defs/TagRow"
+        }
+      ],
+      "x-since": 0
+    },
+    "Rows": {
+      "description": "A top-level array.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Row"
+      },
+      "maxItems": 10,
+      "x-since": 0
+    },
+    "Envelope": {
+      "description": "A message whose body the name picks (x-channel).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "x-payload": true
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    }
+  },
+  "x-methods": {
+    "publishRows": "Rows",
+    "setTag": "Tag"
+  },
+  "x-channel": {
+    "views": {
+      "tags": {
+        "since": 0,
+        "data": "Tag"
+      }
+    },
+    "intents": {
+      "pin": {
+        "since": 2,
+        "args": "Tag"
+      }
+    },
+    "events": {
+      "ready": {
+        "since": 0,
+        "from": "page"
+      },
+      "hidden": {
+        "since": 0,
+        "from": "shell"
+      }
+    }
+  }
+}

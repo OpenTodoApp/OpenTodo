@@ -33,6 +33,11 @@ final class ShellController: NSObject, ObservableObject {
     /// The first load's deadline: a server that has not answered at all counts as unreachable (#2297).
     private var answers = AnswerWatch()
     private var bridge: Bridge?
+    /// The version 2 channel's port (bridge-contract D4).
+    let channelPort: ChannelPort
+    /// native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events.
+    let theme = KitTheme(store: DefaultsThemeStore())
+    private var lifeObservers: [NSObjectProtocol] = []
     private let refresher = UIRefreshControl()
     /// Whether that control is on, or the page handles the pull itself (pull-to-sync D4).
     private var pull = PullRefresh()
@@ -71,9 +76,16 @@ final class ShellController: NSObject, ObservableObject {
                        app: Version.app,
                        capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available))
         WebLocation.install(into: config.userContentController, allowing: origin)
-        self.webView = WKWebView(frame: .zero, configuration: config)
+        let port = ChannelPort(origin: origin)
+        port.install(into: config.userContentController)
+        let web = WKWebView(frame: .zero, configuration: config)
+        self.webView = web
         self.bridge = bridge
+        self.channelPort = port
+        port.webView = web
         super.init()
+        let theme = self.theme
+        port.channel.on("theme") { theme.receive($0) }
         // Hidden over the launch colour until the page has drawn its first frame, or has loaded
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
         // page with no empty web view between them.
@@ -122,6 +134,30 @@ final class ShellController: NSObject, ObservableObject {
         #if DEBUG
         webView.isInspectable = true
         #endif
+        if port != nil { observeLifecycle() }
+    }
+
+    /// The shell's events on the channel (bridge-contract D7): `visible` and `hidden` with the
+    /// app's activity, `memory-low` with the system's warning; only once the page has spoken.
+    private func observeLifecycle() {
+        let center = NotificationCenter.default
+        lifeObservers = [
+            center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("visible") }
+            },
+            center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("hidden") }
+            },
+            center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("memory-low") }
+            },
+        ]
+    }
+
+    private func channelEvent(_ name: String) {
+        let channel = channelPort.channel
+        guard channel.connected else { return }
+        channel.event(name)
     }
 
     /// The theme's bar colour behind the page: the status bar area, the first frame and the
@@ -525,6 +561,8 @@ extension ShellController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         provisional = false
         cacheLoad = false
+        // Another document: the channel waits for it to speak.
+        channelPort.pageChanged()
         showSite(webView.url)
         // Another page: the shell's pull to refresh is back until this page takes it over.
         pull.pageLoaded()

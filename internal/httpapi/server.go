@@ -188,7 +188,11 @@ type Server struct {
 	davLimiter      *rateLimiter
 	// Issue import (issue-import): the switch, the poller and the
 	// shared limit of hand-triggered checks and syncs.
-	issuesOn    *settings.Switch
+	issuesOn *settings.Switch
+	// Service desks (desk-forms): the owner switch, the public form limits and
+	// the key that signs a form page's load time; see forms.go.
+	desksOn     *settings.Switch
+	forms       formLimiters
 	issueWorker *issues.Worker
 	// Calendar sync (calendar-two-way): the switch, the worker and the shared
 	// limit of hand-triggered checks and syncs; see calsync.go.
@@ -297,7 +301,7 @@ func newServer(set *services.Set, web http.Handler) *Server {
 		mcpSettings: set.MCP, mcpOAuth: set.MCPOAuth, push: set.Push, channels: set.Channels, email: set.Email, calWorker: set.Calendar,
 		issueWorker: set.Issues, calsync: set.CalSync, mail: set.Mail, demo: set.Demo, rules: set.Rules,
 		ruleSwitch: set.RuleSwitch, oidc: set.OIDC, blobs: set.Blobs, maps: set.Maps, stt: set.STT, hosted: set.Hosted != nil,
-		caldavOn: set.CalDAV, caldavPushOn: set.CalDAVPush, calFeedsOn: set.CalendarFeeds, issuesOn: set.IssuesOn, calsyncOn: set.CalendarSync,
+		caldavOn: set.CalDAV, caldavPushOn: set.CalDAVPush, calFeedsOn: set.CalendarFeeds, issuesOn: set.IssuesOn, desksOn: set.Desks, calsyncOn: set.CalendarSync,
 		membersInviteOn: set.MembersInvite}
 	// An away period's today is the user's own, the same for reminders, digests
 	// and POST /api/v1/away (away-periods D4).
