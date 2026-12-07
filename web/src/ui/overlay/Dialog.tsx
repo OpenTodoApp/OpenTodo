@@ -6,6 +6,7 @@ import { clearExits, playExit } from './exit'
 import { useSheetDrag } from './sheetDrag'
 import { trapTab, useWide } from './stack'
 import { isolate, useOverlay } from './useOverlay'
+import { useOverlayRoot } from './overlayRoot'
 import { t } from '../../lib/i18n'
 
 export interface DialogProps {
@@ -125,7 +126,8 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
   )
   // Rendered inline on the server (tests render to static markup), in a portal in the
   // browser so no ancestor's overflow or transform clips it.
-  return typeof document === 'undefined' ? tree : createPortal(tree, document.body)
+  const overlayRoot = useOverlayRoot()
+  return overlayRoot ? createPortal(tree, overlayRoot) : tree
 }
 
 /**

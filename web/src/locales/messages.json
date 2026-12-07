@@ -26389,9 +26389,6 @@
     "web/src/app/review/StatsDetail.tsx",
     "web/src/app/review/StatsView.tsx"
   ],
-  "{n, plural, one {Start # minute} other {Start # minutes}}": [
-    "web/src/app/focus/FocusParts.tsx"
-  ],
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": [
     "web/src/app/routines/RoutineEditor.tsx"
   ],

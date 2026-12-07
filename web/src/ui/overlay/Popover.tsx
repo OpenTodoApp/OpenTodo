@@ -8,6 +8,7 @@ import { safeInsets } from './safeArea'
 import { trapTab, useWide } from './stack'
 import { useSheetDrag } from './sheetDrag'
 import { isolate, useOverlay } from './useOverlay'
+import { useOverlayRoot } from './overlayRoot'
 import { t } from '../../lib/i18n'
 
 export interface PopoverProps {
@@ -94,7 +95,8 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   }
   const ariaRole = role && modal ? role : undefined
 
-  if (typeof document === 'undefined') return null
+  const overlayRoot = useOverlayRoot()
+  if (!overlayRoot) return null
   if (!docked) {
     return createPortal(
       <div className="fixed inset-0 z-overlay" data-overlay-root {...isolate} onKeyDown={onKeyDown} style={modal ? undefined : { pointerEvents: 'none' }}>
@@ -116,7 +118,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
             className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(0.5rem,var(--safe-bottom))] ${className}`}>{children}</div>
         </div>
       </div>,
-      document.body,
+      overlayRoot,
     )
   }
   return createPortal(
@@ -125,7 +127,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
       style={{ /* physical: useAnchored returns viewport coordinates and caps the size itself */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 }}>
       {children}
     </div>,
-    document.body,
+    overlayRoot,
   )
 }
 
