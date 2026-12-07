@@ -192,9 +192,8 @@ object HabitCompat {
 
                         // Walk back consecutive kept days from today (or yesterday if today is pending).
                         var streak = 0;
-                        var cursor = checked ? todayZ : todayZ - 1;
-                        for (var s = 0; s < 366; s++) {
-                          var st = stateFor(isoFromNum(cursor - s));
+                        for (var cursor = checked ? todayZ : todayZ - 1; ; cursor--) {
+                          var st = stateFor(isoFromNum(cursor));
                           if (st === 'done' || st === 'tiny') streak++;
                           else if (st === 'skipped') continue;
                           else break;
