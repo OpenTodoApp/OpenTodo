@@ -7959,5 +7959,7 @@
   "last used {time}": "上次使用 {time}",
   "“{text}” is not a website address such as https://example.com": "“{text}”不是像 https://example.com 这样的网站地址",
   "Native channel": "原生通道",
-  "Dropped messages: {list}": "已丢弃的消息：{list}"
+  "Dropped messages: {list}": "已丢弃的消息：{list}",
+  "Native screens (beta)": "原生界面（测试版）",
+  "The app draws the tab bar and page transitions itself, on this device.": "在此设备上，由应用自行绘制标签栏和页面切换动画。"
 }

@@ -8,6 +8,7 @@ import { edgeEnv } from './edgeEnv'
 import { edgeSwipeAction, watchEdgeSwipe, watchesEdge, type EdgeFollower } from './edgeSwipe'
 import { noMotion, prefersReducedMotion } from './motion'
 import { NAV_FROM } from './pageTransition'
+import { isFramed } from './nativeFrame'
 
 const SPRING = 'transform var(--duration-ui) var(--ease-spring)'
 
@@ -70,7 +71,8 @@ export function watchEdge(back: () => (() => void) | undefined, openMenu: () => 
   if (!watchesEdge(edgeEnv())) return () => {}
   const drawer = () => document.querySelector<HTMLElement>('aside[data-sidebar]')
   const page = () => document.getElementById('content')
-  return watchEdgeSwipe(() => edgeSwipeAction(back(), openMenu)(), enabled, {
+  // In the native frame the app owns the edge: Back on a page, the menu at a root (native-chrome-android D2).
+  return watchEdgeSwipe(() => edgeSwipeAction(back(), openMenu)(), () => !isFramed() && enabled(), {
     width: () => (back() ? window.innerWidth : drawer()?.offsetWidth || 320),
     follow: () => {
       // Reduced motion: the swipe acts on release, nothing follows (the spec's last rule).
