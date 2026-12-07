@@ -11,6 +11,7 @@ import { clearOwnAvatar } from '../lib/avatars'
 import { clearLocalData, hasLocalData } from '../lib/db'
 import { forgetMemoryKeys } from '../lib/e2ee'
 import { forgetNoiseVolume } from '../lib/focus/prefs'
+import { resettable } from '../lib/moduleState'
 import { clearInbox } from '../lib/shareInbox'
 import { unsubscribeOnSignOut } from '../lib/push'
 import { currentUserId } from '../lib/sharing'
@@ -115,6 +116,7 @@ export async function wipeRevokedDevice(): Promise<void> {
  * already gone, get no provider end-session address, and skip the provider sign-out.
  */
 let signingOut: Promise<void> | null = null
+resettable('signOut', () => { signingOut = null })
 
 /**
  * The sign-out the shell calls; `refresh` re-reads the status afterwards. The returned
