@@ -14,7 +14,9 @@
 //   statistics, which must name or exclude what is in the Trash.
 // Snapshots are shared and read-only: sort a copy, never the array itself.
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo } from 'react'
 import { CALENDAR_COMPLETED_META_KEY, GRID_PREFS_META_KEY, normalizeGridPrefs, type GridPrefs } from './calendar'
+import { archivedIds } from './dayLists'
 import { db, getMeta, localEpoch, setMeta, type AttachmentBlob } from './db'
 import { rememberFieldNames } from './fieldNames'
 import { applicableFieldsLookup, fieldPlace, type FieldPlacement } from './fieldTree'
@@ -153,6 +155,15 @@ export function useLabelsOfEveryWorkspace(): Label[] {
 export function useProjects(): Project[] {
   const all = projectRows.use()
   return all ? liveOf(all) : NO_PROJECTS
+}
+
+/**
+ * The ids of the archived projects, the same Set while they stay the same: the counts
+ * cache on it, so renaming or recolouring a project does not count everything again.
+ */
+export function useArchivedIds(): ReadonlySet<string> {
+  const key = [...archivedIds(useProjects())].sort().join('\n')
+  return useMemo(() => new Set(key ? key.split('\n') : []), [key])
 }
 
 /** Like useProjects, but undefined until the first read (for screens that wait for it). */
