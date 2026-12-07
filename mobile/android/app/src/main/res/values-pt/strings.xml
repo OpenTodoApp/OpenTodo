@@ -109,4 +109,9 @@
         <item quantity="one">%d tarefa</item>
         <item quantity="other">%d tarefas</item>
     </plurals>
+    <string name="widget_theme_title">Aparência do widget</string>
+    <string name="widget_theme_label">Tema</string>
+    <string name="widget_theme_system">Sistema</string>
+    <string name="widget_theme_light">Claro</string>
+    <string name="widget_theme_dark">Escuro</string>
 </resources>
