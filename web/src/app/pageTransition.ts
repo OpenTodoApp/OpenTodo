@@ -8,6 +8,7 @@
 import { flushSync } from 'react-dom'
 import { resettable } from '../lib/moduleState'
 import { noMotion, prefersReducedMotion } from './motion'
+import { isFramed } from './nativeFrame'
 import { parseRoute, setRouteShow, type Route } from './router'
 import { lastKeyAt } from './shortcuts/dispatch'
 
@@ -67,7 +68,8 @@ export function showRouteChange(apply: () => void, from: string, to: string, pop
   running?.skipTransition()
   const root = document.documentElement
   const dir = navDirection(parseRoute(from), parseRoute(to), popped)
-  if (dir === 'none' || !canTransitionPage()) { apply(); root.style.removeProperty(NAV_FROM); return }
+  // In the native frame the app animates the change itself (native-chrome-android D1).
+  if (dir === 'none' || isFramed() || !canTransitionPage()) { apply(); root.style.removeProperty(NAV_FROM); return }
   root.dataset.nav = dir
   const start = (document as unknown as { startViewTransition: StartViewTransition }).startViewTransition.bind(document)
   const vt = start(() => flushSync(apply))

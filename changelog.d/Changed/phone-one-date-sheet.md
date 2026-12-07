@@ -1,1 +1,0 @@
-- **One date sheet for scheduling on a phone.** **Schedule…** in a task's menu opens the same sheet as a swipe to the left, with the quick choices and the month, so a specific day is one tap away instead of behind **Pick a day…**. The day's slots are offered there too.

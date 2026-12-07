@@ -1,1 +1,0 @@
-- **Portuguese: the Inbox is "Entrada".** The app, the Android and iPhone apps, the browser extension, the Obsidian plugin, the weekly digest and the routine templates say "Entrada" instead of "Caixa de entrada": shorter, and what other apps use (#2164).
