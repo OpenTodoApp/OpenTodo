@@ -399,7 +399,9 @@ export function useListModel(route: ListRoute, userId?: string) {
 
   return {
     /** The tasks are read: until then the list shows nothing rather than filling in stages. */
-    loaded: liveTasks !== undefined,
+    // Not before the list's stored filter is read: until then it lets no task through, and the
+    // list would show its empty state for a frame ("Inbox zero" under "5 to sort").
+    loaded: liveTasks !== undefined && !(queryKey && queryFilter.loading),
     dt, today, zone, projects, projectMap, labels, labelMap, memberMap, isReadOnly, treeView, projectId,
     currentProject: route.view === 'project' ? projectMap.get(route.id) : undefined,
     currentLabel: route.view === 'label' ? labelMap.get(route.id) : undefined,

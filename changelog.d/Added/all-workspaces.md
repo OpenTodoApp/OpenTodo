@@ -1,1 +1,0 @@
-- **All workspaces shows Today, Upcoming and the Calendar across your workspaces.** With two or more workspaces, pick **All workspaces** in the switcher to see every workspace's tasks in one day, each with its workspace's picture. Turn a workspace off with **Show in All workspaces** in Settings → Workspaces (#2411).

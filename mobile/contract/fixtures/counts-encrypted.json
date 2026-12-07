@@ -1,11 +1,13 @@
 {
   "description": "The counts view (bridge-contract D8): an encrypted account: the same counts, the next task without its title.",
   "view": "counts",
-  "data": "{\"inbox\":3,\"today\":5,\"nextTimedToday\":{\"id\":\"mum\",\"time\":\"17:45\"},\"locked\":false}",
+  "data": "{\"inbox\":3,\"today\":5,\"nextTimedToday\":{\"id\":\"mum\",\"time\":\"17:45\"},\"locked\":false,\"encrypted\":true}",
   "expect": {
     "inbox": 3,
     "today": 5,
     "locked": false,
+    "encrypted": true,
+    "tabs": null,
     "next": {
       "id": "mum",
       "time": "17:45",

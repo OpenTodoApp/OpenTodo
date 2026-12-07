@@ -1,1 +1,0 @@
-- **Calendar: "2 blocks behind · Re-plan" wraps on a narrow screen.** In the Day and Week header the line stayed on one line and, in German at 320 px, scrolled the page sideways late in the day (#2326).

@@ -156,6 +156,16 @@
         },
         "locked": {
           "type": "boolean"
+        },
+        "tabs": {
+          "description": "The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShellTab" },
+          "maxItems": 3
+        },
+        "encrypted": {
+          "description": "The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -167,7 +177,7 @@
       "x-since": 1
     },
     "ShellNavigated": {
-      "description": "The `navigated` event: the page's route, its title for the native frame, and whether Back stays in the app.",
+      "description": "The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn.",
       "type": "object",
       "properties": {
         "route": {
@@ -179,6 +189,17 @@
         },
         "canGoBack": {
           "type": "boolean"
+        },
+        "depth": {
+          "description": "0 for a list (a destination of the tab bar or the menu), more for a page pushed above one: a task, Settings and its pages.",
+          "type": "integer"
+        },
+        "step": {
+          "$ref": "#/$defs/ShellNavStep"
+        },
+        "painted": {
+          "description": "The route has drawn its first frame.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -187,13 +208,86 @@
       ],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellNavStep": {
+      "description": "How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace).",
+      "type": "string",
+      "enum": ["push", "pop", "replace"],
+      "x-since": 1
+    },
+    "ShellTab": {
+      "description": "A tab of the phone's tab bar.",
+      "type": "string",
+      "enum": ["inbox", "today", "upcoming", "search"],
+      "x-since": 1
+    },
+    "ShellTabPress": {
+      "description": "The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does.",
+      "type": "object",
+      "properties": {
+        "tab": { "$ref": "#/$defs/ShellTab" },
+        "hold": { "type": "boolean" }
+      },
+      "required": ["tab"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNavigate": {
+      "description": "The `navigate` intent: open a route of the web app, a path as `navigated` reports it.",
+      "type": "object",
+      "properties": {
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["route"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellChrome": {
+      "description": "The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell \"Phone navigation\"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only.",
+      "type": "object",
+      "properties": {
+        "shown": { "type": "boolean" },
+        "minimised": { "type": "boolean" },
+        "add": { "type": "boolean" }
+      },
+      "required": ["shown", "minimised", "add"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFrame": {
+      "description": "The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change.",
+      "type": "object",
+      "properties": {
+        "setting": { "type": "boolean" },
+        "hosted": { "type": "boolean" },
+        "insetBottom": { "type": "integer" }
+      },
+      "required": ["setting", "hosted"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFrameSetting": {
+      "description": "The `frame-setting` event: the person turned Native screens on or off in Settings.",
+      "type": "object",
+      "properties": {
+        "on": { "type": "boolean" }
+      },
+      "required": ["on"],
+      "additionalProperties": false,
+      "x-since": 1
     }
   },
   "x-channel": {
     "views": {
       "counts": { "since": 1, "data": "ShellCounts" }
     },
-    "intents": {},
+    "intents": {
+      "navigate": { "since": 1, "args": "ShellNavigate", "data": "ShellIntentResult" },
+      "back": { "since": 1, "data": "ShellIntentResult" },
+      "tab": { "since": 1, "args": "ShellTabPress", "data": "ShellIntentResult" },
+      "open-drawer": { "since": 1, "data": "ShellIntentResult" },
+      "open-quick-add": { "since": 1, "data": "ShellIntentResult" }
+    },
     "events": {
       "ready": { "since": 1, "from": "page" },
       "locked": { "since": 1, "from": "page" },
@@ -201,9 +295,12 @@
       "signed-out": { "since": 1, "from": "page" },
       "navigated": { "since": 1, "from": "page", "data": "ShellNavigated" },
       "server-upgraded": { "since": 1, "from": "page" },
+      "chrome": { "since": 1, "from": "page", "data": "ShellChrome" },
+      "frame-setting": { "since": 1, "from": "page", "data": "ShellFrameSetting" },
       "visible": { "since": 1, "from": "shell" },
       "hidden": { "since": 1, "from": "shell" },
-      "memory-low": { "since": 1, "from": "shell" }
+      "memory-low": { "since": 1, "from": "shell" },
+      "frame": { "since": 1, "from": "shell", "data": "ShellFrame" }
     }
   }
 }
