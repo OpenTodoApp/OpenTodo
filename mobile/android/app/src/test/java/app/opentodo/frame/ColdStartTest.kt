@@ -1,6 +1,7 @@
 package app.opentodo.frame
 
 import app.opentodo.contract.ShellCounts
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -39,5 +40,24 @@ class ColdStartTest {
         assertNull(store.counts)
         assertFalse(File(dir, ColdStart.FILE).exists())
         assertNull(cold.load("https://a.example"))
+    }
+
+    @Test
+    fun theNativeTodaysViewIsKeptWithThePictureAndGoesWithIt() {
+        val dir = Files.createTempDirectory("cold").toFile()
+        val store = object : ColdStart.Store { override var server: String? = "https://a.example"; override var build: String? = "7"; override var counts: String? = "{}" }
+        val cold = ColdStart(dir, store, "7") { it.run() }
+        cold.keepView("{\"view\":\"today\"}")
+        assertEquals("{\"view\":\"today\"}", cold.loadView("https://a.example"))
+        // Another server, another build: nothing.
+        assertNull(cold.loadView("https://b.example"))
+        assertNull(ColdStart(dir, store, "8") { it.run() }.loadView("https://a.example"))
+        // The screen left was not Today: no view.
+        cold.keepView(null)
+        assertNull(cold.loadView("https://a.example"))
+        // A lock, a sign-out, another server: it goes with the picture.
+        cold.keepView("{}")
+        cold.forget()
+        assertFalse(File(dir, ColdStart.VIEW_FILE).exists())
     }
 }

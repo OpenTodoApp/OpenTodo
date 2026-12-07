@@ -690,6 +690,24 @@ data class ShellListEmpty(
     }
 }
 
+/** The `covered` event (native-today-android D5): the page shows something over its list (a sheet, a dialog, a menu, the drawer, or the list in selection mode), so a native screen standing in for the list steps aside until it is uncovered. */
+data class ShellCovered(
+    val covered: Boolean,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("covered", covered)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellCovered = ShellCovered(
+            covered = ContractJson.bool(ContractJson.need(o, "covered", "ShellCovered.covered"), "ShellCovered.covered"),
+        )
+
+        fun parse(json: String): ShellCovered = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellCovered"))
+    }
+}
+
 /** The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing. */
 data class ShellListWords(
     val undo: String,

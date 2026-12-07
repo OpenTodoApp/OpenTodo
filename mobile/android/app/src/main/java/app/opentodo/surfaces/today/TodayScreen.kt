@@ -36,7 +36,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -98,8 +104,8 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
     val barShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 120 } }
     // Read so a change of the overlay draws again.
     val revision = surface.revision
-    val items = remember(view, revision, surface.opened, surface.closed) {
-        view?.let { TodayModel.items(it, surface.opened, surface.closed) { id, s -> surface.hides(id, s) } } ?: emptyList()
+    val items = remember(view, revision, surface.opened, surface.closed, surface.order) {
+        view?.let { TodayModel.items(it, surface.opened, surface.closed, surface.order) { id, s -> surface.hides(id, s) } } ?: emptyList()
     }
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth())
@@ -120,8 +126,17 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
                                 item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
                             },
                             onOpen = { surface.open(item.row.route) },
-                            onHold = { haptic("selection"); menuFor = item.row to item.section },
+                            onHold = { menuFor = item.row to item.section },
+                            onLift = { haptic("selection") },
                             onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
+                            reorderable = item.reorderable,
+                            onDrop = { steps ->
+                                val ids = items.filterIsInstance<TodayItem.Row>().filter { it.section == item.section }.map { it.row.id }
+                                TodayModel.moved(ids, item.row.id, steps)?.let { next ->
+                                    haptic("tick")
+                                    surface.reorder(item.section, next, item.row.id)
+                                }
+                            },
                         )
                         is TodayItem.More -> KitTextButton(view!!.words.more.replace("{count}", item.count.toString()), { surface.open("/today") }, m)
                         is TodayItem.Empty -> EmptyState(item.empty.title, m, detail = item.empty.body)
@@ -172,7 +187,17 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
  * same actions stay in the menu and the screen reader's actions.
  */
 @Composable
-private fun SwipeRow(row: ShellRowView, modifier: Modifier, onCheck: (Check.Ask) -> Unit, onOpen: () -> Unit, onHold: () -> Unit, onAction: (String) -> Unit) {
+private fun SwipeRow(
+    row: ShellRowView,
+    modifier: Modifier,
+    onCheck: (Check.Ask) -> Unit,
+    onOpen: () -> Unit,
+    onHold: () -> Unit,
+    onAction: (String) -> Unit,
+    reorderable: Boolean,
+    onDrop: (Int) -> Unit,
+    onLift: () -> Unit,
+) {
     val kit = Kit.current
     val reduced = rememberReducedMotion()
     val density = LocalDensity.current
@@ -182,8 +207,42 @@ private fun SwipeRow(row: ShellRowView, modifier: Modifier, onCheck: (Check.Ask)
     val right = row.actions.firstOrNull { it.id == "complete" }
     val left = row.actions.firstOrNull { it.id == "schedule" }
     val indent = ((row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
+    // A hold tints the row; releasing opens its menu, a move after the hold drags it (app-shell's
+    // coarse-pointer rows; reorderable sections only). The row's own long click takes the rest of
+    // the touch, so the finger is followed in the Initial pass, before it.
+    var held by remember(row.id) { mutableStateOf(false) }
+    var lift by remember(row.id) { mutableStateOf<Float?>(null) }
+    var height by remember { mutableStateOf(1) }
+    val slop = with(density) { 8.dp.toPx() }
     Box(
-        modifier.fillMaxWidth().padding(start = indent).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+        modifier.fillMaxWidth().padding(start = indent)
+            .onSizeChanged { height = it.height.coerceAtLeast(1) }
+            .zIndex(if (lift != null) 1f else 0f)
+            .graphicsLayer {
+                translationY = lift ?: 0f
+                if (lift != null) { shadowElevation = 8.dp.toPx(); shape = RoundedCornerShape(Tokens.Radius.CONTROL.dp) }
+            }
+            .pointerInput(row.id, reorderable) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    var start: Float? = null
+                    while (true) {
+                        val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                        // On screen, the finger is where the row's layer puts it plus the layer's lift.
+                        val y = c.position.y + (lift ?: 0f)
+                        if (held && start == null) start = y
+                        if (!c.pressed) {
+                            val dy = start?.let { y - it } ?: 0f
+                            if (held) { if (reorderable && abs(dy) >= slop) onDrop(Math.round(dy / height)) else onHold() }
+                            held = false
+                            lift = null
+                            break
+                        }
+                        if (held && reorderable && start != null) lift = y - start
+                    }
+                }
+            }
+            .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .draggable(
                 rememberDraggableState { d ->
                     if (reduced) return@rememberDraggableState
@@ -212,8 +271,8 @@ private fun SwipeRow(row: ShellRowView, modifier: Modifier, onCheck: (Check.Ask)
                 BasicText(doing?.label ?: "", style = kit.text(Tokens.Type.META, "onAccent").copy(fontWeight = FontWeight.Medium).let { s -> if (abs(o) >= reveal) s else s.copy(color = s.color.copy(alpha = 0.7f)) })
             }
         }
-        Box(Modifier.graphicsLayer { translationX = offset.value }.background(kit.color("canvas"))) {
-            TaskRow(rowModel(row), onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = onHold)
+        Box(Modifier.graphicsLayer { translationX = offset.value }.background(kit.color(if (held) "selected" else "canvas"))) {
+            TaskRow(rowModel(row), onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
         }
     }
 }

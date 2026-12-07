@@ -645,6 +645,19 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellCovered": {
+    "type": "object",
+    "properties": {
+      "covered": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "covered"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
   "ShellListWords": {
     "type": "object",
     "properties": {
@@ -1748,6 +1761,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "from": "page",
       "data": "ShellFrameSetting"
+    },
+    "covered": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellCovered"
     },
     "visible": {
       "since": 1,

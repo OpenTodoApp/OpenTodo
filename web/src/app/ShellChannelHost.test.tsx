@@ -11,6 +11,9 @@ import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
+import { pushOverlay } from '../ui'
+import { reportSelecting } from '../lib/surfaceRequests'
+import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import type { ShellChannelMessage, ShellCounts, ShellListView, ShellTheme } from '../generated/bridge'
 
@@ -231,6 +234,24 @@ describe('the channel host', () => {
 
     fromShell({ id: 'u1', kind: 'intent', name: 'undo', args: { token: (answers()[0].data as { undo: string }).undo } })
     await waitFor(() => !!lastView()!.sections.some((s) => s.rows.some((x) => x.id === id)), 'the row back')
+    await r.unmount()
+  })
+
+  it('says when the page covers its list: an overlay or selection (native-today-android D5)', async () => {
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const covered = () => sent.filter((m) => m.name === 'covered').map((m) => (m.data as { covered: boolean }).covered)
+    expect(covered()).toEqual([])
+    let sheet: { pop: () => void } | undefined
+    await act(async () => { sheet = pushOverlay(() => {}) })
+    await waitFor(() => covered().length === 1, 'covered')
+    await act(async () => { sheet!.pop() })
+    await waitFor(() => covered().length === 2, 'uncovered')
+    await act(async () => { reportSelecting('today') })
+    await act(async () => { reportSelecting(null) })
+    await waitFor(() => covered().length === 4, 'selection')
+    expect(covered()).toEqual([true, false, true, false])
     await r.unmount()
   })
 })

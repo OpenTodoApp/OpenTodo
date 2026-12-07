@@ -57,6 +57,15 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private val bar = ComposeView(activity).apply { setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow) }
     /** The native Today (native-today-android): over the page while the frame shows Today. */
     val today = TodaySurface()
+    /** The launch drew the native Today from its kept view; it stays until the page says where it is. */
+    private var coldToday = false
+    /** The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside. */
+    private var covered = false
+    /** The kept theme, for a launch that draws before the page's bridge exists. */
+    private val coldTheme by lazy { app.opentodo.kit.KitTheme(object : app.opentodo.kit.ThemeStore {
+        override fun load() = prefs.theme
+        override fun save(json: String) { prefs.theme = json }
+    }) }
     private val todayLayer = ComposeView(activity).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
         // A touch the screen does not use stays here, never reaching the page under it.
@@ -89,7 +98,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     init {
         root.addView(under, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(todayLayer, root.indexOfChild(page) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        today.changed = { showToday() }
+        today.changed = {
+            showToday()
+            // Every tenth view is kept too, so a crash does not lose the day (2.4).
+            if (today.received % KEEP_EVERY == 0 && todayLayer.visibility == View.VISIBLE) keepToday()
+        }
         today.leaving = { capture(force = true) }
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
@@ -116,12 +129,14 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             // The cold start's picture stays until the lists are drawn with their tasks.
             if (coldShown) afterWebDraw { endColdStart() }
         }
+        covered = false
+        ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
-        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart() }
-        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart() }
+        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldToday = false; showToday() }
+        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart(); coldToday = false; showToday() }
         countsSub = null
         today.attach(ch)
         todayLayer.setContent {
@@ -187,6 +202,21 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val (picture, last) = cold.load(server) ?: return false
         this.server = server
         hosted = true
+        val kept = cold.loadView(server)?.let { try { JSONObject(it) } catch (e: org.json.JSONException) { null } }
+        if (kept != null) {
+            // The native Today itself, from its kept view: it takes touches at once, and the
+            // intents wait in the channel for the page (2.4).
+            today.restore(kept)
+            if (today.view != null) {
+                coldToday = true
+                todayLayer.setContent { ProvideKit(coldTheme) { TodayScreen(today, TAB_BAR_ROOM_DP.dp) } }
+                todayLayer.visibility = View.VISIBLE
+                chrome = ShellChrome(shown = true, minimised = false, add = true)
+                last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
+                showChrome()
+                return true
+            }
+        }
         over.setImageBitmap(picture)
         over.translationX = 0f
         over.alpha = 1f
@@ -219,19 +249,30 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val s = server ?: return
         val top = stack.top ?: return
         val picture = top.picture ?: return
-        if (ColdStart.mayKeep(hosted, top.depth, counts)) cold.keep(picture, s, counts!!)
+        if (ColdStart.mayKeep(hosted, top.depth, counts)) {
+            cold.keep(picture, s, counts!!)
+            keepToday()
+        }
+    }
+
+    /** The native Today's view, kept with the picture while it is the screen shown; else none (2.4). */
+    private fun keepToday() {
+        val top = stack.top
+        val shown = todayLayer.visibility == View.VISIBLE && top != null && ColdStart.mayKeep(hosted, top.depth, counts)
+        cold.keepView(if (shown) today.view?.toJson()?.toString() else null)
     }
 
     /**
      * The native Today stands in for the web Today while the frame is hosted, the page is on
-     * Today with nothing above it, and the web app sends the view (not locked). The web view
-     * under it is hidden from screen readers meanwhile.
+     * Today with nothing above it, and the web app sends the view (not locked). It steps aside
+     * while the page covers its list (a sheet, a dialog, selection), which it then shows. The web
+     * view under it is hidden from screen readers meanwhile.
      */
     private fun showToday() {
         val top = stack.top
-        val wanted = hosted && onServerPage && top != null && top.depth == 0L && FrameUi.tabOf(top.route) == ShellTab.TODAY
+        val wanted = coldToday || (hosted && onServerPage && top != null && top.depth == 0L && FrameUi.tabOf(top.route) == ShellTab.TODAY)
         if (wanted) today.start() else today.stop()
-        val shown = wanted && today.drawable
+        val shown = wanted && today.drawable && !covered
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
         webPage()?.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     }
@@ -260,6 +301,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val leaving = stack.top?.picture
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
         ui.current = FrameUi.tabOf(n.route)
+        coldToday = false
         showToday()
         if (n.painted == true) {
             // The page has drawn in the web app; the web view shows it a few frames later (the
@@ -509,6 +551,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private inline fun <T> read(d: JSONObject?, parse: (JSONObject) -> T): T? = try { d?.let(parse) } catch (e: ContractException) { null }
 
     companion object {
+        /** Every this many views, the native Today's view is kept (2.4). */
+        const val KEEP_EVERY = 10
         const val PICTURES = 8
         /** How long a push waits for the new page's paint before it slides in anyway (D1). */
         const val REVEAL_WAIT_MS = 400L

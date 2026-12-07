@@ -14,7 +14,8 @@ import { useUpdateReason } from '../lib/appUpdate'
 import { useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
 import type { Task } from '../lib/types'
-import { requestSelect } from '../lib/surfaceRequests'
+import { requestSelect, useSelecting } from '../lib/surfaceRequests'
+import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
@@ -94,6 +95,24 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
   if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
   else if (sheet === 'select' && view) requestSelect(view)
   else if (sheet === 'win') logWinRequest.request('today')
+}
+
+/**
+ * Tells the shell when the page shows something over its list (native-today-android D5): an
+ * overlay of the stack (a sheet, a dialog, a menu, the drawer) or a list in selection mode. A
+ * native screen standing in for the list steps aside meanwhile.
+ */
+function CoveredReport({ channel }: { channel: ShellChannel }) {
+  const depth = useOverlayDepth()
+  const selecting = useSelecting()
+  const covered = depth > 0 || selecting !== null
+  const sent = useRef(false)
+  useEffect(() => {
+    if (covered === sent.current) return
+    sent.current = covered
+    channel.event('covered', { covered })
+  }, [channel, covered])
+  return null
 }
 
 export default function ShellChannelHost() {
@@ -203,7 +222,12 @@ export default function ShellChannelHost() {
     if (channel && upgrade === 'release') channel.event('server-upgraded')
   }, [channel, upgrade])
 
-  return todayWanted ? <Suspense fallback={null}><TodayViewHost feed={today} /></Suspense> : null
+  return (
+    <>
+      {channel && <CoveredReport channel={channel} />}
+      {todayWanted && <Suspense fallback={null}><TodayViewHost feed={today} /></Suspense>}
+    </>
+  )
 }
 
 const done = async () => ({ status: 'applied' as const })

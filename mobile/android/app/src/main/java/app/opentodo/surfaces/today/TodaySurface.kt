@@ -47,6 +47,11 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     /** Called before a page opens over the screen: the frame keeps a picture of it to slide over. */
     var leaving: () -> Unit = {}
 
+    /** Sections a drag reordered, in their new order, until a view after the web app's answer. */
+    var order by mutableStateOf(emptyMap<String, List<String>>())
+        private set
+    private var orderAnswered = false
+
     val overlay = Overlay(now)
     private var channel: SurfaceChannel? = null
     private var sub: String? = null
@@ -56,10 +61,15 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     fun attach(ch: SurfaceChannel?) {
         if (ch === channel) return
         stop()
+        // The first channel finds the launch's kept view on screen, and replaces it once the web app sends its own.
+        if (channel != null) view = null
         channel = ch
-        view = null
         unavailable = false
     }
+
+    /** Views received since the screen was attached: the frame keeps every tenth (2.4). */
+    var received = 0
+        private set
 
     /** Shown: the view follows the web app's data. */
     fun start() {
@@ -78,10 +88,21 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
         sub = null
     }
 
+    /** The view kept at the last stop, drawn at launch before the web app answers (2.4). */
+    fun restore(d: JSONObject) {
+        val v = try { ShellListView.fromJson(d) } catch (e: ContractException) { return }
+        if (!v.locked) view = v
+    }
+
     /** A value of the `today` view; one this build cannot read keeps the last one. */
     fun received(d: JSONObject) {
         val v = try { ShellListView.fromJson(d) } catch (e: ContractException) { return }
+        received++
         overlay.viewed(v)
+        if (orderAnswered) {
+            order = emptyMap()
+            orderAnswered = false
+        }
         view = v
         revision++
         changed()
@@ -116,6 +137,28 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
                 val message = r?.message
                 if (!message.isNullOrEmpty()) toast = TodayToast(message, r.undo, ++serial)
             }
+        }
+    }
+
+    /**
+     * A drag left row [id] at its place in [ids] (its section's rows, in the new order): the
+     * `reorder` intent with the rows now above and below it, as the web list's drop writes it.
+     */
+    fun reorder(section: String, ids: List<String>, id: String) {
+        val ch = channel ?: return
+        val i = ids.indexOf(id)
+        val above = ids.getOrNull(i - 1)
+        val below = ids.getOrNull(i + 1)
+        if (i < 0 || (above == null && below == null)) return
+        order = order + (section to ids)
+        orderAnswered = false
+        revision++
+        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, before = above, after = below)
+        ch.intent(TASK, task.toJson()) { a ->
+            if (a is SurfaceChannel.Answer.Failed) {
+                order = order - section
+                revision++
+            } else orderAnswered = true
         }
     }
 

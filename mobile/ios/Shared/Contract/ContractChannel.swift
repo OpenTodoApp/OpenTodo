@@ -726,6 +726,19 @@ public struct ShellListEmpty: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
+/// The `covered` event (native-today-android D5): the page shows something over its list (a sheet, a dialog, a menu, the drawer, or the list in selection mode), so a native screen standing in for the list steps aside until it is uncovered.
+public struct ShellCovered: Codable, Equatable, Sendable, ContractValidating {
+    public var covered: Bool
+
+    public init(covered: Bool) {
+        self.covered = covered
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+    }
+}
+
 /// The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing.
 public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
     public var undo: String

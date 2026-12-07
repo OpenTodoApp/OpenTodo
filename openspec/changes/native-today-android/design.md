@@ -42,7 +42,11 @@ A `Card` is `{ kind, title, summary, tone, open: { route | sheet } }`. Kinds in 
 
 Selection and bulk actions are complex and rarely used on a phone. Choosing Select in the menu replaces the native Today with the hosted web Today in selection mode for that session, and leaving selection returns to the native Today. The parity list records it as `hosted`.
 
+The same holds for every web sheet over Today (the date sheet, quick add, Log a win, the drawer, a dialog): the page sends the `covered` event while its overlay stack is not empty or a list is in selection mode, and the frame shows the web Today under the sheet until `covered` turns false. The native screen keeps its subscription meanwhile, so it comes back current.
+
 ### D6. Start, readiness and optimistic state
+
+The list view carries the words the native list draws that no part carries (`words`: Undo, the menus' button, the paged section's line, Syncing), and the pull sends the `sync` intent, answered once the sync ends. The view's last value is kept with the cold start's picture (same server, build and encryption rules, on stop and every tenth view); when the screen left was the native Today, the next launch draws it from that view at once and its intents wait in the channel for the page.
 
 - The last `today` view is stored on stop and on every 10th push (cheap JSON), in the app's private storage, following the widget publication's rules: no titles while locked, deleted on lock, sign-out and server change. On a cold start it is drawn at once, dimmed by nothing (it is the real last state), and replaced by the first live version.
 - Optimistic overlay: a map of `rowId → expected effect` applied over the latest view. An entry is removed when a view confirms it (the row is gone or changed as expected), or after 10 seconds while the engine is ready, which restores the row and shows the answer's message (umbrella D3).

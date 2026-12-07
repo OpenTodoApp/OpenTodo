@@ -32,13 +32,19 @@ object TodayModel {
      * [closed] the open ones they folded; [hidden] the rows the overlay keeps out until the view
      * agrees. A locked view draws nothing but its title.
      */
-    fun items(view: ShellListView, opened: Set<String> = emptySet(), closed: Set<String> = emptySet(), hidden: (String, String) -> Boolean = { _, _ -> false }): List<TodayItem> {
+    fun items(
+        view: ShellListView,
+        opened: Set<String> = emptySet(),
+        closed: Set<String> = emptySet(),
+        order: Map<String, List<String>> = emptyMap(),
+        hidden: (String, String) -> Boolean = { _, _ -> false },
+    ): List<TodayItem> {
         if (view.locked) return emptyList()
         val out = ArrayList<TodayItem>()
         if (view.tiles.isNotEmpty()) out += TodayItem.Tiles(view.tiles)
         view.cards.filter { it.end != true }.forEach { out += TodayItem.Card(it) }
         for (s in view.sections) {
-            val rows = s.rows.filter { !hidden(it.id, s.id) }
+            val rows = reordered(s.rows.filter { !hidden(it.id, s.id) }, order[s.id])
             val open = if (s.folded == true) s.id in opened else s.id !in closed
             if (s.title != null) out += TodayItem.Heading(s, open)
             if (!open) continue
@@ -49,6 +55,25 @@ object TodayModel {
         view.empty?.let { out += TodayItem.Empty(it) }
         view.cards.filter { it.end == true }.forEach { out += TodayItem.Card(it) }
         return dedupe(out)
+    }
+
+    /** A section's rows in the order a drag left them, until the view says it (rows it does not name keep their place after). */
+    private fun reordered(rows: List<app.opentodo.contract.ShellRowView>, order: List<String>?): List<app.opentodo.contract.ShellRowView> {
+        if (order == null) return rows
+        val at = order.withIndex().associate { (i, id) -> id to i }
+        return rows.sortedBy { at[it.id] ?: Int.MAX_VALUE }
+    }
+
+    /**
+     * The order of [ids] after the row [id] moved [steps] places (down when positive), clamped
+     * to the section; null when it does not move.
+     */
+    fun moved(ids: List<String>, id: String, steps: Int): List<String>? {
+        val from = ids.indexOf(id)
+        if (from < 0) return null
+        val to = (from + steps).coerceIn(0, ids.size - 1)
+        if (to == from) return null
+        return ids.toMutableList().apply { removeAt(from); add(to, id) }
     }
 
     /** Keys stay unique, as the lazy list needs: a repeated card or row keeps its first place. */

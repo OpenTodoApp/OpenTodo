@@ -16,3 +16,12 @@ export const useSelectRequest = selectAsked.use
 export function takeSelectRequest(): void {
   selectAsked.set(null)
 }
+
+const selecting = createStore<string | null>('surfaceSelecting', null)
+
+/** The web list `view` is in selection mode (null: none is), for a native surface to step aside. */
+export function reportSelecting(view: string | null): void {
+  if (selecting.get() !== view) selecting.set(view)
+}
+
+export const useSelecting = selecting.use

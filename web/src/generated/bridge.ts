@@ -205,6 +205,11 @@ export interface ShellListEmpty {
   body?: string
 }
 
+/** The `covered` event (native-today-android D5): the page shows something over its list (a sheet, a dialog, a menu, the drawer, or the list in selection mode), so a native screen standing in for the list steps aside until it is uncovered. */
+export interface ShellCovered {
+  covered: boolean
+}
+
 /** The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing. */
 export interface ShellListWords {
   undo: string
@@ -579,6 +584,7 @@ export interface ChannelEvents {
   "server-upgraded": { from: "page"; data: undefined }
   "chrome": { from: "page"; data: ShellChrome }
   "frame-setting": { from: "page"; data: ShellFrameSetting }
+  "covered": { from: "page"; data: ShellCovered }
   "visible": { from: "shell"; data: undefined }
   "hidden": { from: "shell"; data: undefined }
   "memory-low": { from: "shell"; data: undefined }
@@ -614,6 +620,7 @@ export const SINCE = {
   ShellListTile: 1,
   ShellListCard: 1,
   ShellListEmpty: 1,
+  ShellCovered: 1,
   ShellListWords: 1,
   ShellListView: 1,
   ShellFrameSetting: 1,
