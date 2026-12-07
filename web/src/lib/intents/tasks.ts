@@ -80,6 +80,8 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       if (!args.sheet) return { error: 'invalid', message: 'sheet needs its kind' }
       ctx.openSheet(args.sheet, ids, args.view)
       return { status: 'applied' }
+    default:
+      return { error: 'invalid', message: `unknown action ${args.action}` }
   }
 }
 

@@ -8,7 +8,7 @@ object Contract {
     const val VERSION = 1
 
     val VIEWS: Set<String> = setOf("counts", "today")
-    val INTENTS: Set<String> = setOf("navigate", "back", "tab", "open-drawer", "open-quick-add", "task", "undo")
+    val INTENTS: Set<String> = setOf("navigate", "back", "tab", "open-drawer", "open-quick-add", "sync", "task", "undo")
     val PAGE_EVENTS: Set<String> = setOf("ready", "locked", "unlocked", "signed-out", "navigated", "server-upgraded", "chrome", "frame-setting", "theme")
     val SHELL_EVENTS: Set<String> = setOf("visible", "hidden", "memory-low", "frame")
 }

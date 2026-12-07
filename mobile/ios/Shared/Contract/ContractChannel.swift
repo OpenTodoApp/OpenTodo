@@ -321,18 +321,6 @@ public enum ShellListTone: String, Codable, CaseIterable, Sendable {
     case muted
 }
 
-/// What a `task` intent does (native-today-android D2), each through the function the web app's own row or menu calls: complete or reopen, set the date (`date`) or clear it, set the priority, delete, reorder among the section's rows (`before`/`after`), or open a web sheet over the native screen (`sheet`).
-public enum ShellTaskAction: String, Codable, CaseIterable, Sendable {
-    case complete
-    case reopen
-    case reschedule
-    case clearDate = "clear-date"
-    case priority
-    case delete
-    case reorder
-    case sheet
-}
-
 /// A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win).
 public enum ShellSheet: String, Codable, CaseIterable, Sendable {
     case date
@@ -344,7 +332,8 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    public var action: ShellTaskAction
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    public var action: String
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
     public var date: String?
@@ -360,7 +349,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
     /// `sheet`: the list the sheet is for (`display`, `select`).
     public var view: String?
 
-    public init(action: ShellTaskAction, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil) {
+    public init(action: String, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil) {
         self.action = action
         self.ids = ids
         self.date = date
@@ -386,7 +375,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
 
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        action = try values.decode(ShellTaskAction.self, forKey: .action)
+        action = try values.decode(String.self, forKey: .action)
         ids = try values.decode([String].self, forKey: .ids)
         date = try values.decodeIfPresent(String.self, forKey: .date)
         priority = try values.decodeIfPresent(Int.self, forKey: .priority)
@@ -399,6 +388,8 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
+        guard action.utf16.count >= 1 else { throw ContractError.invalid("ShellTaskIntent.action") }
+        guard action.utf16.count <= 40 else { throw ContractError.invalid("ShellTaskIntent.action") }
         guard ids.count <= 1000 else { throw ContractError.invalid("ShellTaskIntent.ids") }
         for item in ids {
             guard item.utf16.count >= 1 else { throw ContractError.invalid("ShellTaskIntent.ids") }
@@ -735,6 +726,30 @@ public struct ShellListEmpty: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
+/// The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing.
+public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
+    public var undo: String
+    public var menu: String
+    /// The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.
+    public var more: String
+    public var syncing: String
+
+    public init(undo: String, menu: String, more: String, syncing: String) {
+        self.undo = undo
+        self.menu = menu
+        self.more = more
+        self.syncing = syncing
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard undo.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.undo") }
+        guard menu.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.menu") }
+        guard more.utf16.count <= 120 else { throw ContractError.invalid("ShellListWords.more") }
+        guard syncing.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.syncing") }
+    }
+}
+
 /// A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it.
 public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     public var view: String
@@ -745,9 +760,10 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     public var cards: [ShellListCard]
     public var sections: [ShellListSection]
     public var empty: ShellListEmpty?
+    public var words: ShellListWords
     public var locked: Bool
 
-    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, locked: Bool) {
+    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool) {
         self.view = view
         self.title = title
         self.subtitle = subtitle
@@ -756,6 +772,7 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         self.cards = cards
         self.sections = sections
         self.empty = empty
+        self.words = words
         self.locked = locked
     }
 
@@ -785,6 +802,7 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         if let v = empty {
             try v.validate()
         }
+        try words.validate()
     }
 }
 

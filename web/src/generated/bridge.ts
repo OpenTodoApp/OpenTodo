@@ -103,15 +103,13 @@ export interface ShellFrame {
 /** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */
 export type ShellListTone = "accent" | "danger" | "muted"
 
-/** What a `task` intent does (native-today-android D2), each through the function the web app's own row or menu calls: complete or reopen, set the date (`date`) or clear it, set the priority, delete, reorder among the section's rows (`before`/`after`), or open a web sheet over the native screen (`sheet`). */
-export type ShellTaskAction = "complete" | "reopen" | "reschedule" | "clear-date" | "priority" | "delete" | "reorder" | "sheet"
-
 /** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win). */
 export type ShellSheet = "date" | "move" | "display" | "select" | "win"
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  action: ShellTaskAction
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  action: string
   ids: string[]
   /** `reschedule`: the day, YYYY-MM-DD. */
   date?: string
@@ -207,6 +205,15 @@ export interface ShellListEmpty {
   body?: string
 }
 
+/** The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing. */
+export interface ShellListWords {
+  undo: string
+  menu: string
+  /** The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list. */
+  more: string
+  syncing: string
+}
+
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */
 export interface ShellListView {
   view: string
@@ -217,6 +224,7 @@ export interface ShellListView {
   cards: ShellListCard[]
   sections: ShellListSection[]
   empty?: ShellListEmpty
+  words: ShellListWords
   locked: boolean
 }
 
@@ -556,6 +564,7 @@ export interface ChannelIntents {
   "tab": { args: ShellTabPress; data: ShellIntentResult }
   "open-drawer": { args: undefined; data: ShellIntentResult }
   "open-quick-add": { args: undefined; data: ShellIntentResult }
+  "sync": { args: undefined; data: ShellIntentResult }
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
 }
@@ -595,7 +604,6 @@ export const SINCE = {
   ShellChrome: 1,
   ShellFrame: 1,
   ShellListTone: 1,
-  ShellTaskAction: 1,
   ShellSheet: 1,
   ShellTaskIntent: 1,
   ShellUndo: 1,
@@ -606,6 +614,7 @@ export const SINCE = {
   ShellListTile: 1,
   ShellListCard: 1,
   ShellListEmpty: 1,
+  ShellListWords: 1,
   ShellListView: 1,
   ShellFrameSetting: 1,
   ShellFileChunk: 0,

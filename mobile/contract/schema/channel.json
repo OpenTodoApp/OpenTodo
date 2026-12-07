@@ -272,12 +272,6 @@
       "enum": ["accent", "danger", "muted"],
       "x-since": 1
     },
-    "ShellTaskAction": {
-      "description": "What a `task` intent does (native-today-android D2), each through the function the web app's own row or menu calls: complete or reopen, set the date (`date`) or clear it, set the priority, delete, reorder among the section's rows (`before`/`after`), or open a web sheet over the native screen (`sheet`).",
-      "type": "string",
-      "enum": ["complete", "reopen", "reschedule", "clear-date", "priority", "delete", "reorder", "sheet"],
-      "x-since": 1
-    },
     "ShellSheet": {
       "description": "A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win).",
       "type": "string",
@@ -288,7 +282,7 @@
       "description": "The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.",
       "type": "object",
       "properties": {
-        "action": { "$ref": "#/$defs/ShellTaskAction" },
+        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
         "ids": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "maxItems": 1000 },
         "date": { "description": "`reschedule`: the day, YYYY-MM-DD.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
         "priority": { "description": "`priority`: 1 (highest) to 4 (none).", "type": "integer" },
@@ -421,6 +415,19 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellListWords": {
+      "description": "The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing.",
+      "type": "object",
+      "properties": {
+        "undo": { "type": "string", "maxLength": 60 },
+        "menu": { "type": "string", "maxLength": 60 },
+        "more": { "description": "The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.", "type": "string", "maxLength": 120 },
+        "syncing": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["undo", "menu", "more", "syncing"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
     "ShellListView": {
       "description": "A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it.",
       "type": "object",
@@ -433,9 +440,10 @@
         "cards": { "type": "array", "items": { "$ref": "#/$defs/ShellListCard" }, "maxItems": 10 },
         "sections": { "type": "array", "items": { "$ref": "#/$defs/ShellListSection" }, "maxItems": 60 },
         "empty": { "$ref": "#/$defs/ShellListEmpty" },
+        "words": { "$ref": "#/$defs/ShellListWords" },
         "locked": { "type": "boolean" }
       },
-      "required": ["view", "title", "menu", "tiles", "cards", "sections", "locked"],
+      "required": ["view", "title", "menu", "tiles", "cards", "sections", "words", "locked"],
       "additionalProperties": false,
       "x-since": 1
     },
@@ -461,6 +469,7 @@
       "tab": { "since": 1, "args": "ShellTabPress", "data": "ShellIntentResult" },
       "open-drawer": { "since": 1, "data": "ShellIntentResult" },
       "open-quick-add": { "since": 1, "data": "ShellIntentResult" },
+      "sync": { "since": 1, "data": "ShellIntentResult" },
       "task": { "since": 1, "args": "ShellTaskIntent", "data": "ShellIntentResult" },
       "undo": { "since": 1, "args": "ShellUndo", "data": "ShellIntentResult" }
     },

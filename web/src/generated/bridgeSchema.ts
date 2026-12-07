@@ -299,20 +299,6 @@ export const DEFS: Record<string, Node> = {
     ],
     "x-since": 1
   },
-  "ShellTaskAction": {
-    "type": "string",
-    "enum": [
-      "complete",
-      "reopen",
-      "reschedule",
-      "clear-date",
-      "priority",
-      "delete",
-      "reorder",
-      "sheet"
-    ],
-    "x-since": 1
-  },
   "ShellSheet": {
     "type": "string",
     "enum": [
@@ -328,7 +314,9 @@ export const DEFS: Record<string, Node> = {
     "type": "object",
     "properties": {
       "action": {
-        "$ref": "#/$defs/ShellTaskAction"
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
       },
       "ids": {
         "type": "array",
@@ -657,6 +645,35 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellListWords": {
+    "type": "object",
+    "properties": {
+      "undo": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "menu": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "more": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "syncing": {
+        "type": "string",
+        "maxLength": 60
+      }
+    },
+    "required": [
+      "undo",
+      "menu",
+      "more",
+      "syncing"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
   "ShellListView": {
     "type": "object",
     "properties": {
@@ -703,6 +720,9 @@ export const DEFS: Record<string, Node> = {
       "empty": {
         "$ref": "#/$defs/ShellListEmpty"
       },
+      "words": {
+        "$ref": "#/$defs/ShellListWords"
+      },
       "locked": {
         "type": "boolean"
       }
@@ -714,6 +734,7 @@ export const DEFS: Record<string, Node> = {
       "tiles",
       "cards",
       "sections",
+      "words",
       "locked"
     ],
     "additionalProperties": false,
@@ -1674,6 +1695,10 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "data": "ShellIntentResult"
     },
     "open-quick-add": {
+      "since": 1,
+      "data": "ShellIntentResult"
+    },
+    "sync": {
       "since": 1,
       "data": "ShellIntentResult"
     },

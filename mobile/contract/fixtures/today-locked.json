@@ -1,7 +1,7 @@
 {
   "description": "The today view (native-today-android D1): a locked account: the title alone, nothing listed.",
   "view": "today",
-  "data": "{\"view\":\"today\",\"title\":\"Today\",\"subtitle\":\"Thursday 22 October\",\"menu\":[],\"tiles\":[],\"cards\":[],\"sections\":[],\"locked\":true}",
+  "data": "{\"view\":\"today\",\"title\":\"Today\",\"subtitle\":\"Thursday 22 October\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\"},\"menu\":[],\"tiles\":[],\"cards\":[],\"sections\":[],\"locked\":true}",
   "expect": {
     "locked": true,
     "empty": null,

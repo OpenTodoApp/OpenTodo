@@ -16,6 +16,7 @@ import { useLiveTasks } from '../lib/liveTasks'
 import type { Task } from '../lib/types'
 import { requestSelect } from '../lib/surfaceRequests'
 import { logWinRequest } from './signals'
+import { syncNow } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
 import { useUserPrefsRow } from '../lib/localData'
 import { shell } from '../lib/shell'
@@ -127,6 +128,8 @@ export default function ShellChannelHost() {
     const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
+    // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
+    ch.intent('sync', async () => { await syncNow(); return { status: navigator.onLine === false ? 'queued' : 'applied' } })
     const s = latest.current
     ch.view('counts', (emit) => {
       s.emits.add(emit)

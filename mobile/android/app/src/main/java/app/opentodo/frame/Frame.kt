@@ -24,8 +24,11 @@ import app.opentodo.contract.ShellFrame
 import app.opentodo.contract.ShellNavigated
 import app.opentodo.contract.ShellTab
 import app.opentodo.contract.ShellTabPress
+import androidx.compose.ui.unit.dp
 import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.Tokens
+import app.opentodo.surfaces.today.TodayScreen
+import app.opentodo.surfaces.today.TodaySurface
 import org.json.JSONObject
 import kotlin.math.abs
 
@@ -52,6 +55,14 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** The picture over the page (the screen leaving, while it slides off). */
     private val over = layer()
     private val bar = ComposeView(activity).apply { setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow) }
+    /** The native Today (native-today-android): over the page while the frame shows Today. */
+    val today = TodaySurface()
+    private val todayLayer = ComposeView(activity).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        // A touch the screen does not use stays here, never reaching the page under it.
+        isClickable = true
+        visibility = View.GONE
+    }
     private var bridge: Bridge? = null
     private var onServerPage = true
     private var webPage: () -> View? = { null }
@@ -77,6 +88,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     init {
         root.addView(under, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(todayLayer, root.indexOfChild(page) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        today.changed = { showToday() }
+        today.leaving = { capture(force = true) }
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         // The layers sit inside the root's padding (the system bars), as the page does.
@@ -109,6 +123,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ch.on("locked") { forgetPictures(); cold.forget(); endColdStart() }
         ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart() }
         countsSub = null
+        today.attach(ch)
+        todayLayer.setContent {
+            ProvideKit(b.theme) { TodayScreen(today, TAB_BAR_ROOM_DP.dp) }
+        }
         bar.setContent {
             ProvideKit(b.theme) {
                 FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { tab(it, hold = true) }, onAdd = { intent("open-quick-add") })
@@ -133,6 +151,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         if (changed && now) page.postDelayed({ captureSoon() }, Tokens.Duration.EMPHASIS.toLong())
         follow(now)
         showChrome()
+        showToday()
         if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
     }
 
@@ -203,6 +222,20 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         if (ColdStart.mayKeep(hosted, top.depth, counts)) cold.keep(picture, s, counts!!)
     }
 
+    /**
+     * The native Today stands in for the web Today while the frame is hosted, the page is on
+     * Today with nothing above it, and the web app sends the view (not locked). The web view
+     * under it is hidden from screen readers meanwhile.
+     */
+    private fun showToday() {
+        val top = stack.top
+        val wanted = hosted && onServerPage && top != null && top.depth == 0L && FrameUi.tabOf(top.route) == ShellTab.TODAY
+        if (wanted) today.start() else today.stop()
+        val shown = wanted && today.drawable
+        todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
+        webPage()?.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+
     private fun showChrome() {
         ui.shown = hosted && chrome.shown
         ui.minimised = chrome.minimised
@@ -227,6 +260,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val leaving = stack.top?.picture
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
         ui.current = FrameUi.tabOf(n.route)
+        showToday()
         if (n.painted == true) {
             // The page has drawn in the web app; the web view shows it a few frames later (the
             // push's ghost on a OnePlus 6): reveal once the web view itself has drawn it.

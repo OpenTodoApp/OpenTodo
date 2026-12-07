@@ -12,7 +12,7 @@ import { earlierCollapsed, type ListGroup, type ListRow } from '../../lib/listGr
 import { priorityName } from '../../lib/priority'
 import type { Progress } from '../../lib/subtasks'
 import type { Label, Project, RowProperty, Task } from '../../lib/types'
-import { HUES, hueFor } from '../../ui/tokens/palette'
+import { HUES, hueFor } from '../../ui'
 import { factsOf, shownTitle } from '../../phone/rowModel'
 import { briefingHead } from '../Briefing'
 import { routePath } from '../router'
@@ -155,9 +155,12 @@ function cardsOf(input: TodayInput): ShellListCard[] {
   return cards
 }
 
+/** The words the native list draws that no part carries (ShellListWords). */
+const words = () => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…') })
+
 /** The `today` view (design D1). Locked: the title alone. */
 export function todayView(input: TodayInput): ShellListView {
-  const base = { view: 'today', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}) }
+  const base = { view: 'today', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}), words: words() }
   if (input.locked) return { ...base, menu: [], tiles: [], cards: [], sections: [], locked: true }
   const sections = input.groups.map((g) => sectionOf(g, input))
   const own = input.groups.filter((g) => g.key !== 'done').some((g) => g.rows.length > 0 || (g.count ?? 0) > 0)

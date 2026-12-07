@@ -1,0 +1,113 @@
+package app.opentodo.surfaces.today
+
+import app.opentodo.contract.ShellListCard
+import app.opentodo.contract.ShellListEmpty
+import app.opentodo.contract.ShellListSection
+import app.opentodo.contract.ShellListTile
+import app.opentodo.contract.ShellListView
+import app.opentodo.contract.ShellRowView
+import app.opentodo.contract.ShellTaskIntent
+
+/**
+ * What the native Today draws, one item at a time, from the web app's `today` view
+ * (native-today-android D1, D3): the tiles, the cards before the list, each section's heading and
+ * rows, the empty state and the cards after the list. Every word comes from the view; this only
+ * orders the parts and keeps their keys stable, so the lazy list animates moves, not redraws.
+ */
+sealed interface TodayItem {
+    val key: String
+
+    data class Tiles(val tiles: List<ShellListTile>) : TodayItem { override val key = "tiles" }
+    data class Card(val card: ShellListCard) : TodayItem { override val key = "card:${card.kind}:${card.title}" }
+    data class Heading(val section: ShellListSection, val open: Boolean) : TodayItem { override val key = "head:${section.id}" }
+    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean) : TodayItem { override val key = "row:${row.id}" }
+    data class More(val section: String, val count: Long) : TodayItem { override val key = "more:$section" }
+    data class Hint(val section: String, val text: String) : TodayItem { override val key = "hint:$section" }
+    data class Empty(val empty: ShellListEmpty) : TodayItem { override val key = "empty" }
+}
+
+object TodayModel {
+    /**
+     * The items of [view]. [opened] holds the folded sections the person opened on this device and
+     * [closed] the open ones they folded; [hidden] the rows the overlay keeps out until the view
+     * agrees. A locked view draws nothing but its title.
+     */
+    fun items(view: ShellListView, opened: Set<String> = emptySet(), closed: Set<String> = emptySet(), hidden: (String, String) -> Boolean = { _, _ -> false }): List<TodayItem> {
+        if (view.locked) return emptyList()
+        val out = ArrayList<TodayItem>()
+        if (view.tiles.isNotEmpty()) out += TodayItem.Tiles(view.tiles)
+        view.cards.filter { it.end != true }.forEach { out += TodayItem.Card(it) }
+        for (s in view.sections) {
+            val rows = s.rows.filter { !hidden(it.id, s.id) }
+            val open = if (s.folded == true) s.id in opened else s.id !in closed
+            if (s.title != null) out += TodayItem.Heading(s, open)
+            if (!open) continue
+            s.hint?.let { out += TodayItem.Hint(s.id, it) }
+            rows.forEach { out += TodayItem.Row(it, s.id, s.reorderable) }
+            s.more?.takeIf { it > 0 }?.let { out += TodayItem.More(s.id, it) }
+        }
+        view.empty?.let { out += TodayItem.Empty(it) }
+        view.cards.filter { it.end == true }.forEach { out += TodayItem.Card(it) }
+        return dedupe(out)
+    }
+
+    /** Keys stay unique, as the lazy list needs: a repeated card or row keeps its first place. */
+    private fun dedupe(items: List<TodayItem>): List<TodayItem> {
+        val seen = HashSet<String>()
+        return items.filter { seen.add(it.key) }
+    }
+
+    /** Whether sending [intent] takes its rows out of the section they are in until the view agrees. */
+    fun leaves(intent: ShellTaskIntent): Boolean = intent.action in LEAVING
+
+    private val LEAVING = setOf("complete", "delete", "reschedule", "clear-date")
+}
+
+/**
+ * The optimistic overlay (native-today-android D3): a row a person completed, deleted or moved
+ * leaves its section at once, before the web app's view says so. The overlay drops an entry when
+ * a view no longer lists the row in that section (confirmed), when the intent failed
+ * (contradicted: the row comes back), or after [RESTORE_MS] (timed out: the view is the truth).
+ */
+class Overlay(private val now: () -> Long) {
+    private class Entry(val section: String, val at: Long, var sent: String? = null)
+    private val hidden = LinkedHashMap<String, Entry>()
+
+    /** Rows hidden now, for the list. */
+    fun hides(id: String, section: String): Boolean {
+        val e = hidden[id] ?: return false
+        return e.section == section && now() - e.at < RESTORE_MS
+    }
+
+    /** Takes [ids] out of [section] for intent [token] (an id the caller chooses per send). */
+    fun hide(ids: List<String>, section: String, token: String) {
+        val at = now()
+        for (id in ids) hidden[id] = Entry(section, at, token)
+    }
+
+    /** The web app refused intent [token]: its rows come back. */
+    fun failed(token: String) {
+        hidden.entries.removeAll { it.value.sent == token }
+    }
+
+    /** A new view: rows it no longer lists in their section are confirmed; old entries time out. */
+    fun viewed(view: ShellListView) {
+        val t = now()
+        val listed = HashMap<String, MutableSet<String>>()
+        for (s in view.sections) for (r in s.rows) listed.getOrPut(r.id) { HashSet() } += s.id
+        hidden.entries.removeAll { (id, e) -> t - e.at >= RESTORE_MS || listed[id]?.contains(e.section) != true }
+    }
+
+    /** Drops what timed out; true when a row came back (the list draws again). */
+    fun expire(): Boolean {
+        val t = now()
+        return hidden.entries.removeAll { t - it.value.at >= RESTORE_MS }
+    }
+
+    val size: Int get() = hidden.size
+
+    companion object {
+        /** A row the view still lists after this long comes back (design, "the 10-second restore"). */
+        const val RESTORE_MS = 10_000L
+    }
+}

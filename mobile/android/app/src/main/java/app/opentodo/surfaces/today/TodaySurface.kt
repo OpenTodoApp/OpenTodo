@@ -1,0 +1,163 @@
+package app.opentodo.surfaces.today
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.opentodo.SurfaceChannel
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellIntentResult
+import app.opentodo.contract.ShellListView
+import app.opentodo.contract.ShellNavigate
+import app.opentodo.contract.ShellRowAction
+import app.opentodo.contract.ShellTaskIntent
+import app.opentodo.kit.Undo
+import org.json.JSONObject
+
+/** A toast: the web app's words for a change, and the token that undoes it. */
+data class TodayToast(val message: String, val undo: String?, val serial: Long)
+
+/**
+ * The native Today's state and its way to the web app (native-today-android D2, D3): it
+ * subscribes to the `today` view while shown, sends each action's `task` intent as the view
+ * prepared it, keeps the optimistic overlay and shows the answer's toast. It decides nothing
+ * about tasks: every word and every intent comes from the view.
+ */
+class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptimeMillis() }) {
+    var view by mutableStateOf<ShellListView?>(null)
+        private set
+    /** Bumped when the overlay changes what is drawn. */
+    var revision by mutableIntStateOf(0)
+        private set
+    var toast by mutableStateOf<TodayToast?>(null)
+        private set
+    var syncing by mutableStateOf(false)
+        private set
+    /** Folded sections the person opened, and open ones they folded, on this device while shown. */
+    var opened by mutableStateOf(emptySet<String>())
+        private set
+    var closed by mutableStateOf(emptySet<String>())
+        private set
+
+    /** The web app has no `today` view (an older server): the frame keeps the web Today. */
+    var unavailable by mutableStateOf(false)
+        private set
+    /** Called when the view arrives or the web app refuses it, so the frame can show or hide the screen. */
+    var changed: () -> Unit = {}
+    /** Called before a page opens over the screen: the frame keeps a picture of it to slide over. */
+    var leaving: () -> Unit = {}
+
+    val overlay = Overlay(now)
+    private var channel: SurfaceChannel? = null
+    private var sub: String? = null
+    private var serial = 0L
+
+    /** A new channel (a new web view): the view is asked again once shown. */
+    fun attach(ch: SurfaceChannel?) {
+        if (ch === channel) return
+        stop()
+        channel = ch
+        view = null
+        unavailable = false
+    }
+
+    /** Shown: the view follows the web app's data. */
+    fun start() {
+        val ch = channel ?: return
+        if (sub != null) return
+        sub = ch.subscribe(VIEW, onFailed = {
+            sub = null
+            unavailable = true
+            changed()
+        }) { d -> received(d) }
+    }
+
+    /** Hidden: no view is sent while nothing draws it. */
+    fun stop() {
+        sub?.let { channel?.unsubscribe(it) }
+        sub = null
+    }
+
+    /** A value of the `today` view; one this build cannot read keeps the last one. */
+    fun received(d: JSONObject) {
+        val v = try { ShellListView.fromJson(d) } catch (e: ContractException) { return }
+        overlay.viewed(v)
+        view = v
+        revision++
+        changed()
+    }
+
+    /** Whether the screen can stand in for the web Today: a view came, and the account is not locked. */
+    val drawable: Boolean get() = !unavailable && view?.locked == false
+
+    fun hides(id: String, section: String): Boolean = overlay.hides(id, section)
+
+    /** Sends [action]'s intent; [section] is where its row stands, for the overlay. */
+    fun act(action: ShellRowAction, section: String? = null) = send(action.task, section)
+
+    fun send(task: ShellTaskIntent, section: String? = null) {
+        val ch = channel ?: return
+        val token = "i${++serial}"
+        if (section != null && TodayModel.leaves(task)) {
+            overlay.hide(task.ids, section, token)
+            revision++
+        }
+        ch.intent(TASK, task.toJson()) { a -> answered(token, a) }
+    }
+
+    private fun answered(token: String, a: SurfaceChannel.Answer) {
+        when (a) {
+            is SurfaceChannel.Answer.Failed -> {
+                overlay.failed(token)
+                revision++
+            }
+            is SurfaceChannel.Answer.Data -> {
+                val r = a.data?.let { try { ShellIntentResult.fromJson(it) } catch (e: ContractException) { null } }
+                val message = r?.message
+                if (!message.isNullOrEmpty()) toast = TodayToast(message, r.undo, ++serial)
+            }
+        }
+    }
+
+    /** The toast's Undo: the answer's token back to the web app. */
+    fun undo(t: TodayToast) {
+        val ch = channel ?: return
+        t.undo?.let { Undo.send(ch, it) }
+        if (toast?.serial == t.serial) toast = null
+    }
+
+    fun toastGone(t: TodayToast) {
+        if (toast?.serial == t.serial) toast = null
+    }
+
+    /** Opens a route in the web app (a row, a tile, a card): the frame pushes its page. */
+    fun open(route: String) {
+        leaving()
+        channel?.intent(NAVIGATE, ShellNavigate(route = route).toJson()) {}
+    }
+
+    /** The pull: the web app syncs, and the view follows. */
+    fun sync() {
+        val ch = channel ?: return
+        if (syncing) return
+        syncing = true
+        ch.intent(SYNC) { syncing = false }
+    }
+
+    fun toggle(section: String, folded: Boolean, open: Boolean) {
+        if (folded) opened = if (open) opened - section else opened + section
+        else closed = if (open) closed + section else closed - section
+    }
+
+    /** Drops overlay entries that timed out; called on a timer while shown. */
+    fun tick() {
+        if (overlay.expire()) revision++
+    }
+
+    companion object {
+        const val VIEW = "today"
+        const val TASK = "task"
+        const val NAVIGATE = "navigate"
+        const val SYNC = "sync"
+    }
+}

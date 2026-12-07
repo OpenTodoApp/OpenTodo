@@ -369,27 +369,6 @@ enum class ShellListTone(val wire: String) {
     }
 }
 
-/** What a `task` intent does (native-today-android D2), each through the function the web app's own row or menu calls: complete or reopen, set the date (`date`) or clear it, set the priority, delete, reorder among the section's rows (`before`/`after`), or open a web sheet over the native screen (`sheet`). */
-enum class ShellTaskAction(val wire: String) {
-    COMPLETE("complete"),
-    REOPEN("reopen"),
-    RESCHEDULE("reschedule"),
-    CLEAR_DATE("clear-date"),
-    PRIORITY("priority"),
-    DELETE("delete"),
-    REORDER("reorder"),
-    SHEET("sheet"),
-    ;
-
-    companion object {
-        /** The case for [wire], or null for a value this build does not know. */
-        fun fromWire(wire: String): ShellTaskAction? = entries.firstOrNull { it.wire == wire }
-
-        internal fun parse(v: Any?, at: String): ShellTaskAction =
-            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
-    }
-}
-
 /** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win). */
 enum class ShellSheet(val wire: String) {
     DATE("date"),
@@ -410,7 +389,7 @@ enum class ShellSheet(val wire: String) {
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 data class ShellTaskIntent(
-    val action: ShellTaskAction,
+    val action: String,
     val ids: List<String>,
     val date: String? = null,
     val priority: Long? = null,
@@ -421,7 +400,7 @@ data class ShellTaskIntent(
     val view: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
-        put("action", action.wire)
+        put("action", action)
         put("ids", org.json.JSONArray().also { a -> ids.forEach { a.put(it) } })
         date?.let { put("date", it) }
         priority?.let { put("priority", it) }
@@ -435,7 +414,7 @@ data class ShellTaskIntent(
     companion object {
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellTaskIntent = ShellTaskIntent(
-            action = ShellTaskAction.parse(ContractJson.need(o, "action", "ShellTaskIntent.action"), "ShellTaskIntent.action"),
+            action = ContractJson.str(ContractJson.need(o, "action", "ShellTaskIntent.action"), "ShellTaskIntent.action", 1, 40),
             ids = ContractJson.list(ContractJson.need(o, "ids", "ShellTaskIntent.ids"), "ShellTaskIntent.ids", 1000) { v, a -> ContractJson.str(v, a, 1, 200) },
             date = o.opt("date")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.date", 0, Int.MAX_VALUE, Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}\$")) },
             priority = o.opt("priority")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellTaskIntent.priority") },
@@ -711,6 +690,33 @@ data class ShellListEmpty(
     }
 }
 
+/** The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing. */
+data class ShellListWords(
+    val undo: String,
+    val menu: String,
+    val more: String,
+    val syncing: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("undo", undo)
+        put("menu", menu)
+        put("more", more)
+        put("syncing", syncing)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellListWords = ShellListWords(
+            undo = ContractJson.str(ContractJson.need(o, "undo", "ShellListWords.undo"), "ShellListWords.undo", 0, 60),
+            menu = ContractJson.str(ContractJson.need(o, "menu", "ShellListWords.menu"), "ShellListWords.menu", 0, 60),
+            more = ContractJson.str(ContractJson.need(o, "more", "ShellListWords.more"), "ShellListWords.more", 0, 120),
+            syncing = ContractJson.str(ContractJson.need(o, "syncing", "ShellListWords.syncing"), "ShellListWords.syncing", 0, 60),
+        )
+
+        fun parse(json: String): ShellListWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListWords"))
+    }
+}
+
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */
 data class ShellListView(
     val view: String,
@@ -721,6 +727,7 @@ data class ShellListView(
     val cards: List<ShellListCard>,
     val sections: List<ShellListSection>,
     val empty: ShellListEmpty? = null,
+    val words: ShellListWords,
     val locked: Boolean,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
@@ -732,6 +739,7 @@ data class ShellListView(
         put("cards", org.json.JSONArray().also { a -> cards.forEach { a.put(it.toJson()) } })
         put("sections", org.json.JSONArray().also { a -> sections.forEach { a.put(it.toJson()) } })
         empty?.let { put("empty", it.toJson()) }
+        put("words", words.toJson())
         put("locked", locked)
     }
 
@@ -746,6 +754,7 @@ data class ShellListView(
             cards = ContractJson.list(ContractJson.need(o, "cards", "ShellListView.cards"), "ShellListView.cards", 10) { v, a -> ShellListCard.fromJson(ContractJson.obj(v, a)) },
             sections = ContractJson.list(ContractJson.need(o, "sections", "ShellListView.sections"), "ShellListView.sections", 60) { v, a -> ShellListSection.fromJson(ContractJson.obj(v, a)) },
             empty = o.opt("empty")?.takeIf { it != JSONObject.NULL }?.let { ShellListEmpty.fromJson(ContractJson.obj(it, "ShellListView.empty")) },
+            words = ShellListWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellListView.words"), "ShellListView.words")),
             locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellListView.locked"), "ShellListView.locked"),
         )
 

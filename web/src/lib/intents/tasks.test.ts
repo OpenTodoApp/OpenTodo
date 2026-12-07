@@ -85,6 +85,8 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'reschedule', ids: [live] }, ctx())).toMatchObject({ error: 'invalid' })
     expect(await runTaskIntent({ action: 'priority', ids: [live], priority: 7 }, ctx())).toMatchObject({ error: 'invalid' })
     expect(await runTaskIntent({ action: 'reorder', ids: [live], before: 'x' }, ctx())).toMatchObject({ error: 'invalid' })
+    // An action from a later web app than the one answering.
+    expect(await runTaskIntent({ action: 'snooze', ids: [live] }, ctx())).toMatchObject({ error: 'invalid' })
     publishEncryption({ enabled: true, unlocked: false })
     expect(await runTaskIntent({ action: 'complete', ids: [live] }, ctx())).toEqual({ error: 'locked' })
     expect((await task(live)).completed_at).toBeFalsy()

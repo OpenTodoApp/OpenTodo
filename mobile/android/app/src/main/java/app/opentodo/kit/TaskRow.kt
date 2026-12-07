@@ -1,7 +1,7 @@
 package app.opentodo.kit
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +85,7 @@ object RowLook {
 /**
  * The phone's task row (`PhoneRow`): the check in a 48 dp target, the title on up to two lines
  * and one quiet line of at most four facts. A tap opens the task; the press shows the `selected`
- * fill once the tap is not a scroll (Compose waits the platform's tap timeout inside a scrolling
+ * fill once the tap is not a scroll; a hold calls [onHold] (Compose waits the platform's tap timeout inside a scrolling
  * list). Screen readers read the web app's name and get its actions.
  */
 @Composable
@@ -96,6 +96,8 @@ fun TaskRow(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit = {},
     pending: Boolean = false,
+    /** A hold on the row: its menu (native-today-android D3). */
+    onHold: (() -> Unit)? = null,
 ) {
     val kit = Kit.current
     val interaction = remember { MutableInteractionSource() }
@@ -111,7 +113,7 @@ fun TaskRow(
                 .weight(1f)
                 .fillMaxHeight()
                 .background(if (pressed) kit.color("selected") else kit.color("canvas").copy(alpha = 0f))
-                .clickable(interaction, indication = null, onClick = onOpen)
+                .combinedClickable(interaction, indication = null, onLongClick = onHold, onClick = onOpen)
                 .semantics(mergeDescendants = true) {
                     contentDescription = row.accessibleName
                     customActions = row.actions.map { a -> CustomAccessibilityAction(a.label) { onAction(a.id); true } }
