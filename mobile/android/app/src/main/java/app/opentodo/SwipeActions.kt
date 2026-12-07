@@ -385,12 +385,40 @@ object SwipeActions {
                 window.addEventListener('pointercancel', onUp, true);
               }, true);
 
-              // Settings entry inside Settings -> General -> Tasks and Settings -> Appearance -> Task details.
+              // Settings entry inside Settings -> Appearance overview (with icon), plus General -> Tasks & Appearance -> Task details.
+              function mountOverviewRow() {
+                var nav = document.querySelector('nav[data-settings-overview-list="appearance"]');
+                if (!nav || nav.querySelector('[data-opentodo-swipe-overview]')) return;
+                var ul = nav.querySelector('ul');
+                if (!ul) return;
+                var li = document.createElement('li');
+                li.setAttribute('data-opentodo-swipe-overview', '1');
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'flex min-h-11 w-full items-center gap-3 rounded-control px-1 py-2 text-left text-body hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus';
+                btn.innerHTML =
+                  '<span class="shrink-0 text-muted" aria-hidden="true">' +
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' +
+                  '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></span>' +
+                  '<span class="min-w-0 flex-1 font-medium text-default"></span>' +
+                  '<span class="user-text max-w-[45%] truncate text-meta text-muted" data-opentodo-swipe-status="1"></span>' +
+                  '<span class="shrink-0 text-faint" aria-hidden="true">' +
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' +
+                  '<path d="m9 18 6-6-6-6"/></svg></span>';
+                btn.children[1].textContent = $qTitle;
+                btn.children[2].textContent = curStatus;
+                btn.addEventListener('click', function () {
+                  try { window.opentodoNative && window.opentodoNative.postMessage(JSON.stringify({ method: 'openSwipeActions', args: [] })); } catch (e) {}
+                });
+                li.appendChild(btn);
+                ul.appendChild(li);
+              }
               function shouldShowSettings() {
                 var p = location.pathname || '';
                 return p.indexOf('/settings/general/tasks') === 0 || p.indexOf('/settings/appearance/task-details') === 0;
               }
               function mountSettings() {
+                mountOverviewRow();
                 if (!shouldShowSettings()) return;
                 if (document.querySelector('[data-opentodo-swipe-settings]')) return;
                 var anchor = document.querySelector('[data-settings-card]');
