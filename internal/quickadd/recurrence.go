@@ -137,8 +137,14 @@ func patternAt(tokens []token, k int, v *Vocab) *recPattern {
 		return &recPattern{all, "weekday", false}
 	}
 	count := 0
-	if t := tok(tokens, k); t != nil && count3RE.MatchString(t.norm) {
-		count, _ = strconv.Atoi(t.norm)
+	if t := tok(tokens, k); t != nil {
+		number := t.norm
+		if v.DottedIntervalCounts && anyUnitAt(tokens, k+1, v) {
+			number = strings.TrimSuffix(number, ".")
+		}
+		if count3RE.MatchString(number) {
+			count, _ = strconv.Atoi(number)
+		}
 	}
 	skip := 0
 	if count > 0 {
@@ -151,10 +157,8 @@ func patternAt(tokens []token, k int, v *Vocab) *recPattern {
 		}
 		// "[N] weeks on <weekdays>" (quick-add-weekday-recurrence D1).
 		if unit == "week" {
-			if on := phraseAt(tokens, k+n, v.WeekOnWords); on > 0 {
-				if ln, days := weekdayListAt(tokens, k+n+on, v); ln > 0 {
-					return &recPattern{n + on + ln, text + " on " + days, false}
-				}
+			if on, days := weeksOnAt(tokens, k+n, v); on > 0 {
+				return &recPattern{n + on, text + " on " + days, false}
 			}
 		}
 		return &recPattern{n, text, false}
@@ -236,6 +240,19 @@ func countWeekdayAt(tokens []token, k int, v *Vocab) int {
 	return 0
 }
 
+// weeksOnAt reads weekdays following a week interval, with an optional prefix
+// when the vocabulary allows bare weekdays (Latvian).
+func weeksOnAt(tokens []token, k int, v *Vocab) (int, string) {
+	on := phraseAt(tokens, k, v.WeekOnWords)
+	if on == 0 && !v.BareWeekdaysAfterWeeks {
+		return 0, ""
+	}
+	if n, days := weekdayListAt(tokens, k+on, v); n > 0 {
+		return on + n, days
+	}
+	return 0, ""
+}
+
 // everyOtherAt reads "every other" with a unit or a weekday at token i
 // (quick-add-month-and-every-other D3): "every other week" is every 2 weeks,
 // "every other friday" every 2 weeks on Friday, so the rule keeps its weekday
@@ -245,6 +262,11 @@ func countWeekdayAt(tokens []token, k int, v *Vocab) int {
 func everyOtherAt(tokens []token, i int, v *Vocab) (int, string) {
 	noun := func(k int) (int, string) {
 		if n, unit := recUnitAt(tokens, k, v); n > 0 {
+			if unit == "week" {
+				if on, days := weeksOnAt(tokens, k+n, v); on > 0 {
+					return n + on, "2 weeks on " + days
+				}
+			}
 			return n, "2 " + unit + "s"
 		}
 		if wd := weekdayPluralAt(tokens, k, v); wd >= 0 {
