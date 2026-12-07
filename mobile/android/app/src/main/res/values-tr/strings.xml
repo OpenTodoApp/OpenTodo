@@ -109,4 +109,9 @@
         <item quantity="one">%d görev</item>
         <item quantity="other">%d görev</item>
     </plurals>
+    <string name="widget_theme_title">Widget görünümü</string>
+    <string name="widget_theme_label">Tema</string>
+    <string name="widget_theme_system">Sistem</string>
+    <string name="widget_theme_light">Açık</string>
+    <string name="widget_theme_dark">Koyu</string>
 </resources>
