@@ -6,9 +6,9 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.17.1] - 2026-12-07
+## [1.17.2] - 2026-12-07
 
-**All workspaces** shows Today, Upcoming and the Calendar across your workspaces, the Inbox takes sections, a custom field can apply to every project, and `&name` in quick add assigns the task as you add it. Each device chooses which notifications it gets, habits can remind you several times a day, and repeating tasks and habits remind you again after a missed day. Quick add understands Russian, sign-in with Authelia 4.39 and later works on the first try, the Android app gets a Project widget, and service desks arrive as a preview for server owners. New iPhone and Android apps come with this release: they fix light-mode status icons on iPhone and the microphone in Android's quick add, and carry the groundwork for their native screens. 1.17.0 was tagged but never published; 1.17.1 is the first 1.17 release.
+**All workspaces** shows Today, Upcoming and the Calendar across your workspaces, the Inbox takes sections, a custom field can apply to every project, and `&name` in quick add assigns the task as you add it. Each device chooses which notifications it gets, habits can remind you several times a day, and repeating tasks and habits remind you again after a missed day. Quick add understands Russian, sign-in with Authelia 4.39 and later works on the first try, the Android app gets a Project widget, and service desks arrive as a preview for server owners. New iPhone and Android apps come with this release: they fix light-mode status icons on iPhone and the microphone in Android's quick add, and carry the groundwork for their native screens. 1.17.0 and 1.17.1 were tagged but never published; 1.17.2 is the first 1.17 release.
 
 ### Upgrade notes
 
@@ -2434,8 +2434,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.1...HEAD
-[1.17.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...v1.17.1
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.2...HEAD
+[1.17.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...v1.17.2
 [1.16.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.13.3...v1.14.0

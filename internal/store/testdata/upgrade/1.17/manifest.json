@@ -1,12 +1,12 @@
 {
-  "version": "1.17.1",
+  "version": "1.17.2",
   "source": {
     "ref": "HEAD",
-    "commit": "ffe54eb791906d1934f408d8e2f101d3e392224f",
+    "commit": "5c545f210f34193f250dea4c949bc6666dbeb8ff",
     "built_with": "go1.27.4",
     "how": "scripts/release/upgrade-fixture.sh"
   },
-  "created_at": 1796631867008,
+  "created_at": 1796638576314,
   "owner": {
     "email": "owner@example.com",
     "name": "Owner",
@@ -17,34 +17,34 @@
     "name": "Member",
     "password": "upgrade fixture password two"
   },
-  "token": "ot_8Uj3tpoAxvax-S8__VD-MqTHDBG-0jACDHkRE8xPAjM",
+  "token": "ot_Y2ihz8UvhKtnIYMn9yphUSq-OTlCN0J6tLxeDkkxr5o",
   "ids": {
     "labels": [
-      "1667d07b-e9c6-4cad-b9da-125bc0d58397",
-      "5b829da7-761a-42c0-aa46-5928e10ab2f4"
+      "f775ca9b-0c5c-487f-9bf9-2b0e42e9c277",
+      "714dc2c1-e2c9-4c9b-8db9-7b6f5072f51a"
     ],
     "projects": [
-      "4573f901-81cf-42eb-93c3-267cd54ea7bf",
-      "38bc89f1-3623-4bcb-bfed-1f816571155a"
+      "95c769f9-e497-417d-8b6b-348fb1682d2a",
+      "f212ee80-d22f-4a17-8465-f7a255e172e5"
     ],
     "sections": [
-      "7c56dee4-8da1-481a-bb74-dca5bc261aa0",
-      "4590903f-72d7-4b0a-8179-579daf1ed7eb"
+      "e453ad3b-1d81-4145-9174-04f8b310e8e9",
+      "e6eb3024-3a54-4703-a3c2-54db17763330"
     ],
-    "shared": "38bc89f1-3623-4bcb-bfed-1f816571155a",
+    "shared": "f212ee80-d22f-4a17-8465-f7a255e172e5",
     "tasks": [
-      "68b7a0d4-610b-483f-aa8b-61cf446958ed",
-      "0e2b4d5b-7e9b-498b-9a4c-cdf4d78f8928",
-      "4a9ade83-0d33-48d7-a67d-a621f55f67b7",
-      "c01be86d-7be2-4b2d-ad4a-718ec35e087e",
-      "eebaecc5-964f-4783-a86b-a8f8ab4684dd",
-      "a731e6be-f6cb-4cee-b48a-349d7048edb7",
-      "9bad198f-a3fd-4325-ba59-6a6a31787013"
+      "f7cdb178-06ce-471c-942f-33fe8576f8e8",
+      "fb4de823-36ef-427c-8776-78fd758118da",
+      "8238f6f2-04c9-420c-8718-2d92605dcb9b",
+      "afb11da5-04a7-495d-b8ea-97be073f5d54",
+      "5de01a32-ae34-43ec-98ff-a50178aeaa2a",
+      "7b9b0660-bdae-4f15-8764-28428c01cb75",
+      "91a4ef40-2996-4946-9d78-830efed335db"
     ],
-    "attachment": "7c628a60-0be9-43fe-aaa1-232865a8468d"
+    "attachment": "2dad93be-b150-4379-bbb0-d8f6f13e32ff"
   },
   "attachment": {
-    "id": "7c628a60-0be9-43fe-aaa1-232865a8468d",
+    "id": "2dad93be-b150-4379-bbb0-d8f6f13e32ff",
     "sha256": "65bd291e71718822959a61fbd34349420e84e0bb586ed2a551bf9142a229e928",
     "size": 46
   },
