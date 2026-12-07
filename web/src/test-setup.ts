@@ -10,6 +10,34 @@ import { teardown } from './test/teardown'
 // local edits past the timestamps it chose.
 beforeEach(resetModuleState)
 
+// A browser fires `selectionchange` only when the selection changed, and queues it
+// (https://w3c.github.io/selection-api/#selectionchange-event). happy-dom fires it
+// synchronously on every Selection.collapse() or extend(), changed or not. ProseMirror
+// writes a range as collapse() then extend(), so it read its own half-written selection
+// back, wrote the range again, and recursed until the stack overflowed (prosemirror-view
+// 1.43.1 on). Fire it as a browser does.
+if (typeof document !== 'undefined') {
+  const dispatch = document.dispatchEvent.bind(document)
+  const selection = document.getSelection()
+  const at = () => [selection?.anchorNode, selection?.anchorOffset, selection?.focusNode, selection?.focusOffset]
+  let last = at()
+  let queued = false
+  document.dispatchEvent = (event: Event) => {
+    if (event.type !== 'selectionchange') return dispatch(event)
+    const now = at()
+    if (now.every((v, i) => v === last[i])) return true
+    last = now
+    if (!queued) {
+      queued = true
+      queueMicrotask(() => {
+        queued = false
+        dispatch(new Event('selectionchange'))
+      })
+    }
+    return true
+  }
+}
+
 // No test reaches the network (OpenSpec web-lint-and-test-hygiene). Unless a test
 // mocks fetch itself (vi.stubGlobal('fetch', ...), vi.spyOn(globalThis, 'fetch')),
 // a request rejects, is recorded, and fails the test that made it, naming the URL.
