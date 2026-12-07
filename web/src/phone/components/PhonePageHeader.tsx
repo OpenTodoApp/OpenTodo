@@ -37,7 +37,9 @@ export function PhonePageHeader({ title, meta, subtitle, leading, actions, barAc
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  const lead: ReactNode = meta ?? subtitle
+  // A bare count ("7", "2/6") under a large title says nothing a phone needs: the list shows it (header-diet).
+  const given: ReactNode = meta ?? subtitle
+  const lead: ReactNode = (typeof given === 'number' || (typeof given === 'string' && /^[\d\s/]+$/.test(given))) ? null : given
   const progress = use(BarProgressContext)
   return (
     <>

@@ -67,7 +67,7 @@ export const SETTINGS_COPY = {
     options: {
       lists: { label: msg('Simple lists'), description: msg('Just your tasks and lists, nothing else.') },
       companion: { label: msg('Lists with method hints'), description: msg("Same sidebar, plus a hint on each screen's purpose.") },
-      first: { label: msg('Full Open Loops method'), description: msg('A home page for the method and a daily check-in.') },
+      first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
     },
     rows: {
       guide: { label: msg('Start guide'), description: msg('Add a first task, choose how you work, install the app.') },
@@ -82,7 +82,12 @@ export const SETTINGS_COPY = {
       habits: { label: msg('Habits'), description: msg('A Habits screen, a strip in Today and a thread of the last seven days.') },
       // Energy levels (task-energy D3): synced user_prefs.energy, off by default in every mode.
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
+      // Billing (billable-tasks D3, D6): synced user_prefs.billing, off by default; the snippets row shows while it is on.
+      billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
+      snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       // Formatting button (notes-toolbar-desktop D4): synced user_prefs.formatting_toggle, on by default.
+      // Unlinked mentions (GitHub issue #2246): synced user_prefs.unlinked_mentions, on by default.
+      unlinked: { label: msg('Unlinked mentions'), description: msg('Notes that name a task, note or project without linking it, below Linked references.') },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.') },
     },
   },
@@ -205,6 +210,7 @@ export const SETTINGS_COPY = {
       haptics: { label: msg('Haptic feedback'), description: msg('A short vibration when you complete a task or pick one up with a long press.') },
       completionSound: { label: msg('Task completion sound'), description: msg('Play a short sound when you complete a task.') },
       zoom: { label: msg('Allow pinch zoom'), description: msg('Pinch to zoom the app on this device. Turn it off for a more app-like feel.') },
+      nativeScreens: { label: msg('Native screens (beta)'), description: msg('The app draws the tab bar and page transitions itself, on this device.') },
     },
   },
   sidebar: {
@@ -332,6 +338,8 @@ export const SETTINGS_COPY = {
       mode: { label: msg('Timer mode'), description: msg('Pomodoro alternates work and breaks, Flowtime counts up, Countdown runs a set length.') },
       work: { label: msg('Work session'), description: msg('Pomodoro work length in minutes') },
       shortBreak: { label: msg('Short break') },
+      // Flowtime's break ratio (GitHub issue #2130): synced user_prefs.focus_flow_ratio, 1:5 by default.
+      flowRatio: { label: msg('Flowtime break'), description: msg('One minute of break for this many minutes of work.') },
       longBreak: { label: msg('Long break') },
       longEvery: { label: msg('Long break after'), description: msg('Work sessions before a long break') },
       autoBreaks: { label: msg('Start breaks automatically') },
@@ -354,9 +362,14 @@ export const SETTINGS_COPY = {
     rows: {
       device: { label: msg('This device') },
       titles: { label: msg('Include task titles'), description: msg('Off: the push carries only encrypted ids and this device adds the title.') },
-      // assignee-notifications: pushes about other people's changes to tasks assigned to you.
+      // push-categories: one row per category, in the order of the delivery channels' events.
+      reminder: { label: msg('Reminders') },
       assigned: { label: msg('Assigned to me') },
+      mentioned: { label: msg('Mentions') },
+      unblocked: { label: msg('Ready to start') },
       status: { label: msg('Completed or reopened') },
+      page: { label: msg('Task page replies') },
+      routine: { label: msg('Routine notices') },
       // A native shell's rows (native-shells): no push service, the app schedules reminders.
       shell: { label: msg('Notifications through the app'), description: msg('Reminders are scheduled on this phone and shown without a push service.') },
       shellTitles: { label: msg('Include task titles'), description: msg('Off: reminders read "Reminder" until you open the app. Never with encryption.') },
@@ -532,6 +545,7 @@ export const SETTINGS_COPY = {
       x: { label: msg('Follow on X'), description: msg('Releases and what is being built, on X.') },
       source: { label: msg('Source code'), description: msg('A star on GitHub helps other people find it.') },
       welcome: { label: msg('Welcome note'), description: msg('The thank-you shown the first time you opened this server.') },
+      channel: { label: msg('Native channel'), description: msg('Dropped messages: {list}') },
     },
   },
   // Settings → About → What's new (OpenSpec whats-new): the card's copy; its entries are English.
@@ -838,6 +852,7 @@ export const SETTINGS_COPY = {
     rows: {
       auto: { label: msg('Archive automatically'), description: msg('Archive projects after 30 days without open tasks. Each device keeps its own setting.') },
       archived: { label: msg('Archived projects'), description: msg('Listed on the All projects page, where each can be restored.') },
+      fields: { label: msg('Fields'), description: msg('Fields every project of yours has, in every workspace.') },
     },
   },
 

@@ -1,15 +1,15 @@
-// Tap to place from the planning list (OpenSpec plan-list-tap-to-place). Where the panel
-// slot covers the calendar, a tap on a list task starts the usual placement (D1), the
-// list steps aside (D2), a tap on an empty time places the task there (D3), and this
-// bar names the task with Cancel (D4). From 1024 px nothing here runs (D5).
+// Tap to place from the planning list (OpenSpec plan-list-tap-to-place D1, D3–D5). Where
+// the list and the grid share a phone screen, a tap on a list task starts the usual
+// placement, a tap on an empty time places the task there, and this bar names the task
+// with Cancel; the list stays in its half throughout (phone-split-planning D3). From
+// 900 px nothing here runs.
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { t } from '../../lib/i18n'
 import { Button, useMediaQuery } from '../../ui'
-import { closePanel, SPLIT_QUERY } from '../panel'
+import { SPLIT_QUERY } from '../panel'
 import { isEmptyPlace } from './addHere'
-import { openPlanPanel } from './PlanPanel'
 
-/** Whether a tap on a list task places it: the list covers the calendar and the view shows times. */
+/** Whether a tap on a list task places it, and the list shares the page with the grid: below 900 px in a view that shows times. */
 export function useTapToPlace(gridShown: boolean): boolean {
   const beside = useMediaQuery(SPLIT_QUERY)
   return !beside && gridShown
@@ -17,7 +17,7 @@ export function useTapToPlace(gridShown: boolean): boolean {
 
 /**
  * The tap placement of a calendar view: `start(id)` begins the usual placement and says
- * whether it did; then the list steps aside (D2) and taps on a day place the task (D3).
+ * whether it did; then taps on a day place the task (D3) while the list stays in its half.
  */
 export function useTapPlace(gridShown: boolean, placing: boolean, start: (id: string) => boolean, place: (date: string, at: number) => void) {
   const enabled = useTapToPlace(gridShown)
@@ -25,7 +25,7 @@ export function useTapPlace(gridShown: boolean, placing: boolean, start: (id: st
   return {
     tapping: tapping && placing,
     end: () => setTapping(false),
-    onTap: enabled ? (id: string) => { if (!start(id)) return; setTapping(true); closePanel() } : undefined,
+    onTap: enabled ? (id: string) => { if (start(id)) setTapping(true) } : undefined,
     onTapTime: tapping && placing ? place : undefined,
   }
 }
@@ -35,8 +35,8 @@ export interface PlaceFrom { id: string; next: string | null; placed: boolean; t
 
 /**
  * When a placement from the planning list ends, focus goes back to the list: to the next
- * task after it was placed, to the same one after Escape. A tap placement first brings
- * the list back (D2), so focus waits a frame for it.
+ * task after it was placed, to the same one after Escape or Cancel; a tap placement also
+ * ends its bar.
  */
 export function usePlacementReturn(placing: unknown, placeFrom: RefObject<PlaceFrom | null>, scroller: RefObject<HTMLElement | null>, endTap: () => void) {
   const end = useRef(endTap)
@@ -45,17 +45,11 @@ export function usePlacementReturn(placing: unknown, placeFrom: RefObject<PlaceF
     const from = placeFrom.current
     if (placing || !from) return
     placeFrom.current = null
-    const focusBack = () => {
-      const list = document.querySelector('[data-panel-frame="calendar-plan"]')
-      const item = (id: string | null) => (id ? list?.querySelector<HTMLElement>(`[data-tray-task="${id}"]`) : null)
-      const back = (from.placed ? item(from.next) ?? item(from.id) : item(from.id)) ?? list?.querySelector<HTMLElement>('[data-tray-task]') ?? scroller.current
-      back?.focus({ preventScroll: true })
-    }
-    if (!from.tap) return focusBack()
-    end.current()
-    openPlanPanel()
-    const frame = requestAnimationFrame(focusBack)
-    return () => cancelAnimationFrame(frame)
+    if (from.tap) end.current()
+    const list = document.querySelector('[data-panel-frame="calendar-plan"]')
+    const item = (id: string | null) => (id ? list?.querySelector<HTMLElement>(`[data-tray-task="${id}"]`) : null)
+    const back = (from.placed ? item(from.next) ?? item(from.id) : item(from.id)) ?? list?.querySelector<HTMLElement>('[data-tray-task]') ?? scroller.current
+    back?.focus({ preventScroll: true })
   }, [placing, placeFrom, scroller])
 }
 

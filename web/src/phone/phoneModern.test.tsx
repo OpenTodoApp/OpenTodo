@@ -2,7 +2,7 @@
 // Today at a glance and Upcoming's week (OpenSpec change phone-modern-look, design D2):
 // what the tiles count, which task Up next opens, and the days the strip offers.
 import { describe, expect, it, vi } from 'vitest'
-import { addDaysISO } from '../lib/dates'
+import { addDaysISO, setDateTime } from '../lib/dates'
 import type { Task } from '../lib/types'
 import { click, render } from '../ui/test-utils'
 import { glanceOf, TodayGlance } from './components/TodayGlance'
@@ -55,6 +55,18 @@ describe('Today at a glance', () => {
 })
 
 describe('Upcoming\'s week', () => {
+  it('Up next shows its time in the 12-hour format when that is chosen (#2425)', async () => {
+    setDateTime({ date_format: 'day-month', time_format: '12h', week_start: 'mon' }, { order: 'DM', hour12: true, weekStart: 1 })
+    try {
+      const at = new Date(`${TODAY}T08:00:00`).getTime()
+      const r = await render(<TodayGlance listed={[task('a', { due: { date: TODAY, time: '19:15' } }), task('b', { due: { date: TODAY } })]} all={[]} late={0} today={TODAY} onLate={() => {}} at={at} />)
+      expect(r.container.querySelector('[data-glance-time]')!.textContent).toMatch(/^7:15\s?PM$/)
+      await r.unmount()
+    } finally {
+      setDateTime({ date_format: 'system', time_format: 'system', week_start: 'system' })
+    }
+  })
+
   it('offers the next seven days, with dots for their tasks, and only a day with tasks can be chosen', async () => {
     const onDay = vi.fn()
     const tomorrow = addDaysISO(TODAY, 1)

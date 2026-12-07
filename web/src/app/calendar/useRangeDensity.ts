@@ -4,7 +4,8 @@
 import { useCallback, useMemo } from 'react'
 import { calendarTasks, eventsByDay } from '../../lib/calendar'
 import { addDaysISO, viewedTask } from '../../lib/dates'
-import { NO_TASKS, useLiveTasks } from '../../lib/liveTasks'
+import { NO_TASKS } from '../../lib/liveTasks'
+import { useCalendarLiveTasks } from '../../lib/allWorkspaces'
 import { useProjects } from '../../lib/localData'
 import { planSeries } from '../../lib/plan'
 import { slotCapacity, slotsByDate, useSlots } from '../../lib/slots'
@@ -30,7 +31,7 @@ export function useRangeEvents(from: string, to: string) {
 export function useRangeCounts(from: string, to: string, today: string, { colorBy = false }: { colorBy?: boolean } = {}) {
   const zone = useViewerZone()
   const projects = useProjects()
-  const rawTasks = useLiveTasks() ?? NO_TASKS
+  const rawTasks = useCalendarLiveTasks() ?? NO_TASKS
   const viewed = useMemo(() => rawTasks.map((task) => viewedTask(task, zone)), [rawTasks, zone])
   const viewedMap = useMemo(() => new Map(viewed.map((task) => [task.id, task])), [viewed])
   const chrome = useCalendarChrome(viewed, projects, { projections: true, colorBy })

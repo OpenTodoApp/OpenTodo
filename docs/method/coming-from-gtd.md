@@ -17,10 +17,10 @@ Open Loops is inspired by GTD (Getting Things Done) and keeps its core: capture 
 | Process, clarify | Clarify | triage <kbd>g</kbd> <kbd>p</kbd> |
 | Two-minute rule | Do it if it is quicker than filing it | <kbd>c</kbd> in triage |
 | Organize | Place | project, date, start date, Waiting, Someday |
-| Next actions | Next | the Next view <kbd>g</kbd> <kbd>Shift+N</kbd> |
+| Next actions | Next | Anytime with **First task per project** (<kbd>g</kbd> <kbd>n</kbd>) |
 | Contexts | Contexts | labels starting with `@` |
 | Waiting for | Waiting | assigned to someone else, or Blocked by |
-| Someday/maybe | Someday | <kbd>y</kbd> in triage, the Someday view |
+| Someday/maybe | Someday | <kbd>y</kbd> in triage, the Someday view on the Views page |
 | Tickler file | Later | a start date |
 | Calendar (hard landscape) | Scheduled | due dates, Today, Upcoming, the calendar |
 | Projects list | Projects | projects, and the review's project walk |

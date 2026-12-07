@@ -11,7 +11,7 @@ WEB_EXT := web-ext@10.7.0
 SKILL_ZIP := dist/opentodo-agent-skill.zip
 MCP_SKILL_ZIP := dist/opentodo-mcp-skill.zip
 
-.PHONY: assistant-eval news news-check brand-icons site-bundle all web server cli cli-release cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
+.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
 
 all: build
 
@@ -130,22 +130,38 @@ ios-archive:
 build: web server
 
 ## Layout check (mobile-layout): every screen and overlay at 360/390/768 px in
-## Chromium and WebKit against a throwaway server on :18080. Needs Playwright
-## (npm i -g playwright@1.56.1 && playwright install chromium webkit);
+## Chromium and WebKit against a throwaway server on a free port. Needs Playwright
+## (npm i -g playwright@$$(cat .playwright-version) && playwright install chromium webkit);
 ## ENGINES=chromium limits it to one engine.
 layout-check: build
-	@d=$$(mktemp -d); OPENTODO_DATA_DIR=$$d OPENTODO_ADDR=127.0.0.1:18080 ./bin/opentodo >$$d/server.log 2>&1 & pid=$$!; \
-	  for i in $$(seq 1 30); do curl -fsS 127.0.0.1:18080/healthz >/dev/null 2>&1 && break; sleep 0.3; done; \
-	  OPENTODO_URL=http://127.0.0.1:18080 node scripts/e2e-layout.mjs layout-report; s=$$?; kill $$pid; rm -rf $$d; exit $$s
+	node scripts/e2e-layout.mjs layout-report
 
 ## Safe-area check (GitHub issue 973): every screen and overlay of the layout check as
 ## the installed app on a phone with a Dynamic Island, portrait and landscape, with the
 ## insets emulated; fails when a control sits under the island, the home indicator or a
 ## rounded side. ENGINES=webkit sets the app's safe-area tokens instead.
 safe-area-check: build
-	@d=$$(mktemp -d); OPENTODO_DATA_DIR=$$d OPENTODO_ADDR=127.0.0.1:18080 ./bin/opentodo >$$d/server.log 2>&1 & pid=$$!; \
-	  for i in $$(seq 1 30); do curl -fsS 127.0.0.1:18080/healthz >/dev/null 2>&1 && break; sleep 0.3; done; \
-	  OPENTODO_URL=http://127.0.0.1:18080 node scripts/e2e-safe-area.mjs safe-area-report; s=$$?; kill $$pid; rm -rf $$d; exit $$s
+	node scripts/e2e-safe-area.mjs safe-area-report
+
+## See the app (ui-workbench): a seeded server on http://127.0.0.1:8090 (PREVIEW_PORT)
+## that keeps running; sign in as ada@example.com. `make shots` photographs its screens:
+## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
+## shots/; LIST=1 names the screens. Needs Playwright with Chromium.
+preview: build
+	node scripts/preview.mjs
+
+shots:
+	node scripts/shot.mjs
+
+## See the app (ui-workbench): a seeded server on http://127.0.0.1:8090 (PREVIEW_PORT)
+## that keeps running; sign in as ada@example.com. `make shots` photographs its screens:
+## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
+## shots/; LIST=1 names the screens. Needs Playwright with Chromium.
+preview: build
+	node scripts/preview.mjs
+
+shots:
+	node scripts/shot.mjs
 
 ## Interface audit (ux-audit-three-widths): every screen of scripts/ux-audit/screens.json
 ## at 360/768/1280 px, light and dark, English and German, against a throwaway server
@@ -174,7 +190,7 @@ storybook:
 ## new or changed baselines in web/src/ui/__screenshots__. Needs Playwright
 ## and @playwright/test $(PLAYWRIGHT_VERSION) installed globally (as CI does); override
 ## PLAYWRIGHT_NODE_PATH to use another install.
-PLAYWRIGHT_VERSION := 1.56.1
+PLAYWRIGHT_VERSION := $(shell cat .playwright-version)
 # The image CI's UI check runs in, pinned by digest (OpenSpec ci-release-gates).
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v$(PLAYWRIGHT_VERSION)-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
 PLAYWRIGHT_NODE_PATH ?= $(shell npm root -g)
@@ -353,12 +369,29 @@ deploy-check:
 release-prepare:
 	@test -n "$(VERSION)" || { echo "usage: make release-prepare VERSION=x.y.z"; exit 2; }
 	node scripts/release/prepare.mjs $(VERSION)
+	node scripts/bridge-contract.mjs --release
+
+## The bridge contract (mobile/contract/README.md): regenerates the TypeScript, Kotlin and Swift from the schema.
+bridge-contract:
+	node scripts/bridge-contract.mjs
+
+## The native kit's tokens (native-kit D1): Tokens.kt and Tokens.swift from web/src/index.css and the theme reference.
+tokens-native:
+	node scripts/tokens.mjs
 
 ## CI path filter cases, the shared Go toolchain (go.mod, Dockerfile, CI) and compose defaults;
 ## the Go/TypeScript contract index (docs/contracts.md);
-## the brand rasters rendered from the current brand.svg (sidebar-v2 D3).
+## the brand rasters rendered from the current brand.svg (sidebar-v2 D3);
+## the bridge contract's generator test and generated files (mobile/contract/README.md);
+## the native kit's tokens (native-kit D1).
 repo-check:
-	node --test scripts/repo-checks.test.mjs scripts/security-review.test.mjs scripts/brand-icons.test.mjs scripts/contracts.test.mjs scripts/bundle-budget.test.mjs scripts/release/play-upload.test.mjs scripts/release/appstore.test.mjs scripts/release/collect-assets.test.mjs scripts/release/check-public-image.test.mjs scripts/perf/budgets.test.mjs scripts/android-a11y.test.mjs scripts/accessibility.test.mjs scripts/release/accessibilityAudit.test.mjs
+	node --test scripts/bridge-contract.test.mjs
+	node scripts/bridge-contract.mjs --check
+	node --test scripts/tokens.test.mjs
+	node scripts/tokens.mjs --check
+	node --test scripts/native-parity.test.mjs scripts/contact-sheet.test.mjs
+	node scripts/native-parity.mjs
+	node --test scripts/lib/*.test.mjs scripts/repo-checks.test.mjs scripts/security-review.test.mjs scripts/brand-icons.test.mjs scripts/contracts.test.mjs scripts/bundle-budget.test.mjs scripts/release/play-upload.test.mjs scripts/release/appstore.test.mjs scripts/release/collect-assets.test.mjs scripts/release/check-public-image.test.mjs scripts/perf/budgets.test.mjs scripts/android-a11y.test.mjs scripts/accessibility.test.mjs scripts/release/accessibilityAudit.test.mjs
 
 ## The time benchmark of the performance budgets (docs/performance.md): builds the app,
 ## the server and the 10,000-task account, then measures every server, desktop and

@@ -10,23 +10,17 @@
 //   make build && node scripts/ux-audit/keyboard-flows.mjs [outdir]   (WIDTH=360 for a phone width)
 //
 // Exits 1 when a step fails, with a screenshot of that moment in outdir.
-import { spawn, execSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { launch, loadPlaywright, startServer } from '../lib/harness.mjs'
+import { seed } from './seed.mjs'
 const repo = new URL('../../', import.meta.url).pathname
 const out = process.argv[2] ?? 'keyboard-report'
 mkdirSync(out, { recursive: true })
-const pw = await import('playwright').catch(() => createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'))
-const { seed } = await import(join(repo, 'scripts/ux-audit/seed.mjs'))
-const port = 18000 + Math.floor(Math.random() * 900)
-const base = `http://127.0.0.1:${port}`
-const server = spawn(process.env.OPENTODO_BIN ?? join(repo, 'bin/opentodo'), [], { env: { ...process.env, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_DATA_DIR: mkdtempSync(join(tmpdir(), 'kbd-')) }, stdio: 'ignore' })
-process.on('exit', () => server.kill())
-for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/healthz')).ok) break } catch {} await new Promise((r) => setTimeout(r, 100)) }
+const pw = await loadPlaywright()
+const { base } = await startServer({ bin: process.env.OPENTODO_BIN ?? join(repo, 'bin/opentodo') })
 const ids = await seed({ base, pw })
-const browser = await pw.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const browser = await launch(pw)
 const results = []
 const width = Number(process.env.WIDTH ?? 1280)
 const ctx = await browser.newContext({ viewport: { width, height: 800 }, storageState: ids.storageState, locale: 'en-GB', timezoneId: 'UTC' })
@@ -134,5 +128,5 @@ await flow('the weekly review steps by keyboard', async () => {
   expect(found, 'no review step reachable by Tab')
 })
 writeFileSync(join(out, `keyboard-${width}.json`), JSON.stringify(results, null, 1))
-await browser.close(); server.kill()
+await browser.close()
 process.exit(results.every((r) => r.ok) ? 0 : 1)

@@ -140,6 +140,9 @@ type calendarPatch struct {
 	// ProjectCalendars replaces the project-to-calendar matches
 	// (calsync-project-calendars); {} is one calendar again.
 	ProjectCalendars *map[string]string `json:"project_calendars"`
+	// CalendarColors sets the colour of calendars by URL, "#rrggbb" or "" for
+	// the provider's again (GitHub issue #2180); calendars not named keep theirs.
+	CalendarColors *map[string]string `json:"calendar_colors"`
 	// EditEvents and AssistantEdits are the event edit options
 	// (calendar-event-edits D12).
 	EditEvents     *bool `json:"edit_events"`
@@ -248,6 +251,17 @@ func (s *Server) handlePatchCalendarConnection(w http.ResponseWriter, r *http.Re
 			return
 		}
 		changed = append(changed, "project_calendars")
+	}
+	if in.CalendarColors != nil {
+		if field, msg := calendarColorsError(c, *in.CalendarColors); field != "" {
+			writeFieldError(w, field, msg)
+			return
+		}
+		if err := s.calsync.Store.SetCalendarColors(ctx, c.ID, *in.CalendarColors); err != nil {
+			s.internal(w, err)
+			return
+		}
+		changed = append(changed, "calendar_colors")
 	}
 	if _, err := s.calsync.Store.Update(ctx, uid, c.ID, p); err != nil {
 		s.internal(w, err)
@@ -550,6 +564,23 @@ func reasonText(err error) string {
 		return e.Reason
 	}
 	return "internal_error"
+}
+
+// calendarColorsError checks chosen colours: each URL one of the connection's
+// calendars, each colour #rrggbb or "" to forget the choice.
+func calendarColorsError(c *calsync.Connection, m map[string]string) (string, string) {
+	if len(m) > maxProjectCalendars {
+		return "calendar_colors", "at most 200 calendars"
+	}
+	for url, color := range m {
+		if c.Calendar(url) == nil {
+			return "calendar_colors", "not one of the connection's calendars: " + url
+		}
+		if color != "" && !calsync.ValidColor(color) {
+			return "calendar_colors", "a colour is #rrggbb, or empty for the provider's"
+		}
+	}
+	return "", ""
 }
 
 // maxProjectCalendars bounds the matches of one connection.

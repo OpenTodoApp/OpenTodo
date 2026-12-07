@@ -11,6 +11,7 @@ import { applyOps, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, waitFor } from '../ui/test-utils'
 import { openTaskPanel, resetPanel } from './panel'
+import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { navigate } from './router'
 import { Shell } from './Shell'
 import { RESTORE_AFTER_MS } from './useScrollDirection'
@@ -289,6 +290,52 @@ describe('the tab bar while the list scrolls', () => {
     await waitFor(() => add()?.getAttribute('aria-label') === 'New note', 'the New note button')
     await act(async () => { add()!.click() })
     await waitFor(() => location.pathname === '/notes' && location.search === '?new=1' || location.pathname.startsWith('/notes/'), 'a new note started')
+    await r.unmount()
+  })
+})
+
+// Hosted in the native frame (native-chrome-android D3): the app draws the tab bar, the add
+// button and Back; the page leaves them out and answers the frame's taps.
+describe('hosted in the native frame', () => {
+  beforeEach(() => {
+    window.matchMedia = ((q: string) => ({
+      matches: /prefers-reduced-motion/.test(q) ? false : minWidthPx(q) <= width, media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+  })
+  afterEach(() => { setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 }); vi.useRealTimers() })
+
+  it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
+    const chrome: { shown: boolean; minimised: boolean; add: boolean }[] = []
+    const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('#content') && frameActions() !== null, 'the hosted shell')
+    expect(bar()).toBeNull()
+    expect(document.querySelector('[data-add-button]')).toBeNull()
+    expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('64px')
+
+
+    // The page's scroll still decides when the bar minimises; the frame is told.
+    const el = document.querySelector<HTMLElement>('#content')!
+    Object.defineProperty(el, 'scrollHeight', { value: 3000, configurable: true })
+    Object.defineProperty(el, 'clientHeight', { value: 600, configurable: true })
+    el.scrollTop = 80
+    await act(async () => { el.dispatchEvent(new Event('scroll')) })
+    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true })
+    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true })
+    await act(async () => { frameActions()!.tab('today', false) })
+    await waitFor(() => location.pathname === '/today', 'Today open')
+    await act(async () => { frameActions()!.openQuickAdd() })
+    await waitFor(() => !!document.querySelector('[role="dialog"]'), 'quick add open')
+    await key(document.querySelector('[role="dialog"]')!, 'Escape')
+    await waitFor(() => !document.querySelector('[role="dialog"]'), 'quick add closed')
+
+    // Native screens off: the page draws its own chrome again.
+    await act(async () => { setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 }) })
+    await waitFor(() => !!bar(), 'the web tab bar back')
+    expect(frameActions()).toBeNull()
+    offOut()
     await r.unmount()
   })
 })

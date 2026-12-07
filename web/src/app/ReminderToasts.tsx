@@ -77,9 +77,12 @@ export function ReminderToasts() {
 
   if (due.length === 0) return null
 
-  const act = async (d: DueReminder, what: SnoozeChoice | 'dismiss') => {
+  const act = async (d: DueReminder, what: SnoozeChoice | 'dismiss' | 'done') => {
     answered.current = true
-    if (what === 'dismiss') await dismissReminder(d.reminder.id)
+    // Done (GitHub issue #2467): the app's own completion, as on a system notification
+    // (reminder-done-action D1), so a repeating task moves to its next occurrence.
+    if (what === 'done') await applyReminderAction(d.reminder.id, 'done')
+    else if (what === 'dismiss') await dismissReminder(d.reminder.id)
     else await snoozeReminder(d.reminder.id, what)
     watcher.current?.poke()
   }
@@ -113,6 +116,8 @@ export function ReminderToasts() {
           {compact ? (
             <div className="mt-2 flex items-center gap-2">
               <p className="min-w-0 flex-1 truncate text-meta text-muted">{more > 0 && moreText}</p>
+              {/* Done first, as on a system notification; a new reminder's focus stays on harmless Snooze. */}
+              <Button size="sm" icon="check" data-reminder-done onClick={() => void act(d, 'done')}>{t('Done')}</Button>
               <Menu kind="menu" label={t('Snooze')} namedByContent trigger={t('Snooze')} triggerClassName="ui-btn ui-btn--secondary ui-btn--sm" triggerProps={{ 'data-reminder-first': '' }}>
                 {choices.map(([choice, label]) => <MenuItem key={choice} label={label} onSelect={() => void act(d, choice)} />)}
               </Menu>
@@ -120,6 +125,7 @@ export function ReminderToasts() {
             </div>
           ) : (
             <div className="mt-2 flex flex-wrap gap-1">
+              <Button size="sm" icon="check" className="px-2 py-0.5 text-meta" data-reminder-done onClick={() => void act(d, 'done')}>{t('Done')}</Button>
               {choices.map(([choice, label], c) => (
                 <Button key={choice} size="sm" className="px-2 py-0.5 text-meta" data-reminder-first={i + c === 0 ? '' : undefined} onClick={() => void act(d, choice)}>{label}</Button>
               ))}

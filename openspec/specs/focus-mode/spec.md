@@ -239,7 +239,7 @@ A break reminder SHALL be a personal setting, off by default, with a length in m
 
 #### Scenario: Take a break
 - **WHEN** the user picks "Take a break"
-- **THEN** the session's time entry stops, the Focus screen (when shown) runs the short break, and the count starts again after the break
+- **THEN** the session's time entry stops, the Focus screen (when shown) runs the break (in Flowtime, sized by its break ratio), and the count starts again after the break
 
 #### Scenario: Not now
 - **WHEN** the user picks "Not now" at 90 minutes
@@ -557,3 +557,14 @@ Ending a break by hand, from the screen or the pill, SHALL show the break's done
 #### Scenario: An entry tracked during the break
 - **WHEN** the user starts tracking a task with `y` during the break
 - **THEN** the pill shows that entry with its Stop control, as before
+
+### Requirement: Flowtime break ratio
+In Flowtime, a break SHALL last one minute for every N minutes of the work just done, rounded to whole minutes and at least one, where N is the person's **Flowtime break** setting, 1 to 6 (shown as 1:1 to 1:6), 5 by default. It SHALL be stored as the synced preference `user_prefs.focus_flow_ratio`, written offline first and converging by last-writer-wins; a missing or out-of-range value SHALL read as 5 and be kept. Focus settings SHALL offer the choice while the mode is Flowtime. Pomodoro and Countdown SHALL keep their own breaks.
+
+#### Scenario: A break for the work done
+- **WHEN** the Flowtime break is 1:3 and the user takes a break after 30 minutes of work
+- **THEN** the break runs 10 minutes
+
+#### Scenario: Default
+- **WHEN** a user who never changed the setting takes a break after 90 minutes of Flowtime work
+- **THEN** the break runs 18 minutes

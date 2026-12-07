@@ -827,6 +827,18 @@ body {
    at zero specificity in the base layer, so a utility still chooses another cursor that
    means something (cursor-grab, cursor-text, cursor-not-allowed, cursor-progress).
    A task row opens from its empty area, so it shows the hand too. */
+/* One focus ring (state-fixes): whatever has no ring of its own draws the token ring, never the
+   browser's black or white one; what a tap focused draws none (`data-tap`). Zero specificity in the
+   base layer, so a component's own ring (an inset one in a scroller, a field's border) still wins. */
+@layer base {
+  :where(:focus-visible) { outline: 2px solid var(--color-focus); }
+  /* A tab panel or a scroll region draws its ring inside its edge, never under the tabs above it or a neighbour. */
+  :where([role="tabpanel"], [data-scroll-x], [data-main-scroller], [role="region"][tabindex]):focus-visible { outline-offset: -2px; }
+  /* A sidebar row's ring stays inside the row, so the sidebar's scroller never cuts it. */
+  :where([data-sidebar-scroll] :focus-visible) { outline-offset: -2px; }
+  :where([data-tap]:focus-visible) { outline: none; }
+}
+
 @layer base {
   :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"]), [role="menuitemcheckbox"], [role="menuitemradio"], [role="tab"], [role="option"]:not([aria-disabled="true"]), summary, label[for], a[href], li[data-task-id]) {
     cursor: pointer;
@@ -903,6 +915,8 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 .ui-btn--icon.ui-btn--md { @apply h-10 w-10 p-0; }
 .ui-btn--icon.ui-btn--lg { @apply h-12 w-12 p-0; }
 .ui-btn--primary { @apply bg-accent text-on-accent shadow-1 hover:bg-accent-hover active:translate-y-px; }
+/* A disabled primary button loses the accent (state-fixes): at half opacity the dark theme's deep accent still read as enabled. */
+.ui-btn--primary:disabled { @apply translate-y-0 bg-selected text-muted shadow-none; }
 .ui-btn--secondary { @apply border border-default bg-surface text-default hover:bg-hover active:bg-selected; }
 .ui-btn--ghost { @apply text-muted hover:bg-hover hover:text-default active:bg-selected; }
 /* A pressed ghost toggle (aria-pressed is its only source of truth): the canvas tone it sits on would hide a sunken fill (#2155). */
@@ -911,8 +925,10 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 /* WebKit lets a long option label in a native select paint past the box, and the
    GTK port (Linux) ignores overflow on it; paint containment keeps it inside. */
 select.ui-input { @apply truncate; contain: layout paint; }
-/* The composer frame draws the box and the focus ring; the field inside it is bare (task-full-page D6). */
+/* The composer frame draws the box and the focus ring; the field inside it is bare (task-full-page D6).
+   Its ring is a field's (the focus border and its soft ring), shown while the field has focus, not its tools (state-fixes). */
 [data-composer-frame] .ui-input { @apply rounded-none border-0 bg-transparent px-0 py-1 focus:ring-0; }
+[data-composer-frame]:has(:is(textarea, input, [contenteditable]:not([contenteditable="false"])):focus) { @apply border-focus ring-2 ring-focus/30; }
 /* The design-system select (precision-settings D4): no platform arrow; a chevron drawn
    with two gradients in the muted text colour, so no image and no hex. */
 select.ui-input:not([multiple]) {
@@ -1081,19 +1097,18 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
    It takes no room of its own, so a note without a code block reserves no corner. */
 .note-copy-action { @apply absolute size-px overflow-hidden opacity-0; }
 .note-copy-action:focus-visible { @apply relative size-8 overflow-visible opacity-100; }
-.notes-frame[data-corner] .notes-editor > :first-child,
+.notes-frame[data-corner] .notes-editor > :first-child:not(.md-code),
 .notes-frame[data-corner] .editor-toolbar,
 .notes-frame[data-corner] > .notes-source { padding-inline-end: var(--notes-corner); }
+/* A note that opens with a code block (copy-code-block D3): the corner sits over the
+   block's bar, so only the bar leaves it room and the code keeps the block's width. */
+.notes-frame[data-corner] .notes-editor > :first-child.md-code .md-code__bar { padding-inline-end: var(--notes-corner); }
 /* A code block in rendered Markdown (copy-code-block D3): the Copy button sits in a
    bar above the code at its end corner, so it never covers the first line and the
    code keeps its own scroller. */
 .md-code { @apply relative rounded-control bg-sunken dark:bg-raised; }
 .md-code__bar { @apply flex justify-end px-0.5 pt-0.5; }
 .md-code > pre { @apply bg-transparent p-2; }
-/* A rendered note under a corner (copy-code-block): its first code block leaves the
-   corner its room, so the note's controls and the block's Copy button never overlap.
-   After the bar's own padding, so this wins: same layer, same specificity class. */
-.notes-frame[data-corner] > :not(.notes-corner):has(.md-code) .md-code__bar { padding-inline-end: var(--notes-corner); }
 /* The same block inside the editor (editor-copy-code-block D1): its node view draws
    the bar and the code, so it takes the rendered block's look and keeps the editor's
    own code typography. */
@@ -1209,20 +1224,23 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   border-radius: 9999px;
   border: 1.5px solid var(--ot-muted);
 }
-/* A thing planned on a Quarter day (calendar-quarter-and-plan-polish D2): Month's chip,
+/* A thing planned on a Quarter day or a phone Month day (calendar-quarter-and-plan-polish D2, phone-month-glance D1): Month's chip,
    the block recipe itself (.ui-block, --past, --projected and their high-contrast
    outline), with its title. Where the day is too narrow for a title (its marks' box under
    3.5 rem) the chip is seen from afar: a short bar in the hue, a projected one a lighter
    fill with a dashed edge. A day of another month is hatched, apart from the days in
    light and dark alike. */
-.ui-quarter-mark { display: block; min-width: 0; padding-inline: 0.25rem; font-size: var(--text-hint); line-height: var(--text-hint--line-height); }
-.ui-quarter-mark > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@container quarter-marks (max-width: 3.5rem) {
-  .ui-quarter-mark.ui-block { height: 0.375rem; padding: 0; border: 0; border-radius: 9999px; background: var(--hue-solid); }
-  .ui-quarter-mark.ui-block > span { display: none; }
-  .ui-quarter-mark.ui-block.ui-block--past { background: color-mix(in oklab, var(--hue-solid) 50%, var(--ot-surface)); }
-  .ui-quarter-mark.ui-block.ui-block--projected { height: 0.5rem; border: 1.5px dashed var(--hue-solid); background: color-mix(in oklab, var(--hue-solid) 30%, var(--ot-surface)); }
+.ui-day-mark { display: block; min-width: 0; padding-inline: 0.25rem; font-size: var(--text-hint); line-height: var(--text-hint--line-height); }
+.ui-day-mark > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container day-marks (max-width: 3.5rem) {
+  .ui-day-mark.ui-block { height: 0.375rem; padding: 0; border: 0; border-radius: 9999px; background: var(--hue-solid); }
+  .ui-day-mark.ui-block > span { display: none; }
+  .ui-day-mark.ui-block.ui-block--past { background: color-mix(in oklab, var(--hue-solid) 50%, var(--ot-surface)); }
+  .ui-day-mark.ui-block.ui-block--projected { height: 0.5rem; border: 1.5px dashed var(--hue-solid); background: color-mix(in oklab, var(--hue-solid) 30%, var(--ot-surface)); }
 }
+/* The chosen day of Month (phone-month-glance D3): its number in an ink circle, the
+   strongest mark of the grid and apart from both today's accent and the focus ring. */
+.ui-chosen-day { background: var(--ot-text-strong); color: var(--ot-surface); font-weight: 600; }
 .ui-quarter-outside { background: repeating-linear-gradient(-45deg, var(--ot-border) 0 1px, transparent 1px 6px), var(--ot-sunken); }
 /* The Plan's capacity bar (calendar-quarter-and-plan-polish D4): each segment drawn like
    the rows it counts. Tasks are the solid accent; calendar events take an event row's
@@ -1351,13 +1369,18 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
 .row-selected::before { content: ''; position: absolute; inset-block: 0.375rem; inset-inline-start: 0; width: 2px; border-radius: 9999px; background-color: var(--text-color-accent); }
 @media (hover: hover) { .row-hover:hover { background-color: var(--ot-hover); } }
 @media screen and (min-width: 768px) {
+  [data-task-group-separator] > [data-leading-slot]::after {
+    position: absolute;
+    inset: 0 0.5rem auto;
+    border-top: 1px solid var(--ot-border-soft);
+    pointer-events: none;
+  }
+  [data-task-group-separator][data-row-layout="detailed"] > [data-leading-slot]::after {
+    content: '';
+  }
   @container row (width >= 40rem) {
     [data-task-group-separator] > [data-leading-slot]::after {
       content: '';
-      position: absolute;
-      inset: 0 0.5rem auto;
-      border-top: 1px solid var(--ot-border-soft);
-      pointer-events: none;
     }
   }
 }
@@ -1584,6 +1607,11 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   :root[data-nav]::view-transition-old(page), :root[data-nav]::view-transition-new(page) { animation: none !important; }
 }
 :root[data-density="compact"] .row-pad { padding-block: 0.375rem; }
+/* The phone row (PhoneRow, phone-row-density): 48 px with a one-line title, 44 px in Compact,
+   the WCAG 2.2 target size on a touch screen. Its check, fold and end cell are as tall, and their
+   pressed colour stays a 32 px circle (--phone-row-pad). */
+:root { --phone-row: 3rem; --phone-row-pad: calc((var(--phone-row) - 2rem) / 2); }
+:root[data-density="compact"] { --phone-row: 2.75rem; }
 /* The task panel's facet lines follow the density too (task-panel-facets D4). */
 :root[data-density="compact"] .facet-line [data-part], :root[data-density="compact"] .facet-line > span:first-child { min-height: 1.5rem; height: auto; }
 :root[data-density="compact"] [data-sidebar-item] { min-height: 2rem; padding-block: 0.25rem; }
@@ -1669,14 +1697,16 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-cell] { grid-row: 1; overflow: clip; }
   /* A slot's lead gap is the column's own: a detailed row's details line starts under its title (list-alignment D3). */
   [data-row-props] > [data-row-cell] { padding-inline-start: 0.75rem; }
-  /* `clip` keeps a cut value's text baseline (a scroll container's is its bottom edge), so every slot sits on the title's baseline. */
-  [data-row-cell] .truncate { overflow: clip; }
-  [data-row-cell="labels"] [data-label-chip] > .truncate { min-width: 0; }
-  /* A date wider than its slot (a part of the day after the date words) ends in an ellipsis. */
-  [data-row-cell] [data-date] > .truncate { min-width: 0; }
+  /* `clip` keeps a cut value's text baseline (a scroll container's is its bottom edge), so every slot sits on the title's baseline.
+     It does not let a flex item shrink as `hidden` does, so `min-width: 0` lets every value wider than its slot (a project's
+     name, a label, a date with its part of the day) end in an ellipsis instead of being cut mid-word (state-fixes). */
+  [data-row-cell] .truncate { overflow: clip; min-width: 0; }
   /* Reserve the slot while the code that fits the labels loads. */
   [data-row-label-fallback] { visibility: hidden; }
   /* The trailing row actions can overlap the slot when the later slots are empty. */
+  /* The row shown in the panel (state-fixes): its actions are in the panel, so the cluster stays out of
+     the title's way unless a key reached it or its menu is open. */
+  [data-in-panel] > [data-row-actions]:not(:focus-within, :has([aria-expanded="true"])) { opacity: 0; pointer-events: none; }
   @media (hover: hover) {
     [data-task-id]:has([data-row-cell="labels"]:hover [data-tip]) > [data-row-actions]:not(:focus-within) {
       opacity: 0; pointer-events: none;
@@ -1702,9 +1732,6 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A readable measure on a very wide list (task-list-width D1): a long title wraps
      at about 100 characters before its two lines end, whatever room the column leaves. */
   [data-row-title] { max-width: 48rem; }
-  /* The Inbox's source line is the line under the title on every row (inbox-triage "Inbox source lines",
-     list-alignment D3), after the facts' line when there is one, never in the column's place. */
-  [data-row-source] { grid-column: 1 / 3; }
 }
 @container row (40rem <= width < 48rem) {
   [data-row-props] { --slot-estimate: 0rem; --slot-assignee: 0rem; }
@@ -1724,7 +1751,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
    line. The open control is the row, 44 px with a one-line title and 64 px with two: 12 px
    above and below the title's 20 px lines, so on touch no row padding adds to its 44 px
    minimum; the slots before it and the cell at its end sit on the title's first line, also
-   when a second line (the title's, or the Inbox's source) follows. The time column shows
+   when the title's second line follows. The time column shows
    only where a row has a time, and the counts stay off the line. The row has no Show
    details arrow (phone-row-controls: a tap opens the task), and its grip sits on the first
    line with the other controls, inside the row. Screens only: a printed
@@ -1751,10 +1778,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
     [data-row-props] > [data-row-cell="deadline"][data-row-phone] { display: inline-flex; }
     [data-row-meta="row"] > [data-row-props] > [data-row-item]::before { content: none; }
     /* The title comes first (row-title-first-on-phones): the origin is left to the row's
-       details and the task page, and the Inbox's source line is the second line, never a
-       second column beside the title. */
+       details and the task page. */
     [data-row-trailing] { display: none; }
-    [data-row-source] { grid-area: 2 / 1 / 3 / 3; }
     /* The project marker and assignee avatar stand alone; both names stay in the accessible text. */
     [data-row-cell="project"][data-project-mark] > [data-project],
     [data-row-cell="assignee"] [data-assignee] > :last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2236,7 +2261,9 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   /* Only the page: no sidebar, bars, panels, toasts, assistant, overlay or control. */
   body > :not(#root), :has(> [data-app-frame]) > :not([data-app-frame]), [data-app-frame] > :not(#content, [data-phone-bar]),
   [data-phone-bar] > :not(:has([data-phone-title])), [data-page-actions], [data-page-back], [data-quick-add-row], [data-row-actions],
-  [data-row-grip], [data-row-expand], [data-group-actions], [data-add-line], [data-add-section], [data-close-day] { display: none !important; }
+  [data-row-grip], [data-row-expand], [data-group-actions], [data-add-line], [data-add-section], [data-close-day],
+  /* The phone layout's bar of controls (menu, actions); its page title is printed below it (GitHub issue #2422). */
+  [data-phone-header] { display: none !important; }
   [data-page-header] { position: static !important; }
   * { box-shadow: none !important; outline: none !important; }
   .row-offscreen, .row-block { content-visibility: visible !important; }

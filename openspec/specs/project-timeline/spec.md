@@ -98,7 +98,7 @@ Dragging a bar SHALL shift every date the task has (start, due date keeping its 
 - **THEN** the start and due date come from A and the deadline from the write with the greater timestamp, because each is its own field
 
 ### Requirement: Keyboard on the timeline
-`j` and `k` SHALL select rows, Enter SHALL open the selected task, Left and Right SHALL shift the selected task's dates by one day, Shift+Left and Shift+Right SHALL move its deadline (creating it from the due date when absent), and the day/week zoom SHALL be reachable by Tab. No rescheduling SHALL require a pointer; the start is also editable from the detail panel.
+`j` and `k` SHALL select rows, Enter SHALL open the selected task, Left and Right SHALL shift the selected task's dates by one day, Shift+Left and Shift+Right SHALL move its deadline (creating it from the due date when absent), and the day/week zoom SHALL be reachable by Tab in the project's display options. No rescheduling SHALL require a pointer; the start is also editable from the detail panel.
 
 #### Scenario: Shift with arrows offline
 - **WHEN** the device is offline, a task due on the 10th is selected and the user presses Right three times
@@ -108,12 +108,16 @@ Dragging a bar SHALL shift every date the task has (start, due date keeping its 
 - **WHEN** a task due on the 10th with no deadline is selected and the user presses Shift+Right
 - **THEN** the task gains the deadline of the 11th and the bar extends
 
+#### Scenario: Zoom from the display options
+- **WHEN** the user opens the display options of a project in the timeline layout and chooses Weeks
+- **THEN** the axis shows weeks, the choice is kept on this device, and nothing is written to the op log
+
 ### Requirement: Timeline on narrow screens
 Below 768 px a task's row SHALL be its name on one line across the width of the grid with its bar under it, instead of a name column beside the grid: the name SHALL stay at the grid's left edge while the axis scrolls horizontally, and the grid SHALL have the timeline's whole width. The bar SHALL NOT repeat the name there. Such a row SHALL be at least 44 px tall, the whole row SHALL be the control that carries the task's name, and no two names SHALL share a touch area. From 768 px the names stay beside the grid, and on a touch screen a row there SHALL be at least 44 px tall.
 
 On a touch screen a tap on a task's name SHALL open the task; with a mouse a click selects the row and a double click opens it, at every width. Bars SHALL remain draggable by touch — a press and hold arms the drag with held feedback and the movement after it drags, where a movement before the hold is a scroll — and a tap on a bar selects its row. Group bars, the today line and its mark, dependency arrows and the notes after bars SHALL be drawn as at wider widths, the arrows between the bars. The page SHALL not scroll horizontally as a whole.
 
-The hint above the grid SHALL keep its sentence about dragging on every device, and its sentence about keys SHALL only be drawn where a key can be pressed (keyboard hints on touch devices).
+No sentence about dragging or keys SHALL be printed between the toolbar and the grid on any device; dragging and the keys are in Help and the cheat sheet. A viewer who cannot change dates SHALL still read "You can view this project but not change dates." in the toolbar.
 
 The layout is drawn from local data and writes nothing, so it is the same offline; opening a task and dragging a bar behave as "Reschedule from the timeline" states.
 
@@ -138,15 +142,15 @@ The layout is drawn from local data and writes nothing, so it is the same offlin
 - **THEN** the names stay in their column beside the grid and each row is 44 px tall
 
 #### Scenario: Hint without keys on a phone
-- **WHEN** an editor opens the timeline on a phone with no keyboard
-- **THEN** the hint reads "Drag a bar to move its dates, or its ends to set the start and deadline." and says nothing about arrow keys
+- **WHEN** an editor opens the timeline on a phone or a computer
+- **THEN** the toolbar holds the zoom and the range controls and no sentence about dragging bars or arrow keys
 
 #### Scenario: Unchanged with a mouse
 - **WHEN** the timeline is opened at 1280 px with a mouse
-- **THEN** rows are 36 px with the names in a column beside the grid, a click on a name selects its row, and the hint also names the arrow keys
+- **THEN** rows are 36 px with the names in a column beside the grid, and a click on a name selects its row
 
 ### Requirement: The range has visible controls
-The timeline SHALL offer three buttons beside its zoom, named Earlier, Today and Later: Earlier and Later move the range by the step the keys `[` and `]` move it (one week in Days, four in Weeks), and Today returns it to today. They SHALL be there on every device, so a device without a keyboard can move the range. The keys stay. Moving the range changes what is shown and writes nothing.
+The timeline SHALL offer three buttons on the grid's top edge, over the corner where the task names' column meets the axis, named Earlier, Today and Later: Earlier and Later move the range by the step the keys `[` and `]` move it (one week in Days, four in Weeks), and Today returns it to today. They SHALL be there on every device, so a device without a keyboard can move the range, and SHALL take no row of their own above the grid. The keys stay. Moving the range changes what is shown and writes nothing.
 
 #### Scenario: Move the range on a phone
 - **WHEN** a person taps Later in Days
@@ -155,3 +159,7 @@ The timeline SHALL offer three buttons beside its zoom, named Earlier, Today and
 #### Scenario: Back to today
 - **WHEN** the range was moved and a person taps Today
 - **THEN** the timeline shows today's range again
+
+#### Scenario: Nothing between the quick add and the grid
+- **WHEN** a project in the timeline layout is opened at 1280 px
+- **THEN** the grid starts right under the quick add, with Earlier, Today and Later on its top edge and no zoom, hint or range row above it

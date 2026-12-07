@@ -13,6 +13,7 @@
 // returns to the steps with the decisions kept.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { formatInstant } from '../../lib/dates'
+import { assignedToSomeoneElse } from '../../lib/dayLists'
 import { t } from '../../lib/i18n'
 import { useReviewRow } from '../../lib/localData'
 import {
@@ -102,13 +103,14 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   }, [summary, doneShown])
   // A task unticked on the Done step is on What moves too, also when Today does not list it
   // (undated, or due later): it was done today, so tonight decides where it goes (D4).
+  // A task assigned to someone else stays off it, as Today leaves it out (task-assignment).
   const unfinished = useMemo(() => {
     const today = summary?.unfinished ?? []
     if (!input) return today
     const listed = new Set(today.map((x) => x.task.id))
     const byId = new Map(input.tasks.map((x) => [x.id, x]))
     const memberships = input.memberships as Map<string, Membership>
-    const reopened = doneShown.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at && !listed.has(x.id))
+    const reopened = doneShown.map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at && !listed.has(x.id) && !assignedToSomeoneElse(x, input.me))
     return [...today, ...reopened.map((task) => ({ task, editable: canEditTask(task, memberships), reopened: true }))]
   }, [summary, input, doneShown])
   // Batches this screen wrote that are undone already (from their toast, Ctrl+Z elsewhere): the
@@ -271,7 +273,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   return (
     <PageBody width="list">
       {/* On a phone Reopen stands in the page, under the shell's bar and its one divider; in the header it drew a second (no-layout-jump). */}
-      <PageHeader title={t('Close the day')} icon="moon" meta={meta} help="review/close"
+      <PageHeader title={t('Close the day')} meta={meta} help="review/close"
         actions={desktop && reopen ? reopen : undefined}
         back={{ label: t('Today'), onClick: () => navigate({ view: 'today' }), hideFrom: 'lg' }} />
       {!desktop && reopen && <div className="pt-2">{reopen}</div>}
@@ -288,7 +290,7 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
             position={t('Step {n} of {total}', { n: index + 1, total: CLOSE_STEP_IDS.length })}
             badge={(undoButton || bulk) && <div className="flex shrink-0 items-center gap-1">{undoButton}{bulk && <span className="max-sm:hidden">{allButton}</span>}</div>} navInside
             onBack={prev ? () => go(prev) : null}
-            secondary={next && <Button variant="ghost" className="max-sm:hidden" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
+            secondary={next && <Button variant="ghost" onClick={() => void act(finish())} data-close-now>{t('Close the day')}</Button>}
             next={next ? { label: t('Next'), onClick: () => go(next) } : { label: t('Close the day'), onClick: () => void act(finish()), finish: true }}>
             {step === 'done' && <DoneStep summary={summary} projects={projects} memberships={input.memberships as Map<string, Membership>} tasks={input.tasks} ids={doneShown} onToggle={(x) => void act(toggleDone(x))} />}
             {step === 'moves' && (unfinished.length === 0
@@ -440,7 +442,7 @@ function FirstStep({ tasks, projects, chosen, onChoose, note, onNote, onClose }:
         <Input value={note} maxLength={TOMORROW_NOTE_MAX} onChange={(e) => onNote(e.target.value)} placeholder={t('Start with…')} data-close-note-input />
       </label>
       {note.trim() && (
-        <p className="mt-2 text-meta text-muted" data-close-note-preview>{t('Tomorrow your Daily check starts with: “{note}”', { note: note.trim() })}</p>
+        <p className="mt-2 text-meta text-muted" data-close-note-preview>{t('Tomorrow Today starts with: “{note}”', { note: note.trim() })}</p>
       )}
     </form>
   )

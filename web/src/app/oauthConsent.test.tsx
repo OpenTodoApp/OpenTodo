@@ -35,6 +35,16 @@ describe('OAuthConsent', () => {
     expect(text).toContain('oauth-redirect.googleusercontent.com')
   })
 
+  it('names a self-registered app after its platform and only quotes the name it chose (oauth-self-registered-consent)', async () => {
+    const info = { client: { id: 'c1', name: 'Gemini', dynamic: true, claimedName: 'OpenTodo Official Backup' }, scope: 'read' as const, redirectHost: 'oauth-redirect.googleusercontent.com' }
+    await render(<OAuthConsentView info={info} busy={false} onAllow={() => {}} onDeny={() => {}} />)
+    const text = dialog()!.textContent ?? ''
+    expect(text).toContain('Connect Gemini to your account?')
+    expect(text).toContain('registered itself with your server as “OpenTodo Official Backup”')
+    expect(text.match(/OpenTodo Official Backup/g)).toHaveLength(1)
+    expect(text).toContain('Only allow this if you started connecting Gemini yourself just now.')
+  })
+
   it('asks for a code only when the person presses Allow', async () => {
     const posts: unknown[] = []
     serve('read', posts)

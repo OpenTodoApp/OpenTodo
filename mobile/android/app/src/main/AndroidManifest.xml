@@ -197,6 +197,30 @@
             android:name=".InboxListService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- android-project-widget: one project's tasks, the project chosen per widget. The picker is the
+             widget's configuration activity, so the launcher must reach it (exported); it acts only for
+             a widget id of this app's ProjectWidget and leaves no trace in Recents. -->
+        <receiver android:name=".ProjectWidget" android:exported="false" android:label="@string/widget_project">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_project" />
+        </receiver>
+        <service
+            android:name=".ProjectListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity
+            android:name=".ProjectPickActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTodo.Picker">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".CalendarWidget" android:exported="false" android:label="@string/widget_calendar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

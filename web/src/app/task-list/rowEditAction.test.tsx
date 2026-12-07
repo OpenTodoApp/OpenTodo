@@ -124,6 +124,16 @@ describe('Edit and Open details in the row menu', () => {
     await r.unmount()
   })
 
+  it('Duplicate copies the task into the list (#2490)', async () => {
+    const { b, r } = await list()
+    await click(action(b, 'more')!)
+    await waitFor(() => !!menuItem('duplicate'), 'Duplicate')
+    expect(menuItem('duplicate')!.textContent).toContain('Duplicate')
+    await act(async () => menuItem('duplicate')!.click())
+    await waitFor(async () => (await db.tasks.toArray()).filter((t) => t.title === 'Call the plumber' && !t.deleted_at).length === 2, 'the copy')
+    await r.unmount()
+  })
+
   it('shows and hides the details from the menu, as → does', async () => {
     const { b, r } = await list()
     await click(action(b, 'more')!)

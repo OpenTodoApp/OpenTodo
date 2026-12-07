@@ -28,10 +28,16 @@ export function pageHeading(frame: ParentNode | null): HTMLElement | null {
   return frame.querySelector<HTMLElement>('h1[data-page-title]') ?? frame.querySelector<HTMLElement>('h1[data-phone-title]') ?? frame.querySelector<HTMLElement>('h1')
 }
 
-/** The heading's text; a rename field in the heading gives its value. */
+/**
+ * The heading's text; a rename field in the heading gives its value. A heading
+ * that is a path (a sub-project's "Work › Hiring › Interviews",
+ * project-ancestors-path) names the page by its current step, not by all the
+ * names run together (GitHub issue #2455).
+ */
 function headingText(h: HTMLElement | null): string {
   if (!h) return ''
-  return h.textContent?.trim() || h.querySelector('input')?.value || ''
+  const own = h.querySelector<HTMLElement>('[aria-current="page"]')
+  return own?.textContent?.trim() || h.textContent?.trim() || h.querySelector('input')?.value || ''
 }
 
 /** Moves focus to an element that is not focusable by itself, without scrolling. */

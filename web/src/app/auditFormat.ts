@@ -95,6 +95,8 @@ export const AUDIT_LABELS = translatedMap<AuditEventName>({
   'project.agent_access': msg('Project kept away from AI assistants changed'),
   'task_page.published': msg('Task published as a page'),
   'task_page.revoked': msg('Task page revoked'),
+  'form_link.created': msg('Request form link created'),
+  'form_link.revoked': msg('Request form link revoked'),
   'mcp_oauth.client_created': msg('AI app sign-in client created'),
   'mcp_oauth.client_deleted': msg('AI app sign-in client deleted'),
   'mcp_oauth.granted': msg('AI app connected'),

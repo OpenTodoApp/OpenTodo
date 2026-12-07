@@ -669,3 +669,33 @@ A time reminder (relative, absolute or deadline) MAY be marked urgent. The flag 
 #### Scenario: Invalid value
 - **WHEN** a client submits a reminder whose `urgent` is not a boolean
 - **THEN** the write is rejected as an invalid operation and nothing changes
+
+### Requirement: Done on the in-app reminder card
+The reminder card shown inside the app SHALL offer **Done** before its snooze choices and Dismiss, in the wide and the compact card. Done SHALL complete the reminder's task through the same completion as Done on a system notification (a repeating task records the occurrence and moves to its next one), written offline first, and SHALL close the card. A newly arrived card SHALL keep putting the keyboard focus on its first snooze control, never on Done.
+
+#### Scenario: Done from the card
+- **WHEN** the reminder of "Renew passport" shows in the corner and the user chooses Done
+- **THEN** the task is completed on every device after sync and the card closes
+
+#### Scenario: Focus stays harmless
+- **WHEN** a reminder card arrives while nothing else holds the focus
+- **THEN** the focus is on Snooze, not on Done
+
+### Requirement: Reminders on missed occurrence days
+A relative reminder of an open repeating task with a calendar rule (a habit included) SHALL fire again on each later occurrence day the series passes while open, at that day's due time plus its offset, until the task is completed or skipped. The firing time SHALL be derived on each device and on the server from the rule, the due and the offset, and SHALL never be written. A delivery or a dismissal at or after it SHALL answer it, so it fires once per occurrence day. Absolute and deadline reminders, rules repeating after completion and occurrence records SHALL NOT repeat. Away periods, archived or trashed projects and graduated habits SHALL hold it as they hold any reminder.
+
+#### Scenario: Habit left unchecked
+- **WHEN** a daily habit with a reminder at 09:00 is not checked in on Monday
+- **THEN** its reminder fires again on Tuesday at 09:00, and on each later day until it is checked in or skipped
+
+#### Scenario: Weekly task
+- **WHEN** a weekly task due on Monday with a reminder at its due time is still open on Wednesday
+- **THEN** no reminder fires on Wednesday, and one fires the next Monday
+
+#### Scenario: Dismissed today
+- **WHEN** the person dismisses Tuesday's repeat of an open daily task
+- **THEN** it does not fire again on Tuesday, and fires on Wednesday
+
+#### Scenario: Completed
+- **WHEN** the task is completed on Tuesday evening
+- **THEN** no repeat fires on Wednesday; the next occurrence's reminder follows the new due date as before

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { createSection, projectSections } from '../lib/sections'
-import { click, flush, render, mockFetch, noPublicLinks, waitFor } from '../ui/test-utils'
+import { click, flush, key, render, mockFetch, noPublicLinks, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 
 beforeEach(() => mockFetch(noPublicLinks))
@@ -23,7 +23,7 @@ const item = (label: string) => [...document.querySelectorAll<HTMLElement>('[dat
 
 async function openMenu(c: HTMLElement, name: string) {
   await click(c.querySelector(`button[aria-label="Section menu for ${name}"]`)!)
-  await waitFor(() => !!item('Move up'), 'the section menu')
+  await waitFor(() => !!item('Rename'), 'the section menu')
 }
 
 describe('section order without "No section"', () => {
@@ -37,14 +37,17 @@ describe('section order without "No section"', () => {
     await waitFor(() => r.container.querySelector('button[aria-label="Section menu for Now"]') !== null)
 
     await openMenu(r.container, 'Later')
-    expect((item('Move up') as HTMLButtonElement).disabled).toBe(true)
-    await click(document.body)
+    // menus-one-order: a move that cannot happen is not offered, rather than disabled.
+    expect(item('Move up')).toBeUndefined()
+    expect(item('Move down')).toBeDefined()
+    await key(document.activeElement ?? document.body, 'Escape')
     await flush()
+    await waitFor(() => !item('Rename'), 'the first menu closed')
 
     await openMenu(r.container, 'Now')
     const up = item('Move up')!
     expect((up as HTMLButtonElement).disabled).toBe(false)
-    expect((item('Move down') as HTMLButtonElement).disabled).toBe(true)
+    expect(item('Move down')).toBeUndefined()
     await click(up)
     await waitFor(async () => (await projectSections(pid)).map((s) => s.name).join() === 'Now,Later')
     await r.unmount()

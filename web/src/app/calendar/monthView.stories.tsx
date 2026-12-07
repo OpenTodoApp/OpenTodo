@@ -13,7 +13,7 @@ function Column({ children }: { children: ReactNode }) {
   return <div className="-m-4 h-[48rem] overflow-y-auto bg-canvas">{children}</div>
 }
 
-/** October 2026 from the frozen Wednesday. */
+/** October 2026 from the frozen Wednesday; below 640 px each day's tasks are bars in their Colour by hue (phone-month-glance). */
 export const October: StoryObj = {
   render: () => <Column><MonthView /></Column>,
 }
@@ -24,7 +24,7 @@ export const Deadlines: StoryObj = {
   render: () => <Column><MonthView /></Column>,
 }
 
-/** Spans in the Month (multi-day-tasks D3, D8): bars across each week row, continued on the next; counts per covered day below 640 px. */
+/** Spans in the Month (multi-day-tasks D3, D8): bars across each week row, continued on the next; a mark per covered day below 640 px. */
 export const Spans: StoryObj = {
   ...withSeed(seedCalendarSpans),
   render: () => <Column><MonthView /></Column>,

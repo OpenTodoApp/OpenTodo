@@ -1,0 +1,37 @@
+{
+  "description": "The theme event (native-kit D2): a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is OpenTodo's.",
+  "event": "theme",
+  "data": "{\"id\":\"1265e1a\",\"light\":{\"canvas\":\"#eef0f2\",\"surface\":\"#ffffff\",\"raised\":\"#f7f7f7\",\"sunken\":\"#f1f3f5\",\"hover\":\"#f8f8f8\",\"selected\":\"#e7e9ec\",\"selectedRow\":\"#f1f3f5\",\"textStrong\":\"#17191c\",\"text\":\"#17191c\",\"muted\":\"#5c6169\",\"faint\":\"#62686f\",\"border\":\"#dee0e3\",\"borderSoft\":\"#e1e3e6\",\"borderInput\":\"#7c8799\",\"lineStrong\":\"#d4d7db\",\"accent\":\"#047857\",\"accentHover\":\"#036146\",\"onAccent\":\"#ffffff\",\"accentText\":\"#047857\",\"accentSoft\":\"#e9f1ed\",\"accentSoftText\":\"#02573e\",\"focus\":\"#3f8c6e\",\"success\":\"#047857\",\"successSoft\":\"#ecfdf5\",\"successSoftText\":\"#065f46\",\"warning\":\"#8a5200\",\"warningSoft\":\"#fffbeb\",\"warningSoftText\":\"#92400e\",\"danger\":\"#bd2f2a\",\"dangerSoft\":\"#fef2f2\",\"dangerSoftText\":\"#991b1b\",\"info\":\"#2860c0\",\"infoSoft\":\"#f0f9ff\",\"infoSoftText\":\"#075985\",\"p1\":\"#dc2626\",\"p1Soft\":\"#fef2f2\",\"p2\":\"#ea580c\",\"p2Soft\":\"#fff7ed\",\"p3\":\"#2563eb\",\"p3Soft\":\"#eff6ff\",\"p4\":\"#64748b\",\"p4Soft\":\"#f8fafc\",\"scrim\":\"#02061759\",\"highlight\":\"#fde68a\",\"highlightText\":\"#0f172a\",\"hueRedSolid\":\"#dc2626\",\"hueRedSoft\":\"#ffe4e1\",\"hueRedText\":\"#821212\",\"hueOrangeSolid\":\"#ea580c\",\"hueOrangeSoft\":\"#ffe9e1\",\"hueOrangeText\":\"#8b3104\",\"hueYellowSolid\":\"#d27100\",\"hueYellowSoft\":\"#fbebe0\",\"hueYellowText\":\"#7c4000\",\"hueLimeSolid\":\"#4d7c0f\",\"hueLimeSoft\":\"#e5ecdf\",\"hueLimeText\":\"#2a4705\",\"hueGreenSolid\":\"#059e45\",\"hueGreenSoft\":\"#e3f2e5\",\"hueGreenText\":\"#025c25\",\"hueTealSolid\":\"#0d9488\",\"hueTealSoft\":\"#e2f0ee\",\"hueTealText\":\"#04564f\",\"hueCyanSolid\":\"#0891b2\",\"hueCyanSoft\":\"#e2f0f4\",\"hueCyanText\":\"#035469\",\"hueBlueSolid\":\"#2563eb\",\"hueBlueSoft\":\"#dfebff\",\"hueBlueText\":\"#11388c\",\"hueIndigoSolid\":\"#4f46e5\",\"hueIndigoSoft\":\"#e2e7fe\",\"hueIndigoText\":\"#2b2688\",\"hueVioletSolid\":\"#7c3aed\",\"hueVioletSoft\":\"#eae6ff\",\"hueVioletText\":\"#471e8d\",\"huePinkSolid\":\"#db2777\",\"huePinkSoft\":\"#ffe4eb\",\"huePinkText\":\"#821344\",\"hueSlateSolid\":\"#64748b\",\"hueSlateSoft\":\"#e8eaee\",\"hueSlateText\":\"#384250\"},\"dark\":{\"canvas\":\"#14161c\",\"surface\":\"#1b1e26\",\"raised\":\"#20232c\",\"sunken\":\"#181a21\",\"hover\":\"#1f222b\",\"selected\":\"#2d303a\",\"selectedRow\":\"#252830\",\"textStrong\":\"#e6e1d6\",\"text\":\"#e6e1d6\",\"muted\":\"#a29b8c\",\"faint\":\"#9e9684\",\"border\":\"#2b2f38\",\"borderSoft\":\"#292c36\",\"borderInput\":\"#848c9f\",\"lineStrong\":\"#373b46\",\"accent\":\"#d9a441\",\"accentHover\":\"#b18533\",\"onAccent\":\"#14161c\",\"accentText\":\"#d9a441\",\"accentSoft\":\"#322f2d\",\"accentSoftText\":\"#e1b76e\",\"focus\":\"#d9a441\",\"success\":\"#34d399\",\"successSoft\":\"#0e362c\",\"successSoftText\":\"#6ee7b7\",\"warning\":\"#e5a54a\",\"warningSoft\":\"#50240d\",\"warningSoftText\":\"#fcd34d\",\"danger\":\"#f0716d\",\"dangerSoft\":\"#511614\",\"dangerSoftText\":\"#fca5a5\",\"info\":\"#6b9ef0\",\"infoSoft\":\"#143954\",\"infoSoftText\":\"#7dd3fc\",\"p1\":\"#f87171\",\"p1Soft\":\"#51161466\",\"p2\":\"#fb923c\",\"p2Soft\":\"#4e1e1166\",\"p3\":\"#60a5fa\",\"p3Soft\":\"#202f5f66\",\"p4\":\"#64748b\",\"p4Soft\":\"#28334666\",\"scrim\":\"#0000008c\",\"highlight\":\"#91581e\",\"highlightText\":\"#dde4ff\",\"hueRedSolid\":\"#f87171\",\"hueRedSoft\":\"#402a2e\",\"hueRedText\":\"#fe9390\",\"hueOrangeSolid\":\"#fb923c\",\"hueOrangeSoft\":\"#402f28\",\"hueOrangeText\":\"#feab6f\",\"hueYellowSolid\":\"#fbbf24\",\"hueYellowSoft\":\"#3f3728\",\"hueYellowText\":\"#fcce6b\",\"hueLimeSolid\":\"#a3e635\",\"hueLimeSoft\":\"#2f3e2a\",\"hueLimeText\":\"#b7ed73\",\"hueGreenSolid\":\"#4ade80\",\"hueGreenSoft\":\"#233c31\",\"hueGreenText\":\"#7fe69d\",\"hueTealSolid\":\"#2dd4bf\",\"hueTealSoft\":\"#213a3b\",\"hueTealText\":\"#72decd\",\"hueCyanSolid\":\"#22d3ee\",\"hueCyanSoft\":\"#213a44\",\"hueCyanText\":\"#70ddf2\",\"hueBlueSolid\":\"#60a5fa\",\"hueBlueSoft\":\"#243246\",\"hueBlueText\":\"#84bafd\",\"hueIndigoSolid\":\"#818cf8\",\"hueIndigoSoft\":\"#292d46\",\"hueIndigoText\":\"#9aa6fc\",\"hueVioletSolid\":\"#a78bfa\",\"hueVioletSoft\":\"#302d46\",\"hueVioletText\":\"#b9a5fd\",\"huePinkSolid\":\"#f472b6\",\"huePinkSoft\":\"#3f2a3a\",\"huePinkText\":\"#fa93c6\",\"hueSlateSolid\":\"#94a3b8\",\"hueSlateSoft\":\"#2d313a\",\"hueSlateText\":\"#abb7c7\"},\"side\":\"dark\",\"radius\":{\"chip\":3,\"control\":4,\"card\":4,\"surface\":5,\"popover\":6,\"phoneCard\":16},\"density\":\"compact\",\"typeface\":\"serif\",\"listSize\":15,\"titleWeight\":600}",
+  "expect": {
+    "side": "dark",
+    "density": "compact",
+    "typeface": "serif",
+    "listSize": 15,
+    "titleWeight": 600,
+    "radius": {
+      "chip": 3,
+      "control": 4,
+      "card": 4,
+      "surface": 5,
+      "popover": 6,
+      "phoneCard": 16
+    },
+    "roles": 81,
+    "light": {
+      "canvas": "#eef0f2",
+      "surface": "#ffffff",
+      "textStrong": "#17191c",
+      "accent": "#047857",
+      "onAccent": "#ffffff",
+      "p1": "#dc2626"
+    },
+    "dark": {
+      "canvas": "#14161c",
+      "surface": "#1b1e26",
+      "textStrong": "#e6e1d6",
+      "accent": "#d9a441",
+      "onAccent": "#14161c",
+      "p1": "#f87171"
+    }
+  }
+}

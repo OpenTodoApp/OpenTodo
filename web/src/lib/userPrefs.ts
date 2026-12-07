@@ -197,6 +197,16 @@ export function formattingButtonOn(prefs: Partial<UserPrefs> | null | undefined)
   return prefs?.formatting_toggle !== 'off'
 }
 
+/** Whether Unlinked mentions show below Linked references (GitHub issue #2246); on unless "off". */
+export function unlinkedMentionsOn(prefs: Partial<UserPrefs> | null | undefined): boolean {
+  return prefs?.unlinked_mentions !== 'off'
+}
+
+/** Shows or hides Unlinked mentions for the account: one synced op, offline included. */
+export function setUnlinkedMentions(on: boolean): Promise<void> {
+  return mutate('user_prefs', USER_PREFS_ID, { unlinked_mentions: on ? 'on' : 'off' })
+}
+
 /** Turns the Formatting button on or off for the account: one synced op, offline included. */
 export function setFormattingButton(on: boolean): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { formatting_toggle: on ? 'on' : 'off' })

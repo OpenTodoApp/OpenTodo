@@ -15,7 +15,7 @@ import (
 // bytes this package's own encrypt produces. The shell's unit test decrypts them, so
 // a change to how the server writes a message fails here first and there second.
 // Regenerate with UPDATE_PUSH_FIXTURE=1 go test ./internal/push -run TestPushMessageFixture.
-const pushFixturePath = "../../mobile/android/app/src/test/resources/bridge/push-message.json"
+const pushFixturePath = "../../mobile/contract/fixtures/push-message.json"
 
 type pushFixtureReceiver struct {
 	PrivateKey string `json:"privateKey"`

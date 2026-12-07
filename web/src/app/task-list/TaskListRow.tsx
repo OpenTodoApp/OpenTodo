@@ -10,6 +10,7 @@ import { rowIndent, TaskRow, type RowMotion, type TaskRowProps } from '../TaskRo
 import type { RowClickIntent } from '../rowClick'
 import { UrgencyChip, UrgencyContext } from '../useUrgency'
 import { LineField } from '../LineField'
+import { useHeldRow } from '../../lib/inboxHold'
 
 /** The list's row handlers, stable for the life of the list (large-list-performance D1). */
 export interface RowActions {
@@ -72,6 +73,8 @@ export function rowMotion(task: Task, departure: ReturnType<typeof useDeparture>
 export const TaskListRow = memo(function TaskListRow({ task, labelMap, draggable, reorderable, collapsible, expandable, swipeEditTitle, editInPlace, handlers: actions, ...rest }: TaskListRowProps) {
   const labels = useMemo(() => resolveLabels(task.labels, labelMap), [task.labels, labelMap])
   const departure = useDeparture(task.id)
+  // Scheduled out of the Inbox while it is on screen: dimmed until the user leaves (inbox-scheduled-held D2).
+  const held = useHeldRow(task)
   // Under the urgency order a top-level row shows its score (urgency-sort D4).
   const urgency = use(UrgencyContext)
   // A departing row leaves by itself when its moment ends (or Undo turns it into a
@@ -83,6 +86,7 @@ export const TaskListRow = memo(function TaskListRow({ task, labelMap, draggable
     <TaskRow
       {...rest}
       motion={motion}
+      held={held}
       task={task}
       labels={labels}
       onPointerDown={draggable ? (e) => actions.drag(e, task) : undefined}

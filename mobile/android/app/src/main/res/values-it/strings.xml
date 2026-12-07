@@ -59,6 +59,14 @@
     <string name="widget_inbox_description">Le tue attività senza progetto né data</string>
     <string name="widget_inbox_empty">Niente in arrivo.</string>
     <string name="widget_inbox_locked">Bloccato. Attività in arrivo: %1$d</string>
+    <string name="widget_project">Progetto</string>
+    <string name="widget_project_description">Le attività di un progetto</string>
+    <string name="widget_project_choose">Scegli un progetto.</string>
+    <string name="widget_project_empty">Niente da fare in questo progetto.</string>
+    <string name="widget_project_locked">Bloccato. Attività del progetto: %1$d</string>
+    <string name="widget_project_pick">Scegli un progetto</string>
+    <string name="widget_project_pick_label">Scegli progetto, ora %1$s</string>
+    <string name="widget_project_unlock">Sblocca OpenTodo per scegliere un progetto.</string>
     <string name="widget_tomorrow">Domani</string>
     <string name="widget_calendar">Calendario</string>
     <string name="widget_calendar_description">Il mese, con i giorni che hanno attività</string>
@@ -93,4 +101,12 @@
     <string name="focus_resume">Riprendi</string>
     <string name="focus_done">Sessione finita</string>
     <string name="focus_break_over">Pausa finita</string>
+    <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_search">Cerca</string>
+    <string name="frame_add_task">Aggiungi attività</string>
+    <string name="frame_tabs">Destinazioni principali</string>
+    <plurals name="frame_tasks">
+        <item quantity="one">%d attività</item>
+        <item quantity="other">%d attività</item>
+    </plurals>
 </resources>

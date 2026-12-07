@@ -36,7 +36,7 @@ Each calendar's row shows its last refresh, or the error and the last success wh
 - Events marked as *free* in their calendar are drawn as an outline only, so the slot still reads as free.
 - Busy events count toward a day's total in the [Plan](calendar-views.md#plan-the-next-two-weeks), and in Day, Week and Month with [Count meetings in capacity](time-blocking.md#adjust-the-grid) on: overlaps once; free, all-day and hidden events never.
 - Events can't be moved or completed; click one, or Tab to it and press Enter, for its details.
-- [Month](calendar-views.md#see-the-month) lists them after a day's tasks; [Year](months-and-year.md#see-the-year) marks their days with a ring.
+- [Month](calendar-views.md#see-the-month) lists them after a day's tasks; [Quarter](quarter-calendar.md) marks their days with a ring.
 
 The **Calendars** button opens a menu: **Show calendar events** hides or shows every calendar on this device, and below it you untick a calendar to hide it in the current workspace, on all your devices. New calendars show everywhere; hidden ones still count as busy for the assistant's free time. On a phone these are in the page's menu. Today can list events too: [Calendar events in Today](calendar-events-in-today.md).
 

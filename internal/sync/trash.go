@@ -670,7 +670,7 @@ func expandPurge(ctx context.Context, tx *sql.Tx, targets []purgeTarget) ([]purg
 		// (custom-fields; the values are task fields and go with the tasks) and
 		// standalone notes (notes-overview D10), live or deleted, go with it.
 		// Routines of the project (routines-shared) go too.
-		for _, child := range []string{"section", "field", "note", "rule"} {
+		for _, child := range []string{"section", "field", "note", "rule", "form"} {
 			cids, err := childIDsWhere(ctx, tx, t.scope, child, "project_id", t.id, false)
 			if err != nil {
 				return nil, err

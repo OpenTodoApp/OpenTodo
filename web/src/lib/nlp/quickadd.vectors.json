@@ -5496,6 +5496,1431 @@
    }
   },
   {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Take out the bins"
+   },
+   "line": "Take out the bins tomorrow &vanessa",
+   "name": "assignee: in the field's shared project"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": "p-flat",
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Take out the bins"
+   },
+   "line": "#flat Take out the bins &vanessa",
+   "name": "assignee: in the line's project"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": "p-flat",
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Take out the bins"
+   },
+   "line": "&vanessa Take out the bins #flat",
+   "name": "assignee: before the project token"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-office",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": "p-flat",
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Water plants"
+   },
+   "line": "#flat Water plants &vanessa",
+   "name": "assignee: the line's project wins over the field's"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Call &bianchi"
+   },
+   "line": "Call &bianchi",
+   "name": "assignee: a member of another project never matches"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-home",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins &vanessa"
+   },
+   "line": "Bins &vanessa",
+   "name": "assignee: a personal project assigns no one"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins &vanessa"
+   },
+   "line": "Bins &vanessa",
+   "name": "assignee: no project assigns no one"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins"
+   },
+   "line": "Bins &van",
+   "name": "assignee: a unique prefix"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins &sa"
+   },
+   "line": "Bins &sa",
+   "name": "assignee: an ambiguous prefix stays text"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-sam",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins"
+   },
+   "line": "Bins &sam",
+   "name": "assignee: a first name before a longer one"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-sam",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins"
+   },
+   "line": "Bins &sl",
+   "name": "assignee: the email name"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins"
+   },
+   "line": "Bins &vanessa-rossi",
+   "name": "assignee: the whole name with a dash"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-zoe",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Bins"
+   },
+   "line": "Bins &ZOE",
+   "name": "assignee: letter case and accents"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Fish & chips for R&D"
+   },
+   "line": "Fish & chips for R&D",
+   "name": "assignee: an ampersand alone or inside a word stays text"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Ask then call"
+   },
+   "line": "Ask &vanessa, then call",
+   "name": "assignee: a trailing comma"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-van",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Swap &nobody &sam"
+   },
+   "line": "Swap &nobody &vanessa &sam",
+   "name": "assignee: the first one that names someone"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "",
+    "due": null,
+    "estimateMinutes": null,
+    "labels": [],
+    "priority": null,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "&vanessa fan club"
+   },
+   "line": "\"&vanessa\" fan club",
+   "name": "assignee: quoted text stays"
+  },
+  {
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-flat",
+      "name": "Flat"
+     },
+     {
+      "id": "p-office",
+      "name": "Office"
+     }
+    ],
+    "projectId": "p-flat",
+    "members": [
+     {
+      "projectId": "p-flat",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-van",
+      "name": "Vanessa Rossi",
+      "email": "vanessa@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-sam",
+      "name": "Sam Lee",
+      "email": "sl@example.com"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-samira",
+      "name": "Samira Haddad"
+     },
+     {
+      "projectId": "p-flat",
+      "id": "u-zoe",
+      "name": "Zoë Martín"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-me",
+      "name": "Alex Kim",
+      "email": "alex@example.com"
+     },
+     {
+      "projectId": "p-office",
+      "id": "u-vb",
+      "name": "Vanessa Bianchi"
+     }
+    ]
+   },
+   "expect": {
+    "assigneeId": "u-me",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "estimateMinutes": 15,
+    "labels": [
+     "money"
+    ],
+    "priority": 2,
+    "projectId": null,
+    "recurrence": null,
+    "reminders": [],
+    "spentMinutes": null,
+    "title": "Pay rent"
+   },
+   "line": "Pay rent friday &alex @money p2 +15m",
+   "name": "assignee: with the other tokens"
+  },
+  {
    "name": "ordinal generic weekday pt",
    "line": "Aluguel todo primeiro dia útil",
    "ctx": {
@@ -10017,6 +11442,360 @@
    }
   },
   {
+   "name": "Russian: Купить молоко завтра",
+   "line": "Купить молоко завтра",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Купить молоко",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: Позвонить врачу в следующую среду в 15:00",
+   "line": "Позвонить врачу в следующую среду в 15:00",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Позвонить врачу",
+    "due": {
+     "date": "2026-10-14",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: Оплатить счёт 12 ноября",
+   "line": "Оплатить счёт 12 ноября",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Оплатить счёт",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: Отправить отчёт через 3 дня",
+   "line": "Отправить отчёт через 3 дня",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Отправить отчёт",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: Заменить фильтр каждые 3 дня после выполнения",
+   "line": "Заменить фильтр каждые 3 дня после выполнения",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Заменить фильтр",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days after completion",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: Созвон по понедельникам в 3 часа дня",
+   "line": "Созвон по понедельникам в 3 часа дня",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Созвон",
+    "due": {
+     "date": "2026-10-12",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: Проверить отчёт каждый первый понедельник месяца",
+   "line": "Проверить отчёт каждый первый понедельник месяца",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Проверить отчёт",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 1st monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: reminder uses existing suffix order",
+   "line": "Встреча завтра в 10:00 напомнить 30 минут заранее",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Встреча",
+    "due": {
+     "date": "2026-10-10",
+     "time": "10:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": -30
+     }
+    ]
+   }
+  },
+  {
+   "name": "Russian: Отправить заявление до пятницы",
+   "line": "Отправить заявление до пятницы",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Отправить заявление",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-16"
+   }
+  },
+  {
+   "name": "Russian: Пробежка завтра утром",
+   "line": "Пробежка завтра утром",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": [],
+    "dayParts": true
+   },
+   "expect": {
+    "title": "Пробежка",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "dayPart": "morning",
+    "evening": false
+   }
+  },
+  {
+   "name": "Russian: Починить дверь как-нибудь на следующей неделе",
+   "line": "Починить дверь как-нибудь на следующей неделе",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": [],
+    "sectors": true
+   },
+   "expect": {
+    "title": "Починить дверь",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "sector": "2026-W42"
+   }
+  },
+  {
+   "name": "Russian: Изучить испанский когда-нибудь",
+   "line": "Изучить испанский когда-нибудь",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Изучить испанский",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: Книга про май stays a title",
+   "line": "Книга про май",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Книга про май",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Russian: words stay literal when Russian is inactive",
+   "line": "Купить молоко завтра",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Купить молоко завтра",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
    "name": "link: becomes an attachment",
    "line": "Review the mockup https://example.com/mockup tomorrow",
    "ctx": {
@@ -10976,6 +12755,36 @@
     "due": {
      "date": "2026-10-09",
      "time": "02:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Do laundry tmr",
+   "line": "Do laundry tmr",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Do laundry",
+    "due": {
+     "date": "2026-10-10"
     },
     "projectId": null,
     "labels": [],

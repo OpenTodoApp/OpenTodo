@@ -7,7 +7,7 @@
 // writes the synced `review` row; the menu opens the Daily check and the Monthly look.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Badge, Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
+import { Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
 import { useAllLabels, useAllProjects, useProjectPrefsLoaded, useReviewEvery, useReviewRow, useReviewedAt } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { createTask } from '../../lib/ops'
@@ -71,6 +71,10 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   // and keeps following it while rows are still arriving (a first sync), until the user picks a step.
   const chosen = useRef(!!initial)
   useEffect(() => { if (steps && !chosen.current) setStep(firstUnfinished(steps.done)) }, [steps])
+  // A link to another step (/review/projects) while the review is open opens that step.
+  useEffect(() => {
+    if (initial) { chosen.current = true; setStep(initial) }
+  }, [initial])
   // Changing step (and opening the screen) puts focus on the step's title, which names it and its position.
   const title = useRef<HTMLHeadingElement>(null)
   const focusTitle = () => title.current?.focus({ preventScroll: false })
@@ -113,9 +117,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
       onOpen={() => { setSelected(item.id); setPanelTaskId(item.id) }} />
   )
   const allDone = !!steps && STEP_IDS.every((s) => steps.done[s])
-  const last = finished ?? (review?.completed_at || null)
   const methodMeta = useWithMethod('review')
-  const subtitle = useWithMethod('review', last ? t('Last review {instant}', { instant: formatInstant(last, 'long') }) : t('No review finished yet'))
 
   const finish = async () => {
     const at = Date.now()
@@ -123,7 +125,13 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
     setFinished(at)
     focusTitle()
   }
-  const go = (s: StepId) => { chosen.current = true; setStep(s) }
+  // The address follows the step (replacing the entry), so Back from a page opened
+  // in the review, such as a project in the walk, returns to the same step (#2257).
+  const go = (s: StepId) => {
+    chosen.current = true
+    setStep(s)
+    navigate({ view: 'review', step: s }, { replace: true })
+  }
   const index = step ? STEP_IDS.indexOf(step) : 0
   const prev = index > 0 ? STEP_IDS[index - 1] : null
   const next = index < STEP_IDS.length - 1 ? STEP_IDS[index + 1] : null
@@ -148,22 +156,19 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
 
   return (
     <PageBody width="list">
-      <PageHeader title={t('Weekly review')} icon="clipboard-check" meta={methodMeta} subtitle={subtitle} help="review"
-        actions={<Button size="sm" variant={allDone ? 'primary' : 'secondary'} onClick={finish}>{t('Finish review')}</Button>}
+      {/* Finish review is the last step's action, not the page's first control (header-diet). */}
+      <PageHeader title={t('Weekly review')} meta={methodMeta} help="review"
         overflow={<>
-          <MenuItem icon="sun" label={t('Daily check', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'daily' })} />
           <MenuItem icon="calendar-range" label={t('Monthly look', { context: 'method' })} onSelect={() => navigate({ view: 'review', step: 'monthly' })} />
         </>} />
       {!steps || !step ? <Skeleton shape="row" count={4} /> : (
         <>
-          {(allDone || finished) && <AllClear finished={finished} />}
+          {(allDone || finished) && <AllClear finished={finished} onFinish={finish} />}
           {notice && <div className="mb-3"><Notice tone="info">{notice}</Notice></div>}
           <ReviewProgress steps={steps} step={step} onStep={go} />
           <StepCard step={step} titleRef={title} icon={STEP_ICONS[step]} title={STEP_TITLES[step]}
             position={t('Step {n} of {total} · {phase}', { n: STEP_IDS.indexOf(step) + 1, total: STEP_IDS.length, phase: PHASE_TITLES[PHASE_OF[step]] })}
-            badge={steps.done[step]
-              ? <Badge hue="green">{t('Done')}</Badge>
-              : steps.left[step] > 0 && <Badge hue="orange">{t('{n} left', { n: steps.left[step] })}</Badge>}
+            navInside
             onBack={prev ? () => go(prev) : null}
             next={next ? { label: t('Next: {step}', { step: STEP_TITLES[next] }), onClick: () => go(next) } : { label: t('Finish review'), onClick: finish, finish: true }}>
             <StepIntro step={step} steps={steps} />
@@ -204,7 +209,8 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
 const STEP_ICONS: Record<StepId, IconName> = { clear: 'inbox', sweep: 'lightbulb', back: 'history', waiting: 'hourglass', projects: 'folder', ahead: 'calendar-days', someday: 'star' }
 
 /** Every step done, or the review just finished: a calm moment of closure before the next week. */
-function AllClear({ finished }: { finished: number | null }) {
+/** Every step done: the card says so and, until it is recorded, holds Finish review (header-diet: not in the page header). */
+function AllClear({ finished, onFinish }: { finished: number | null; onFinish: () => void }) {
   return (
     <Card className="mb-5 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-start" data-review-all-clear>
       <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-success-soft text-on-success-soft">
@@ -216,6 +222,7 @@ function AllClear({ finished }: { finished: number | null }) {
           ? <p role="status" className="text-body text-muted" data-testid="review-finished">{t('Review finished {instant}.', { instant: formatInstant(finished, 'long') })}</p>
           : <p className="text-body text-muted">{t('Every step is done. Finish the review to record it on all your devices.')}</p>}
       </div>
+      {!finished && <Button variant="primary" icon="check" onClick={onFinish} data-review-finish-all>{t('Finish review')}</Button>}
     </Card>
   )
 }

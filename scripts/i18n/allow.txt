@@ -33,3 +33,6 @@ web/src/app/CalendarSyncDialogs.tsx: common
 web/src/app/habits/HabitForm.tsx: every weekday
 # Settings → Integrations → Links to other apps (app-links): a sample URL scheme.
 web/src/app/AppLinksSettings.tsx: zotero
+# The Desk's form builder and share dialog (desk-forms): address placeholders.
+web/src/app/desk/FormBuilder.tsx: https://
+web/src/app/desk/FormShareDialog.tsx: https://example.com

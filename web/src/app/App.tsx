@@ -17,8 +17,10 @@ import { onSignOutElsewhere, setSyncAccount, startSync, stopSync, useSyncStatus 
 import { startRelay } from '../lib/relay'
 import { RelayConfirm } from './RelayConfirm'
 import { AppBadgeSync } from './AppBadgeSync'
+import { ShellChannelGate } from './ShellChannelGate'
 import type { AuthStatus, User } from '../lib/types'
 import { takePendingInvite } from './pendingInvite'
+import { followPendingThemeLink } from './themeLink'
 import { ResetScreen } from './ResetScreen'
 import { setOutgoingEmail } from '../lib/outgoingEmail'
 import { setServerRowClick } from '../lib/rowClickPref'
@@ -247,12 +249,12 @@ export function App() {
   // Another tab signed out and cleared the local data: this one reloads to the sign-in screen.
   useEffect(() => onSignOutElsewhere(() => window.location.reload()), [])
 
-  // A visitor who went to sign in from a project invite link (possibly through
-  // the identity provider, which returns to /) comes back to the link.
+  // A visitor who went to sign in from a project invite link or a theme link (possibly
+  // through the identity provider, which returns to /) comes back to it (theme-library D3).
   useEffect(() => {
     if (phase.kind !== 'ready' || route.view === 'project-invite' || route.view === 'workspace-invite') return
     const token = takePendingInvite()
-    if (token) navigate(token.startsWith('otw_') ? { view: 'workspace-invite', token } : { view: 'project-invite', token }, { replace: true })
+    if (token) navigate(token.startsWith('otw_') ? { view: 'workspace-invite', token } : { view: 'project-invite', token }, { replace: true }); else void followPendingThemeLink()
   }, [phase.kind, route.view])
 
   const logout = useSignOut(refresh)
@@ -402,7 +404,7 @@ export function App() {
         ) : (
           <Shell user={phase.user} onLogout={() => void logout()} />
         )}
-        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync />
+        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
       </>
     )
   }

@@ -18,7 +18,7 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { useShortcutScope } from './shortcuts'
 import { t } from '../lib/i18n'
 import { act, reportActionError } from './actionError'
-import { readString, writeString } from '../lib/deviceStorage'
+import { useTimelineZoom } from './timelineZoom'
 
 // The list's comfortable row (precision-boards-timeline D5); bars are 24 px inside it.
 // The axis, the group bars and the lane a bar sits in keep this height everywhere.
@@ -40,7 +40,6 @@ export function rowMetrics(stacked: boolean, coarse: boolean): { row: number; mi
 }
 /** A bar at least this wide carries its title (D6). */
 const LABEL_MIN_PX = 96
-const ZOOM_KEY = 'ot.timeline.zoom'
 
 export interface TimelineGroup {
   key: string
@@ -55,10 +54,6 @@ interface Line {
   /** Task rows and group bars drawn above this line, for the arrows. */
   rowsAbove: number
   headsAbove: number
-}
-
-function readZoom(): Zoom {
-  return readString(ZOOM_KEY) === 'week' ? 'week' : 'day'
 }
 
 /** The deadline step of Shift+Left / Shift+Right: from the deadline, else from the due day. */
@@ -130,13 +125,15 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
   hue?: string
 }) {
   const { resolved } = useDateTimeFormat()
-  const [zoom, setZoom] = useState<Zoom>(readZoom)
+  const zoom = useTimelineZoom()
   const [anchor, setAnchor] = useState(today)
   const [dragging, setDragging] = useState(false)
   // Below 768 px a name sits above its bar; on touch a tap on a name opens the task.
   const stacked = !useMediaQuery(DESKTOP_HEADER_QUERY)
   const coarse = useMediaQuery('(pointer: coarse)')
   const { row: rowPx, mid, later: laterPx } = rowMetrics(stacked, coarse)
+  // The axis holds the range buttons on its top edge: 44 px on touch, so their targets fit it.
+  const axisPx = coarse ? 44 : ROW_PX
   const names = stacked ? '0px' : NAMES
   const scroller = useRef<HTMLDivElement>(null)
   const axisRef = useRef<HTMLDivElement>(null)
@@ -178,15 +175,12 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
   /** The middle of a line's bar, from the top of the rows. */
   const barY = (l: Line) => l.headsAbove * ROW_PX + l.rowsAbove * rowPx + mid
 
-  const chooseZoom = (z: Zoom) => {
-    setZoom(z)
-    writeString(ZOOM_KEY, z) // per-device convenience
-  }
   // The day the range is on stays in view: today at first, then where Earlier, Later or their keys moved it (it went back to today each time, so they seemed to do nothing).
   useLayoutEffect(() => {
     const el = scroller.current
-    if (el) el.scrollLeft = Math.max(0, dayOffset(ax.from, anchor) * px - el.clientWidth / 3)
-  }, [ax.from, px, anchor])
+    // Below 768 px the range buttons lie over the axis's start: the day sits at the middle, clear of them (header-diet).
+    if (el) el.scrollLeft = Math.max(0, dayOffset(ax.from, anchor) * px - el.clientWidth / (stacked ? 2 : 3))
+  }, [ax.from, px, anchor, stacked])
 
   const x = (iso: string) => dayOffset(ax.from, iso) * px
   /** The axis day under a pointer position. */
@@ -317,41 +311,19 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
 
   const headerRows = 1
   return (
-    <div data-timeline dir="ltr" className="min-w-0">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <span className="flex rounded-control border border-default text-meta" role="group" aria-label={t('Timeline zoom')}>
-          {(['day', 'week'] as const).map((z, i) => (
-            <button key={z} type="button" aria-pressed={zoom === z} onClick={() => chooseZoom(z)}
-              className={`${i === 0 ? 'rounded-s-control' : 'rounded-e-control'} px-2 py-1 ${zoom === z ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted'}`}>
-              {z === 'day' ? t('Days') : t('Weeks')}
-            </button>
-          ))}
-        </span>
-        {/* The range moves by its keys ([ ] t) and by these: a phone has no keys. */}
-        <span className="flex items-center" role="group" aria-label={t('Range')} data-timeline-range>
-          <Button variant="ghost" size="sm" icon="chevron-left" aria-label={t('Earlier')} onClick={() => setAnchor((a) => addDaysISO(a, -rangeStep))} />
-          <Button variant="ghost" size="sm" onClick={() => setAnchor(today)}>{t('Today')}</Button>
-          <Button variant="ghost" size="sm" icon="chevron-right" aria-label={t('Later')} onClick={() => setAnchor((a) => addDaysISO(a, rangeStep))} />
-        </span>
-        <span className="text-meta text-faint">
-          {editable
-            // The keys' sentence is not drawn where no key can be pressed (touch-keyboard-hints).
-            ? <>{t('Drag a bar to move its dates, or its ends to set the start and deadline.')}<span data-kbd-hint> {t('← → move the selected task, Shift+← → its deadline.')}</span></>
-            : t('You can view this project but not change dates.')}
-        </span>
-      </div>
+    <div data-timeline dir="ltr" className="relative min-w-0">
       <div ref={scroller} role="grid" aria-label={t('Project timeline')} aria-rowcount={rowCount + headerRows} tabIndex={0} data-scroll-x
         className="@container relative max-w-full overflow-x-auto rounded-card border border-default outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
         <div className="relative" style={{ width: `calc(${names} + ${width}px)` }}>
           {/* Axis */}
-          <div role="row" className="sticky top-0 z-sticky flex border-b border-default bg-surface" style={{ height: ROW_PX }}>
-            <div role="columnheader" className={stacked ? 'sr-only' : 'sticky inset-s-0 z-raised w-[40vw] max-w-64 shrink-0 border-e border-default bg-surface px-2 text-hint leading-8 text-muted sm:w-64'}>{t('Task')}</div>
+          <div role="row" className="sticky top-0 z-sticky flex border-b border-default bg-surface" style={{ height: axisPx }}>
+            <div role="columnheader" className={stacked ? 'sr-only' : 'sticky inset-s-0 z-raised w-[40vw] max-w-64 shrink-0 border-e border-default bg-surface sm:w-64'}><span className="sr-only">{t('Task')}</span></div>
             <div ref={axisRef} className="relative shrink-0" style={{ width }}>
               <AxisColumns columns={ax.columns} zoom={zoom} px={px} from={ax.from} today={today} />
             </div>
           </div>
           {/* Day columns: the drop targets, under the rows. */}
-          <div className="pointer-events-auto absolute bottom-0 flex" style={{ top: ROW_PX, left: names, width }} aria-hidden>
+          <div className="pointer-events-auto absolute bottom-0 flex" style={{ top: axisPx, left: names, width }} aria-hidden>
             {days.map((d) => (
               <div key={d} data-drop-target={`tl:${d}`} className={`h-full shrink-0 data-[drop-active]:bg-accent-soft ${d === today ? 'bg-accent-soft/40' : ''}`} style={{ width: px }} />
             ))}
@@ -364,14 +336,21 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
           </div>
           {/* Today line and dependency arrows */}
           {dayOffset(ax.from, today) >= 0 && dayOffset(ax.from, today) < totalDays && (
-            <div data-today-line className="pointer-events-none absolute bottom-0 z-raised w-0.5 -translate-x-1/2 bg-accent" style={{ top: ROW_PX, left: `calc(${names} + ${(dayOffset(ax.from, today) + 0.5) * px}px)` }} />
+            <div data-today-line className="pointer-events-none absolute bottom-0 z-raised w-0.5 -translate-x-1/2 bg-accent" style={{ top: axisPx, left: `calc(${names} + ${(dayOffset(ax.from, today) + 0.5) * px}px)` }} />
           )}
           {arrows.length > 0 && (
-            <TimelineArrows left={names} width={width} height={headCount * ROW_PX + scheduled * rowPx + unscheduled.length * laterPx}
+            <TimelineArrows top={axisPx} left={names} width={width} height={headCount * ROW_PX + scheduled * rowPx + unscheduled.length * laterPx}
               arrows={arrows.map(({ from, to, a, b }) => ({ key: `${from}>${to}`, x1: x(a.span!.to) + px, y1: barY(a), x2: x(b.span!.from), y2: barY(b) }))} />
           )}
         </div>
       </div>
+      {/* The range moves by its keys ([ ] t) and by these, laid over the grid's top edge where the names' heading was, after the grid so they draw above its sticky axis (header-diet): a phone has no keys. */}
+      <span className={`absolute top-px z-sticky flex items-center bg-surface px-1 inset-s-px rounded-ss-card ${stacked ? 'border-e border-default' : ''}`} style={{ height: axisPx - 1 }}
+        role="group" aria-label={t('Range')} data-timeline-range>
+        <Button variant="ghost" size="sm" icon="chevron-left" aria-label={t('Earlier')} onClick={() => setAnchor((a) => addDaysISO(a, -rangeStep))} />
+        <Button variant="ghost" size="sm" onClick={() => setAnchor(today)}>{t('Today')}</Button>
+        <Button variant="ghost" size="sm" icon="chevron-right" aria-label={t('Later')} onClick={() => setAnchor((a) => addDaysISO(a, rangeStep))} />
+      </span>
     </div>
   )
 }
@@ -396,14 +375,15 @@ function AxisColumns({ columns, zoom, px, from, today }: { columns: string[]; zo
 }
 
 /** The dependency arrows (D4): from the end of the blocker's bar to the start of the dependent's, over the rows. */
-function TimelineArrows({ arrows, left, width, height }: {
+function TimelineArrows({ arrows, top, left, width, height }: {
+  top: number
   arrows: { key: string; x1: number; y1: number; x2: number; y2: number }[]
   left: string
   width: number
   height: number
 }) {
   return (
-    <svg data-arrows className="pointer-events-none absolute z-raised overflow-visible" style={{ top: ROW_PX, left, width, height }} aria-hidden>
+    <svg data-arrows className="pointer-events-none absolute z-raised overflow-visible" style={{ top, left, width, height }} aria-hidden>
       {arrows.map((a) => {
         const x1 = Math.min(width, Math.max(0, a.x1)), x2 = Math.min(width, Math.max(0, a.x2))
         const mid = Math.max(x1 + 6, (x1 + x2) / 2)

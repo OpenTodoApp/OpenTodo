@@ -11,8 +11,8 @@ import { db, getMeta, setMeta, type AttachmentBlob } from './db'
 import { mutateMany, type Change } from './ops'
 import { platform } from './platform'
 import { decryptFile, encryptFile } from './crypto'
-import { currentKey, isEnabled, publishEncryption } from './e2ee'
-import { currentUserId, membershipMap } from './sharing'
+import { currentKey, isEnabled, personalProjects, publishEncryption } from './e2ee'
+import { currentUserId } from './sharing'
 import { applyBatch } from './undo'
 import type { Attachment, AttachmentLimits } from './types'
 import { t } from './i18n'
@@ -226,7 +226,7 @@ async function encryptsTask(taskId: AttachParent, projectId?: string | null): Pr
   if (!(await isEnabled())) return false
   const note = parentNote(taskId)
   const project = projectId !== undefined ? projectId : note ? (await db.notes.get(note))?.project_id : (await db.tasks.get(taskId))?.project_id
-  return !project || !(await membershipMap()).has(project)
+  return (await personalProjects())(project)
 }
 
 async function pendingBytes(): Promise<number> {
@@ -415,6 +415,30 @@ export async function attachmentCounts(): Promise<Map<string, number>> {
   return out
 }
 
+/** A task's link as its row shows it (row-link): the address and the attachment's name. */
+export interface RowLink { url: string; name: string }
+
+/**
+ * The first link attachment of each task, by `created_at` then id, for the row's
+ * trailing group (row-link D1). Only a task's own links count (a comment's stay in
+ * the comment), and only one the device would open: http(s) as it reads it after
+ * any decryption (attachment-client-hardening D3).
+ */
+export function firstLinkOf(rows: readonly Attachment[]): Map<string, RowLink> {
+  const out = new Map<string, Attachment>()
+  for (const a of rows) {
+    if (a.deleted_at || !a.url || a.note_id || a.comment_id || !a.task_id || !linkHref(a.url)) continue
+    const prev = out.get(a.task_id)
+    if (!prev || a.created_at < prev.created_at || (a.created_at === prev.created_at && a.id < prev.id)) out.set(a.task_id, a)
+  }
+  return new Map([...out].map(([task, a]) => [task, { url: a.url as string, name: a.name }]))
+}
+
+/** Live first link per task (row-link), read by every row from one shared query. */
+export async function rowLinks(): Promise<Map<string, RowLink>> {
+  return firstLinkOf(await db.attachments.filter((a) => !a.deleted_at && !!a.url).toArray())
+}
+
 /** Live attachments per standalone note (note-attachments), for the paperclip in the notes list. */
 export async function noteAttachmentCounts(): Promise<Map<string, number>> {
   const out = new Map<string, number>()
@@ -430,12 +454,12 @@ export type FileMigrationMode = 'encrypt' | 'decrypt'
 /** Personal file attachments of this account still in the other form, oldest first. */
 async function filesToMigrate(mode: FileMigrationMode): Promise<Attachment[]> {
   const me = await currentUserId()
-  const memberships = await membershipMap()
+  const personal = await personalProjects()
   const rows = await db.attachments.filter((a) => !a.deleted_at && !a.url && a.author_id === me && a.encrypted !== (mode === 'encrypt')).toArray()
   const out: Attachment[] = []
   for (const a of rows) {
     const owner = a.note_id ? await db.notes.get(a.note_id) : await db.tasks.get(a.task_id)
-    if (owner && !owner.deleted_at && (!owner.project_id || !memberships.has(owner.project_id))) out.push(a)
+    if (owner && !owner.deleted_at && personal(owner.project_id)) out.push(a)
   }
   return out.sort((a, b) => a.created_at - b.created_at || (a.id < b.id ? -1 : 1))
 }

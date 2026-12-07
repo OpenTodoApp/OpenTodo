@@ -8,6 +8,7 @@ import { formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import type { YearDay, YearMark } from '../../lib/yearView'
 import type { HueName } from '../../ui'
+import { DayMarks } from './DayMarks'
 
 export function QuarterCells({ weeks, month, today, focused, tipped, weekdays, interactive, day, events, over, hueOf, label, tipId }: {
   /** The month's weeks, padded with blank weeks so the three months of a row line up. */
@@ -62,17 +63,7 @@ export function QuarterCells({ weeks, month, today, focused, tipped, weekdays, i
                     {isOver && <span data-over-mark className="size-1.5 rounded-full bg-danger" />}
                   </span>
                 </div>
-                {x.marks.length > 0 && (
-                  <div aria-hidden className="@container/quarter-marks flex min-w-0 flex-col gap-0.5">
-                    {x.marks.map((m, i) => (
-                      <span key={i} data-quarter-mark={m.projected ? 'projected' : 'task'} data-hue={hueOf(m.task)}
-                        className={`ui-block ui-block--row ui-quarter-mark ${m.projected ? 'ui-block--projected' : ''} ${past && !m.projected ? 'ui-block--past' : ''}`}>
-                        <span>{x.titles[i] || t('Untitled')}</span>
-                      </span>
-                    ))}
-                    {rest > 0 && <span data-quarter-more className="text-hint leading-none text-muted tabular-nums">{t('+{n}', { n: rest })}</span>}
-                  </div>
-                )}
+                <DayMarks view="quarter" rest={rest} marks={x.marks.map((m, i) => ({ hue: hueOf(m.task), projected: m.projected, dim: past, title: x.titles[i] }))} />
               </div>
             )
           })}
