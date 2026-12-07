@@ -97,7 +97,7 @@ class TodayScreenUiTest {
         assertEquals("complete", task.getString("action"))
         assertEquals("call", task.getJSONArray("ids").getString(0))
         // The row leaves at once (the overlay), before the web app's next view.
-        compose.onNodeWithText("Call the plumber ☎").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).assertDoesNotExist()
         answer("task", JSONObject().put("status", "applied").put("undo", "u-1").put("message", "Completed"))
         compose.onNodeWithText("Completed").assertIsDisplayed()
         compose.onNodeWithText("Undo").performClick()
@@ -110,9 +110,9 @@ class TodayScreenUiTest {
         show()
         compose.onAllNodes(checkNamed("Complete"))[1].performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Call the plumber ☎").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).assertDoesNotExist()
         answer("task", null)
-        compose.onNodeWithText("Call the plumber ☎").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).assertIsDisplayed()
     }
 
     @Test
