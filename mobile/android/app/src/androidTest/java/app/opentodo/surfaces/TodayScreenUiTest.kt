@@ -145,6 +145,8 @@ class TodayScreenUiTest {
     @Test
     fun theSemanticsTreeCarriesTheViewsWordsAndActions() {
         show(scale = 2f)
+        // At 200% the tiles stack and the rows start below the fold: the list scrolls to the row, as a screen reader does.
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Call the plumber ☎, Today", substring = true))
         val row = compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).fetchSemanticsNode()
         val labels = row.config[SemanticsActions.CustomActions].map { it.label }
         assertEquals(listOf("Complete", "Schedule…", "Priority 2", "Priority 3", "No priority", "Move to Trash"), labels)
@@ -159,7 +161,7 @@ class TodayScreenUiTest {
             val n = compose.onNodeWithContentDescription(name, substring = true).fetchSemanticsNode()
             assertEquals(name, Role.Button, n.config.getOrNull(SemanticsProperties.Role))
         }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Earlier"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Überweisung «Miete»", substring = true))
         // The headings come before their rows in the order of focus.
         val earlier = compose.onNodeWithText("Earlier").fetchSemanticsNode()
         val rent = compose.onNodeWithContentDescription("Überweisung «Miete»", substring = true).fetchSemanticsNode()
