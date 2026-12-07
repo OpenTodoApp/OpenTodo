@@ -1,5 +1,7 @@
 # Proposal
 
+Part of the umbrella change `native-surfaces` (design D13): its remaining device runs are in the phase 0 sweep in `mobile/AUDIT.md`, and it stays the owner of Live Activities and the Focus notification. It started under `mobile-native-feel`, archived on 2026-12-05.
+
 ## Why
 
 A Focus session runs while the phone is in a pocket or face down on the desk. Today the only way to see how much time is left is to unlock the phone and open the app, which defeats the point of focusing. Phone-native timers solve this with the lock screen: a Live Activity and the Dynamic Island on iPhone, and an ongoing notification with a running clock on Android. The research names Live Activities for Focus timers as one of the things a web app can never do on iOS (research §3.1, "OS-Edge Capture Surfaces", and Phase 3 item 2). A shell is what makes them possible.

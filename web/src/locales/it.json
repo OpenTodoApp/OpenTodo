@@ -7957,5 +7957,9 @@
   "Write to the requester": "Scrivi al richiedente",
   "Your email": "La tua email",
   "last used {time}": "ultimo uso {time}",
-  "“{text}” is not a website address such as https://example.com": "«{text}» non è un indirizzo di sito come https://example.com"
+  "“{text}” is not a website address such as https://example.com": "«{text}» non è un indirizzo di sito come https://example.com",
+  "Native channel": "Canale nativo",
+  "Dropped messages: {list}": "Messaggi scartati: {list}",
+  "Native screens (beta)": "Schermate native (beta)",
+  "The app draws the tab bar and page transitions itself, on this device.": "L’app disegna da sé la barra delle schede e le transizioni tra le pagine, su questo dispositivo."
 }

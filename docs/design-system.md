@@ -126,6 +126,8 @@ Projects, labels and views store a free hex string in their ops. At render time 
 
 Inter 4.1 is bundled as `web/src/assets/fonts/InterVariable-latin.woff2` (84 KB, weight and optical-size axes, Latin subset, licence in `OFL.txt`). `font-optical-sizing: auto` lets text at the display size use Inter's Display cut. It is served from the app's own origin, hashed by Vite and precached by the service worker; no font is ever requested from another host. The family is named `OpenTodo Inter`, so a locally installed Inter is never used instead, and `font-display: swap` shows the system font until it loads.
 
+The Android and iOS apps bundle the same font as a TTF for their native surfaces (`res/font/inter.ttf` and `Kit/Fonts/Inter.ttf`), written from the web file by `scripts/fonts-native.sh`. `OFL.txt` ships beside it in each app (`assets/licenses/Inter-OFL.txt` and `Kit/Fonts/Inter-OFL.txt`).
+
 To regenerate it (fonttools 4.60.1):
 
 ```sh

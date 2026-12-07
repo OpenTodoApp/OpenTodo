@@ -38,6 +38,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
+        # native-kit D3: Inter, the web app's typeface, for the native surfaces (Kit/Fonts, OFL beside it).
+        UIAppFonts: [Inter.ttf]
         NSLocalNetworkUsageDescription: OpenTodo connects to the server you enter so it can sync your tasks on this network.
         # The web app records a voice note and can take a photo through a file
         # input; without these two the system kills the app on the first request.
@@ -129,6 +131,7 @@ targets:
     sources:
       - path: OpenTodoWidget
       - path: Shared/Localizable.xcstrings
+      - path: Shared/Contract
       - path: OpenTodo/WidgetPublication.swift
       - path: OpenTodo/FocusActivity.swift
       - path: OpenTodo/Store.swift

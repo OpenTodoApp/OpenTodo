@@ -97,6 +97,26 @@ fun waitUntil(what: String, timeoutMs: Long = 20_000, ok: () -> Boolean) {
     throw AssertionError("timed out waiting for $what")
 }
 
+/**
+ * Waits for what a widget host shows. On the emulator a freshly bound host sometimes misses an
+ * update, so after [missAfterMs] without a match the widgets are drawn again, as a launcher's next
+ * update would; a draw that is wrong stays wrong and still times out.
+ */
+fun waitForWidget(what: String, missAfterMs: Long = 5_000, ok: () -> Boolean) {
+    val start = System.currentTimeMillis()
+    var redrawn = 0L
+    waitUntil(what) {
+        ok().also {
+            val now = System.currentTimeMillis()
+            if (!it && now - start > missAfterMs && now - redrawn > 1_000) {
+                android.util.Log.w("WidgetTest", "redrawing: the host has not shown $what yet")
+                WidgetStore.redraw(context)
+                redrawn = now
+            }
+        }
+    }
+}
+
 /** Evaluates [script] in the web view on the main thread and returns its JSON-encoded result. */
 fun WebView.js(script: String): String {
     var out = "null"

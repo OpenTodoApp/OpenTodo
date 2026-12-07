@@ -11,7 +11,7 @@ WEB_EXT := web-ext@10.7.0
 SKILL_ZIP := dist/opentodo-agent-skill.zip
 MCP_SKILL_ZIP := dist/opentodo-mcp-skill.zip
 
-.PHONY: assistant-eval preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
+.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
 
 all: build
 
@@ -369,11 +369,28 @@ deploy-check:
 release-prepare:
 	@test -n "$(VERSION)" || { echo "usage: make release-prepare VERSION=x.y.z"; exit 2; }
 	node scripts/release/prepare.mjs $(VERSION)
+	node scripts/bridge-contract.mjs --release
+
+## The bridge contract (mobile/contract/README.md): regenerates the TypeScript, Kotlin and Swift from the schema.
+bridge-contract:
+	node scripts/bridge-contract.mjs
+
+## The native kit's tokens (native-kit D1): Tokens.kt and Tokens.swift from web/src/index.css and the theme reference.
+tokens-native:
+	node scripts/tokens.mjs
 
 ## CI path filter cases, the shared Go toolchain (go.mod, Dockerfile, CI) and compose defaults;
 ## the Go/TypeScript contract index (docs/contracts.md);
-## the brand rasters rendered from the current brand.svg (sidebar-v2 D3).
+## the brand rasters rendered from the current brand.svg (sidebar-v2 D3);
+## the bridge contract's generator test and generated files (mobile/contract/README.md);
+## the native kit's tokens (native-kit D1).
 repo-check:
+	node --test scripts/bridge-contract.test.mjs
+	node scripts/bridge-contract.mjs --check
+	node --test scripts/tokens.test.mjs
+	node scripts/tokens.mjs --check
+	node --test scripts/native-parity.test.mjs scripts/contact-sheet.test.mjs
+	node scripts/native-parity.mjs
 	node --test scripts/lib/*.test.mjs scripts/repo-checks.test.mjs scripts/security-review.test.mjs scripts/brand-icons.test.mjs scripts/contracts.test.mjs scripts/bundle-budget.test.mjs scripts/release/play-upload.test.mjs scripts/release/appstore.test.mjs scripts/release/collect-assets.test.mjs scripts/release/check-public-image.test.mjs scripts/perf/budgets.test.mjs scripts/android-a11y.test.mjs scripts/accessibility.test.mjs scripts/release/accessibilityAudit.test.mjs
 
 ## The time benchmark of the performance budgets (docs/performance.md): builds the app,
