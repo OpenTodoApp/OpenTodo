@@ -23,6 +23,12 @@ object FrameTestPage {
         })();
         </script>""".trimIndent()
 
+    /** The page answering the `today` view with [view] (a fixture's data), for the native Today. */
+    fun withToday(view: String) = PAGE.replace(
+        "else if (m.kind === 'subscribe' && m.name === 'counts')",
+        "else if (m.kind === 'subscribe' && m.name === 'today') p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', seq: 0, data: $view }));\n            else if (m.kind === 'subscribe' && m.name === 'counts')",
+    )
+
     /** The same page in another colour, so the cold start's picture and the live page differ, still loading its tasks: no `ready` until the test sends it. */
     val WAITING = PAGE.replace("#3366cc", "#cc6633").replace("window.__send('ready');", "")
 }
