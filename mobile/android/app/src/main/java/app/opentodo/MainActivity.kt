@@ -211,6 +211,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     // On a sign-in page reached from the app: back to the server. Reached at start
                     // (the wall answered the first page), back leaves the app as usual.
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
+                    frame?.closeSheet() == true -> {}
                     siteBar.visibility != View.VISIBLE && frame?.canGoBack() == true -> frame?.back()
                     siteBar.visibility != View.VISIBLE && ::web.isInitialized && web.canGoBack() -> web.goBack()
                     // The first screen: to the background, as the system does for a launcher

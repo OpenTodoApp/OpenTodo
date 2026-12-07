@@ -14,6 +14,12 @@ import app.opentodo.contract.ShellTaskIntent
 import app.opentodo.kit.Undo
 import org.json.JSONObject
 
+/** The sheet open over the screen: a row's hold menu, or the header's. */
+sealed interface TodayMenu {
+    data class Row(val row: app.opentodo.contract.ShellRowView, val section: String) : TodayMenu
+    data object Header : TodayMenu
+}
+
 /** A toast: the web app's words for a change, and the token that undoes it. */
 data class TodayToast(val message: String, val undo: String?, val serial: Long)
 
@@ -46,6 +52,22 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     var changed: () -> Unit = {}
     /** Called before a page opens over the screen: the frame keeps a picture of it to slide over. */
     var leaving: () -> Unit = {}
+
+    /** The sheet open now; while one is, the frame hides its tab bar and Back closes it. */
+    var menu by mutableStateOf<TodayMenu?>(null)
+        private set
+    /** Called when a sheet opens or closes. */
+    var menuChanged: () -> Unit = {}
+
+    fun openMenu(m: TodayMenu) { menu = m; menuChanged() }
+
+    /** Closes the open sheet; false when none was open (Back goes on as usual). */
+    fun closeMenu(): Boolean {
+        if (menu == null) return false
+        menu = null
+        menuChanged()
+        return true
+    }
 
     /** Sections a drag reordered, in their new order, until a view after the web app's answer. */
     var order by mutableStateOf(emptyMap<String, List<String>>())
@@ -86,6 +108,8 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     fun stop() {
         sub?.let { channel?.unsubscribe(it) }
         sub = null
+        // A sheet does not outlive the screen: it is not there again the next time Today shows.
+        closeMenu()
     }
 
     /** The view kept at the last stop, drawn at launch before the web app answers (2.4). */

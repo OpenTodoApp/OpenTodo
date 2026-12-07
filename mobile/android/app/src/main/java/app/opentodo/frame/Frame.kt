@@ -106,6 +106,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (today.received % KEEP_EVERY == 0 && todayLayer.visibility == View.VISIBLE) keepToday()
         }
         today.leaving = { capture(force = true) }
+        // A sheet of the native Today covers the tab bar, as the page's own sheets do (3.2).
+        today.menuChanged = { showChrome() }
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         // The layers sit inside the root's padding (the system bars), as the page does.
@@ -280,10 +282,14 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val shown = wanted && today.drawable && !covered
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
         webPage()?.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        if (today.menu != null) showChrome()
     }
 
+    /** Back closes a sheet of the native Today first. */
+    fun closeSheet(): Boolean = todayLayer.visibility == View.VISIBLE && today.closeMenu()
+
     private fun showChrome() {
-        ui.shown = hosted && chrome.shown
+        ui.shown = hosted && chrome.shown && !(todayLayer.visibility == View.VISIBLE && today.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
     }

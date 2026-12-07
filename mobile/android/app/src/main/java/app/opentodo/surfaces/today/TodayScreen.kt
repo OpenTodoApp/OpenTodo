@@ -92,8 +92,6 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
     val kit = Kit.current
     val view = surface.view
     val list = rememberLazyListState()
-    var menuFor by remember { mutableStateOf<Pair<ShellRowView, String>?>(null) }
-    var headerMenu by remember { mutableStateOf(false) }
     val haptic = rememberHaptics()
     LaunchedEffect(surface) {
         while (true) {
@@ -126,7 +124,7 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
                                 item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
                             },
                             onOpen = { surface.open(item.row.route) },
-                            onHold = { menuFor = item.row to item.section },
+                            onHold = { surface.openMenu(TodayMenu.Row(item.row, item.section)) },
                             onLift = { haptic("selection") },
                             onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
                             reorderable = item.reorderable,
@@ -145,7 +143,7 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
             }
         }
         PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), trailing = {
-            if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { headerMenu = true }
+            if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(TodayMenu.Header) }
         })
         surface.toast?.let { t ->
             UndoToast(
@@ -153,17 +151,16 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
                 Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = bottom + 12.dp).widthIn(max = 480.dp),
             )
         }
-        menuFor?.let { (row, section) ->
-            ActionSheet(row.title, row.actions, onDismiss = { menuFor = null }) { a ->
-                menuFor = null
-                surface.act(a, section)
+        when (val m = surface.menu) {
+            is TodayMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
+                surface.closeMenu()
+                surface.act(a, m.section)
             }
-        }
-        if (headerMenu && view != null) {
-            ActionSheet(view.title, view.menu, onDismiss = { headerMenu = false }) { a ->
-                headerMenu = false
+            TodayMenu.Header -> if (view != null) ActionSheet(view.title, view.menu, onDismiss = { surface.closeMenu() }) { a ->
+                surface.closeMenu()
                 surface.act(a)
             }
+            null -> {}
         }
     }
 }

@@ -132,6 +132,11 @@ class TodayScreenUiTest {
         compose.waitForIdle()
         assertEquals("/task/call", intents("navigate").single().getJSONObject("args").getString("route"))
 
+        // Back closes a sheet first, and it is gone (3.2: it stayed open under the page).
+        compose.onNodeWithContentDescription("More actions").performClick()
+        compose.waitForIdle()
+        assertTrue(surface.closeMenu())
+        compose.onNodeWithText("Select").assertDoesNotExist()
         compose.onNodeWithContentDescription("More actions").performClick()
         compose.onNodeWithText("Select").performClick()
         compose.waitForIdle()
