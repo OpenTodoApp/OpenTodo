@@ -334,6 +334,7 @@ private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) 
             .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .let { if (tappable) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
             .heightIn(min = 44.dp)
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, card.summary).joinToString(", ") }
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

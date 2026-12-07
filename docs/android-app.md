@@ -161,9 +161,11 @@ Back closes what is open (a dialog, a sheet, a task), then goes back through the
 
 ## Native screens (beta)
 
-**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The pages themselves, their sheets and their menus stay the same.
+**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
 
 It is off at first and applies to this phone only, at once. On a tablet, an open foldable or any window 600 dp wide or more, the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
+
+With Native screens on, **Today** is drawn by the app too: the same tasks, groups, details and words as the page, scrolled and animated by the phone. Tap the circle or swipe a row to the right to complete it, swipe to the left to schedule it, hold it for its menu, and hold then move it to change the day's order where Today lets you. Undo appears at the bottom, as on the page. The briefing, the habits, today's events and Close the day show as short cards that open their page. Selection, the date sheet, quick add and Log a win open the page's own sheets over Today. Changes made offline are kept and sync as usual.
 
 ## Focus in the notifications
 
