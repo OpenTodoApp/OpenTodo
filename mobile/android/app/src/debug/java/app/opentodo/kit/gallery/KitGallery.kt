@@ -36,6 +36,9 @@ import app.opentodo.kit.RowFact
 import app.opentodo.kit.RowModel
 import app.opentodo.kit.TaskRow
 import app.opentodo.kit.Tokens
+import app.opentodo.contract.ShellTab
+import app.opentodo.frame.FrameTabBar
+import app.opentodo.frame.FrameUi
 
 /**
  * The kit's gallery (native-kit D5): every component in every state, drawn by
@@ -138,7 +141,17 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             UndoToast("Moved 12 tasks to Tomorrow, the day after the long weekend, before the holidays", "Undo", {}, {}, durationMs = Long.MAX_VALUE)
         }
     },
+    // native-chrome-android 2.2: the native tab bar on Today with counts and the add button, minimised, and in the person's order without the button.
+    GalleryState("frame-tab-bar") {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FrameTabBar(galleryBar(), reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
+            FrameTabBar(galleryBar().apply { minimised = true }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
+            FrameTabBar(galleryBar().apply { add = false; current = ShellTab.UPCOMING; tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
+        }
+    },
 )
+
+private fun galleryBar() = FrameUi().apply { shown = true; add = true; inbox = 3; today = 5; current = ShellTab.TODAY }
 
 /** The task rows of the gallery: long titles, every tone and mark, overdue, done, read-only. */
 val GALLERY_ROWS = listOf(

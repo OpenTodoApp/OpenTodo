@@ -29,6 +29,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case quickAddNotification = "quick-add-notification"
     case badge
     case surfaces
+    case frame
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.

@@ -1,1 +1,0 @@
-- **Assign a task as you add it.** In a shared project, `&` and a member's name in quick add assigns the task to them: `Take out the bins tomorrow &vanessa`. Typing `&` lists the project's members, a chip shows who it will be, and a name that fits nobody stays in the title with a note. It works in every quick add, in a pasted list and in `ot add --natural` (#2172).

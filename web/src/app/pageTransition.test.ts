@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import css from '../index.css?raw'
 import { canTransitionPage, installPageTransitions, navDirection, routeDepth, showRouteChange } from './pageTransition'
+import { setFrameState } from './nativeFrame'
 import { navigate, setRouteShow, type Route } from './router'
 import { installShortcutDispatcher } from './shortcuts/dispatch'
 
@@ -118,6 +119,18 @@ describe('showing a route change', () => {
     expect(canTransitionPage()).toBe(false)
     input.blur()
     expect(canTransitionPage()).toBe(true)
+    expect(apply).toHaveBeenCalledTimes(1)
+    expect(calls).toEqual([])
+  })
+
+  it('the page changes at once inside the native frame, which animates the move itself (native-chrome-android)', () => {
+    const apply = vi.fn()
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 })
+    try {
+      showRouteChange(apply, '/inbox', '/task/t', false)
+    } finally {
+      setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 })
+    }
     expect(apply).toHaveBeenCalledTimes(1)
     expect(calls).toEqual([])
   })

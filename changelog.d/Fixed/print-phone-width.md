@@ -1,1 +1,0 @@
-- **Printing from a narrow window.** Printing a list from a window under 768 px wide could give blank pages, and showed the menu and More actions buttons above the title; the list now prints as shown, without them (#2422).

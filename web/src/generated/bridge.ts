@@ -51,13 +51,58 @@ export interface ShellCounts {
   today: number
   nextTimedToday?: ShellNextTimed
   locked: boolean
+  /** The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last. */
+  tabs?: ShellTab[]
+  /** The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked. */
+  encrypted?: boolean
 }
 
-/** The `navigated` event: the page's route, its title for the native frame, and whether Back stays in the app. */
+/** The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn. */
 export interface ShellNavigated {
   route: string
   title?: string
   canGoBack: boolean
+  /** 0 for a list (a destination of the tab bar or the menu), more for a page pushed above one: a task, Settings and its pages. */
+  depth?: number
+  step?: ShellNavStep
+  /** The route has drawn its first frame. */
+  painted?: boolean
+}
+
+/** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */
+export type ShellNavStep = "push" | "pop" | "replace"
+
+/** A tab of the phone's tab bar. */
+export type ShellTab = "inbox" | "today" | "upcoming" | "search"
+
+/** The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does. */
+export interface ShellTabPress {
+  tab: ShellTab
+  hold?: boolean
+}
+
+/** The `navigate` intent: open a route of the web app, a path as `navigated` reports it. */
+export interface ShellNavigate {
+  route: string
+}
+
+/** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
+export interface ShellChrome {
+  shown: boolean
+  minimised: boolean
+  add: boolean
+}
+
+/** The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change. */
+export interface ShellFrame {
+  setting: boolean
+  hosted: boolean
+  insetBottom?: number
+}
+
+/** The `frame-setting` event: the person turned Native screens on or off in Settings. */
+export interface ShellFrameSetting {
+  on: boolean
 }
 
 // files: Files made in the page and saved by the shell (shell-repairs D2).
@@ -178,7 +223,7 @@ export type ShellReminderSchedule = ShellReminder[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -384,7 +429,13 @@ export interface ChannelViews {
 }
 
 /** The intents of the version 2 channel: their arguments and the data of an applied answer. */
-export type ChannelIntents = Record<never, never>
+export interface ChannelIntents {
+  "navigate": { args: ShellNavigate; data: ShellIntentResult }
+  "back": { args: undefined; data: ShellIntentResult }
+  "tab": { args: ShellTabPress; data: ShellIntentResult }
+  "open-drawer": { args: undefined; data: ShellIntentResult }
+  "open-quick-add": { args: undefined; data: ShellIntentResult }
+}
 
 /** The events of the version 2 channel: who sends each and its data. */
 export interface ChannelEvents {
@@ -394,9 +445,12 @@ export interface ChannelEvents {
   "signed-out": { from: "page"; data: undefined }
   "navigated": { from: "page"; data: ShellNavigated }
   "server-upgraded": { from: "page"; data: undefined }
+  "chrome": { from: "page"; data: ShellChrome }
+  "frame-setting": { from: "page"; data: ShellFrameSetting }
   "visible": { from: "shell"; data: undefined }
   "hidden": { from: "shell"; data: undefined }
   "memory-low": { from: "shell"; data: undefined }
+  "frame": { from: "shell"; data: ShellFrame }
   "theme": { from: "page"; data: ShellTheme }
 }
 
@@ -411,6 +465,13 @@ export const SINCE = {
   ShellNextTimed: 1,
   ShellCounts: 1,
   ShellNavigated: 1,
+  ShellNavStep: 1,
+  ShellTab: 1,
+  ShellTabPress: 1,
+  ShellNavigate: 1,
+  ShellChrome: 1,
+  ShellFrame: 1,
+  ShellFrameSetting: 1,
   ShellFileChunk: 0,
   ShellFocusState: 0,
   ShellFocusMode: 0,

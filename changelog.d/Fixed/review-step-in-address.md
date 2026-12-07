@@ -1,1 +1,0 @@
-- **Back returns to your Weekly review step.** Opening a project from the review and going back no longer starts the review over at its first unfinished step: the address names the step. Reported in GitHub issue 2257; based on pull request 2273 by theluckystrike.
