@@ -477,7 +477,7 @@ func (f *taskFlags) bind(fs *flag.FlagSet, edit bool) {
 	f.plan.bind(fs)
 	fs.BoolVar(&f.noDefault, "no-default-reminder", false, "add no default reminder when the task gets a due date (--remind also leaves it out)")
 	if !edit {
-		fs.Var(&f.remind, "remind", "reminder: \"30 min before\", \"at 9\", \"tomorrow at 9\" (repeatable)")
+		fs.Var(&f.remind, "remind", "reminder: \"30 min before\", \"at due time\", \"at 9\", \"tomorrow at 9\" (repeatable)")
 		fs.BoolVar(&f.natural, "natural", false, "parse the title like the app's quick add (dates, #project, @label, &name, p1, every …, remind me …)")
 		fs.StringVar(&f.lang, "lang", "", "languages for --natural and --remind, e.g. de,en (default: the locale, English always)")
 		fs.BoolVar(&f.done, "done", false, "log a win: create the task already completed now (refuses --repeat and --remind)")
@@ -594,7 +594,7 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	for _, p := range f.remind {
 		r, ok := quickadd.ParseReminder(p, a.quickContext(langs, nil))
 		if !ok {
-			return usageErr("--remind %q: use an offset such as \"30 min before\" or a moment such as \"at 9\" or \"tomorrow at 9\"", p)
+			return usageErr("--remind %q: use an offset such as \"30 min before\" or \"at due time\", or a moment such as \"at 9\" or \"tomorrow at 9\"", p)
 		}
 		phrases = append(phrases, r)
 	}

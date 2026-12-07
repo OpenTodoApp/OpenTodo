@@ -93,4 +93,5 @@ export const lv: Vocabulary = {
   remindWords: ['atgādini man', 'atgādini', 'atgādināt'],
   beforeWords: ['pirms', 'iepriekš'],
   afterWords: ['pēc', 'vēlāk'],
+  dueTimeWords: [],
 }

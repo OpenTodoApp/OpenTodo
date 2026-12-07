@@ -1,8 +1,9 @@
 // Reminder phrases in the quick-add line (OpenSpec change quick-add-recurrence,
 // design D1, D3): a reminder word ("remind me", "erinnere mich", "rappelle-moi")
-// followed by an offset ("30 min before", "1 hour after") or a moment (a time
-// phrase, optionally with a date phrase: "at 9", "tomorrow at 9", "20 Oct at 9").
-// The result is zone free; createTask resolves it against the final due date.
+// followed by a due-time phrase ("at due time", quick-add-at-due-time D1), an
+// offset ("30 min before", "1 hour after") or a moment (a time phrase, optionally
+// with a date phrase: "at 9", "tomorrow at 9", "20 Oct at 9"). The result is
+// zone free; createTask resolves it against the final due date.
 import { t } from '../i18n/catalog'
 import { matchDuration } from './attributes'
 import { countAt, matchDateAt, matchTimeAt, phraseAt, type DateContext } from './dates'
@@ -78,8 +79,11 @@ export function matchReminderAt(tokens: readonly Token[], i: number, ctx: DateCo
   return r ? { reminder: r.reminder, from: i, to: r.to } : null
 }
 
-/** The reminder body (offset or moment) at token k, without the reminder word. */
+/** The reminder body (due-time phrase, offset or moment) at token k, without the reminder word. */
 export function parseReminderAt(tokens: readonly Token[], k: number, ctx: DateContext): { reminder: ReminderPhrase; to: number } | null {
+  let duePhrase = 0
+  for (const v of ctx.vocabs) duePhrase = Math.max(duePhrase, phraseAt(tokens, k, v.dueTimeWords, `${v.code}:duetime`))
+  if (duePhrase) return { reminder: { kind: 'offset', minutes: 0 }, to: k + duePhrase }
   const off = offsetAt(tokens, k, ctx)
   const mom = momentAt(tokens, k, ctx)
   if (off && (!mom || off.n >= mom.n)) return { reminder: { kind: 'offset', minutes: off.minutes }, to: k + off.n }

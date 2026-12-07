@@ -105,6 +105,7 @@ type Vocab struct {
 	RemindWords            []string `json:"remindWords"`
 	BeforeWords            []string `json:"beforeWords"`
 	AfterWords             []string `json:"afterWords"`
+	DueTimeWords           []string `json:"dueTimeWords"`
 }
 
 // MonthVocab holds a month's full names and abbreviations.
