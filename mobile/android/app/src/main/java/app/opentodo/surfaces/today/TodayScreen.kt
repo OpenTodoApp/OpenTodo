@@ -184,7 +184,7 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
 /**
  * A row that swipes (phone-ui row swipes): right completes, left schedules, each past the reveal
  * distance; a hold opens its menu. Under reduced motion it does not follow the finger, and the
- * same actions stay in the menu and the screen reader's actions.
+ * release still acts, and the same actions stay in the menu and the screen reader's actions.
  */
 @Composable
 private fun SwipeRow(
@@ -203,6 +203,7 @@ private fun SwipeRow(
     val density = LocalDensity.current
     val reveal = with(density) { Gestures.Pull.THRESHOLD.dp.toPx() }
     val offset = remember(row.id) { Animatable(0f) }
+    val travel = remember(row.id) { floatArrayOf(0f) }
     val scope = rememberCoroutineScope()
     val right = row.actions.firstOrNull { it.id == "complete" }
     val left = row.actions.firstOrNull { it.id == "schedule" }
@@ -245,13 +246,18 @@ private fun SwipeRow(
             .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .draggable(
                 rememberDraggableState { d ->
-                    if (reduced) return@rememberDraggableState
-                    val next = offset.value + d
-                    if ((next > 0 && right != null) || (next < 0 && left != null) || next == 0f) scope.launch { offset.snapTo(next) }
+                    val next = travel[0] + d
+                    if ((next > 0 && right != null) || (next < 0 && left != null) || next == 0f) {
+                        travel[0] = next
+                        // Under reduced motion the row stays put; the release still acts.
+                        if (!reduced) scope.launch { offset.snapTo(next) }
+                    }
                 },
                 Orientation.Horizontal,
+                onDragStarted = { travel[0] = 0f },
                 onDragStopped = {
-                    val o = offset.value
+                    val o = travel[0]
+                    travel[0] = 0f
                     when {
                         o >= reveal && right != null -> onAction(right.id)
                         o <= -reveal && left != null -> onAction(left.id)
