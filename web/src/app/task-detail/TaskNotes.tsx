@@ -3,7 +3,7 @@
 // and plain text when it cannot load. Notes are shown in full in the panel and on the
 // task page; long ones grow with the panel's own scrolling (task-panel-notes-below).
 import { Component, type ReactNode, Suspense, useState } from 'react'
-import { lazy } from '../../lib/lazy'
+import { preloadable } from '../../lib/lazy'
 import { updateTask } from '../../lib/ops'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
@@ -11,7 +11,9 @@ import { act } from '../actionError'
 import { LinkedRefs, Markdown } from '../Markdown'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 
-const NotesEditor = lazy(() => import('../NotesEditor'))
+const NotesEditor = preloadable(() => import('../NotesEditor'))
+/** Fetches the editor ahead of the first task opened (the phone's task page, native-chrome-android D1). */
+export const preloadNotesEditor = NotesEditor.preload
 
 /** The notes editor with its loading and failure fallbacks, then what links to the task (note-links). */
 export function TaskNotes({ task, readOnly, outline }: { task: Task; readOnly: boolean; outline?: 'auto' | 'menu' }) {

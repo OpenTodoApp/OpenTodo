@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.17.2",
+   "date": "2026-12-07",
+   "body": "All workspaces shows Today, Upcoming and the Calendar across your workspaces, and the Inbox now takes sections. A custom field can apply to every project, and an ampersand and a name in quick add assigns the task as you add it. Each device chooses which notifications it gets, and habits can remind you several times a day. Repeating tasks and habits remind you again after a missed day, and the Android app has a Project widget."
+  },
+  {
    "version": "1.16.0",
    "date": "2026-12-04",
    "body": "Billable tasks. Turn on Billing in How you work to mark tasks, or whole projects, billable and write the text for the invoice on each task. Add several of your saved snippets at once, or take a suggestion while you type. The filter term billable lists the work to invoice."

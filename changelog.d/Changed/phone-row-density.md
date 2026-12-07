@@ -1,1 +1,0 @@
-- **Phone lists are tighter again.** A task row on a phone is 48 px instead of 56 px, and 44 px, as in 1.0, with Settings → Appearance → Density → Compact. Every tap target stays at least 44 px (#2211).

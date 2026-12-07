@@ -1,1 +1,0 @@
-- **Turn off Unlinked mentions.** A switch in **Settings → Account → Profile → How you work** hides the folded Unlinked mentions line under notes, tasks and projects; Linked references stay (#2246).

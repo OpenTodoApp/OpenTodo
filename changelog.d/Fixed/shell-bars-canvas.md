@@ -1,1 +1,0 @@
-- **Readable status icons in light mode on iPhone.** The time and status icons were white on the light page in the iOS app; the app now hands the phone the page's own background colour, so the icons are dark. On Android the light-mode bars match the page too. Reported in GitHub issue 2259.

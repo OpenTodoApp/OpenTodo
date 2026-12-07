@@ -32,7 +32,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (2 of 22) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | In progress (18 of 21) |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
-| `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | Shipped |
+| `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | Shipped in 1.17 |
 | `tablet-shells` | iPad and Android tablets: hardware keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
 | `app-sso-system-browser` | Single sign-on in the apps through the system browser, for providers that refuse an embedded web view | In progress (13 of 15) |
 | `android-home-network-notice` | The Android app says when the server address only works at home | In progress (2 of 3) |
@@ -123,13 +123,13 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `board-completed-column` | Show completed tasks on a project board: a Completed column at the end; drop a card there to complete it | Shipped in 1.5 |
 | `completed-view-review` | Completed for reviews: narrow to projects, group by project, search, and done rows without a strikethrough | Shipped in 1.5 |
 | `quick-add-links` | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | Shipped in 1.7 |
-| `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped |
+| `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped in 1.17 |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
 | `workspace-feature-switches` | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | Shipped in 1.8 |
 | `workspace-fields` | Fields a workspace's owner defines once for every project of the workspace | Shipped in 1.10 |
-| `global-fields` | Fields a person defines once for every project of theirs, in every workspace | Shipped |
+| `global-fields` | Fields a person defines once for every project of theirs, in every workspace | Shipped in 1.17 |
 | `caldav-push` | Push to calendar apps: a change on any device wakes a subscribed CalDAV client (WebDAV-Push), off until the owner turns it on | Shipped in 1.6 |
 | `drag-ticked-together` | Drag several ticked tasks within a list to reorder or nest them in one move, with one Undo | Shipped in 1.6 |
 | `quarter-view-and-plan-spans` | A Quarter view in the Calendar (three months at a glance, `g q`), and 3-day and custom Plan spans | Shipped in 1.6 |
@@ -311,8 +311,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | --- | --- | --- |
 | `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (12 of 38) |
 | `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | In progress (18 of 20) |
-| `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Shipped |
-| `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages | Planned |
+| `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Shipped in 1.17 |
+| `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | Shipped in 1.17 |
 | `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | Planned |
 | `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | Planned |
 | `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | Planned |

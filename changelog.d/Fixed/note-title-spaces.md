@@ -1,1 +1,0 @@
-- **A space typed in a note's title stays.** Pausing after a space while typing a note's title, for example to press Shift for a capital letter, removed the space when the title saved, so the next word stuck to the previous one (#2429).

@@ -460,7 +460,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'push']
   const called: string[] = []
@@ -597,12 +597,12 @@ function countsFixtures(): Record<string, unknown> {
     description: `The counts view (bridge-contract D8): ${description}`,
     view: 'counts',
     data: JSON.stringify(c),
-    expect: { inbox: c.inbox, today: c.today, locked: c.locked, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
+    expect: { inbox: c.inbox, today: c.today, locked: c.locked, encrypted: c.encrypted ?? false, tabs: c.tabs ?? null, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
   })
   return {
-    'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, and the first timed task still ahead today with its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: true })),
-    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false })),
-    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true })),
+    'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, the first timed task still ahead today with its title, and the order of the tab bar.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: true, tabs: ['today', 'upcoming', 'inbox'] })),
+    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false, encrypted: true })),
+    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true, encrypted: true })),
     'counts-empty.json': view('no tasks: zero, no next task; the shell shows no badge.', shellCounts(tabCountsOf([], TODAY, 'me', false), [], TODAY, now, { locked: false, titles: true })),
   }
 }
@@ -634,6 +634,18 @@ function channelFixtures(): Record<string, unknown> {
         m('page', { v: 2, id: 'e-2', kind: 'event', name: 'navigated', data: { route: '/today', title: 'Today', canGoBack: false } }, 'the navigated event: ShellNavigated'),
         m('page', { v: 2, id: 'e-3', kind: 'event', name: 'locked', data: { future: true } }, 'the locked event with a field this shell does not know: read as locked'),
         m('shell', { v: 2, id: 'e-4', kind: 'event', name: 'hidden' }, 'the hidden event from the shell'),
+        // native-chrome-android: the frame's messages.
+        m('shell', { v: 2, id: 'e-5', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } }, 'the frame event: ShellFrame, Native screens on and drawing the chrome'),
+        m('page', { v: 2, id: 'e-6', kind: 'event', name: 'navigated', data: { route: '/task/a', title: 'Call Mum', canGoBack: true, depth: 2, step: 'push', painted: false } }, 'a pushed page, before it is painted: the frame starts its push'),
+        m('page', { v: 2, id: 'e-7', kind: 'event', name: 'navigated', data: { route: '/task/a', title: 'Call Mum', canGoBack: true, depth: 2, step: 'push', painted: true } }, 'the same page painted: the frame lets the snapshot go'),
+        m('page', { v: 2, id: 'e-8', kind: 'event', name: 'chrome', data: { shown: true, minimised: true, add: false } }, 'the chrome event: ShellChrome, the bar minimised by scrolling, no add button on this page'),
+        m('page', { v: 2, id: 'e-9', kind: 'event', name: 'frame-setting', data: { on: false } }, 'the frame-setting event: ShellFrameSetting, turned off in Settings'),
+        m('shell', { v: 2, id: 'i-1', kind: 'intent', name: 'tab', args: { tab: 'inbox', hold: true } }, 'the tab intent: ShellTabPress, a hold on Inbox'),
+        m('shell', { v: 2, id: 'i-2', kind: 'intent', name: 'navigate', args: { route: '/upcoming' } }, 'the navigate intent: ShellNavigate'),
+        m('shell', { v: 2, id: 'i-3', kind: 'intent', name: 'back' }, 'the back intent: no args'),
+        m('shell', { v: 2, id: 'i-4', kind: 'intent', name: 'open-drawer' }, 'the open-drawer intent'),
+        m('shell', { v: 2, id: 'i-5', kind: 'intent', name: 'open-quick-add' }, 'the open-quick-add intent'),
+        m('page', { v: 2, id: 'i-1', kind: 'answer', data: { status: 'applied' } }, 'the answer to i-1: ShellIntentResult'),
       ],
     },
     'channel-refused.json': {
@@ -748,6 +760,9 @@ describe('Android bridge fixtures', () => {
       expect(validate('ShellChannelMessage', JSON.parse(JSON.stringify(strict))), message).toBeNull()
       const entry = msg.name ? (msg.kind === 'event' ? CHANNEL.events : CHANNEL.views)[msg.name] : undefined
       if (entry?.data && msg.data && !('future' in msg.data)) expect(validate(entry.data, msg.data), message).toBeNull()
+      const intent = msg.kind === 'intent' ? CHANNEL.intents[msg.name!] : undefined
+      if (msg.kind === 'intent') expect(intent, message).toBeDefined()
+      if (intent?.args) expect(validate(intent.args, msg.args), message).toBeNull()
     }
     for (const { message, why } of (ch['channel-refused.json'] as { refused: { message: string; why: string }[] }).refused) {
       let v: unknown
