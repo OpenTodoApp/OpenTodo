@@ -9,7 +9,7 @@ order: 10
 ---
 # Quick add syntax
 
-Type one line in the quick-add box (press `q` in any task view, or click **Add task** at the top of the sidebar) and OpenTodo picks out the due date and time, project, labels, priority and estimate:
+Type one line in the quick-add box (press `q` in any task view, or click **Add task**, the + after Search at the top of the sidebar) and OpenTodo picks out the due date and time, project, labels, priority and estimate:
 
 ```
 Meeting with Sarah next Wed at 3pm #work @call p1 +30m
@@ -174,7 +174,7 @@ Accents are optional (`manana`, `nachsten`, `fevrier` work too). Two-letter Germ
 
 ## Views and defaults
 
-Quick add, and **Add task** in the sidebar, which opens it, still takes the view's context for anything the line does not set: today in Today, tomorrow in Upcoming, the current project in a project view, the current label in a label view. Anything the line does set wins, so `Plan trip next Monday #travel` typed in Today goes to *Travel* on Monday. Labels add up instead: `@call` typed in the *errand* label view gives the task both labels, so it stays in the view you added it from. A task added in **Someday** is parked, unless the line sets a date (`Read Proust tomorrow` is due tomorrow instead).
+Quick add, and **Add task** at the top of the sidebar, which opens it, still takes the view's context for anything the line does not set: today in Today, tomorrow in Upcoming, the current project in a project view, the current label in a label view. Anything the line does set wins, so `Plan trip next Monday #travel` typed in Today goes to *Travel* on Monday. Labels add up instead: `@call` typed in the *errand* label view gives the task both labels, so it stays in the view you added it from. A task added in **Someday** is parked, unless the line sets a date (`Read Proust tomorrow` is due tomorrow instead).
 
 ## Where new tasks go
 

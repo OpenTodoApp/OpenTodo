@@ -1888,6 +1888,23 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A note's Formatting toggle (notes-toolbar-desktop D2): with the note, and always while pressed. */
   .notes-frame:is(:hover, :focus-within) > .notes-corner > .ui-reveal, .ui-reveal[aria-pressed="true"] { opacity: 1; }
 }
+/* The row's end over the name (sidebar-room D4): with a mouse a project row's menu, hover
+   count and shared mark take no width at rest, so the name has the whole row. On hover,
+   focus, an open menu and the current row they show over the end of the name, on the
+   row's own background with a short fade, and the name never moves. Touch keeps them in
+   the row (and the touch rule below places the menu). */
+@media (hover: hover) and (pointer: fine) {
+  .ui-room-row { position: relative; }
+  .ui-room-row [data-sidebar-item] { position: relative; --room-bg: var(--color-hover); }
+  .ui-room-row [data-sidebar-item][aria-current="page"] { --room-bg: var(--color-selected); }
+  .ui-room-menu { position: absolute; inset-inline-end: 0.25rem; top: 50%; translate: 0 -50%; opacity: 0; }
+  .ui-room-row:is(:hover, :focus-within) .ui-room-menu, .ui-room-menu[aria-expanded="true"] { opacity: 1; }
+  .ui-room-row:is(:hover, :has(.ui-room-menu[aria-expanded="true"])) [data-sidebar-item][data-tone="quiet"] { background-color: var(--color-hover); }
+  .ui-room-trail { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.25rem 2.25rem; border-radius: inherit; background-color: var(--room-bg); opacity: 0; pointer-events: none; }
+  .ui-room-trail::before { content: ""; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 1.5rem; background: linear-gradient(to right, transparent, var(--room-bg)); }
+  .ui-room-trail:dir(rtl)::before { background: linear-gradient(to left, transparent, var(--room-bg)); }
+  .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail, [aria-current="page"] > .ui-room-trail:not([data-empty]) { opacity: 1; }
+}
 /* Every count on (sidebar-polish D2): the count sits in a slot as wide as the row's
    menu button; with a fine pointer the button takes the slot while the row is hovered
    or focused, so the row never grows. Touch keeps the count and the button side by side. */
