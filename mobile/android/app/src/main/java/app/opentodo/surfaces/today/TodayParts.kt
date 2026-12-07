@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -46,7 +47,6 @@ import app.opentodo.contract.ShellListTile
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTextButton
 import app.opentodo.kit.Tokens
-import java.util.Locale
 
 /*
  * The parts of the native Today that look like the phone's web Today (native-today-android 3.2,
@@ -99,8 +99,9 @@ private fun Modifier.glanceCard(t: ShellListTile, tappable: Boolean, fill: Brush
 @Composable
 private fun Kicker(text: String, color: String) {
     val kit = Kit.current
+    val locale = LocalConfiguration.current.locales[0]
     BasicText(
-        text.uppercase(Locale.getDefault()),
+        text.uppercase(locale),
         style = kit.text(Tokens.Type.HINT, color).copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
         maxLines = 2, overflow = TextOverflow.Ellipsis,
     )
