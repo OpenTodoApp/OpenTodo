@@ -92,6 +92,7 @@ class FrameUi {
 }
 
 private const val MAX_LABEL_SCALE = 1.5f
+private val LABEL_INSET = 6.dp
 
 /** The bar's height (a 56 dp tab and its 4 dp padding each side) and the 8 dp it floats above the bottom: the page keeps this room. */
 const val TAB_BAR_ROOM_DP = 72
@@ -180,8 +181,9 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             val scale = d.fontScale.coerceAtMost(MAX_LABEL_SCALE)
             val style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center)
             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
+                // Inside the pill's round ends, which would cut the first and last letters and the descenders.
                 BasicText(
-                    label, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    label, Modifier.padding(horizontal = LABEL_INSET), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize / scale, maxFontSize = style.fontSize, stepSize = 0.5.sp),
                 )
             }

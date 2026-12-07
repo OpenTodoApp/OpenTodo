@@ -27,11 +27,13 @@ class ColdStartTest {
     @Test
     fun aPictureIsForItsServerAndGoesOnForget() {
         val dir = Files.createTempDirectory("cold").toFile()
-        val store = object : ColdStart.Store { override var server: String? = "https://a.example"; override var counts: String? = "{}" }
+        val store = object : ColdStart.Store { override var server: String? = "https://a.example"; override var build: String? = "7"; override var counts: String? = "{}" }
         File(dir, ColdStart.FILE).writeText("not read")
-        val cold = ColdStart(dir, store) { it.run() }
+        val cold = ColdStart(dir, store, "7") { it.run() }
         // Another server's launch shows nothing.
         assertNull(cold.load("https://b.example"))
+        // Nor does the first launch of an update: the old build's page is not this one's.
+        assertNull(ColdStart(dir, store, "8") { it.run() }.load("https://a.example"))
         cold.forget()
         assertNull(store.server)
         assertNull(store.counts)

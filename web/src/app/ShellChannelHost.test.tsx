@@ -137,6 +137,19 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('says ready to the native frame only once the list it opened on has drawn its rows (native-chrome-android D5)', async () => {
+    navigate({ view: 'today' } as never)
+    performance.clearMarks('ot:list-ready')
+    asShell(['surfaces', 'frame'])
+    const r = await render(<ShellChannelGate />)
+    await new Promise((done) => setTimeout(done, 300))
+    // The counts are in, the rows not yet: the cold start's picture stays.
+    expect(events()).not.toContain('ready')
+    performance.mark('ot:list-ready')
+    await waitFor(() => events().includes('ready'), 'ready')
+    await r.unmount()
+  })
+
   it('hosts the page in the native frame: state, navigation steps, intents and its reports (native-chrome-android)', async () => {
     asShell(['surfaces', 'frame'])
     const r = await render(<ShellChannelGate />)

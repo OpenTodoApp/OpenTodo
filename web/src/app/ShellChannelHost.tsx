@@ -11,6 +11,7 @@ import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations }
 import { useUpdateReason } from '../lib/appUpdate'
 import { useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
+import { LIST_READY } from '../lib/perfMarks'
 import { useUserPrefsRow } from '../lib/localData'
 import { shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
@@ -47,6 +48,38 @@ export function useShellCounts(): ShellCounts | null {
   )
 }
 
+// The lists a launch can open on: the frame's cold-start picture is one of them (native-chrome-android D5).
+const LIST_VIEWS = new Set(['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'project', 'label', 'place'])
+const FIRST_LIST_WAIT_MS = 1000
+
+const listReadyMarked = (): boolean => {
+  try { return performance.getEntriesByName(LIST_READY).length > 0 } catch { return true }
+}
+
+/**
+ * For the native frame, whether the list the app opened on has drawn its rows (LIST_READY), or
+ * it opened elsewhere, or a second passed: `ready` waits for it, so the cold start's picture
+ * never fades into a list with no rows yet (OnePlus 6 check, native-chrome-android D5).
+ */
+function useFirstListDrawn(framed: boolean, view: string): boolean {
+  const [drawn, setDrawn] = useState(() => !framed || !LIST_VIEWS.has(view) || listReadyMarked())
+  useEffect(() => {
+    if (drawn) return
+    const done = () => setDrawn(true)
+    if (listReadyMarked()) return done()
+    const timer = setTimeout(done, FIRST_LIST_WAIT_MS)
+    let observer: PerformanceObserver | undefined
+    try {
+      observer = new PerformanceObserver((list) => { if (list.getEntriesByName(LIST_READY).length > 0) done() })
+      observer.observe({ type: 'mark' })
+    } catch {
+      // No observer for marks: the timer.
+    }
+    return () => { clearTimeout(timer); observer?.disconnect() }
+  }, [drawn])
+  return drawn
+}
+
 export default function ShellChannelHost(): null {
   const counts = useShellCounts()
   const enc = useEncryption()
@@ -81,7 +114,8 @@ export default function ShellChannelHost(): null {
     if (counts) for (const emit of s.emits) emit(counts as unknown as Record<string, unknown>)
   }, [counts])
 
-  const loaded = counts !== null
+  const listDrawn = useFirstListDrawn(shell()?.capabilities.includes('frame') ?? false, route.view)
+  const loaded = counts !== null && listDrawn
   useEffect(() => {
     if (channel && loaded) channel.event('ready')
   }, [channel, loaded])

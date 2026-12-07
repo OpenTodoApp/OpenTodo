@@ -178,8 +178,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         findViewById<Button>(R.id.change_server).setOnClickListener { confirmChangeServer() }
         frame = Frame(this, findViewById(R.id.root), findViewById(R.id.page), Prefs(this), ColdStart(filesDir, object : ColdStart.Store {
             override var server: String? by Prefs(this@MainActivity)::frameColdServer
+            override var build: String? by Prefs(this@MainActivity)::frameColdBuild
             override var counts: String? by Prefs(this@MainActivity)::frameColdCounts
-        }, io))
+        }, "${BuildConfig.VERSION_CODE} ${BuildConfig.VERSION_NAME}", io))
         siteBar = findViewById(R.id.site_bar)
         siteHost = findViewById(R.id.site_host)
         findViewById<View>(R.id.site_close).setOnClickListener { backToServer() }

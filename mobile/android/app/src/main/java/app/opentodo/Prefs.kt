@@ -73,6 +73,11 @@ class Prefs(context: Context) {
         get() = p.getString("frameColdServer", null)
         set(v) = p.edit().apply { if (v == null) remove("frameColdServer") else putString("frameColdServer", v) }.apply()
 
+    /** The app build that took that picture: an update drops it. */
+    var frameColdBuild: String?
+        get() = p.getString("frameColdBuild", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdBuild") else putString("frameColdBuild", v) }.apply()
+
     /** The counts drawn with that picture. */
     var frameColdCounts: String?
         get() = p.getString("frameColdCounts", null)
