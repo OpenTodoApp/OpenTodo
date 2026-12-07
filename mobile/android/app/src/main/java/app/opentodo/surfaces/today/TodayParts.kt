@@ -74,7 +74,7 @@ internal fun Glance(tiles: List<ShellListTile>, modifier: Modifier, onTap: (Shel
     val stacked = LocalDensity.current.fontScale > STACK_SCALE
     val next = tiles.firstOrNull { it.kind == "next" }
     val rest = tiles.filter { it.kind != "next" }
-    Column(modifier.fillMaxWidth().padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier.fillMaxWidth().padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         next?.let { NextCard(it, stacked) { onTap(it) } }
         if (stacked || rest.size < 2) rest.forEach { t -> SmallCard(t, Modifier.fillMaxWidth()) { onTap(t) } }
         else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
