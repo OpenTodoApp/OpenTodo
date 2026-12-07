@@ -14,7 +14,7 @@ export interface BelowHeader { top: number; gap: number }
  * and the margin under it. Sticking any higher would make the element jump on the first
  * scroll; `gap` is the margin, for the element to paint so rows never show through it.
  */
-export function useBelowStickyHeader(el: RefObject<HTMLElement | null>, active: boolean): BelowHeader {
+export function useBelowStickyHeader(el: RefObject<HTMLElement | null>, active: boolean, headerKey?: string): BelowHeader {
   const [place, setPlace] = useState<BelowHeader>({ top: 0, gap: 0 })
   useLayoutEffect(() => {
     if (!active) return
@@ -32,6 +32,7 @@ export function useBelowStickyHeader(el: RefObject<HTMLElement | null>, active: 
     const ro = new ResizeObserver(measure)
     ro.observe(header)
     return () => ro.disconnect()
-  }, [el, active])
+    // The ref can keep pointing to the same row when a new page header replaces the old one.
+  }, [el, active, headerKey])
   return place
 }

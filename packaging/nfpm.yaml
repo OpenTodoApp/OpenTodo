@@ -1,0 +1,39 @@
+# The Linux packages of the `ot` command-line client (OpenSpec change ot-package-managers D3):
+# .deb, .rpm and .apk of the release's own binary, with its shell completion. Built by
+# `make cli-packages` and by the linux-packages job in .github/workflows/ci.yml, never by hand.
+# OT_VERSION (without the leading v) and OT_ARCH (amd64 or arm64) come from the environment.
+# The paths under contents are relative: scripts/release/linux-packages.sh runs nfpm in a staging
+# directory that holds `ot` for that architecture and the completion files.
+name: opentodo-cli
+arch: ${OT_ARCH}
+platform: linux
+version: ${OT_VERSION}
+version_schema: semver
+release: "1"
+section: utils
+priority: optional
+maintainer: OpenTodo <info@open-todo.app>
+description: |-
+  ot, the command-line client of OpenTodo.
+  Add, list and complete tasks on your own OpenTodo server from a terminal, with JSON
+  output and stable exit codes for scripts and AI agents.
+vendor: OpenTodo
+homepage: https://open-todo.app
+license: AGPL-3.0-only
+contents:
+  - src: ./ot
+    dst: /usr/bin/ot
+    file_info:
+      mode: 0755
+  - src: ./completions/ot.bash
+    dst: /usr/share/bash-completion/completions/ot
+    file_info:
+      mode: 0644
+  - src: ./completions/_ot
+    dst: /usr/share/zsh/site-functions/_ot
+    file_info:
+      mode: 0644
+  - src: ./completions/ot.fish
+    dst: /usr/share/fish/vendor_completions.d/ot.fish
+    file_info:
+      mode: 0644
