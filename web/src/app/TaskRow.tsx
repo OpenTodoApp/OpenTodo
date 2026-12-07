@@ -725,6 +725,11 @@ function RowTitle({ title, shown = title, tone, waiting, undecryptable, unencryp
   )
 }
 
+/** A web address in the title reads short in the row only (inbox-row-polish D3); an undecryptable title is shown as it is. */
+function useShortTitle(title: string, undecryptable: boolean) {
+  return useMemo(() => undecryptable ? { text: title, shortened: false } : shortAddresses(title), [title, undecryptable])
+}
+
 /** The marks beside a list row's title in one run on its first baseline (sidebar-brand-and-row-grid D3): smaller than the title, 12 px icons. */
 function RowMarks({ priority, m, counts }: { priority: number | null; m: MetaValues; counts: RowCount[] }) {
   if (!priority && !m.repeat && counts.length === 0) return null
@@ -810,9 +815,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // One shared membership map for every row, not a live query per row (large-list-performance).
   const shared = useSharedProject(task.project_id, enc.enabled)
   const unencrypted = notYetEncrypted(task as unknown as Record<string, unknown>, 'task', !shared)
-  const undecryptable = !!task._e2ee?.raw?.title
-  // A web address in the title reads short in the row only (inbox-row-polish D3); an undecryptable title is shown as it is.
-  const shortTitle = useMemo(() => undecryptable ? { text: task.title, shortened: false } : shortAddresses(task.title), [task.title, undecryptable])
+  const undecryptable = !!task._e2ee?.raw?.title, shortTitle = useShortTitle(task.title, undecryptable)
   // The name controls read for the task ("Complete Buy milk"); ciphertext is never read out.
   const name = undecryptable || !task.title ? t('Untitled') : task.title
   const counts = rowCounts({ progress, notes: !!task.description, comments, attachments })
