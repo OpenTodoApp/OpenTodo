@@ -173,12 +173,16 @@ data class ShellCounts(
     val today: Long,
     val nextTimedToday: ShellNextTimed? = null,
     val locked: Boolean,
+    val tabs: List<ShellTab>? = null,
+    val encrypted: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("inbox", inbox)
         put("today", today)
         nextTimedToday?.let { put("nextTimedToday", it.toJson()) }
         put("locked", locked)
+        tabs?.let { put("tabs", org.json.JSONArray().also { a -> it.forEach { a.put(it.wire) } }) }
+        encrypted?.let { put("encrypted", it) }
     }
 
     companion object {
@@ -188,22 +192,30 @@ data class ShellCounts(
             today = ContractJson.long(ContractJson.need(o, "today", "ShellCounts.today"), "ShellCounts.today"),
             nextTimedToday = o.opt("nextTimedToday")?.takeIf { it != JSONObject.NULL }?.let { ShellNextTimed.fromJson(ContractJson.obj(it, "ShellCounts.nextTimedToday")) },
             locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellCounts.locked"), "ShellCounts.locked"),
+            tabs = o.opt("tabs")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellCounts.tabs", 3) { v, a -> ShellTab.fromWire(ContractJson.str(v, a)) }.filterNotNull() },
+            encrypted = o.opt("encrypted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellCounts.encrypted") },
         )
 
         fun parse(json: String): ShellCounts = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellCounts"))
     }
 }
 
-/** The `navigated` event: the page's route, its title for the native frame, and whether Back stays in the app. */
+/** The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn. */
 data class ShellNavigated(
     val route: String,
     val title: String? = null,
     val canGoBack: Boolean,
+    val depth: Long? = null,
+    val step: ShellNavStep? = null,
+    val painted: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("route", route)
         title?.let { put("title", it) }
         put("canGoBack", canGoBack)
+        depth?.let { put("depth", it) }
+        step?.let { put("step", it.wire) }
+        painted?.let { put("painted", it) }
     }
 
     companion object {
@@ -212,8 +224,149 @@ data class ShellNavigated(
             route = ContractJson.str(ContractJson.need(o, "route", "ShellNavigated.route"), "ShellNavigated.route", 0, 2000),
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellNavigated.title", 0, Int.MAX_VALUE) },
             canGoBack = ContractJson.bool(ContractJson.need(o, "canGoBack", "ShellNavigated.canGoBack"), "ShellNavigated.canGoBack"),
+            depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellNavigated.depth") },
+            step = o.opt("step")?.takeIf { it != JSONObject.NULL }?.let { ShellNavStep.fromWire(ContractJson.str(it, "ShellNavigated.step")) },
+            painted = o.opt("painted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.painted") },
         )
 
         fun parse(json: String): ShellNavigated = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellNavigated"))
+    }
+}
+
+/** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */
+enum class ShellNavStep(val wire: String) {
+    PUSH("push"),
+    POP("pop"),
+    REPLACE("replace"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellNavStep? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellNavStep =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** A tab of the phone's tab bar. */
+enum class ShellTab(val wire: String) {
+    INBOX("inbox"),
+    TODAY("today"),
+    UPCOMING("upcoming"),
+    SEARCH("search"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellTab? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellTab =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does. */
+data class ShellTabPress(
+    val tab: ShellTab,
+    val hold: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("tab", tab.wire)
+        hold?.let { put("hold", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellTabPress = ShellTabPress(
+            tab = ShellTab.parse(ContractJson.need(o, "tab", "ShellTabPress.tab"), "ShellTabPress.tab"),
+            hold = o.opt("hold")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellTabPress.hold") },
+        )
+
+        fun parse(json: String): ShellTabPress = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellTabPress"))
+    }
+}
+
+/** The `navigate` intent: open a route of the web app, a path as `navigated` reports it. */
+data class ShellNavigate(
+    val route: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("route", route)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellNavigate = ShellNavigate(
+            route = ContractJson.str(ContractJson.need(o, "route", "ShellNavigate.route"), "ShellNavigate.route", 1, 2000),
+        )
+
+        fun parse(json: String): ShellNavigate = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellNavigate"))
+    }
+}
+
+/** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
+data class ShellChrome(
+    val shown: Boolean,
+    val minimised: Boolean,
+    val add: Boolean,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("shown", shown)
+        put("minimised", minimised)
+        put("add", add)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellChrome = ShellChrome(
+            shown = ContractJson.bool(ContractJson.need(o, "shown", "ShellChrome.shown"), "ShellChrome.shown"),
+            minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellChrome.minimised"), "ShellChrome.minimised"),
+            add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
+        )
+
+        fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))
+    }
+}
+
+/** The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change. */
+data class ShellFrame(
+    val setting: Boolean,
+    val hosted: Boolean,
+    val insetBottom: Long? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("setting", setting)
+        put("hosted", hosted)
+        insetBottom?.let { put("insetBottom", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellFrame = ShellFrame(
+            setting = ContractJson.bool(ContractJson.need(o, "setting", "ShellFrame.setting"), "ShellFrame.setting"),
+            hosted = ContractJson.bool(ContractJson.need(o, "hosted", "ShellFrame.hosted"), "ShellFrame.hosted"),
+            insetBottom = o.opt("insetBottom")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetBottom") },
+        )
+
+        fun parse(json: String): ShellFrame = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFrame"))
+    }
+}
+
+/** The `frame-setting` event: the person turned Native screens on or off in Settings. */
+data class ShellFrameSetting(
+    val on: Boolean,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("on", on)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellFrameSetting = ShellFrameSetting(
+            on = ContractJson.bool(ContractJson.need(o, "on", "ShellFrameSetting.on"), "ShellFrameSetting.on"),
+        )
+
+        fun parse(json: String): ShellFrameSetting = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFrameSetting"))
     }
 }

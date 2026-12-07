@@ -1,11 +1,17 @@
 {
-  "description": "The counts view (bridge-contract D8): the Inbox and Today counted as the tab bar counts them, and the first timed task still ahead today with its title.",
+  "description": "The counts view (bridge-contract D8): the Inbox and Today counted as the tab bar counts them, the first timed task still ahead today with its title, and the order of the tab bar.",
   "view": "counts",
-  "data": "{\"inbox\":3,\"today\":5,\"nextTimedToday\":{\"id\":\"mum\",\"time\":\"17:45\",\"title\":\"Call Mum 📞\"},\"locked\":false}",
+  "data": "{\"inbox\":3,\"today\":5,\"nextTimedToday\":{\"id\":\"mum\",\"time\":\"17:45\",\"title\":\"Call Mum 📞\"},\"locked\":false,\"tabs\":[\"today\",\"upcoming\",\"inbox\"]}",
   "expect": {
     "inbox": 3,
     "today": 5,
     "locked": false,
+    "encrypted": false,
+    "tabs": [
+      "today",
+      "upcoming",
+      "inbox"
+    ],
     "next": {
       "id": "mum",
       "time": "17:45",

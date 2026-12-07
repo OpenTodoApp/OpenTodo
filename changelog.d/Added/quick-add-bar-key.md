@@ -1,1 +1,0 @@
-- **Shift+Q opens the quick add popup from any screen.** `q` still focuses a list's own add line where there is one; Shift+Q always opens the command bar in Add mode, with the screen's defaults (today on Today, the project on a project). Requested in GitHub issue 2133.

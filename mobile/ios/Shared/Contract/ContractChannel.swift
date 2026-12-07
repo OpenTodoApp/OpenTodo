@@ -146,12 +146,37 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
     public var today: Int
     public var nextTimedToday: ShellNextTimed?
     public var locked: Bool
+    /// The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last.
+    public var tabs: [ShellTab]?
+    /// The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.
+    public var encrypted: Bool?
 
-    public init(inbox: Int, today: Int, nextTimedToday: ShellNextTimed? = nil, locked: Bool) {
+    public init(inbox: Int, today: Int, nextTimedToday: ShellNextTimed? = nil, locked: Bool, tabs: [ShellTab]? = nil, encrypted: Bool? = nil) {
         self.inbox = inbox
         self.today = today
         self.nextTimedToday = nextTimedToday
         self.locked = locked
+        self.tabs = tabs
+        self.encrypted = encrypted
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case inbox
+        case today
+        case nextTimedToday
+        case locked
+        case tabs
+        case encrypted
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        inbox = try values.decode(Int.self, forKey: .inbox)
+        today = try values.decode(Int.self, forKey: .today)
+        nextTimedToday = try values.decodeIfPresent(ShellNextTimed.self, forKey: .nextTimedToday)
+        locked = try values.decode(Bool.self, forKey: .locked)
+        tabs = try values.decodeIfPresent([String].self, forKey: .tabs)?.compactMap(ShellTab.init(rawValue:))
+        encrypted = try values.decodeIfPresent(Bool.self, forKey: .encrypted)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -159,23 +184,145 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
         if let v = nextTimedToday {
             try v.validate()
         }
+        if let v = tabs {
+            guard v.count <= 3 else { throw ContractError.invalid("ShellCounts.tabs") }
+        }
     }
 }
 
-/// The `navigated` event: the page's route, its title for the native frame, and whether Back stays in the app.
+/// The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn.
 public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
     public var route: String
     public var title: String?
     public var canGoBack: Bool
+    /// 0 for a list (a destination of the tab bar or the menu), more for a page pushed above one: a task, Settings and its pages.
+    public var depth: Int?
+    public var step: ShellNavStep?
+    /// The route has drawn its first frame.
+    public var painted: Bool?
 
-    public init(route: String, title: String? = nil, canGoBack: Bool) {
+    public init(route: String, title: String? = nil, canGoBack: Bool, depth: Int? = nil, step: ShellNavStep? = nil, painted: Bool? = nil) {
         self.route = route
         self.title = title
         self.canGoBack = canGoBack
+        self.depth = depth
+        self.step = step
+        self.painted = painted
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case route
+        case title
+        case canGoBack
+        case depth
+        case step
+        case painted
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        route = try values.decode(String.self, forKey: .route)
+        title = try values.decodeIfPresent(String.self, forKey: .title)
+        canGoBack = try values.decode(Bool.self, forKey: .canGoBack)
+        depth = try values.decodeIfPresent(Int.self, forKey: .depth)
+        step = try values.decodeIfPresent(String.self, forKey: .step).flatMap(ShellNavStep.init(rawValue:))
+        painted = try values.decodeIfPresent(Bool.self, forKey: .painted)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellNavigated.route") }
+    }
+}
+
+/// How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace).
+public enum ShellNavStep: String, Codable, CaseIterable, Sendable {
+    case push
+    case pop
+    case replace
+}
+
+/// A tab of the phone's tab bar.
+public enum ShellTab: String, Codable, CaseIterable, Sendable {
+    case inbox
+    case today
+    case upcoming
+    case search
+}
+
+/// The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does.
+public struct ShellTabPress: Codable, Equatable, Sendable, ContractValidating {
+    public var tab: ShellTab
+    public var hold: Bool?
+
+    public init(tab: ShellTab, hold: Bool? = nil) {
+        self.tab = tab
+        self.hold = hold
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+    }
+}
+
+/// The `navigate` intent: open a route of the web app, a path as `navigated` reports it.
+public struct ShellNavigate: Codable, Equatable, Sendable, ContractValidating {
+    public var route: String
+
+    public init(route: String) {
+        self.route = route
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellNavigate.route") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellNavigate.route") }
+    }
+}
+
+/// The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only.
+public struct ShellChrome: Codable, Equatable, Sendable, ContractValidating {
+    public var shown: Bool
+    public var minimised: Bool
+    public var add: Bool
+
+    public init(shown: Bool, minimised: Bool, add: Bool) {
+        self.shown = shown
+        self.minimised = minimised
+        self.add = add
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+    }
+}
+
+/// The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change.
+public struct ShellFrame: Codable, Equatable, Sendable, ContractValidating {
+    public var setting: Bool
+    public var hosted: Bool
+    public var insetBottom: Int?
+
+    public init(setting: Bool, hosted: Bool, insetBottom: Int? = nil) {
+        self.setting = setting
+        self.hosted = hosted
+        self.insetBottom = insetBottom
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+    }
+}
+
+/// The `frame-setting` event: the person turned Native screens on or off in Settings.
+public struct ShellFrameSetting: Codable, Equatable, Sendable, ContractValidating {
+    public var on: Bool
+
+    public init(on: Bool) {
+        self.on = on
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
     }
 }
