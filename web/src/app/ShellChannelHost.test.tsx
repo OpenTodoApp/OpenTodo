@@ -142,7 +142,8 @@ describe('the channel host', () => {
     performance.clearMarks('ot:list-ready')
     asShell(['surfaces', 'frame'])
     const r = await render(<ShellChannelGate />)
-    await new Promise((done) => setTimeout(done, 300))
+    fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+    await waitFor(() => lastCounts() !== undefined, 'the counts')
     // The counts are in, the rows not yet: the cold start's picture stays.
     expect(events()).not.toContain('ready')
     performance.mark('ot:list-ready')
