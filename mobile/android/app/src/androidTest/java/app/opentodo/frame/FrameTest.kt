@@ -158,8 +158,12 @@ class FrameTest {
         assertTrue("the picture is over the page", f.coldShowing)
         assertTrue(f.ui.shown)
         assertEquals(5L, f.ui.today)
-        lateinit var web2: WebView
-        second.onActivity { web2 = it.findViewById(R.id.web) }
+        // The headless entry (native-today-android 2.7): the first frame came before the web view.
+        waitUntil("the first frame") { var drawn: Boolean? = null; second.onActivity { drawn = it.webAtFirstFrame }; drawn != null }
+        second.onActivity { assertEquals(false, it.webAtFirstFrame) }
+        var found: WebView? = null
+        waitUntil("the web view, after the first frame") { second.onActivity { found = it.findViewById(R.id.web) }; found != null }
+        val web2 = found!!
         web2.waitForJs("typeof window.__send", "\"function\"")
         // Painted before the tasks are loaded: the picture stays, the empty list never shows.
         web2.navigated("/today", 0, "replace")

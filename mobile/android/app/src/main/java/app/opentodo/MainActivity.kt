@@ -49,6 +49,8 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricPrompt
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.annotation.VisibleForTesting
+import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -160,7 +162,6 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         // The browser may outlive this process: the sign-in it runs still comes back to it.
         savedInstanceState?.getStringArray(STATE_SSO)?.let { ssoPending = SystemSignIn.Pending(it[0], it[1], it[2]) }
         setContentView(R.layout.activity_main)
-        web = findViewById(R.id.web)
         errorView = findViewById(R.id.error)
         errorText = findViewById(R.id.error_text)
         findViewById<Button>(R.id.retry).setOnClickListener {
@@ -184,10 +185,13 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         siteBar = findViewById(R.id.site_bar)
         siteHost = findViewById(R.id.site_host)
         findViewById<View>(R.id.site_close).setOnClickListener { backToServer() }
-        // With a server the page loads now, and the launch screen stays until it can be drawn.
-        if (Prefs(this).server != null) holdLaunchScreen(firstFrame = true)
-        // With Native screens, the last list's picture is the first frame instead (native-chrome-android D5).
-        Prefs(this).server?.let { if (frame?.coldStart(it) == true) reveal() }
+        // With Native screens, the last list (its picture, or the native Today) is the first frame
+        // (native-chrome-android D5), and the web view, which takes about 1.7 s to create on a
+        // OnePlus 6, is created after it (native-today-android 2.7).
+        val cold = Prefs(this).server?.let { frame?.coldStart(it) } == true
+        val root = findViewById<View>(R.id.root)
+        OneShotPreDrawListener.add(root) { webAtFirstFrame = ::web.isInitialized }
+        if (!cold) created(hold = Prefs(this).server != null)
         // The last bars the app asked for, before the page draws (theme-engine D8); under
         // the launch screen they wait and come with the page.
         SystemBars.parse(Prefs(this).systemBars)?.let { setSystemBars(it) }
@@ -208,7 +212,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     // (the wall answered the first page), back leaves the app as usual.
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
                     siteBar.visibility != View.VISIBLE && frame?.canGoBack() == true -> frame?.back()
-                    siteBar.visibility != View.VISIBLE && web.canGoBack() -> web.goBack()
+                    siteBar.visibility != View.VISIBLE && ::web.isInitialized && web.canGoBack() -> web.goBack()
                     // The first screen: to the background, as the system does for a launcher
                     // activity. The callback stays on, so Back works again when the app is
                     // shown again (shell-repairs D4).
@@ -216,6 +220,28 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 }
             }
         })
+        if (cold) OneShotPreDrawListener.add(root) { root.post { if (!isDestroyed) { created(hold = false); begin() } } }
+        else begin()
+    }
+
+    /** Whether the web view existed when the first frame was drawn, for the headless entry's test. */
+    @VisibleForTesting
+    var webAtFirstFrame: Boolean? = null
+        private set
+
+    /** The web view; with [hold] the launch screen stays until the page can be drawn. */
+    private fun created(hold: Boolean) {
+        web = WebView(this).apply {
+            id = R.id.web
+            overScrollMode = View.OVER_SCROLL_NEVER
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        findViewById<ViewGroup>(R.id.web_slot).addView(web)
+        if (hold) holdLaunchScreen(firstFrame = true)
+    }
+
+    /** The first-run screen, or the page and what the launch asked for (a share, a link). */
+    private fun begin() {
         if (Prefs(this).server == null) {
             // A share that arrives before a server is set waits for the first-run screen.
             if (isShare(intent)) pendingShare = intent
@@ -232,7 +258,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (started) handle(intent) else if (isShare(intent)) pendingShare = intent
+        // Before the web view (a link, a notification, a share at launch): it waits for it.
+        if (started) handle(intent) else if (isShare(intent)) pendingShare = intent else setIntent(intent)
     }
 
     override fun onResume() {
@@ -673,7 +700,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         web.destroy()
         // The dead view's page is no longer asked for.
         answer.answered()
-        web = WebView(this).apply { layoutParams = params }
+        web = WebView(this).apply { id = R.id.web; overScrollMode = View.OVER_SCROLL_NEVER; layoutParams = params }
         parent.addView(web, index)
         // A new web view: re-run the one-time setup (settings, clients, the bridge), then the page
         // it showed. Not the launch intent: a share or an opentodo-open link would be replayed.
