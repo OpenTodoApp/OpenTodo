@@ -178,6 +178,18 @@ class FrameTest {
         second.close()
     }
 
+    /** A screen a launch does not open (Today, when the app starts on Inbox) leaves no picture (native-today-android 3.2). */
+    @Test fun aScreenTheLaunchDoesNotOpenKeepsNoPicture() {
+        val (scenario, web) = open()
+        web.js("window.__send('navigated', {route:'/today',canGoBack:false,depth:0,step:'replace',painted:true,launch:false})")
+        web.event("ready", "null")
+        Thread.sleep(1_000)
+        scenario.moveToState(Lifecycle.State.CREATED)
+        Thread.sleep(1_000)
+        assertFalse("no picture of a screen the launch does not open", coldFile.exists())
+        scenario.close()
+    }
+
     /** An encrypted account may start locked: its lists leave no picture. */
     @Test fun anEncryptedAccountKeepsNoPicture() {
         server.rootPage = FrameTestPage.PAGE.replace("encrypted:false", "encrypted:true")

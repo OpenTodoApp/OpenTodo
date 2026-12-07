@@ -67,6 +67,8 @@ export interface ShellNavigated {
   step?: ShellNavStep
   /** The route has drawn its first frame. */
   painted?: boolean
+  /** A launch of the app opens this route (the device's start view, or any list under Last used): the frame keeps its cold-start picture and view only of such a screen. Absent while unknown. */
+  launch?: boolean
 }
 
 /** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */

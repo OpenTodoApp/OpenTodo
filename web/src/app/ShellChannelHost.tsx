@@ -29,6 +29,7 @@ import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute } from './router'
 import { shellCounts, useTabCounts } from './tabCounts'
 import { useToday } from './useViews'
+import { launchOpens, launchRoute } from './startView'
 
 /** The `counts` view, live: null until the tasks are loaded. Re-read each minute for the next timed task. */
 export function useShellCounts(): ShellCounts | null {
@@ -205,11 +206,18 @@ export default function ShellChannelHost() {
   const secret = useRef(enc.enabled)
   useLayoutEffect(() => { secret.current = enc.enabled })
   const path = routePath(route)
+  // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
+  const launch = useRef<string | 'last' | null>(null)
+  useEffect(() => {
+    let live = true
+    void launchRoute().then((l) => { if (live) launch.current = l }, () => {})
+    return () => { live = false }
+  }, [path])
   useEffect(() => {
     if (!channel) return
     const step = routeStep()
     let frame = 0
-    const send = (painted: boolean) => channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted })
+    const send = (painted: boolean) => channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(launchOpens(path, launch.current)) })
     // After the route's own effects set the title; then again once the page has drawn it (the frame's reveal, D1).
     const id = setTimeout(() => {
       send(false)
@@ -261,4 +269,9 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
     offOut()
     setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 })
   }
+}
+
+/** The `launch` field only when known (an answer still pending leaves it out, as an older web app does). */
+function withLaunch(l: boolean | undefined): { launch?: boolean } {
+  return l === undefined ? {} : { launch: l }
 }

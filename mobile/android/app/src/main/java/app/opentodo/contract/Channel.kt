@@ -208,6 +208,7 @@ data class ShellNavigated(
     val depth: Long? = null,
     val step: ShellNavStep? = null,
     val painted: Boolean? = null,
+    val launch: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("route", route)
@@ -216,6 +217,7 @@ data class ShellNavigated(
         depth?.let { put("depth", it) }
         step?.let { put("step", it.wire) }
         painted?.let { put("painted", it) }
+        launch?.let { put("launch", it) }
     }
 
     companion object {
@@ -227,6 +229,7 @@ data class ShellNavigated(
             depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellNavigated.depth") },
             step = o.opt("step")?.takeIf { it != JSONObject.NULL }?.let { ShellNavStep.fromWire(ContractJson.str(it, "ShellNavigated.step")) },
             painted = o.opt("painted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.painted") },
+            launch = o.opt("launch")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.launch") },
         )
 
         fun parse(json: String): ShellNavigated = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellNavigated"))

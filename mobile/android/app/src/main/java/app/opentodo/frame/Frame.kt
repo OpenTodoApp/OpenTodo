@@ -59,6 +59,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     val today = TodaySurface()
     /** The launch drew the native Today from its kept view; it stays until the page says where it is. */
     private var coldToday = false
+    /** Whether a launch opens the screen on top, as the web app last said; null when it did not say. */
+    private var topLaunch: Boolean? = null
     /** The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside. */
     private var covered = false
     /** The kept theme, for a launch that draws before the page's bridge exists. */
@@ -250,6 +252,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val top = stack.top ?: return
         val picture = top.picture ?: return
         if (ColdStart.mayKeep(hosted, top.depth, counts)) {
+            // A screen a launch does not open (Today, when the app starts on Inbox) would show
+            // for a moment and then give way to another: no picture, and none older (3.2).
+            if (topLaunch == false) { cold.forget(); return }
             cold.keep(picture, s, counts!!)
             keepToday()
         }
@@ -258,7 +263,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** The native Today's view, kept with the picture while it is the screen shown; else none (2.4). */
     private fun keepToday() {
         val top = stack.top
-        val shown = todayLayer.visibility == View.VISIBLE && top != null && ColdStart.mayKeep(hosted, top.depth, counts)
+        val shown = todayLayer.visibility == View.VISIBLE && top != null && topLaunch != false && ColdStart.mayKeep(hosted, top.depth, counts)
         cold.keepView(if (shown) today.view?.toJson()?.toString() else null)
     }
 
@@ -300,6 +305,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun navigated(n: ShellNavigated) {
         val leaving = stack.top?.picture
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
+        // An older web app says nothing: its screen is kept as before.
+        topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
         coldToday = false
         showToday()

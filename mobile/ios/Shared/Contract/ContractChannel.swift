@@ -200,14 +200,17 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
     public var step: ShellNavStep?
     /// The route has drawn its first frame.
     public var painted: Bool?
+    /// A launch of the app opens this route (the device's start view, or any list under Last used): the frame keeps its cold-start picture and view only of such a screen. Absent while unknown.
+    public var launch: Bool?
 
-    public init(route: String, title: String? = nil, canGoBack: Bool, depth: Int? = nil, step: ShellNavStep? = nil, painted: Bool? = nil) {
+    public init(route: String, title: String? = nil, canGoBack: Bool, depth: Int? = nil, step: ShellNavStep? = nil, painted: Bool? = nil, launch: Bool? = nil) {
         self.route = route
         self.title = title
         self.canGoBack = canGoBack
         self.depth = depth
         self.step = step
         self.painted = painted
+        self.launch = launch
     }
 
     enum CodingKeys: String, CodingKey {
@@ -217,6 +220,7 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         case depth
         case step
         case painted
+        case launch
     }
 
     public init(from decoder: Decoder) throws {
@@ -227,6 +231,7 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         depth = try values.decodeIfPresent(Int.self, forKey: .depth)
         step = try values.decodeIfPresent(String.self, forKey: .step).flatMap(ShellNavStep.init(rawValue:))
         painted = try values.decodeIfPresent(Bool.self, forKey: .painted)
+        launch = try values.decodeIfPresent(Bool.self, forKey: .launch)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

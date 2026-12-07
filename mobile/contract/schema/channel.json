@@ -200,6 +200,10 @@
         "painted": {
           "description": "The route has drawn its first frame.",
           "type": "boolean"
+        },
+        "launch": {
+          "description": "A launch of the app opens this route (the device's start view, or any list under Last used): the frame keeps its cold-start picture and view only of such a screen. Absent while unknown.",
+          "type": "boolean"
         }
       },
       "required": [

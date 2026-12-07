@@ -190,6 +190,9 @@ export const DEFS: Record<string, Node> = {
       },
       "painted": {
         "type": "boolean"
+      },
+      "launch": {
+        "type": "boolean"
       }
     },
     "required": [
