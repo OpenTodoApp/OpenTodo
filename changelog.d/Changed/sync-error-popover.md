@@ -1,0 +1,1 @@
+- **Tappable sync status details with Copy, Retry, and Close.** Clicking or tapping a sync error or warning in the sidebar footer now opens a popover (or bottom sheet on phones) showing the full error message and sanitized sync diagnostics, with buttons to copy the report, retry sync, or close.
