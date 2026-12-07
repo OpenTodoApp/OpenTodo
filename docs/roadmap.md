@@ -313,7 +313,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | In progress (18 of 20) |
 | `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Shipped in 1.17 |
 | `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | Shipped in 1.17 |
-| `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | In progress (6 of 16) |
+| `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start | In progress (12 of 16) |
 | `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | Planned |
 | `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | Planned |
 | `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |

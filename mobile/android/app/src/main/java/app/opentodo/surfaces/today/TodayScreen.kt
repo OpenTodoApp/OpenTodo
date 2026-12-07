@@ -303,25 +303,39 @@ private fun Heading(item: TodayItem.Heading, modifier: Modifier, surface: TodayS
 @Composable
 private fun Tiles(tiles: List<ShellListTile>, modifier: Modifier, onTap: (ShellListTile) -> Unit) {
     val kit = Kit.current
-    Row(modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (t in tiles) {
-            Column(
-                Modifier.weight(1f).heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-                    .background(kit.color("surface"))
-                    .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-                    .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onTap(t) }
-                    .semantics(mergeDescendants = true) { contentDescription = t.a11y }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                BasicText(t.label, style = kit.text(Tokens.Type.HINT, if (t.kind == "late") "danger" else "muted"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val value = t.detail?.let { d -> if (t.value.isEmpty()) d else "${t.value} $d" } ?: t.value
-                BasicText(value, style = kit.text(Tokens.Type.BODY, "textStrong").copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+    // At a large font scale three tiles side by side cut their words: they stack, whole (2.5).
+    val stacked = LocalDensity.current.fontScale > STACK_SCALE
+    @Composable
+    fun Tile(t: ShellListTile, m: Modifier) {
+        Column(
+            m.heightIn(min = 56.dp)
+                .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                .background(kit.color("surface"))
+                .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onTap(t) }
+                .semantics(mergeDescendants = true) { contentDescription = t.a11y }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            val lines = if (stacked) 2 else 1
+            BasicText(t.label, style = kit.text(Tokens.Type.HINT, if (t.kind == "late") "danger" else "muted"), maxLines = lines, overflow = TextOverflow.Ellipsis)
+            val value = t.detail?.let { d -> if (t.value.isEmpty()) d else "${t.value} $d" } ?: t.value
+            BasicText(value, style = kit.text(Tokens.Type.BODY, "textStrong").copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"), maxLines = lines, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    if (stacked) {
+        Column(modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (t in tiles) Tile(t, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (t in tiles) Tile(t, Modifier.weight(1f))
         }
     }
 }
+
+/** Above this font scale the tiles stack. */
+private const val STACK_SCALE = 1.3f
 
 /** A part that stays web (design D4) as a compact card: its title and summary; a tap opens it. */
 @Composable
