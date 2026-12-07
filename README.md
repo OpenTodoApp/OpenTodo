@@ -136,7 +136,7 @@ make run
 
 Nothing is required. Every setting is an optional environment variable with a safe default: see the [configuration reference](docs/self-hosting/configuration.md). To add people, keep sign-up closed and send invitation links ([managing users](docs/self-hosting/docker.md#managing-users)).
 
-The [self-hosting handbook](docs/self-hosting/README.md) covers every platform, TLS, backups, upgrades and monitoring. The `ot` command-line client is in [the CLI guide](docs/cli.md).
+The [self-hosting handbook](docs/self-hosting/README.md) covers every platform, TLS, backups, upgrades and monitoring. The `ot` command-line client installs with your package manager (`brew install opentodoapp/tap/opentodo-cli`, `winget install OpenTodoApp.OpenTodoCLI`, `apt install opentodo-cli` and [more](docs/cli.md#install)); the rest is in [the CLI guide](docs/cli.md).
 
 ## Privacy
 
