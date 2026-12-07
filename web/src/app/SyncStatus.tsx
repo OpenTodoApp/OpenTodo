@@ -1,11 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Icon, Tooltip } from '../ui'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button, Icon, Popover, Tooltip } from '../ui'
 import { requestSync, useSyncStatus } from '../lib/sync'
 import type { SyncState } from '../lib/types'
 import { useDemo } from '../lib/demo'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
-import { showActionToast } from './bulk/toastStore'
 
 /** Fired to show the two-factor enrolment wizard (App listens; OpenSpec `mfa-totp`). */
 export const ENROLMENT_EVENT = 'opentodo:mfa-enrolment-required'
@@ -87,9 +86,66 @@ export function SyncStatus({ compact = false, fallback = null }: { compact?: boo
 /** The status as shown, for a settled or retrying sync. */
 type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pending' | 'lastSyncedAt' | 'error'> & { retrying: boolean }
 
+/** Pure diagnostic text copied from the sync details popover, suitable for bug reports and AI assistants. */
+export function formatSyncDiagnostics(info: {
+  label: string
+  state: SyncState
+  error: string | null
+  detail: string | null
+  pending: number
+  lastSyncedAt: number | null
+  online: boolean
+  origin: string
+}): string {
+  const lines = [
+    `Status: ${info.label} (${info.state})`,
+    ...(info.error ? [`Error: ${info.error}`] : info.detail ? [`Detail: ${info.detail}`] : []),
+    `Pending changes: ${info.pending}`,
+    `Last synced: ${info.lastSyncedAt ? new Date(info.lastSyncedAt).toISOString() : 'never'}`,
+    `Online: ${info.online ? 'yes' : 'no'}`,
+    ...(info.origin ? [`Server: ${info.origin}`] : []),
+  ]
+  return lines.join('\n')
+}
+
+async function copyDiagnostics(text: string): Promise<boolean> {
+  const native = (window as unknown as { opentodoNative?: { postMessage: (m: string) => void } }).opentodoNative
+  if (native) {
+    try {
+      native.postMessage(JSON.stringify({ method: 'copyText', args: [text] }))
+      return true
+    } catch { /* fall through */ }
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    ta.remove()
+    return ok
+  } catch {
+    return false
+  }
+}
+
 /** Pure rendering of SyncStatus, for the workbench. @internal */
 export function SyncStatusView({ status: s, now, demo = false, compact = false, fallback = null }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean; fallback?: ReactNode }) {
   const dt = useDateTimeFormat()
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current) }, [])
   const stale = syncStale(s.state, s.lastSyncedAt, now)
   const severity = syncSeverity(s.state, stale, demo)
   if (severity === 'healthy') return <>{fallback}</>
@@ -115,24 +171,45 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
     : s.state === 'restricted' ? t('The server owner requires two-factor authentication for your account. Click to set it up; your changes upload afterwards.')
     : s.error ?? (stale ? null : s.lastSyncedAt ? t('Last synced {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') }) : since)
   const name = detail ? `${text}. ${detail}` : text
-  // A sync error with the server's sentence: announced once, and a click shows the sentence in full.
+  // A sync error with the server's sentence: announced once, and a tap opens the details popover with Copy + Close.
   const failed = s.state === 'error' && !!s.error
   const look = LOOK[severity]
+  const diagnostics = formatSyncDiagnostics({
+    label: text,
+    state: s.state,
+    error: s.error,
+    detail,
+    pending: s.pending,
+    lastSyncedAt: s.lastSyncedAt,
+    online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
+    origin: typeof location === 'undefined' ? '' : location.origin,
+  })
+  const close = () => { setOpen(false); setCopied(false) }
+  const handleCopy = () => {
+    void copyDiagnostics(diagnostics).then((ok) => {
+      if (!ok) return
+      setCopied(true)
+      if (copyTimer.current) clearTimeout(copyTimer.current)
+      copyTimer.current = setTimeout(() => setCopied(false), 2000)
+    })
+  }
   return (
     <div className="min-w-0" data-sync-attention={severity}>
       {/* Expanded, the words are visible: the tooltip carries only a detail they do not say. */}
-      <Tooltip label={compact ? name : detail ?? text} disabled={!compact && !detail} side={compact ? 'right' : 'top'}>
+      <Tooltip label={compact ? name : detail ?? text} disabled={open || (!compact && !detail)} side={compact ? 'right' : 'top'}>
         <button
+          ref={anchor}
           type="button"
           onClick={() => {
             if (s.state === 'restricted') return window.dispatchEvent(new Event(ENROLMENT_EVENT))
-            // A one-line slot has no room for the sentence and touch has no hover: a click shows it in full, as a
-            // failure toast, which waits behind an Undo offer instead of replacing it.
-            if (failed) showActionToast(s.error!)
-            requestSync(0)
+            setCopied(false)
+            setOpen((v) => !v)
           }}
           aria-label={name}
+          aria-haspopup={s.state === 'restricted' ? undefined : 'dialog'}
+          aria-expanded={open || undefined}
           data-sync-status={s.state}
+          data-sync-popover-capable="1"
           // The brand line's slot (sidebar-brand-and-row-grid D1): the same height, so the footer does not move.
           className={`touch-target mt-1 flex h-6 w-full min-w-0 items-center gap-1.5 rounded-control text-meta hover:bg-sunken dark:hover:bg-raised ${compact ? 'justify-center' : 'px-1.5'}`}
         >
@@ -140,6 +217,17 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
           {!compact && <span className={`min-w-0 truncate ${look.words}`}>{text}</span>}
         </button>
       </Tooltip>
+      <Popover open={open} onClose={close} anchor={anchor} label={text} side="top" align="start" width="sm:w-80" className="p-3">
+        <div className="space-y-3" data-sync-popover>
+          {detail && <p className="select-text break-words text-body text-strong" data-sync-popover-detail>{detail}</p>}
+          <pre className="max-h-40 overflow-auto rounded-control border border-soft bg-sunken p-2 font-mono text-meta text-muted whitespace-pre-wrap break-words select-text" data-sync-popover-diagnostics>{diagnostics}</pre>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button variant="secondary" size="sm" icon={copied ? 'check' : 'copy'} onClick={handleCopy} data-sync-copy>{copied ? t('Copied') : t('Copy')}</Button>
+            <Button variant="secondary" size="sm" icon="rotate-ccw" onClick={() => requestSync(0)} data-sync-retry>{t('Retry')}</Button>
+            <Button variant="primary" size="sm" onClick={close} data-sync-close>{t('Close')}</Button>
+          </div>
+        </div>
+      </Popover>
       {/* Announced once when the sync starts failing (a fixed sentence, so a changed detail does not repeat it). */}
       {failed && <span role="alert" className="sr-only">{text}</span>}
     </div>
