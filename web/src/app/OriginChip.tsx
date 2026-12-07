@@ -78,7 +78,8 @@ export function OriginChip({ origin, quiet = false, iconOnly = false, attached =
     : <NeutralChip icon={icon}>{text}</NeutralChip>
   // An import already reads as a sentence ("Imported from Trello"); the others name their source.
   const imported = origin.kind === 'import'
-  const label = imported ? text : attached ? t('Open link {name}', { name: origin.title || text }) : t('Opens the source {text}', { text })
+  // A link's name holds the host it shows (WCAG 2.5.3 Label in Name; row-link-label-in-name).
+  const label = imported ? text : attached ? t('Open link {name}', { name: origin.title ? `${origin.title}, ${text}` : text }) : t('Opens the source {text}', { text })
   const from = imported ? text : t('From {text}', { text })
   const link = originLink(origin)
   if (link?.app) {

@@ -512,7 +512,7 @@ func (s *Service) share(ctx context.Context, tx *sql.Tx, ownerID, projectID stri
 	}
 	// Tasks, sections (board-view), fields, notes (notes-overview) and
 	// routines (routines-shared) of the project move with it.
-	rows, err := tx.QueryContext(ctx, `SELECT entity, entity_id, value FROM scope_fields WHERE scope_id = ? AND entity IN ('task','section','field','note','rule') AND field = 'project_id'`, personal)
+	rows, err := tx.QueryContext(ctx, `SELECT entity, entity_id, value FROM scope_fields WHERE scope_id = ? AND entity IN ('task','section','field','note','rule','form') AND field = 'project_id'`, personal)
 	if err != nil {
 		return err
 	}

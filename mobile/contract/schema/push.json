@@ -1,0 +1,76 @@
+{
+  "description": "Reminders by push through UnifiedPush (shell-push D5).",
+  "$defs": {
+    "ShellPushSubscription": {
+      "description": "What a shell with `push` hands over: a Web Push subscription. The private key stays on the phone.",
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The https address the UnifiedPush app gave."
+        },
+        "p256dh": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "base64url of the 65-byte uncompressed P-256 public key."
+        },
+        "auth": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "base64url of the 16-byte secret."
+        }
+      },
+      "required": [
+        "endpoint",
+        "p256dh",
+        "auth"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellPushError": {
+      "description": "Why `pushSubscribe` gave no subscription.",
+      "type": "string",
+      "enum": [
+        "no-distributor",
+        "cancelled",
+        "failed",
+        "action-required",
+        "network"
+      ],
+      "x-since": 0
+    },
+    "ShellPushState": {
+      "description": "The answer of `pushState`: whether a UnifiedPush app is installed, and the registration if there is one.",
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "p256dh": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "auth": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "available",
+        "registered"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    }
+  }
+}

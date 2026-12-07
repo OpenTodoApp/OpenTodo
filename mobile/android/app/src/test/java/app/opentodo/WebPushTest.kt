@@ -29,7 +29,7 @@ class WebPushTest {
     private fun b64(text: String): ByteArray = WebPush.decode(text)!!
 
     private fun fixture(): JSONObject {
-        val url = javaClass.classLoader!!.getResource("bridge/push-message.json")
+        val url = javaClass.classLoader!!.getResource("fixtures/push-message.json")
         assertNotNull("missing bridge fixture push-message.json (UPDATE_PUSH_FIXTURE=1 go test ./internal/push)", url)
         return JSONObject(url!!.readText())
     }

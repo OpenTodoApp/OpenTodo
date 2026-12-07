@@ -18,6 +18,7 @@ import type { Optional } from './usePropertyEditing'
 import { usePropertiesModel } from './usePropertiesModel'
 import { dayPartOf, dayPartWord } from '../../lib/dayParts'
 import { energyLevelsOn } from '../../lib/energy'
+import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
 import { useTimeSectors } from '../../lib/sectorPrefs'
 import { useUserPrefsRow } from '../../lib/localData'
 import { isNoPriority, priorityAccessibleName, priorityName } from '../../lib/priority'
@@ -42,6 +43,8 @@ export interface Fact {
   tone?: string
   /** Shown only with a value (Blocks, the origin). */
   onlySet?: boolean
+  /** Read-only: no editor (the requester). */
+  fixed?: boolean
 }
 
 export function useTaskFacts(props: PropertiesProps) {
@@ -72,7 +75,12 @@ export function useTaskFacts(props: PropertiesProps) {
     { id: 'reminders', label: t('Reminder'), icon: 'alarm-clock', value: text('reminders'), empty: t('Add a reminder') },
     { id: 'repeat', label: t('Repeat'), icon: 'repeat', value: text('repeat'), empty: t('Doesn’t repeat') },
   ]
+  // A desk request's status and requester (desk-forms D2), first among the details while the project is a desk.
+  const status = m.project?.desk ? requestStatusOf(task) : null
+  const requester = status ? requesterOf(task) : null
   const details: Fact[] = [
+    ...(status ? [{ id: 'request', label: t('Request'), icon: 'inbox' as const, value: requestStatusName(status), empty: '', onlySet: true }] : []),
+    ...(requester ? [{ id: 'requester', label: t('Requester'), icon: 'user-round' as const, value: `${requester.name} · ${requester.email}`, empty: '', onlySet: true, fixed: true }] : []),
     { id: 'priority', label: t('Priority'), icon: 'flag', empty: t('Set a priority'),
       value: isNoPriority(task.priority) ? null : <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`h-3 w-3 rounded-full border-2 ${RING[task.priority] ?? 'border-p4'}`} /><ReadAs label={priorityAccessibleName(task.priority)}>{priorityName(task.priority)}</ReadAs></span> },
     { id: 'estimate', label: t('Estimate'), icon: 'clock', value: text('estimate'), empty: t('Add an estimate') },

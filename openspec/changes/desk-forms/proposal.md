@@ -33,3 +33,4 @@ ROADMAP: not on the roadmap; GitHub issues #2501 (umbrella) and #2497.
 - `comments`: ADDED "Internal and public comments on requests".
 - `task-pages`: ADDED "Request pages".
 - `outgoing-email`: MODIFIED "Message kinds and content" (the request kinds and their content rule).
+- `task-management`: MODIFIED "Task origin" (the `form` kind).

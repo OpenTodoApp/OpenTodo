@@ -1,6 +1,8 @@
 package app.opentodo
 
+import app.opentodo.contract.ContractException
 import org.json.JSONArray
+import app.opentodo.contract.ShellReminder as ContractReminder
 
 /**
  * One reminder the web app handed over (bridge v1 `scheduleReminders`). [due] is the notification's
@@ -28,15 +30,11 @@ object ReminderSchedule {
         val out = ArrayList<ShellReminder>()
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
-            val id = o.optString("id")
-            val taskId = o.optString("taskId")
-            val fireAt = o.optLong("fireAt", -1)
-            if (id.isEmpty() || id.length > 100 || taskId.isEmpty() || taskId.length > 100 || fireAt < 0) continue
-            if (now != null && (fireAt < now - GRACE_MS || fireAt > now + HORIZON_MS)) continue
-            if (!seen.add(id)) continue
-            val title = if (o.has("title") && !o.isNull("title")) o.optString("title").take(200).ifEmpty { null } else null
-            val due = if (o.has("due") && !o.isNull("due")) o.optString("due").take(100).ifEmpty { null } else null
-            out.add(ShellReminder(id, taskId, fireAt, title, due, o.opt("urgent") == true))
+            val r = try { ContractReminder.fromJson(o) } catch (e: ContractException) { continue }
+            if (r.id.isEmpty() || r.id.length > 100 || r.taskId.isEmpty() || r.taskId.length > 100 || r.fireAt < 0) continue
+            if (now != null && (r.fireAt < now - GRACE_MS || r.fireAt > now + HORIZON_MS)) continue
+            if (!seen.add(r.id)) continue
+            out.add(ShellReminder(r.id, r.taskId, r.fireAt, r.title?.take(200)?.ifEmpty { null }, r.due?.take(100)?.ifEmpty { null }, r.urgent == true))
         }
         return out.sortedBy { it.fireAt }.take(MAX)
     }

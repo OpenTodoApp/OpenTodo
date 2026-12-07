@@ -100,6 +100,8 @@ const SECRET: { entity: Entity; id: string; field: string; text: string; row: Re
   // The names of the priority levels (priority-names D7).
   { entity: 'user_prefs', id: 'me', field: 'priority_name_1', text: 'Hide from Dad', row: { priority_name_1: 'Hide from Dad' } },
   { entity: 'objective', id: 'ob1', field: 'title', text: 'Leave the job', row: { title: 'Leave the job', period: '2026-Q4', position: 1, done_at: 0, created_at: 1, deleted_at: null } },
+  // A desk's request form (desk-forms); desks are refused on encrypted accounts, but a form that reaches one is sealed.
+  { entity: 'form', id: 'fm1', field: 'name', text: 'Debt advice intake', row: { name: 'Debt advice intake', project_id: 'p-desk', fields: [], position: 1, created_at: 1, deleted_at: null } },
 ]
 
 async function seed() {

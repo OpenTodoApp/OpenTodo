@@ -3,7 +3,7 @@
 // works offline). The server enforces authorship and roles per op; the helpers
 // below mirror those rules so the UI only offers what will be accepted.
 import { db } from './db'
-import { mutate } from './ops'
+import { mutate, mutateMany } from './ops'
 import { commitFiles, planFiles, type PlannedFile } from './attachments'
 import { embeddedIds } from './markdown'
 import { currentUserId } from './sharing'
@@ -20,6 +20,11 @@ export async function createComment(input: {
   taskId: string; body: string; parentId?: string | null; mentions?: string[]; files?: File[]
   /** The id the composer planned images under (editor-everywhere D5), with those images. */
   id?: string; embeds?: PlannedFile[]
+  /**
+   * A reply to a desk request's requester (desk-forms D6): written `public`, once.
+   * A member's first one moves a new request to open in the same batch (D2).
+   */
+  public?: boolean
 }): Promise<string> {
   const body = input.body.trim()
   const files = input.files ?? []
@@ -34,14 +39,18 @@ export async function createComment(input: {
   const patch = {
     task_id: input.taskId, author_id: author, body, parent_id: input.parentId ?? null,
     mentions: [...new Set(input.mentions ?? [])], created_at: Date.now(), edited_at: null, deleted_at: null,
+    ...(input.public ? { visibility: 'public' } : {}),
   }
+  const task = input.public ? await db.tasks.get(input.taskId) : undefined
+  const opened = task && task.request_status === 'new' ? [{ entity: 'task' as const, entityId: input.taskId, patch: { request_status: 'open' } }] : []
   if (files.length === 0 && embeds.length === 0) {
-    await mutate('comment', id, patch)
+    if (opened.length) await mutateMany([{ entity: 'comment', entityId: id, patch }, ...opened])
+    else await mutate('comment', id, patch)
     return id
   }
   // Limits are checked before anything is written.
   const planned = [...embeds, ...(files.length ? await planFiles(input.taskId, files, { commentId: id }) : [])]
-  await commitFiles(planned, [{ entity: 'comment', entityId: id, patch }])
+  await commitFiles(planned, [{ entity: 'comment', entityId: id, patch }, ...opened])
   return id
 }
 

@@ -1,1 +1,0 @@
-- **Open a task's link from the list.** A task without an origin shows its first link at the end of its row; a click opens the page in a new tab without opening the task.

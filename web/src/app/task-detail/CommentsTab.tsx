@@ -10,13 +10,14 @@ import {
   canDeleteComment, canEditComment, createComment, deleteComment, editComment, type MentionTarget, type ReactionName, type Thread, threadOrder,
   threadVisible, toggleReaction,
 } from '../../lib/comments'
-import { useCommentAttachments, useCommentRows, useMembershipMap } from '../../lib/localData'
+import { useCommentAttachments, useCommentRows, useMembershipMap, useProjects } from '../../lib/localData'
+import { isRequest } from '../../lib/requests'
 import { useDemo } from '../../lib/demo'
 import { memberName, roleOf, useMe } from '../../lib/sharing'
 import type { Attachment, Comment, ProjectRole, Task } from '../../lib/types'
 import { mentionChipsOf, useMentionTargets } from '../useMentionTargets'
 import { PersonAvatar } from '../PersonAvatar'
-import { Button, ErrorText, Icon, IconButton, Menu, MenuItem } from '../../ui'
+import { Button, ErrorText, Icon, IconButton, Menu, MenuItem, SegmentedControl } from '../../ui'
 import { ConfirmDialog } from '../../ui'
 import { useTaskPublished } from './taskPageStatus'
 import { Markdown } from '../Markdown'
@@ -55,8 +56,10 @@ export interface CommentsViewProps {
   /** Who can be mentioned: the project's members, then its workspace's groups (group-mentions D4). */
   members: MentionTarget[]
   name: (id: string) => string
-  /** Resolve true when stored. */
-  onCreate: (body: string, mentions: string[], parentId: string | null, files: File[], extras?: ComposedExtras) => Promise<boolean>
+  /** Resolve true when stored; `extras.public` writes a reply to a desk request's requester. */
+  onCreate: (body: string, mentions: string[], parentId: string | null, files: File[], extras?: ComposedExtras & { public?: boolean }) => Promise<boolean>
+  /** The task is a desk request (desk-forms D6): the composer offers Internal note and Reply to requester, and public replies are marked. */
+  request?: boolean
   /** Attachments by comment id (OpenSpec attachments), shown under each comment. */
   attachments?: Map<string, Attachment[]>
   /** Offer the composer's attach button. */
@@ -79,8 +82,13 @@ export interface CommentsViewProps {
 }
 
 export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(function CommentsView(
-  { taskId, threads, me, role, members, name, onCreate, onEdit, onDelete, onReact, error, focusComment, now, attachments, canAttach = false, composerHost, expand = 0, richComposer }, composerRef,
+  { taskId, threads, me, role, members, name, onCreate, onEdit, onDelete, onReact, error, focusComment, now, attachments, canAttach = false, composerHost, expand = 0, richComposer, request = false }, composerRef,
 ) {
+  // On a request a comment is an internal note unless written as a reply to the requester (desk-forms D6);
+  // every comment starts internal, so nothing reaches the requester by accident.
+  const [audience, setAudience] = useState<'internal' | 'public'>('internal')
+  useResetOnChange([taskId], () => setAudience('internal'))
+  const toRequester = request && audience === 'public'
   // Mention tokens of the members and groups, shown as chips in the bodies.
   const { names: mentionChips, groups: groupChips } = mentionChipsOf(members)
   const coarse = useCoarsePointer()
@@ -177,6 +185,9 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
             {c.guest_name && (
               <span className="inline-flex items-center gap-1 text-meta text-faint"><Icon name="globe" size="xs" />{t('through the task page')}</span>
             )}
+            {request && !c.guest_name && c.visibility === 'public' && (
+              <span className="inline-flex items-center gap-1 text-meta text-accent" data-comment-public><Icon name="send" size="xs" />{t('Sent to the requester')}</span>
+            )}
             <RelativeTime ts={c.created_at} now={now} className="text-meta" />
             {c.edited_at && <span className="text-meta text-faint">{t('edited')}</span>}
             {editing !== c.id && actions(c, isReply)}
@@ -229,7 +240,11 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
         // A frame on: the focus that follows this blur has said whose overlay it is in.
         afterTap(() => requestAnimationFrame(() => { if (!inside(document.activeElement) && !readDraft(taskId).trim()) setOpen(false) }))
       }}>
-      {published && <p className="text-meta text-muted" data-page-composer-notice><Icon name="globe" size="xs" /> {t('This task is published: comments you write from now on are visible on its page.')}</p>}
+      {request && (
+        <SegmentedControl label={t('Who sees it')} value={audience} onChange={setAudience} data-comment-audience
+          options={[{ id: 'internal', label: t('Internal note') }, { id: 'public', label: t('Reply to requester') }]} />
+      )}
+      {published && !request && <p className="text-meta text-muted" data-page-composer-notice><Icon name="globe" size="xs" /> {t('This task is published: comments you write from now on are visible on its page.')}</p>}
       {replyTarget && (
         <div className="flex items-center gap-1 text-meta text-muted" data-reply-target>
           <span className="min-w-0 truncate">{t.rich('Replying to <strong>{name}</strong>', { name: name(replyTarget.author_id), strong: (chunks) => <strong className="font-medium text-default">{chunks}</strong> })}</span>
@@ -237,8 +252,10 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
         </div>
       )}
       <Composer ref={composerRef} id="comment-composer" rich={richComposer} draftTaskId={taskId} members={members} me={me}
-        submitLabel={replyTarget ? t('Reply') : t('Comment')} label={replyTarget ? t('Write a reply') : t('Write a comment')} attach={canAttach}
-        taskId={taskId} onSubmit={(body, mentions, files, extras) => onCreate(body, mentions, replyTarget?.id ?? null, files, extras).then((ok) => { if (ok) { setReplyTo(null); posted.current = true } return ok })} />
+        submitLabel={toRequester ? t('Send to the requester') : replyTarget ? t('Reply') : t('Comment')}
+        label={toRequester ? t('Write to the requester') : request ? t('Write an internal note') : replyTarget ? t('Write a reply') : t('Write a comment')} attach={canAttach}
+        taskId={taskId} onSubmit={(body, mentions, files, extras) => onCreate(body, mentions, replyTarget?.id ?? null, files, toRequester ? { ...extras, public: true } : extras)
+          .then((ok) => { if (ok) { setReplyTo(null); setAudience('internal'); posted.current = true } return ok })} />
     </div>
   ) : (
     <p className="text-meta text-faint">{t('Sign in to comment.')}</p>
@@ -299,6 +316,9 @@ export const CommentsTab = forwardRef<HTMLElement | null, CommentsTabProps>(func
 
   const name = useCallback((id: string) => (id && id === me ? t('You') : memberName(id, memberships) ?? t('Someone')), [me, memberships])
   const targets = useMentionTargets(task.project_id, me)
+  // A desk's request (desk-forms D6): internal notes and replies to the requester.
+  const deskProject = useProjects().find((p) => p.id === task.project_id)
+  const isDeskRequest = !!deskProject?.desk && isRequest(task)
   // Resolves whether the change was made, so an editor closes only on success.
   const run = async (fn: () => Promise<unknown>) => (await attempt(async () => { await fn(); return true })) ?? false
 
@@ -306,7 +326,8 @@ export const CommentsTab = forwardRef<HTMLElement | null, CommentsTabProps>(func
     <CommentsView ref={composerRef} taskId={task.id} threads={threadOrder(comments).filter(threadVisible)} me={me}
       role={roleOf(task.project_id, memberships)} members={targets} name={name} error={error}
       focusComment={focusComment} attachments={attachments} canAttach={!demo && limits?.enabled !== false} composerHost={composerHost} expand={expand}
-      onCreate={(body, mentions, parentId, files, extras) => run(() => createComment({ taskId: task.id, body, mentions, parentId, files, id: extras?.id, embeds: extras?.embeds }))}
+      request={isDeskRequest}
+      onCreate={(body, mentions, parentId, files, extras) => run(() => createComment({ taskId: task.id, body, mentions, parentId, files, id: extras?.id, embeds: extras?.embeds, public: extras?.public }))}
       onEdit={(id, body, mentions) => run(() => editComment(id, body, mentions))}
       onDelete={(id) => deleteComment(id)}
       onReact={(id, reaction) => void run(() => toggleReaction(id, reaction))} />

@@ -1,1 +1,0 @@
-- **Anytime: "projects without a next action" is underlined.** The link-styled count in Anytime's header was underlined only on hover; in languages where the line wraps it read as an unmarked link in text (#2326).

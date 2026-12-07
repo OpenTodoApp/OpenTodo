@@ -50,7 +50,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 		"time_entries": []opsync.Entity(nil), "habit_tallies": []opsync.Entity(nil),
 		"places": []opsync.Entity(nil), "themes": []opsync.Entity(nil),
 		"memory": []opsync.Entity(nil), "user_prefs": []opsync.Entity(nil),
-		"review": []opsync.Entity(nil), "project_prefs": []opsync.Entity(nil),
+		"review": []opsync.Entity(nil), "project_prefs": []opsync.Entity(nil), "forms": []opsync.Entity(nil),
 		"workspaces": []map[string]any(nil), "encryption": (*e2ee.KeyRecord)(nil),
 	})
 	if _, started, err := s.streamExport(r.Context(), r, w, uid, false); err != nil {
@@ -156,6 +156,7 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 		{key: "review", entity: "review", prep: identity},
 		// Personal per-project preferences (activity-feed D1, open-loops-method D4).
 		{key: "project_prefs", entity: "project_prefs", prep: identity},
+		{key: "forms", entity: "form", prep: identity}, // desks' request forms (desk-forms), their links stay out
 	}
 	// The REST collections: each page is annotated like a REST read, then the
 	// body version — a read's precondition, not data — is dropped, keeping the

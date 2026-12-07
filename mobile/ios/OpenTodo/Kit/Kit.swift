@@ -1,0 +1,153 @@
+import CoreText
+import SwiftUI
+
+/// What a kit view reads (native-kit D6, the SwiftUI side of Android's `KitValues`): the side's
+/// colours, the shape, the density and the face.
+struct KitValues {
+    let roles: Roles
+    let dark: Bool
+    let radius: ShellRadius
+    let density: ShellDensity
+    let typeface: ShellTypeface
+
+    init(theme: KitTheme, systemDark: Bool) {
+        roles = theme.roles(systemDark: systemDark)
+        dark = theme.isDark(systemDark: systemDark)
+        radius = theme.radius
+        density = theme.density
+        typeface = theme.typeface
+    }
+
+    /// The colour of a role (`canvas`, `textStrong`, `accent`, ...).
+    func color(_ role: String) -> Color { Color(rgba: roles[role]) }
+
+    /// A step of the type scale in the theme's face at [scale] (Dynamic Type's factor, which
+    /// `kitFont` reads), at [weight] when given instead of the step's own. Inter is set on its
+    /// weight axis, so every weight the web app uses draws as itself (650 included); `.weight()`
+    /// on a custom face would round to a few of them. [tabular] keeps digits the same width.
+    func font(_ step: TypeStep, weight: Int? = nil, scale: CGFloat = 1, tabular: Bool = false) -> Font {
+        let w = weight ?? step.weight
+        let size = step.size * scale
+        switch typeface {
+        case .inter: return Font(Self.inter(size: size, weight: w, tabular: tabular))
+        case .system: return Self.digits(.system(size: size, weight: Self.weight(w)), tabular)
+        case .serif: return Self.digits(.system(size: size, weight: Self.weight(w), design: .serif), tabular)
+        case .mono: return .system(size: size, weight: Self.weight(w), design: .monospaced)
+        }
+    }
+
+    /// The bundled variable Inter's PostScript name (Kit/Fonts/Inter.ttf, UIAppFonts).
+    static let inter = "InterVariable"
+
+    /// Inter at [size] points with its `wght` axis at [weight].
+    static func inter(size: CGFloat, weight: Int, tabular: Bool = false) -> CTFont {
+        var attributes: [CFString: Any] = [
+            kCTFontNameAttribute: inter,
+            kCTFontVariationAttribute: [0x7767_6874 as UInt32: weight] as [UInt32: Int] as CFDictionary, // 'wght'
+        ]
+        if tabular {
+            attributes[kCTFontFeatureSettingsAttribute] = [[kCTFontOpenTypeFeatureTag: "tnum", kCTFontOpenTypeFeatureValue: 1]] as CFArray
+        }
+        return CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes(attributes as CFDictionary), size, nil)
+    }
+
+    private static func digits(_ font: Font, _ tabular: Bool) -> Font { tabular ? font.monospacedDigit() : font }
+
+    /// The nearest system weight, for the system faces: SwiftUI has no 650, which draws as semibold.
+    static func weight(_ w: Int) -> Font.Weight {
+        switch w {
+        case ..<350: return .light
+        case ..<450: return .regular
+        case ..<550: return .medium
+        case ..<675: return .semibold
+        case ..<750: return .bold
+        default: return .heavy
+        }
+    }
+}
+
+/// Sets a step of the kit's type scale, scaled with Dynamic Type like [style] (`kitFont`).
+private struct KitFont: ViewModifier {
+    @Environment(\.kit) private var kit
+    @ScaledMetric private var scaled: CGFloat
+    let step: TypeStep
+    let weight: Int?
+    let tabular: Bool
+
+    init(step: TypeStep, weight: Int?, tabular: Bool, style: Font.TextStyle) {
+        self.step = step
+        self.weight = weight
+        self.tabular = tabular
+        _scaled = ScaledMetric(wrappedValue: 100, relativeTo: style)
+    }
+
+    func body(content: Content) -> some View {
+        content.font(kit.font(step, weight: weight, scale: scaled / 100, tabular: tabular))
+    }
+}
+
+extension View {
+    /// A step of the kit's type scale in the theme's face, at [weight] when given (500 for a
+    /// medium label), growing with Dynamic Type like [style].
+    func kitFont(_ step: TypeStep, weight: Int? = nil, tabular: Bool = false, relativeTo style: Font.TextStyle = .body) -> some View {
+        modifier(KitFont(step: step, weight: weight, tabular: tabular, style: style))
+    }
+}
+
+extension Color {
+    /// A colour from the tables' RGBA.
+    init(rgba: UInt32) {
+        self.init(.sRGB, red: Double(rgba >> 24 & 0xFF) / 255, green: Double(rgba >> 16 & 0xFF) / 255,
+                  blue: Double(rgba >> 8 & 0xFF) / 255, opacity: Double(rgba & 0xFF) / 255)
+    }
+}
+
+/// The current theme as SwiftUI state: it follows each new `theme` event.
+@MainActor
+final class KitModel: ObservableObject {
+    let theme: KitTheme
+    @Published private(set) var id: String?
+    private var off: (() -> Void)?
+
+    init(theme: KitTheme) {
+        self.theme = theme
+        id = theme.current?.id
+        off = theme.onChange { [weak self] in
+            MainActor.assumeIsolated { self?.id = self?.theme.current?.id }
+        }
+    }
+
+    deinit { off?() }
+}
+
+/// No theme kept: what a view outside `ProvideKit` (a preview, a test) draws, OpenTodo Light.
+private final class NoThemeStore: ThemeStore {
+    func load() -> String? { nil }
+    func save(_ json: String) {}
+}
+
+private struct KitKey: EnvironmentKey {
+    static let defaultValue = KitValues(theme: KitTheme(store: NoThemeStore()), systemDark: false)
+}
+
+extension EnvironmentValues {
+    /// The kit's values inside `ProvideKit`; OpenTodo Light outside it.
+    var kit: KitValues {
+        get { self[KitKey.self] }
+        set { self[KitKey.self] = newValue }
+    }
+}
+
+/// Gives `content` the account's theme, following each new `theme` event and the system's side.
+struct ProvideKit<Content: View>: View {
+    @ObservedObject var model: KitModel
+    @Environment(\.colorScheme) private var scheme
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let values = KitValues(theme: model.theme, systemDark: scheme == .dark)
+        content()
+            .environment(\.kit, values)
+            .environment(\.colorScheme, values.dark ? .dark : .light)
+    }
+}

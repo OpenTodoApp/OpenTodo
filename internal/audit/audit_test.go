@@ -39,6 +39,7 @@ func allConstructors() []Event {
 		ProjectAgentAccess("o", "p1", "allowed", "kept_away"),
 		TaskPagePublished("o", "tp1", "reply"),
 		TaskPageRevoked("o", "tp1"),
+		FormLinkCreated("o", "fl1", "f1", "p1"), FormLinkRevoked("o", "fl1", "f1", "p1"),
 		MCPOAuthClientCreated("u", "c", "read", "manual"),
 		MCPOAuthClientCreated("", "c", "read", "dynamic"),
 		MCPOAuthClientDeleted("u", "c"),

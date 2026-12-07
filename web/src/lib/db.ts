@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import type { FocusState } from './focus/timer'
 import { platform } from './platform'
 import { forgetShellData } from './shell'
-import { ENTITIES, type Attachment, type Clock, type Entity, type FieldDef, type CalendarEvent, type CalendarSubscription, type EventCommand, type ActivityEntry, type AppNotification, type Comment, type Label, type Membership, type Op, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type ProjectPrefs, type Reminder, type Review, type RowEncryption, type Note, type Section, type Slot, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View, type Workspace, type WorkspaceGroup, type WorkspaceMember } from './types'
+import { ENTITIES, type Attachment, type Clock, type Entity, type FieldDef, type Form, type CalendarEvent, type CalendarSubscription, type EventCommand, type ActivityEntry, type AppNotification, type Comment, type Label, type Membership, type Op, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type ProjectPrefs, type Reminder, type Review, type RowEncryption, type Note, type Section, type Slot, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View, type Workspace, type WorkspaceGroup, type WorkspaceMember } from './types'
 import { createStore } from './store'
 
 export interface OutboxOp extends Op {
@@ -205,6 +205,8 @@ class OpenTodoDB extends Dexie {
   themes!: Table<CustomTheme, string>
   /** Quarterly and weekly objectives (OpenSpec plan-objectives): a synced entity, by period. */
   objectives!: Table<Objective, string>
+  /** A desk's request forms (OpenSpec desk-forms): a synced entity, by project. */
+  forms!: Table<Form, string>
   /** What the assistant remembers (OpenSpec assistant-memory): a synced entity, by position. */
   memories!: Table<MemoryItem, string>
   /** The focus timer's state (focus-mode D2): one row "current", the working copy of the session whose shared part syncs as user_prefs.focus_run (sync-focus-sessions D2); cleared at sign-out. */
@@ -261,6 +263,7 @@ class OpenTodoDB extends Dexie {
     this.version(31).stores({ tasks: 'id, project_id, parent_id, completed_at, position, assignee_id, section_id, workspace_id, series_id, split_from.series' })
     this.version(32).stores({ habitTallies: 'id, series_id' }) // v32 (habit-targets): the synced `habit_tally` entity.
     this.version(33).stores({ eventOutbox: 'key, notBefore' }) // v33 (calendar-event-edits): queued event edits, device-local.
+    this.version(34).stores({ forms: 'id, project_id' }) // v34 (desk-forms): the synced `form` entity.
   }
 }
 
@@ -338,7 +341,7 @@ function tableMap(d: OpenTodoDB) {
   return {
     project: d.projects, task: d.tasks, label: d.labels, view: d.views, reminder: d.reminders, section: d.sections,
     field: d.fields, comment: d.comments, project_prefs: d.prefs, user_prefs: d.userPrefs, attachment: d.attachments, review: d.review,
-    time_entry: d.timeEntries, place: d.places, rule: d.rules, frame: d.frames, slot: d.slots, note: d.notes, theme: d.themes, objective: d.objectives, memory: d.memories, habit_tally: d.habitTallies,
+    time_entry: d.timeEntries, place: d.places, rule: d.rules, frame: d.frames, slot: d.slots, note: d.notes, theme: d.themes, objective: d.objectives, memory: d.memories, habit_tally: d.habitTallies, form: d.forms,
   } satisfies Record<Entity, Table<unknown, string>>
 }
 

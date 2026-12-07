@@ -1,0 +1,102 @@
+{
+  "description": "The Focus session on the lock screen (focus-live-activity D1).",
+  "$defs": {
+    "ShellFocusState": {
+      "description": "Whether a Focus session runs, is paused, has just ended, or there is none.",
+      "type": "string",
+      "enum": [
+        "running",
+        "paused",
+        "done",
+        "none"
+      ],
+      "x-since": 0
+    },
+    "ShellFocusMode": {
+      "description": "The kind of Focus session.",
+      "type": "string",
+      "enum": [
+        "pomodoro",
+        "flowtime",
+        "countdown"
+      ],
+      "x-since": 0
+    },
+    "ShellFocusPhase": {
+      "description": "Whether the session is in work or in a break.",
+      "type": "string",
+      "enum": [
+        "work",
+        "break"
+      ],
+      "x-since": 0
+    },
+    "ShellFocusBreak": {
+      "description": "The length of a break.",
+      "type": "string",
+      "enum": [
+        "short",
+        "long"
+      ],
+      "x-since": 0
+    },
+    "ShellFocus": {
+      "description": "The Focus session handed to a shell with `focus`: the whole state on every change. `elapsedMs` is the time before the current stretch, `runningSince` is set only while it runs, and `plannedEndAt` only for a running timed phase. The title only under the include-titles rule, never when encrypted.",
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "state": {
+          "$ref": "#/$defs/ShellFocusState"
+        },
+        "taskId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/ShellFocusMode"
+        },
+        "phase": {
+          "$ref": "#/$defs/ShellFocusPhase"
+        },
+        "breakKind": {
+          "$ref": "#/$defs/ShellFocusBreak"
+        },
+        "cycle": {
+          "type": "integer"
+        },
+        "cycleLength": {
+          "type": "integer"
+        },
+        "phaseStartedAt": {
+          "type": "integer"
+        },
+        "runningSince": {
+          "type": "integer"
+        },
+        "elapsedMs": {
+          "type": "integer"
+        },
+        "plannedEndAt": {
+          "type": "integer"
+        },
+        "plannedMs": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "state"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    }
+  },
+  "x-methods": {
+    "publishFocus": "ShellFocus"
+  }
+}

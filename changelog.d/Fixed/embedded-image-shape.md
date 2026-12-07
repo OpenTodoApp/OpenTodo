@@ -1,1 +1,0 @@
-- **Pictures in notes keep their shape.** A tall picture, such as a phone screenshot, was shrunk to fit a short box in notes and comments; it now uses the width of the text, at its own proportions ([#2085](https://github.com/OpenTodoApp/OpenTodo/issues/2085)).

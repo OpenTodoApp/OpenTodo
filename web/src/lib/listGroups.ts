@@ -3,6 +3,7 @@
 // headings (dates, projects, sections, Later, Blocked, the logbook's days), and the
 // tree positions assistive technology announces. TaskListView only wires these to
 // the live data; tests call them directly.
+import { REQUEST_STATUSES, requestStatusOf, type RequestStatus } from './requests'
 import { nextWaiting, waitingTimeSensitive } from './closedList'
 import { formatDateHeading, formatTime, type ResolvedDateTime } from './dates'
 import type { Projection } from './occurrences'
@@ -181,6 +182,8 @@ export interface ListColumn {
   folded?: boolean
   /** The board's Completed column (board-completed-column): the project's completed tasks, newest first. */
   completed?: boolean
+  /** A desk board's column of one request status (desk-forms D2); '' holds the tasks that are not requests. */
+  status?: RequestStatus | ''
 }
 
 /**
@@ -439,6 +442,20 @@ export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonl
     .map((g) => ({ key: g.key, section: g.section, cards: g.tasks, ...(folded.has(g.key) ? { folded: true } : {}) }))
   // With "Show completed tasks" on, the Completed column ends the board, folded unless opened (board-completed-column D2).
   if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(folded.has(COMPLETED_COLUMN) ? {} : { folded: true }) })
+  return cols
+}
+
+/**
+ * A desk's board by request status (desk-forms D2): the tasks that are not requests
+ * first while there are any, then one column per status in workflow order; the
+ * cards keep the sections' order. Keys are `request:<status>`, never a section id.
+ */
+export function requestColumns(buckets: SectionBucket[] | null, collapsed: readonly string[] = [], completed?: readonly Task[] | null): ListColumn[] {
+  const cards = (buckets ?? []).flatMap((g) => g.tasks)
+  const other = cards.filter((tk) => requestStatusOf(tk) === null)
+  const cols: ListColumn[] = other.length ? [{ key: 'request:', section: null, cards: other, status: '' }] : []
+  for (const s of REQUEST_STATUSES) cols.push({ key: `request:${s}`, section: null, cards: cards.filter((tk) => requestStatusOf(tk) === s), status: s })
+  if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(collapsed.includes(COMPLETED_COLUMN) ? {} : { folded: true }) })
   return cols
 }
 

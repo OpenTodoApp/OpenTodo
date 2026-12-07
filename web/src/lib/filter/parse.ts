@@ -1,6 +1,7 @@
 import { t } from '../i18n'
 import { durationMinutes } from '../time'
 import { isSector, SECTOR_WORDS } from '../sectors'
+import { isRequestStatus, type RequestStatus } from '../requests'
 // Filter query language (OpenSpec change `filter-query-language`): tokenizer,
 // recursive-descent parser and date expressions. Pure and dependency-free; the
 // grammar is documented in docs/filters.md and this file accepts exactly it.
@@ -13,6 +14,7 @@ import { isSector, SECTOR_WORDS } from '../sectors'
 //            | ("due" | "created" | "deadline" | "start" | "completed") cmp date | keyword | "search:" text
 //            | "origin:" value                        (task origins, OpenSpec task-origin)
 //            | "energy:" ("deep" | "medium" | "low")   (task energy, OpenSpec task-energy)
+//            | "request:" status                      (desk requests, OpenSpec desk-forms)
 //            | "sector:" (relative word | period)     (time sectors, OpenSpec time-sectors)
 //            | "workspace:" name                      (workspaces, OpenSpec group-mentions)
 //            | "notes:" text                          (text in the note, OpenSpec notes-overview)
@@ -40,6 +42,7 @@ export type Token =
   | { type: 'assigned'; name: string; pos: number; raw: string }
   | { type: 'section'; name: string; pos: number; raw: string }
   | { type: 'energy'; value: 'deep' | 'medium' | 'low'; pos: number; raw: string }
+  | { type: 'request'; value: RequestStatus; pos: number; raw: string }
   | { type: 'sector'; value: string; pos: number; raw: string }
   | { type: 'workspace'; name: string; pos: number; raw: string }
   | { type: 'notes'; text: string; pos: number; raw: string }
@@ -203,6 +206,15 @@ export function tokenize(src: string): Token[] {
       out.push({ type: 'energy', value, pos, raw: src.slice(pos, i) })
       continue
     }
+    // `request: new|open|waiting|resolved|closed`, case ignored, quotes allowed (desk-forms).
+    if (/^request:/i.test(word)) {
+      const value = readPrefixed('request:').toLowerCase()
+      if (!isRequestStatus(value)) {
+        throw new FilterSyntaxError(t('Request status must be new, open, waiting, resolved or closed at position {pos}', { pos: pos + 1 }), pos, ['"new"', '"open"', '"waiting"', '"resolved"', '"closed"'])
+      }
+      out.push({ type: 'request', value, pos, raw: src.slice(pos, i) })
+      continue
+    }
     // `sector: this week`, `sector: next-month` or `sector: 2026-W44` (time-sectors): a
     // relative word, two words when it is written with a space, or a period.
     if (/^sector:/i.test(word)) {
@@ -230,7 +242,7 @@ export function tokenize(src: string): Token[] {
 
 // ---- AST ----
 
-export type Keyword = 'overdue' | 'today' | 'tomorrow' | 'no date' | 'no project' | 'no labels' | 'no time' | 'no deadline' | 'no start' | 'someday' | 'deferred' | 'evening' | 'morning' | 'afternoon' | 'completed' | 'open' | 'subtask' | 'blocked' | 'unblocked' | 'available' | 'habit' | 'recurring' | 'origin' | 'no origin' | 'tracked' | 'tracked occurrence' | 'energy' | 'no energy' | 'notes' | 'no notes' | 'sector' | 'no sector' | 'carried' | 'assigned' | 'unassigned' | 'no section' | 'billable'
+export type Keyword = 'overdue' | 'today' | 'tomorrow' | 'no date' | 'no project' | 'no labels' | 'no time' | 'no deadline' | 'no start' | 'someday' | 'deferred' | 'evening' | 'morning' | 'afternoon' | 'completed' | 'open' | 'subtask' | 'blocked' | 'unblocked' | 'available' | 'habit' | 'recurring' | 'origin' | 'no origin' | 'tracked' | 'tracked occurrence' | 'energy' | 'no energy' | 'notes' | 'no notes' | 'sector' | 'no sector' | 'carried' | 'assigned' | 'unassigned' | 'no section' | 'billable' | 'request'
 
 /**
  * today = 0, tomorrow = 1, yesterday = -1, `N days` = N, `N days ago` = -N.
@@ -265,6 +277,8 @@ export type Node =
   | { kind: 'section'; name: string; pos: number }
   /** `energy: value`: the task's energy equals value (task-energy D5). */
   | { kind: 'energy'; value: 'deep' | 'medium' | 'low' }
+  /** `request: status`: the task is a desk request with that status (desk-forms). */
+  | { kind: 'request'; value: RequestStatus }
   /** `sector: value`: the task's time sector is that period, or the viewer's period a relative word names (time-sectors). */
   | { kind: 'sector'; value: string }
   /** `workspace: name`: the task's workspace has that name, ignoring case (group-mentions D6). */
@@ -284,7 +298,7 @@ export type FieldValueExpr =
   | { type: 'date'; date: DateExpr }
 
 export const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const
-const SIMPLE_KEYWORDS = new Set<Keyword>(['overdue', 'today', 'tomorrow', 'completed', 'open', 'subtask', 'someday', 'deferred', 'evening', 'morning', 'afternoon', 'blocked', 'unblocked', 'available', 'habit', 'recurring', 'origin', 'energy', 'notes', 'sector', 'carried', 'assigned', 'unassigned', 'billable'])
+const SIMPLE_KEYWORDS = new Set<Keyword>(['overdue', 'today', 'tomorrow', 'completed', 'open', 'subtask', 'someday', 'deferred', 'evening', 'morning', 'afternoon', 'blocked', 'unblocked', 'available', 'habit', 'recurring', 'origin', 'energy', 'notes', 'sector', 'carried', 'assigned', 'unassigned', 'billable', 'request'])
 const NO_KEYWORDS = ['date', 'project', 'labels', 'time', 'deadline', 'start', 'origin', 'energy', 'notes', 'sector', 'section'] as const
 /** Words that start a date expression in a field term's value; a number starts one only before a unit. */
 const DATE_STARTS = new Set(['today', 'tomorrow', 'yesterday', 'this', 'last', 'next'])
@@ -398,8 +412,9 @@ export function parse(src: string): Node | null {
         return tok.type === 'origin' ? { kind: 'origin', value: tok.value } : { kind: 'assigned', name: tok.name }
       case 'energy':
       case 'sector':
+      case 'request':
         i++
-        return tok.type === 'energy' ? { kind: 'energy', value: tok.value } : { kind: 'sector', value: tok.value }
+        return tok.type === 'energy' ? { kind: 'energy', value: tok.value } : tok.type === 'request' ? { kind: 'request', value: tok.value } : { kind: 'sector', value: tok.value }
       case 'label':
       case 'workspace':
       case 'section':
@@ -701,6 +716,8 @@ export function printQuery(n: Node): string {
       return `assigned: ${quote(n.name)}`
     case 'energy':
       return `energy: ${n.value}`
+    case 'request':
+      return `request: ${n.value}`
     case 'sector':
       return `sector: ${n.value.includes('-W') || /^\d/.test(n.value) ? n.value : n.value.replace('-', ' ')}`
     case 'workspace':

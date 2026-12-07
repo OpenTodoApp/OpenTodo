@@ -1,6 +1,7 @@
 // The task list's data (OpenSpec change web-component-structure): live reads from
 // lib/liveData and the shared task snapshot, turned into rows and groups by the
 // pure functions of lib/listGroups. One hook, so TaskListView only renders.
+import { useBoardColumnsBy } from '../../lib/desk'
 import { INBOX_HOME } from '../../lib/sections'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -11,7 +12,7 @@ import { durationPredicate, loadDurationFilter, saveDurationFilter, type Duratio
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
 import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
-import { boardColumns, completedBySection, completedNewestFirst, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
+import { boardColumns, requestColumns, completedBySection, completedNewestFirst, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
 import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref } from '../../lib/liveData'
 import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
 import { useListDisplay } from './useListDisplay'
@@ -292,7 +293,9 @@ export function useListModel(route: ListRoute, userId?: string) {
   const completedTasks = useMemo(() => (showCompleted ? completedNewestFirst(doneBySection) : NO_TASKS), [showCompleted, doneBySection])
   // The board shows them in a Completed column at its end (board-completed-column), not in a reusable list.
   const boardDone = useMemo(() => (board && !!projectId && showCompletedPref && !reusable ? completedNewestFirst(doneBySection) : null), [board, projectId, showCompletedPref, reusable, doneBySection])
-  const columns = useMemo(() => boardColumns(buckets, collapsedSections, boardDone), [buckets, collapsedSections, boardDone])
+  // A desk's board can show its requests by status instead of by section, on this device (desk-forms D2).
+  const byStatus = useBoardColumnsBy(board && projectMap.get(projectId ?? '')?.desk ? projectId : null) === 'status'
+  const columns = useMemo(() => (byStatus ? requestColumns(buckets, collapsedSections, boardDone) : boardColumns(buckets, collapsedSections, boardDone)), [byStatus, buckets, collapsedSections, boardDone])
 
   // A project's, label's or built-in view's display options (list-display-options, builtin-view-options): personal and synced.
   const prefsRow = useProjectPrefsRow(projectId)
@@ -396,7 +399,9 @@ export function useListModel(route: ListRoute, userId?: string) {
 
   return {
     /** The tasks are read: until then the list shows nothing rather than filling in stages. */
-    loaded: liveTasks !== undefined,
+    // Not before the list's stored filter is read: until then it lets no task through, and the
+    // list would show its empty state for a frame ("Inbox zero" under "5 to sort").
+    loaded: liveTasks !== undefined && !(queryKey && queryFilter.loading),
     dt, today, zone, projects, projectMap, labels, labelMap, memberMap, isReadOnly, treeView, projectId,
     currentProject: route.view === 'project' ? projectMap.get(route.id) : undefined,
     currentLabel: route.view === 'label' ? labelMap.get(route.id) : undefined,

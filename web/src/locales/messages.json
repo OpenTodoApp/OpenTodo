@@ -363,6 +363,9 @@
     "web/src/app/routines/RunHistory.tsx",
     "web/src/lib/rules/inbox.ts"
   ],
+  "A desk isn’t available: {detail}": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -380,6 +383,12 @@
   ],
   "A forgotten passphrase cannot be recovered.": [
     "web/src/app/BackupsPanel.tsx"
+  ],
+  "A form has at most {n} fields.": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
+  "A form needs a name.": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "A frame needs a title": [
     "web/src/lib/frames.ts"
@@ -986,7 +995,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Add a field": [
-    "web/src/app/FieldsDialog.tsx"
+    "web/src/app/FieldsDialog.tsx",
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Add a first task, choose how you work, install the app.": [
     "web/src/lib/settingsCopy.ts"
@@ -1496,6 +1506,9 @@
   "After its deadline": [
     "web/src/app/calendar/ReplanPreview.tsx"
   ],
+  "After sending": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "After signing out here, people who signed in with the provider are sent to its sign-out page.": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -1713,6 +1726,9 @@
   "Already on the list": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Also at": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -1856,6 +1872,9 @@
   "Another label has this name. Merge them from the menu or the banner on the labels page.": [
     "web/src/app/LabelsView.tsx"
   ],
+  "Another time": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Answer AI connectors here": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -1930,6 +1949,9 @@
   ],
   "Anyone with the link can read this note. It is read-only.": [
     "web/src/page/NotePageScreen.tsx"
+  ],
+  "Anyone with the link can send a request, without an account.": [
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Anyone with the link sees this project's open tasks without an account: no notes, labels or names.": [
     "web/src/app/PublicLinksSection.tsx"
@@ -2262,6 +2284,7 @@
   "Assignee": [
     "web/src/app/AssigneePicker.tsx",
     "web/src/app/ParseChips.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -3022,6 +3045,7 @@
     "web/src/app/calendar/ReplanPreview.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/calendar/tapPlace.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/encryptionShared.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/focus/FocusParts.tsx",
@@ -3702,6 +3726,9 @@
   "Close the task panel, else clear the selection; in triage, leave it": [
     "web/src/app/vim/commands.ts"
   ],
+  "Closed|request": [
+    "web/src/lib/requests.ts"
+  ],
   "Closing this notice needs a connection.": [
     "web/src/app/assistant/DisclosureNotice.tsx"
   ],
@@ -3753,6 +3780,9 @@
     "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
+  "Colour of {name}": [
+    "web/src/app/CalendarSyncDialogs.tsx"
+  ],
   "Colour {name}": [
     "web/src/app/NewWorkspaceDialog.tsx",
     "web/src/app/menus/objectMenu.tsx",
@@ -3771,7 +3801,8 @@
   ],
   "Columns": [
     "web/src/app/assistant/blocks/BoardBlock.tsx",
-    "web/src/app/task-list/ListChrome.tsx"
+    "web/src/app/task-list/ListChrome.tsx",
+    "web/src/app/task-list/listExtras.tsx"
   ],
   "Columns used:": [
     "web/src/app/ImportScreen.tsx"
@@ -4173,6 +4204,7 @@
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/assistant/MessageActions.tsx",
+    "web/src/app/desk/FormShareDialog.tsx",
     "web/src/ui/CopyButton.tsx"
   ],
   "Copied.": [
@@ -4189,12 +4221,14 @@
     "web/src/app/NotificationChannels.tsx",
     "web/src/app/OAuthClients.tsx",
     "web/src/app/TokensSection.tsx",
-    "web/src/app/WorkspaceInvites.tsx"
+    "web/src/app/WorkspaceInvites.tsx",
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Copy URL": [
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Copy a new link": [
+    "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/notes/NotePageDialog.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx"
   ],
@@ -4208,7 +4242,8 @@
     "web/src/app/CaptureSettings.tsx"
   ],
   "Copy code": [
-    "web/src/app/CodeBlock.tsx"
+    "web/src/app/CodeBlock.tsx",
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Copy codes": [
     "web/src/app/TwoFactorPanel.tsx"
@@ -4218,6 +4253,9 @@
   ],
   "Copy diagnostics": [
     "web/src/app/AppCodeRow.tsx"
+  ],
+  "Copy it now: it will not be shown again.": [
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Copy it now: it will not be shown again. Anyone with the link can open the page.": [
     "web/src/app/task-detail/TaskPageDialog.tsx"
@@ -4422,7 +4460,8 @@
   "Create link": [
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/UsersPanel.tsx",
-    "web/src/app/WorkspaceInvites.tsx"
+    "web/src/app/WorkspaceInvites.tsx",
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Create my account": [
     "web/src/app/EmailScreens.tsx"
@@ -4850,6 +4889,7 @@
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/calendar/DeadlineMarker.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/quickadd/FieldRows.tsx",
@@ -4980,6 +5020,7 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/calendar/FrameBand.tsx",
+    "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -5003,6 +5044,9 @@
   ],
   "Delete field": [
     "web/src/app/FieldsDialog.tsx"
+  ],
+  "Delete form": [
+    "web/src/app/desk/DeskDialog.tsx"
   ],
   "Delete group": [
     "web/src/app/WorkspaceGroups.tsx"
@@ -5114,6 +5158,7 @@
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Delete “{name}”?": [
+    "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/menus/projectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx"
@@ -5246,11 +5291,18 @@
     "web/src/app/RelayConfirm.tsx",
     "web/src/app/ShareCapture.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/lib/rules/proposal.ts",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Description changed": [
     "web/src/lib/assistant.ts"
+  ],
+  "Desk": [
+    "web/src/app/desk/DeskDialog.tsx"
+  ],
+  "Desk…": [
+    "web/src/app/menus/projectMenu.tsx"
   ],
   "Destination": [
     "web/src/app/BackupsPanel.tsx",
@@ -5275,6 +5327,7 @@
     "web/src/app/ImportScreen.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/lib/desk.ts",
     "web/src/phone/screens/PhoneTaskView.tsx"
   ],
   "Details of {title}": [
@@ -5417,6 +5470,9 @@
   "Do": [
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
+  "Do date": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Do it if it is quicker than filing it|method": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -5464,6 +5520,7 @@
     "web/src/app/OlderVersionsDialog.tsx",
     "web/src/app/ProjectNote.tsx",
     "web/src/app/RefChip.tsx",
+    "web/src/app/ReminderToasts.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UsersPanel.tsx",
@@ -5471,6 +5528,7 @@
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/StatsBlock.tsx",
     "web/src/app/calendar/QueryFilterDialog.tsx",
+    "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/objectives/ReviewObjectives.tsx",
@@ -5609,6 +5667,9 @@
   ],
   "Drop “{title}”?": [
     "web/src/app/objectives/ObjectiveCards.tsx"
+  ],
+  "Dropped messages: {list}": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Due": [
     "web/src/app/ParseChips.tsx",
@@ -5763,6 +5824,7 @@
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/FrameBand.tsx",
+    "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
@@ -5789,6 +5851,9 @@
   ],
   "Edit first": [
     "web/src/app/themes/AddThemeSheet.tsx"
+  ],
+  "Edit form": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Edit frame": [
     "web/src/app/calendar/FramesDialog.tsx"
@@ -5973,6 +6038,9 @@
   ],
   "Email-to-task setting changed": [
     "web/src/app/auditFormat.ts"
+  ],
+  "Embed": [
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Emerald": [
     "web/src/lib/colourNames.ts"
@@ -6353,6 +6421,9 @@
   "Every device, plus your API tokens and app passwords.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Every field needs a label.": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Every hour": [
     "web/src/app/IssueEditor.tsx"
   ],
@@ -6414,6 +6485,9 @@
   ],
   "Every quarter": [
     "web/src/lib/reviewCadence.ts"
+  ],
+  "Every request gets": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Every routine": [
     "web/src/app/routines/RunHistory.tsx"
@@ -6781,6 +6855,7 @@
   ],
   "Fields": [
     "web/src/app/FieldsDialog.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/task-detail/FieldsGroup.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -7127,6 +7202,9 @@
   "Flowtime": [
     "web/src/lib/focus/prefs.ts"
   ],
+  "Flowtime break": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Focus": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TrackingIndicator.tsx",
@@ -7251,6 +7329,9 @@
   "Forgot your passphrase?": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Form menu": [
+    "web/src/app/desk/DeskDialog.tsx"
+  ],
   "Format": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -7272,6 +7353,9 @@
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/lib/undoActions.ts"
+  ],
+  "Forms": [
+    "web/src/app/desk/DeskDialog.tsx"
   ],
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
     "web/src/lib/boardTemplates.ts"
@@ -7350,6 +7434,12 @@
   ],
   "From the backup destination": [
     "web/src/app/RestoreSection.tsx"
+  ],
+  "From the calendar": [
+    "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "From the form": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "From the theme": [
     "web/src/app/AppearanceSection.tsx"
@@ -7949,6 +8039,7 @@
   ],
   "Help": [
     "web/src/app/SidebarFooter.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/help/HelpLink.tsx",
     "web/src/app/help/HelpPanel.tsx",
@@ -8707,6 +8798,9 @@
   "Interface language": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Internal note": [
+    "web/src/app/task-detail/CommentsTab.tsx"
+  ],
   "Invalid date \"{date}\" at position {pos}": [
     "web/src/lib/filter/parse.ts"
   ],
@@ -8779,6 +8873,9 @@
   ],
   "Is": [
     "web/src/app/rules/RuleFields.tsx"
+  ],
+  "Is a request": [
+    "web/src/app/filter/conditionText.ts"
   ],
   "Is a subtask": [
     "web/src/app/filter/conditionText.ts"
@@ -8877,6 +8974,9 @@
   ],
   "Its events disappear from Day and Week on every device. The calendar itself is not changed.": [
     "web/src/app/CalendarFeedsPanel.tsx"
+  ],
+  "Its link stops working. Requests it created stay.": [
+    "web/src/app/desk/DeskDialog.tsx"
   ],
   "Its tasks one at a time, in list order": [
     "web/src/app/menus/flowMenu.ts"
@@ -9085,6 +9185,7 @@
     "web/src/app/ParseChips.tsx",
     "web/src/app/away/AwayDialog.tsx",
     "web/src/app/calendar/colorByControls.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/review/StatsView.tsx",
@@ -9131,6 +9232,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/calendar/QueryFilterForm.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/palette/entries.ts",
@@ -9500,6 +9602,7 @@
     "web/src/app/EditorChrome.tsx",
     "web/src/app/ParseChips.tsx",
     "web/src/app/UnlinkedMentions.tsx",
+    "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -9517,6 +9620,9 @@
     "web/src/app/notes/NotePageDialog.tsx",
     "web/src/app/task-detail/TaskHead.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx"
+  ],
+  "Link created {time}": [
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Link to": [
     "web/src/app/EditorChrome.tsx"
@@ -10398,6 +10504,7 @@
   "Move down": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
@@ -10537,6 +10644,7 @@
   "Move up": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
@@ -10713,6 +10821,7 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -10736,6 +10845,13 @@
   ],
   "Names": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Native channel": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Native screens (beta)": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Natural-language parsing, its languages and the date order": [
     "web/src/app/settingsIndex.ts"
@@ -10832,6 +10948,9 @@
   ],
   "New email": [
     "web/src/app/profile/ProfileSection.tsx"
+  ],
+  "New form": [
+    "web/src/app/desk/DeskDialog.tsx"
   ],
   "New frame": [
     "web/src/app/calendar/FramesDialog.tsx",
@@ -10980,6 +11099,9 @@
   ],
   "News, guides, comparisons and what is new in each release.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "New|request": [
+    "web/src/lib/requests.ts"
   ],
   "Next": [
     "web/src/app/EncryptionPanel.tsx",
@@ -11494,6 +11616,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/method/chooseNext.ts",
     "web/src/app/rules/RuleFields.tsx",
@@ -11680,6 +11803,9 @@
   ],
   "Not a place on the map": [
     "web/src/app/locations/LocationEditor.tsx"
+  ],
+  "Not a request": [
+    "web/src/app/BoardView.tsx"
   ],
   "Not a rule I understand: {error}. The previous rule is kept.": [
     "web/src/app/RecurrenceField.tsx"
@@ -11957,6 +12083,9 @@
   ],
   "Notes on cards": [
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Notes that name a task, note or project without linking it, below Linked references.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Notes without links": [
     "web/src/app/notes/NotesPage.tsx"
@@ -12280,6 +12409,7 @@
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
+    "web/src/app/ChannelRow.tsx",
     "web/src/app/ClosedListSettings.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/EmailInboxPanel.tsx",
@@ -12447,6 +12577,7 @@
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
+    "web/src/app/ChannelRow.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
@@ -12613,6 +12744,9 @@
   ],
   "One line or detailed rows in every list without its own choice": [
     "web/src/app/settingsIndex.ts"
+  ],
+  "One minute of break for this many minutes of work.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "One moment.": [
     "web/src/app/EmailScreens.tsx",
@@ -13071,6 +13205,9 @@
   ],
   "Open|count": [
     "web/src/app/ProjectsTable.tsx"
+  ],
+  "Open|request": [
+    "web/src/lib/requests.ts"
   ],
   "Open|state": [
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
@@ -13833,6 +13970,7 @@
   "Preview": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/RestoreSection.tsx",
+    "web/src/app/desk/FormPreview.tsx",
     "web/src/app/focus/FocusSettings.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/ThemePreview.tsx"
@@ -13918,6 +14056,7 @@
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/colorByControls.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -14360,6 +14499,9 @@
   "Puts the whole server back to the state in an archive: every account, project, task and the sync log. The server restarts, and everything is checked before anything changes. On a stopped server you can also use the <a>command line</a>.": [
     "web/src/app/RestoreSection.tsx"
   ],
+  "QR code of the form’s link": [
+    "web/src/app/desk/FormShareDialog.tsx"
+  ],
   "QR code to scan with your authenticator app": [
     "web/src/app/QrCode.tsx"
   ],
@@ -14393,6 +14535,9 @@
     "web/src/app/palette/registry.ts"
   ],
   "Quick add a task (the command bar in Add mode on screens without a quick add)": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Quick add a task in the command bar from any screen, with the screen's defaults": [
     "web/src/lib/shortcuts.ts"
   ],
   "Quick add notification": [
@@ -14755,6 +14900,9 @@
   "Remove attachment?": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
+  "Remove field": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Remove filter: {name}": [
     "web/src/app/AuditPanel.tsx"
   ],
@@ -14827,6 +14975,9 @@
   "Remove this group": [
     "web/src/app/filter/FilterBuilder.tsx"
   ],
+  "Remove this time": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Remove {condition}": [
     "web/src/app/filter/FilterBuilder.tsx"
   ],
@@ -14869,6 +15020,9 @@
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/lib/assistantBlockData.ts",
     "web/src/lib/assistantBlocks.ts"
+  ],
+  "Removed field": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Removed from a group": [
     "web/src/app/auditFormat.ts"
@@ -15050,6 +15204,9 @@
   "Reply or ask for changes…": [
     "web/src/app/assistant/AssistantPage.tsx"
   ],
+  "Reply to requester": [
+    "web/src/app/task-detail/CommentsTab.tsx"
+  ],
   "Replying as {name}": [
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -15058,6 +15215,35 @@
   ],
   "Repositories or projects": [
     "web/src/app/IssueEditor.tsx"
+  ],
+  "Request": [
+    "web/src/app/desk/DeskDialog.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/lib/desk.ts"
+  ],
+  "Request form link created": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Request form link revoked": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Request status": [
+    "web/src/app/desk/RequestStatusChoice.tsx",
+    "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-list/listExtras.tsx"
+  ],
+  "Request status is {status}": [
+    "web/src/app/filter/conditionText.ts"
+  ],
+  "Request status must be new, open, waiting, resolved or closed at position {pos}": [
+    "web/src/lib/filter/parse.ts"
+  ],
+  "Request: {status}": [
+    "web/src/app/TaskRow.tsx"
+  ],
+  "Requester": [
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Requesting a reset link needs a connection to the server.": [
     "web/src/app/EmailScreens.tsx"
@@ -15076,6 +15262,9 @@
   ],
   "Require two-factor authentication?": [
     "web/src/app/TwoFactorPanel.tsx"
+  ],
+  "Required": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Required by the server owner": [
     "web/src/app/TwoFactorPanel.tsx"
@@ -15162,6 +15351,9 @@
   ],
   "Resize the task panel": [
     "web/src/app/sidePanel.tsx"
+  ],
+  "Resolved|request": [
+    "web/src/lib/requests.ts"
   ],
   "Response": [
     "web/src/app/WebhooksPanel.tsx"
@@ -15344,6 +15536,7 @@
     "web/src/app/PublicLinksSection.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/WorkspaceInvites.tsx",
+    "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/notes/NotePageDialog.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx"
   ],
@@ -15653,6 +15846,7 @@
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
@@ -15943,6 +16137,7 @@
   "Section": [
     "web/src/app/RuleEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -15981,7 +16176,8 @@
   ],
   "Sections": [
     "web/src/app/ImportScreen.tsx",
-    "web/src/app/routines/wordPicker.tsx"
+    "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/task-list/listExtras.tsx"
   ],
   "Sections in a project, one per line": [
     "web/src/lib/rules/sentence.ts"
@@ -16080,6 +16276,7 @@
   "Send": [
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/assistant/AssistantComposer.tsx",
+    "web/src/app/desk/FormPreview.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Send a confirmation link": [
@@ -16135,6 +16332,9 @@
   "Send the webhook {webhook_id}": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Send to the requester": [
+    "web/src/app/task-detail/CommentsTab.tsx"
+  ],
   "Send to {name}": [
     "web/src/app/NotificationChannels.tsx"
   ],
@@ -16146,6 +16346,9 @@
   ],
   "Sending ping…": [
     "web/src/app/WebhooksPanel.tsx"
+  ],
+  "Sent to the requester": [
+    "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Sent. It appears here once the owner’s device picks it up.": [
     "web/src/page/TaskPageScreen.tsx"
@@ -16431,7 +16634,8 @@
   "Share": [
     "web/src/app/ProjectHeader.tsx",
     "web/src/app/ShareDialog.tsx",
-    "web/src/app/ShareDirectory.tsx"
+    "web/src/app/ShareDirectory.tsx",
+    "web/src/app/desk/DeskDialog.tsx"
   ],
   "Share a project": [
     "web/src/app/help/HelpView.tsx"
@@ -16461,7 +16665,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Share “{name}”": [
-    "web/src/app/ShareDialog.tsx"
+    "web/src/app/ShareDialog.tsx",
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Shared project": [
     "web/src/app/SidebarProjects.tsx"
@@ -16967,6 +17172,9 @@
   ],
   "Site visit": [
     "web/src/app/themes/previewData.ts"
+  ],
+  "Sites that may embed it": [
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "Size": [
     "web/src/app/RestoreSection.tsx"
@@ -17643,6 +17851,7 @@
     "web/src/app/ShareSubprojects.tsx"
   ],
   "Subject": [
+    "web/src/lib/desk.ts",
     "web/src/lib/rules/sentence.ts"
   ],
   "Subscribed on the server": [
@@ -17851,6 +18060,9 @@
   "Take a slot for {title}": [
     "web/src/app/palette/registry.ts",
     "web/src/app/task-list/WaitingSoon.tsx"
+  ],
+  "Take requests": [
+    "web/src/app/desk/DeskDialog.tsx"
   ],
   "Take turns": [
     "web/src/app/task-detail/AssigneeEditor.tsx"
@@ -18197,6 +18409,9 @@
   "Thanks for installing OpenTodo": [
     "web/src/app/WelcomeDialog.tsx"
   ],
+  "Thanks, we got your request.": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "That address is on a private network (LAN, localhost or similar). The server owner can allow private network targets below.": [
     "web/src/lib/webhooks.ts"
   ],
@@ -18298,6 +18513,9 @@
   "The UnifiedPush app could not register this device.": [
     "web/src/app/ShellNotifications.tsx"
   ],
+  "The address after sending must start with https:// or http://": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "The address is on a private network the server owner has not allowed.": [
     "web/src/app/NotificationChannels.tsx"
   ],
@@ -18315,6 +18533,9 @@
   ],
   "The app could not show a notification. Allow notifications for OpenTodo in the iPhone's Settings.": [
     "web/src/app/ShellNotifications.tsx"
+  ],
+  "The app draws the tab bar and page transitions itself, on this device.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "The app showed a test notification on this device.": [
     "web/src/app/ShellNotifications.tsx"
@@ -18573,6 +18794,9 @@
   ],
   "The first, the last, all, or the ones that match": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "The form is out of date. Reload it and send it again.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "The format version. Keep 1.": [
     "web/src/app/themes/templateText.ts"
@@ -19012,6 +19236,9 @@
   "The server is unreachable. Webhooks are managed on the server and need a connection.": [
     "web/src/lib/webhooks.ts"
   ],
+  "The server must read requests to serve forms, request pages and emails, so a desk can’t be in an end-to-end encrypted account.": [
+    "web/src/lib/desk.ts"
+  ],
   "The server operator has not enabled email to task. See docs/email.md to set it up.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -19057,6 +19284,9 @@
   ],
   "The server owner has turned notification channels off.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "The server owner hasn’t turned on service desks.": [
+    "web/src/lib/desk.ts"
   ],
   "The server owner removed the Google client.": [
     "web/src/app/CalendarSyncPanel.tsx"
@@ -19342,6 +19572,9 @@
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/rules/RuleFields.tsx"
   ],
+  "Then open": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "There are no labels yet": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx"
@@ -19449,6 +19682,9 @@
   ],
   "This app is older than this server expects. Update OpenTodo from your app store to keep everything working.": [
     "web/src/app/AboutSection.tsx"
+  ],
+  "This app registered itself with your server as “{name}”. It receives the answer at {host}.": [
+    "web/src/app/OAuthConsent.tsx"
   ],
   "This app registered itself with your server. It receives the answer at {host}.": [
     "web/src/app/OAuthConsent.tsx"
@@ -19663,6 +19899,15 @@
   ],
   "This file looks like {format}, not the format you chose.": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "This form can’t take requests right now.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
+  "This form is no longer available.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
+  "This form needs email confirmation, which this server does not offer yet.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "This habit no longer exists.": [
     "web/src/app/habits/HabitPage.tsx"
@@ -20381,6 +20626,7 @@
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
@@ -20979,6 +21225,7 @@
   "Unassigned": [
     "web/src/app/AssigneePicker.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/rules/RuleFields.tsx",
@@ -21120,7 +21367,9 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "Unlinked mentions": [
-    "web/src/app/UnlinkedMentions.tsx"
+    "web/src/app/UnlinkedMentions.tsx",
+    "web/src/app/method/HowYouWorkSection.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Unlock": [
     "web/src/app/UnlockScreen.tsx"
@@ -21297,6 +21546,15 @@
     "web/src/phone/screens/PhoneHabits.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
+  "Untitled field": [
+    "web/src/app/desk/FormPreview.tsx"
+  ],
+  "Untitled form": [
+    "web/src/app/desk/DeskDialog.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
+    "web/src/app/desk/FormPreview.tsx",
+    "web/src/app/desk/FormShareDialog.tsx"
+  ],
   "Untitled heading": [
     "web/src/app/editor/NoteOutline.tsx"
   ],
@@ -21346,6 +21604,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-list/useBoardMoves.ts",
@@ -21780,6 +22039,9 @@
     "web/src/lib/method/vocabulary.json",
     "web/src/lib/shortcuts.ts"
   ],
+  "Waiting|request": [
+    "web/src/lib/requests.ts"
+  ],
   "Waits for someone or something else first.": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -22069,6 +22331,9 @@
   "Who must use two-factor authentication. API tokens are never affected.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Who sees it": [
+    "web/src/app/task-detail/CommentsTab.tsx"
+  ],
   "Who turns your speech into text; each choice shows what it means first.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -22260,6 +22525,9 @@
   "Write a reply…": [
     "web/src/page/TaskPageScreen.tsx"
   ],
+  "Write an internal note": [
+    "web/src/app/task-detail/CommentsTab.tsx"
+  ],
   "Write it here. It opens as a GitHub issue or an email.": [
     "web/src/app/settingsIndex.ts",
     "web/src/lib/settingsCopy.ts"
@@ -22275,6 +22543,9 @@
   ],
   "Write to": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "Write to the requester": [
+    "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Writing the text of your import on this device…": [
     "web/src/app/ImportScreen.tsx"
@@ -22578,6 +22849,9 @@
   "Your demo sandbox has expired.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Your email": [
+    "web/src/app/desk/FormPreview.tsx"
+  ],
   "Your files need a connection to be decrypted. Encryption stays on; try again when you are online.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
@@ -22603,6 +22877,7 @@
     "web/src/app/FeedbackDialog.tsx"
   ],
   "Your name": [
+    "web/src/app/desk/FormPreview.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Your name, email and profile picture are account data and are never encrypted.": [
@@ -23710,6 +23985,9 @@
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx"
+  ],
+  "last used {time}": [
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "last week": [
     "web/src/app/filter/conditionText.ts",
@@ -26876,6 +27154,9 @@
   ],
   "“{name}” would go over your {quota} of attachments.": [
     "web/src/lib/attachments.ts"
+  ],
+  "“{text}” is not a website address such as https://example.com": [
+    "web/src/app/desk/FormShareDialog.tsx"
   ],
   "“{title}” already waits for this task, so it cannot block it": [
     "web/src/lib/dependencies.ts"
