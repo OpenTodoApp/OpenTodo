@@ -1965,7 +1965,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "フォーカスへ移動：1つのタスク、タイマー、必要なときの休憩",
   "Go to Focus: {text}": "フォーカスへ移動：{text}",
   "Go to Habits": "習慣へ移動",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "習慣へ移動：習慣、その過去7日間、チェックボタン（習慣がオンのとき）",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "習慣へ移動：習慣、その過去7日間、チェックボタン。サイドバーに習慣が表示されます（習慣がオンのとき）",
   "Go to Inbox": "インボックスへ移動",
   "Go to Labels": "ラベルへ移動",
   "Go to Locations": "場所へ移動",
@@ -2047,7 +2047,7 @@
   "Habit resumed": "習慣を再開しました",
   "Habit saved": "習慣を保存しました",
   "Habits": "習慣",
-  "Habits is in the sidebar under More.": "習慣はサイドバーの「その他」にあります。",
+  "Habits has its own space in the sidebar.": "習慣にはサイドバーに専用のスペースがあります。",
   "Habits is off": "習慣はオフです",
   "Habits is on.": "習慣はオンです。",
   "Haptic feedback": "触覚フィードバック",
@@ -7961,5 +7961,7 @@
   "Native channel": "ネイティブチャネル",
   "Dropped messages: {list}": "破棄されたメッセージ：{list}",
   "Native screens (beta)": "ネイティブ画面（ベータ）",
-  "The app draws the tab bar and page transitions itself, on this device.": "このデバイスでは、タブバーとページの切り替えをアプリ自体が描画します。"
+  "The app draws the tab bar and page transitions itself, on this device.": "このデバイスでは、タブバーとページの切り替えをアプリ自体が描画します。",
+  "{habit}, done today": "{habit}、今日は完了",
+  "{habit}, due today": "{habit}、今日が期日"
 }

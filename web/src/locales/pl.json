@@ -2084,7 +2084,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Przejdź do Skupienia: jedno zadanie, minutnik, przerwa, gdy jej potrzebujesz",
   "Go to Focus: {text}": "Przejdź do Skupienia: {text}",
   "Go to Habits": "Przejdź do Nawyków",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Przejdź do Nawyków: twoje nawyki, ich ostatnie siedem dni i przycisk odhaczania (gdy Nawyki są włączone)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Przejdź do Nawyków: twoje nawyki, ich ostatnie siedem dni i przycisk odhaczania, a pasek boczny pokazuje twoje nawyki (gdy Nawyki są włączone)",
   "Go to Inbox": "Przejdź do Skrzynki",
   "Go to Labels": "Przejdź do Etykiet",
   "Go to Locations": "Przejdź do Miejsc",
@@ -2183,7 +2183,7 @@
   "Habit resumed": "Wznowiono nawyk",
   "Habit saved": "Zapisano nawyk",
   "Habits": "Nawyki",
-  "Habits is in the sidebar under More.": "Nawyki znajdziesz na pasku bocznym w sekcji Więcej.",
+  "Habits has its own space in the sidebar.": "Nawyki mają własną przestrzeń na pasku bocznym.",
   "Habits is off": "Nawyki są wyłączone",
   "Habits is on.": "Nawyki są włączone.",
   "Task completion sound": "Task completion sound",
@@ -7961,5 +7961,7 @@
   "Native channel": "Kanał natywny",
   "Dropped messages: {list}": "Odrzucone wiadomości: {list}",
   "Native screens (beta)": "Natywne ekrany (beta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "Aplikacja sama rysuje pasek kart i przejścia między stronami, na tym urządzeniu."
+  "The app draws the tab bar and page transitions itself, on this device.": "Aplikacja sama rysuje pasek kart i przejścia między stronami, na tym urządzeniu.",
+  "{habit}, done today": "{habit}, zrobione dziś",
+  "{habit}, due today": "{habit}, do zrobienia dziś"
 }

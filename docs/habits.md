@@ -19,11 +19,13 @@ A habit is a repeating task you want to keep, such as reading every evening. Hab
 
 **Off means off**: no Habits screen, cards in Today or habit control anywhere, and habits show as plain repeating tasks. Nothing is deleted, and completing a habit still records the day.
 
+## Open Habits from the space switch
+
+Choose the leaf at the top of the sidebar, press `g` then `Shift+H` or use the command palette. The sidebar lists your habits, each ring filled once done today.
+
 ## The Habits screen
 
-Open **Habits** from the sidebar's **More** group, with `g` then `Shift+H`, or from the command palette.
-
-Three tiles open the screen: **Today**, **Last 7 days** and your longest **Streak**. Below, the week board has a column per day and a row per habit by part of the day: its anchor, how many of the last seven you kept, a mark per day (an earlier day's sets it done or clears it) and its streak. Graduated habits come last; a narrow window shows rows.
+Three tiles open the screen: **Today**, **Last 7 days** and your longest **Streak**. Below, the week board has a column per day and a row per habit by part of the day: its anchor, how many of the last seven you kept, a mark per day and its streak. Graduated habits come last; a narrow window shows rows.
 
 - **Check in**: today's mark, or `Space` on a focused row, with one Undo. A habit due later has a dashed mark that checks in early.
 - **Take it back**: press a kept habit's mark again.
@@ -37,12 +39,12 @@ While Habits is on, Today starts with a card per habit due today: its ring, titl
 
 ## A habit's page
 
-A habit opens a page of its own: **Check in**, its streak, best, strength and last 30 days, the month, **By weekday**, its last 53 weeks, its note and tiny version, and **Check-ins**. Its menu has **Edit**, **Graduate**, **Open as a task** (for its project, labels and reminders), **Stop tracking as a habit** and **Delete**.
+A habit opens a page of its own: **Check in**, its streak, best, strength and last 30 days, the month, **By weekday**, its last 53 weeks, its note and tiny version, and **Check-ins**. Its menu has **Edit**, **Graduate**, **Open as a task**, **Stop tracking as a habit** and **Delete**.
 
 ## Notes
 
 - **The habit's note** is its task note: why you keep it. Days don't copy it.
-- **How did it go?** After a check-in, one line opens under it (focus stays put until `Tab`). `Enter` keeps it as that day's note; `Escape` writes nothing. On a touch screen it is **Add a note** first.
+- **How did it go?** After a check-in, one line opens under it. `Enter` keeps it as that day's note; `Escape` writes nothing. On a touch screen it is **Add a note** first.
 - **A past day**: choose it in the month history, then **Note**.
 - A day with a note has a small mark, read out as "with a note"; **Check-ins** lists them newest first.
 

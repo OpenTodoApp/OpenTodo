@@ -2121,7 +2121,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "الانتقال إلى التركيز: مهمة واحدة، ومؤقّت، واستراحة حين تحتاجها",
   "Go to Focus: {text}": "الانتقال إلى التركيز: {text}",
   "Go to Habits": "الانتقال إلى العادات",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "الانتقال إلى العادات: عاداتك، وأيامها السبعة الأخيرة، وزر تسجيل (حين تكون العادات مفعّلة)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "الانتقال إلى العادات: عاداتك، وأيامها السبعة الأخيرة، وزر تسجيل، ويعرض الشريط الجانبي عاداتك (حين تكون العادات مفعّلة)",
   "Go to Inbox": "الانتقال إلى الوارد",
   "Go to Labels": "الانتقال إلى الوسوم",
   "Go to Locations": "الانتقال إلى المواقع",
@@ -2221,7 +2221,7 @@
   "Habit resumed": "استُؤنفت عادة",
   "Habit saved": "حُفظت العادة",
   "Habits": "العادات",
-  "Habits is in the sidebar under More.": "العادات في الشريط الجانبي ضمن «المزيد».",
+  "Habits has its own space in the sidebar.": "للعادات مساحتها الخاصة في الشريط الجانبي.",
   "Habits is off": "العادات معطّلة",
   "Habits is on.": "العادات مفعّلة.",
   "Haptic feedback": "الاهتزاز اللمسي",
@@ -7961,5 +7961,7 @@
   "Native channel": "القناة الأصلية",
   "Dropped messages: {list}": "الرسائل المُسقطة: {list}",
   "Native screens (beta)": "شاشات أصلية (تجريبي)",
-  "The app draws the tab bar and page transitions itself, on this device.": "يرسم التطبيق شريط التبويبات وانتقالات الصفحات بنفسه على هذا الجهاز."
+  "The app draws the tab bar and page transitions itself, on this device.": "يرسم التطبيق شريط التبويبات وانتقالات الصفحات بنفسه على هذا الجهاز.",
+  "{habit}, done today": "{habit}، أُنجزت اليوم",
+  "{habit}, due today": "{habit}، مستحقة اليوم"
 }

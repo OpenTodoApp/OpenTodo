@@ -2086,7 +2086,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Odak’a git: tek görev, bir zamanlayıcı, gerektiğinde bir mola",
   "Go to Focus: {text}": "Odak’a git: {text}",
   "Go to Habits": "Alışkanlıklara git",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Alışkanlıklara git: alışkanlıklarınız, son yedi günleri ve işaretleme düğmesi (Alışkanlıklar açıkken)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Alışkanlıklara git: alışkanlıklarınız, son yedi günleri ve işaretleme düğmesi; kenar çubuğu alışkanlıklarınızı gösterir (Alışkanlıklar açıkken)",
   "Go to Inbox": "Gelen Kutusu’na git",
   "Go to Labels": "Etiketler’e git",
   "Go to Locations": "Konumlar’a git",
@@ -2185,7 +2185,7 @@
   "Habit resumed": "Alışkanlık sürdürüldü",
   "Habit saved": "Alışkanlık kaydedildi",
   "Habits": "Alışkanlıklar",
-  "Habits is in the sidebar under More.": "Alışkanlıklar kenar çubuğunda Diğer altındadır.",
+  "Habits has its own space in the sidebar.": "Alışkanlıkların kenar çubuğunda kendi alanı var.",
   "Habits is off": "Alışkanlıklar kapalı",
   "Habits is on.": "Alışkanlıklar açık.",
   "Task completion sound": "Task completion sound",
@@ -7961,5 +7961,7 @@
   "Native channel": "Yerel kanal",
   "Dropped messages: {list}": "Atılan iletiler: {list}",
   "Native screens (beta)": "Yerel ekranlar (beta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "Uygulama sekme çubuğunu ve sayfa geçişlerini bu cihazda kendisi çizer."
+  "The app draws the tab bar and page transitions itself, on this device.": "Uygulama sekme çubuğunu ve sayfa geçişlerini bu cihazda kendisi çizer.",
+  "{habit}, done today": "{habit}, bugün yapıldı",
+  "{habit}, due today": "{habit}, bugün yapılacak"
 }

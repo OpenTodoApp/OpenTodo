@@ -5,7 +5,6 @@ import { useAssistantStatus } from '../lib/assistantStatus'
 import { readCalendarMode } from '../lib/calendarMode'
 import { formatInstant } from '../lib/dates'
 import { formatUnread } from '../lib/feed'
-import { useHabitsEnabled } from '../lib/habitPrefs'
 import { t } from '../lib/i18n'
 import { useReviewRow } from '../lib/localData'
 import { readMethodMode, type MethodMode } from '../lib/method/mode'
@@ -39,7 +38,6 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
 }) {
   const review = useReviewRow()
   const assistant = useAssistantStatus()
-  const habitsOn = useHabitsEnabled()
   // Promoted destinations (appearance preferences, synced): read with the rest of the row.
   const appearance = useMemo(() => readAppearance(prefsRow), [prefsRow])
   // A `tip` on a destination (the Review entry's rhythm text, weekly-review "Rhythm markers") is its tooltip.
@@ -68,7 +66,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const { text: reviewText, marker: reviewDot } = reviewMarker(review, method, today)
   // Each More destination once, as data: an item in the inline group, or a menu item
   // (with its badge as the item's description) in the desktop menu.
-  const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, habits: habitsOn, on })
+  const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, on })
   const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
@@ -97,7 +95,7 @@ const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) =>
  * The More group's destinations, each once, as data (app-shell "Sidebar structure"),
  * without those of features the current workspace has off (`on`, all on when absent).
  */
-export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; habits: boolean; on?: (id: FeatureId | null | undefined) => boolean }): MoreEntry[] {
+export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; on?: (id: FeatureId | null | undefined) => boolean }): MoreEntry[] {
   const on = o.on ?? (() => true)
   const all: MoreEntry[] = [
     // Waiting, Someday and Assigned to me are built-in views on the Views page (fewer-destinations D2).
@@ -106,8 +104,6 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
     { id: 'stats', route: { view: 'stats' }, label: t('Statistics'), icon: 'chart-column' },
     // Focus (focus-everywhere D1): after Statistics in every mode, promotable, no count.
     { id: 'focus', route: { view: 'focus' }, label: t('Focus'), icon: 'clock' },
-    // Habits (habits-home D9): after Focus while Habits is on, promotable; nothing at all while it is not.
-    ...(o.habits ? [{ id: 'habits' as const, route: { view: 'habits' } as Route, label: t('Habits'), icon: 'leaf' as IconName }] : []),
     ...(o.shared ? [{ id: 'feed' as const, route: { view: 'feed' } as Route, label: t('Updates'), icon: 'newspaper' as IconName, badge: o.unreadBadge, note: o.unreadTotal > 0 ? `${formatUnread(o.unreadTotal)} ${t('unread updates')}` : undefined }] : []),
     // Saved locations (task-locations "Locations page"): in More in every mode, never primary.
     { id: 'places', route: { view: 'places' }, label: t('Locations'), icon: 'map-pin' },

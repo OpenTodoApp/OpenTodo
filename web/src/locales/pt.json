@@ -1999,7 +1999,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Ir para Foco: uma tarefa, um temporizador, uma pausa quando precisar",
   "Go to Focus: {text}": "Ir para Foco: {text}",
   "Go to Habits": "Ir para Hábitos",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Ir para Hábitos: os seus hábitos, os últimos sete dias e um botão para marcar (com Hábitos ativo)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Ir para Hábitos: os seus hábitos, os últimos sete dias e um botão para marcar, e a barra lateral mostra os seus hábitos (com Hábitos ativo)",
   "Go to Inbox": "Ir para a Entrada",
   "Go to Labels": "Ir para Etiquetas",
   "Go to Locations": "Ir para Locais",
@@ -2077,7 +2077,7 @@
   "Habit resumed": "Hábito retomado",
   "Habit saved": "Hábito guardado",
   "Habits": "Hábitos",
-  "Habits is in the sidebar under More.": "Hábitos está na barra lateral, em Mais.",
+  "Habits has its own space in the sidebar.": "Hábitos tem o seu próprio espaço na barra lateral.",
   "Habits is off": "Hábitos está desativado",
   "Habits is on.": "Hábitos está ativo.",
   "Haptic feedback": "Resposta tátil",
@@ -7961,5 +7961,7 @@
   "Native channel": "Canal nativo",
   "Dropped messages: {list}": "Mensagens descartadas: {list}",
   "Native screens (beta)": "Ecrãs nativos (beta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "A app desenha a barra de separadores e as transições entre páginas, neste dispositivo."
+  "The app draws the tab bar and page transitions itself, on this device.": "A app desenha a barra de separadores e as transições entre páginas, neste dispositivo.",
+  "{habit}, done today": "{habit}, feito hoje",
+  "{habit}, due today": "{habit}, por fazer hoje"
 }

@@ -1980,7 +1980,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Ga naar Focus: één taak, een timer, een pauze als je die nodig hebt",
   "Go to Focus: {text}": "Ga naar Focus: {text}",
   "Go to Habits": "Naar Gewoonten",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Naar Gewoonten: je gewoonten, hun laatste zeven dagen en een afvinkknop (als Gewoonten aan staat)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Naar Gewoonten: je gewoonten, hun laatste zeven dagen en een afvinkknop, en de zijbalk toont je gewoonten (als Gewoonten aan staat)",
   "Go to Inbox": "Ga naar Inbox",
   "Go to Labels": "Ga naar Labels",
   "Go to Locations": "Ga naar Locaties",
@@ -2067,7 +2067,7 @@
   "Habit resumed": "Gewoonte hervat",
   "Habit saved": "Gewoonte opgeslagen",
   "Habits": "Gewoonten",
-  "Habits is in the sidebar under More.": "Gewoonten staat in de zijbalk onder Meer.",
+  "Habits has its own space in the sidebar.": "Gewoonten heeft een eigen ruimte in de zijbalk.",
   "Habits is off": "Gewoonten staat uit",
   "Habits is on.": "Gewoonten staat aan.",
   "Haptic feedback": "Haptische feedback",
@@ -7961,5 +7961,7 @@
   "Native channel": "Native kanaal",
   "Dropped messages: {list}": "Verworpen berichten: {list}",
   "Native screens (beta)": "Native schermen (bèta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "De app tekent de tabbalk en de paginaovergangen zelf, op dit apparaat."
+  "The app draws the tab bar and page transitions itself, on this device.": "De app tekent de tabbalk en de paginaovergangen zelf, op dit apparaat.",
+  "{habit}, done today": "{habit}, vandaag gedaan",
+  "{habit}, due today": "{habit}, vandaag te doen"
 }

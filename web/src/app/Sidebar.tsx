@@ -35,6 +35,8 @@ import { type GroupId, useSidebarGroups } from './useSidebarGroups'
 
 /** The Notes space's groups (notes-space D1), loaded when the space is first shown. */
 const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ default: m.NotesSidebar })))
+/** The Habits space's groups (habits-space D5), loaded when the space is first shown. */
+const HabitsSidebar = lazy(() => import('./habits/HabitsSidebar').then((m) => ({ default: m.HabitsSidebar })))
 
 /**
  * From 768 px with a fine pointer, More is a menu row after the primary destinations
@@ -63,11 +65,10 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const workspace = useCurrentWorkspace()
   // What the current workspace switched off leaves the sidebar (workspace-feature-switches D4).
   const on = useFeatures()
-  // The space follows the screen where it belongs to one, else stays as chosen (notes-space D3); without Notes it is Tasks.
-  const shownSpace = useShownSpace(route.view)
+  // The space follows the screen where it belongs to one, else stays as chosen (notes-space D3); a space that is off, or All workspaces, is Tasks (habits-space D3).
+  const space = useShownSpace(route.view)
   // All workspaces shows its three destinations and nothing else (all-workspaces D8).
   const all = workspace.all
-  const space = on('notes') && !all ? shownSpace : 'tasks'
   const hints = useShortcutHints()
   const moreAsMenu = useMediaQuery(MORE_MENU_QUERY)
   // Below 768 px the sidebar is the phone drawer, under a tab bar with Today, Inbox and Upcoming (phone-v2 D7).
@@ -132,13 +133,17 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
       <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
       {/* The block above the groups: its top padding, not the scroller's, keeps a focus ring's room at the top edge while the group headers stick at 0. */}
       <div className="pt-1">
-        {on('notes') && !all && <SpaceSwitch space={space} collapsed={collapsed} />}
+        <SpaceSwitch space={space} collapsed={collapsed} />
         {/* Add task (add-task-button D1): above the destinations in the Tasks space; the phone drawer leaves it to the add button. */}
         {space === 'tasks' && !drawer && onAddTask && <AddTaskItem collapsed={collapsed} hint={hints} onClick={onAddTask} />}
         {space === 'notes' ? (
           <nav className="space-y-0.5" aria-label={t('Notes')} data-sidebar-primary>
             {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}
             {item({ view: 'notes', graph: true }, t('Graph'), 'waypoints') /* notes-graph-page D1: the page's Graph mode */}
+          </nav>
+        ) : space === 'habits' ? (
+          <nav className="space-y-0.5" aria-label={t('Habits')} data-sidebar-primary>
+            {item({ view: 'habits' }, t('Habits'), 'leaf')}
           </nav>
         ) : <nav className="space-y-0.5" aria-label={t('Primary')} data-sidebar-primary>
           {primary.map((d) => <Fragment key={d.id}>{d.node}</Fragment>)}
@@ -148,7 +153,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
           )}
         </nav>}
       </div>
-      {all ? null : space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense> : <>
+      {all ? null : space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense>
+        : space === 'habits' ? <Suspense fallback={null}><HabitsSidebar route={route} collapsed={collapsed} /></Suspense> : <>
       {finding && !collapsed && (
         <div className="pt-3" data-sidebar-find>
           <input ref={findInput} className="ui-input py-1.5 text-body" type="search" placeholder={t('Find a project, label or view…')} aria-label={t('Find in the sidebar')}
