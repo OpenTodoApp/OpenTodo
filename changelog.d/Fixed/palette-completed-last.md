@@ -1,1 +1,0 @@
-- **Search lists completed tasks after open ones.** In the command bar's search (Ctrl+K), a completed task that matched your words more closely could come first; open tasks now always come first, and archived projects after the others (#2426).
