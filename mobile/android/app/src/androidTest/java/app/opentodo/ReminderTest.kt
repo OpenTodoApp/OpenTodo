@@ -3,6 +3,7 @@ package app.opentodo
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import android.service.notification.StatusBarNotification
@@ -59,8 +60,15 @@ class ReminderTest {
         return lines.subList(start, end)
     }
 
-    /** The app's pending alarms (`tag=*walarm*:app.opentodo/.AlarmReceiver`). */
-    private fun armedAlarms(): Int = pendingSection().count { it.contains("*walarm*:${context.packageName}/.AlarmReceiver") }
+    /**
+     * The app's pending alarms (`tag=*walarm*:app.opentodo/.AlarmReceiver`). A debug build's
+     * package (`app.opentodo.debug`) differs from the receiver's class package, so dumpsys
+     * names the receiver in full there (`app.opentodo.debug/app.opentodo.AlarmReceiver`).
+     */
+    private fun armedAlarms(): Int {
+        val receiver = ComponentName(context, AlarmReceiver::class.java).flattenToShortString()
+        return pendingSection().count { it.contains("*walarm*:$receiver") }
+    }
 
     private fun shown(id: String): StatusBarNotification? =
         context.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.id == Notifier.notificationId(id) }
