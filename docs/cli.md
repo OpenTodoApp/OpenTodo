@@ -19,7 +19,41 @@ Command names, flags, exit codes and the `--json` output are part of the v1 surf
 
 ## Install
 
-Release assets are published for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`, with `SHA256SUMS`); download one, make it executable and put it on your `PATH`. Or build from source (Go 1.27+, no other dependency):
+Install `ot` on the machine you type on with your package manager. The package is called `opentodo-cli` everywhere, and the command it installs is `ot`. Each one installs the release's own binary, checked against the release's `SHA256SUMS`, and updates with the rest of your system.
+
+| System | Install |
+| --- | --- |
+| macOS, Linux (Homebrew) | `brew install opentodoapp/tap/opentodo-cli` |
+| Windows (winget) | `winget install OpenTodoApp.OpenTodoCLI` |
+| Windows (Scoop) | `scoop bucket add opentodo https://github.com/OpenTodoApp/scoop-bucket`, then `scoop install opentodo-cli` |
+| Windows (Chocolatey) | `choco install opentodo-cli` |
+| Debian, Ubuntu | the APT repository below, then `sudo apt install opentodo-cli` |
+| Fedora, RHEL, openSUSE | the RPM repository below, then `sudo dnf install opentodo-cli` (or `zypper install`) |
+| Arch Linux | `opentodo-cli-bin` from the AUR, for example `yay -S opentodo-cli-bin` |
+
+Homebrew, the Linux packages and the AUR package also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
+
+**APT (Debian, Ubuntu).** Add the repository's signing key and the repository once:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://opentodoapp.github.io/packages/opentodo.asc | sudo gpg --dearmor -o /etc/apt/keyrings/opentodo.gpg
+echo "deb [signed-by=/etc/apt/keyrings/opentodo.gpg] https://opentodoapp.github.io/packages/deb stable main" | sudo tee /etc/apt/sources.list.d/opentodo.list
+sudo apt update && sudo apt install opentodo-cli
+```
+
+**DNF (Fedora, RHEL).** The repository file names the same key, and DNF asks you to accept it on the first install:
+
+```bash
+sudo dnf config-manager addrepo --from-repofile=https://opentodoapp.github.io/packages/opentodo.repo
+sudo dnf install opentodo-cli
+```
+
+On openSUSE, `sudo zypper addrepo https://opentodoapp.github.io/packages/opentodo.repo`, then `sudo zypper install opentodo-cli`. On Alpine, download `opentodo-cli_<version>-r1_<arch>.apk` from the release and install it with `apk add --allow-untrusted`.
+
+**Release assets.** Every release also has the bare binaries for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`), the `.deb`, `.rpm` and `.apk` packages, and `SHA256SUMS`: download one, check it, make it executable and put it on your `PATH`.
+
+**From source** (Go 1.27+, no other dependency):
 
 ```bash
 go install github.com/OpenTodoApp/opentodo/cmd/ot@latest   # into $(go env GOPATH)/bin; or @vX.Y.Z for a release
@@ -27,7 +61,9 @@ go install github.com/OpenTodoApp/opentodo/cmd/ot@latest   # into $(go env GOPAT
 make cli                                              # -> bin/ot
 ```
 
-`go install` works from a clean `GOPATH` with the module path as declared (`github.com/OpenTodoApp/opentodo`, the repository name in lower case); an older local Go downloads the required toolchain itself. There is no Homebrew tap or Scoop bucket yet: release assets and `go install` are the supported ways (package manager manifests may follow later).
+`go install` works from a clean `GOPATH` with the module path as declared (`github.com/OpenTodoApp/opentodo`, the repository name in lower case); an older local Go downloads the required toolchain itself.
+
+Updating `ot` keeps your configuration file and profiles. `ot` never checks for updates by itself: your package manager does.
 
 The server container image does not include `ot`; it belongs on the machine you type on.
 

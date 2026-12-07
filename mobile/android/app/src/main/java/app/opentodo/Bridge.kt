@@ -232,6 +232,8 @@ class Bridge(
             if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification")
             // bridge-contract D4: the version 2 channel, with `schema` in the page script.
             if (surfaces && hasScreen) caps += "surfaces"
+            // native-chrome-android: the native frame, over the same channel.
+            if (surfaces && hasScreen) caps += "frame"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"

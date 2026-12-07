@@ -700,6 +700,55 @@ jobs:
           name: bin-${{ matrix.goos }}-${{ matrix.goarch }}
           path: dist/*
 
+  # The Linux packages of `ot` (OpenSpec change ot-package-managers D3): .deb, .rpm and .apk of
+  # the linux/amd64 and linux/arm64 binaries with their shell completion, built with nfpm at one
+  # version (scripts/release/linux-packages.sh, packaging/nfpm.yaml). They are release assets, so
+  # SHA256SUMS and the provenance attestation cover them. Full runs only (tags, the nightly, by
+  # hand), where `cli` builds both architectures; a pull request never runs it. Before uploading,
+  # the amd64 .deb is installed on the runner and the amd64 .rpm in Fedora, and each must run
+  # `ot version --json` and load its bash completion.
+  linux-packages:
+    name: Linux packages (ot)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [changes, cli]
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bin-linux-*
+          path: artifacts
+      - name: Build the packages
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          mkdir -p dist
+          cp artifacts/bin-linux-amd64/ot-linux-amd64 artifacts/bin-linux-arm64/ot-linux-arm64 dist/
+          # A tag packages its own version; any other run a development build.
+          case "$REF" in refs/tags/v*) version="${REF#refs/tags/v}" ;; *) version=0.0.0-dev ;; esac
+          scripts/release/linux-packages.sh "$version" dist
+      - name: Install the .deb here and the .rpm in Fedora
+        run: |
+          deb=$(ls dist/opentodo-cli_*_amd64.deb)
+          sudo dpkg -i "$deb"
+          ot version --json
+          bash -c 'source /usr/share/bash-completion/completions/ot && complete -p ot'
+          sudo dpkg -r opentodo-cli
+          rpm=$(basename "$(ls dist/opentodo-cli-*.x86_64.rpm)")
+          docker run --rm -v "$PWD/dist:/dist:ro" quay.io/fedora/fedora:43@sha256:540a478fc25d266a6c63f13050b6dfd6232e9937c8af9025e7eb3c4e6e7d8a51 \
+            sh -c "rpm -i --nodigest --nosignature /dist/$rpm && ot version --json && rpm -ql opentodo-cli"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opentodo-cli-linux-packages
+          path: |
+            dist/opentodo-cli_*.deb
+            dist/opentodo-cli-*.rpm
+            dist/opentodo-cli_*.apk
+
   extension:
     name: Browser extension (test, package)
     runs-on: ubuntu-latest
@@ -849,6 +898,8 @@ jobs:
         run: |
           echo "### Kit gallery (Android): contact-sheet.png in the kit-gallery-android artifact" >> "$GITHUB_STEP_SUMMARY"
           node scripts/contact-sheet.mjs mobile/android/app/build/kit-gallery mobile/android/app/build/kit-gallery/contact-sheet.png >> "$GITHUB_STEP_SUMMARY"
+          # native-chrome-android 3.1: FrameTimingTest's launch figures.
+          if [ -f mobile/android/app/build/kit-gallery/frame-timing.txt ]; then echo "### Native frame timing (emulator)" >> "$GITHUB_STEP_SUMMARY"; cat mobile/android/app/build/kit-gallery/frame-timing.txt >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Kit gallery (Android)
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1169,7 +1220,7 @@ jobs:
   result:
     name: CI result
     if: ${{ always() }}
-    needs: [changes, web-build, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, extension, obsidian, android, ios, skill, checks, image]
+    needs: [changes, web-build, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, ios, skill, checks, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1189,7 +1240,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, extension, obsidian, android, android-sign, ios, skill, checks, image, result]
+    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result]
     permissions:
       contents: read
       packages: write
@@ -1263,7 +1314,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, extension, obsidian, android, android-sign, ios, skill, checks, image, result, docker]
+    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result, docker]
     permissions:
       contents: write
       id-token: write # build provenance (Sigstore)
@@ -1385,6 +1436,24 @@ jobs:
     uses: ./.github/workflows/ios-testflight.yml
     # A called workflow sees no secrets unless they are passed on: without this the tag's
     # TestFlight job found none and only warned (1.3.0).
+    secrets: inherit
+    with:
+      ref: ${{ github.ref_name }}
+
+  # The `ot` command-line client in the package managers (OpenSpec change ot-package-managers):
+  # after the release of every final tag, .github/workflows/packages.yml publishes the release's
+  # own binaries to Homebrew, Scoop, the signed APT and RPM repository, the AUR, winget and
+  # Chocolatey, then installs `ot` from each to check the version. Its secrets live in the
+  # `release` environment; a channel without them warns and is skipped, and the release never
+  # depends on it. Release candidates publish to no package manager.
+  packages:
+    name: Package managers (ot)
+    # !cancelled() && !failure(): a skipped job upstream (the app builds skip on tags) must not
+    # skip publishing; plain success() is false when any job in the needs chain was skipped (1.4.0).
+    if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+    needs: [release]
+    uses: ./.github/workflows/packages.yml
+    # A called workflow sees no secrets unless they are passed on (1.3.0, ios-testflight).
     secrets: inherit
     with:
       ref: ${{ github.ref_name }}

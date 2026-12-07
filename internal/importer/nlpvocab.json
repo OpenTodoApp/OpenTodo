@@ -1732,5 +1732,232 @@
       "дня",
       "вечера"
     ]
+  },
+  "lv": {
+    "dayMonthOrder": "DM",
+    "dayWords": {
+      "sodien": 0,
+      "sovakar": 0,
+      "rit": 1,
+      "parit": 2,
+      "aizparit": 3
+    },
+    "weekdays": [
+      [
+        "pirmdiena",
+        "pirmdien",
+        "pirmdiena",
+        "pirmdienas",
+        "pirmdienai",
+        "pirmdienu",
+        "pirmd."
+      ],
+      [
+        "otrdiena",
+        "otrdien",
+        "otrdiena",
+        "otrdienas",
+        "otrdienai",
+        "otrdienu",
+        "otrd."
+      ],
+      [
+        "tresdiena",
+        "tresdien",
+        "tresdiena",
+        "tresdienas",
+        "tresdienai",
+        "tresdienu",
+        "tresd."
+      ],
+      [
+        "ceturtdiena",
+        "ceturtdien",
+        "ceturtdiena",
+        "ceturtdienas",
+        "ceturtdienai",
+        "ceturtdienu",
+        "ceturtd."
+      ],
+      [
+        "piektdiena",
+        "piektdien",
+        "piektdiena",
+        "piektdienas",
+        "piektdienai",
+        "piektdienu",
+        "piektd."
+      ],
+      [
+        "sestdiena",
+        "sestdien",
+        "sestdiena",
+        "sestdienas",
+        "sestdienai",
+        "sestdienu",
+        "sestd."
+      ],
+      [
+        "svetdiena",
+        "svetdien",
+        "svetdiena",
+        "svetdienas",
+        "svetdienai",
+        "svetdienu",
+        "svetd."
+      ]
+    ],
+    "months": [
+      {
+        "names": [
+          "janvaris",
+          "janvari",
+          "janvara"
+        ],
+        "abbr": [
+          "janv"
+        ]
+      },
+      {
+        "names": [
+          "februaris",
+          "februari",
+          "februara"
+        ],
+        "abbr": [
+          "febr"
+        ]
+      },
+      {
+        "names": [
+          "marts",
+          "marta",
+          "marta"
+        ],
+        "abbr": [
+          "mar"
+        ]
+      },
+      {
+        "names": [
+          "aprilis",
+          "aprili",
+          "aprila"
+        ],
+        "abbr": [
+          "apr"
+        ]
+      },
+      {
+        "names": [
+          "maijs",
+          "maija",
+          "maija"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "junijs",
+          "junija",
+          "junija"
+        ],
+        "abbr": [
+          "jun"
+        ]
+      },
+      {
+        "names": [
+          "julijs",
+          "julija",
+          "julija"
+        ],
+        "abbr": [
+          "jul"
+        ]
+      },
+      {
+        "names": [
+          "augusts",
+          "augusta",
+          "augusta"
+        ],
+        "abbr": [
+          "aug"
+        ]
+      },
+      {
+        "names": [
+          "septembris",
+          "septembri",
+          "septembra"
+        ],
+        "abbr": [
+          "sept"
+        ]
+      },
+      {
+        "names": [
+          "oktobris",
+          "oktobri",
+          "oktobra"
+        ],
+        "abbr": [
+          "okt"
+        ]
+      },
+      {
+        "names": [
+          "novembris",
+          "novembri",
+          "novembra"
+        ],
+        "abbr": [
+          "nov"
+        ]
+      },
+      {
+        "names": [
+          "decembris",
+          "decembri",
+          "decembra"
+        ],
+        "abbr": [
+          "dec"
+        ]
+      }
+    ],
+    "units": {
+      "day": [
+        "diena",
+        "dienu",
+        "dienas",
+        "dienam"
+      ],
+      "week": [
+        "nedela",
+        "nedelu",
+        "nedelas",
+        "nedelam",
+        "nedela"
+      ],
+      "month": [
+        "menesis",
+        "menesi",
+        "menesa",
+        "menesus",
+        "menesiem",
+        "menesi"
+      ]
+    },
+    "ofWords": [],
+    "atWords": [
+      "plkst.",
+      "plkst",
+      "pulksten"
+    ],
+    "hourWords": [],
+    "am": [],
+    "pm": []
   }
 }

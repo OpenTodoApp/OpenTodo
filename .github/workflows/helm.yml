@@ -48,8 +48,10 @@ jobs:
     name: Publish to ghcr.io/opentodoapp/charts
     if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
-    # Waits up to 90 minutes for the release image (published only after every CI gate).
-    timeout-minutes: 120
+    # Waits up to 5 hours for the release image, which is published only after every CI gate
+    # and the maintainer's approvals; 90 minutes was too short for 1.8.0, 1.10.0 and 1.13.0-1.13.2,
+    # which have no chart.
+    timeout-minutes: 330
     permissions:
       contents: read
       packages: write
@@ -79,11 +81,11 @@ jobs:
       - name: Wait for the release image
         run: |
           image=$(printf '%s' "$IMAGE" | tr '[:upper:]' '[:lower:]'):${VERSION}
-          for i in $(seq 1 90); do
+          for i in $(seq 1 300); do
             if docker manifest inspect "$image" > /dev/null 2>&1; then echo "$image is published"; exit 0; fi
             sleep 60
           done
-          echo "::error::$image was not published within 90 minutes"; exit 1
+          echo "::error::$image was not published within 5 hours"; exit 1
       - name: Package and push
         run: |
           registry=$(printf '%s' "$REGISTRY" | tr '[:upper:]' '[:lower:]')

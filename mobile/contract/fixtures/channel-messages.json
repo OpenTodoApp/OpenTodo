@@ -66,6 +66,61 @@
       "from": "shell",
       "message": "{\"v\":2,\"id\":\"e-4\",\"kind\":\"event\",\"name\":\"hidden\"}",
       "carries": "the hidden event from the shell"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"e-5\",\"kind\":\"event\",\"name\":\"frame\",\"data\":{\"setting\":true,\"hosted\":true,\"insetBottom\":64}}",
+      "carries": "the frame event: ShellFrame, Native screens on and drawing the chrome"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"e-6\",\"kind\":\"event\",\"name\":\"navigated\",\"data\":{\"route\":\"/task/a\",\"title\":\"Call Mum\",\"canGoBack\":true,\"depth\":2,\"step\":\"push\",\"painted\":false}}",
+      "carries": "a pushed page, before it is painted: the frame starts its push"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"e-7\",\"kind\":\"event\",\"name\":\"navigated\",\"data\":{\"route\":\"/task/a\",\"title\":\"Call Mum\",\"canGoBack\":true,\"depth\":2,\"step\":\"push\",\"painted\":true}}",
+      "carries": "the same page painted: the frame lets the snapshot go"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"e-8\",\"kind\":\"event\",\"name\":\"chrome\",\"data\":{\"shown\":true,\"minimised\":true,\"add\":false}}",
+      "carries": "the chrome event: ShellChrome, the bar minimised by scrolling, no add button on this page"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"e-9\",\"kind\":\"event\",\"name\":\"frame-setting\",\"data\":{\"on\":false}}",
+      "carries": "the frame-setting event: ShellFrameSetting, turned off in Settings"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"i-1\",\"kind\":\"intent\",\"name\":\"tab\",\"args\":{\"tab\":\"inbox\",\"hold\":true}}",
+      "carries": "the tab intent: ShellTabPress, a hold on Inbox"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"i-2\",\"kind\":\"intent\",\"name\":\"navigate\",\"args\":{\"route\":\"/upcoming\"}}",
+      "carries": "the navigate intent: ShellNavigate"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"i-3\",\"kind\":\"intent\",\"name\":\"back\"}",
+      "carries": "the back intent: no args"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"i-4\",\"kind\":\"intent\",\"name\":\"open-drawer\"}",
+      "carries": "the open-drawer intent"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"i-5\",\"kind\":\"intent\",\"name\":\"open-quick-add\"}",
+      "carries": "the open-quick-add intent"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"i-1\",\"kind\":\"answer\",\"data\":{\"status\":\"applied\"}}",
+      "carries": "the answer to i-1: ShellIntentResult"
     }
   ]
 }
