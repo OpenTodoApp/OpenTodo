@@ -1,0 +1,1 @@
+- **Single sign-on works with providers that sign with RS384, RS512, PS384 or PS512.** Sign-in through a provider such as ZITADEL with an RS512 signing key failed with `alg "RS512" not allowed` in the server log; those RSA algorithms are now accepted next to RS256 and PS256.

@@ -1,7 +1,7 @@
 // Package oidc implements single sign-on with one generic OpenID Connect
 // provider (OpenSpec change `oidc-login`) using only the standard library:
 // discovery, the authorization-code flow with PKCE, identity-token
-// verification (RS256, PS256, ES256, EdDSA) and the owner's configuration with
+// verification (RS256/384/512, PS256/384/512, ES256, EdDSA) and the owner's configuration with
 // optional environment overrides.
 //
 // The package knows nothing about accounts: matching identities to users and
