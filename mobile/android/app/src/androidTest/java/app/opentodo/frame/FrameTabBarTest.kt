@@ -91,7 +91,8 @@ class FrameTabBarTest {
     }
 
     @Test
-    fun atTwiceTheFontSizeTheTabsGrowInsteadOfClipping() {
+    // The names grow up to 1.5x (so all four fit across a phone) and the tab is at least its content plus room for the pill's round ends.
+    fun atTwiceTheFontSizeTheTabsNeverShrinkBelowTheirSize() {
         compose.setContent {
             val d = androidx.compose.ui.platform.LocalDensity.current
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 2f)) {
@@ -99,7 +100,7 @@ class FrameTabBarTest {
             }
         }
         val h = compose.onNodeWithTag("frame-tab-upcoming").fetchSemanticsNode().size.height / compose.density.density
-        org.junit.Assert.assertTrue("taller than 56 dp at font scale 2: $h", h > 56f)
+        org.junit.Assert.assertTrue("at least 56 dp at font scale 2: $h", h >= 56f)
     }
 
     @Test
