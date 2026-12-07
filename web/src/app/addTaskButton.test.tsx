@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Add task in the sidebar (OpenSpec change add-task-button D1, issue #1936): from 768 px,
-// a labelled button above the destinations that runs what `q` runs: the list's quick add
+// a named button in the sidebar header (sidebar-room D1) that runs what `q` runs: the list's quick add
 // with the view's defaults, else the command bar in Add mode.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
@@ -92,19 +92,40 @@ describe('Add task in the sidebar', () => {
     await r.unmount()
   })
 
-  it('is a named button with the `q` key, printed only while shortcut hints are on', async () => {
+  it('is a named button in the header with the `q` key, the key in its tooltip only (sidebar-room D2)', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!button(), 'the button')
     expect(button()!.tagName).toBe('BUTTON')
-    expect(button()!.textContent).toContain('Add task')
+    expect(button()!.getAttribute('aria-label')).toBe('Add task')
     expect(button()!.getAttribute('aria-keyshortcuts')).toBe('q')
+    expect(button()!.closest('[data-sidebar-header]')).not.toBeNull()
     expect(button()!.querySelector('[data-go-hint]')).toBeNull()
-    // Above the primary destinations.
-    const inbox = document.querySelector('[data-destination="inbox"]')!
-    expect(button()!.compareDocumentPosition(inbox) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await act(async () => { setShortcutHints(true) })
-    await waitFor(() => button()!.querySelector('[data-go-hint]')?.textContent === 'q', 'the q hint')
+    expect(button()!.querySelector('[data-go-hint]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('no Add task row under the space switch: one Add task, in the header', async () => {
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!button(), 'the button')
+    expect(document.querySelectorAll('[data-add-task-button]').length).toBe(1)
+    const rows = [...document.querySelectorAll('[data-sidebar-item]')].filter((el) => !el.closest('[data-sidebar-header]'))
+    expect(rows.some((el) => /Add task/.test(el.textContent ?? ''))).toBe(false)
+    await r.unmount()
+  })
+
+  it('Tab from the workspace control reaches Search, then Add task', async () => {
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!button(), 'the button')
+    const header = button()!.closest('[data-sidebar-header]')!
+    const focusable = [...header.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])')]
+    const add = focusable.indexOf(button()!)
+    const search = focusable.findIndex((el) => el.hasAttribute('data-palette-button'))
+    expect(search).toBeGreaterThan(0)
+    expect(add).toBe(search + 1)
     await r.unmount()
   })
 

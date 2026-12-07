@@ -192,7 +192,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
             <li data-drag-id="sidebar-project" key={n.id} role="treeitem" aria-level={n.depth + 1} aria-expanded={has ? !isCollapsed : undefined}
               data-project-row={n.id} data-menu-row data-drop-target={`project:${n.id}`} data-task-drop={canEditTasks(roleOf(n.id, memberMap)) ? taskDrop.project(n.id) : undefined}
               onPointerDown={!editing && movable(n.id) ? (e) => startDrag(e, n) : undefined}
-              className={`group relative flex items-center rounded-control ${countsAll ? 'ui-swap-row ' : ''}${movingProject ? '' : 'data-drop-active:ring-2 data-drop-active:ring-accent'} ${rowGap(shownRows, i)} ${drop === 'inside' ? feedback.inside : ''}`} style={{ paddingInlineStart: collapsed ? 0 : `${levels * INDENT_REM}rem` }}>
+              className={`group relative flex items-center rounded-control ${countsAll ? 'ui-swap-row ' : collapsed ? '' : 'ui-room-row '}${movingProject ? '' : 'data-drop-active:ring-2 data-drop-active:ring-accent'} ${rowGap(shownRows, i)} ${drop === 'inside' ? feedback.inside : ''}`} style={{ paddingInlineStart: collapsed ? 0 : `${levels * INDENT_REM}rem` }}>
               <GuideLines levels={levels} />
               {(drop === 'before' || drop === 'after') && (
                 // The task list's line with a dot, starting at the level the project lands on.
@@ -229,15 +229,18 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
                 label={p.name}
                 title={collapsed ? undefined : projectPath(p, projectById)}
                 leading={<ProjectMark project={p} />}
+                // The row's end over the name with a mouse (sidebar-room D4): the shared mark and the count in the trail, the unread dot inline.
+                trail="room"
+                reveal={memberMap.has(n.id) ? <span className="text-faint" data-shared-mark><Icon name="users" size={14} /></span> : null}
                 badge={<>
-                  {memberMap.has(n.id) && <span className="text-faint"><Icon name="users" size={14} /><span className="sr-only">{t('Shared project')}</span></span>}
+                  {memberMap.has(n.id) && <span className="sr-only">{t('Shared project')}</span>}
                   {unread.get(n.id) ? <StatusDot label={t('Unread changes')} data-unread /> : null}
                 </>}
                 count={count} countMode={countsAll ? 'swap' : countMode} countLabel={openTasksLabel(count)}
                 aria-description={count && isCollapsed && has ? t('Open tasks including sub-projects') : undefined}
               />}
               {!collapsed && <ProjectRowMenu project={p} movable={movable(n.id)} edges={siblingEdges(tree, n)} appearance
-                onRename={() => setRenamingProject(n.id)} className={countsAll && !editing ? 'ui-swap-menu' : 'hover-reveal'} />}
+                onRename={() => setRenamingProject(n.id)} className={countsAll && !editing ? 'ui-swap-menu' : countsAll ? 'hover-reveal' : 'ui-room-menu hover-reveal'} />}
             </li>
           )
         })}

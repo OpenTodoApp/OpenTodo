@@ -10,7 +10,7 @@ import { t } from '../lib/i18n'
 import { useReviewRow } from '../lib/localData'
 import { readMethodMode, type MethodMode } from '../lib/method/mode'
 import { dayClosed, monthlyDue, reviewAgo, reviewDue } from '../lib/review'
-import { keysOf, SHORTCUTS } from '../lib/shortcuts'
+import { SHORTCUTS } from '../lib/shortcuts'
 import type { FeatureId } from '../lib/features'
 import type { Review, UserPrefs } from '../lib/types'
 import { navigate, type Route } from './router'
@@ -175,21 +175,6 @@ function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: numb
     { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' },
     { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'rows-3' },
   ]
-}
-
-/** The sidebar's Add task (add-task-button D1): the phone add button's accent mark, the row's quiet tone and the `q` key. The label is a node, so the item does not add a second tooltip in the rail. */
-export function AddTaskItem({ collapsed, hint, onClick }: { collapsed: boolean; hint: boolean; onClick: () => void }) {
-  const key = keysOf('list.quick-add')
-  const label = t('Add task')
-  const mark = <span className="flex size-[1.125rem] items-center justify-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={12} /></span>
-  return (
-    <div className="mb-0.5" data-add-task>
-      <Tooltip label={label} shortcut={key} side="right">
-        <SidebarItem leading={mark} label={<>{label}</>} collapsed={collapsed} onClick={onClick} aria-keyshortcuts={key}
-          badge={hint ? <Kbd k={key} only data-go-hint /> : undefined} data-add-task-button />
-      </Tooltip>
-    </div>
-  )
 }
 
 /** More as a menu (sidebar-compact-desktop): one row after the primary destinations, its badge on the row, each destination a menu item. */
