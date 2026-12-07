@@ -1,1 +1,0 @@
-- **Choose what task rows show on every list.** **Show on rows** in Display options, so far only in saved views, is now on projects, labels, Today, Upcoming and the Inbox: turn off the date, estimate, labels or any other property a page's rows should leave out (#2263).

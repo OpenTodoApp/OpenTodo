@@ -159,6 +159,12 @@ Long-press the app icon for **Add task** (quick add), **Today** or [**Change ser
 
 Back closes what is open (a dialog, a sheet, a task), then goes back through the app, and leaves the app only from the screen it started on.
 
+## Native screens (beta)
+
+**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The pages themselves, their sheets and their menus stay the same.
+
+It is off at first and applies to this phone only, at once. On a tablet, an open foldable or any window 600 dp wide or more, the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
+
 ## Focus in the notifications
 
 While a [Focus](focus.md#outside-the-app) session runs or is paused, a quiet notification shows the task, the phase (**Work · 2 of 4**, **Short break**, **Paused**) and a clock that Android keeps running by itself. A tap opens the Focus screen; **Pause** and **Resume** open the app and pause or resume the session there, so its time entry stops and starts as on the screen. At the planned end the notification gives way to **Session done** or **Break over**, on time when the app may set exact alarms and up to a few minutes late otherwise. With **Start breaks automatically** on, the break starts once you next open the app. The task's name follows the task names switch in **Settings → Notifications**, and an encrypted account shows **Focus session**. Turn the notification off with the **Focus** category in Android's notification settings for OpenTodo. Signing out and **Change server** remove it.

@@ -149,6 +149,16 @@ export const DEFS: Record<string, Node> = {
       },
       "locked": {
         "type": "boolean"
+      },
+      "tabs": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTab"
+        },
+        "maxItems": 3
+      },
+      "encrypted": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -171,11 +181,124 @@ export const DEFS: Record<string, Node> = {
       },
       "canGoBack": {
         "type": "boolean"
+      },
+      "depth": {
+        "type": "integer"
+      },
+      "step": {
+        "$ref": "#/$defs/ShellNavStep"
+      },
+      "painted": {
+        "type": "boolean"
       }
     },
     "required": [
       "route",
       "canGoBack"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellNavStep": {
+    "type": "string",
+    "enum": [
+      "push",
+      "pop",
+      "replace"
+    ],
+    "x-since": 1
+  },
+  "ShellTab": {
+    "type": "string",
+    "enum": [
+      "inbox",
+      "today",
+      "upcoming",
+      "search"
+    ],
+    "x-since": 1
+  },
+  "ShellTabPress": {
+    "type": "object",
+    "properties": {
+      "tab": {
+        "$ref": "#/$defs/ShellTab"
+      },
+      "hold": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "tab"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellNavigate": {
+    "type": "object",
+    "properties": {
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "route"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellChrome": {
+    "type": "object",
+    "properties": {
+      "shown": {
+        "type": "boolean"
+      },
+      "minimised": {
+        "type": "boolean"
+      },
+      "add": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "shown",
+      "minimised",
+      "add"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFrame": {
+    "type": "object",
+    "properties": {
+      "setting": {
+        "type": "boolean"
+      },
+      "hosted": {
+        "type": "boolean"
+      },
+      "insetBottom": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "setting",
+      "hosted"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFrameSetting": {
+    "type": "object",
+    "properties": {
+      "on": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "on"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -512,7 +635,8 @@ export const DEFS: Record<string, Node> = {
       "focus",
       "quick-add-notification",
       "badge",
-      "surfaces"
+      "surfaces",
+      "frame"
     ],
     "x-since": 0
   },
@@ -1097,7 +1221,30 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "data": "ShellCounts"
     }
   },
-  "intents": {},
+  "intents": {
+    "navigate": {
+      "since": 1,
+      "args": "ShellNavigate",
+      "data": "ShellIntentResult"
+    },
+    "back": {
+      "since": 1,
+      "data": "ShellIntentResult"
+    },
+    "tab": {
+      "since": 1,
+      "args": "ShellTabPress",
+      "data": "ShellIntentResult"
+    },
+    "open-drawer": {
+      "since": 1,
+      "data": "ShellIntentResult"
+    },
+    "open-quick-add": {
+      "since": 1,
+      "data": "ShellIntentResult"
+    }
+  },
   "events": {
     "ready": {
       "since": 1,
@@ -1124,6 +1271,16 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "from": "page"
     },
+    "chrome": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellChrome"
+    },
+    "frame-setting": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellFrameSetting"
+    },
     "visible": {
       "since": 1,
       "from": "shell"
@@ -1135,6 +1292,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
     "memory-low": {
       "since": 1,
       "from": "shell"
+    },
+    "frame": {
+      "since": 1,
+      "from": "shell",
+      "data": "ShellFrame"
     },
     "theme": {
       "since": 1,

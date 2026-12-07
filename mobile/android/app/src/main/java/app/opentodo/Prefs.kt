@@ -63,6 +63,26 @@ class Prefs(context: Context) {
         get() = p.getString("theme", null)
         set(v) = p.edit().apply { if (v == null) remove("theme") else putString("theme", v) }.apply()
 
+    /** Native screens (native-chrome-android D6): this device's switch, never synced; off by default. */
+    var nativeScreens: Boolean
+        get() = p.getBoolean("nativeScreens", false)
+        set(v) = p.edit().putBoolean("nativeScreens", v).apply()
+
+    /** The server the frame's cold-start picture was taken on (native-chrome-android D5). */
+    var frameColdServer: String?
+        get() = p.getString("frameColdServer", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdServer") else putString("frameColdServer", v) }.apply()
+
+    /** The app build that took that picture: an update drops it. */
+    var frameColdBuild: String?
+        get() = p.getString("frameColdBuild", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdBuild") else putString("frameColdBuild", v) }.apply()
+
+    /** The counts drawn with that picture. */
+    var frameColdCounts: String?
+        get() = p.getString("frameColdCounts", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdCounts") else putString("frameColdCounts", v) }.apply()
+
     /** The running session's Pause/Resume token (Focus.EXTRA_TOKEN); none outside a session. */
     var focusToken: String?
         get() = p.getString("focusToken", null)

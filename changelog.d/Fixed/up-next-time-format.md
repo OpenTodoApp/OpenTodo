@@ -1,1 +1,0 @@
-- **The phone's Up next card follows your time format.** On Today, the Up next card showed a task's time as stored (19:15) even with 12-hour time chosen; it now reads 7:15 PM like every other list (#2425).

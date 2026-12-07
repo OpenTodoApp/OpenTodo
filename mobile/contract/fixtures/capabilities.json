@@ -15,7 +15,8 @@
     "first-paint",
     "focus",
     "quick-add-notification",
-    "surfaces"
+    "surfaces",
+    "frame"
   ],
   "backgroundOnly": [
     "background"
