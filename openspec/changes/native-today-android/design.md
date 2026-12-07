@@ -55,7 +55,8 @@ The list view carries the words the native list draws that no part carries (`wor
 ### D7. Performance
 
 - View budget: 8 ms for 200 rows on the 10,000-task account, in `vitest.perf.config.ts`. Recorded in `docs/performance.md`.
-- Surface budget: no frame over 16 ms in a Macrobenchmark fling of 200 rows on the CI emulator. The first row from the snapshot within 400 ms of the launcher tap on the slowest of the owner's phones.
+- Surface budget: no frame over 16 ms in a fling of 200 rows (`dumpsys gfxinfo`) and the first row from the snapshot within 400 ms of the launcher tap (`am start -W`), on the slowest of the owner's phones. The CI emulator (software rendering) records the launch from the picture and from the kept Today in `FrameTimingTest`, bounded at 2 s there; its frame times say little about a phone's, so no fling is gated there.
+- A baseline profile ships the app's launch, frame, channel, kit and Today code compiled ahead of time; Compose's libraries bring their own, which profileinstaller installs on an APK from GitHub or F-Droid too.
 - If the web app's `painted`, measured in `native-chrome-android`, is over 1.5 s, this change adds the engine's headless entry: the web view loads the app without rendering the hosted page until one is shown, so `ready` comes sooner.
 - Headless entry, as built (2.7): the cost before anything draws is creating the web view itself (about 1.7 s on a OnePlus 6), not the page. With a cold start from the last list (its picture or the kept view), the activity draws that first frame with no web view in its hierarchy and creates the web view right after it; a link, a notification or a share that arrives meanwhile waits for it. A launch with nothing kept creates the web view at once, as before.
 
