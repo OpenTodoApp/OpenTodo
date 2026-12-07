@@ -138,7 +138,7 @@
         {
           "name": "natural",
           "type": "bool",
-          "description": "parse the title like the app's quick add: dates, #project, @label, p1, +30m, every …, remind me …"
+          "description": "parse the title like the app's quick add: dates, #project, @label, &name, p1, +30m, every …, remind me …"
         },
         {
           "name": "lang",
