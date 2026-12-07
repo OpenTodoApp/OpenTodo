@@ -1,0 +1,413 @@
+{
+  "description": "The home-screen widgets and the app icon badge (native-shells \"Widgets show the day's tasks\").",
+  "$defs": {
+    "ShellWidgetSubtasks": {
+      "description": "A row's subtask progress.",
+      "type": "object",
+      "properties": {
+        "done": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "done",
+        "total"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetTodayRow": {
+      "description": "A row of the Today widget. `project`: the project's name (none for the Inbox); `date`: an overdue task's due date (android-widget-list D4).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "overdue": {
+          "type": "boolean"
+        },
+        "deadline": {
+          "type": "string"
+        },
+        "subtasks": {
+          "$ref": "#/$defs/ShellWidgetSubtasks"
+        }
+      },
+      "required": [
+        "id",
+        "priority",
+        "overdue"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetUpcomingRow": {
+      "description": "A row of the Upcoming widget; `date` is the day it is listed under.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "deadline": {
+          "type": "string"
+        },
+        "subtasks": {
+          "$ref": "#/$defs/ShellWidgetSubtasks"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "priority"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetInboxRow": {
+      "description": "A row of the Inbox widget.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "deadline": {
+          "type": "string"
+        },
+        "subtasks": {
+          "$ref": "#/$defs/ShellWidgetSubtasks"
+        }
+      },
+      "required": [
+        "id",
+        "priority"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetProjectRow": {
+      "description": "A row of the Project widget.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "deadline": {
+          "type": "string"
+        },
+        "subtasks": {
+          "$ref": "#/$defs/ShellWidgetSubtasks"
+        }
+      },
+      "required": [
+        "id",
+        "priority"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetDay": {
+      "description": "One day of the Completed widget's bars.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "done": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "day",
+        "done"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetCompleted": {
+      "description": "The Completed widget (completed-widget D1): completions today and, while readable, on each of the last 7 days, oldest first. Numbers and days only.",
+      "type": "object",
+      "properties": {
+        "today": {
+          "type": "integer"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetDay"
+          },
+          "maxItems": 7
+        }
+      },
+      "required": [
+        "today"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetUpcoming": {
+      "description": "The Upcoming widget (android-upcoming-calendar-widgets D1): Upcoming after today in day order, at most 50; `count` the whole list. Locked: the count and no rows.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetUpcomingRow"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "count",
+        "tasks"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetCalendar": {
+      "description": "The Calendar widget: open tasks per day (days with none left out); `weekStart` 0 = Sunday; `dayView` whether a tap opens the day. Locked: no `days`.",
+      "type": "object",
+      "properties": {
+        "weekStart": {
+          "type": "integer"
+        },
+        "dayView": {
+          "type": "boolean"
+        },
+        "days": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "weekStart",
+        "dayView"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetInbox": {
+      "description": "The Inbox widget (inbox-widget D1): the Inbox in its order, subtasks after their parent, at most 50. Locked: the count and no rows.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetInboxRow"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "count",
+        "tasks"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetProject": {
+      "description": "One project of the Project widget (android-project-widget D1): its open-task count and first 20 tasks. Locked: id and count, no name or rows.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetProjectRow"
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "id",
+        "count",
+        "tasks"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetBadge": {
+      "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",
+      "type": "object",
+      "properties": {
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "counts"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellWidgetAction": {
+      "description": "What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`.",
+      "type": "string",
+      "enum": [
+        "complete",
+        "complete-on"
+      ],
+      "x-since": 0
+    },
+    "ShellWidgetData": {
+      "description": "The argument of `publishWidget`: everything every widget and the badge draw, on every change.",
+      "type": "object",
+      "properties": {
+        "updatedAt": {
+          "type": "integer"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "overdue": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetTodayRow"
+          },
+          "maxItems": 200
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetAction"
+          },
+          "maxItems": 10
+        },
+        "today": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "The logical today, `YYYY-MM-DD`."
+        },
+        "dayStart": {
+          "type": "integer",
+          "description": "The minutes after midnight the day starts."
+        },
+        "completed": {
+          "$ref": "#/$defs/ShellWidgetCompleted"
+        },
+        "upcoming": {
+          "$ref": "#/$defs/ShellWidgetUpcoming"
+        },
+        "calendar": {
+          "$ref": "#/$defs/ShellWidgetCalendar"
+        },
+        "inbox": {
+          "$ref": "#/$defs/ShellWidgetInbox"
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetProject"
+          },
+          "maxItems": 50
+        },
+        "deadlineDates": {
+          "const": true,
+          "description": "The account shows deadlines as dates (deadline-dates D1); absent when off."
+        },
+        "badge": {
+          "$ref": "#/$defs/ShellWidgetBadge"
+        }
+      },
+      "required": [
+        "updatedAt",
+        "locked",
+        "count",
+        "overdue",
+        "tasks"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    }
+  },
+  "x-methods": {
+    "publishWidget": "ShellWidgetData"
+  }
+}

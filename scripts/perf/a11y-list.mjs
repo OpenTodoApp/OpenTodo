@@ -11,35 +11,20 @@
 //   PERF_FIXTURE=<perfseed data dir> node scripts/perf/a11y-list.mjs
 //
 // Env: PERF_BIN (bin/opentodo), CHROMIUM_PATH. Prints a summary; exits 1 with the problems.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
-import { spawn } from 'node:child_process'
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { launch, loadPlaywright, startServer } from '../lib/harness.mjs'
+
+const pw = await loadPlaywright()
 
 const FIXTURE = process.env.PERF_FIXTURE
 if (!FIXTURE) throw new Error('PERF_FIXTURE: give a perfseed data directory (make perf makes one)')
 const BIN = process.env.PERF_BIN ?? 'bin/opentodo'
 const summary = JSON.parse(readFileSync(join(FIXTURE, 'perfseed.json'), 'utf8'))
 
-const port = await new Promise((ok) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port: p } = s.address(); s.close(() => ok(p)) }) })
-const dir = mkdtempSync(join(tmpdir(), 'a11y-list-'))
-copyFileSync(join(FIXTURE, 'opentodo.db'), join(dir, 'opentodo.db'))
-const base = `http://127.0.0.1:${port}`
-const server = spawn(BIN, [], { env: { ...process.env, OPENTODO_DATA_DIR: dir, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_LOG_LEVEL: 'warn' }, stdio: 'ignore' })
-process.on('exit', () => { server.kill(); rmSync(dir, { recursive: true, force: true }) })
-for (let i = 0; i < 300; i++) {
-  try { if ((await fetch(`${base}/healthz`)).ok) break } catch { /* starting */ }
-  await new Promise((r) => setTimeout(r, 50))
-}
+const { base } = await startServer({ bin: BIN, db: join(FIXTURE, 'opentodo.db'), env: { OPENTODO_LOG_LEVEL: 'warn' }, timeout: 120_000 })
 
-const browser = await pw.chromium.launch({
-  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+const browser = await launch(pw, 'chromium', {
   // Without an assistive technology Chromium builds the tree lazily and leaves the
   // contents of skipped rows out; with one running (or this flag) it exposes them.
   args: ['--force-renderer-accessibility'],

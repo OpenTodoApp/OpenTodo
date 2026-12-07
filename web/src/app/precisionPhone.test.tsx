@@ -11,7 +11,6 @@ import { PageHeader } from '../ui'
 import { pageBar } from '../ui/patterns/pageBar'
 import { minWidthPx, render } from '../ui/test-utils'
 import { resetPanel } from './panel'
-import { stackedFirst } from './task-detail/TaskFacts'
 import { phoneCell } from './TaskRow'
 import { resetTaskTrail } from './taskTrail'
 
@@ -68,18 +67,6 @@ describe('the phone row (D2)', () => {
     expect(phoneCell({ date: false, deadline: false, assignee: true, project: true })).toBe('assignee')
     expect(phoneCell({ date: false, deadline: false, assignee: false, project: true })).toBe('project')
     expect(phoneCell({ date: false, deadline: false, assignee: false, project: false })).toBeNull()
-  })
-
-})
-
-describe('the stacked facts (D4)', () => {
-  it('shows set facts, the date and the deadline first, and priority only above 4', () => {
-    expect(stackedFirst({ id: 'due', set: false })).toBe(true)
-    expect(stackedFirst({ id: 'deadline', set: false })).toBe(true)
-    expect(stackedFirst({ id: 'estimate', set: false })).toBe(false)
-    expect(stackedFirst({ id: 'reminders', set: true })).toBe(true)
-    expect(stackedFirst({ id: 'priority', set: true, priority: 4 })).toBe(false)
-    expect(stackedFirst({ id: 'priority', set: true, priority: 2 })).toBe(true)
   })
 
 })

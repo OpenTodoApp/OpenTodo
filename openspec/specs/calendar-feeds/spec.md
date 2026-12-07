@@ -108,6 +108,10 @@ The server SHALL fetch every enabled subscription at least every 15 minutes whil
 - **WHEN** a source answers 200 with an HTML page
 - **THEN** the fetch fails with reason `invalid_calendar`, the previous events are kept and the status says the URL did not return a calendar
 
+#### Scenario: Legacy Entourage metadata
+- **WHEN** an otherwise readable calendar contains the legacy `X-ENTOURAGE_UUID` property
+- **THEN** the fetch succeeds and its events are kept without interpreting that property, while other malformed property names and parameters remain invalid
+
 #### Scenario: Refresh now
 - **WHEN** a user calls `POST /api/v1/calendar-feeds/subscriptions/{id}/refresh`
 - **THEN** the fetch runs at once and the response carries the new status; from the thirteenth hand-triggered fetch of the user within an hour on, the response is 429 `rate_limited`
@@ -456,17 +460,6 @@ The Month SHALL show the events of the enabled subscriptions on the days they co
 #### Scenario: Stacked months
 - **WHEN** a device shows six months
 - **THEN** the events of all six months are fetched and shown
-
-### Requirement: Events marked in the Year
-A day of the Year that holds events of the enabled subscriptions in the viewer's zone SHALL carry an event mark: a small hollow ring in the muted tone at the day's top start corner, told apart from the density mark and the over-capacity dot by its shape and place, never by colour alone. The mark SHALL not change the day's density, which counts tasks only. The day's accessible name SHALL add the number of events ("18 November, 1 event"), the day's tip SHALL show it after the tasks, and below 640 px a month's name SHALL say how many of its days hold events. The Year SHALL fetch the events of the year it shows, and SHALL show the Calendars toggle and the calendars' freshness in its header as Day and Week do. Offline, the cached events SHALL be marked and days outside the cache SHALL show no mark.
-
-#### Scenario: A day with a meeting
-- **WHEN** the 18th holds one event and no task
-- **THEN** the 18th shows the event ring, no density mark, its name is "18 November, 1 event" and its tip says "1 event"
-
-#### Scenario: Multi-day event in the year
-- **WHEN** a two-day all-day event covers the 19th and 20th
-- **THEN** both days show the ring and the 21st does not
 
 ### Requirement: No event requests while calendars are off
 A device SHALL read the calendar feeds and calendar sync owner switches before it requests `GET /api/v1/calendar-feeds/events` from a cache refresh, a live calendar signal, a reconnect or Today's agenda. While both switches are off the device SHALL make no events request and SHALL resolve the refresh as unsuccessful. It SHALL delete the cached occurrences, subscriptions and cached window in that case, so events from a period when calendars were on are not drawn, and the next refresh after either switch is on SHALL fetch events again. When the switches cannot be read (offline, an older server or a failed settings read), the device SHALL treat the state as unknown and make the events request; a failed events request SHALL keep the existing cache as before.

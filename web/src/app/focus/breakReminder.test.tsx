@@ -83,13 +83,14 @@ describe('break reminder', () => {
     await r.unmount()
   })
 
-  it('Take a break: the entry stops once and the short break runs', async () => {
+  it('Take a break: the entry stops once and the Flowtime break runs', async () => {
     const r = await working(90)
     await at(90)
     await waitFor(() => !!notice(), 'notice')
     await click(notice()!.querySelector('[data-break-take]')!)
     await waitFor(async () => (await readFocus())?.phase === 'break', 'break')
-    expect((await readFocus())?.plannedMs).toBe(5 * MIN)
+    // Flowtime's break is the work done at the default 1:5 (GitHub issue #2130): 90 minutes give 18.
+    expect((await readFocus())?.plannedMs).toBe(18 * MIN)
     await waitFor(async () => (await db.timeEntries.toArray())[0]?.ended_at === T0 + 90 * MIN, 'entry stopped at 90 minutes')
     expect(await db.timeEntries.count()).toBe(1)
     await waitFor(() => !notice(), 'notice closed')

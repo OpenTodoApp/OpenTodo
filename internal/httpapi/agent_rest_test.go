@@ -93,6 +93,7 @@ var anonymousByDesign = map[string]bool{
 	"POST /api/v1/auth/password-reset": true, "POST /api/v1/auth/verify/{token}": true,
 	"POST /api/v1/public/{token}/tick":    true,
 	"POST /api/v1/pages/{secret}/replies": true, "POST /api/v1/pages/{secret}/tick": true,
+	"POST /api/v1/forms/{token}/submit":        true,
 	"POST /api/v1/routine-emails/{token}/stop": true,
 }
 

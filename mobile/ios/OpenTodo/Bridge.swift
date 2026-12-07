@@ -15,13 +15,8 @@ struct SystemBars: Equatable {
 
     /// The bars of a payload, or nil for a malformed one: the shell then keeps its bars.
     static func parse(_ json: String) -> SystemBars? {
-        guard json.utf8.count <= 200, let data = json.data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let hex = object["color"] as? String,
-              hex.range(of: "^#[0-9a-f]{6}$", options: .regularExpression) != nil,
-              let dark = object["dark"] as? NSNumber, CFGetTypeID(dark) == CFBooleanGetTypeID()
-        else { return nil }
-        return SystemBars(hex: hex, lightIcons: dark.boolValue)
+        guard json.utf8.count <= 200, let bars = try? Contract.decode(ShellSystemBars.self, from: json) else { return nil }
+        return SystemBars(hex: bars.color, lightIcons: bars.dark)
     }
 
     var color: UIColor {
@@ -158,12 +153,15 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// no exact-alarm permission. `background` (shell-reminders-on D4) is only ever
     /// listed without a screen: the run that can be told it is done. `badge`: the app sets its
     /// icon badge from the widgets' publication, in either run (ios-app-icon-badge D1).
-    static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true) -> [String] {
+    /// `surfaces` (bridge-contract D4): the version 2 channel, with `schema` in the page script;
+    /// the visible app only.
+    static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = true) -> [String] {
         var caps = ["reminders", "widgets", "badge"]
         if share { caps += ["share", "links", "obsidian-links", AppLink.capability, "system-bars", PullRefresh.capability, FirstPaint.capability, "completion-sound", ScrollTop.capability, "focus"] }
         if share && haptics { caps.append("haptics") }
         if !share { caps.append("background") }
         if biometric { caps.append("biometric") }
+        if share && surfaces { caps.append("surfaces") }
         return caps
     }
 
@@ -338,7 +336,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
           if (!h || window.opentodoShell) return;
           function call(m, a) { return h.postMessage({ m: m, a: a || [] }) }
           window.opentodoShell = Object.freeze({
-            bridge: \(version), platform: 'ios', app: \(appLiteral),
+            bridge: \(version), platform: 'ios', app: \(appLiteral),\(capabilities.contains("surfaces") ? " schema: \(Contract.version)," : "")
             capabilities: Object.freeze(\(caps)),
             scheduleReminders: function (json) { return call('scheduleReminders', [String(json)]) },
             testNotification: function () { return call('testNotification') },

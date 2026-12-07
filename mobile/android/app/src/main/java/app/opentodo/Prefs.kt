@@ -58,6 +58,31 @@ class Prefs(context: Context) {
         get() = p.getString("focus", null)
         set(v) = p.edit().apply { if (v == null) remove("focus") else putString("focus", v) }.apply()
 
+    /** The last `theme` event the web app sent (native-kit D2), drawn at the next cold start before the page is ready. */
+    var theme: String?
+        get() = p.getString("theme", null)
+        set(v) = p.edit().apply { if (v == null) remove("theme") else putString("theme", v) }.apply()
+
+    /** Native screens (native-chrome-android D6): this device's switch, never synced; off by default. */
+    var nativeScreens: Boolean
+        get() = p.getBoolean("nativeScreens", false)
+        set(v) = p.edit().putBoolean("nativeScreens", v).apply()
+
+    /** The server the frame's cold-start picture was taken on (native-chrome-android D5). */
+    var frameColdServer: String?
+        get() = p.getString("frameColdServer", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdServer") else putString("frameColdServer", v) }.apply()
+
+    /** The app build that took that picture: an update drops it. */
+    var frameColdBuild: String?
+        get() = p.getString("frameColdBuild", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdBuild") else putString("frameColdBuild", v) }.apply()
+
+    /** The counts drawn with that picture. */
+    var frameColdCounts: String?
+        get() = p.getString("frameColdCounts", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdCounts") else putString("frameColdCounts", v) }.apply()
+
     /** The running session's Pause/Resume token (Focus.EXTRA_TOKEN); none outside a session. */
     var focusToken: String?
         get() = p.getString("focusToken", null)
@@ -77,6 +102,15 @@ class Prefs(context: Context) {
 
     fun setCalendarOffset(widgetId: Int, offset: Int) =
         p.edit().apply { if (offset == 0) remove("calendarOffset:$widgetId") else putInt("calendarOffset:$widgetId", offset) }.apply()
+
+    /** The project a Project widget shows (android-project-widget D2): this home screen's choice, never synced; null removes it. */
+    fun widgetProject(widgetId: Int): String? = p.getString("widgetProject:$widgetId", null)
+
+    fun setWidgetProject(widgetId: Int, projectId: String?) =
+        p.edit().apply { if (projectId == null) remove("widgetProject:$widgetId") else putString("widgetProject:$widgetId", projectId) }.apply()
+
+    /** Every Project widget's choice (WidgetStore.clear: signing out). */
+    fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()
 
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()

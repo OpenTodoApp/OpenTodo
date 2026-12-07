@@ -15,15 +15,8 @@
 // The app's measurement points are performance.mark entries (web/src/lib/perfMarks.ts):
 // they never leave the browser, and this run checks that every request goes to the
 // local server only.
-const { chromium } = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
-import { spawn } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { launch, loadPlaywright, startServer as startOwnServer } from '../lib/harness.mjs'
 import { dirname, join } from 'node:path'
 import { evaluate, loadBudgets, median } from './budgets.mjs'
 
@@ -47,27 +40,8 @@ const profiles = {
   phone: { viewport: { width: 412, height: 915 }, throttle: 4, isMobile: true, hasTouch: true, deviceScaleFactor: 2.625 },
 }
 
-async function freePort() {
-  return new Promise((ok, fail) => {
-    const s = createServer()
-    s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)) })
-    s.on('error', fail)
-  })
-}
-
-/** A server on a fresh copy of the fixture. */
-async function startServer() {
-  const dir = mkdtempSync(join(tmpdir(), 'perf-'))
-  copyFileSync(join(FIXTURE, 'opentodo.db'), join(dir, 'opentodo.db'))
-  const port = await freePort()
-  const base = `http://127.0.0.1:${port}`
-  const proc = spawn(BIN, [], { env: { ...process.env, OPENTODO_DATA_DIR: dir, OPENTODO_ADDR: `127.0.0.1:${port}`, OPENTODO_LOG_LEVEL: 'warn' }, stdio: ['ignore', 'ignore', 'inherit'] })
-  for (let i = 0; i < 300; i++) {
-    try { if ((await fetch(`${base}/healthz`)).ok) break } catch { /* not up yet */ }
-    await new Promise((r) => setTimeout(r, 50))
-  }
-  return { base, stop: async () => { proc.kill('SIGTERM'); await new Promise((r) => proc.once('exit', r)); rmSync(dir, { recursive: true, force: true }) } }
-}
+/** A server on a fresh copy of the fixture (a 10,000-task database can take a while to open). */
+const startServer = () => startOwnServer({ bin: BIN, db: join(FIXTURE, 'opentodo.db'), env: { OPENTODO_LOG_LEVEL: 'warn' }, output: 'stderr', timeout: 120_000 })
 
 // Installed before the app loads: long tasks, the browser's Event Timing entries
 // of interactions (the INP measurement, below), and the time of each input event
@@ -417,7 +391,7 @@ const reported = (samples) => Object.entries(REPORTED).filter(([id]) => samples[
 
 const budgets = loadBudgets()
 const isNotes = (id) => id.startsWith('notes-') || id === 'note-references'
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const browser = await launch(await loadPlaywright())
 const reports = []
 let failed = false
 try {

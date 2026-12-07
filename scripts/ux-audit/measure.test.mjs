@@ -33,10 +33,20 @@ const rules = (records) => records.map((r) => r.rule)
 test('M2 chrome rows: two pass, three fail', { skip }, async () => {
   const list = (n) => `<div data-list-page>${'<div>chrome</div>'.repeat(n)}<ul><li data-task-id="a">Task</li></ul></div>`
   await fixture(list(2))
-  assert.deepEqual(await page.evaluate(chromeRows, 2), [])
+  assert.deepEqual(await page.evaluate(chromeRows, [2, 2]), [])
   await fixture(list(3))
-  const r = await page.evaluate(chromeRows, 2)
+  const r = await page.evaluate(chromeRows, [2, 2])
   assert.deepEqual(r, [{ rule: 'M2', element: '[data-list-page]', value: 3, limit: 2 }])
+})
+
+// header-diet: a timeline's own row above its grid and a header with more than two actions fail too.
+test('M2 chrome rows: a row inside the timeline above its grid counts; three header actions fail', { skip }, async () => {
+  await fixture('<div data-list-page><header data-page-header><div data-page-actions><button>Share</button><button>Display</button></div></header><div>quick add</div>'
+    + '<div data-timeline><div>Days Weeks</div><div role="grid">grid</div></div></div>')
+  assert.deepEqual(await page.evaluate(chromeRows, [2, 2]), [{ rule: 'M2', element: '[data-list-page]', value: 3, limit: 2 }])
+  await fixture('<div data-list-page><header data-page-header><div data-page-actions><button>A</button><button>B</button><button>C</button>'
+    + '<button aria-haspopup="menu">More</button><button data-help-screen="x">Help</button></div></header><ul><li data-task-id="a">Task</li></ul></div>')
+  assert.deepEqual(await page.evaluate(chromeRows, [2, 2]), [{ rule: 'M2', element: '[data-page-header] actions', value: 3, limit: 2 }])
 })
 
 test('M3 row metadata: five pass, six fail', { skip }, async () => {

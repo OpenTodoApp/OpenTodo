@@ -35,7 +35,7 @@ class HiddenRunTest {
 
     /** #2183: the web app's `backgroundDone(json)` as the shared fixture captured it. */
     @Test fun readsWhetherTheRunsActionFailed() {
-        val text = javaClass.classLoader!!.getResource("bridge/quick-add-notification.json")!!.readText()
+        val text = javaClass.classLoader!!.getResource("fixtures/quick-add-notification.json")!!.readText()
         val done = JSONObject(text).getJSONArray("done")
         assertTrue((0 until done.length()).any { done.getJSONObject(it).getBoolean("failed") })
         for (i in 0 until done.length()) {

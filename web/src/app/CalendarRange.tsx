@@ -1,14 +1,14 @@
-// The Day | Week | Month | Quarter | Plan | Year switch of the Calendar destination (OpenSpec changes
-// ux-overhaul, month-and-timeline-views, planner-view, year-view and quarter-view-and-plan-spans):
+// The Day | Week | Month | Quarter | Plan switch of the Calendar destination (OpenSpec changes
+// ux-overhaul, month-and-timeline-views, planner-view, quarter-view-and-plan-spans; Year left in fewer-destinations D6):
 // one control in each calendar view's page header. Switching keeps the anchor date, so Week of 18 November → Month
 // opens November and Day from there opens the 18th. Below 768 px it is one button
-// with the view's name that opens the six as a menu (phone-calendar-chrome), so it
+// with the view's name that opens the five as a menu (phone-calendar-chrome), so it
 // shares its row with Previous, Today and Next.
 import { useCalendarGo } from './calendar/scope'
 import { t, msg, translatedList } from '../lib/i18n'
 import { DESKTOP_HEADER_QUERY, Icon, Menu, MenuItem, useMediaQuery } from '../ui'
 
-export type CalendarRangeMode = 'day' | 'week' | 'month' | 'quarter' | 'plan' | 'year'
+export type CalendarRangeMode = 'day' | 'week' | 'month' | 'quarter' | 'plan'
 
 const MODES: { mode: CalendarRangeMode; label: string }[] = translatedList([
   { mode: 'day', label: msg('Day') },
@@ -16,7 +16,6 @@ const MODES: { mode: CalendarRangeMode; label: string }[] = translatedList([
   { mode: 'month', label: msg('Month') },
   { mode: 'quarter', label: msg('Quarter') },
   { mode: 'plan', label: msg('Plan') },
-  { mode: 'year', label: msg('Year') },
 ], 'label')
 
 export function CalendarRangeSwitch({ mode, date }: { mode: CalendarRangeMode; date?: string }) {

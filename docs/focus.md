@@ -24,7 +24,7 @@ From a task, Focus starts a session at once (Countdown asks for the length first
 
 ## Which task
 
-Without a task chosen, Focus takes the first open task of **today's focus**, picked in the [Daily check](method/rhythms.md#daily-check). Completing it, or <kbd>n</kbd>, moves on to the next one. **Change task** in the menu finds any open task by name.
+Without a task chosen, Focus takes the first open task of **today's focus**, picked with <kbd>f</kbd> in [Today](method/rhythms.md#todays-focus). Completing it, or <kbd>n</kbd>, moves on to the next one. **Change task** in the menu finds any open task by name.
 
 ## The screen
 

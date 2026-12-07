@@ -77,13 +77,20 @@ export interface StepSpec {
 export interface ActionGroup {
   label?: string
   items: ActionItem[]
+  /** The menu's closing group (Archive and Delete, Merge into and Delete): kept whole, last, with its danger items at its end (menus-one-order). */
+  end?: boolean
 }
 
-/** Danger items always come last: a group of them is moved after every other group. */
+/**
+ * Danger items always come last: a group of them is moved after every other group, or,
+ * when a group is marked `end`, to the end of that group, which is drawn last.
+ */
 export function orderGroups(groups: ActionGroup[]): ActionGroup[] {
   const visible = groups.map((g) => ({ ...g, items: g.items })).filter((g) => g.items.length > 0)
-  const safe = visible.map((g) => ({ ...g, items: g.items.filter((i) => i.tone !== 'danger') })).filter((g) => g.items.length > 0)
+  const safe = visible.map((g) => ({ ...g, items: g.items.filter((i) => i.tone !== 'danger') })).filter((g) => g.items.length > 0 && !g.end)
   const danger = visible.flatMap((g) => g.items.filter((i) => i.tone === 'danger'))
+  const end = visible.find((g) => g.end)
+  if (end) return [...safe, { ...end, items: [...end.items.filter((i) => i.tone !== 'danger'), ...danger] }]
   return danger.length ? [...safe, { items: danger }] : safe
 }
 
@@ -159,7 +166,8 @@ function PickerStep({ picker, onBack, onDone, onConfirm }: { picker: PickerSpec<
   const { title, placeholder, emptyText, renderLeading, onPick, ...cfg } = picker
   return (
     <div className="space-y-1 p-1" data-picker-step>
-      <div className="flex items-center gap-1">
+      {/* On a phone the sheet's own title row holds Back and the title (menus-one-order): one header, not two. */}
+      <div className="flex items-center gap-1 in-data-[overlay=sheet]:hidden">
         <Tooltip label={t('Back')} shortcut="Esc">
           <Button variant="ghost" size="sm" className="touch-target px-1.5 py-1" aria-label={t('Back')} onClick={onBack}>
             <Icon name="arrow-left" />
@@ -181,7 +189,7 @@ function PickerStep({ picker, onBack, onDone, onConfirm }: { picker: PickerSpec<
 function StepFrame({ step, onBack, onDone }: { step: StepSpec; onBack: () => void; onDone: () => void }) {
   return (
     <div className="space-y-1 p-1" data-menu-step>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 in-data-[overlay=sheet]:hidden">
         <Tooltip label={t('Back')} shortcut="Esc">
           <Button variant="ghost" size="sm" className="touch-target px-1.5 py-1" aria-label={t('Back')} onClick={onBack}>
             <Icon name="arrow-left" />
@@ -276,7 +284,8 @@ export function ActionMenu({ label, title, groups, header, trigger, triggerClass
   }, [subItems?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- only when a submenu opens or closes
   return (
     <>
-      <Menu label={label} title={title} kind={current || step ? 'dialog' : 'menu'} align={align} width={width} className="p-1"
+      <Menu label={label} title={current?.title ?? step?.title ?? title} kind={current || step ? 'dialog' : 'menu'} align={align} width={width} className="p-1"
+        onBack={current ? () => setPicker(null) : step ? () => setStep(null) : undefined}
         trigger={trigger ?? <Icon name="ellipsis" />}
         triggerClassName={triggerClassName ?? 'ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-0.5 text-faint'}
         triggerProps={triggerProps}

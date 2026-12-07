@@ -6,7 +6,7 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../lib/db'
-import { createField, createWorkspaceField, liveFields, setFieldValue } from '../lib/fields'
+import { createField, createGlobalField, createWorkspaceField, liveFields, setFieldValue } from '../lib/fields'
 import { createProject, createTask, mutate, resetDeviceId } from '../lib/ops'
 import type { Project, Workspace } from '../lib/types'
 import { click, key, render, waitFor } from '../ui/test-utils'
@@ -195,6 +195,49 @@ describe('workspace fields (workspace-fields)', () => {
     const dialog = () => document.querySelector('[data-testid="fields-dialog"]') as HTMLElement
     await waitFor(() => !!dialog()?.querySelector(`[data-field-def="${client}"] [data-field-clash]`), 'the clash note')
     expect(dialog().querySelector(`[data-field-def="${client}"] [data-field-clash]`)?.textContent).toContain('“Kitchen”')
+  })
+})
+
+describe('global fields (global-fields)', () => {
+  const home: Workspace = { id: 'home', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1' }
+
+  it('lists the global fields first in a project\'s and a workspace\'s dialog, read-only', async () => {
+    await db.workspaces.put(home)
+    const kitchen = await createProject({ name: 'Kitchen' })
+    const billable = await createGlobalField({ name: 'Billable', type: 'checkbox' })
+    const client = await createWorkspaceField(home, { name: 'Client', type: 'text' })
+    await render(<FieldsDialog project={(await db.projects.get(kitchen)) as Project} onClose={() => {}} />)
+    const dialog = () => document.querySelector('[data-testid="fields-dialog"]') as HTMLElement
+    await waitFor(() => !!dialog()?.querySelector(`[data-field-inherited="${client}"]`), 'the workspace field')
+    const groups = [...dialog().querySelectorAll('[data-inherited-fields]')].map((g) => g.getAttribute('data-inherited-fields'))
+    expect(groups).toEqual(['workspace:*', 'workspace:home'])
+    const every = dialog().querySelector('[data-inherited-fields="workspace:*"]') as HTMLElement
+    expect(every.textContent).toContain('For every project')
+    expect(every.querySelector(`[data-field-inherited="${billable}"]`)).not.toBeNull()
+    expect(every.querySelectorAll('button')).toHaveLength(0)
+    expect(dialog().querySelector('[data-inherited-note]')?.textContent).toContain('edited in Settings → Data')
+  })
+
+  it('adds and refuses a clash with a workspace in the dialog of every project', async () => {
+    await db.workspaces.put(home)
+    await createWorkspaceField(home, { name: 'Client', type: 'text' })
+    await render(<FieldsDialog everyProject onClose={() => {}} />)
+    const dialog = () => document.querySelector('[data-testid="fields-dialog"]') as HTMLElement
+    await waitFor(() => !!dialog()?.querySelector('form[aria-label="Add a field"] input'), 'the dialog')
+    expect(dialog().textContent).toContain('Fields of every project')
+    const form = dialog().querySelector('form[aria-label="Add a field"]') as HTMLFormElement
+    const input = form.querySelector('input') as HTMLInputElement
+    await setValue(input, 'Billable')
+    await act(async () => { form.requestSubmit() })
+    await waitFor(() => dialog().querySelectorAll('[data-field-def]').length === 1, 'the added field')
+    expect((await db.fields.toArray()).filter((d) => d.workspace_id === '*').map((d) => d.name)).toEqual(['Billable'])
+    await setValue(input, 'client')
+    await act(async () => { form.requestSubmit() })
+    await waitFor(() => /workspace “Personal” already has a field named “client”/.test(dialog().textContent ?? ''), 'the refusal')
+    expect(document.activeElement).toBe(input)
+    const axe = (await import('axe-core')).default
+    const res = await axe.run(dialog(), { rules: { 'color-contrast': { enabled: false } } })
+    expect(res.violations.map((v) => v.id)).toEqual([])
   })
 })
 

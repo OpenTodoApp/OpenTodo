@@ -44,11 +44,15 @@ const PageDevicePrefix = "page:"
 // OpenSpec automation-rules); they group apart and read as the rule's event.
 const RuleDevicePrefix = "rule:"
 
+// FormDevicePrefix marks a request form's ops (mirrors sync.FormDevicePrefix,
+// OpenSpec desk-forms D5); they group apart like a task page's.
+const FormDevicePrefix = "form:"
+
 // guestDevice reports a device whose ops form their own groups (a guest's, or
 // an automation rule's).
 func guestDevice(device string) bool {
 	return strings.HasPrefix(device, PublicDevicePrefix) || strings.HasPrefix(device, PageDevicePrefix) ||
-		strings.HasPrefix(device, RuleDevicePrefix)
+		strings.HasPrefix(device, RuleDevicePrefix) || strings.HasPrefix(device, FormDevicePrefix)
 }
 
 // Window folds quick consecutive ops by one actor on one entity into one event.

@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	gotoken "go/token"
@@ -82,6 +83,9 @@ var kindSchemas = map[string]schema{
 	"routine_steps":    {"description": "A routine's steps (docs/routines.md)."},
 	"reactions":        {"description": "A comment's reactions: emoji to the ids of the people who reacted."},
 	"theme_doc":        {"description": "A theme document (docs/themes.md)."},
+	"requester":        {"description": "Who opened a desk request: {name, email}, ciphertext on an end-to-end encrypted account, or null."},
+	"form_fields":      {"description": "A request form's fields: [{key, target, label, help?, required?, kind?}] (docs/api.md \"Service desks\")."},
+	"form_presets":     {"description": "What every request from a form starts with: {labels?, section_id?, assignee_id?, priority?, billable?}, or null."},
 }
 
 // kindComponents are the compound value shapes the kinds refer to.
@@ -157,6 +161,54 @@ var requestDefaults = map[string][]string{
 	// appendHandler: an empty id gets a new one.
 	"POST /api/v1/notes/{id}/append":      {"id"},
 	"POST /api/v1/tasks/{id}/note/append": {"id"},
+}
+
+// routeAnswer corrects what the analysis cannot see of one route: a handler
+// that answers 204 through a helper whose other answers it never gives, and
+// its query parameters.
+type routeAnswer struct {
+	// only keeps this top-level field of the analysed answer, required.
+	only     string
+	statuses []string
+	query    []schema
+}
+
+// subprojectsQuery is the `subprojects` switch of a removal
+// (share-sub-projects): true also removes from the sub-projects.
+var subprojectsQuery = schema{"name": "subprojects", "in": "query", "required": false,
+	"description": "`true` also removes from the sub-projects the caller may change, and answers 200 with what it reached; otherwise 204.",
+	"schema":      schema{"type": "boolean"}}
+
+// routeAnswers: removing a member or a group grant answers 204, or 200 with
+// only {subprojects} when the removal included the sub-projects.
+var routeAnswers = map[string]routeAnswer{
+	"DELETE /api/v1/projects/{id}/members/{userId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
+	"DELETE /api/v1/projects/{id}/grants/{groupId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
+}
+
+// withRouteAnswer applies routeAnswers[route] to a route of the surface.
+func withRouteAnswer(route string, r map[string]any) map[string]any {
+	a, ok := routeAnswers[route]
+	if !ok {
+		return r
+	}
+	r = maps.Clone(r)
+	if a.only != "" {
+		res, _ := r["response"].(map[string]any)
+		kept := map[string]any{}
+		for k, v := range res {
+			if k == a.only {
+				kept[k] = strings.TrimSuffix(strings.TrimSuffix(fmt.Sprint(v), "?"), "|null")
+			} else if strings.HasPrefix(k, a.only+".") {
+				kept[k] = v
+			}
+		}
+		r["response"] = kept
+	}
+	if a.statuses != nil {
+		r["statuses"] = a.statuses
+	}
+	return r
 }
 
 // withRequestDefaults marks a route's requestDefaults optional. It reports a

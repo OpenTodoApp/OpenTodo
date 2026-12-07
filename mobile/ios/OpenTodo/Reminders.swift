@@ -55,18 +55,12 @@ final class Reminders {
 
     /// Each entry on its own: one the shell cannot read is left out, never the whole schedule.
     static func parse(_ json: String) -> [Handed] {
-        guard let data = json.data(using: .utf8),
-              let list = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else { return [] }
-        return list.compactMap { item in
-            guard let o = item as? [String: Any],
-                  let id = o["id"] as? String, (1...100).contains(id.count),
-                  let taskId = o["taskId"] as? String, (1...100).contains(taskId.count),
-                  let number = o["fireAt"] as? NSNumber, number.doubleValue >= 0
-            else { return nil }
-            let title = (o["title"] as? String).map { String($0.prefix(200)) }
-            let due = (o["due"] as? String).map { String($0.prefix(100)) }
-            return Handed(id: id, taskId: taskId, fireAt: number.doubleValue, title: title?.isEmpty == false ? title : nil,
-                          urgent: (o["urgent"] as? Bool) == true, due: due?.isEmpty == false ? due : nil)
+        Contract.decodeEach(ShellReminder.self, from: json).compactMap { r in
+            guard (1...100).contains(r.id.count), (1...100).contains(r.taskId.count), r.fireAt >= 0 else { return nil }
+            let title = r.title.map { String($0.prefix(200)) }
+            let due = r.due.map { String($0.prefix(100)) }
+            return Handed(id: r.id, taskId: r.taskId, fireAt: Double(r.fireAt), title: title?.isEmpty == false ? title : nil,
+                          urgent: r.urgent == true, due: due?.isEmpty == false ? due : nil)
         }
     }
 

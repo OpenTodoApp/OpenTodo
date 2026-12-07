@@ -53,6 +53,11 @@ export function useCommandBar() {
       if (overlayDepth() > 0) return false
       quickAdd()
     },
+    // The same popup from every screen (GitHub issue 2133); the screen still gives its defaults.
+    'list.quick-add-bar': () => {
+      if (overlayDepth() > 0) return false
+      show('add')
+    },
   })
   return {
     open, loaded, mode, win, openSearch: () => show('search'), quickAdd, close: () => setOpen(false),

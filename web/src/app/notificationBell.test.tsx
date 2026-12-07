@@ -5,7 +5,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../lib/db'
-import { click, render, waitFor } from '../ui/test-utils'
+import { click, mockFetch, render, waitFor } from '../ui/test-utils'
 import { NotificationBell } from './NotificationBell'
 
 let n = 0
@@ -68,6 +68,23 @@ describe('NotificationBell', () => {
   } as never)
   const bell = () => document.querySelector<HTMLButtonElement>('[data-notifications]')!
 
+  it('Mark all as read clears every notice but an invitation waiting for its answer (#2470)', async () => {
+    const confirmed: string[] = []
+    mockFetch((method, path) => { if (method === 'POST') confirmed.push(path); return {} })
+    for (const id of ['a', 'bb', 'ccc']) await put(id)
+    await db.notifications.put({ id: 'inv', kind: 'member_invitation', createdAt: 1_760_000_000_100, readAt: null,
+      payload: { invitationId: 'i1', actorId: 'alice', actorName: 'Alice', targetKind: 'project', targetName: 'Trip', at: 1 } } as never)
+    const r = await render(<NotificationBell />)
+    await waitFor(() => !!document.querySelector('[data-unread]'))
+    await click(bell())
+    await waitFor(() => !!document.querySelector('[data-mark-all-read]'), 'Mark all as read')
+    await click(document.querySelector('[data-mark-all-read]')!)
+    await waitFor(async () => (await db.notifications.filter((n) => n.readAt === null).toArray()).map((n) => n.id).join() === 'inv', 'only the invitation left')
+    await waitFor(() => !document.querySelector('[data-mark-all-read]'), 'the button gone')
+    await waitFor(() => confirmed.length === 3, 'each read confirmed with the server')
+    await r.unmount()
+  })
+
   it('One notification: an accent dot, no number, "Notifications, 1 unread"', async () => {
     await put('n1')
     const r = await render(<NotificationBell />)
@@ -81,19 +98,19 @@ describe('NotificationBell', () => {
     await r.unmount()
   })
 
-  it('Several notifications: "3" in a small accent count, never red, then "2" after reading one', async () => {
+  it('Several notifications: still one accent dot, never a filled count; the name says 3, then 2 after reading one', async () => {
     await put('n1'); await put('n22'); await put('n333')
     const r = await render(<NotificationBell />)
-    await waitFor(() => bell().querySelector('[data-unread]')?.textContent === '3', 'a count of 3')
+    await waitFor(() => bell().querySelector('[data-unread]')?.getAttribute('data-unread') === '3', 'three unread')
     const mark = bell().querySelector('[data-unread]')!
-    expect(mark.textContent).toBe('3')
+    expect(mark.hasAttribute('data-dot')).toBe(true)
+    expect(mark.textContent).toBe('')
     expect(mark.className).toContain('bg-accent')
     expect(mark.className).not.toContain('danger')
     expect(bell().getAttribute('aria-label')).toBe('Notifications, 3 unread')
     await db.notifications.update('n1', { readAt: Date.now() })
-    await waitFor(() => bell().querySelector('[data-unread]')?.textContent === '2', 'a count of 2')
-    expect(bell().querySelector('[data-unread]')!.textContent).toBe('2')
-    expect(bell().getAttribute('aria-label')).toBe('Notifications, 2 unread')
+    await waitFor(() => bell().getAttribute('aria-label') === 'Notifications, 2 unread', 'two unread')
+    expect(bell().querySelector('[data-unread]')!.textContent).toBe('')
     await r.unmount()
   })
 

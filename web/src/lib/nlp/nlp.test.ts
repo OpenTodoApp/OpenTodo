@@ -163,8 +163,8 @@ describe('attribute tokens', () => {
 describe('vocabularies', () => {
   const codes = Object.keys(VOCABULARIES)
 
-  it('bundles en, de, fr, it, es, pt, nl, tr and pl', () => {
-    expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'tr'])
+  it('bundles en, de, fr, it, es, pt, nl, tr, pl and ru', () => {
+    expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'tr'])
   })
 
   it('every vocabulary defines the same keys and table shapes', () => {
@@ -218,6 +218,9 @@ describe('date phrases (English)', () => {
     ['today', '2026-10-09'],
     ['tonight', '2026-10-09'],
     ['tomorrow', '2026-10-10'],
+    ['tod', '2026-10-09'],
+    ['tdy', '2026-10-09'],
+    ['tmr', '2026-10-10'],
     ['tmrw', '2026-10-10'],
     ['day after tomorrow', '2026-10-11'],
     ['Monday', '2026-10-12'],
@@ -579,7 +582,7 @@ describe('parse: energy (task-energy D4)', () => {
 describe('parse: precedence and passthrough', () => {
   it('no match passes the line through, whitespace collapsed', () => {
     const r = parse('  Buy   oat milk  ', ctx())
-    expect(r).toEqual({ title: 'Buy oat milk', due: null, dueTimeOnly: false, deadline: null, start: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], chips: [], unmatched: [] })
+    expect(r).toEqual({ title: 'Buy oat milk', due: null, dueTimeOnly: false, deadline: null, start: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], assigneeId: null, chips: [], unmatched: [] })
   })
 
   it('first match of each attribute wins; later ones stay in the title', () => {

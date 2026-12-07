@@ -38,9 +38,11 @@ Choose **Hide briefing** in the menu (<kbd>…</kbd>) of Today or Upcoming, or t
 
 Once you have completed the last task, or [closed the day](method/rhythms.md#close-the-day), it reads **All done for today.** and tells you how tomorrow starts: "Tomorrow starts with 4 tasks; the first is Standup at 9:30 AM." On a day with nothing planned and nothing done it reads **Nothing is planned for today.** instead.
 
-## Upcoming and the Daily check
+## Upcoming
 
-Upcoming's briefing counts the tasks of the next seven days, names the days that are already full (or says every day still has room), and says how tomorrow starts. The [Daily check](method/rhythms.md#daily-check) opens with the same sentence as Today.
+Upcoming's briefing counts the tasks of the next seven days, names the days that are already full (or says every day still has room), and says how tomorrow starts.
+
+If you closed yesterday with [a line for tomorrow](method/rhythms.md#close-the-day), Today shows it after the briefing, under **Yesterday’s line**, until you close today.
 
 ## Where it comes from
 

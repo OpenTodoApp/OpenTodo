@@ -176,7 +176,7 @@ jobs:
     environment: web-signing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -274,7 +274,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && needs.web-build.result != 'cancelled' && needs.changes.outputs.code == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       # Node for the web build on pull requests and the sync client contract tests below.
@@ -366,7 +366,7 @@ jobs:
       GOFLAGS: -buildvcs=false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -383,7 +383,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: web
       # The library only: the image's browsers (PLAYWRIGHT_BROWSERS_PATH) match its version.
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       # Below 768 px the run has the phone screens (OpenSpec phone-ui-only), and fails when a
       # screen has neither the phone header nor a phone screen.
       - name: Run the layout check against a fresh server
@@ -393,18 +393,14 @@ jobs:
           WIDTHS: ${{ matrix.widths }}
           OPENTODO_LANG: ${{ matrix.lang }}
           SHARD: ${{ matrix.shard }}
-        run: |
-          OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-          for i in $(seq 1 30); do curl -fsS localhost:8080/healthz >/dev/null && break; sleep 0.5; done
-          node scripts/e2e-layout.mjs layout-report
+        # The script starts bin/opentodo on a fresh data directory itself (scripts/lib/harness.mjs).
+        run: node scripts/e2e-layout.mjs layout-report
       # The safe-area check (GitHub issue 973): every screen and overlay as the installed app
       # on a phone with a Dynamic Island, portrait and landscape, insets emulated.
       - name: Safe-area check against a fresh server
         if: ${{ matrix.safearea }}
-        run: |
-          OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
-          for i in $(seq 1 30); do curl -fsS localhost:8080/healthz >/dev/null && break; sleep 0.5; done
-          node scripts/e2e-safe-area.mjs layout-report
+        # The script starts bin/opentodo on a fresh data directory itself (scripts/lib/harness.mjs).
+        run: node scripts/e2e-safe-area.mjs layout-report
       # What `make e2e` runs (the image has no make).
       - name: End-to-end (two devices, offline sync, offline start, inbox triage, saved views)
         if: ${{ matrix.e2e }}
@@ -442,7 +438,7 @@ jobs:
       GOFLAGS: -buildvcs=false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -458,7 +454,7 @@ jobs:
       # axe-core (web devDependency).
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - name: Measurement tests (fixtures in Chromium)
         if: matrix.shard == 1
         run: node --test scripts/ux-audit/measure.test.mjs
@@ -498,7 +494,7 @@ jobs:
       # axe-core for the accessibility checks (web devDependency).
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       - run: node scripts/e2e-docs.mjs docs-report
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -523,7 +519,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -598,7 +594,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
       # axe-core (a web devDependency) for the check; the workbench comes built.
       - run: npm ci --no-audit --no-fund
         working-directory: web
@@ -632,7 +628,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm i -g --no-audit --no-fund playwright@1.56.1 @playwright/test@1.56.1
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)" @playwright/test@"$(cat .playwright-version)"
       # The workbench comes built; nothing here reads web's node_modules.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -671,7 +667,7 @@ jobs:
         include: ${{ fromJSON(needs.changes.outputs.full != 'true' && '[{"goos":"linux","goarch":"amd64"}]' || '[{"goos":"linux","goarch":"amd64"},{"goos":"linux","goarch":"arm64"},{"goos":"darwin","goarch":"amd64"},{"goos":"darwin","goarch":"arm64"},{"goos":"windows","goarch":"amd64","ext":".exe"},{"goos":"windows","goarch":"arm64","ext":".exe"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: Toolchain matches go.mod (patched release toolchain)
@@ -747,7 +743,7 @@ jobs:
             web/package-lock.json
             obsidian/package-lock.json
             obsidian/review/package-lock.json
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - run: npm ci --no-audit --no-fund
@@ -845,7 +841,23 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: mobile/android
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          # The kit gallery's photographs (native-kit 4.1): KitGalleryShots writes them on the emulator.
+          script: |
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest; s=$?; adb pull /data/local/tmp/kit-gallery app/build/kit-gallery; exit $s
+      - name: Kit gallery contact sheet (Android)
+        if: ${{ !cancelled() && hashFiles('mobile/android/app/build/kit-gallery/*.png') != '' }}
+        run: |
+          echo "### Kit gallery (Android): contact-sheet.png in the kit-gallery-android artifact" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/contact-sheet.mjs mobile/android/app/build/kit-gallery mobile/android/app/build/kit-gallery/contact-sheet.png >> "$GITHUB_STEP_SUMMARY"
+          # native-chrome-android 3.1: FrameTimingTest's launch figures.
+          if [ -f mobile/android/app/build/kit-gallery/frame-timing.txt ]; then echo "### Native frame timing (emulator)" >> "$GITHUB_STEP_SUMMARY"; cat mobile/android/app/build/kit-gallery/frame-timing.txt >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Kit gallery (Android)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit-gallery-android
+          path: mobile/android/app/build/kit-gallery/
+          retention-days: 14
       - name: Keep the emulator snapshot (main only)
         if: success() && steps.avd-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -999,6 +1011,19 @@ jobs:
           echo "booted in $(( $(date +%s) - start )) s"
       - name: Unit tests, device build and the dependency check (make ios)
         run: make ios
+      # The kit gallery's photographs (native-kit 4.2): KitGalleryShots writes them during the tests.
+      - name: Kit gallery contact sheet (iOS)
+        if: ${{ !cancelled() && hashFiles('mobile/ios/build/kit-gallery/*.png') != '' }}
+        run: |
+          echo "### Kit gallery (iOS): contact-sheet.png in the kit-gallery-ios artifact" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/contact-sheet.mjs mobile/ios/build/kit-gallery mobile/ios/build/kit-gallery/contact-sheet.png >> "$GITHUB_STEP_SUMMARY"
+      - name: Kit gallery (iOS)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit-gallery-ios
+          path: mobile/ios/build/kit-gallery/
+          retention-days: 14
       # A failed test's screenshots and its accessibility snapshot, which the log does not
       # carry (open the .xcresult in Xcode): xcodebuild writes the bundle under the derived data.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1044,7 +1069,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -1103,7 +1128,7 @@ jobs:
       - name: Vulnerability scan (fails on critical findings that have a fix)
         id: scan
         continue-on-error: true
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: opentodo:ci
           fail-build: true
@@ -1112,7 +1137,7 @@ jobs:
           output-format: table
       - name: Vulnerability scan, second attempt
         if: steps.scan.outcome == 'failure'
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: opentodo:ci
           fail-build: true
@@ -1124,7 +1149,7 @@ jobs:
           node-version: 24
       - name: Smoke test the built image like Coolify starts it
         run: node scripts/coolify-template-check.mjs --smoke --image opentodo:ci
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       # The web app the image serves matches its file list, downloaded as a browser
@@ -1221,7 +1246,7 @@ jobs:
             type=gha,scope=image-amd64
             type=gha,scope=image-release
           cache-to: type=gha,mode=max,scope=image-release
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the image digest (keyless)
         env:
           IMAGE: ghcr.io/${{ github.repository }}

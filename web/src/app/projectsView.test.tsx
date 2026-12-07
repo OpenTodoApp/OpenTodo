@@ -74,6 +74,7 @@ describe('All projects page', () => {
 })
 
 
+// Without archived projects there are no tabs, only the active list (header-diet).
 const archivedTab = (root: ParentNode) => [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((b) => b.textContent!.startsWith('Archived'))!
 
 describe('Archived projects list', () => {
@@ -129,6 +130,7 @@ describe('Archived projects list', () => {
 
   it('a link to #archived while the page is open selects the Archived tab', async () => {
     history.replaceState(null, '', '/projects')
+    await archiveProject(await createProject({ name: 'Old' }))
     const r = await render(<ProjectsView />)
     await waitFor(() => !!archivedTab(r.container), 'the tabs')
     expect(archivedTab(r.container).getAttribute('aria-selected')).toBe('false')
@@ -165,7 +167,7 @@ describe('All projects table', () => {
     await waitFor(() => r.container.querySelector(`[data-projects-row="${work}"]`)!.textContent!.includes('50% done'))
     expect(cell(r.container, reno, '[data-next-due]')!.getAttribute('data-next-due')).toBe('late')
     expect(cell(r.container, work, '[data-next-due]')!.getAttribute('data-next-due')).toBe('')
-    expect(r.container.querySelector('[data-health-note]')!.textContent).toMatch(/worked out on your device/)
+    expect(r.container.querySelector('[data-health-note]')).toBeNull() // no footnote under the table (quiet-interface)
     await r.unmount()
   })
 

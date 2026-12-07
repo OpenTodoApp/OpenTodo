@@ -13,7 +13,6 @@
 // the side shown has a theme other than OpenTodo's, the accent comes from that theme
 // and the tiles are not offered (D7).
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { readMethodMode } from '../lib/method/mode'
 import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
@@ -33,6 +32,7 @@ import { deadlineDatesOn, setDeadlineDates } from '../lib/deadlineDates'
 import { fullTitlesOn, setFullTitles } from '../lib/fullTitles'
 import { canVibrate } from './motion'
 import { canSetZoom, setAllowZoom, useAllowZoom } from '../lib/touchZoom'
+import { requestFrameSetting, useFrameState } from './nativeFrame'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
@@ -55,8 +55,7 @@ const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), pa
 
 /** The destinations of the sidebar's More group, as the switches name them (app-shell "Sidebar structure"). */
 export const PROMOTABLE_LABEL = translatedMap<Promotable>({
-  loop: msg('Loop home'), next: msg('Next actions'), waiting: msg('Waiting'),
-  anytime: msg('Anytime'), someday: msg('Someday'), assigned: msg('Assigned to me'), completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'), habits: msg('Habits'),
+  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'), habits: msg('Habits'),
 })
 
 export interface AppearanceViewProps {
@@ -78,6 +77,8 @@ export interface AppearanceViewProps {
   completionSound?: { on: boolean; onChange: (on: boolean) => void }
   /** The pinch-zoom switch, only on a touch device (design-system "Fields never zoom the screen on touch", #1386). */
   zoom?: { on: boolean; onChange: (on: boolean) => void }
+  /** Native screens (native-chrome-android D3), only in an app that offers the native frame; this device only. */
+  nativeScreens?: { on: boolean; onChange: (on: boolean) => void }
   /** This device's text size (text-size, #1414): Default follows the device. */
   textSize?: { value: TextSize; onChange: (v: TextSize) => void }
   /** The theme of each side (theme-engine D14): the lists to show and writing a choice. */
@@ -132,9 +133,9 @@ function TilePreview() {
   )
 }
 
-const TILE = 'flex w-28 shrink-0 snap-start flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto'
+const TILE = 'flex min-w-0 flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
 
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, textSize, themes }: AppearanceViewProps) {
+export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -151,8 +152,8 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       <div className="py-3" id="appearance-theme" tabIndex={-1} data-setting-row="appearance-theme">
         <p id="appearance-theme-label" className="mb-2 text-body font-medium text-default">{rowCopy('appearance', 'theme').label}</p>
         {themes?.accentFromTheme ? <p className="text-meta text-muted" data-accent-from-theme>{t('From the theme')}</p> : (
-        <div role="radiogroup" aria-labelledby="appearance-theme-label" data-appearance-themes data-scroll-x
-          className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0">
+        <div role="radiogroup" aria-labelledby="appearance-theme-label" data-appearance-themes
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {ACCENTS.map((a, i) => {
             const on = value.accent === a.id
             return (
@@ -228,12 +229,16 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
         <SettingRow id="appearance-zoom" {...rowCopy('appearance', 'zoom')} htmlFor="appearance-zoom-switch"
           control={<Switch id="appearance-zoom-switch" checked={zoom.on} onChange={zoom.onChange} label={t('Allow pinch zoom')} hideLabel />} />
       )}
+      {nativeScreens && (
+        <SettingRow id="appearance-native-screens" {...rowCopy('appearance', 'nativeScreens')} htmlFor="appearance-native-screens-switch"
+          control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens (beta)')} hideLabel />} />
+      )}
     </SettingsSection>
   )
 }
 
 /** The fixed primary destinations, as the destination list names them. */
-const FIXED_LABEL = translatedMap<(typeof FIXED_DESTINATIONS)[number]>({ inbox: msg('Inbox'), today: msg('Today'), upcoming: msg('Upcoming'), calendar: msg('Calendar') })
+const FIXED_LABEL = translatedMap<(typeof FIXED_DESTINATIONS)[number]>({ inbox: msg('Inbox'), today: msg('Today'), upcoming: msg('Upcoming'), anytime: msg('Anytime'), calendar: msg('Calendar'), views: msg('Views') })
 const destinationLabel = (id: DestinationId): string => ((FIXED_DESTINATIONS as readonly string[]).includes(id) ? FIXED_LABEL[id as (typeof FIXED_DESTINATIONS)[number]] : PROMOTABLE_LABEL[id as Promotable])
 const COUNTS_LABEL = translatedMap<SidebarCounts>({ today: msg('Inbox and Today'), all: msg('Every list') })
 
@@ -352,6 +357,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
   const row = usePrefsRow()
   const value = readAppearance(row)
   const allowZoom = useAllowZoom()
+  const frame = useFrameState()
   const textSize = useTextSize()
   const values = useCustomValues(value.custom)
   const catalogue = useCatalogue()
@@ -368,6 +374,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
     haptics={canVibrate() ? { on: hapticsPrefOn(row), onChange: (on) => act(setHapticsPref(on)) } : undefined}
     completionSound={canPlayCompletionSound() ? { on: completionSoundOn(row), onChange: (on) => act(setCompletionSound(on)) } : undefined}
     zoom={canSetZoom() ? { on: allowZoom, onChange: setAllowZoom } : undefined}
+    nativeScreens={frame.available ? { on: frame.setting, onChange: requestFrameSetting } : undefined}
     textSize={{ value: textSize, onChange: setTextSize }} />
 }
 
@@ -380,7 +387,7 @@ export function SidebarSection() {
   const habits = useHabitsEnabled()
   // Nor a destination of a feature the current workspace has off (workspace-feature-switches D4).
   const on = useFeatures()
-  return <SidebarView promoted={value.sidebar ?? []} arranged={readMethodMode(row) === 'first'} onPromote={(id, on) => act(setPromoted(row, id, on))}
+  return <SidebarView promoted={value.sidebar ?? []} onPromote={(id, on) => act(setPromoted(row, id, on))}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
     order={destinationsIn(destinationOrder(row), on).filter((id) => habits || id !== 'habits')} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }

@@ -85,16 +85,25 @@ describe('energy on the task page', () => {
     await flush()
     return r
   }
-  it('offers Set energy while on and unset; hides it while off; shows a value either way', async () => {
+  it('offers Energy in Add while on and unset; not while off; shows a value either way', async () => {
     const plain = await createTask({ title: 'Plain' })
+    const addItems = async (r: Awaited<ReturnType<typeof page>>) => {
+      await click(r.container.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup="menu"]')!)
+      const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
+      await key(document.activeElement!, 'Escape')
+      return items
+    }
     let r = await page(plain)
     expect(r.container.querySelector('[data-fact="energy"]')).toBeNull()
+    expect((await addItems(r)).some((l) => l.startsWith('Energy'))).toBe(false)
     await r.unmount()
     await setEnergyLevels(true)
     await waitFor(async () => (await db.userPrefs.toArray()).length > 0, 'the preference')
     r = await page(plain)
-    await waitFor(() => !!r.container.querySelector('[data-fact="energy"]'), 'the Energy fact')
-    expect(visibleText(r.container.querySelector('[data-fact="energy"]')!)).toContain('Set energy')
+    await waitFor(() => !!r.container.querySelector('[data-add-property]'), 'Add')
+    // Unset, it is an item of Add, not a row (task-facts-set-only).
+    expect(r.container.querySelector('[data-fact="energy"]')).toBeNull()
+    await waitFor(async () => (await addItems(r)).some((l) => l.startsWith('Energy')), 'Energy in Add')
     await r.unmount()
     const set = await createTask({ title: 'Set', energy: 'low' })
     r = await page(set, true)

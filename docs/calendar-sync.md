@@ -67,6 +67,10 @@ At the next check after a change, the events OpenTodo wrote for tasks that left 
 
 To keep Work, Home and Trip in calendars of their own, open the connection's **Calendars**, choose **A calendar per project** under **Write to**, and pick a calendar for each project. A sub-project follows its parent unless it has a calendar of its own, and tasks without a matched project go to the calendar above. OpenTodo never creates calendars: make them in the calendar app first, then choose **Check now** so they show up. Moving a task to another project in OpenTodo moves its event at the next check. Moving an event to another calendar in the calendar app is read like deleting it from its calendar.
 
+### Calendar colours
+
+Calendars shown in Day and Week take their colour from the calendar service. To pick your own, open the connection's **Calendars** and choose a colour beside each calendar under **Also show in Day and Week**; **From the calendar** goes back to the service's. Your choice stays when the connection syncs again. A calendar the service gives no colour, such as Google's over CalDAV, gets a colour of its own instead of grey.
+
 ## Connect Google Calendar
 
 With a Google client set up by the server owner, choose **Connect Google**. Google asks you to sign in and to allow OpenTodo to see and edit your calendars, then sends you back to the panel to choose the calendars. Leave the calendar permission ticked: without it Google gives OpenTodo nothing to sync. You can remove the access at any time at myaccount.google.com/permissions; the connection then asks you to **Reconnect**.

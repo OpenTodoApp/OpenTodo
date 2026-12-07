@@ -95,16 +95,9 @@ function Drawer() {
   )
 }
 
-/** Companion (or Lists): Calendar first, since the tab bar holds Today, Inbox and Upcoming. */
+/** Every mode (fewer-destinations D7): Anytime, Calendar and Views, since the tab bar holds Today, Inbox and Upcoming. */
 export const DrawerCompanion: StoryObj = {
   name: 'Drawer (Companion)',
   ...withSeed(async () => { await seedInbox(); await setMethodMode('companion') }),
-  render: () => <Drawer />,
-}
-
-/** Open Loops first: Loop home, Next, Waiting and Review. */
-export const DrawerOpenLoopsFirst: StoryObj = {
-  name: 'Drawer (Open Loops first)',
-  ...withSeed(async () => { await seedInbox(); await setMethodMode('first') }),
   render: () => <Drawer />,
 }

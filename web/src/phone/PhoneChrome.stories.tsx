@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { createTask, updateTask } from '../lib/ops'
 import { LabelsView } from '../app/LabelsView'
-import { NextView } from '../app/method/MethodListView'
+import { NextActions as AnytimeNextActions } from '../app/method/MethodListView'
 import { navigate } from '../app/router'
 import { seedInbox, seeded, withSeed } from '../app/stories/fixtures'
 import { PhoneChrome } from './PhoneChrome'
@@ -21,10 +21,10 @@ async function seedNext() {
   await createTask({ title: 'Sort the photo archive', project_id: seeded.home })
 }
 
-export const Next: StoryObj = {
-  name: 'Next, with phone rows',
-  ...withSeed(async () => { await seedNext(); navigate({ view: 'next' }) }),
-  render: () => <PhoneFrame><StoryScroller chrome><PhoneChrome onMenu={noop}><NextView /></PhoneChrome></StoryScroller><StoryChrome /></PhoneFrame>,
+export const NextActions: StoryObj = {
+  name: 'Anytime next actions, with phone rows',
+  ...withSeed(async () => { await seedNext(); navigate({ view: 'anytime', first: true }) }),
+  render: () => <PhoneFrame><StoryScroller chrome><PhoneChrome onMenu={noop}><AnytimeNextActions /></PhoneChrome></StoryScroller><StoryChrome /></PhoneFrame>,
 }
 
 export const Labels: StoryObj = {

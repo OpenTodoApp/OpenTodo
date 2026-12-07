@@ -21,12 +21,12 @@ With nothing typed, the box lists what you can do right now (for the selected ta
 
 ## Four modes
 
-**Search**, **Add**, **Commands** and **Ask** (when the assistant is on) switch what the box does: the strip at the bottom names their first characters, and a phone shows buttons. <kbd>+</kbd> adds a task with [quick add](quick-add.md#in-the-command-bar), <kbd>></kbd> lists commands and <kbd>?</kbd> asks the assistant; typing it again returns to Search. <kbd>Esc</kbd> returns to Search first. The last search result is always **Add "…" as a task**; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> picks it. On screens without a quick add, <kbd>q</kbd> opens the box in Add mode.
+**Search**, **Add**, **Commands** and **Ask** (when the assistant is on) switch what the box does: type the first character, or tap the buttons on a phone. <kbd>+</kbd> adds a task with [quick add](quick-add.md#in-the-command-bar), <kbd>></kbd> lists commands and <kbd>?</kbd> asks the assistant; typing it again returns to Search. <kbd>Esc</kbd> returns to Search first. The last search result is always **Add "…" as a task**; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> picks it. On screens without a quick add, <kbd>q</kbd> opens the box in Add mode.
 
 ## What it finds
 
 - **Tasks**, by title and by the text of their notes. Open tasks come first; completed ones are marked. Deleted tasks never show up. Picking a task opens its project with the task's panel open.
-- **Projects** (archived ones are marked), **labels**, **saved views and dashboards**, and the **Settings** sections you can see.
+- **Projects** (archived ones come last, marked), **labels**, **saved views and dashboards**, and the **Settings** sections you can see.
 
 Matching ignores case and accents and finds words by their start or by letters in order: `cafe` finds *Café*, `rp` finds *Renew passport*. Exact matches come first; among equal matches, what you picked often on this device comes first. At most 50 results are listed; keep typing to narrow them down.
 
