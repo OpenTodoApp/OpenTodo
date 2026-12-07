@@ -36,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -113,12 +115,20 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
-                        is TodayItem.Tiles -> Tiles(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
-                        is TodayItem.Card -> CardRow(item.card, m) { item.card.route?.let(surface::open) }
-                        is TodayItem.Heading -> Heading(item, m, surface)
+                        is TodayItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
+                        is TodayItem.Card -> if (item.card.kind == TodayModel.BRIEFING) {
+                            // On the phone the briefing is the header's line, under the date (ListHeader).
+                            BasicText(item.card.title, m.padding(start = 4.dp, bottom = 16.dp), style = kit.text(Tokens.Type.PROSE, "muted"))
+                        } else CardRow(item.card, m) { item.card.route?.let(surface::open) }
+                        is TodayItem.Heading -> GroupHeading(
+                            item.section, item.open, m,
+                            onToggle = { surface.toggle(item.section.id, folded = item.section.folded == true, open = item.open) },
+                            onAction = { item.section.actions?.firstOrNull()?.let { surface.act(it) } },
+                            onMenu = { surface.openMenu(TodayMenu.Section(item.section)) },
+                        )
                         is TodayItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
                         is TodayItem.Row -> SwipeRow(
-                            item.row, m,
+                            item.row, m, rowShape(item.first, item.last), divider = !item.first,
                             onCheck = { ask ->
                                 haptic(if (ask == Check.Ask.COMPLETE) "success" else "tick")
                                 item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
@@ -142,7 +152,9 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
                 }
             }
         }
-        PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), trailing = {
+        PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
+            view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
+        }, trailing = {
             if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(TodayMenu.Header) }
         })
         surface.toast?.let { t ->
@@ -155,6 +167,10 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
             is TodayMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
                 surface.act(a, m.section)
+            }
+            is TodayMenu.Section -> ActionSheet(m.section.actionsLabel ?: m.section.title ?: "", m.section.actions.orEmpty(), onDismiss = { surface.closeMenu() }) { a ->
+                surface.closeMenu()
+                surface.act(a)
             }
             TodayMenu.Header -> if (view != null) ActionSheet(view.title, view.menu, onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
@@ -187,6 +203,8 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
 private fun SwipeRow(
     row: ShellRowView,
     modifier: Modifier,
+    shape: androidx.compose.ui.graphics.Shape,
+    divider: Boolean,
     onCheck: (Check.Ask) -> Unit,
     onOpen: () -> Unit,
     onHold: () -> Unit,
@@ -218,7 +236,7 @@ private fun SwipeRow(
             .zIndex(if (lift != null) 1f else 0f)
             .graphicsLayer {
                 translationY = lift ?: 0f
-                if (lift != null) { shadowElevation = 8.dp.toPx(); shape = RoundedCornerShape(Tokens.Radius.CONTROL.dp) }
+                if (lift != null) { shadowElevation = 8.dp.toPx(); this.shape = shape }
             }
             .pointerInput(row.id, reorderable) {
                 awaitEachGesture {
@@ -240,7 +258,7 @@ private fun SwipeRow(
                     }
                 }
             }
-            .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .clip(shape)
             .draggable(
                 rememberDraggableState { d ->
                     val next = travel[0] + d
@@ -274,65 +292,15 @@ private fun SwipeRow(
                 BasicText(doing?.label ?: "", style = kit.text(Tokens.Type.META, "onAccent").copy(fontWeight = FontWeight.Medium).let { s -> if (abs(o) >= reveal) s else s.copy(color = s.color.copy(alpha = 0.7f)) })
             }
         }
-        Box(Modifier.graphicsLayer { translationX = offset.value }.background(kit.color(if (held) "selected" else "canvas"))) {
+        val card = cardColor()
+        val hairline = kit.color("borderSoft")
+        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
+            // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
+            .drawBehind { if (divider) drawLine(hairline, Offset(48.dp.toPx(), 0f), Offset(size.width, 0f), 1f) }) {
             TaskRow(rowModel(row), onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
         }
     }
 }
-
-@Composable
-private fun Heading(item: TodayItem.Heading, modifier: Modifier, surface: TodaySurface) {
-    val s = item.section
-    val action = s.actions?.firstOrNull()
-    Column(modifier.padding(top = 12.dp).clickable(remember { MutableInteractionSource() }, indication = null) {
-        surface.toggle(s.id, folded = s.folded == true, open = item.open)
-    }) {
-        SectionHeader(
-            s.title ?: "",
-            count = s.count?.toInt(),
-            action = if (item.open) action?.label else null,
-            onAction = { action?.let { surface.act(it) } },
-        )
-    }
-}
-
-/** The glance's tiles in one row (phone-delight D10): each a button with its words. */
-@Composable
-private fun Tiles(tiles: List<ShellListTile>, modifier: Modifier, onTap: (ShellListTile) -> Unit) {
-    val kit = Kit.current
-    // At a large font scale three tiles side by side cut their words: they stack, whole (2.5).
-    val stacked = LocalDensity.current.fontScale > STACK_SCALE
-    @Composable
-    fun Tile(t: ShellListTile, m: Modifier) {
-        Column(
-            m.heightIn(min = 56.dp)
-                .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-                .background(kit.color("surface"))
-                .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onTap(t) }
-                .semantics(mergeDescendants = true) { contentDescription = t.a11y }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            val lines = if (stacked) 2 else 1
-            BasicText(t.label, style = kit.text(Tokens.Type.HINT, if (t.kind == "late") "danger" else "muted"), maxLines = lines, overflow = TextOverflow.Ellipsis)
-            val value = t.detail?.let { d -> if (t.value.isEmpty()) d else "${t.value} $d" } ?: t.value
-            BasicText(value, style = kit.text(Tokens.Type.BODY, "textStrong").copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"), maxLines = lines, overflow = TextOverflow.Ellipsis)
-        }
-    }
-    if (stacked) {
-        Column(modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (t in tiles) Tile(t, Modifier.fillMaxWidth())
-        }
-    } else {
-        Row(modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (t in tiles) Tile(t, Modifier.weight(1f))
-        }
-    }
-}
-
-/** Above this font scale the tiles stack. */
-private const val STACK_SCALE = 1.3f
 
 /** A part that stays web (design D4) as a compact card: its title and summary; a tap opens it. */
 @Composable

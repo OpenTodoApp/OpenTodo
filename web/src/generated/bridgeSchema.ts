@@ -534,6 +534,10 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 6
       },
+      "actionsLabel": {
+        "type": "string",
+        "maxLength": 60
+      },
       "tone": {
         "$ref": "#/$defs/ShellListTone"
       },
@@ -568,6 +572,10 @@ export const DEFS: Record<string, Node> = {
       "detail": {
         "type": "string",
         "maxLength": 500
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 100
       },
       "done": {
         "type": "integer"
@@ -677,6 +685,10 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 120
       },
       "syncing": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "drawer": {
         "type": "string",
         "maxLength": 60
       }

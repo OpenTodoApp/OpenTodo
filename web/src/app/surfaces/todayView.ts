@@ -16,6 +16,8 @@ import { HUES, hueFor } from '../../ui'
 import { factsOf, shownTitle } from '../../phone/rowModel'
 import { briefingHead } from '../Briefing'
 import { routePath } from '../router'
+import { formatMinutes } from '../../lib/duration'
+import { minutesUntil } from '../../phone/components/TodayGlance'
 
 /** Rows a section sends at most; the rest are counted in `more` (design, risks: large Todays). */
 export const SECTION_PAGE = 200
@@ -45,6 +47,8 @@ export interface TodayInput {
   /** The day order's groups take a reorder (day-manual-order); Today grouped by project keeps its own. */
   reorderable: (group: ListGroup) => boolean
   glance: Glance
+  /** The minute the glance was taken at, for Up next's "in 47m" (absent: no such note). */
+  now?: number
   /** The person's time format, for Up next. */
   formatTime: (hhmm: string) => string
   briefing: Briefing | null
@@ -122,7 +126,7 @@ function sectionOf(g: ListGroup, input: TodayInput): ShellListSection {
     ...(g.heading ? { count } : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
     ...(folded ? { folded: true } : {}),
-    ...(earlier ? { tone: 'danger' as const, actions: earlierActions(g.rows.filter((r) => !r.contextual).map((r) => r.task.id), input.today) } : {}),
+    ...(earlier ? { tone: 'danger' as const, actionsLabel: t('Reschedule'), actions: earlierActions(g.rows.filter((r) => !r.contextual).map((r) => r.task.id), input.today) } : {}),
     ...(g.key === 'done' ? { actions: [{ id: 'win', label: t('Log a win'), icon: 'plus', task: intent('sheet', [], { sheet: 'win' }) }] } : {}),
     ...(g.hint ? { hint: g.hint } : {}),
   }
@@ -135,9 +139,13 @@ function tilesOf(g: Glance, input: TodayInput): ShellListTile[] {
   if (g.next && g.open > 1) {
     const time = g.next.due?.time
     const title = shownTitle(g.next)
-    tiles.push({ kind: 'next', label: t('Up next'), value: time ? input.formatTime(time) : '', detail: title, route: routePath({ view: 'task', id: g.next.id }), a11y: [t('Up next'), time && input.formatTime(time), title].filter(Boolean).join(', ') })
+    const soon = time && input.now !== undefined ? minutesUntil(time, input.now) : null
+    const note = soon !== null && soon > 0 ? t('in {time}', { time: formatMinutes(soon) }) : undefined
+    tiles.push({ kind: 'next', label: t('Up next'), value: time ? input.formatTime(time) : '', detail: title, ...(note ? { note } : {}), route: routePath({ view: 'task', id: g.next.id }), a11y: [t('Up next'), time && input.formatTime(time), note, title].filter(Boolean).join(', ') })
   }
-  tiles.push({ kind: 'done', label: t('Done today'), value: `${g.done}/${g.total}`, done: g.done, total: g.total, ...(g.done > 0 ? { section: 'done' } : {}), a11y: `${t('Done today')}, ${g.done}/${g.total}` })
+  // The card's "2 left" when Late does not share its row (TodayGlance).
+  const left = Math.max(0, g.total - g.done)
+  tiles.push({ kind: 'done', label: t('Done today'), value: `${g.done}/${g.total}`, done: g.done, total: g.total, ...(!g.late && left > 0 ? { note: t('{n} left', { n: left }) } : {}), ...(g.done > 0 ? { section: 'done' } : {}), a11y: `${t('Done today')}, ${g.done}/${g.total}` })
   if (g.late > 0) tiles.push({ kind: 'late', label: t('Late'), value: String(g.late), section: 'earlier', a11y: `${t('Late')}, ${g.late}` })
   return tiles
 }
@@ -156,7 +164,7 @@ function cardsOf(input: TodayInput): ShellListCard[] {
 }
 
 /** The words the native list draws that no part carries (ShellListWords). */
-const words = () => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…') })
+const words = () => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…'), drawer: t('Open menu') })
 
 /** The `today` view (design D1). Locked: the title alone. */
 export function todayView(input: TodayInput): ShellListView {

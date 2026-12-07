@@ -20,7 +20,8 @@ sealed interface TodayItem {
     data class Tiles(val tiles: List<ShellListTile>) : TodayItem { override val key = "tiles" }
     data class Card(val card: ShellListCard) : TodayItem { override val key = "card:${card.kind}:${card.title}" }
     data class Heading(val section: ShellListSection, val open: Boolean) : TodayItem { override val key = "head:${section.id}" }
-    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean) : TodayItem { override val key = "row:${row.id}" }
+    /** A row; [first] and [last] in its section, where its group's card rounds its corners. */
+    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean, val first: Boolean = false, val last: Boolean = false) : TodayItem { override val key = "row:${row.id}" }
     data class More(val section: String, val count: Long) : TodayItem { override val key = "more:$section" }
     data class Hint(val section: String, val text: String) : TodayItem { override val key = "hint:$section" }
     data class Empty(val empty: ShellListEmpty) : TodayItem { override val key = "empty" }
@@ -41,15 +42,18 @@ object TodayModel {
     ): List<TodayItem> {
         if (view.locked) return emptyList()
         val out = ArrayList<TodayItem>()
+        // The briefing is the header's line on the phone, above the tiles (ListHeader).
+        val (briefing, cards) = view.cards.filter { it.end != true }.partition { it.kind == BRIEFING }
+        briefing.forEach { out += TodayItem.Card(it) }
         if (view.tiles.isNotEmpty()) out += TodayItem.Tiles(view.tiles)
-        view.cards.filter { it.end != true }.forEach { out += TodayItem.Card(it) }
+        cards.forEach { out += TodayItem.Card(it) }
         for (s in view.sections) {
             val rows = reordered(s.rows.filter { !hidden(it.id, s.id) }, order[s.id])
             val open = if (s.folded == true) s.id in opened else s.id !in closed
             if (s.title != null) out += TodayItem.Heading(s, open)
             if (!open) continue
             s.hint?.let { out += TodayItem.Hint(s.id, it) }
-            rows.forEach { out += TodayItem.Row(it, s.id, s.reorderable) }
+            rows.forEachIndexed { i, r -> out += TodayItem.Row(r, s.id, s.reorderable, first = i == 0, last = i == rows.lastIndex) }
             s.more?.takeIf { it > 0 }?.let { out += TodayItem.More(s.id, it) }
         }
         view.empty?.let { out += TodayItem.Empty(it) }
@@ -86,6 +90,7 @@ object TodayModel {
     fun leaves(intent: ShellTaskIntent): Boolean = intent.action in LEAVING
 
     private val LEAVING = setOf("complete", "delete", "reschedule", "clear-date")
+    const val BRIEFING = "briefing"
 }
 
 /**

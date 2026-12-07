@@ -49,12 +49,16 @@ class TodayModelTest {
         val v = view("today-seeded.json")
         val items = TodayModel.items(v)
         assertEquals(
-            listOf("tiles", "card:briefing:${v.cards[0].title}", "head:earlier", "row:late", "row:call", "row:plain", "card:close-day:${v.cards.last().title}"),
+            listOf("card:briefing:${v.cards[0].title}", "tiles", "head:earlier", "row:late", "row:call", "row:plain", "card:close-day:${v.cards.last().title}"),
             keys(items),
         )
         val late = items.filterIsInstance<TodayItem.Row>().first()
         assertFalse("Earlier is not reordered", late.reorderable)
         assertTrue(items.filterIsInstance<TodayItem.Row>().last().reorderable)
+        // Each group's rows share one card: the first and the last round its corners.
+        val today = items.filterIsInstance<TodayItem.Row>().filter { it.section != "earlier" }
+        assertEquals(listOf(true to false, false to true), today.map { it.first to it.last })
+        assertTrue(late.first && late.last)
     }
 
     @Test

@@ -174,6 +174,8 @@ export interface ShellListSection {
   folded?: boolean
   reorderable: boolean
   actions?: ShellRowAction[]
+  /** With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button. */
+  actionsLabel?: string
   tone?: ShellListTone
   hint?: string
 }
@@ -184,6 +186,8 @@ export interface ShellListTile {
   label: string
   value: string
   detail?: string
+  /** A short line under the figure: Up next's "in 47m", Done today's "2 left". */
+  note?: string
   done?: number
   total?: number
   route?: string
@@ -219,6 +223,8 @@ export interface ShellListWords {
   /** The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list. */
   more: string
   syncing: string
+  /** The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button. */
+  drawer?: string
 }
 
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */

@@ -562,6 +562,7 @@ data class ShellListSection(
     val folded: Boolean? = null,
     val reorderable: Boolean,
     val actions: List<ShellRowAction>? = null,
+    val actionsLabel: String? = null,
     val tone: ShellListTone? = null,
     val hint: String? = null,
 ) {
@@ -574,6 +575,7 @@ data class ShellListSection(
         folded?.let { put("folded", it) }
         put("reorderable", reorderable)
         actions?.let { put("actions", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        actionsLabel?.let { put("actionsLabel", it) }
         tone?.let { put("tone", it.wire) }
         hint?.let { put("hint", it) }
     }
@@ -589,6 +591,7 @@ data class ShellListSection(
             folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.folded") },
             reorderable = ContractJson.bool(ContractJson.need(o, "reorderable", "ShellListSection.reorderable"), "ShellListSection.reorderable"),
             actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.actions", 6) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) } },
+            actionsLabel = o.opt("actionsLabel")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.actionsLabel", 0, 60) },
             tone = o.opt("tone")?.takeIf { it != JSONObject.NULL }?.let { ShellListTone.fromWire(ContractJson.str(it, "ShellListSection.tone")) },
             hint = o.opt("hint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.hint", 0, 300) },
         )
@@ -603,6 +606,7 @@ data class ShellListTile(
     val label: String,
     val value: String,
     val detail: String? = null,
+    val note: String? = null,
     val done: Long? = null,
     val total: Long? = null,
     val route: String? = null,
@@ -614,6 +618,7 @@ data class ShellListTile(
         put("label", label)
         put("value", value)
         detail?.let { put("detail", it) }
+        note?.let { put("note", it) }
         done?.let { put("done", it) }
         total?.let { put("total", it) }
         route?.let { put("route", it) }
@@ -628,6 +633,7 @@ data class ShellListTile(
             label = ContractJson.str(ContractJson.need(o, "label", "ShellListTile.label"), "ShellListTile.label", 0, 100),
             value = ContractJson.str(ContractJson.need(o, "value", "ShellListTile.value"), "ShellListTile.value", 0, 100),
             detail = o.opt("detail")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListTile.detail", 0, 500) },
+            note = o.opt("note")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListTile.note", 0, 100) },
             done = o.opt("done")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellListTile.done") },
             total = o.opt("total")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellListTile.total") },
             route = o.opt("route")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListTile.route", 0, 2000) },
@@ -717,12 +723,14 @@ data class ShellListWords(
     val menu: String,
     val more: String,
     val syncing: String,
+    val drawer: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("undo", undo)
         put("menu", menu)
         put("more", more)
         put("syncing", syncing)
+        drawer?.let { put("drawer", it) }
     }
 
     companion object {
@@ -732,6 +740,7 @@ data class ShellListWords(
             menu = ContractJson.str(ContractJson.need(o, "menu", "ShellListWords.menu"), "ShellListWords.menu", 0, 60),
             more = ContractJson.str(ContractJson.need(o, "more", "ShellListWords.more"), "ShellListWords.more", 0, 120),
             syncing = ContractJson.str(ContractJson.need(o, "syncing", "ShellListWords.syncing"), "ShellListWords.syncing", 0, 60),
+            drawer = o.opt("drawer")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.drawer", 0, 60) },
         )
 
         fun parse(json: String): ShellListWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListWords"))

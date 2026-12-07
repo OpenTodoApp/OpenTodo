@@ -368,6 +368,7 @@
         "folded": { "type": "boolean" },
         "reorderable": { "type": "boolean" },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
+        "actionsLabel": { "description": "With several actions, the name of the one button that opens them as a menu (Earlier's \"Reschedule\"); without it each action is its own button.", "type": "string", "maxLength": 60 },
         "tone": { "$ref": "#/$defs/ShellListTone" },
         "hint": { "type": "string", "maxLength": 300 }
       },
@@ -383,6 +384,7 @@
         "label": { "type": "string", "maxLength": 100 },
         "value": { "type": "string", "maxLength": 100 },
         "detail": { "type": "string", "maxLength": 500 },
+        "note": { "description": "A short line under the figure: Up next's \"in 47m\", Done today's \"2 left\".", "type": "string", "maxLength": 100 },
         "done": { "type": "integer" },
         "total": { "type": "integer" },
         "route": { "type": "string", "maxLength": 2000 },
@@ -436,7 +438,8 @@
         "undo": { "type": "string", "maxLength": 60 },
         "menu": { "type": "string", "maxLength": 60 },
         "more": { "description": "The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.", "type": "string", "maxLength": 120 },
-        "syncing": { "type": "string", "maxLength": 60 }
+        "syncing": { "type": "string", "maxLength": 60 },
+        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 }
       },
       "required": ["undo", "menu", "more", "syncing"],
       "additionalProperties": false,

@@ -17,6 +17,7 @@ import org.json.JSONObject
 /** The sheet open over the screen: a row's hold menu, or the header's. */
 sealed interface TodayMenu {
     data class Row(val row: app.opentodo.contract.ShellRowView, val section: String) : TodayMenu
+    data class Section(val section: app.opentodo.contract.ShellListSection) : TodayMenu
     data object Header : TodayMenu
 }
 
@@ -203,6 +204,11 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
         channel?.intent(NAVIGATE, ShellNavigate(route = route).toJson()) {}
     }
 
+    /** The header's ☰: the web app opens its menu of places, as the frame's edge swipe does. */
+    fun drawer() {
+        channel?.intent(DRAWER) {}
+    }
+
     /** The pull: the web app syncs, and the view follows. */
     fun sync() {
         val ch = channel ?: return
@@ -226,5 +232,6 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
         const val TASK = "task"
         const val NAVIGATE = "navigate"
         const val SYNC = "sync"
+        const val DRAWER = "open-drawer"
     }
 }

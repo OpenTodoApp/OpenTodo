@@ -10456,6 +10456,7 @@
   ],
   "More actions": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/ui/patterns/PageHeader.tsx"
   ],
@@ -13026,6 +13027,7 @@
   ],
   "Open menu": [
     "web/src/app/Shell.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/PhonePageHeader.tsx"
   ],
   "Open note": [
@@ -15294,6 +15296,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Reschedule": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/EarlierActions.tsx"
   ],
   "Reschedule earlier tasks…": [
@@ -18030,7 +18033,8 @@
     "web/src/app/DataSettings.tsx"
   ],
   "Syncing…": [
-    "web/src/app/PullToSync.tsx"
+    "web/src/app/PullToSync.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "System": [
     "web/src/app/AppearanceSection.tsx",
@@ -21285,6 +21289,7 @@
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesInboxCard.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -23924,6 +23929,7 @@
     "web/src/lib/rules/summary.ts"
   ],
   "in {time}": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "indigo": [
@@ -26754,6 +26760,7 @@
   ],
   "{n} left": [
     "web/src/app/review/ReviewProgress.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "{n} min": [
@@ -26767,7 +26774,8 @@
     "web/src/lib/nlp/reminders.ts"
   ],
   "{n} more": [
-    "web/src/app/connections/ConnectionsGraph.tsx"
+    "web/src/app/connections/ConnectionsGraph.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "{n} more tasks in {title}": [
     "web/src/app/calendar/SlotBlock.tsx"

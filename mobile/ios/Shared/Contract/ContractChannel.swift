@@ -554,10 +554,12 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var folded: Bool?
     public var reorderable: Bool
     public var actions: [ShellRowAction]?
+    /// With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button.
+    public var actionsLabel: String?
     public var tone: ShellListTone?
     public var hint: String?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, tone: ShellListTone? = nil, hint: String? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil) {
         self.id = id
         self.title = title
         self.count = count
@@ -566,6 +568,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         self.folded = folded
         self.reorderable = reorderable
         self.actions = actions
+        self.actionsLabel = actionsLabel
         self.tone = tone
         self.hint = hint
     }
@@ -579,6 +582,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case folded
         case reorderable
         case actions
+        case actionsLabel
         case tone
         case hint
     }
@@ -593,6 +597,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         folded = try values.decodeIfPresent(Bool.self, forKey: .folded)
         reorderable = try values.decode(Bool.self, forKey: .reorderable)
         actions = try values.decodeIfPresent([ShellRowAction].self, forKey: .actions)
+        actionsLabel = try values.decodeIfPresent(String.self, forKey: .actionsLabel)
         tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
         hint = try values.decodeIfPresent(String.self, forKey: .hint)
     }
@@ -614,6 +619,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
                 try item.validate()
             }
         }
+        if let v = actionsLabel {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListSection.actionsLabel") }
+        }
         if let v = hint {
             guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.hint") }
         }
@@ -626,17 +634,20 @@ public struct ShellListTile: Codable, Equatable, Sendable, ContractValidating {
     public var label: String
     public var value: String
     public var detail: String?
+    /// A short line under the figure: Up next's "in 47m", Done today's "2 left".
+    public var note: String?
     public var done: Int?
     public var total: Int?
     public var route: String?
     public var section: String?
     public var a11y: String
 
-    public init(kind: String, label: String, value: String, detail: String? = nil, done: Int? = nil, total: Int? = nil, route: String? = nil, section: String? = nil, a11y: String) {
+    public init(kind: String, label: String, value: String, detail: String? = nil, note: String? = nil, done: Int? = nil, total: Int? = nil, route: String? = nil, section: String? = nil, a11y: String) {
         self.kind = kind
         self.label = label
         self.value = value
         self.detail = detail
+        self.note = note
         self.done = done
         self.total = total
         self.route = route
@@ -651,6 +662,9 @@ public struct ShellListTile: Codable, Equatable, Sendable, ContractValidating {
         guard value.utf16.count <= 100 else { throw ContractError.invalid("ShellListTile.value") }
         if let v = detail {
             guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellListTile.detail") }
+        }
+        if let v = note {
+            guard v.utf16.count <= 100 else { throw ContractError.invalid("ShellListTile.note") }
         }
         if let v = route {
             guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellListTile.route") }
@@ -751,12 +765,15 @@ public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
     /// The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.
     public var more: String
     public var syncing: String
+    /// The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.
+    public var drawer: String?
 
-    public init(undo: String, menu: String, more: String, syncing: String) {
+    public init(undo: String, menu: String, more: String, syncing: String, drawer: String? = nil) {
         self.undo = undo
         self.menu = menu
         self.more = more
         self.syncing = syncing
+        self.drawer = drawer
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -765,6 +782,9 @@ public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
         guard menu.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.menu") }
         guard more.utf16.count <= 120 else { throw ContractError.invalid("ShellListWords.more") }
         guard syncing.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.syncing") }
+        if let v = drawer {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.drawer") }
+        }
     }
 }
 
