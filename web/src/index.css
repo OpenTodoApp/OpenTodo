@@ -1897,10 +1897,14 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .ui-room-row { position: relative; }
   .ui-room-row [data-sidebar-item] { position: relative; --room-bg: var(--color-hover); }
   .ui-room-row [data-sidebar-item][aria-current="page"] { --room-bg: var(--color-selected); }
-  .ui-room-menu { position: absolute; inset-inline-end: 0.25rem; top: 50%; translate: 0 -50%; opacity: 0; }
+  /* Laid over the row's own button, so the menu is a full 24 px target of its own (WCAG 2.5.8):
+     its 20 px glyph box would leave no room between the two. */
+  .ui-room-menu { position: absolute; inset-inline-end: 0.25rem; top: 50%; translate: 0 -50%; min-block-size: 1.5rem; min-inline-size: 1.5rem; opacity: 0; }
   .ui-room-row:is(:hover, :focus-within) .ui-room-menu, .ui-room-menu[aria-expanded="true"] { opacity: 1; }
-  .ui-room-row:is(:hover, :has(.ui-room-menu[aria-expanded="true"])) [data-sidebar-item][data-tone="quiet"] { background-color: var(--color-hover); }
-  .ui-room-trail { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.25rem 2.25rem; border-radius: inherit; background-color: var(--room-bg); opacity: 0; pointer-events: none; }
+  .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) [data-sidebar-item][data-tone="quiet"] { background-color: var(--color-hover); }
+  /* 2 px in from the row's edges: the sidebar's focus ring is drawn inside the row, and the
+     trail would paint over it. */
+  .ui-room-trail { position: absolute; inset-block: 2px; inset-inline-end: 2px; display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.25rem calc(2.25rem - 2px); border-start-end-radius: inherit; border-end-end-radius: inherit; background-color: var(--room-bg); opacity: 0; pointer-events: none; }
   .ui-room-trail::before { content: ""; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 1.5rem; background: linear-gradient(to right, transparent, var(--room-bg)); }
   .ui-room-trail:dir(rtl)::before { background: linear-gradient(to left, transparent, var(--room-bg)); }
   .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail, [aria-current="page"] > .ui-room-trail:not([data-empty]) { opacity: 1; }

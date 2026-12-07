@@ -25,9 +25,9 @@ At the row's end the + is a global action apart from the workspace, as the compo
 **D3. The rail's top is workspace, Search, Add.** In the rail `SidebarHeader` renders three stacked marks in the row's order instead of hiding Search; `SidebarFooter` drops its rail-only Search item. The footer then holds the account, the assistant, the bell and the relay indicator, one item fewer. This fixes the move of Search between the two states, which goes against the rule that a control keeps its place (consistency, the `nav-hierarchy` rule of the UI/UX rules).
 
 **D4. A project row's end lays over the name with a mouse.** With a fine pointer and hover (`@media (hover: hover) and (pointer: fine)`), a project row is `ui-room-row`:
-- Its menu button (`ui-room-menu`) is positioned at the row's end and takes no width, as `ui-swap-menu` is.
+- Its menu button (`ui-room-menu`) is positioned at the row's end and takes no width, as `ui-swap-menu` is. It lies over the row's own button, so it is at least 24 × 24 px (WCAG 2.5.8 target size).
 - `SidebarItem` gets a `reveal` prop for the marks that show only on hover (the shared mark). With `trail="room"` it puts them and the hover count in one trail (`ui-room-trail`) positioned at the end of the row, before the menu's place.
-- The trail is transparent at rest, so the name runs to the row's end. On `:hover`, `:focus-within`, with the menu open, and on the current project (`aria-current`), it shows on the row's background (`--color-hover`, `--color-selected` on the current row), with a 1.5 rem fade at its start. The name's text never reflows. While the pointer is on the menu, the row keeps its hover background.
+- The trail is transparent at rest, so the name runs to the row's end. On `:hover`, `:focus-within`, with the menu open, and on the current project (`aria-current`), it shows on the row's background (`--color-hover`, `--color-selected` on the current row), with a 1.5 rem fade at its start. It stays 2 px inside the row's edges, so it never covers the focus ring. The name's text never reflows. While the pointer is on the menu, and while the row has focus, the row has its hover background, the trail's own.
 - The unread dot stays inline: it is state and shows at rest.
 - Touch, the rail and every count on (`ui-swap-row`) are unchanged.
 
