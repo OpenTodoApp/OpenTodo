@@ -1,6 +1,9 @@
 import XCTest
 #if canImport(WebKit)
 import WebKit
+#if canImport(UIKit)
+import UIKit
+#endif
 #endif
 @testable import OpenTodo
 
@@ -116,8 +119,16 @@ final class ChannelTests: XCTestCase {
         let config = WKWebViewConfiguration()
         let port = ChannelPort(origin: origin)
         port.install(into: config.userContentController)
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 10, height: 10), configuration: config)
         port.webView = web
+        // In the host app's window: a web view in no window is a hidden page, whose timers
+        // WebKit slows and whose process it may suspend, so the 50 ms pushes below would not keep time.
+        #if canImport(UIKit)
+        if let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.windows.first }).first {
+            window.addSubview(web)
+            addTeardownBlock { @MainActor in web.removeFromSuperview() }
+        }
+        #endif
         let page = """
         <script>
         var h = window.webkit.messageHandlers.opentodoChannel, got = [];

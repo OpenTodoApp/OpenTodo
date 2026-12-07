@@ -190,6 +190,28 @@ Views today: `counts` (`{inbox, today, nextTimedToday?: {id, title?, time}, lock
 
 **Adding a view.** 1. Define its data (and arguments, if any) in a schema file of `mobile/contract/schema` and name it under `x-channel.views` with the `since` of the next contract version, raising `mobile/contract/VERSION` if needed; run `make bridge-contract`. 2. Register a provider in the web app (`channel.view(name, emit => stop)`), computed from the same functions the web screens use. 3. Add a fixture from the real provider in `shellBridge.fixture.test.ts` and read it in `ContractFixtureTest.kt` and `ContractFixtureTests.swift`. 4. Subscribe from the surface with `SurfaceChannel.subscribe(name)` and decode the data with the generated type. **Adding an intent** is the same with `x-channel.intents` and `channel.intent(name, handler)`, whose handler calls the function the web screen calls and answers `applied` (with an undo token), `queued` or a refusal code.
 
+## The native kit
+
+The kit (`app/…/kit/` on Android, `OpenTodo/Kit/` on iOS) is the small set of components every native surface draws with. It decides only how things look and feel; words, states and actions come from the web app's views (native-kit D4), and an action goes back as an intent.
+
+- **Theme.** The web app sends `theme` with the 81 resolved colour roles for each side, the radius, the density and the typeface (`web/src/lib/nativeRoles.ts`). `KitTheme` keeps the last one (so a cold start draws it before the page loads), picks the side the person or the system chose, and falls back to the generated OpenTodo table. `ProvideKit` hands it to the components as `Kit.current` (Compose) or `\.kit` (SwiftUI).
+- **Tokens and type.** Sizes, durations and easings are generated from the web app's CSS (`Tokens.kt`, `Tokens.swift`, `make tokens-native`). Inter ships in both apps as the variable font decoded from the web app's file (`scripts/fonts-native.sh`).
+- **Components.** `PriorityCircle` (the check, with its pop and the `success` haptic), `TaskRow`, `SectionHeader`, `EmptyState`, `UndoToast` (Undo sends the `undo` intent with the change's token), `PageHeader`, `Sheet` (drag to dismiss with the web app's numbers), `PullToSync` and the haptics. Their rules live in plain objects (`Check`, `RowLook`, `Undo`, `Gestures`) with unit tests on both platforms.
+- **Compose without Material.** The Android kit uses `foundation`, `ui` and `animation` only, with the ripple from `material-ripple`, so the app is about 0.8 MB larger.
+
+**The gallery.** Every component state is a gallery state: `KitGallery.kt` (debug source set, `KitGalleryActivity`) and `KitGallery.swift` (debug builds). `KitGalleryShots` photographs each state in light and dark at two text sizes; CI uploads the PNGs as the `kit-gallery-android` and `kit-gallery-ios` artifacts. To add a state, add an entry to `GALLERY_ROWS` (Android) and to the list in `KitGallery.swift` with the same name, then compare the two artifacts side by side: the same name must look like the same thing. Each artifact holds `contact-sheet.png` (`scripts/contact-sheet.mjs`): one row per state, one column per variant in the order the job summary lists them, on grey, so a transparent edge shows.
+
+## The native frame (Android)
+
+With **Native screens** on (`Prefs.nativeScreens`, set from the web app's Settings through `frame-setting`) and a window under 600 dp, `frame/Frame.kt` draws the tab bar (`frame/TabBar.kt`, Compose, over the web view) and moves between screens itself (native-chrome-android). The web app is told with the shell event `frame { setting, hosted, insetBottom }` and, while hosted, leaves out its own tab bar, add button, page transitions and edge swipe (`web/src/app/nativeFrame.ts`).
+
+- **What the bar shows** comes from the page: `counts` (the counts and the person's tab order), and `chrome { shown, minimised, add }`, sent when the page would show, minimise or hide its own bar. A tap or a hold is the `tab` intent, so the web app's own tap and hold code runs; the add button is `open-quick-add`.
+- **Screens.** There is one web view. `frame/NavStack.kt` mirrors the web history from `navigated` (`step` push, pop or replace, `depth`) and keeps a picture of each screen (`frame/Snapshot.kt`: `PixelCopy` at half scale, at most eight, dropped on `memory-low`, a lock and a sign-out). A push slides the page in over the old picture once `navigated` says `painted` (or after 250 ms); a pop slides the leaving picture off. Back, its predictive preview and the 20 dp left-edge swipe show the picture below while they move, then send `back`; the swipe at a root sends `open-drawer`.
+- **Cold start.** On stop, the list on screen is kept as a picture with its counts (`frame/ColdStart.kt`); the next launch draws it with the bar in place of the launch screen and fades it into the page on `painted`. Never for an encrypted account (`counts.encrypted`), deleted on a lock, a sign-out and a server change.
+- The frame's rules are plain functions (`NavStack.framed`, `NavStack.move`) with JVM tests; the bar has Compose UI tests (`FrameTabBarTest`) and the gallery state `frame-tab-bar`.
+
+**Parity.** `mobile/contract/parity.json` lists, per native surface, the web requirements it mirrors and the date it was last brought in line; `make repo-check` fails on an unknown requirement and warns when a mirrored one changed since (`scripts/native-parity.mjs`).
+
 ## Testing
 
 - JVM unit tests (`./gradlew :app:testDebugUnitTest`): address rules, the health check against a local socket, schedule parsing, the widget model, share mapping and limits, the offline copy of the web app.

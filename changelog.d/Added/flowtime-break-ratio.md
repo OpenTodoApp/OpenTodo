@@ -1,1 +1,0 @@
-- **Flowtime breaks in proportion to your work.** In Flowtime, a break now lasts one minute for every 1 to 6 minutes of work just done, set with **Flowtime break** in Settings → Focus (1:5 by default) (#2130).

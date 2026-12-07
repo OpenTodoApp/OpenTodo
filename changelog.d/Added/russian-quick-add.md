@@ -1,1 +1,0 @@
-- **Quick add understands Russian.** Russian dates, times, repeats, reminders, deadlines and planning phrases now work in the app, parse API and `ot add --natural --lang ru`.

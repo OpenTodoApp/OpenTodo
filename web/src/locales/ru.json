@@ -7959,5 +7959,7 @@
   "last used {time}": "последнее использование {time}",
   "“{text}” is not a website address such as https://example.com": "«{text}» — не адрес сайта вроде https://example.com",
   "Native channel": "Нативный канал",
-  "Dropped messages: {list}": "Отброшенные сообщения: {list}"
+  "Dropped messages: {list}": "Отброшенные сообщения: {list}",
+  "Native screens (beta)": "Нативные экраны (бета)",
+  "The app draws the tab bar and page transitions itself, on this device.": "Приложение само рисует панель вкладок и переходы между страницами на этом устройстве."
 }

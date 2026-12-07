@@ -78,11 +78,38 @@ final class ContractFixtureTests: XCTestCase {
             XCTAssertEqual(c.inbox, want["inbox"] as? Int, name)
             XCTAssertEqual(c.today, want["today"] as? Int, name)
             XCTAssertEqual(c.locked, want["locked"] as? Bool, name)
+            XCTAssertEqual(c.encrypted ?? false, want["encrypted"] as? Bool, name)
             let next = want["next"] as? [String: Any]
             XCTAssertEqual(c.nextTimedToday?.id, next?["id"] as? String, name)
             XCTAssertEqual(c.nextTimedToday?.time, next?["time"] as? String, name)
             XCTAssertEqual(c.nextTimedToday?.title, next?["title"] as? String, name)
+            XCTAssertEqual(c.tabs?.map(\.rawValue), want["tabs"] as? [String], name)
         }
+    }
+
+    /// native-kit 1.2: the theme events read as sent; OpenTodo's own roles are the generated fallback table.
+    func testThemeEventsReadAsSent() throws {
+        for name in try FileManager.default.contentsOfDirectory(atPath: dir.path).filter({ $0.hasPrefix("theme-") }).sorted() {
+            let f = try fixture(name)
+            let t = try Contract.decode(ShellTheme.self, from: try XCTUnwrap(f["data"] as? String))
+            let want = try XCTUnwrap(f["expect"] as? [String: Any])
+            XCTAssertEqual(t.side?.rawValue, want["side"] as? String, name)
+            XCTAssertEqual(t.density.rawValue, want["density"] as? String, name)
+            XCTAssertEqual(t.typeface.rawValue, want["typeface"] as? String, name)
+            XCTAssertEqual(t.listSize, want["listSize"] as? Int, name)
+            XCTAssertEqual(t.radius.card, (want["radius"] as? [String: Any])?["card"] as? Double, name)
+            XCTAssertEqual(t.light.count, want["roles"] as? Int, name)
+            for (side, roles) in [("light", t.light), ("dark", t.dark)] {
+                for (k, v) in try XCTUnwrap(want[side] as? [String: String]) { XCTAssertEqual(roles[k], v, "\(name) \(side) \(k)") }
+            }
+        }
+        let def = try Contract.decode(ShellTheme.self, from: try XCTUnwrap(try fixture("theme-default.json")["data"] as? String))
+        let hex = { (rgba: UInt32) -> String in
+            let rgb = String(format: "#%06x", rgba >> 8)
+            return rgba & 0xFF == 0xFF ? rgb : rgb + String(format: "%02x", rgba & 0xFF)
+        }
+        XCTAssertEqual(def.light, FallbackRoles.light.mapValues(hex))
+        XCTAssertEqual(def.dark, FallbackRoles.dark.mapValues(hex))
     }
 
     func testChannelMessagesReadAndRefusedOnesThrow() throws {
@@ -92,9 +119,23 @@ final class ContractFixtureTests: XCTestCase {
             let raw = try XCTUnwrap(item["message"] as? String)
             let m = try Contract.decode(ShellChannelMessage.self, from: raw)
             switch m.kind {
+            case .answer where m.error == nil && m.id.hasPrefix("i-"): _ = try XCTUnwrap(m.data).decode(ShellIntentResult.self)
             case .push: _ = try XCTUnwrap(m.data).decode(ShellCounts.self)
             case .answer where m.error == nil: _ = try XCTUnwrap(m.data).decode(ShellCounts.self)
-            case .event where m.name == "navigated": XCTAssertEqual(try XCTUnwrap(m.data).decode(ShellNavigated.self).route, "/today")
+            case .event where m.name == "navigated":
+                // A pushed page carries its depth and step; an older page sends neither.
+                let n = try XCTUnwrap(m.data).decode(ShellNavigated.self)
+                XCTAssertEqual(n.step, n.route == "/today" ? nil : .push, raw)
+                XCTAssertEqual(n.depth, n.route == "/today" ? nil : 2, raw)
+            case .event where m.name == "frame": XCTAssertEqual(try XCTUnwrap(m.data).decode(ShellFrame.self).insetBottom, 64)
+            case .event where m.name == "chrome":
+                let c = try XCTUnwrap(m.data).decode(ShellChrome.self)
+                XCTAssertTrue(c.shown && c.minimised && !c.add)
+            case .event where m.name == "frame-setting": XCTAssertFalse(try XCTUnwrap(m.data).decode(ShellFrameSetting.self).on)
+            case .intent:
+                XCTAssertTrue(Contract.intents.contains(m.name ?? ""), raw)
+                if m.name == "tab" { let t = try XCTUnwrap(m.args).decode(ShellTabPress.self); XCTAssertEqual(t.tab, .inbox); XCTAssertEqual(t.hold, true) }
+                if m.name == "navigate" { XCTAssertEqual(try XCTUnwrap(m.args).decode(ShellNavigate.self).route, "/upcoming") }
             case .event: XCTAssertTrue(Contract.pageEvents.union(Contract.shellEvents).contains(m.name ?? ""), raw)
             default: break
             }

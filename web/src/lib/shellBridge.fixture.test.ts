@@ -31,7 +31,13 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellRoles, ShellTheme } from '../generated/bridge'
+import css from '../index.css?raw'
+import { parseRgba, toHex } from '../ui/tokens/resolve'
+import { deriveTheme } from './theme/derive'
+import type { ThemeDocument } from './theme/format'
+import { modeTokens } from './theme/generate'
+import { NATIVE_ROLES, nativeTheme, roleName } from './theme/nativeRoles'
 
 // Vitest runs in web/ (happy-dom's URL cannot resolve file: addresses).
 const dir = path.resolve(process.cwd(), '../mobile/contract/fixtures')
@@ -454,7 +460,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'push']
   const called: string[] = []
@@ -591,12 +597,12 @@ function countsFixtures(): Record<string, unknown> {
     description: `The counts view (bridge-contract D8): ${description}`,
     view: 'counts',
     data: JSON.stringify(c),
-    expect: { inbox: c.inbox, today: c.today, locked: c.locked, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
+    expect: { inbox: c.inbox, today: c.today, locked: c.locked, encrypted: c.encrypted ?? false, tabs: c.tabs ?? null, next: c.nextTimedToday ? { id: c.nextTimedToday.id, time: c.nextTimedToday.time, title: c.nextTimedToday.title ?? null } : null },
   })
   return {
-    'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, and the first timed task still ahead today with its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: true })),
-    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false })),
-    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true })),
+    'counts-signed-in.json': view('the Inbox and Today counted as the tab bar counts them, the first timed task still ahead today with its title, and the order of the tab bar.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: true, tabs: ['today', 'upcoming', 'inbox'] })),
+    'counts-encrypted.json': view('an encrypted account: the same counts, the next task without its title.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: false, titles: false, encrypted: true })),
+    'counts-locked.json': view('a locked account: nothing counted, no next task.', shellCounts(tabCountsOf(live, TODAY, 'me', false), live, TODAY, now, { locked: true, titles: true, encrypted: true })),
     'counts-empty.json': view('no tasks: zero, no next task; the shell shows no badge.', shellCounts(tabCountsOf([], TODAY, 'me', false), [], TODAY, now, { locked: false, titles: true })),
   }
 }
@@ -628,6 +634,18 @@ function channelFixtures(): Record<string, unknown> {
         m('page', { v: 2, id: 'e-2', kind: 'event', name: 'navigated', data: { route: '/today', title: 'Today', canGoBack: false } }, 'the navigated event: ShellNavigated'),
         m('page', { v: 2, id: 'e-3', kind: 'event', name: 'locked', data: { future: true } }, 'the locked event with a field this shell does not know: read as locked'),
         m('shell', { v: 2, id: 'e-4', kind: 'event', name: 'hidden' }, 'the hidden event from the shell'),
+        // native-chrome-android: the frame's messages.
+        m('shell', { v: 2, id: 'e-5', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } }, 'the frame event: ShellFrame, Native screens on and drawing the chrome'),
+        m('page', { v: 2, id: 'e-6', kind: 'event', name: 'navigated', data: { route: '/task/a', title: 'Call Mum', canGoBack: true, depth: 2, step: 'push', painted: false } }, 'a pushed page, before it is painted: the frame starts its push'),
+        m('page', { v: 2, id: 'e-7', kind: 'event', name: 'navigated', data: { route: '/task/a', title: 'Call Mum', canGoBack: true, depth: 2, step: 'push', painted: true } }, 'the same page painted: the frame lets the snapshot go'),
+        m('page', { v: 2, id: 'e-8', kind: 'event', name: 'chrome', data: { shown: true, minimised: true, add: false } }, 'the chrome event: ShellChrome, the bar minimised by scrolling, no add button on this page'),
+        m('page', { v: 2, id: 'e-9', kind: 'event', name: 'frame-setting', data: { on: false } }, 'the frame-setting event: ShellFrameSetting, turned off in Settings'),
+        m('shell', { v: 2, id: 'i-1', kind: 'intent', name: 'tab', args: { tab: 'inbox', hold: true } }, 'the tab intent: ShellTabPress, a hold on Inbox'),
+        m('shell', { v: 2, id: 'i-2', kind: 'intent', name: 'navigate', args: { route: '/upcoming' } }, 'the navigate intent: ShellNavigate'),
+        m('shell', { v: 2, id: 'i-3', kind: 'intent', name: 'back' }, 'the back intent: no args'),
+        m('shell', { v: 2, id: 'i-4', kind: 'intent', name: 'open-drawer' }, 'the open-drawer intent'),
+        m('shell', { v: 2, id: 'i-5', kind: 'intent', name: 'open-quick-add' }, 'the open-quick-add intent'),
+        m('page', { v: 2, id: 'i-1', kind: 'answer', data: { status: 'applied' } }, 'the answer to i-1: ShellIntentResult'),
       ],
     },
     'channel-refused.json': {
@@ -647,6 +665,42 @@ function channelFixtures(): Record<string, unknown> {
   }
 }
 
+/**
+ * native-kit D2: the `theme` event for OpenTodo's own themes (the stylesheet's roles, which the
+ * shells' generated table also holds), Solarized on both sides (a palette whose colours the
+ * derivation adapted to pass their contrast pairs), and a user's theme with its own shape and
+ * type on the dark side, forced dark, in compact rows. `expect` names a few roles a shell checks.
+ */
+function themeFixtures(): Record<string, unknown> {
+  const byte = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0')
+  const stylesheet = (kind: 'light' | 'dark'): ShellRoles => {
+    const tokens = modeTokens(css, kind)
+    return Object.fromEntries(NATIVE_ROLES.map((n) => {
+      const c = parseRgba(tokens[n], (k) => tokens[k])
+      return [roleName(n), toHex(c) + (c.a < 1 ? byte(c.a) : '')]
+    }))
+  }
+  const doc = (id: string) => JSON.parse(readFileSync(path.join(__dirname, `theme/builtin/${id}.json`), 'utf8')) as ThemeDocument
+  const applied = (d: ThemeDocument) => ({ ...deriveTheme(d), hash: 'fixture' })
+  const user: ThemeDocument = { opentodoTheme: 1, id: 'night-study', name: 'Night study', author: '', licence: '', kind: 'dark',
+    seeds: { canvas: '#14161c', surface: '#1b1e26', text: '#e6e1d6', accent: '#d9a441' }, shape: { radius: { card: 4 } }, type: { family: 'serif', list: 15 }, titleWeight: 600 }
+  const pick = (r: ShellRoles) => ({ canvas: r.canvas, surface: r.surface, textStrong: r.textStrong, accent: r.accent, onAccent: r.onAccent, p1: r.p1 })
+  const event = (description: string, t: ShellTheme) => ({
+    description: `The theme event (native-kit D2): ${description}`,
+    event: 'theme',
+    data: JSON.stringify(t),
+    expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
+  })
+  return {
+    'theme-default.json': event("OpenTodo Light and Dark, emerald, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
+      nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: stylesheet })),
+    'theme-palette.json': event('Solarized Light and Dark, with the colours the derivation adapted to pass their pairs.',
+      nativeTheme({ themes: { light: applied(doc('solarized-light')), dark: applied(doc('solarized-dark')) }, mode: 'system', density: 'comfortable', shown: 'dark', probe: stylesheet })),
+    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is OpenTodo's.",
+      nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet })),
+  }
+}
+
 afterEach(() => {
   delete window.opentodoShell
 })
@@ -654,7 +708,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...channelFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -686,6 +740,15 @@ describe('Android bridge fixtures', () => {
     expect(validate('ShellHaptic', haptics().unknown)).not.toBeNull()
   })
 
+  it('theme events follow the contract (mobile/contract/schema/theme.json)', () => {
+    for (const [name, f] of Object.entries(themeFixtures()) as [string, { data: string }][]) {
+      const t = JSON.parse(f.data) as ShellTheme
+      expect(validate('ShellTheme', t), name).toBeNull()
+      expect(Object.keys(t.light), name).toEqual(NATIVE_ROLES.map(roleName))
+      expect(Object.keys(t.dark), name).toEqual(NATIVE_ROLES.map(roleName))
+    }
+  })
+
   it('channel messages and views follow the contract (mobile/contract/schema/channel.json)', () => {
     for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
     const ch = channelFixtures()
@@ -697,6 +760,9 @@ describe('Android bridge fixtures', () => {
       expect(validate('ShellChannelMessage', JSON.parse(JSON.stringify(strict))), message).toBeNull()
       const entry = msg.name ? (msg.kind === 'event' ? CHANNEL.events : CHANNEL.views)[msg.name] : undefined
       if (entry?.data && msg.data && !('future' in msg.data)) expect(validate(entry.data, msg.data), message).toBeNull()
+      const intent = msg.kind === 'intent' ? CHANNEL.intents[msg.name!] : undefined
+      if (msg.kind === 'intent') expect(intent, message).toBeDefined()
+      if (intent?.args) expect(validate(intent.args, msg.args), message).toBeNull()
     }
     for (const { message, why } of (ch['channel-refused.json'] as { refused: { message: string; why: string }[] }).refused) {
       let v: unknown
