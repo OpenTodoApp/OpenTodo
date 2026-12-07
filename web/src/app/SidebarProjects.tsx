@@ -19,7 +19,7 @@ import { prefersReducedMotion } from './motion'
 import { ProjectMark } from './ProjectMark'
 import { ProjectPickerField } from './ProjectPickerField'
 import { ProjectRowMenu } from './ProjectRowMenu'
-import { navigate, type Route } from './router'
+import { navigateFromSidebar, type Route } from './router'
 import { SidebarAppearance } from './sidebarAppearanceLazy'
 import { MAX_INDENT } from './TaskRow'
 import { taskDrop } from './taskDrop'
@@ -175,7 +175,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
 
   return (
     <SidebarGroup title={t('Projects')} collapsible open={open} onToggle={onToggle} count={projects.length} collapsed={collapsed} actions={(<>
-      <SidebarGroupAction active={route.view === 'projects'} onClick={() => navigate({ view: 'projects' })} aria-label={t('All projects')}>{t('All')}</SidebarGroupAction>
+      <SidebarGroupAction active={route.view === 'projects'} onClick={() => navigateFromSidebar({ view: 'projects' })} aria-label={t('All projects')}>{t('All')}</SidebarGroupAction>
       <SidebarGroupAction ref={find.findOpener} onClick={() => (finding ? find.closeFind() : find.openFind())} aria-label={t('Find in the sidebar')} aria-pressed={finding} active={finding}><Icon name="search" size="xs" /></SidebarGroupAction>
       <ProjectsGroupMenu projects={projects} sortable={tree.roots.filter((n) => movable(n.id)).length > 1} onNew={startAdding} />
     </>)}>
@@ -224,7 +224,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
                 depth={n.depth}
                 active={route.view === 'project' && route.id === n.id}
                 collapsed={collapsed}
-                onClick={() => navigate({ view: 'project', id: n.id })}
+                onClick={() => navigateFromSidebar({ view: 'project', id: n.id })}
                 onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => onRowKey(e, n)}
                 label={p.name}
                 title={collapsed ? undefined : projectPath(p, projectById)}
@@ -324,7 +324,7 @@ function NewProjectForm({ projects, parentId, onParent, onDone }: { projects: Pr
     const id = await createProject({ name, parent_id: parentId || null, color, icon })
     if (parentId) await toggleCollapsedProject(parentId, false)
     onDone()
-    navigate({ view: 'project', id })
+    navigateFromSidebar({ view: 'project', id })
   }
   return (
     <form ref={form} onSubmit={(e) => void submit(e)} className="space-y-1 scroll-mb-4 px-1 pt-1" data-new-project-form>

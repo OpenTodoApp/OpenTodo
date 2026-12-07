@@ -346,12 +346,14 @@ test('the image, stable tag and release are published only after every gate', ()
   // play uploads the Android bundle to Google Play's internal track after the release (play-production D2).
   // obsidian-plugin publishes the Obsidian plugin's release repository after the release (obsidian-plugin D1).
   // ios-testflight uploads the iPhone app to TestFlight after the release (ios-distribution D5).
-  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight']
+  // packages publishes ot to the package managers after the release (ot-package-managers D4).
+  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight', 'packages']
   for (const p of publishing) assert.ok(jobs[p], `ci.yml has a ${p} job`)
   assert.deepEqual(needsOf(jobs['claude-plugin']), ['release'], 'the plugin is published only after the release')
   assert.deepEqual(needsOf(jobs.play), ['release'], 'the Play upload runs only after the release')
   assert.deepEqual(needsOf(jobs['obsidian-plugin']), ['release'], 'the Obsidian plugin is published only after the release')
   assert.deepEqual(needsOf(jobs['ios-testflight']), ['release'], 'the TestFlight upload runs only after the release')
+  assert.deepEqual(needsOf(jobs.packages), ['release'], 'the package managers are published only after the release')
   assert.match(jobs['ios-testflight'], /^ {4}secrets: inherit$/m, 'the called TestFlight workflow gets the release secrets')
   const gates = Object.keys(jobs).filter((j) => !publishing.includes(j))
   for (const g of gates) {
@@ -749,6 +751,50 @@ test('the Play upload runs only for final tags, after the release, with its secr
     for (const [id, block] of Object.entries(jobsOf(read(f)))) {
       if (/secrets\.PLAY_/.test(block)) assert.ok(f.endsWith('ci.yml') && id === 'play', `${f}: only the play job reads the Play secrets`)
     }
+  }
+})
+
+// The package managers of `ot` (OpenSpec change ot-package-managers D4, D7): final tags only,
+// after the release, every publish job in the release environment reading only its own
+// secrets, and the check run after publishing even when a publish job failed or was skipped.
+test('the package managers are published for final tags after the release, each channel with its own secrets', () => {
+  const caller = jobsOf(read('.github/workflows/ci.yml')).packages
+  assert.match(caller, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(caller, /^ {4}uses: \.\/\.github\/workflows\/packages\.yml$/m)
+  assert.match(caller, /^ {4}secrets: inherit$/m)
+  const flow = read('.github/workflows/packages.yml')
+  assert.match(flow, /^ {2}workflow_call:$/m)
+  assert.match(flow, /^ {2}workflow_dispatch:$/m, 'a channel can be published again by hand')
+  assert.match(flow, /^ {2}schedule:$/m, 'the channels are checked every night')
+  const jobs = jobsOf(flow)
+  assert.match(jobs.release, /v\*-\*\) echo "::error::\$tag is a release candidate/, 'a candidate stops before any channel')
+  const secretsOf = {
+    homebrew: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
+    scoop: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
+    'linux-repo': ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
+    aur: ['AUR_SSH_KEY'],
+    winget: ['WINGET_TOKEN'],
+    chocolatey: ['CHOCOLATEY_API_KEY'],
+  }
+  for (const [id, secrets] of Object.entries(secretsOf)) {
+    const job = jobs[id]
+    assert.ok(job, `packages.yml has a ${id} job`)
+    assert.deepEqual(needsOf(job), ['release'], `${id} runs after the release job`)
+    assert.match(job, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, `${id} publishes only when asked`)
+    assert.match(job, /^ {4}environment: release$/m, `${id} runs in the release environment`)
+    assert.match(job, /::warning::[^\n]* skipped: /, `${id} warns and succeeds without its secrets`)
+    const used = [...new Set([...job.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1]))].sort()
+    assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
+  }
+  assert.match(jobs.aur, /SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11\+4/, "the AUR host key is checked against its published fingerprint")
+  assert.match(jobs['linux-repo'], /sha256sum -c -/, 'the Linux repository takes only files that match SHA256SUMS')
+  assert.deepEqual(needsOf(jobs.check), ['release', ...Object.keys(secretsOf)], 'the check runs after every publish job')
+  assert.match(jobs.check, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.release\.result == 'success' \}\}$/m, 'a failed publish job does not skip the check')
+  assert.doesNotMatch(jobs.check, /secrets\./, 'the check reads no secret')
+  assert.doesNotMatch(jobs.check, /environment:/, 'the check runs outside the release environment')
+  for (const f of workflowFiles()) {
+    if (f.endsWith('packages.yml')) continue
+    assert.doesNotMatch(read(f), /secrets\.(PACKAGES_|AUR_SSH_KEY|WINGET_TOKEN|CHOCOLATEY_API_KEY)/, `${f}: only packages.yml reads the package manager secrets`)
   }
 })
 
