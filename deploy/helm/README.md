@@ -4,7 +4,7 @@
 
 `node scripts/deploy-check.mjs` (part of `make check`) parses `Chart.yaml`, `values.yaml` and `artifacthub-repo.yml` with the strict YAML parser and the schema with `JSON.parse`, checks the rules above in the Deployment template, the Artifact Hub annotations and the publish workflow, and applies the shared rules. When `helm` is installed (or `HELM` names it) it also runs `helm lint --strict` and `helm template`; without it the check works offline. Code in `scripts/deploy/helm.mjs`, tests in `scripts/deploy/helm.test.mjs`.
 
-**Status: not yet published.** The first `v*` release tag after this lands publishes it.
+**Status: published** at `oci://ghcr.io/opentodoapp/charts/opentodo` and on [Artifact Hub](https://artifacthub.io/packages/helm/opentodo/opentodo) by every final `v*` tag. Releases 1.8.0, 1.10.0 and 1.13.0 to 1.13.2 have no chart: their publish job stopped waiting for the image after 90 minutes (now 5 hours).
 
 ## Image policy: `release`
 

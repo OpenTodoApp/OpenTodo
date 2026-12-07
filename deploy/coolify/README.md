@@ -2,7 +2,7 @@
 
 `opentodo.yaml` is a Coolify service template, in the format of Coolify's built-in service list (`templates/compose/` in the Coolify repository), and `opentodo.svg` is its logo (`public/svgs/`).
 
-**Status: prepared for Coolify's service list, not yet submitted.** Coolify lists a service only once its repository has 1,000 GitHub stars, so it will be submitted then. Until then:
+**Status: prepared for Coolify's service list, ready to submit.** Coolify lists a service only once its repository has 1,000 GitHub stars; the repository passed that on its way to 1,113 (2026-12-05). Until it is listed:
 
 - **Use it now:** in Coolify choose **+ New → Docker Compose** (without a Git repository; "Docker Compose Empty" in older versions), paste `opentodo.yaml`, set the `opentodo` service's domain and click **Deploy**. Then open the domain right away: the first visitor becomes the owner. Details are in [docs/self-hosting/coolify.md](../../docs/self-hosting/coolify.md#one-click-template-not-yet-in-coolifys-service-list).
 - Or deploy from the repository with `docker-compose.yml` (Option A in the same guide).
