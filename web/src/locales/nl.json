@@ -7959,5 +7959,7 @@
   "last used {time}": "laatst gebruikt {time}",
   "“{text}” is not a website address such as https://example.com": "‘{text}’ is geen websiteadres zoals https://example.com",
   "Native channel": "Native kanaal",
-  "Dropped messages: {list}": "Verworpen berichten: {list}"
+  "Dropped messages: {list}": "Verworpen berichten: {list}",
+  "Native screens (beta)": "Native schermen (bèta)",
+  "The app draws the tab bar and page transitions itself, on this device.": "De app tekent de tabbalk en de paginaovergangen zelf, op dit apparaat."
 }

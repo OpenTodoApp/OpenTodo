@@ -6,6 +6,8 @@
     "inbox": 0,
     "today": 0,
     "locked": false,
+    "encrypted": false,
+    "tabs": null,
     "next": null
   }
 }

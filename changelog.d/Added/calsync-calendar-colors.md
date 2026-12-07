@@ -1,1 +1,0 @@
-- **Choose the colour of synced calendars.** In a calendar sync connection's **Calendars**, pick a colour for each calendar shown in Day and Week; your choice stays when it syncs again. Calendars the service sends without a colour, such as Google's, get a colour each instead of grey (#2180).

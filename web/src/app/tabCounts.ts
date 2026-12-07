@@ -37,14 +37,17 @@ export function tabCountsOf(live: readonly Task[], today: string, me: string | n
  * the next timed task of today among `live`. Nothing while `locked`; the title only when `titles`
  * allows it (the include-titles rule, never on an encrypted account).
  */
-export function shellCounts(tab: { inbox: number; today: number }, live: readonly Task[], today: string, now: Date, o: { locked: boolean; titles: boolean }): ShellCounts {
-  if (o.locked) return { inbox: 0, today: 0, locked: true }
+export function shellCounts(tab: { inbox: number; today: number }, live: readonly Task[], today: string, now: Date, o: { locked: boolean; titles: boolean; tabs?: ShellCounts['tabs']; encrypted?: boolean }): ShellCounts {
+  // The tab bar's order is no task data: it is sent while locked too (native-chrome-android D4).
+  const tabs = { ...(o.tabs ? { tabs: o.tabs } : {}), ...(o.encrypted ? { encrypted: true } : {}) }
+  if (o.locked) return { inbox: 0, today: 0, locked: true, ...tabs }
   const next = nextTimedToday(live, today, now)
   return {
     inbox: tab.inbox,
     today: tab.today,
     ...(next ? { nextTimedToday: { id: next.id, time: next.due!.time!, ...(o.titles && next.title ? { title: next.title } : {}) } } : {}),
     locked: false,
+    ...tabs,
   }
 }
 

@@ -1,1 +1,0 @@
-- **Tiny version and Skip sit next to Check in on a habit's page.** All three ways to log today are at the top of the page, on a computer and on a phone, instead of two of them being in the **⋯** menu ([#2114](https://github.com/OpenTodoApp/OpenTodo/issues/2114)).

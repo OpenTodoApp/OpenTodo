@@ -7959,5 +7959,7 @@
   "last used {time}": "son kullanım {time}",
   "“{text}” is not a website address such as https://example.com": "“{text}” https://example.com gibi bir site adresi değil",
   "Native channel": "Yerel kanal",
-  "Dropped messages: {list}": "Atılan iletiler: {list}"
+  "Dropped messages: {list}": "Atılan iletiler: {list}",
+  "Native screens (beta)": "Yerel ekranlar (beta)",
+  "The app draws the tab bar and page transitions itself, on this device.": "Uygulama sekme çubuğunu ve sayfa geçişlerini bu cihazda kendisi çizer."
 }
