@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
 import androidx.work.OutOfQuotaPolicy
@@ -149,10 +150,24 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
      */
     private fun postHabitLog(origin: String, habitId: String, jsonBody: String): HabitRestResult {
         val url = "$origin/api/v1/habits/${URLEncoder.encode(habitId, "UTF-8")}/log"
-        val cookies = try { CookieManager.getInstance().getCookie(origin) } catch (e: Exception) { null }
-        if (cookies.isNullOrBlank()) return HabitRestResult.FALLBACK
-        val conn = try { URL(url).openConnection() as HttpURLConnection } catch (e: Exception) { return HabitRestResult.RETRY }
+        val cookies = try {
+            CookieManager.getInstance().getCookie(url)
+        } catch (e: Exception) {
+            Log.w(HABIT_LOG_TAG, "Habit log cookie lookup failed: ${e.javaClass.simpleName}")
+            null
+        }
+        if (cookies.isNullOrBlank()) {
+            Log.i(HABIT_LOG_TAG, "No session cookie for habit log, using WebView")
+            return HabitRestResult.FALLBACK
+        }
+        val conn = try {
+            URL(url).openConnection() as HttpURLConnection
+        } catch (e: Exception) {
+            Log.w(HABIT_LOG_TAG, "Habit log connection failed: ${e.javaClass.simpleName}")
+            return HabitRestResult.RETRY
+        }
         return try {
+            conn.instanceFollowRedirects = false
             conn.requestMethod = "POST"
             conn.connectTimeout = 15_000
             conn.readTimeout = 15_000
@@ -162,12 +177,15 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
             conn.setRequestProperty("Sec-Fetch-Site", "same-origin")
             conn.setRequestProperty("Cookie", cookies)
             conn.outputStream.use { it.write(jsonBody.toByteArray(Charsets.UTF_8)) }
-            when (val code = conn.responseCode) {
+            val code = conn.responseCode
+            Log.i(HABIT_LOG_TAG, "Habit log HTTP $code")
+            when (code) {
                 in 200..299 -> HabitRestResult.OK
                 in 500..599 -> HabitRestResult.RETRY
                 else -> HabitRestResult.FALLBACK
             }
         } catch (e: Exception) {
+            Log.w(HABIT_LOG_TAG, "Habit log request failed: ${e.javaClass.simpleName}")
             HabitRestResult.RETRY
         } finally {
             conn.disconnect()
@@ -204,6 +222,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         const val WIDGET_RUN = "widget"
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
+        private const val HABIT_LOG_TAG = "OpenTodoHabit"
         private const val SYNC_CHANNEL = "sync"
         private const val SYNC_NOTIFICATION = 7301
     }
@@ -235,18 +254,22 @@ object HiddenRun {
     private const val PUSHED = "pushed"
     private const val WIDGET = "widget"
 
+    // Declare network use so Android can grant background network access when it runs the job.
+    private val connected = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
     fun schedulePeriodic(context: Context) {
         if (Prefs(context).server == null) return
         val req = PeriodicWorkRequestBuilder<HiddenRunWorker>(1, TimeUnit.HOURS)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(connected)
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
-    /** A notification action: applied locally at once and synced when there is a network; run again when it was not stored (#2183). */
+    /** A queued notification action runs when connected and retries when it was not stored (#2183). */
     fun enqueueOnce(context: Context, path: String) {
         // Five runs over about a quarter of an hour (#2183).
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>().setInputData(workDataOf("path" to path))
+            .setConstraints(connected)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context).enqueue(req)
@@ -260,22 +283,21 @@ object HiddenRun {
     fun enqueueQuickAdd(context: Context, text: String, id: String) {
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
             .setInputData(workDataOf(HiddenRunWorker.QUICK_ADD_TEXT to text, HiddenRunWorker.QUICK_ADD_ID to id))
+            .setConstraints(connected)
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
         WorkManager.getInstance(context).enqueue(req)
     }
 
     /**
-     * A tap on the Today widget's completion circle (android-widget-list D2): a run that completes
-     * every tick queued when it starts (WidgetStore.takeCompletePath), so quick ticks share one
-     * web view; appended to one chain, so a tick made while a run is going gets the next run, and
-     * each id is sent once. Expedited when the system allows, else as soon as it can. Like a
-     * notification action, applied locally at once and synced when there is a network.
+     * A widget tap queues a task completion or habit action. Each run drains the queued taps,
+     * and the chain serializes taps made while a run is in progress. Expedited when quota allows.
      */
     fun enqueueWidgetRun(context: Context) {
         if (Prefs(context).server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
             .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true))
+            .setConstraints(connected)
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
@@ -289,7 +311,7 @@ object HiddenRun {
         if (Prefs(context).server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
             .setInputData(workDataOf("path" to "/"))
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(connected)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(PUSHED, ExistingWorkPolicy.KEEP, req)
     }
