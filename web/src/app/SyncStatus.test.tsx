@@ -16,6 +16,7 @@ let status = {
   rejected: null,
 }
 let listeners: (() => void)[] = []
+let syncRetries = 0
 vi.mock('../lib/sync', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/sync')>()
   return {
@@ -25,7 +26,7 @@ vi.mock('../lib/sync', async (importOriginal) => {
       () => status,
       () => status,
     ),
-    requestSync: () => {},
+    requestSync: () => { syncRetries += 1 },
   }
 })
 const { SyncStatus, SyncStatusView, syncSeverity, syncStale, STALE_SYNC_MS } = await import('./SyncStatus')
@@ -41,6 +42,7 @@ beforeEach(() => {
   hideBulkToast()
   hideActionToast()
   listeners = []
+  syncRetries = 0
   status = { state: 'idle', pending: 0, lastSyncedAt: null, error: null, live: false, rejected: null }
 })
 
@@ -201,12 +203,26 @@ describe('SyncStatus in error state', () => {
   })
 
   for (const compact of [false, true]) {
-    it(`a click shows the detail in full in a toast${compact ? ' (icon rail)' : ''}`, async () => {
-      const r = await render(<><SyncStatus compact={compact} /><Toast /></>)
-      setState({ state: 'error', error: message })
+    it(`a click opens the sync details popover with Copy, Retry, and Close${compact ? ' (icon rail)' : ''}`, async () => {
+      const writeText = vi.fn(async () => {})
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+      const r = await render(<SyncStatus compact={compact} />)
+      setState({ state: 'error', error: message, pending: 2 })
       await waitFor(() => button() !== null, 'the error')
-      button()!.click()
-      await waitFor(() => [...document.querySelectorAll('[role="status"]')].some((n) => n.textContent === message), 'the toast with the full sentence')
+      act(() => { button()!.click() })
+      await waitFor(() => document.querySelector('[data-sync-popover]') !== null, 'the details popover')
+      expect(document.querySelector('[data-sync-popover-detail]')!.textContent).toBe(message)
+      expect(document.querySelector('[data-sync-popover-diagnostics]')!.textContent).toContain('Pending changes: 2')
+
+      act(() => { document.querySelector<HTMLButtonElement>('[data-sync-copy]')!.click() })
+      await waitFor(() => document.querySelector('[data-sync-copy]')!.textContent === 'Copied', 'copied feedback')
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining(message))
+
+      act(() => { document.querySelector<HTMLButtonElement>('[data-sync-retry]')!.click() })
+      expect(syncRetries).toBe(1)
+
+      act(() => { document.querySelector<HTMLButtonElement>('[data-sync-close]')!.click() })
+      await waitFor(() => document.querySelector('[data-sync-popover]') === null, 'popover closed')
       await r.unmount()
     })
   }
@@ -216,11 +232,11 @@ describe('SyncStatus in error state', () => {
     showBulkToast('Moved 1 task to the Trash', 'undo-1')
     setState({ state: 'error', error: message })
     await waitFor(() => document.querySelector('[role="alert"]') !== null, 'the error')
-    button()!.click()
-    // The detail waits behind the offer (ToastActionHost) instead of replacing it.
+    act(() => { button()!.click() })
+    await waitFor(() => document.querySelector('[data-sync-popover]') !== null, 'the details popover')
     expect(bulkToast()?.undoId).toBe('undo-1')
+    expect(document.querySelector('[data-sync-popover-detail]')!.textContent).toBe(message)
     hideBulkToast()
-    await waitFor(() => [...document.querySelectorAll('[role="status"]')].some((n) => n.textContent === message), 'the detail once the offer is gone')
     await r.unmount()
   })
 })
