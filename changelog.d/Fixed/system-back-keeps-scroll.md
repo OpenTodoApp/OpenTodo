@@ -1,1 +1,0 @@
-- **Back keeps your place in the list.** Leaving a task with Android's back gesture or the browser's Back button showed its list from the top; it now returns to where you were, with the task selected, like the app's own Back button (#2121).

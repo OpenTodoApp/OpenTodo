@@ -1,1 +1,0 @@
-- **Mark all notifications as read.** The bell's list has **Mark all as read**, which clears every notice at once, for example after many tasks were assigned to you. Invitations stay until you answer them (#2470).

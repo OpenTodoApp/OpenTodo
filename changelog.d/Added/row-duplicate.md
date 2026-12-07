@@ -1,1 +1,0 @@
-- **Duplicate from a task row's menu.** A task row's **More actions** menu now has **Duplicate**, which copies the task and its open subtasks, like Shift+D and the task page's menu (#2490).
