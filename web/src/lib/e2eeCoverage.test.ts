@@ -100,6 +100,8 @@ const SECRET: { entity: Entity; id: string; field: string; text: string; row: Re
   // The names of the priority levels (priority-names D7).
   { entity: 'user_prefs', id: 'me', field: 'priority_name_1', text: 'Hide from Dad', row: { priority_name_1: 'Hide from Dad' } },
   { entity: 'objective', id: 'ob1', field: 'title', text: 'Leave the job', row: { title: 'Leave the job', period: '2026-Q4', position: 1, done_at: 0, created_at: 1, deleted_at: null } },
+  // A desk's request form (desk-forms); desks are refused on encrypted accounts, but a form that reaches one is sealed.
+  { entity: 'form', id: 'fm1', field: 'name', text: 'Debt advice intake', row: { name: 'Debt advice intake', project_id: 'p-desk', fields: [], position: 1, created_at: 1, deleted_at: null } },
 ]
 
 async function seed() {
@@ -250,7 +252,7 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     expect(plaintextOnServer()).toEqual([])
   })
 
-  it('writes ciphertext an older app left in a shared project back as plaintext', async () => {
+  it('only ever encrypts while the account encrypts, also for a value an older app sealed in a shared project', async () => {
     await enabledWithOldJob()
     await db.memberships.put({ projectId: 'shared1', role: 'owner', ownerId: ME, members: [] })
     await mutate('note', 'ns', { title: 'Team note', project_id: 'shared1', position: 1, created_at: 1, deleted_at: null })
@@ -263,9 +265,11 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     await syncNow()
     expect(isEnvelope(current('note', 'ns', 'title'))).toBe(true)
     await setMeta('e2ee.covered', ['project', 'label', 'section', 'view', 'field', 'task', 'comment', 'attachment', 'objective'])
+    const mark = server.calls.length
     await syncNow()
     await syncNow()
-    expect(current('note', 'ns', 'title')).toBe('Team note')
+    expect(isEnvelope(current('note', 'ns', 'title'))).toBe(true)
+    expect(server.calls.slice(mark).flatMap((c) => c.ops).filter((o) => o.entityId === 'ns')).toEqual([])
     expect(plaintextOnServer()).toEqual([])
   })
 

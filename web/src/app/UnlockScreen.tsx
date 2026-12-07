@@ -161,7 +161,7 @@ export function RecordMissingView(p: RecordMissingViewProps) {
         {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
         {p.confirmOff ? (
           <div className="space-y-2 rounded-control border border-danger p-3">
-            <p className="text-body">{t('Your content will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.')}</p>
+            <p className="text-body">{t('Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.')}</p>
             <div className="flex gap-2">
               <Button variant="danger" disabled={p.busy} onClick={p.onTurnOff}>{t('Turn off encryption')}</Button>
               <Button variant="ghost" onClick={() => p.onConfirmOff(false)}>{t('Cancel')}</Button>

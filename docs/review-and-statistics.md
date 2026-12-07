@@ -15,7 +15,7 @@ Once a week, look back at what happened and set up the week ahead. Open **Review
 
 ## The seven steps
 
-The review walks you through one step at a time, starting with the first that is not done. The stepper at the top shows every step, with a check when it is done; the step itself says what is left. Select a step to jump to it, or use **Back** and **Next** below the step (<kbd>[</kbd> and <kbd>]</kbd>). On the last step, **Next** becomes **Finish review**. The steps come in three phases:
+The review walks you through one step at a time, starting with the first that is not done. The stepper at the top checks off finished steps. Select a step to jump to it, or use **Back** and **Next** below the step (<kbd>[</kbd> and <kbd>]</kbd>). On the last step, **Next** becomes **Finish review**. Back from a project returns to its step. The steps come in three phases:
 
 **Get clear**
 1. **Inbox**: done when the Inbox is empty. **Process the Inbox** walks it one task at a time ([Process the Inbox](process-the-inbox.md)).

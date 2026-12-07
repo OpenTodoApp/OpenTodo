@@ -3,7 +3,7 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
 import type { Reminder, Task, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
@@ -311,6 +311,57 @@ describe('the Inbox widget (inbox-widget D1)', () => {
     const i = shellInbox(rows, rows, false, { display: { sortBy: 'urgency', sortDir: 'asc' }, scoreOf, workspaces, projects: [] })
     expect(pool.map((t) => t.id)).toEqual(['a', 'b'])
     expect(i.tasks.map((r) => r.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('the Project widget (android-project-widget D1)', () => {
+  const project = (id: string, position: number, extra: Record<string, unknown> = {}) => ({ id, name: `Project ${id}`, parent_id: null, position, archived: false, deleted_at: null, ...extra })
+  const projects = [
+    project('work', 2),
+    project('garden', 1),
+    project('beds', 0, { parent_id: 'garden' }),
+    project('old', 3, { archived: true }),
+    project('gone', 4, { deleted_at: NOW }),
+  ]
+  const tasks = [
+    task('plan', { project_id: 'garden', position: 2, priority: 2, due: { date: '2026-10-25', time: '09:30' } } as Partial<Task>),
+    task('seeds', { project_id: 'garden', position: 1, deadline: '2026-10-30' } as Partial<Task>),
+    task('measure', { project_id: 'garden', parent_id: 'plan', position: 1 } as Partial<Task>),
+    task('report', { project_id: 'work', position: 1 } as Partial<Task>),
+    task('inbox', { position: 0 } as Partial<Task>),
+  ]
+
+  it('lists the sidebar\'s projects in its order, each with its tasks in the project\'s order, subtasks after their parent', () => {
+    expect(shellProjects(tasks, projects, false, progressMap(tasks))).toEqual([
+      {
+        id: 'garden', name: 'Project garden', count: 3,
+        tasks: [
+          { id: 'seeds', title: 'Task seeds', deadline: '2026-10-30', priority: 4 },
+          { id: 'plan', title: 'Task plan', due: '2026-10-25', time: '09:30', subtasks: { done: 0, total: 1 }, priority: 2 },
+          { id: 'measure', title: 'Task measure', priority: 4 },
+        ],
+      },
+      // A child project after its parent, as the sidebar nests it; archived and trashed ones stay out.
+      { id: 'beds', name: 'Project beds', count: 0, tasks: [] },
+      { id: 'work', name: 'Project work', count: 1, tasks: [{ id: 'report', title: 'Task report', priority: 4 }] },
+    ])
+  })
+
+  it('caps the projects at 50 and the rows at 20, counting every open task', () => {
+    const many = Array.from({ length: 60 }, (_, n) => project(`p${String(n).padStart(2, '0')}`, n))
+    const rows = Array.from({ length: 25 }, (_, n) => task(`t${n}`, { project_id: 'p00', position: n } as Partial<Task>))
+    const list = shellProjects(rows, many, false)
+    expect(list).toHaveLength(50)
+    expect(list[0].count).toBe(25)
+    expect(list[0].tasks).toHaveLength(20)
+  })
+
+  it('locked: ids and counts only, no names or rows', () => {
+    expect(shellProjects(tasks, projects, true)).toEqual([
+      { id: 'garden', count: 3, tasks: [] },
+      { id: 'beds', count: 0, tasks: [] },
+      { id: 'work', count: 1, tasks: [] },
+    ])
   })
 })
 

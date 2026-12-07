@@ -18,8 +18,8 @@ import { rowOf } from '../rowModel'
 import { openTaskFromList } from '../transition'
 import { TaskDateSheet } from './TaskDateSheet'
 
-export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false,
-  dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu }: TaskRowProps) {
+export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, labels, omitLabel, hidden, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false, held = false,
+  dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu, onEditTitle }: TaskRowProps) {
   const today = useToday()
   const zone = useViewerZone()
   const dateTime = useDateTimeFormat().resolved
@@ -27,16 +27,16 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   const schedule = useCallback(() => setDating(true), [])
   const departing = motion === 'leave'
   const swipes = swipe && !readOnly && !inline && !departing
-  const swiping = useRowSwipe({ task, enabled: swipes, onComplete: onToggle, onSchedule: schedule })
+  const swiping = useRowSwipe({ task, enabled: swipes, onComplete: onToggle, onEditTitle, onSchedule: schedule })
   // The tick shows with the tap, before the write has come back through the list, as the desktop row's does
   // (a completion draws only its own row; found by the phone profile of the time benchmark).
   const checked = usePendingDone(task) || departing
-  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress }), done: checked }
+  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden }), done: checked }
   const feedback = dragFeedback(prefersReducedMotion())
   const drag = departing ? undefined : onPointerDown
   return (
     <>
-      <PhoneRow row={row} readOnly={readOnly || departing} depth={depth} lifted={dragging} strike={!logbook}
+      <PhoneRow row={row} readOnly={readOnly || departing} depth={depth} lifted={dragging} strike={!logbook} dim={held}
         swipe={swipes ? swiping : undefined}
         fold={onToggleCollapse && hasChildren ? { open: !collapsed, onToggle: onToggleCollapse } : undefined}
         selecting={selectMode} ticked={ticked} onTick={onTick ? () => onTick(false) : undefined}
@@ -51,6 +51,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
           'data-task-id': departing ? undefined : task.id,
           'data-departing': departing ? task.id : undefined,
           'data-contextual': contextual ? '' : undefined,
+          'data-held': held ? '' : undefined,
           'data-drop-target': dropKey,
           'data-draggable': drag ? '' : undefined,
           'data-swipeable': swipes ? '' : undefined,
@@ -63,7 +64,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
           onPointerDown: selectMode || departing ? undefined : (e) => holdForRow(e, drag, onRowMenu),
           onContextMenu,
         }} />
-      {dating && <TaskDateSheet task={task} someday onClose={() => setDating(false)} />}
+      {dating && <TaskDateSheet task={task} schedule onClose={() => setDating(false)} />}
     </>
   )
 }

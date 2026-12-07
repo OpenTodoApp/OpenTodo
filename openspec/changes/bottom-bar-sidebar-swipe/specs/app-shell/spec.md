@@ -2,7 +2,7 @@
 
 ### Requirement: Open the phone drawer from the Android tab bar
 
-On an Android phone, while the full bottom tab bar is shown and the content has been idle for at least 600 ms, a deliberate horizontal touch swipe starting within the first tab and at least 32 CSS px from the start edge of the viewport SHALL open the sidebar on release. The start SHALL be indicated visually and the swipe SHALL travel towards the inline end. A committed swipe SHALL suppress the tab click and hold. A tap or stationary hold SHALL continue to use its tab's ordinary action. The top menu button SHALL remain the one-tap and keyboard alternative. The gesture SHALL work offline and write no data.
+On an Android phone, while the full web tab bar is shown and the content has been idle for at least 600 ms, a deliberate horizontal touch swipe starting within the first tab and at least 32 CSS px from the start edge of the viewport SHALL open the sidebar on release. The start SHALL be indicated visually and the swipe SHALL travel towards the inline end. A committed swipe SHALL suppress the tab click and hold. A tap or stationary hold SHALL continue to use its tab's ordinary action. The top menu button SHALL remain the one-tap and keyboard alternative. The gesture SHALL work offline and write no data.
 
 #### Scenario: Swipe in the full bar
 

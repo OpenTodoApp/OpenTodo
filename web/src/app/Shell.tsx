@@ -1,4 +1,5 @@
 import { useFeatures } from '../lib/features'
+import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
 import { ROUTE_FEATURES } from './screens'
 import { useHabitsEnabled } from '../lib/habitPrefs'
@@ -34,7 +35,8 @@ import { notificationsOpen, sidebarFind } from './signals'
 import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
 import { closePanelIfStale, panelTaskId, usePanel, usePanelCovering } from './panel'
 import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
-import { AddButton, TAB_BAR_ROOM, TabBar } from './TabBar'
+import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar } from './TabBar'
+import { useFrameState } from './nativeFrame'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
@@ -76,7 +78,11 @@ const WorkspaceActivity = lazy(() => import('./WorkspaceActivity'))
 // The phone UI's screens (phone-ui-trial D2): their own chunks, fetched only below 768 px.
 const PhoneChrome = lazy(() => import('../phone/PhoneChrome').then((m) => ({ default: m.PhoneChrome })))
 const PhoneList = lazy(() => import('../phone/screens/PhoneList').then((m) => ({ default: m.PhoneList })))
-const PhoneTaskPage = lazy(() => import('../phone/screens/PhoneTaskPage').then((m) => ({ default: m.PhoneTaskPage })))
+const PhoneTaskPage = preloadable(() => import('../phone/screens/PhoneTaskPage').then((m) => ({ default: m.PhoneTaskPage })))
+// Fetched once the phone UI is idle: the first task opened draws at once, not a blank page while its
+// chunks load (the native frame slides it in once painted, native-chrome-android D1).
+const preloadPhoneTask = () => Promise.all([PhoneTaskPage.preload(), import('./task-detail/TaskNotes').then((m) => m.preloadNotesEditor()), import('./linkedRefsChunk').then((m) => m.loadLinkedReferences()), import('./task-detail/RichComposerField')])
+const noLoad = () => Promise.resolve()
 // The Habits screen drawn for the phone (habits-complete D1): its chunk loads only below 768 px.
 const PhoneHabits = lazy(() => import('../phone/screens/PhoneHabits').then((m) => ({ default: m.PhoneHabits })))
 /** A task list: the phone UI's list below 768 px (phone-lists D7); a project in another layout keeps the present screen. */
@@ -236,6 +242,16 @@ function scrollerRoom(phoneChrome: boolean, addRoom: boolean): CSSProperties | u
   return phoneChrome ? { paddingBottom: addRoom ? `calc(${TAB_BAR_ROOM} + var(--add-room))` : TAB_BAR_ROOM } : undefined
 }
 
+function useQuickAddOpen() {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const unsubscribe = onQuickAddSheetRequest(() => setOpen(true))
+    void handleShellUrl(requestQuickAddSheet) // Native shell address actions.
+    return unsubscribe
+  }, [])
+  return [open, setOpen] as const
+}
+
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
   const route = useRoute()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -303,16 +319,13 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   }, [])
 
   // Assignment rules (task-assignment) need the account id offline too.
-  useEffect(() => {
-    void setCurrentUserId(user.id)
-  }, [user.id])
+  useEffect(() => { void setCurrentUserId(user.id) }, [user.id])
 
   const palette = useCommandBar()
   const [showHelp, setShowHelp] = useState(false)
   const consentPending = useConsentPending()
   // Phone navigation (app-shell): the tab bar and the add button hide while a sheet or the panel is open, and on the task page (its own bar).
-  const [addOpen, setAddOpen] = useState(false)
-  useEffect(() => { const off = onQuickAddSheetRequest(() => setAddOpen(true)); void handleShellUrl(requestQuickAddSheet); return off }, []) // and a native shell's address actions (native-shells)
+  const [addOpen, setAddOpen] = useQuickAddOpen()
   const addButton = useRef<HTMLButtonElement>(null)
   const sheetOpen = useOverlayDepth() > 0
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
@@ -325,7 +338,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   useShortcutDispatcher()
   const frame = useRef<HTMLElement>(null)
   // Folded to icons while a docked panel needs the room (tablet-layouts D2).
-  const { sidebar, toggle: toggleSidebar } = useRoomFold(frame)
+  const { sidebar, toggle: toggleSidebar } = useRoomFold(frame), noneShown = useAllWorkspacesNone(route.view)
   const on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
   // Off means off (habits-home D2, daily-notes D5): `g Shift+H` and `g j` do nothing unless Habits or Daily notes is on.
   const habitsOn = useHabitsEnabled(), dailyOn = useUserPrefsRow()?.daily_notes === true
@@ -355,15 +368,20 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 
   const openPalette = palette.openSearch
   const vim = useVimEnabled(), phoneUi = usePhoneUi()
+  useIdleLoad(phoneUi ? preloadPhoneTask : noLoad)
   const [vimHelp, setVimHelp] = useState<HelpSection | null>(null)
   const helpRequest = useHelpRequest()
   const connections = useConnectionsRequest()
   // Page changes are announced (assistive-tech-semantics): the tab title names the
   // page and a navigation moves focus to its heading; the skip link jumps there too.
   const content = useRef<HTMLDivElement>(null), openDrawer = useCallback(() => setSidebarOpen(true), [setSidebarOpen])
-  usePageFocus(route, frame, content)
+  // A step of the Weekly review is one page: its address changes with the step, and
+  // the step's own title takes focus, not the page heading (#2257).
+  const focusKey = route.view === 'review' && route.step !== 'monthly' ? 'review' : route
+  usePageFocus(focusKey, frame, content)
   // The phone's bottom chrome: the tab bar minimises while scrolling down, the toast sits above it (phone-v2 D5, D6).
   const { minimised, sidebarSwipe } = usePhoneChrome(content, phoneChrome, sidebarOpen, openDrawer)
+  const framed = useFrameState() // in the native frame the app draws the bar and the add button (native-chrome-android D3)
 
   return (
     <div className="flex h-full bg-canvas px-safe">
@@ -392,7 +410,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         <div ref={content} id="content" data-main-scroller data-add-room={addRoom || undefined} style={scrollerRoom(phoneChrome && phoneUi, addRoom)}
           className={`relative min-h-0 flex-1 overflow-y-auto scroll-pb-(--list-scroll-pad) ${addRoom && !phoneChrome ? 'max-md:pb-(--add-room)' : ''} ${sidebarOpen ? 'max-md:overflow-hidden' : ''}`}>
           {/* One screen failing (a render bug, a chunk gone after an upgrade) leaves the shell usable (client-sync-robustness). */}
-          <PanelBoundary resetKey={route}><PhoneOr on={phoneUi} onMenu={openDrawer}>
+          {noneShown ? <AllWorkspacesEmpty /> : <PanelBoundary resetKey={route}><PhoneOr on={phoneUi} onMenu={openDrawer}>
           {!on(ROUTE_FEATURES[route.view]) ? <Suspense fallback={null}><FeatureOff id={ROUTE_FEATURES[route.view]!} /></Suspense> : route.view === 'help' ? (
             <Suspense fallback={<p className="px-4 py-6 text-body text-muted" role="status">{t('Loading help…')}</p>}><HelpView page={route.page} q={route.q} /></Suspense>
           ) : route.view === 'settings' ? (
@@ -419,7 +437,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={null}><TaskPage id={route.id} user={user} asTask={route.asTask} View={phoneUi ? PhoneTaskPage : undefined} /></Suspense>
           ) : route.view === 'review' ? (
             <Suspense fallback={<p className="px-4 py-6 text-body text-muted" role="status">{t('Loading the review…')}</p>}>
-              {route.step === 'monthly' ? <MonthlyLook /> : route.step === 'close' ? <CloseDay /> : <ReviewView key={route.step ?? ''} userId={user.id} step={route.step} />}
+              {route.step === 'monthly' ? <MonthlyLook /> : route.step === 'close' ? <CloseDay /> : <ReviewView userId={user.id} step={route.step} />}
             </Suspense>
           ) : route.view === 'anytime' && route.first ? (
             <Suspense fallback={null}><NextActions /></Suspense>
@@ -445,7 +463,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             // App renders the invite, reset, capture and display screens itself; a stray /invite, /reset, /share or /display route inside the shell falls back to the Inbox.
             <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneUi} onMenu={openDrawer} />
           )}
-          </PhoneOr></PanelBoundary>
+          </PhoneOr></PanelBoundary>}
         </div>
         {vim && (
           <PanelBoundary>
@@ -456,8 +474,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         )}
       </main>
       <PanelBoundary><PanelHost user={user} /></PanelBoundary>
-      {phoneChrome && <TabBar route={route} onSearch={openPalette} minimised={minimised} withAdd={addRoom || addOpen} sidebarSwipe={sidebarSwipe} />}
-      {(addRoom || addOpen) && <AddButton ref={addButton} open={addOpen} away={minimised && !addOpen} note={route.view === 'notes' && !addOpen}
+      {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (route.view === 'notes' ? navigate({ view: 'notes', create: true }) : setAddOpen(true))} chrome={{ shown: phoneChrome, minimised: phoneChrome && minimised, add: addRoom }} insetBottom={framed.insetBottom} />}
+      {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} minimised={minimised} withAdd={addRoom || addOpen} sidebarSwipe={sidebarSwipe} />}
+      {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} away={minimised && !addOpen} note={route.view === 'notes' && !addOpen}
         onClick={() => (route.view === 'notes' && !addOpen ? navigate({ view: 'notes', create: true }) : setAddOpen((v) => !v))} />}
       <QuickAddSheet open={addOpen} onClose={() => setAddOpen(false)} anchor={addButton} route={route} userId={user.id} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}

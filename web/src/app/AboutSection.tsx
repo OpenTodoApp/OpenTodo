@@ -18,6 +18,9 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { shell, shellOutdated, type OpenTodoShell } from '../lib/shell'
 import { useServerVersion } from '../lib/serverVersion'
 import { AppCodeRow } from './AppCodeRow'
+import { ChannelRow } from './ChannelRow'
+import { useChannelState } from '../lib/shellChannelState'
+import { channelOffered } from './ShellChannelGate'
 
 const WhatsNew = lazy(() => import('./WhatsNew'))
 
@@ -55,10 +58,12 @@ export function AboutSection({ user }: { user: User }) {
   const s = shell()
   const app = s ? { platform: s.platform, version: s.app, outdated: shellOutdated(), server: window.location.origin } : null
   const [note, setNote] = useState(false)
+  const channel = useChannelState()
   return (
     <>
       <SettingsSection {...cardCopy('about', { variant: version ? 'version' : 'plain', values: { version } })}>
         <ShellAppRow app={app} />
+        <ChannelRow state={channelOffered() ? channel : null} />
         <AppCodeRow serverVersion={version} />
         <SettingRow id="about-help" {...rowCopy('about', 'help')}
           control={<Button size="sm" onClick={() => navigate({ view: 'help' })} data-about-help>{t('Open Help')}</Button>} />

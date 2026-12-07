@@ -25,6 +25,7 @@ The paths are cumulative: a full offline client still uses the REST routes for a
 - **Speak HTTPS.** A plain `http` URL exposes the token on the network, and some features (passkeys) refuse it.
 - **The API is versioned by path, not by header.** Every route is under `/api/v1`; within 1.x routes, fields and error codes only grow ([stability and compatibility](stability.md)).
 - **A machine-readable description exists.** `GET /api/v1/openapi.json` needs no sign-in, and the same file is committed as [`docs/openapi.json`](openapi.json) and attached to releases. Use it for types and route discovery. It does not describe op payloads in detail, and its generated op schema does not match the sync request in two ways: it types `value` as a string where the wire format carries inline JSON, and it requires `actor` and `seq` on input where the server fills them itself. For `/api/v1/sync`, follow [sync.md](sync.md#exchange) rather than the generated `Op` shape (see [Open questions](#open-questions)).
+- **The bridge inside the official apps is not an API.** `window.opentodoShell`, its channel and the contract in `mobile/contract` connect the web app to the iPhone and Android apps that ship with the same release. They change with each release, exist only inside those apps, and are not a way for another client to reach a server: use `/api/v1`.
 - **The official apps are references, not dependencies.** `ot` is an online REST client, the Obsidian plugin is push-only and `ot vault` is a full sync loop; each is small enough to read.
 
 ## Path 1 — REST only

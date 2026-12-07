@@ -60,6 +60,9 @@ export interface FacetContext {
   blockerTitles: string[]
   blocks: number
   assigneeName?: string | null
+  /** A desk request's status in words and its requester (desk-forms D2), or null. */
+  requestStatus?: string | null
+  requesterName?: string | null
   /** Optional properties the Add menu revealed without a value yet. */
   revealed?: ReadonlySet<string>
   today?: string
@@ -135,7 +138,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
 
   // How: priority, estimate, energy (task-energy), labels.
   // No priority (level 4, unnamed) is the faint placeholder the other unset parts use (priority-none).
-  const how: FacetPart[] = [isNoPriority(task.priority) ? { id: 'priority', text: t('Priority'), empty: true } : { id: 'priority', text: priorityShort(task.priority) }]
+  const how: FacetPart[] = [...(ctx.requestStatus ? [{ id: 'request', text: ctx.requestStatus }] : []), isNoPriority(task.priority) ? { id: 'priority', text: t('Priority'), empty: true } : { id: 'priority', text: priorityShort(task.priority) }]
   if (task.estimate_minutes !== null) how.push({ id: 'estimate', text: formatMinutes(task.estimate_minutes) })
   else if (revealed.has('estimate')) how.push({ id: 'estimate', text: t('Estimate'), empty: true })
   const energy = energyOf(task)
@@ -146,6 +149,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
 
   // Who: assignee, blocked by, blocks; the line is shown only when it has a part.
   const who: FacetPart[] = []
+  if (ctx.requesterName) who.push({ id: 'requester', text: ctx.requesterName, fixed: true })
   if (ctx.assigneeName) who.push({ id: 'assignee', text: ctx.assigneeName })
   else if (revealed.has('assignee')) who.push({ id: 'assignee', text: t('Unassigned'), empty: true })
   if (ctx.blockerTitles.length) {

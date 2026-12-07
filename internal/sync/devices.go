@@ -58,6 +58,14 @@ func PageDevice(pageID string) string { return PageDevicePrefix + pageID }
 // IsPageDevice reports whether device is a task page's.
 func IsPageDevice(device string) bool { return strings.HasPrefix(device, PageDevicePrefix) }
 
+// FormDevicePrefix marks the ops a request form's submission writes (OpenSpec
+// change desk-forms, design D5): form:<form-id>, applied by the server as the
+// form's creator. Reserved like page:.
+const FormDevicePrefix = "form:"
+
+// FormDevice is the device id of a request form's writes.
+func FormDevice(formID string) string { return FormDevicePrefix + formID }
+
 // AgentDevice is the device id of the ops an AI assistant's token writes.
 func AgentDevice(tokenID string) string { return AgentDevicePrefix + tokenID }
 
@@ -70,7 +78,7 @@ func IsAgentDevice(device string) bool { return strings.HasPrefix(device, AgentD
 func ReservedDevice(device string) bool {
 	return IsServerDevice(device) || strings.HasPrefix(device, AgentDevicePrefix) || strings.HasPrefix(device, CaldavDevicePrefix) ||
 		IsPublicDevice(device) || strings.HasPrefix(device, IssuesDevicePrefix) ||
-		IsPageDevice(device) || strings.HasPrefix(device, RuleDevicePrefix) ||
+		IsPageDevice(device) || strings.HasPrefix(device, FormDevicePrefix) || strings.HasPrefix(device, RuleDevicePrefix) ||
 		strings.HasPrefix(device, CalsyncDevicePrefix)
 }
 

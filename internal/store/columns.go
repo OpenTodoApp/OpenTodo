@@ -116,6 +116,13 @@ var lateColumns = []column{
 	// D2), off until the user turns them on. Device state like include_content.
 	{table: "push_subscriptions", name: "notify_assigned", def: "INTEGER NOT NULL DEFAULT 0"},
 	{table: "push_subscriptions", name: "notify_status", def: "INTEGER NOT NULL DEFAULT 0"},
+	// The other push categories (push-categories D2): reminders on, as every
+	// device received them before categories, the rest off until turned on.
+	{table: "push_subscriptions", name: "notify_reminder", def: "INTEGER NOT NULL DEFAULT 1"},
+	{table: "push_subscriptions", name: "notify_mentioned", def: "INTEGER NOT NULL DEFAULT 0"},
+	{table: "push_subscriptions", name: "notify_unblocked", def: "INTEGER NOT NULL DEFAULT 0"},
+	{table: "push_subscriptions", name: "notify_page", def: "INTEGER NOT NULL DEFAULT 0"},
+	{table: "push_subscriptions", name: "notify_routine", def: "INTEGER NOT NULL DEFAULT 0"},
 	// Each event's link in the audit log's hash chain (audit-hash-chain,
 	// migration 0060). Events from before keep a NULL hash, outside the chain.
 	{table: "audit_events", name: "hash", def: "TEXT"},
@@ -145,6 +152,10 @@ var lateColumns = []column{
 	// The workspace's feature switches as a JSON object (workspace-feature-
 	// switches D2, migration 0075). NULL reads as every feature on.
 	{table: "workspaces", name: "features", def: "TEXT"},
+	// The sub-projects accepting a project invitation also adds the person to:
+	// a JSON array of project ids, listed when it was made (share-sub-projects
+	// D4). NULL, as on invitations made before, is the project alone.
+	{table: "member_invitations", name: "subproject_ids", def: "TEXT"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

@@ -3,6 +3,7 @@
 // headings (dates, projects, sections, Later, Blocked, the logbook's days), and the
 // tree positions assistive technology announces. TaskListView only wires these to
 // the live data; tests call them directly.
+import { REQUEST_STATUSES, requestStatusOf, type RequestStatus } from './requests'
 import { nextWaiting, waitingTimeSensitive } from './closedList'
 import { formatDateHeading, formatTime, type ResolvedDateTime } from './dates'
 import type { Projection } from './occurrences'
@@ -181,6 +182,8 @@ export interface ListColumn {
   folded?: boolean
   /** The board's Completed column (board-completed-column): the project's completed tasks, newest first. */
   completed?: boolean
+  /** A desk board's column of one request status (desk-forms D2); '' holds the tasks that are not requests. */
+  status?: RequestStatus | ''
 }
 
 /**
@@ -329,9 +332,13 @@ export interface TreeParts {
   buckets: SectionBucket[] | null
 }
 
-/** TreeParts in full (what useListModel derives for a project or the Inbox). */
-export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[]): TreeParts {
-  const split = treeView && !board ? splitLater(tasks, today) : null
+/**
+ * TreeParts in full (what useListModel derives for a project or the Inbox). `noLater`: the
+ * Inbox, whose own tasks are never deferred, keeps a row scheduled from it in place
+ * (inbox-scheduled-held D2), not in a Later group.
+ */
+export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[], noLater = false): TreeParts {
+  const split = treeView && !board && !noLater ? splitLater(tasks, today) : null
   const tree = treeView ? buildTaskTree((split?.later.length ? split.active : tasks) as Task[]) : null
   return { split, tree, buckets: sectionBuckets(projectId, tree, sections) }
 }
@@ -420,7 +427,8 @@ export function splitLater(tasks: readonly Task[], today: string): { active: Tas
 
 /** Top-level tasks of the project bucketed by section: list headings and board columns. */
 export function sectionBuckets(projectId: string | null, tree: Tree<Task> | null, sections: Section[]): SectionBucket[] | null {
-  if (!projectId || !tree) return null
+  // null: a list without sections; '' is the Inbox's (inbox-sections D2).
+  if (projectId === null || !tree) return null
   const byId = new Map(tree.roots.map((n) => [n.id, n]))
   return groupBySection(projectId, tree.roots.map((n) => n.item), sections).map((g) => ({
     ...g, roots: g.tasks.map((task) => byId.get(task.id) as TreeNode<Task>),
@@ -434,6 +442,20 @@ export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonl
     .map((g) => ({ key: g.key, section: g.section, cards: g.tasks, ...(folded.has(g.key) ? { folded: true } : {}) }))
   // With "Show completed tasks" on, the Completed column ends the board, folded unless opened (board-completed-column D2).
   if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(folded.has(COMPLETED_COLUMN) ? {} : { folded: true }) })
+  return cols
+}
+
+/**
+ * A desk's board by request status (desk-forms D2): the tasks that are not requests
+ * first while there are any, then one column per status in workflow order; the
+ * cards keep the sections' order. Keys are `request:<status>`, never a section id.
+ */
+export function requestColumns(buckets: SectionBucket[] | null, collapsed: readonly string[] = [], completed?: readonly Task[] | null): ListColumn[] {
+  const cards = (buckets ?? []).flatMap((g) => g.tasks)
+  const other = cards.filter((tk) => requestStatusOf(tk) === null)
+  const cols: ListColumn[] = other.length ? [{ key: 'request:', section: null, cards: other, status: '' }] : []
+  for (const s of REQUEST_STATUSES) cols.push({ key: `request:${s}`, section: null, cards: cards.filter((tk) => requestStatusOf(tk) === s), status: s })
+  if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(collapsed.includes(COMPLETED_COLUMN) ? {} : { folded: true }) })
   return cols
 }
 

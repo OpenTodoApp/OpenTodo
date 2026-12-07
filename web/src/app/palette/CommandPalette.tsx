@@ -118,7 +118,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     const sorted = [...views].sort((a, b) => a.position - b.position)
     return {
       route, user, today, list, task, filterQuery: route.view === 'filter' ? currentFilter() : null, query, vimEnabled, showShortcuts,
-      workspaces: { list: workspaceState.list, current: workspaceState.current },
+      workspaces: { list: workspaceState.list, current: workspaceState.current, all: workspaceState.all },
       focusQuickAdd: () => list?.focusQuickAdd(null) ?? false,
       project: project && canEditProject(role) ? {
         row: project, role, shared: !!memberships?.get(project.id), targets: moveTargets(project, projects),
@@ -188,6 +188,8 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     source: commandsMode ? commandsOnly : source, emptySource: commandsMode ? commandsOnly : emptySource, prefix: commandsMode ? [] : prefix,
     suffix: commandsMode ? [] : [...notes.entries, ...trailing, ...(addEntry ? [addEntry] : [])], limit: PALETTE_LIMIT, rankContext: 'palette',
     getKey: (e) => e.key, getLabel: labelOf, getSecondary: (e) => secondaryOf(e, false), getKeywords: (e) => e.keywords, getGroup: groupOf,
+    // Completed tasks and archived projects come after the rest of their kind (GitHub issue #2426).
+    getDemoted: (e) => !!e.marker?.split(' · ').some((m) => m === 'completed' || m === 'archived'),
     onPick: (e) => runEntry(e),
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })
@@ -250,7 +252,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       onEscape={escape}>
       <div data-combobox data-palette data-bar-mode-current={bar} onKeyDownCapture={onKeyDownCapture}>
         <ModeSwitch modes={modes} mode={bar} onMode={toMode} />
-        {bar === 'add' && <AddPanel initial={initialText} onAdd={(input) => addFromBar(input, route, user?.id)} onAddMany={(inputs) => addManyFromBar(inputs, route, user?.id)}
+        {bar === 'add' && <AddPanel initial={initialText} projectId={route.view === 'project' ? route.id : null} onAdd={(input) => addFromBar(input, route, user?.id)} onAddMany={(inputs) => addManyFromBar(inputs, route, user?.id)}
           onAddAndOpen={async (input) => { await addFromBar(input, route, user?.id, true); onClose() }}
           win={logWin ? { onLog: (input, open) => logWinFromBar(input, route, open).then(() => { if (open) onClose() }) } : undefined}
           escape={{ label: closesFromAdd ? t('Close') : t('Back'), run: escape }} />}

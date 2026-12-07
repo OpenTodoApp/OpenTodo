@@ -110,8 +110,13 @@ func buildOpenAPI(t *testing.T) (map[string]any, int, map[string]bool) {
 			r = maps.Clone(r)
 			r["request"] = fields
 		}
+		r = withRouteAnswer(pattern, r)
 		op, n := openAPIOperation(method, path, r, docs, entities)
 		unknown += n
+		for _, q := range routeAnswers[pattern].query {
+			params, _ := op["parameters"].([]any)
+			op["parameters"] = append(params, q)
+		}
 		id := op["operationId"].(string)
 		if ids[id]++; ids[id] > 1 {
 			op["operationId"] = fmt.Sprintf("%s%d", id, ids[id])

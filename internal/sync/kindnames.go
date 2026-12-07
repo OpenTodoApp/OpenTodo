@@ -48,6 +48,9 @@ var kindNames = map[kind]string{
 	kMemoryText:      "memory_text",
 	kObjectivePeriod: "objective_period",
 	kRadius:          "radius",
+	kRequester:       "requester",
+	kFormFields:      "form_fields",
+	kFormPresets:     "form_presets",
 }
 
 // SchemaKinds is Schema as entity → field → kind name.

@@ -40,7 +40,7 @@ On a phone the tab bar shows Inbox, Today and Upcoming in this same order, with 
 
 ## Open the sidebar on Android
 
-Once scrolling stops and the bottom bar is full, swipe inward from the small mark on the first tab. A tap still opens that tab. The menu at the top also opens the sidebar.
+Once scrolling stops and the web tab bar is full, swipe inward from the small mark on the first tab. A tap still opens that tab. The menu at the top also opens the sidebar.
 
 ## Fold the sidebar to icons
 

@@ -39,14 +39,14 @@ const titles = (g: { rows: { task: Task }[] }) => g.rows.map((r) => r.task.title
 
 describe('listDisplayOf', () => {
   it('reads missing, empty and unknown values as the page default', () => {
-    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' })
-    expect(listDisplayOf('label', { group_by: '', sort_by: 'colour', sort_dir: 'up' }, 'detailed')).toEqual({ groupBy: 'project', sortBy: 'position', sortDir: 'asc', rowLayout: 'detailed' })
+    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [] })
+    expect(listDisplayOf('label', { group_by: '', sort_by: 'colour', sort_dir: 'up' }, 'detailed')).toEqual({ groupBy: 'project', sortBy: 'position', sortDir: 'asc', rowLayout: 'detailed', hidden: [] })
     // The page's own layout wins over the account's.
     expect(listDisplayOf('label', { row_layout: 'line' }, 'detailed').rowLayout).toBe('line')
     // A label page has no sections and no grouping by label; a project none by project.
     expect(listDisplayOf('label', { group_by: 'section' }).groupBy).toBe('project')
     expect(listDisplayOf('project', { group_by: 'project' }).groupBy).toBe('section')
-    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line' })
+    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', hidden: [] })
     expect(listDisplayOf('project', { sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
     expect(listDisplayOf('project', { sort_by: 'field:' }).sortBy).toBe('position')
     // urgency-sort: offered on project, label and Inbox pages; Today and Upcoming keep their own orders.
@@ -271,22 +271,22 @@ describe('built-in view options (builtin-view-options)', () => {
   })
 
   it('reads every default, and a missing, unknown or not-offered value as the default, writing nothing', async () => {
-    expect(listDisplayOf('today', null)).toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false })
-    expect(listDisplayOf('upcoming', undefined, 'detailed')).toEqual({ groupBy: 'none', sortBy: 'due', sortDir: 'asc', rowLayout: 'detailed', subtasks: false, laterInFull: false })
-    expect(listDisplayOf('inbox', {})).toEqual({ groupBy: 'none', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' })
+    expect(listDisplayOf('today', null)).toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false, hidden: [] })
+    expect(listDisplayOf('upcoming', undefined, 'detailed')).toEqual({ groupBy: 'none', sortBy: 'due', sortDir: 'asc', rowLayout: 'detailed', subtasks: false, laterInFull: false, hidden: [] })
+    expect(listDisplayOf('inbox', {})).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [] })
     // A project's grouping on Today, a newer client's value, a custom field in the Inbox.
     expect(listDisplayOf('today', { today_group_by: 'section', today_sort_by: 'urgency', today_sort_dir: 'sideways', today_subtasks: 'tree' }))
-      .toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false })
+      .toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false, hidden: [] })
     // The day order (day-manual-order D1): Manual order under every grouping of Today, and in Upcoming.
     expect(listDisplayOf('today', { today_group_by: 'section', today_sort_by: 'position' }).sortBy).toBe('position')
     expect(listDisplayOf('upcoming', { upcoming_sort_by: 'position' }).sortBy).toBe('position')
     expect(listDisplayOf('upcoming', { upcoming_sort_by: 'someday-order' }).sortBy).toBe('due')
     expect(listDisplayOf('upcoming', { upcoming_group_by: 'priority' }).groupBy).toBe('none')
     expect(listDisplayOf('inbox', { inbox_group_by: 'project', inbox_sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }))
-      .toMatchObject({ groupBy: 'none', sortBy: 'position' })
+      .toMatchObject({ groupBy: 'section', sortBy: 'position' })
     // Each view reads its own fields.
     const row = { today_group_by: 'project', today_sort_by: 'title', today_sort_dir: 'desc', today_row_layout: 'detailed', today_subtasks: 'nested', inbox_group_by: 'label', upcoming_sort_by: 'priority' }
-    expect(listDisplayOf('today', row)).toEqual({ groupBy: 'project', sortBy: 'title', sortDir: 'desc', rowLayout: 'detailed', subtasks: true, showCompleted: false })
+    expect(listDisplayOf('today', row)).toEqual({ groupBy: 'project', sortBy: 'title', sortDir: 'desc', rowLayout: 'detailed', subtasks: true, showCompleted: false, hidden: [] })
     expect(listDisplayOf('inbox', row)).toMatchObject({ groupBy: 'label', sortBy: 'position' })
     expect(listDisplayOf('upcoming', row)).toMatchObject({ sortBy: 'priority', subtasks: false })
     expect(listDisplayOf('today', { today_sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))

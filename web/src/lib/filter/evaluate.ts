@@ -15,6 +15,7 @@ import { fieldValueText, FilterSyntaxError, parse, resolveRange, shiftISO, type 
 import { t } from '../i18n'
 import { dayPartOf } from '../dayParts'
 import { energyOf } from '../energy'
+import { requestStatusOf, type RequestStatus } from '../requests'
 import { isCarried, isSector, resolvePhrase } from '../sectors'
 
 export interface FilterContext {
@@ -432,6 +433,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
         const want = n.value
         return (task) => energyOf(task) === want
       }
+      case 'request': return requestIs(n.value)
       case 'workspace': {
         const ids = new Set((ctx.workspaces ?? []).filter((w) => nameKey(w.name) === nameKey(n.name)).map((w) => w.id))
         const of = ctx.workspaceOf
@@ -479,14 +481,13 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
           case 'no origin': return (task) => originOf(task) === null
           case 'energy': return (task) => energyOf(task) !== null
           case 'no energy': return (task) => energyOf(task) === null
-          case 'sector': return (task) => isSector(task.sector)
-          case 'no sector': return (task) => !isSector(task.sector)
+          case 'sector': case 'no sector': { const want = n.keyword === 'sector'; return (task) => isSector(task.sector) === want }
           case 'carried': return (task) => isCarried(task.sector ?? '', today, weekStart)
+          case 'assigned': case 'unassigned': { const want = n.keyword === 'assigned'; return (task) => !!task.assignee_id === want }
+          case 'billable': return billableIn(ctx.projects)
+          case 'request': return requestIs(null)
           // A note of only whitespace is no note (notes-overview D5).
-          case 'assigned': return (task) => !!task.assignee_id
-          case 'unassigned': return (task) => !task.assignee_id
-          case 'notes': return (task) => (task.description ?? '').trim() !== ''
-          case 'no notes': return (task) => (task.description ?? '').trim() === ''
+          case 'notes': case 'no notes': { const want = n.keyword === 'notes'; return (task) => ((task.description ?? '').trim() !== '') === want }
           // At least one minute of live tracked time (time-tracking D9).
           case 'tracked': case 'tracked occurrence': {
             const of = trackedOf(n.keyword === 'tracked occurrence')
@@ -509,6 +510,11 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
   return { test, warnings }
 }
 
+/** A desk request with that status, or any request with null; a status this client does not know reads as open (desk-forms D2). */
+function requestIs(status: RequestStatus | null): Pred {
+  return status ? (task) => requestStatusOf(task) === status : (task) => requestStatusOf(task) !== null
+}
+
 /** Parse and evaluate in one step; syntax errors are returned, not thrown. @internal */
 export function runFilter(source: string, tasks: readonly Task[], ctx: FilterContext): FilterResult {
   try {
@@ -524,4 +530,10 @@ export function runFilter(source: string, tasks: readonly Task[], ctx: FilterCon
     if (typeof err.offset !== 'number') throw e
     return { ok: false, error: err.message, offset: err.offset, position: err.offset + 1 }
   }
+}
+
+/** Billable by the task's own flag or its project's (billable-tasks D2, D8). */
+function billableIn(projects: readonly Project[]): (task: Task) => boolean {
+  const billable = new Set(projects.filter((p) => p.billable).map((p) => p.id))
+  return (task) => task.billable === true || (task.project_id !== null && billable.has(task.project_id))
 }

@@ -1312,3 +1312,25 @@ The addresses of the places folded into others SHALL keep working and SHALL be r
 #### Scenario: Loop home as start view
 - **WHEN** a device's start view was the Loop home before this version and the app launches
 - **THEN** Today opens, and the stored start view is unchanged
+
+### Requirement: Mark all notifications as read
+While any notification other than an unanswered membership invitation is unread, the bell's list SHALL offer **Mark all as read**, which SHALL mark every such notification read on the device at once, offline included, and confirm each with the server through the existing read route as opening its task does; a confirmation that fails SHALL stay pending and be retried with the next sync. Membership invitations SHALL stay unread until answered. The bell's marker SHALL disappear when nothing is left unread.
+
+#### Scenario: Many assignments
+- **WHEN** a member has 40 unread assignment notices and chooses Mark all as read
+- **THEN** all 40 read as read at once, the bell's dot disappears, and the server holds them read after the next sync
+
+#### Scenario: An invitation waits
+- **WHEN** the list also holds an unanswered invitation and the user chooses Mark all as read
+- **THEN** the invitation stays unread with its Accept and Decline
+
+### Requirement: Hosted in a native frame
+When the web app runs inside an app whose native frame draws the tab bar and Back, the web app SHALL leave out its own tab bar, its add button, its page transitions and its edge swipe, SHALL keep the room the native bar takes under the last row of every list, and SHALL keep every page header, sheet, dialog, menu, row gesture and the menu drawer as specified elsewhere. In a browser, in the installed web app and in an app without the frame, nothing changes. This is presentation only; every action stays the same local operation offline.
+
+#### Scenario: Hosted Today
+- **WHEN** the web app runs hosted in the Android app's frame
+- **THEN** Today shows its header and its rows, and neither the web tab bar nor the web add button
+
+#### Scenario: In a browser
+- **WHEN** the same web app runs in a phone's browser
+- **THEN** the web tab bar, the add button, the page transitions and the edge swipe work as before

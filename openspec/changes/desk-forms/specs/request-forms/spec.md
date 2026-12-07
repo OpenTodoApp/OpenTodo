@@ -1,0 +1,73 @@
+## ADDED Requirements
+
+### Requirement: Forms
+A desk SHALL have up to 20 forms, a synced entity `form` in the desk's sharing scope, written as operations offline first and converging per field by last-writer-wins. A form SHALL have a name, up to 20 fields (each with a key, a target among title, description, priority, due, deadline and the desk's custom fields, a label, optional help text and required or optional), the fixed requester name and email, an attachments choice, a confirmation text, an optional redirect URL (http or https), the origins allowed to embed it, an email confirmation choice, and presets (labels, section, assignee, priority, billable). Every form SHALL have a title field. A field's key SHALL NOT be `name`, `email`, `website` or `stamp`, which the form route reads itself. The desk's owner, admins and editors SHALL edit forms in the desk's settings, with a live preview, except the redirect URL, the allowed origins, the presets and the attachments choice, which only the owner and admins SHALL write, as they publish the link; viewers SHALL see forms read-only.
+
+#### Scenario: Built offline
+- **WHEN** an admin adds a form "Hardware problem" with a required choice field "Device" while offline
+- **THEN** the form is in the desk on every member's device after the admin's device syncs
+
+#### Scenario: Editor can't repoint a published form
+- **WHEN** an editor of the desk changes a form's redirect URL, allowed origins, presets or attachments choice
+- **THEN** the change is rejected, and the form keeps sending visitors and requests where its owner or admin set, and takes files only if they allowed it
+
+#### Scenario: Reserved key
+- **WHEN** a form gets a field with the key `website`
+- **THEN** the form is rejected as invalid
+
+### Requirement: Publishing a form
+The desk's owner and admins SHALL create a form link through `POST /api/v1/forms/{id}/link`, shown once, and revoke it through `DELETE /api/v1/forms/{id}/link`; a revoked or deleted form SHALL stop answering at once. `/f/<token>` SHALL serve the form page without sign-in, not indexed, with no referrer, at 360 px without horizontal scrolling, fully by keyboard, in light and dark and in the visitor's browser language among the app's languages. `/f/<token>?embed=1` SHALL serve it without chrome and SHALL be embeddable only by the form's allowed origins (`frame-ancestors`). The share dialog SHALL offer the link, the embed snippet and a QR code drawn on the device. Query parameters named by a field's key SHALL prefill that field.
+
+#### Scenario: Embedded on the team's website
+- **WHEN** a form allows `https://example.ch` and that site embeds `/f/<token>?embed=1`
+- **THEN** the form shows inside the site, and any other site embedding it gets a blocked frame
+
+#### Scenario: Prefilled from a sticker
+- **WHEN** a visitor opens `/f/<token>?device=PR-204`
+- **THEN** the field "Device" reads PR-204 and stays editable
+
+#### Scenario: Revoked
+- **WHEN** an admin revokes the link and a visitor reloads the form
+- **THEN** the page says the form is no longer available
+
+#### Scenario: Unauthenticated
+- **WHEN** a request without a session or token calls `POST /api/v1/forms/{id}/link`
+- **THEN** the answer is 401 and no link exists
+
+#### Scenario: Not an admin
+- **WHEN** an editor of the desk calls `POST /api/v1/forms/{id}/link`
+- **THEN** the answer is 403 and no link exists
+
+### Requirement: Submitting a request
+`POST /api/v1/forms/{token}/submit` SHALL need no authentication. It SHALL validate the fields against the form, and the requester's name as 1 to 40 characters on one line (what a reply on the request page carries), and answer 400 naming a missing or invalid field. It SHALL accept at most 3 attachments of at most 10 MB each (PDF, images other than SVG, office documents). On success it SHALL create the task in the desk through the same path as an API write, as operations authored by the form's creator with device `form:<form-id>`, server time, `origin` `{kind: "form"}`, the `requester`, `request_status` `new`, the form's presets and the attachments, and SHALL publish its request page. Members' devices receive it on their next sync. `form:` device ids SHALL be reserved like `public:` ones.
+
+#### Scenario: Submitted
+- **WHEN** a visitor submits "Printer shows error E04" with their name and email
+- **THEN** the desk holds a new request with that title, requester and status `new`, and the visitor sees the confirmation text
+
+#### Scenario: Missing title
+- **WHEN** a submission has no title
+- **THEN** the answer is 400 naming the title and nothing is created
+
+### Requirement: Abuse protection
+Submissions SHALL be limited to 10 per hour per IP address and form, and to the form's daily cap (default 200), which SHALL count only the requests the form created, never refused, expired or bot submissions, and SHALL hold when submissions arrive at the same time: each SHALL reserve its place under the cap before it is checked and give it back when it creates nothing. The limit per link SHALL be far above the limit per address, so one address can't make a form unavailable to others. A submission with the honeypot field filled, or sent less than 3 seconds after the page was served (a signed load time), SHALL be answered like a success and create nothing. With email confirmation on, a submission SHALL be kept for 24 hours and create the request only when the link mailed to the requester is opened; nothing SHALL be created for a confirmation that never comes. No third-party service SHALL be called.
+
+#### Scenario: Bot
+- **WHEN** a script submits the form with the hidden field filled
+- **THEN** it sees the success page and no request exists
+
+#### Scenario: Confirmation required
+- **WHEN** a form needs email confirmation and a visitor submits it
+- **THEN** no request exists until the visitor opens the link in the email, and then exactly one exists
+
+#### Scenario: One address floods the form
+- **WHEN** one address loads a form until it is rate limited
+- **THEN** a visitor from another address still opens and submits the form
+
+#### Scenario: Forged submissions don't use up the day
+- **WHEN** a script sends 300 submissions with a forged load time from many addresses
+- **THEN** each is refused, and the form still takes its daily cap of real requests
+
+#### Scenario: Sent at once near the cap
+- **WHEN** 100 submissions arrive at the same moment and the form has 20 requests left for the day
+- **THEN** exactly 20 requests are created and the other 80 are refused as rate limited

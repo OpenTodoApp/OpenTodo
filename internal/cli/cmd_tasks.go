@@ -478,7 +478,7 @@ func (f *taskFlags) bind(fs *flag.FlagSet, edit bool) {
 	fs.BoolVar(&f.noDefault, "no-default-reminder", false, "add no default reminder when the task gets a due date (--remind also leaves it out)")
 	if !edit {
 		fs.Var(&f.remind, "remind", "reminder: \"30 min before\", \"at 9\", \"tomorrow at 9\" (repeatable)")
-		fs.BoolVar(&f.natural, "natural", false, "parse the title like the app's quick add (dates, #project, @label, p1, every …, remind me …)")
+		fs.BoolVar(&f.natural, "natural", false, "parse the title like the app's quick add (dates, #project, @label, &name, p1, every …, remind me …)")
 		fs.StringVar(&f.lang, "lang", "", "languages for --natural and --remind, e.g. de,en (default: the locale, English always)")
 		fs.BoolVar(&f.done, "done", false, "log a win: create the task already completed now (refuses --repeat and --remind)")
 		fs.BoolVar(&f.fresh, "new", false, "in a reusable list, create a new task even when an item with the same title is there")

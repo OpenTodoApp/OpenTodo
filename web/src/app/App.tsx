@@ -17,6 +17,7 @@ import { onSignOutElsewhere, setSyncAccount, startSync, stopSync, useSyncStatus 
 import { startRelay } from '../lib/relay'
 import { RelayConfirm } from './RelayConfirm'
 import { AppBadgeSync } from './AppBadgeSync'
+import { ShellChannelGate } from './ShellChannelGate'
 import type { AuthStatus, User } from '../lib/types'
 import { takePendingInvite } from './pendingInvite'
 import { followPendingThemeLink } from './themeLink'
@@ -403,7 +404,7 @@ export function App() {
         ) : (
           <Shell user={phase.user} onLogout={() => void logout()} />
         )}
-        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync />
+        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
       </>
     )
   }

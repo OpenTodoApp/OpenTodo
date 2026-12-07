@@ -6,7 +6,7 @@
 // first paint; the cache is written from the synced value only, never the reverse.
 // The custom accent (accent-colour) is a picked colour whose derived values are set
 // as inline properties on the root; the derivation itself loads lazily.
-import { ACCENTS, CUSTOM_ACCENT, DARK_BAR, DEFAULT_ACCENT, isAccent, type AccentId, type ThemeAccent } from '../ui/tokens/accents'
+import { ACCENTS, CUSTOM_ACCENT, DARK_BAR, DEFAULT_ACCENT, LIGHT_BAR, isAccent, type AccentId, type ThemeAccent } from '../ui/tokens/accents'
 import type { FeatureId } from './features'
 import { mutate } from './ops'
 import type { ThemeModePref, UserPrefs } from './types'
@@ -14,6 +14,7 @@ import { USER_PREFS_ID } from './userPrefs'
 import { readJSON, writeJSON } from './deviceStorage'
 import { applyTheme, readThemeCache, writeThemeCache, type ThemeCache } from './theme/apply'
 import { setSystemBars } from './shell'
+import { hexToRgb, labToRgb, lchToLab, toHex } from './colourMath'
 import { resettable } from './moduleState'
 
 export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
@@ -185,6 +186,20 @@ export function lightBar(accent: AccentId): string {
   return ACCENTS.find((a) => a.id === accent)?.bar ?? ACCENTS[0].bar
 }
 
+/** A theme's canvas as `#rrggbb`, or null when its token cannot be read. */
+function canvasHex(tokens: Record<string, string>): string | null {
+  // Theme tokens are `oklch(L C H)` (theme/derive.ts formatLch) or `#rrggbb`; the
+  // CSS resolver (ui/tokens/resolve.ts) stays out of the first-load bundle.
+  const v = tokens.canvas?.trim() ?? ''
+  const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*[\d.]+\s*)?\)$/.exec(v)
+  if (m) return toHex(labToRgb(lchToLab(Number(m[1]), Number(m[2]), Number(m[3]))))
+  try {
+    return toHex(hexToRgb(v.slice(0, 7)))
+  } catch {
+    return null
+  }
+}
+
 /** The device cache read by public/appearance.js before the first paint. */
 export const CACHE_KEY = 'ot.appearance'
 
@@ -248,6 +263,19 @@ export function setAppearanceThemes(t: ThemeCache): void {
   reapplyAppearance()
 }
 
+const appliedListeners = new Set<() => void>()
+
+/** Runs `fn` after each appearance the app applies to its own document (the native channel's theme, native-kit D2); returns the way to stop. */
+export function onAppearanceApplied(fn: () => void): () => void {
+  appliedListeners.add(fn)
+  return () => void appliedListeners.delete(fn)
+}
+
+/** The appearance last applied and the resolved themes of both sides, or null before the first. */
+export function appearanceNow(): { appearance: Appearance; themes: ThemeCache } | null {
+  return lastApplied && lastApplied.doc === document ? { appearance: lastApplied.a, themes: themesNow } : null
+}
+
 /** Applies the last appearance again (the operating system switched between light and dark). */
 export function reapplyAppearance(): void {
   if (lastApplied) applyAppearance(lastApplied.a, lastApplied.doc, lastApplied.derived)
@@ -299,11 +327,15 @@ export function applyAppearance(a: Appearance, doc: Document = document, derived
     add(lightBarColour, '(prefers-color-scheme: light)')
     add(darkBarColour, '(prefers-color-scheme: dark)')
   } else add(a.mode === 'dark' ? darkBarColour : lightBarColour)
-  // A native shell colours its status and navigation bars the same (native-shells "System bars follow the app's theme").
-  const shown = side === 'dark' ? darkBarColour : lightBarColour
+  // A native shell's bars take the colour the page draws under the status bar: the
+  // canvas, also in light mode, where the browser's bar is the accent (native-shells
+  // "System bars follow the app's theme", GitHub issue 2259).
+  const theme = themesNow[side]
+  const shown = (theme && canvasHex(theme.tokens)) ?? (side === 'dark' ? DARK_BAR : LIGHT_BAR)
   if (doc === document && shown !== barsSent && setSystemBars(shown)) barsSent = shown
   // Private mode or blocked storage: the next start shows the defaults until the row is read.
   writeJSON(CACHE_KEY, { mode: a.mode, accent, bar, ...(custom ? { custom: { input: a.custom, ...custom } } : {}) })
+  if (doc === document) for (const fn of appliedListeners) fn()
 }
 
 function setMeta(doc: Document, name: string, content: string) {

@@ -126,6 +126,8 @@ Projects, labels and views store a free hex string in their ops. At render time 
 
 Inter 4.1 is bundled as `web/src/assets/fonts/InterVariable-latin.woff2` (84 KB, weight and optical-size axes, Latin subset, licence in `OFL.txt`). `font-optical-sizing: auto` lets text at the display size use Inter's Display cut. It is served from the app's own origin, hashed by Vite and precached by the service worker; no font is ever requested from another host. The family is named `OpenTodo Inter`, so a locally installed Inter is never used instead, and `font-display: swap` shows the system font until it loads.
 
+The Android and iOS apps bundle the same font as a TTF for their native surfaces (`res/font/inter.ttf` and `Kit/Fonts/Inter.ttf`), written from the web file by `scripts/fonts-native.sh`. `OFL.txt` ships beside it in each app (`assets/licenses/Inter-OFL.txt` and `Kit/Fonts/Inter-OFL.txt`).
+
 To regenerate it (fonttools 4.60.1):
 
 ```sh
@@ -310,7 +312,7 @@ Font rendering differs between operating systems, so baselines are only generate
 A pull request carries only the baselines it adds or changes, in `web/src/ui/__screenshots__/`:
 
 - With Docker: `make ui-baselines` regenerates inside the image and copies the new or changed baselines there; review and commit them.
-- Without Docker: run the **UI baselines** workflow on your branch (Actions → UI baselines → Run workflow) and commit the PNGs of its `ui-baselines` artifact there. Fill in **stories** with the stories your branch changes, as a regular expression over their ids (for example `screens-signed-out`): every story takes close to the job's time limit. Or take a failing "UI check (visual regression)" job's `ui-check-report-<shard>` artifact: its `*-actual.png` files, renamed without `-actual`, are the new baselines.
+- Without Docker: run the **UI baselines** workflow on your branch (Actions → UI baselines → Run workflow) and commit the PNGs of its `ui-baselines` artifact there. Fill in **stories** with the stories your branch changes, as a regular expression over their ids (for example `screens-signed-out`): every story takes close to the job's time limit. With **stories** filled in, every capture of those stories is regenerated, so a light capture just under the threshold can't keep an older look than its dark one. Or take a failing "UI check (visual regression)" job's `ui-check-report-<shard>` artifact: its `*-actual.png` files, renamed without `-actual`, are the new baselines.
 
 After the pull request merges, the **UI baselines** workflow folds those PNGs into the branch and opens a pull request, "Move UI baselines to the ui-baselines branch", that removes them from main through the merge queue; a later fold updates the same pull request. Running it on `main` regenerates every baseline and replaces the branch, without the baselines of stories that are gone, renamed or tagged `no-visual`: `baselines.mjs commit` prunes them when a workbench build is present. To list them yourself, build the workbench on your branch (`cd web && npm run build-storybook`), run `fetch`, then `node scripts/ui-check/baselines.mjs prune --dry-run`; without `--dry-run` it removes them. Update baselines only for intended visual changes, in the same pull request as the change. A story tagged `desktop-only` (its subject exists only from 1024 px, such as the sidebar's edge toggle) is captured at 1280 px alone, and its 375 px baselines count as orphans.
 

@@ -4,13 +4,13 @@
 // completion-relative rule is refused until a calendar rule is chosen; nothing is
 // written before. No other task field.
 import { useState, type FormEvent } from 'react'
-import { createHabit, habitRuleProblem, makeHabit, proposedRule, remindTimeOf, type HabitInput } from '../../lib/habitActions'
+import { createHabit, habitRuleProblem, makeHabit, MAX_REMIND_ALSO, proposedRule, remindAlsoOf, remindTimeOf, type HabitInput } from '../../lib/habitActions'
 import { t } from '../../lib/i18n'
 import { useTask } from '../../lib/localData'
 import type { Reminder, Task } from '../../lib/types'
 import { useLoadedReminderRows } from '../../lib/localData'
 import { TimeField } from '../datetime/TimeField'
-import { Button, Dialog, DialogFooter, Field, HUES, hueFor, Input, SegmentedControl } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, HUES, hueFor, IconButton, Input, SegmentedControl } from '../../ui'
 import { hueName } from '../../lib/colourNames'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
@@ -36,6 +36,9 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
   // Remind me (habits-complete D6): the due time while the habit has a reminder at it.
   const shownRemind = remindTimeOf(task, reminders.filter((r) => r.task_id === task?.id))
   const [remind, setRemind] = useState<string | null>(shownRemind || null)
+  // More times the same day (GitHub issue #2459), each a reminder after Remind me's.
+  const shownAlso = remindAlsoOf(task, reminders.filter((r) => r.task_id === task?.id))
+  const [also, setAlso] = useState<(string | null)[]>(shownAlso)
   // A completion-relative rule asks for a calendar one at once (D9).
   const [tried, setTried] = useState(habitRuleProblem(start) === 'after-completion')
   const periodic = often === 'week' || often === 'month'
@@ -57,8 +60,9 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
       title, rule, tiny, anchor, part: part === 'any' ? null : part, color,
       target: periodic ? { count, period: often } : null,
       amount: !periodic && amount > 0 ? { goal: amount, unit, step: Number(step) > 0 ? Number(step) : 1 } : null,
-      // Left out when nothing changed; null clears a shown reminder (D6).
-      ...(remind ? (remind !== shownRemind ? { remindAt: remind } : {}) : shownRemind ? { remindAt: null } : {}),
+      // Left out when nothing changed; null clears a shown reminder (D6). The earliest time is
+      // Remind me's, the others its later reminders (#2459).
+      ...remindInput(remind, also, shownRemind, shownAlso),
     }
     act((async () => {
       const r = making && task ? await makeHabit(task.id, input) : await createHabit(input)
@@ -103,7 +107,20 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
           <SegmentedControl label={t('Part of the day')} value={part} onChange={setPart} wrap data-habit-part
             options={[{ id: 'any', label: t('Any time') }, { id: 'morning', label: t('Morning') }, { id: 'afternoon', label: t('Afternoon') }, { id: 'evening', label: t('Evening') }]} />
         </Field>
-        <Field label={t('Remind me')}><div data-habit-remind><TimeField label={t('Remind me')} hideLabel value={remind} onChange={setRemind} /></div></Field>
+        <Field label={t('Remind me')}>
+          <div className="space-y-1.5" data-habit-remind>
+            <TimeField label={t('Remind me')} hideLabel value={remind} onChange={setRemind} />
+            {remind && also.map((time, i) => (
+              <div key={i} className="flex items-center gap-1" data-habit-remind-also>
+                <TimeField label={t('Also at')} hideLabel value={time} onChange={(v) => setAlso((cur) => cur.map((x, j) => (j === i ? v : x)))} />
+                <IconButton icon="x" size="sm" label={t('Remove this time')} onClick={() => setAlso((cur) => cur.filter((_, j) => j !== i))} />
+              </div>
+            ))}
+            {remind && also.length < MAX_REMIND_ALSO && (
+              <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => setAlso((cur) => [...cur, null])} data-habit-remind-add>{t('Another time')}</Button>
+            )}
+          </div>
+        </Field>
         <HabitColours value={color} onPick={setColor} />
         <DialogFooter>
           <Button type="button" variant="ghost" size="sm" onClick={closeHabitForm}>{t('Cancel')}</Button>
@@ -112,6 +129,20 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
       </form>
     </Dialog>
   )
+}
+
+/**
+ * Remind me's part of the form's input (habits-complete D6, #2459): every time set, the
+ * earliest as Remind me and the others after it, each left out while unchanged.
+ */
+function remindInput(remind: string | null, also: readonly (string | null)[], shownRemind: string, shownAlso: readonly string[]): Pick<HabitInput, 'remindAt' | 'remindAlso'> {
+  const all = [...new Set([remind, ...also].filter((x): x is string => !!x))].sort()
+  if (!remind || all.length === 0) return shownRemind ? { remindAt: null } : {}
+  const [first, ...rest] = all
+  return {
+    ...(first !== shownRemind ? { remindAt: first } : {}),
+    ...(rest.join() !== shownAlso.join() || first !== shownRemind ? { remindAlso: rest } : {}),
+  }
 }
 
 /** Automatic and the 12 palette colours as one radio group (habits-polish D5). */

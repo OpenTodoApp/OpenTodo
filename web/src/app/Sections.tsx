@@ -38,7 +38,10 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
     groups: a.flow ? [{ items: [a.flow] }] : [],
     end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
       title: t('Delete section “{name}”?', { name: title }),
-      body: o.count ? t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: o.count }) : t('It has no open tasks.'),
+      body: !o.count ? t('It has no open tasks.')
+        // An Inbox section's tasks stay in the Inbox (inbox-sections D2).
+        : section && !section.project_id ? t('{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}', { n: o.count })
+          : t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: o.count }),
       confirmLabel: t('Delete section'),
       onConfirm: a.remove,
     } }],
@@ -101,7 +104,8 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   const fold: ActionGroup[] = onFold ? [{ items: [{ kind: 'action', id: 'fold', label: t('Fold column'), icon: 'panel-left-close', shortcut: 'z', onSelect: onFold }] }] : []
   const groups = [...fold, ...(section && editable ? sectionMenuGroups(title, { first, last, layout, count, keys: true }, {
     section,
-    flow: sectionFlowItem(section, project, { mode, canEdit: editable }),
+    // An Inbox section has no project to follow, so no flow (inbox-sections D2).
+    flow: section.project_id ? sectionFlowItem(section, project, { mode, canEdit: editable }) : null,
     rename: startRename,
     move: (d) => reorderSection(section.id, d),
     remove: () => withUndoToast(deleteSectionUndoable(section.id)),
@@ -156,7 +160,8 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
 }
 
 export function SectionQuickAdd({ project, sectionId, sectionName, projects, labels, onClose }: {
-  project: Project
+  /** null: a section of the Inbox (inbox-sections D2). */
+  project: Project | null
   sectionId: string | null
   sectionName: string
   projects: Project[]
@@ -166,23 +171,23 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
   const root = useRef<HTMLDivElement>(null)
   const onAdd = async ({ project_id, ...rest }: QuickAddInput) => {
     // A #project typed in the line wins; the section only applies inside this project.
-    const target = project_id ?? project.id
+    const target = project_id ?? project?.id ?? null
     // Top or bottom of the section or column (add-position D3).
     const placement = await preferredPlacement()
     // A reusable list reopens or points at an item it has (reusable-lists D3).
-    const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === project.id ? sectionId : null })
+    const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null })
     if (!id) return
     // Out of sight in a long section or column: say where it went (add-position D5).
     const list = root.current?.closest<HTMLElement>('[data-list-page]')
     // Loaded with the first add: not needed on first load (web/bundle-budget.json).
-    if (target === project.id && list) void import('./task-list/announceAdded').then((m) => m.announceIfOutOfSight(id, { list: sectionName, placement, root: list, select: (x) => selectTask.request(x) })).catch(() => {}) // offline before it was cached: no announcement
+    if (target === (project?.id ?? null) && list) void import('./task-list/announceAdded').then((m) => m.announceIfOutOfSight(id, { list: sectionName, placement, root: list, select: (x) => selectTask.request(x) })).catch(() => {}) // offline before it was cached: no announcement
   }
   // A pasted list (paste-to-tasks D3): every line in this section unless it names a #project; one batch, one Undo.
   const onAddMany = async (inputs: QuickAddInput[]) => {
     const placement = await preferredPlacement()
     await addManyToList(inputs.map(({ project_id, ...rest }) => {
-      const target = project_id ?? project.id
-      return { ...rest, project_id: target, section_id: target === project.id ? sectionId : null }
+      const target = project_id ?? project?.id ?? null
+      return { ...rest, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null }
     }), async (fresh) => {
       const added = await addTasksUndoable(fresh, { placement })
       showBulkToast(added.label, added.undoId)
@@ -200,7 +205,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
       if (to?.closest?.('[data-overlay-root]')) return
       if (!e.currentTarget.contains(to) && !(e.target as HTMLInputElement).value) onClose()
     }}>
-      <QuickAdd onAdd={onAdd} onAddMany={onAddMany} reuseProjectId={isReusable(project) ? project.id : null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
+      <QuickAdd onAdd={onAdd} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
     </div>
   )
 }
