@@ -265,3 +265,20 @@ describe('surfaces (surfaces-v2, time-blocking "Filled blocks")', () => {
     await r.unmount()
   })
 })
+
+describe('calendar block duration sizing (issue #2669)', () => {
+  it('sizes task blocks proportionally to their estimate_minutes', async () => {
+    const m15 = await createTask({ title: 'Quick check', due: { date: '2026-10-14', time: '09:00' }, estimate_minutes: 15 })
+    const m30 = await createTask({ title: 'Standup', due: { date: '2026-10-14', time: '10:00' }, estimate_minutes: 30 })
+    const m45 = await createTask({ title: 'Review', due: { date: '2026-10-14', time: '11:00' }, estimate_minutes: 45 })
+    const m90 = await createTask({ title: 'Deep work', due: { date: '2026-10-14', time: '13:00' }, estimate_minutes: 90 })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => r.container.querySelector(`[data-block="${m90}"]`) !== null)
+    const heightOf = (id: string) => r.container.querySelector<HTMLElement>(`[data-block="${id}"]`)!.style.height
+    expect(heightOf(m15)).toBe('20px') // clamped to MIN_BLOCK_MINUTES (25 * 0.8)
+    expect(heightOf(m30)).toBe('24px')
+    expect(heightOf(m45)).toBe('36px')
+    expect(heightOf(m90)).toBe('72px')
+    await r.unmount()
+  })
+})

@@ -1,0 +1,1 @@
+- **A short calendar block keeps its length on a phone or tablet.** A 15 to 45 minute task or event in the day and week grid no longer stretches to nearly an hour on a touch screen.
