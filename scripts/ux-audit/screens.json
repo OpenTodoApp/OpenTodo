@@ -532,6 +532,18 @@
   "story": "Screens/Habits"
  },
  {
+  "id": "goals",
+  "route": "goals",
+  "kind": "screen",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": null,
+  "layoutCheckReason": "a new screen (goals); added to the tour, not yet to the layout check",
+  "path": "/goals",
+  "ready": "main h1"
+ },
+ {
   "id": "completed",
   "route": "completed",
   "kind": "screen",

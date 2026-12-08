@@ -31,7 +31,7 @@ import { ownIn, Partition, projectsIn, readWorkspaceState, tasksIn, type Workspa
 import { pinnedNoteIds } from './favourites'
 import { dropKept } from './subtasks'
 import type {
-  AppNotification, Attachment, CalendarConnection, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -337,6 +337,27 @@ export function useProjectFieldRows(projectId: string | null | undefined): Field
 }
 
 const NO_TALLIES: HabitTally[] = []
+
+// ---- goals (OpenSpec change goals) ----
+
+const NO_GOALS: Goal[] = []
+const NO_GOAL_LINKS: GoalLink[] = []
+const NO_GOAL_ENTRIES: GoalMetricEntry[] = []
+
+/** Every goal row on the device, deleted ones too (the goal screens filter them). */
+export function useGoalRows(): Goal[] {
+  return useLiveQuery(() => db.goals.toArray(), [], NO_GOALS)
+}
+
+/** Every goal link row on the device, deleted ones too. */
+export function useGoalLinkRows(): GoalLink[] {
+  return useLiveQuery(() => db.goalLinks.toArray(), [], NO_GOAL_LINKS)
+}
+
+/** Every goal metric entry on the device, deleted ones too. */
+export function useGoalMetricEntryRows(): GoalMetricEntry[] {
+  return useLiveQuery(() => db.goalMetricEntries.toArray(), [], NO_GOAL_ENTRIES)
+}
 
 /** Every habit tally on the device (habit-targets D2): what an amount habit's days add up from. */
 export function useHabitTallies(): HabitTally[] {

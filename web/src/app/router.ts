@@ -79,6 +79,8 @@ export type Route =
   | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
   | { view: 'habits'; id?: string }
+  // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
+  | { view: 'goals'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
   // Focus (focus-mode D7): one task and a timer; /focus takes the first task of today's focus.
@@ -105,7 +107,7 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
   'confirm-email': false, forgot: false, verify: false, public: false, share: false,
-  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false,
+  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false,
 }
 
 /**
@@ -303,6 +305,8 @@ export function parseRoute(pathname: string): Route {
     case 'habits':
       // /habits/<id>: a habit's own page (habits-polish D3).
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
+    case 'goals':
+      return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'goals', id: parts[1] } : { view: 'goals' }
     case 'focus':
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
@@ -411,6 +415,8 @@ export function routePath(r: Route): string {
       return r.id ? `/focus/${encodeURIComponent(r.id)}` : '/focus'
     case 'habits':
       return r.id ? `/habits/${r.id}` : '/habits'
+    case 'goals':
+      return r.id ? `/goals/${r.id}` : '/goals'
     case 'notes': {
       const graph = r.graph ?? readString(NOTES_VIEW_KEY) === 'graph'
       if (r.day) return `/notes/day/${r.day}${graph ? '?view=graph' : ''}`

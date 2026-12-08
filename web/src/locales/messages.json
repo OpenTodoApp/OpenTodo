@@ -174,6 +174,9 @@
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/lib/relativeDoOn.ts"
   ],
+  "3 times a week · Strength": [
+    "web/src/app/habits/HabitsScreen.tsx"
+  ],
   "30 days": [
     "web/src/app/WorkspaceInvites.tsx"
   ],
@@ -309,6 +312,9 @@
   ],
   "@work & due <= tomorrow & p1": [
     "web/src/app/FilterView.tsx"
+  ],
+  "A 2-minute fallback that still counts and keeps your streak alive when energy is low.": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "A CSV of the period, made on this device": [
     "web/src/app/review/StatsView.tsx"
@@ -951,6 +957,9 @@
   "Active filters": [
     "web/src/app/AuditPanel.tsx"
   ],
+  "Active goals": [
+    "web/src/app/goals/GoalsSidebar.tsx"
+  ],
   "Active public links": [
     "web/src/app/PublicLinksSection.tsx"
   ],
@@ -1154,6 +1163,7 @@
     "web/src/app/Sections.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/BarParts.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a webhook": [
@@ -1207,7 +1217,8 @@
   ],
   "Add details": [
     "web/src/app/quickadd/LineTools.tsx",
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Add details, or send as it is…": [
     "web/src/app/assistant/AssistantComposer.tsx"
@@ -1319,7 +1330,8 @@
   "Add task": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Add task below": [
     "web/src/app/bulk/BulkActions.tsx",
@@ -1403,7 +1415,8 @@
     "web/src/app/palette/CommandPalette.tsx"
   ],
   "Added": [
-    "web/src/app/QuickAddSheet.tsx"
+    "web/src/app/QuickAddSheet.tsx",
+    "web/src/app/surfaces/QuickAddHost.tsx"
   ],
   "Added a next action to {name}.": [
     "web/src/app/review/ReviewView.tsx"
@@ -1496,15 +1509,16 @@
   ],
   "After": [
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
-    "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/HabitSection.tsx"
   ],
   "After dinner": [
-    "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/HabitSection.tsx"
   ],
   "After its deadline": [
     "web/src/app/calendar/ReplanPreview.tsx"
+  ],
+  "After morning coffee": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "After sending": [
     "web/src/app/desk/FormBuilder.tsx"
@@ -1524,6 +1538,9 @@
     "web/src/lib/dayParts.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/testdata/dayParts-1.0.ts"
+  ],
+  "Afternoon · After lunch": [
+    "web/src/app/habits/HabitsScreen.tsx"
   ],
   "Age {n} d": [
     "web/src/app/UrgencyChip.tsx"
@@ -1546,6 +1563,7 @@
   "All day": [
     "web/src/app/CalendarEvents.tsx",
     "web/src/app/calendar/TodayAgenda.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/themes/ThemePreview.tsx"
   ],
@@ -1770,8 +1788,7 @@
     "web/src/app/review/StatsView.tsx"
   ],
   "Amount": [
-    "web/src/app/habits/AmountDialog.tsx",
-    "web/src/app/habits/HabitForm.tsx"
+    "web/src/app/habits/AmountDialog.tsx"
   ],
   "Amount ({unit})": [
     "web/src/app/habits/AmountDialog.tsx"
@@ -2514,6 +2531,9 @@
   "Back to Appearance": [
     "web/src/app/themes/ThemeEditor.tsx"
   ],
+  "Back to Goals": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Back to Today": [
     "web/src/app/review/DoneForToday.tsx"
   ],
@@ -2636,6 +2656,11 @@
   ],
   "Before you start": [
     "web/src/app/assistant/AssistantConsent.tsx"
+  ],
+  "Behind pace": [
+    "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/goals/GoalTrackers.tsx",
+    "web/src/app/goals/GoalsScreen.tsx"
   ],
   "Bento": [
     "web/src/app/method/HowYouWorkSection.tsx"
@@ -2774,6 +2799,9 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusParts.tsx"
   ],
+  "Breakdown": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Brief me": [
     "web/src/app/task-list/ListMenu.tsx"
   ],
@@ -2832,6 +2860,7 @@
     "web/src/app/calendar/SidebarSchedule.tsx",
     "web/src/app/calendar/TodayAgenda.tsx",
     "web/src/app/calendar/eventActions.ts",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/lib/calendarEventEdits.ts"
   ],
@@ -3051,6 +3080,7 @@
     "web/src/app/encryptionShared.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
@@ -3541,6 +3571,9 @@
   "Choose what {title} waits for": [
     "web/src/app/palette/registry.ts"
   ],
+  "Choose…": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Chosen:": [
     "web/src/app/filter/ConditionEditor.tsx"
   ],
@@ -3659,6 +3692,7 @@
     "web/src/app/routines/AddStep.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/sidePanel.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/FacetEditor.tsx",
     "web/src/app/task-detail/TaskDetail.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx",
@@ -3928,7 +3962,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/OccurrenceScope.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/task-list/RowSwipe.tsx"
@@ -3988,12 +4022,14 @@
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/filter/conditionText.ts",
+    "web/src/app/goals/GoalsScreen.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/quickadd/TickedSuggest.tsx",
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/sidebarDestinations.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -4389,6 +4425,9 @@
   "Counted from the due time.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Counts towards parent": [
+    "web/src/app/goals/GoalForm.tsx"
+  ],
   "Create": [
     "web/src/app/NewBoardDialog.tsx",
     "web/src/app/NewWorkspaceDialog.tsx",
@@ -4448,8 +4487,14 @@
   "Create client": [
     "web/src/app/OAuthClients.tsx"
   ],
+  "Create custom": [
+    "web/src/app/habits/HabitsScreen.tsx"
+  ],
   "Create feed URL": [
     "web/src/app/CalendarFeedsPanel.tsx"
+  ],
+  "Create goal": [
+    "web/src/app/goals/GoalForm.tsx"
   ],
   "Create habit": [
     "web/src/app/habits/HabitForm.tsx"
@@ -4716,6 +4761,9 @@
   "Daily notes are turned off": [
     "web/src/lib/rules/catalogue.ts"
   ],
+  "Daily target (optional)": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Dairy and eggs": [
     "web/src/lib/aisles/index.ts"
   ],
@@ -4800,6 +4848,9 @@
   ],
   "Date removed": [
     "web/src/lib/undoActions.ts"
+  ],
+  "Dated targets with progress derived from habits, projects, labels or a metric.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Dated tasks become events in this calendar. Choose one you use only for tasks, or your main one.": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -5031,6 +5082,7 @@
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/calendar/FrameBand.tsx",
     "web/src/app/desk/DeskDialog.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -5773,6 +5825,9 @@
   "Each check adds": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "Each check-in adds": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Each code signs you in once if you lose your phone. Keep them somewhere safe, away from this device.": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
@@ -5837,6 +5892,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/FrameBand.tsx",
     "web/src/app/desk/DeskDialog.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
@@ -5869,6 +5925,9 @@
   ],
   "Edit frame": [
     "web/src/app/calendar/FramesDialog.tsx"
+  ],
+  "Edit goal": [
+    "web/src/app/goals/GoalForm.tsx"
   ],
   "Edit habit": [
     "web/src/app/habits/HabitForm.tsx"
@@ -6379,6 +6438,15 @@
     "web/src/lib/dayParts.ts",
     "web/src/lib/testdata/dayParts-1.0.ts"
   ],
+  "Evening journal": [
+    "web/src/app/habits/HabitsScreen.tsx"
+  ],
+  "Evening · 1 line before bed": [
+    "web/src/app/habits/HabitsScreen.tsx"
+  ],
+  "Evening · 1 page on hard days": [
+    "web/src/app/habits/HabitsScreen.tsx"
+  ],
   "Event": [
     "web/src/app/AuditPanel.tsx",
     "web/src/app/CalendarEvents.tsx"
@@ -6426,6 +6494,9 @@
   ],
   "Every day still has room.": [
     "web/src/app/Briefing.tsx"
+  ],
+  "Every day · 8 glasses": [
+    "web/src/app/habits/HabitsScreen.tsx"
   ],
   "Every device and browser signed in to your account is signed out, remembered browsers must enter a code again, and your API tokens and app passwords stop working at once. Scripts, calendar apps and assistants need new ones. Other devices remove their copy of your data when they next connect, and changes they have not synced yet are lost. Your data stays on your server.": [
     "web/src/app/AccountSettings.tsx"
@@ -6723,6 +6794,9 @@
   ],
   "Expected text after \"search:\" at position {pos}": [
     "web/src/lib/filter/parse.ts"
+  ],
+  "Expected {n}%": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "Expired": [
     "web/src/app/MembersPanel.tsx"
@@ -7755,6 +7829,23 @@
   "Go to {page}": [
     "web/src/app/sidebarDestinations.tsx"
   ],
+  "Goal": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Goal not found": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Goals": [
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/SpaceSwitch.tsx",
+    "web/src/app/goals/GoalTrackers.tsx",
+    "web/src/app/goals/GoalsScreen.tsx",
+    "web/src/app/method/HowYouWorkSection.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Goals is off": [
+    "web/src/app/goals/GoalsScreen.tsx"
+  ],
   "Good afternoon, {name}.": [
     "web/src/app/assistant/AssistantWelcome.tsx"
   ],
@@ -7945,6 +8036,7 @@
   ],
   "Habit": [
     "web/src/app/filter/conditionText.ts",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -8268,6 +8360,7 @@
     "web/src/app/templates/TemplateLibrary.tsx"
   ],
   "How you work": [
+    "web/src/app/goals/GoalsScreen.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/method/MethodModeChooser.tsx",
     "web/src/app/settingsIndex.ts",
@@ -8709,6 +8802,7 @@
     "web/src/app/palette/index.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/TaskDetail.tsx",
@@ -9058,6 +9152,9 @@
   "Jump to latest": [
     "web/src/app/assistant/useFollowStream.tsx"
   ],
+  "Just 2 minutes": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Just me": [
     "web/src/app/routines/RoutinesView.tsx"
   ],
@@ -9137,7 +9234,8 @@
   "Keep “{source}” as text": [
     "web/src/app/ParseChips.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Keeps each colour's hue and moves only its lightness until the pair reads.": [
     "web/src/app/themes/ImportReport.tsx"
@@ -9207,10 +9305,12 @@
     "web/src/app/calendar/colorByControls.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/dashboard.ts",
@@ -9455,6 +9555,9 @@
   "Later…": [
     "web/src/app/task-detail/SectorChoice.tsx"
   ],
+  "Latest value": [
+    "web/src/app/goals/GoalForm.tsx"
+  ],
   "Layout": [
     "web/src/app/calendar/ProjectCalendar.tsx",
     "web/src/app/task-list/ListChrome.tsx",
@@ -9482,6 +9585,9 @@
   ],
   "Leave as it is": [
     "web/src/app/review/CarryOver.tsx"
+  ],
+  "Leave blank for a simple yes/no check-in.": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Leave display mode for the same view in the app": [
     "web/src/lib/shortcuts.ts"
@@ -9625,6 +9731,7 @@
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/editorCommands.ts",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/fields.ts",
@@ -9655,6 +9762,9 @@
   "Link to…": [
     "web/src/app/editorCommands.ts"
   ],
+  "Link type": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Link your {name} account to sign in with it.": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -9667,6 +9777,9 @@
   ],
   "Linked from": [
     "web/src/app/connections/ConnectionsDialog.tsx"
+  ],
+  "Linked items": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "Linked references": [
     "web/src/app/LinkedReferences.tsx"
@@ -9940,7 +10053,7 @@
   "Log a win": [
     "web/src/app/palette/BarParts.tsx",
     "web/src/app/palette/registry.ts",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/ListGroups.tsx"
   ],
   "Log as": [
@@ -9948,6 +10061,9 @@
   ],
   "Log as done": [
     "web/src/app/palette/BarParts.tsx"
+  ],
+  "Log entry": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "Log the tiny version": [
     "web/src/app/habits/HabitPage.tsx",
@@ -10113,6 +10229,9 @@
     "web/src/app/AllWorkspacesEmpty.tsx",
     "web/src/app/WorkspaceControl.tsx"
   ],
+  "Manual metric": [
+    "web/src/app/goals/GoalForm.tsx"
+  ],
   "Manual order": [
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/shortcuts.ts"
@@ -10159,6 +10278,9 @@
   ],
   "Mark as seen": [
     "web/src/app/routines/RoutinesInboxCard.tsx"
+  ],
+  "Mark done": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "Mark tasks Deep, Medium or Low and filter by the energy they need.": [
     "web/src/lib/settingsCopy.ts"
@@ -10350,6 +10472,9 @@
   "Method hints, plus the Monthly look in the review.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Metric history": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Microphone access is blocked. Allow the microphone for OpenTodo in the phone’s settings, then try again.": [
     "web/src/lib/voice/controller.ts"
   ],
@@ -10377,6 +10502,9 @@
   ],
   "Mind sweep": [
     "web/src/lib/review.ts"
+  ],
+  "Minimum on hard days (tiny version)": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Minutes tracked in a period": [
     "web/src/lib/rules/sentence.ts"
@@ -10434,6 +10562,7 @@
   ],
   "Month": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
@@ -10467,7 +10596,7 @@
   ],
   "More actions": [
     "web/src/app/TaskRow.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/ui/patterns/PageHeader.tsx"
   ],
@@ -10483,6 +10612,7 @@
   "More options": [
     "web/src/app/IssueEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "More than 30 days ago": [
@@ -10504,6 +10634,12 @@
     "web/src/lib/dayParts.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/testdata/dayParts-1.0.ts"
+  ],
+  "Morning stretch": [
+    "web/src/app/habits/HabitsScreen.tsx"
+  ],
+  "Morning · 2 min fallback": [
+    "web/src/app/habits/HabitsScreen.tsx"
   ],
   "Morning, Afternoon and This Evening; a task with a time goes to its part.": [
     "web/src/lib/settingsCopy.ts"
@@ -10612,7 +10748,7 @@
   "Move to Trash": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
-    "web/src/app/surfaces/todayView.ts"
+    "web/src/app/surfaces/listParts.ts"
   ],
   "Move to a project": [
     "web/src/app/TriageView.tsx"
@@ -10625,7 +10761,8 @@
   ],
   "Move to project": [
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/notes/NoteBulkActions.tsx"
+    "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "Move to section": [
     "web/src/app/bulk/BulkActions.tsx"
@@ -10983,6 +11120,10 @@
   "New frame here…": [
     "web/src/app/calendar/addHere.tsx"
   ],
+  "New goal": [
+    "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/goals/GoalsScreen.tsx"
+  ],
   "New group": [
     "web/src/app/WorkspaceGroups.tsx"
   ],
@@ -11188,7 +11329,7 @@
     "web/src/app/palette/registry.ts",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/dates.ts",
@@ -11315,6 +11456,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/planSource.ts",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/lib/facets.ts",
     "web/src/lib/views.ts"
@@ -11645,6 +11787,7 @@
     "web/src/app/filter/conditionText.ts",
     "web/src/app/method/chooseNext.ts",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/ListGroups.tsx",
@@ -11703,6 +11846,7 @@
   ],
   "No task matches this filter.": [
     "web/src/app/FilterView.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "No task matches this view": [
@@ -11794,11 +11938,15 @@
   "None": [
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/ProjectPickerField.tsx",
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/settingsStatus.ts",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/shortcuts.ts"
+  ],
+  "None (derived from linked items)": [
+    "web/src/app/goals/GoalForm.tsx"
   ],
   "None (plain)": [
     "web/src/app/OutgoingEmailPanel.tsx"
@@ -12034,6 +12182,9 @@
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/page/NotePageScreen.tsx"
+  ],
+  "Note (optional)": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "Note actions": [
     "web/src/app/notes/NoteRow.tsx"
@@ -12674,6 +12825,11 @@
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": [
     "web/src/lib/push.ts"
   ],
+  "On pace": [
+    "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/goals/GoalTrackers.tsx",
+    "web/src/app/goals/GoalsScreen.tsx"
+  ],
   "On the Habits screen: check in the focused habit": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -12797,7 +12953,6 @@
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
   "One page": [
-    "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/HabitSection.tsx"
   ],
   "One per device, so you can revoke a lost phone without touching the others. They only work for CalDAV.": [
@@ -13039,7 +13194,7 @@
   ],
   "Open menu": [
     "web/src/app/Shell.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/phone/components/PhonePageHeader.tsx"
   ],
   "Open note": [
@@ -13355,7 +13510,6 @@
     "web/src/app/FilterView.tsx"
   ],
   "Other": [
-    "web/src/app/habits/HabitForm.tsx",
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/dashboard.ts",
     "web/src/lib/feed.ts",
@@ -13482,6 +13636,9 @@
   "Ownership transferred": [
     "web/src/app/auditFormat.ts"
   ],
+  "Pace": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Paint chart": [
     "web/src/app/themes/ThemePreview.tsx"
   ],
@@ -13499,6 +13656,9 @@
   ],
   "Parallel": [
     "web/src/app/menus/flowMenu.ts"
+  ],
+  "Parent goal": [
+    "web/src/app/goals/GoalForm.tsx"
   ],
   "Parent project": [
     "web/src/app/SidebarProjects.tsx",
@@ -13728,6 +13888,7 @@
     "web/src/ui/icons/catalogue.ts"
   ],
   "Period": [
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -13786,6 +13947,9 @@
   "Pick a day…": [
     "web/src/app/task-list/RowSwipe.tsx"
   ],
+  "Pick a starter to pre-fill the drawer, or create your own habit.": [
+    "web/src/app/habits/HabitsScreen.tsx"
+  ],
   "Pick a template file: one you saved, or a download from open-todo.app. It becomes a new project with fresh ids; nothing in the file is changed.": [
     "web/src/app/TemplateDialogs.tsx"
   ],
@@ -13829,6 +13993,9 @@
   ],
   "Pin to sidebar": [
     "web/src/app/menus/pinItem.ts"
+  ],
+  "Pin tracker to Today": [
+    "web/src/app/goals/GoalForm.tsx"
   ],
   "Pin up to five quarterly and weekly objectives in Plan and the weekly review.": [
     "web/src/lib/settingsCopy.ts"
@@ -14177,7 +14344,17 @@
     "web/src/app/settingsSections.ts"
   ],
   "Progress": [
-    "web/src/app/ProjectsTable.tsx"
+    "web/src/app/ProjectsTable.tsx",
+    "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Progress over time": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Progress vs pace": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Progress {pct}% against expected {exp}%": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "Project": [
     "web/src/app/FeedView.tsx",
@@ -14195,6 +14372,7 @@
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/palette/index.ts",
     "web/src/app/palette/notesSection.tsx",
@@ -14202,6 +14380,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
@@ -14542,6 +14721,7 @@
   ],
   "Quarter": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -14929,6 +15109,7 @@
     "web/src/app/WorkspaceGroups.tsx",
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
@@ -15128,8 +15309,9 @@
   "Reopen": [
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -15315,7 +15497,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Reschedule": [
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/EarlierActions.tsx"
   ],
   "Reschedule earlier tasks…": [
@@ -15674,6 +15856,9 @@
     "web/src/lib/settingsCopy.ts",
     "web/src/push-sw.js"
   ],
+  "Routine trigger (habit stacking)": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Routine {name} on": [
     "web/src/app/routines/RoutinesView.tsx"
   ],
@@ -15690,7 +15875,8 @@
     "web/src/app/routines/RoutinesView.tsx"
   ],
   "Routines since your last visit": [
-    "web/src/app/routines/RoutinesInboxCard.tsx"
+    "web/src/app/routines/RoutinesInboxCard.tsx",
+    "web/src/app/surfaces/useListView.ts"
   ],
   "Routines that read text or ask AI run here, while this device is online and unlocked.": [
     "web/src/lib/settingsCopy.ts"
@@ -15790,6 +15976,9 @@
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/palette/routineCommand.ts"
   ],
+  "Running average": [
+    "web/src/app/goals/GoalForm.tsx"
+  ],
   "Running since {when}": [
     "web/src/lib/backups.ts"
   ],
@@ -15885,6 +16074,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
@@ -16054,7 +16244,7 @@
   ],
   "Schedule…": [
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/surfaces/todayView.ts"
+    "web/src/app/surfaces/listParts.ts"
   ],
   "Schema version": [
     "web/src/app/RestoreSection.tsx"
@@ -16241,6 +16431,7 @@
     "web/src/app/settingsIndex.ts"
   ],
   "Select": [
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -16461,6 +16652,9 @@
   ],
   "Set a date": [
     "web/src/app/task-detail/useTaskFacts.tsx"
+  ],
+  "Set a dated target": [
+    "web/src/app/goals/GoalsScreen.tsx"
   ],
   "Set a deadline": [
     "web/src/app/task-detail/useTaskFacts.tsx"
@@ -17506,6 +17700,9 @@
   "Speak your list": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
+  "Specific days": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Speech is recognised by your browser, not by OpenTodo.": [
     "web/src/app/VoiceSettings.tsx"
   ],
@@ -17543,6 +17740,7 @@
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/filter/conditionText.ts",
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
@@ -17571,6 +17769,7 @@
   ],
   "Start date": [
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Start focus": [
@@ -17881,6 +18080,9 @@
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/templateLibrary.ts"
   ],
+  "Sub-goals": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Sub-projects": [
     "web/src/app/SubProjects.tsx",
     "web/src/lib/listGroups.ts"
@@ -18052,7 +18254,7 @@
   ],
   "Syncing…": [
     "web/src/app/PullToSync.tsx",
-    "web/src/app/surfaces/todayView.ts"
+    "web/src/app/surfaces/listParts.ts"
   ],
   "System": [
     "web/src/app/AppearanceSection.tsx",
@@ -18127,8 +18329,18 @@
   "Tap a time to plan {title}": [
     "web/src/app/calendar/tapPlace.tsx"
   ],
+  "Target": [
+    "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Target URL": [
     "web/src/app/WebhooksPanel.tsx"
+  ],
+  "Target date": [
+    "web/src/app/goals/GoalForm.tsx"
+  ],
+  "Target date must be on or after start date.": [
+    "web/src/app/goals/GoalForm.tsx"
   ],
   "Task": [
     "web/src/app/FieldColumns.tsx",
@@ -19142,9 +19354,6 @@
   "The routine stops running. Changes it already made stay, and each task’s history keeps them.": [
     "web/src/app/routines/RoutinesView.tsx"
   ],
-  "The routine this habit follows, like \"After dinner\"": [
-    "web/src/app/habits/HabitForm.tsx"
-  ],
   "The run could not be undone.": [
     "web/src/app/palette/routineCommand.ts",
     "web/src/app/routines/RunHistory.tsx"
@@ -19508,9 +19717,6 @@
   ],
   "The two passphrases do not match.": [
     "web/src/app/EncryptionPanel.tsx"
-  ],
-  "The two-minute version that still counts on a bad day": [
-    "web/src/app/habits/HabitForm.tsx"
   ],
   "The upload does not match the attachment. Try again.": [
     "web/src/lib/i18n/errors.ts"
@@ -20501,6 +20707,9 @@
   "TickTick backup (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Tie this habit to something you already do every day so you remember automatically.": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Tied to <span>{domain}</span>.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20654,7 +20863,6 @@
   "Tiny version": [
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
-    "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitSection.tsx",
     "web/src/lib/assistant.ts",
@@ -20669,6 +20877,7 @@
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx",
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
@@ -20756,7 +20965,7 @@
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/sidebarDestinations.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
@@ -20841,7 +21050,7 @@
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/dates.ts",
@@ -20947,6 +21156,9 @@
   ],
   "Total": [
     "web/src/app/assistant/blocks/TimeBlock.tsx"
+  ],
+  "Total (adds up)": [
+    "web/src/app/goals/GoalForm.tsx"
   ],
   "Total per account": [
     "web/src/lib/settingsCopy.ts"
@@ -21289,7 +21501,8 @@
     "web/src/lib/filters.ts"
   ],
   "Understood": [
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Understood as you type": [
     "web/src/app/quickadd/FieldRows.tsx"
@@ -21310,7 +21523,8 @@
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesInboxCard.tsx",
-    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -21374,6 +21588,7 @@
     "web/src/lib/filter/parse.ts"
   ],
   "Unit": [
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/habits/HabitForm.tsx"
   ],
   "Unknown": [
@@ -21541,6 +21756,7 @@
     "web/src/app/focus/FocusSessions.tsx",
     "web/src/app/focus/startFocus.ts",
     "web/src/app/focus/useFocusTimer.ts",
+    "web/src/app/goals/GoalsSidebar.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
@@ -21695,6 +21911,7 @@
     "web/src/app/assistant/AssistantPanel.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -21797,6 +22014,9 @@
   ],
   "Use a code from the app": [
     "web/src/app/AuthScreen.tsx"
+  ],
+  "Use a custom repeat rule…": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Use a duration such as 45m, 1h30 or 90": [
     "web/src/app/task-detail/TimeTab.tsx"
@@ -21931,6 +22151,7 @@
   ],
   "Value": [
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -22158,6 +22379,7 @@
   ],
   "Week": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/lib/shortcuts.ts"
@@ -22201,6 +22423,9 @@
   ],
   "Weeks": [
     "web/src/app/task-list/ListChrome.tsx"
+  ],
+  "Weight": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "Welcome note": [
     "web/src/app/settingsIndex.ts",
@@ -22390,6 +22615,9 @@
   "Who you are on this server, and how much of the method the app shows.": [
     "web/src/app/SettingsView.tsx"
   ],
+  "Whole goal": [
+    "web/src/app/goals/GoalPage.tsx"
+  ],
   "Why here?": [
     "web/src/app/UrgencyChip.tsx",
     "web/src/app/bulk/BulkActions.tsx"
@@ -22460,6 +22688,9 @@
   ],
   "Working…": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "Workout": [
+    "web/src/app/habits/HabitsScreen.tsx"
   ],
   "Works like the project": [
     "web/src/app/menus/flowMenu.ts"
@@ -22608,6 +22839,7 @@
     "web/src/app/AuthScreen.tsx"
   ],
   "Year": [
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx"
   ],
   "Yes": [
@@ -23650,6 +23882,9 @@
   "e.g. 45m, 1h30": [
     "web/src/app/EstimateField.tsx",
     "web/src/app/review/BentoSlots.tsx"
+  ],
+  "e.g. Read 10 minutes": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "e.g. iPhone": [
     "web/src/app/CaldavPanel.tsx"
@@ -25114,6 +25349,12 @@
   "timer, track, time, stop": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "times per month": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
+  "times per week": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "tiny version": [
     "web/src/app/habits/habitText.ts"
   ],
@@ -25321,6 +25562,9 @@
   "weekday ordinal must be 1st to 4th or last": [
     "web/src/lib/recurrence.ts",
     "web/src/lib/testdata/recurrence-1.0.ts"
+  ],
+  "weight {w}": [
+    "web/src/app/goals/GoalPage.tsx"
   ],
   "when a note gets the label {label}": [
     "web/src/lib/rules/summary.ts"
@@ -25865,6 +26109,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "{n, plural, one {# completed task} other {# completed tasks}}": [
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListGroups.tsx"
   ],
   "{n, plural, one {# day after} other {# days after}}": [
@@ -26056,6 +26301,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/TimelineView.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/useSidebarCounts.ts",
     "web/src/ui/patterns/ListGroupHeader.tsx"
   ],
@@ -26266,6 +26512,7 @@
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/useListDrag.ts",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/assistantBlocks.ts",
@@ -26803,7 +27050,7 @@
   ],
   "{n} more": [
     "web/src/app/connections/ConnectionsGraph.tsx",
-    "web/src/app/surfaces/todayView.ts"
+    "web/src/app/surfaces/listParts.ts"
   ],
   "{n} more tasks in {title}": [
     "web/src/app/calendar/SlotBlock.tsx"
@@ -26880,6 +27127,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "{n} to sort": [
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-list/useInboxSplit.tsx"
   ],
   "{n} to update": [
