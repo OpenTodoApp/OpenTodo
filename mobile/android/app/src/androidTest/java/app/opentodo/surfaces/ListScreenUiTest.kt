@@ -26,8 +26,8 @@ import app.opentodo.SurfaceChannel
 import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.ThemeStore
-import app.opentodo.surfaces.today.TodayScreen
-import app.opentodo.surfaces.today.TodaySurface
+import app.opentodo.surfaces.list.ListScreen
+import app.opentodo.surfaces.list.ListSurface
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,7 +42,7 @@ import org.junit.runner.RunWith
  * prepared.
  */
 @RunWith(AndroidJUnit4::class)
-class TodayScreenUiTest {
+class ListScreenUiTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -52,7 +52,7 @@ class TodayScreenUiTest {
     })
     private val sent = mutableListOf<JSONObject>()
     private val channel = SurfaceChannel().apply { connect { sent += JSONObject(it) } }
-    private val surface = TodaySurface().apply { attach(channel) }
+    private val surface = ListSurface().apply { attach(channel) }
     private val seeded = JSONObject(javaClass.classLoader!!.getResource("fixtures/today-seeded.json")!!.readText()).getString("data")
 
     private fun intents(name: String) = sent.filter { it.optString("kind") == "intent" && it.optString("name") == name }
@@ -63,7 +63,7 @@ class TodayScreenUiTest {
         compose.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
-                ProvideKit(theme, systemDark = false) { TodayScreen(surface, 64.dp) }
+                ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp) }
             }
         }
         compose.runOnIdle { surface.received(JSONObject(seeded)) }
@@ -83,7 +83,7 @@ class TodayScreenUiTest {
     fun drawsTheSeededDayAndSubscribes() {
         show()
         assertEquals("today", sent.first { it.optString("kind") == "subscribe" }.getString("name"))
-        compose.onNodeWithText("Earlier").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Earlier, ", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Close the day").assertExists()
     }
@@ -154,7 +154,7 @@ class TodayScreenUiTest {
         compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Call the plumber ☎, Today", substring = true))
         val row = compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).fetchSemanticsNode()
         val labels = row.config[SemanticsActions.CustomActions].map { it.label }
-        assertEquals(listOf("Complete", "Schedule…", "Priority 2", "Priority 3", "No priority", "Move to Trash"), labels)
+        assertEquals(listOf("Complete", "Schedule…", "Priority 2", "Priority 3", "No priority", "Move to project", "Move to Trash"), labels)
         // A custom action sends what the view prepared, as the menu does.
         compose.runOnIdle { row.config[SemanticsActions.CustomActions].first { it.label == "Schedule…" }.action() }
         compose.waitForIdle()
@@ -168,7 +168,7 @@ class TodayScreenUiTest {
         }
         compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Überweisung «Miete»", substring = true))
         // The headings come before their rows in the order of focus.
-        val earlier = compose.onNodeWithText("Earlier").fetchSemanticsNode()
+        val earlier = compose.onNodeWithContentDescription("Earlier, ", substring = true).fetchSemanticsNode()
         val rent = compose.onNodeWithContentDescription("Überweisung «Miete»", substring = true).fetchSemanticsNode()
         assertTrue(earlier.boundsInRoot.top < rent.boundsInRoot.top)
     }

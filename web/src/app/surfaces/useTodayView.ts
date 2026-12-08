@@ -1,7 +1,7 @@
 // The live `today` view (native-today-android D1): the phone Today's own list model, its
 // briefing, glance and day state, handed to todayView(). Mounted by the channel host only
 // while a surface subscribes, so a shell that never asks for it pays nothing.
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { withoutLate } from '../../lib/briefing'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
@@ -18,6 +18,7 @@ import { useTodayAgenda } from '../calendar/TodayAgenda'
 import { formatTime as hhmmOf } from '../../lib/calendar'
 import { useDayBriefing } from '../task-list/useListReady'
 import { useListModel } from '../task-list/useListModel'
+import { groupFold } from '../task-list/groupFold'
 import { useTodayLead } from '../task-list/useTodayLead'
 import type { ShellListView } from '../../generated/bridge'
 import { todayView, type TodayEvent } from './todayView'
@@ -31,6 +32,8 @@ export interface LiveToday {
   dayOrder: readonly Task[]
   /** Every live task, for an intent's ids. */
   tasks: readonly Task[]
+  /** Opens (true) or folds (false) a group, where the web Today stores the fold (native-lists-android D3). */
+  fold: (section: string, open: boolean) => boolean
 }
 
 export function useTodayView(now: number): LiveToday {
@@ -69,5 +72,14 @@ export function useTodayView(now: number): LiveToday {
     locked,
   })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, closed, review])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
-  return { view, dayOrder, tasks: m.allTasks }
+  const { toggleCollapsed } = m
+  const fold = useCallback((section: string, open: boolean): boolean => {
+    const g = groups.find((x) => x.key === section)
+    if (!g) return false
+    const f = groupFold(g, { view: 'today', collapsedGroups, sectioned: false, onToggleSection: () => {}, toggleCollapsed })
+    if (!f.foldable) return false
+    f.setOpen(open)
+    return true
+  }, [groups, collapsedGroups, toggleCollapsed])
+  return { view, dayOrder, tasks: m.allTasks, fold }
 }

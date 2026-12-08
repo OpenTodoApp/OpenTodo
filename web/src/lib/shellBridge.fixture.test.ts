@@ -32,7 +32,9 @@ import { quickAddNotificationState, setQuickAddNotification } from './shellQuick
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
 import type { ShellChannelMessage, ShellCounts, ShellListView, ShellRoles, ShellTheme } from '../generated/bridge'
-import { SECTION_PAGE, todayView, type TodayInput } from '../app/surfaces/todayView'
+import { todayView, type TodayInput } from '../app/surfaces/todayView'
+import { SECTION_PAGE } from '../app/surfaces/listParts'
+import { listView, notNative, type ListInput } from '../app/surfaces/listView'
 import type { ListGroup, ListRow } from './listGroups'
 import css from '../index.css?raw'
 import { parseRgba, toHex } from '../ui/tokens/resolve'
@@ -649,6 +651,44 @@ function todayFixtures(): Record<string, unknown> {
 }
 
 /**
+ * native-lists-android D1, D2: the `list` view from the real builder (listView) over groups as
+ * the list model hands them: Upcoming with its week and a day's events, a project with its
+ * colour, a folded section, its completed tasks and its note, and a board (not native).
+ * `expect` is what the native list draws.
+ */
+function listFixtures(): Record<string, unknown> {
+  const row = (t: Task): ListRow => ({ task: t, depth: 0, parent: null, hasChildren: false, collapsed: false, breadcrumb: null })
+  const projectMap = new Map([['home', { id: 'home', name: 'Zuhause', color: 'blue' }]]) as unknown as ListInput['projectMap']
+  const progress = progressMap([...tasks, ...inboxed])
+  const base = (list: ListInput['list'], route: string, title: string, groups: ListGroup[], extra: Partial<ListInput> = {}): ListInput => ({
+    list, route, title, groups, today: TODAY, projectMap, labelMap: new Map(), progress, reorderable: () => false, earlierActions: false,
+    fold: { view: list, collapsedGroups: new Set(), sectioned: list === 'project' }, locked: false, ...extra,
+  })
+  const byId = (id: string) => tasks.find((t) => t.id === id)!
+  const view = (description: string, v: ShellListView) => ({
+    description: `The list view (native-lists-android D1): ${description}`,
+    view: 'list',
+    data: JSON.stringify(v),
+    expect: {
+      native: v.native ?? true, hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
+      sections: v.sections.map((s) => ({ id: s.id, title: s.title ?? null, rows: s.rows.length, folded: s.folded ?? false, events: s.events?.length ?? 0 })),
+    },
+  })
+  const section = (id: string, name: string) => ({ id, name, project_id: 'home' }) as unknown as NonNullable<ListGroup['section']>
+  return {
+    'list-upcoming.json': view('Upcoming: tomorrow with two tasks and an event, the third day with one; the week counts them.', listView(base('upcoming', '/upcoming', 'Upcoming', [
+      { key: '2026-10-23', heading: 'Tomorrow', rows: [row(byId('call')), row(byId('plain'))] },
+      { key: '2026-10-25', heading: 'Sunday 25 October', rows: [row(byId('late'))] },
+    ], { eventsFor: (key) => (key === '2026-10-23' ? [{ title: 'Dentist', when: '09:00–10:00' }] : undefined) }))),
+    'list-project.json': view('a project: its colour, a plain group, a folded section, its completed tasks folded and its note.', listView(base('project', '/project/home', 'Zuhause', [
+      { key: 'none', heading: null, section: null, rows: [row(byId('call'))] },
+      { key: 's-later', heading: 'Later', section: section('s-later', 'Later'), sectionCollapsed: true, rows: [row(byId('plain'))] },
+    ], { color: 'blue', completed: { tasks: [task('was', { title: 'Paid the rent', completed_at: 1 })], open: false }, note: { title: 'Moving checklist', route: '/project/home' } }))),
+    'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
+  }
+}
+
+/**
  * bridge-contract D4 to D7: messages of the version 2 channel, each way, that a shell and the
  * web app must read (`messages`, with what each carries), and messages each side drops or
  * answers `invalid` (`refused`, with why). Strings, as they cross the bridge.
@@ -749,7 +789,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -792,7 +832,7 @@ describe('Android bridge fixtures', () => {
 
   it('channel messages and views follow the contract (mobile/contract/schema/channel.json)', () => {
     for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
-    for (const [name, f] of Object.entries(todayFixtures()) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
+    for (const [name, f] of Object.entries({ ...todayFixtures(), ...listFixtures() }) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
     const ch = channelFixtures()
     const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null
     for (const { message } of (ch['channel-messages.json'] as { messages: { message: string }[] }).messages) {

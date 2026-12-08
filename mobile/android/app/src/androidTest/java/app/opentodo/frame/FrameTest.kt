@@ -178,6 +178,50 @@ class FrameTest {
         second.close()
     }
 
+    /**
+     * native-lists-android 2.4: a route the page says is a list shows its native list; back on a
+     * list shown before, its last view draws at once; a board (not a list) shows the page; a cold
+     * start on a project draws the project's list from its kept view.
+     */
+    @Test fun nativeListsByRouteAndAColdStartOnAProject() {
+        val res = { name: String -> org.json.JSONObject(javaClass.classLoader!!.getResource("fixtures/$name")!!.readText()).getString("data") }
+        server.rootPage = FrameTestPage.withLists(res("today-seeded.json"), mapOf("/" to res("list-upcoming.json"), "/project/home" to res("list-project.json")))
+        val (scenario, web) = open()
+        web.event("ready", "null")
+        val f = frame(scenario)
+        fun shown(): String? { var r: String? = null; scenario.onActivity { r = f.shownList }; return r }
+        fun go(route: String, list: Boolean) =
+            web.js("window.__send('navigated', {route:'$route',canGoBack:false,depth:0,step:'replace',painted:true${if (list) ",list:true" else ""}})")
+
+        go("/", list = true)
+        waitUntil("the native Inbox") { shown() == "/" }
+        go("/today", list = false)
+        waitUntil("the native Today") { shown() == "today" }
+        // Back on the Inbox: its kept surface draws its last view in the frame that shows it.
+        go("/", list = true)
+        var first: String? = "unset"
+        scenario.onActivity { first = f.shownList }
+        assertEquals("the Inbox's rows with the first frame", "/", first)
+        // A board is no list: the page shows.
+        go("/project/board", list = false)
+        waitUntil("the page for a board") { shown() == null }
+
+        go("/project/home", list = true)
+        waitUntil("the native project") { shown() == "/project/home" }
+        Thread.sleep(1_000)
+        scenario.moveToState(Lifecycle.State.CREATED)
+        waitUntil("the project kept") { coldFile.exists() && File(context.filesDir, ColdStart.VIEW_FILE).exists() && Prefs(context).frameColdRoute == "/project/home" }
+        scenario.close()
+
+        server.rootPage = FrameTestPage.WAITING
+        val second = ActivityScenario.launch(MainActivity::class.java)
+        val f2 = frame(second)
+        var cold: String? = null
+        second.onActivity { cold = f2.shownList }
+        assertEquals("the project's rows are the first thing drawn", "/project/home", cold)
+        second.close()
+    }
+
     /** A screen a launch does not open (Today, when the app starts on Inbox) leaves no picture (native-today-android 3.2). */
     @Test fun aScreenTheLaunchDoesNotOpenKeepsNoPicture() {
         val (scenario, web) = open()

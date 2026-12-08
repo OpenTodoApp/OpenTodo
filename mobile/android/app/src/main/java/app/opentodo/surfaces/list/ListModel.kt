@@ -1,7 +1,9 @@
-package app.opentodo.surfaces.today
+package app.opentodo.surfaces.list
 
 import app.opentodo.contract.ShellListCard
 import app.opentodo.contract.ShellListEmpty
+import app.opentodo.contract.ShellListEvent
+import app.opentodo.contract.ShellListStripDay
 import app.opentodo.contract.ShellListSection
 import app.opentodo.contract.ShellListTile
 import app.opentodo.contract.ShellListView
@@ -9,25 +11,30 @@ import app.opentodo.contract.ShellRowView
 import app.opentodo.contract.ShellTaskIntent
 
 /**
- * What the native Today draws, one item at a time, from the web app's `today` view
- * (native-today-android D1, D3): the tiles, the cards before the list, each section's heading and
- * rows, the empty state and the cards after the list. Every word comes from the view; this only
+ * What a native list draws, one item at a time, from the web app's `today` or `list` view
+ * (native-today-android D1, D3; native-lists-android D6): the tiles, Upcoming's week, the cards
+ * before the list, each section's heading, events and rows, the empty state and the cards after
+ * the list. Every word comes from the view; this only
  * orders the parts and keeps their keys stable, so the lazy list animates moves, not redraws.
  */
-sealed interface TodayItem {
+sealed interface ListItem {
     val key: String
 
-    data class Tiles(val tiles: List<ShellListTile>) : TodayItem { override val key = "tiles" }
-    data class Card(val card: ShellListCard) : TodayItem { override val key = "card:${card.kind}:${card.title}" }
-    data class Heading(val section: ShellListSection, val open: Boolean) : TodayItem { override val key = "head:${section.id}" }
+    data class Tiles(val tiles: List<ShellListTile>) : ListItem { override val key = "tiles" }
+    /** Upcoming's week (native-lists-android D2). */
+    data class Strip(val days: List<ShellListStripDay>) : ListItem { override val key = "strip" }
+    /** A day's calendar events, above its rows. */
+    data class Events(val section: String, val events: List<ShellListEvent>) : ListItem { override val key = "events:$section" }
+    data class Card(val card: ShellListCard) : ListItem { override val key = "card:${card.kind}:${card.title}" }
+    data class Heading(val section: ShellListSection, val open: Boolean) : ListItem { override val key = "head:${section.id}" }
     /** A row; [first] and [last] in its section, where its group's card rounds its corners. */
-    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean, val first: Boolean = false, val last: Boolean = false) : TodayItem { override val key = "row:${row.id}" }
-    data class More(val section: String, val count: Long) : TodayItem { override val key = "more:$section" }
-    data class Hint(val section: String, val text: String) : TodayItem { override val key = "hint:$section" }
-    data class Empty(val empty: ShellListEmpty) : TodayItem { override val key = "empty" }
+    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean, val first: Boolean = false, val last: Boolean = false) : ListItem { override val key = "row:${row.id}" }
+    data class More(val section: String, val count: Long) : ListItem { override val key = "more:$section" }
+    data class Hint(val section: String, val text: String) : ListItem { override val key = "hint:$section" }
+    data class Empty(val empty: ShellListEmpty) : ListItem { override val key = "empty" }
 }
 
-object TodayModel {
+object ListModel {
     /**
      * The items of [view]. [opened] holds the folded sections the person opened on this device and
      * [closed] the open ones they folded; [hidden] the rows the overlay keeps out until the view
@@ -39,25 +46,27 @@ object TodayModel {
         closed: Set<String> = emptySet(),
         order: Map<String, List<String>> = emptyMap(),
         hidden: (String, String) -> Boolean = { _, _ -> false },
-    ): List<TodayItem> {
+    ): List<ListItem> {
         if (view.locked) return emptyList()
-        val out = ArrayList<TodayItem>()
+        val out = ArrayList<ListItem>()
         // The briefing is the header's line on the phone, above the tiles (ListHeader).
         val (briefing, cards) = view.cards.filter { it.end != true }.partition { it.kind == BRIEFING }
-        briefing.forEach { out += TodayItem.Card(it) }
-        if (view.tiles.isNotEmpty()) out += TodayItem.Tiles(view.tiles)
-        cards.forEach { out += TodayItem.Card(it) }
+        briefing.forEach { out += ListItem.Card(it) }
+        if (view.tiles.isNotEmpty()) out += ListItem.Tiles(view.tiles)
+        view.strip?.takeIf { it.isNotEmpty() }?.let { out += ListItem.Strip(it) }
+        cards.forEach { out += ListItem.Card(it) }
         for (s in view.sections) {
             val rows = reordered(s.rows.filter { !hidden(it.id, s.id) }, order[s.id])
             val open = if (s.folded == true) s.id in opened else s.id !in closed
-            if (s.title != null) out += TodayItem.Heading(s, open)
+            if (s.title != null) out += ListItem.Heading(s, open)
             if (!open) continue
-            s.hint?.let { out += TodayItem.Hint(s.id, it) }
-            rows.forEachIndexed { i, r -> out += TodayItem.Row(r, s.id, s.reorderable, first = i == 0, last = i == rows.lastIndex) }
-            s.more?.takeIf { it > 0 }?.let { out += TodayItem.More(s.id, it) }
+            s.hint?.let { out += ListItem.Hint(s.id, it) }
+            s.events?.takeIf { it.isNotEmpty() }?.let { out += ListItem.Events(s.id, it) }
+            rows.forEachIndexed { i, r -> out += ListItem.Row(r, s.id, s.reorderable, first = i == 0, last = i == rows.lastIndex) }
+            s.more?.takeIf { it > 0 }?.let { out += ListItem.More(s.id, it) }
         }
-        view.empty?.let { out += TodayItem.Empty(it) }
-        view.cards.filter { it.end == true }.forEach { out += TodayItem.Card(it) }
+        view.empty?.let { out += ListItem.Empty(it) }
+        view.cards.filter { it.end == true }.forEach { out += ListItem.Card(it) }
         return dedupe(out)
     }
 
@@ -81,7 +90,7 @@ object TodayModel {
     }
 
     /** Keys stay unique, as the lazy list needs: a repeated card or row keeps its first place. */
-    private fun dedupe(items: List<TodayItem>): List<TodayItem> {
+    private fun dedupe(items: List<ListItem>): List<ListItem> {
         val seen = HashSet<String>()
         return items.filter { seen.add(it.key) }
     }

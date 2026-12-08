@@ -22,6 +22,8 @@ export interface IntentContext {
   dayOrder: () => readonly Task[]
   /** Opens a web sheet over the native screen: the date sheet, the move picker, the display options or selection. */
   openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) => void
+  /** Folds or opens a list's section where that list stores the fold (native-lists-android D3): false when the list or the section is unknown. */
+  fold: (route: string | undefined, section: string, open: boolean) => boolean
 }
 
 const status = (): ShellIntentResult['status'] => (typeof navigator !== 'undefined' && navigator.onLine === false ? 'queued' : 'applied')
@@ -36,6 +38,10 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
   if (enc.enabled && !enc.unlocked) return { error: 'locked' }
   const known = taskIndexOf(ctx.tasks())
   const ids = args.ids.filter((id) => { const x = known.get(id); return !!x && !x.deleted_at })
+  if (args.action === 'fold') {
+    if (!args.section || args.open === undefined) return { error: 'invalid', message: 'fold needs a section and open' }
+    return ctx.fold(args.route, args.section, args.open) ? { status: status() } : { error: 'not-found' }
+  }
   if (ids.length === 0 && args.action !== 'sheet') return { error: 'not-found' }
   switch (args.action) {
     case 'complete':

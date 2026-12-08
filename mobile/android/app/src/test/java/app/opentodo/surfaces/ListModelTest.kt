@@ -1,0 +1,176 @@
+package app.opentodo.surfaces
+
+import app.opentodo.contract.ShellListView
+import app.opentodo.SurfaceChannel
+import app.opentodo.surfaces.list.ListSurface
+import app.opentodo.surfaces.list.Overlay
+import app.opentodo.surfaces.list.ListItem
+import app.opentodo.surfaces.list.ListModel
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The native Today's items and its optimistic overlay (native-today-android 2.1, 2.3), over the
+ * `today` fixtures the web app writes (mobile/contract/fixtures/today-*.json).
+ */
+class ListModelTest {
+    private fun fixture(name: String) = JSONObject(javaClass.classLoader!!.getResource("fixtures/$name")!!.readText())
+    private fun view(name: String) = ShellListView.parse(fixture(name).getString("data"))
+    private fun keys(items: List<ListItem>) = items.map { it.key }
+
+    /** The JSON with its keys sorted, so two writings of the same value compare equal. */
+    private fun canon(v: Any?): Any? = when (v) {
+        is JSONObject -> v.keys().asSequence().sorted().joinToString(",", "{", "}") { "\"$it\":${canon(v.get(it))}" }
+        is org.json.JSONArray -> (0 until v.length()).joinToString(",", "[", "]") { canon(v.get(it)).toString() }
+        is String -> JSONObject.quote(v)
+        else -> v.toString()
+    }
+
+    @Test
+    fun everyFixtureReadsAndWritesBackUnchanged() {
+        for (name in listOf("today-seeded.json", "today-empty.json", "today-locked.json", "today-paged.json", "list-upcoming.json", "list-project.json", "list-board.json")) {
+            val f = fixture(name)
+            val v = ShellListView.parse(f.getString("data"))
+            assertEquals(name, canon(JSONObject(f.getString("data"))), canon(v.toJson()))
+            val want = f.getJSONObject("expect")
+            if (want.has("locked")) assertEquals(name, want.getBoolean("locked"), v.locked)
+            val sections = want.getJSONArray("sections")
+            assertEquals(name, sections.length(), v.sections.size)
+            for (i in 0 until sections.length()) {
+                assertEquals(name, sections.getJSONObject(i).getInt("rows"), v.sections[i].rows.size)
+                if (sections.getJSONObject(i).has("more")) assertEquals(name, sections.getJSONObject(i).getLong("more"), v.sections[i].more ?: 0L)
+            }
+        }
+    }
+
+    @Test
+    fun theSeededDayInThePhonesOrder() {
+        val v = view("today-seeded.json")
+        val items = ListModel.items(v)
+        assertEquals(
+            listOf("card:briefing:${v.cards[0].title}", "tiles", "head:earlier", "row:late", "row:call", "row:plain", "card:close-day:${v.cards.last().title}"),
+            keys(items),
+        )
+        val late = items.filterIsInstance<ListItem.Row>().first()
+        assertFalse("Earlier is not reordered", late.reorderable)
+        assertTrue(items.filterIsInstance<ListItem.Row>().last().reorderable)
+        // Each group's rows share one card: the first and the last round its corners.
+        val today = items.filterIsInstance<ListItem.Row>().filter { it.section != "earlier" }
+        assertEquals(listOf(true to false, false to true), today.map { it.first to it.last })
+        assertTrue(late.first && late.last)
+    }
+
+    @Test
+    fun emptyLockedAndPaged() {
+        assertEquals(listOf("empty", "card:close-day:Close the day"), keys(ListModel.items(view("today-empty.json"))))
+        assertEquals(emptyList<String>(), keys(ListModel.items(view("today-locked.json"))))
+        // A long Earlier arrives folded: its heading alone, until the person opens it.
+        val paged = view("today-paged.json")
+        assertEquals(listOf("tiles", "head:earlier", "card:close-day:Close the day"), keys(ListModel.items(paged)))
+        val open = ListModel.items(paged, opened = setOf("earlier"))
+        assertEquals(200, open.count { it is ListItem.Row })
+        assertEquals(ListItem.More("earlier", 50), open.filterIsInstance<ListItem.More>().single())
+    }
+
+    @Test
+    fun aFoldedSectionClosesAndOpens() {
+        val v = view("today-seeded.json")
+        val closed = ListModel.items(v, closed = setOf("earlier"))
+        assertFalse(closed.any { it.key == "row:late" })
+        assertFalse((closed.first { it.key == "head:earlier" } as ListItem.Heading).open)
+    }
+
+    @Test
+    fun theOverlayHidesUntilTheViewAgreesTheWebAppRefusesOrTenSecondsPass() {
+        var now = 0L
+        val o = Overlay { now }
+        val v = view("today-seeded.json")
+        o.hide(listOf("call"), "today", "i1")
+        assertTrue(o.hides("call", "today"))
+        assertFalse("only in the section it left", o.hides("call", "earlier"))
+        assertFalse(ListModel.items(v) { id, s -> o.hides(id, s) }.any { it.key == "row:call" })
+
+        // A view that still lists it (sent before the write): still hidden.
+        now = 500
+        o.viewed(v)
+        assertTrue(o.hides("call", "today"))
+        // The view without it: confirmed, the entry goes.
+        val without = ShellListView.fromJson(JSONObject(v.toJson().toString()).also { j ->
+            val rows = j.getJSONArray("sections").getJSONObject(1).getJSONArray("rows")
+            rows.remove(0)
+        })
+        o.viewed(without)
+        assertEquals(0, o.size)
+
+        // Refused: the row comes back.
+        o.hide(listOf("plain"), "today", "i2")
+        o.failed("i2")
+        assertFalse(o.hides("plain", "today"))
+
+        // Never confirmed: back after ten seconds.
+        o.hide(listOf("plain"), "today", "i3")
+        now += Overlay.RESTORE_MS - 1
+        assertTrue(o.hides("plain", "today"))
+        now += 1
+        assertFalse(o.hides("plain", "today"))
+        assertTrue(o.expire())
+        assertEquals(0, o.size)
+    }
+
+    @Test
+    fun upcomingDrawsItsWeekThenEachDayWithItsEvents() {
+        val v = view("list-upcoming.json")
+        val items = ListModel.items(v)
+        assertEquals(listOf("strip", "head:2026-10-23", "events:2026-10-23", "row:call", "row:plain", "head:2026-10-25", "row:late"), keys(items))
+        val strip = items.filterIsInstance<ListItem.Strip>().single()
+        assertEquals(listOf(2L, 0L, 1L, 0L, 0L, 0L, 0L), strip.days.map { it.count })
+        assertTrue(strip.days.all { it.a11y.isNotEmpty() })
+    }
+
+    @Test
+    fun aProjectDrawsItsNoteItsSectionsAndItsCompletedFolded() {
+        val v = view("list-project.json")
+        assertEquals("#64748b", v.hue)
+        assertEquals(listOf("card:note:Moving checklist", "head:none", "row:call", "head:s-later", "head:completed"), keys(ListModel.items(v)))
+    }
+
+    @Test
+    fun aBoardIsNotDrawn() {
+        val s = ListSurface("/project/home")
+        s.received(fixture("list-board.json").let { JSONObject(it.getString("data")) })
+        assertFalse(s.drawable)
+        s.received(fixture("list-project.json").let { JSONObject(it.getString("data")) })
+        assertTrue(s.drawable)
+    }
+
+    @Test
+    fun aListFollowsItsRouteAndAFoldIsAnIntentShownAtOnce() {
+        val sent = ArrayList<JSONObject>()
+        val ch = SurfaceChannel().apply { connect { sent += JSONObject(it) } }
+        val s = ListSurface("/project/home")
+        s.attach(ch)
+        s.start()
+        val sub = sent.single()
+        assertEquals("list", sub.getString("name"))
+        assertEquals("/project/home", sub.getJSONObject("args").getString("route"))
+        s.received(JSONObject(fixture("list-project.json").getString("data")))
+
+        // Opening the folded section: drawn open at once, and the fold goes to the web app.
+        s.toggle("s-later", folded = true, open = false)
+        assertTrue(ListModel.items(s.view!!, s.opened, s.closed).any { it.key == "row:plain" })
+        val fold = sent.last().getJSONObject("args")
+        assertEquals("fold", fold.getString("action"))
+        assertEquals("s-later", fold.getString("section"))
+        assertTrue(fold.getBoolean("open"))
+        assertEquals("/project/home", fold.getString("route"))
+        // A view that still folds it (sent before the write) keeps it open; one that agrees drops the stand-in.
+        s.received(JSONObject(fixture("list-project.json").getString("data")))
+        assertEquals(setOf("s-later"), s.opened)
+        val agreed = JSONObject(fixture("list-project.json").getString("data")).also { it.getJSONArray("sections").getJSONObject(1).remove("folded") }
+        s.received(agreed)
+        assertEquals(emptySet<String>(), s.opened)
+    }
+}
