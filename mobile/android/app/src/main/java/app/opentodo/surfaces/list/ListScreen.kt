@@ -308,7 +308,7 @@ private fun SwipeRow(
         Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
             .drawBehind { if (divider) drawLine(hairline, Offset(48.dp.toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }) {
-            TaskRow(rowModel(row), onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
+            TaskRow(remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
         }
     }
 }

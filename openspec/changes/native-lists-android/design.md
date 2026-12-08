@@ -29,7 +29,7 @@ The channel's view providers receive the subscribe's arguments (they took none s
 - **A project**: `hue`, the project's colour for the header's light (the phone's `phone-glow` hue); the project's sections, each with its `fold` (D3); the completed tasks as a section `completed` with its count, folded, whose tap opens the web list with Completed shown; the project note as a `note` card that opens the note; Add section as an item of the menu that opens the web list's Add section. Read-only projects carry rows without actions other than open.
 - **A label**: `hue` from the label's colour; its rows, grouped as the phone groups them.
 
-The menu of every list carries what the phone header's one menu carries (`phone-calm`): the display options, which open the web sheet, and Select, which opens the web list in selection mode (Today's D5).
+The menu of every list carries Select, which opens the web list in selection mode (Today's D5); the display options and reordering stay in the web list in this change (the `reorder` intent moves Today's day order only), so a section's rows are not reorderable in the view. A card or a section whose route is the list's own (the note, the completed tasks in full) shows the web page over the native list until the route changes.
 
 ### D3. Folding is an intent
 
@@ -50,6 +50,8 @@ On Android, `TodaySurface` becomes `ListSurface(name, route)` and `TodayScreen` 
 ### D7. Performance
 
 The budgets of `native-today-android` D7 hold for every list: first row from a kept view within 400 ms of the launcher tap, and a fling of 200 rows with no frame over 16 ms on the OnePlus 6. Its fling had about 3 % of frames between 16 and 21 ms. Candidates, to be measured one by one with `dumpsys gfxinfo` and a Compose composition trace before the fix is chosen: rows recomposed by an unstable parameter (lambdas made per item, `RowFact` lists rebuilt per view), the row's `Modifier.semantics` and custom actions built on every composition, and the per-row `animateItem()`. The view budget (8 ms for 200 rows) applies to `listView` too and is recorded in `docs/performance.md`.
+
+**Measured cause and fix (2.5).** The shared row (`TaskRow`) asked for its intrinsic height (`height(IntrinsicSize.Min)`) so the check's target could fill a two-line row: Compose then measures every row twice, the text included, on each new row a fling brings in. The row now keeps its minimum height on the check and the text instead, and the list remembers each row's model by its row, so a view that leaves a row unchanged does not rebuild it. The before and after numbers on the OnePlus 6 are in 3.1.
 
 ## Data model, size and budget
 
