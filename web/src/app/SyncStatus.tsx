@@ -1,3 +1,4 @@
+import { copyText } from '../lib/clipboard'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Icon, Popover, Tooltip } from '../ui'
 import { requestSync, useSyncStatus } from '../lib/sync'
@@ -87,11 +88,9 @@ export function SyncStatus({ compact = false, fallback = null }: { compact?: boo
 type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pending' | 'lastSyncedAt' | 'error'> & { retrying: boolean }
 
 /** Pure diagnostic text copied from the sync details popover, suitable for bug reports and AI assistants. */
-export function formatSyncDiagnostics(info: {
+function formatSyncDiagnostics(info: {
   label: string
   state: SyncState
-  error: string | null
-  detail: string | null
   pending: number
   lastSyncedAt: number | null
   online: boolean
@@ -99,7 +98,6 @@ export function formatSyncDiagnostics(info: {
 }): string {
   const lines = [
     `Status: ${info.label} (${info.state})`,
-    ...(info.error ? [`Error: ${info.error}`] : info.detail ? [`Detail: ${info.detail}`] : []),
     `Pending changes: ${info.pending}`,
     `Last synced: ${info.lastSyncedAt ? new Date(info.lastSyncedAt).toISOString() : 'never'}`,
     `Online: ${info.online ? 'yes' : 'no'}`,
@@ -108,35 +106,7 @@ export function formatSyncDiagnostics(info: {
   return lines.join('\n')
 }
 
-async function copyDiagnostics(text: string): Promise<boolean> {
-  const native = (window as unknown as { opentodoNative?: { postMessage: (m: string) => void } }).opentodoNative
-  if (native) {
-    try {
-      native.postMessage(JSON.stringify({ method: 'copyText', args: [text] }))
-      return true
-    } catch { /* fall through */ }
-  }
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text)
-      return true
-    }
-  } catch { /* fall through */ }
-  try {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.setAttribute('readonly', '')
-    ta.style.position = 'fixed'
-    ta.style.opacity = '0'
-    document.body.appendChild(ta)
-    ta.select()
-    const ok = document.execCommand('copy')
-    ta.remove()
-    return ok
-  } catch {
-    return false
-  }
-}
+
 
 /** Pure rendering of SyncStatus, for the workbench. @internal */
 export function SyncStatusView({ status: s, now, demo = false, compact = false, fallback = null }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean; fallback?: ReactNode }) {
@@ -177,8 +147,6 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
   const diagnostics = formatSyncDiagnostics({
     label: text,
     state: s.state,
-    error: s.error,
-    detail,
     pending: s.pending,
     lastSyncedAt: s.lastSyncedAt,
     online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
@@ -186,12 +154,11 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
   })
   const close = () => { setOpen(false); setCopied(false) }
   const handleCopy = () => {
-    void copyDiagnostics(diagnostics).then((ok) => {
-      if (!ok) return
+    void copyText(diagnostics).then(() => {
       setCopied(true)
       if (copyTimer.current) clearTimeout(copyTimer.current)
       copyTimer.current = setTimeout(() => setCopied(false), 2000)
-    })
+    }).catch(() => setCopied(false))
   }
   return (
     <div className="min-w-0" data-sync-attention={severity}>

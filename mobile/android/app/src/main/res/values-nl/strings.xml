@@ -119,4 +119,8 @@
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
     <string name="widget_menu_open">Openen in OpenTodo</string>
+    <string name="sync_copy">Kopiëren</string>
+    <string name="sync_copied">Gekopieerd</string>
+    <string name="sync_retry">Opnieuw proberen</string>
+    <string name="sync_close">Sluiten</string>
 </resources>

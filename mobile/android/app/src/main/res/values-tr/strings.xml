@@ -119,4 +119,8 @@
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
     <string name="widget_menu_open">OpenTodo’da aç</string>
+    <string name="sync_copy">Kopyala</string>
+    <string name="sync_copied">Kopyalandı</string>
+    <string name="sync_retry">Yeniden dene</string>
+    <string name="sync_close">Kapat</string>
 </resources>

@@ -119,4 +119,8 @@
     <string name="widget_menu_refreshing">Aggiornamento widget…</string>
     <string name="widget_menu_configure">Impostazioni widget</string>
     <string name="widget_menu_open">Apri in OpenTodo</string>
+    <string name="sync_copy">Copia</string>
+    <string name="sync_copied">Copiato</string>
+    <string name="sync_retry">Riprova</string>
+    <string name="sync_close">Chiudi</string>
 </resources>

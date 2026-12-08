@@ -121,4 +121,8 @@
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
     <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="sync_copy">Kopiuj</string>
+    <string name="sync_copied">Skopiowano</string>
+    <string name="sync_retry">Spróbuj ponownie</string>
+    <string name="sync_close">Zamknij</string>
 </resources>

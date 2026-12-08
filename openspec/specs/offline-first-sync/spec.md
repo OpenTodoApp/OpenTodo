@@ -545,3 +545,12 @@ The client SHALL send every queued operation of one entity in the same sync requ
 #### Scenario: An attachment queued before its note
 - **WHEN** a re-seed queues a note's attachment before the note
 - **THEN** the note's operations go in the same request as the attachment's or an earlier one
+
+### Requirement: Copy safe sync diagnostics
+
+The sync status SHALL offer retry and a copyable diagnostic containing bounded operational fields. It SHALL exclude server response bodies and report success only after copying succeeds.
+
+#### Scenario: Rejected copy
+
+- **WHEN** the platform cannot write to the clipboard
+- **THEN** the status does not indicate that the report was copied
