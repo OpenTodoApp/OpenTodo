@@ -61,9 +61,9 @@ export function isSoloScope(projectId: string | null | undefined, memberships: M
 /** The people the assignee picker offers for a task in `projectId` (the local membership cache). */
 export function assigneeOptions(
   projectId: string | null | undefined, memberships: Map<string, Membership>, me: { id: string; name: string; email: string },
-): Pick<ProjectMember, 'userId' | 'name' | 'email'>[] {
+): Pick<ProjectMember, 'userId' | 'name' | 'email' | 'kind'>[] {
   const m = projectId ? memberships.get(projectId) : undefined
-  if (m) return m.members.map(({ userId, name, email }) => ({ userId, name, email }))
+  if (m) return m.members.map(({ userId, name, email, kind }) => ({ userId, name, email, kind }))
   return [{ userId: me.id, name: me.name, email: me.email }]
 }
 

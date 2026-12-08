@@ -712,8 +712,26 @@
   "A year of done tasks": [
     "web/src/app/review/StatsView.tsx"
   ],
+  "A2A connection": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "A2A delegation is not enabled on this server.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "AI": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "AI agent connection added": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "AI agent connection changed": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "AI agent connection deleted": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "AI agent task ended": [
+    "web/src/app/auditFormat.ts"
   ],
   "AI app connected": [
     "web/src/app/auditFormat.ts"
@@ -1530,6 +1548,43 @@
   "Age {n} d": [
     "web/src/app/UrgencyChip.tsx"
   ],
+  "Agent": [
+    "web/src/app/AgentAccountsSection.tsx",
+    "web/src/app/AssigneePicker.tsx"
+  ],
+  "Agent account created": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Agent account deleted": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Agent account disabled": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Agent account reactivated": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Agent account renamed": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Agent accounts": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Agent accounts need a connection to your server.": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Agent card address": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Agent name": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Agent name (e.g. Chore manager)": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Agent token": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "All": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/SidebarProjects.tsx",
@@ -1633,6 +1688,9 @@
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/shellExactNotice.ts"
+  ],
+  "Allow A2A delegation on this server": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Allow AI assistants": [
     "web/src/lib/settingsCopy.ts"
@@ -4079,6 +4137,7 @@
     "web/src/app/EmailScreens.tsx"
   ],
   "Connect": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/IssueEditor.tsx"
   ],
   "Connect CalDAV": [
@@ -4314,6 +4373,9 @@
     "web/src/app/NotesEditor.tsx",
     "web/src/app/assistant/MessageActions.tsx"
   ],
+  "Could not reach the server.": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Could not refresh. Replying and ticking are off until the connection is back.": [
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -4401,6 +4463,9 @@
   "Create account and join": [
     "web/src/app/AuthScreen.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx"
+  ],
+  "Create agent": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Create an account": [
     "web/src/app/ProjectInviteScreen.tsx",
@@ -4941,6 +5006,9 @@
   "Decrypted on this device, for reading or a spreadsheet.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Dedicated identities for AI agents you can assign tasks to in shared projects.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Deep": [
     "web/src/app/routines/words.tsx",
     "web/src/lib/energy.ts"
@@ -4993,6 +5061,7 @@
     "web/src/app/TriageBar.tsx"
   ],
   "Delete": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
@@ -5365,12 +5434,14 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Disable": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/WebhooksPanel.tsx"
   ],
   "Disabled": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "Disabled after repeated failures": [
@@ -5403,6 +5474,7 @@
     "web/src/app/routines/RoutineEditor.tsx"
   ],
   "Disconnect": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/ConnectedApps.tsx"
   ],
   "Disconnect {name}?": [
@@ -8130,6 +8202,9 @@
   "Hide the start guide": [
     "web/src/app/FirstDay.tsx"
   ],
+  "Hide tokens": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Hide what is not now|method": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -9367,6 +9442,9 @@
   "Last quarter": [
     "web/src/app/review/StatsView.tsx"
   ],
+  "Last reply": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Last review {ago}": [
     "web/src/app/sidebarDestinations.tsx"
   ],
@@ -9521,6 +9599,9 @@
   ],
   "Length in minutes": [
     "web/src/app/focus/FocusParts.tsx"
+  ],
+  "Let AI assistants read and change your tasks through MCP, and manage the agent accounts they run as.": [
+    "web/src/app/SettingsView.tsx"
   ],
   "Let an MCP assistant read your tasks with a token; read-only by default.": [
     "web/src/lib/settingsCopy.ts"
@@ -11109,6 +11190,7 @@
     "web/src/app/themes/YourThemes.tsx"
   ],
   "New token": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -13095,6 +13177,7 @@
     "web/src/app/task-list/RowDetails.tsx"
   ],
   "Open tasks": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/quickadd/TickedSuggest.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -14674,6 +14757,7 @@
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
   "Reactivate": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/UsersPanel.tsx"
   ],
   "Reactivate {name}?": [
@@ -14940,6 +15024,9 @@
   ],
   "Reminders when you arrive at or leave a place. Your position stays on the phone.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Remote agent token": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Remove": [
     "web/src/app/BrandingThemes.tsx",
@@ -15585,6 +15672,7 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Revoke": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/InviteLinksSection.tsx",
@@ -15987,6 +16075,9 @@
   "Save these recovery codes now. They will not be shown again.": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
+  "Save token": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Save view": [
     "web/src/app/palette/registry.ts",
     "web/src/app/views/SaveViewCard.tsx"
@@ -16365,6 +16456,9 @@
   ],
   "Send reset link": [
     "web/src/app/EmailScreens.tsx"
+  ],
+  "Send tasks to this agent": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Send test": [
     "web/src/app/NotificationChannels.tsx",
@@ -19290,6 +19384,9 @@
   "The server owner has enabled AI assistant access and allows assistants to make changes. Your assistant sees only your own projects and the shared projects you are a member of.": [
     "web/src/app/AssistantsPanel.tsx"
   ],
+  "The server owner has not enabled A2A delegation.": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "The server owner has not enabled AI assistant access on this server, so assistants cannot connect yet.": [
     "web/src/app/AssistantsPanel.tsx"
   ],
@@ -20282,6 +20379,9 @@
   "This server has no speech service. Use this browser’s recognition instead.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This server has reached its limit of members.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This server is full. Your latest changes stay on this device until there is room: empty the Trash or ask your provider for more space.": [
     "web/src/lib/i18n/errors.ts",
     "web/src/lib/limits.ts"
@@ -20799,7 +20899,11 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Token name": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/TokensSection.tsx"
+  ],
+  "Tokens": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Tomorrow": [
     "web/src/app/ParseChips.tsx",
@@ -23193,6 +23297,9 @@
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/calendar/projections.tsx",
     "web/src/phone/screens/PhoneCalendarRow.tsx"
+  ],
+  "an A2A agent": [
+    "web/src/lib/history.ts"
   ],
   "an assistant": [
     "web/src/app/calendar/EventEditor.tsx"

@@ -2154,6 +2154,7 @@ export const AUDIT_EVENT_NAMES = [
   'calendar_feed.created', 'calendar_feed.rotated', 'calendar_feed.revoked',
   'email_inbox.created', 'email_inbox.rotated', 'email_inbox.updated',
   'issue_connection.created', 'issue_connection.updated', 'issue_connection.deleted',
+  'agent_connection.created', 'agent_connection.updated', 'agent_connection.deleted', 'agent_delegation.closed',
   'notification_channel.created', 'notification_channel.updated', 'notification_channel.deleted',
   'invitation.created', 'invitation.accepted', 'invitation.revoked',
   'project_invite.created', 'project_invite.revoked', 'project_invite.accepted',
@@ -2181,6 +2182,7 @@ export const AUDIT_EVENT_NAMES = [
   'project.member_added', 'project.grant_added', 'project.grant_changed', 'project.grant_removed',
   'workspace_invite.created', 'workspace_invite.accepted', 'workspace_invite.revoked',
   'member_invitation.created', 'member_invitation.accepted', 'member_invitation.declined', 'member_invitation.cancelled',
+  'agent.created', 'agent.renamed', 'agent.disabled', 'agent.reactivated', 'agent.deleted',
   'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
@@ -2370,8 +2372,32 @@ export interface ProjectMember {
   role: ProjectRole
   /** Profile picture version, absent or 0 without one (settings-refresh D10). */
   avatarVersion?: number
+  /** Present and equal to 'agent' for dedicated agent accounts (agent-accounts). */
+  kind?: 'agent'
   /** The groups the role comes from (workspaces); empty or absent for a direct grant alone. */
   via?: { id: string; name?: string }[]
+}
+
+/** A human-owned, non-interactive agent account (OpenSpec change agent-accounts). */
+export interface AgentAccount {
+  id: string
+  name: string
+  kind: 'agent'
+  ownerId: string
+  createdAt: number
+  disabledAt?: number
+}
+
+/** An agent account's A2A connection as the API shows it: whether a credential is set, never the credential. */
+export interface A2AConnection {
+  connected: boolean
+  card_url?: string
+  endpoint_url?: string
+  enabled: boolean
+  credential_set: boolean
+  last_ok_at?: number
+  last_error?: string
+  open_delegations: number
 }
 
 /**

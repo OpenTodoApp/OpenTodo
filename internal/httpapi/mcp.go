@@ -189,11 +189,18 @@ func acceptsJSON(h string) bool {
 func (s *Server) agentCaller(ctx context.Context, u *auth.User, tok auth.TokenInfo) (agenttools.Caller, error) {
 	c := agenttools.Caller{UserID: u.ID, TokenID: tok.ID, TokenName: tok.Name, Scope: tok.Scope,
 		OwnerAllowsWrites: s.mcpSettings.WritesEnabled(ctx)}
-	var err error
-	if c.UserAllowsWrites, err = s.agentAccess.AllowsWrites(ctx, u.ID); err != nil {
+	switchUserID := u.ID
+	if ownerID, err := s.auth.AgentOwnerID(ctx, u.ID); err == nil {
+		c.IsAgentAccount = true
+		switchUserID = ownerID
+	} else if !errors.Is(err, auth.ErrNotFound) {
 		return c, err
 	}
-	if c.Encrypted, err = s.keys().Enabled(ctx, u.ID); err != nil {
+	var err error
+	if c.UserAllowsWrites, err = s.agentAccess.AllowsWrites(ctx, switchUserID); err != nil {
+		return c, err
+	}
+	if c.Encrypted, err = s.keys().Enabled(ctx, switchUserID); err != nil {
 		return c, err
 	}
 	return c, s.relayCaller(ctx, &c)

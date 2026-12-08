@@ -9,6 +9,7 @@ package services
 import (
 	"context"
 	"database/sql"
+	"github.com/OpenTodoApp/opentodo/internal/a2a"
 	"log/slog"
 	"sync/atomic"
 	"time"
@@ -118,6 +119,7 @@ type Set struct {
 	Email    *email.Service
 	Calendar *calfeed.Worker
 	Issues   *issues.Worker  // issue connections (issue-import)
+	A2A      *a2a.Worker     // A2A delegation to agent accounts (a2a-dispatch)
 	CalSync  *calsync.Worker // calendar sync (calendar-two-way)
 	// DavPush pushes calendar apps on change (caldav-push); its Changes come
 	// from the CalDAV endpoint (httpapi), and it sends only with web push on.
@@ -143,6 +145,7 @@ type Set struct {
 	CalDAVPush    *settings.Switch
 	CalendarFeeds *settings.Switch
 	IssuesOn      *settings.Switch
+	A2AOn         *settings.Switch // owner switch: A2A delegation, off by default
 	// Desks is "Service desks and request forms" (desk-forms D7), off by
 	// default and fixed off on a demo instance.
 	Desks *settings.Switch
@@ -250,6 +253,11 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.Issues = issues.NewWorker(db, cfg.DataDir, s.Sync, s.Hooks.AllowPrivate, o.Version, log)
 	if o.Now != nil {
 		s.Issues.SetClock(o.Now)
+	}
+	s.A2A = a2a.NewWorker(db, cfg.DataDir, s.Sync, s.Hooks.AllowPrivate, log)
+	s.A2A.Audit = s.Auth.Audit()
+	if o.Now != nil {
+		s.A2A.SetClock(o.Now)
 	}
 	s.Mail, s.Digest = openMail(cfg, o, db, s.Auth, s.Sync, log)
 	if s.Mail != nil {
