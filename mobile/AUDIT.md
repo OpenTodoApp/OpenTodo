@@ -201,6 +201,29 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, 384 dp wide, debug 
 | 200% font scale | Pass from round 3 with a clipped "g"; fixed with a 6 dp inset after it, confirmed in `native-today-android` 3.2. OnePlus 6 |
 | Second Android phone | Not run: one Android phone available. Moves to `native-today-android` 3.2 |
 
+### `native-today-android` 3.1 and 3.2: the native Today (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, WebView 158. Two rounds: a debug APK at `bb288f8d` on 2026-12-07 (OpenTodoApp/OpenTodo#2645 comment 7486627678), then a release APK (minified, baseline profile, compiled `speed-profile`) at `1794035d` on 2026-12-08 (comment 7511683008). One Android phone: the second one's rows are in the owner's table below.
+
+| Row | Result · device |
+| --- | --- |
+| Same as the web | Pass in round 2: Up next card, Done ring, Late card, Reschedule ▾, rows in rounded cards, both themes. The gaps it listed (the sun badge, repeat and subtask icons, Close the day, the line between rows, the ≡ colour) were fixed after it (`ef8501f3`). OnePlus 6 |
+| Complete by tap and swipe, Undo | Pass. OnePlus 6 |
+| Schedule by swipe | Pass: the page's date sheet opens. Behind it the web Today shows. OnePlus 6 |
+| Hold menu | Pass from round 2: above the tab bar, Back closes it. OnePlus 6 |
+| Reorder | Pass: the order holds after a sync, a relaunch and on the laptop. OnePlus 6 |
+| Reschedule on Earlier | Pass, on the server too. OnePlus 6 |
+| Repeating task | Pass: it leaves Today and comes back on its next date. OnePlus 6 |
+| Cards and tiles | Pass: Up next, Late and Close the day open their pages and Back returns. Done today and the briefing are not buttons, as on the web. OnePlus 6 |
+| Select (⋯) | Pass from round 2: above the tab bar, Back closes it. OnePlus 6 |
+| Live change from the laptop | Pass: gone within 3 s, no reload. OnePlus 6 |
+| Pull to sync | Pass. OnePlus 6 |
+| Cold start | Pass in round 2. With Today as the start view and a kept Today: `am start -W` median **233 ms** (226–238). With native screens off: 401 ms, and a blank page before Today. Today with its rows is the first screen 5/5. With Inbox as the start view: 176 ms, Inbox first 5/5. Two faults it found were fixed after it (`eaad7bca`): a Today visited just after choosing it as the start view kept no picture, and a changed start view, or the next day, still drew the old Today. Round 1 (debug APK): 1832 ms. OnePlus 6 |
+| Scrolling 200 rows | Native steadier than the web: 3.4–4.1 % janky, p90 14 ms, p99 18–20 ms. Web: 5–37 % janky, p99 23–28 ms. About 40 of 1280 frames are still over 16 ms. OnePlus 6 |
+| 200% font scale | Pass: the tiles stack, whole; "Upcoming" whole. OnePlus 6 |
+| Reduced motion | Pass: the row doesn't follow the finger and a full swipe acts on release. The setting is read at start. OnePlus 6 |
+| Offline, TalkBack, locked account, predictive back, second phone | Not run here: in the owner's table below |
+
 ### Both phones (the apps and the installed web app)
 
 | Change · task | What to do | Needs | Time | Result · device |
@@ -221,6 +244,7 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, 384 dp wide, debug 
 | `phone-triage` 6.1 | Process the Inbox on a phone | 10 min | |
 | `phone-split-planning` 4.1 | Plan an Inbox into a day by tapping and by dragging, on the iPhone and on Android | 10 min | |
 | `phone-delight` 4.4 | The screenshots of each item at 390 px in both themes | 5 min | |
+| `native-today-android` 3.2 and 3.3 | Use the native Today for three days (the owner and two testers), and once each: airplane mode, complete two tasks, back online; TalkBack over the rows, tiles and tab bar; a locked encrypted account (no rows, no kept Today); predictive back on Android 13+; the second Android phone | three days | |
 | `native-kit` 6.1 | The two kit contact sheets (`contact-sheet.png` in the `kit-gallery-android` and `kit-gallery-ios` artifacts of the pull request's CI run): does each part look like the web app's, in both themes and at the largest text | 5 min | 2026-12-05, on the two contact sheets of CI run 47566730068: "mi sembra tutto ok" |
 
 ### Not run: no hardware yet
