@@ -59,11 +59,12 @@ class QuickAddUiTest {
 
     @Test
     fun theFieldHasTheFocusAndSendWaitsForATitle() {
-        show()
+        val s = show()
         compose.onNodeWithTag(FIELD).assertIsFocused()
         compose.onNodeWithTag(SEND).assertIsNotEnabled()
-        // The dashed dates of a line without one.
-        compose.onNodeWithText("Tomorrow").assertIsDisplayed()
+        compose.onNodeWithText("Add a task…").assertIsDisplayed()
+        // The dashed dates of a line without one (kept from TalkBack: the Date tool offers them).
+        assertEquals(listOf("today", "tomorrow", "next-week"), s.preview!!.dates.map { it.id })
     }
 
     @Test
