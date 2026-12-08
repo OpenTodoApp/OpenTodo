@@ -48,6 +48,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
@@ -344,10 +345,12 @@ private fun CloseDay(card: ShellListCard, modifier: Modifier, onTap: () -> Unit)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BasicText(card.summary ?: "", Modifier.weight(1f), style = kit.text(Tokens.Type.META, "muted"), maxLines = 2)
+        // Read with the button, not on its own.
+        BasicText(card.summary ?: "", Modifier.weight(1f).clearAndSetSemantics {}, style = kit.text(Tokens.Type.META, "muted"), maxLines = 2)
         Row(
             Modifier.heightIn(min = Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
                 .let { if (card.route != null) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
+                .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, card.summary).joinToString(", ") }
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
