@@ -11,6 +11,7 @@ import { cloneElement, type ReactElement, type ReactNode, useCallback, useEffect
 import { createPortal } from 'react-dom'
 import { focusFromKeyboard } from '../lib/focusSource'
 import { useAnchored } from './overlay/anchored'
+import { useOverlayRoot } from './overlay/overlayRoot'
 import { KeySequence } from './Kbd'
 
 export interface TooltipProps {
@@ -130,10 +131,11 @@ export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 40
     </div>
   ) : null
 
+  const overlayRoot = useOverlayRoot()
   return (
     <>
       {control}
-      {tipNode && (typeof document === 'undefined' ? tipNode : createPortal(tipNode, document.body))}
+      {tipNode && (overlayRoot ? createPortal(tipNode, overlayRoot) : tipNode)}
     </>
   )
 }

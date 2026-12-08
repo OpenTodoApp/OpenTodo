@@ -9,7 +9,7 @@ import { addDaysISO, formatDueLong } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useAction } from '../../lib/useAction'
 import { useLabels, useProjects } from '../../lib/localData'
-import { Button, Combobox, Dialog, DialogFooter, Field, LabelChip, SegmentedControl, Switch } from '../../ui'
+import { Button, Combobox, Dialog, DialogFooter, Field, Input, LabelChip, SegmentedControl, Switch } from '../../ui'
 import { showUndoToast } from '../bulk/toastStore'
 import { useToday, useViewerZone } from '../useViews'
 
@@ -80,10 +80,10 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
       <form onSubmit={(e) => void submit(e)} className="space-y-3">
         <div className="flex gap-2">
           <Field label={t('From')} className="flex-1">
-            <input type="date" className="ui-input" value={from} onChange={(e) => setFrom(e.target.value)} data-away-from />
+            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} data-away-from />
           </Field>
           <Field label={t('To')} className="flex-1">
-            <input type="date" className="ui-input" value={to} onChange={(e) => setTo(e.target.value)} data-away-to />
+            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} data-away-to />
           </Field>
         </div>
         <div>
