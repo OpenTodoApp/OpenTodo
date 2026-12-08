@@ -1,4 +1,4 @@
-package app.opentodo.surfaces.today
+package app.opentodo.surfaces.list
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -14,29 +14,35 @@ import app.opentodo.contract.ShellTaskIntent
 import app.opentodo.kit.Undo
 import org.json.JSONObject
 
-/** The sheet open over the screen: a row's hold menu, or the header's. */
-sealed interface TodayMenu {
-    data class Row(val row: app.opentodo.contract.ShellRowView, val section: String) : TodayMenu
-    data class Section(val section: app.opentodo.contract.ShellListSection) : TodayMenu
-    data object Header : TodayMenu
+/** The sheet open over the screen: a row's hold menu, a section's, or the header's. */
+sealed interface ListMenu {
+    data class Row(val row: app.opentodo.contract.ShellRowView, val section: String) : ListMenu
+    data class Section(val section: app.opentodo.contract.ShellListSection) : ListMenu
+    data object Header : ListMenu
 }
 
 /** A toast: the web app's words for a change, and the token that undoes it. */
-data class TodayToast(val message: String, val undo: String?, val serial: Long)
+data class ListToast(val message: String, val undo: String?, val serial: Long)
 
 /**
- * The native Today's state and its way to the web app (native-today-android D2, D3): it
- * subscribes to the `today` view while shown, sends each action's `task` intent as the view
- * prepared it, keeps the optimistic overlay and shows the answer's toast. It decides nothing
- * about tasks: every word and every intent comes from the view.
+ * A native list's state and its way to the web app (native-today-android D2, D3; native-lists-android
+ * D6): it subscribes to its view while shown (`today`, or `list` for [route]), sends each action's
+ * `task` intent as the view prepared it, keeps the optimistic overlay and shows the answer's toast.
+ * It decides nothing about tasks: every word and every intent comes from the view.
  */
-class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptimeMillis() }) {
+class ListSurface(
+    /** The list's route for the `list` view; null for Today's own `today` view. */
+    val route: String? = null,
+    private val now: () -> Long = { android.os.SystemClock.uptimeMillis() },
+) {
+    /** The view this surface follows. */
+    val name: String get() = if (route == null) VIEW else LIST
     var view by mutableStateOf<ShellListView?>(null)
         private set
     /** Bumped when the overlay changes what is drawn. */
     var revision by mutableIntStateOf(0)
         private set
-    var toast by mutableStateOf<TodayToast?>(null)
+    var toast by mutableStateOf<ListToast?>(null)
         private set
     var syncing by mutableStateOf(false)
         private set
@@ -55,12 +61,12 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     var leaving: () -> Unit = {}
 
     /** The sheet open now; while one is, the frame hides its tab bar and Back closes it. */
-    var menu by mutableStateOf<TodayMenu?>(null)
+    var menu by mutableStateOf<ListMenu?>(null)
         private set
     /** Called when a sheet opens or closes. */
     var menuChanged: () -> Unit = {}
 
-    fun openMenu(m: TodayMenu) { menu = m; menuChanged() }
+    fun openMenu(m: ListMenu) { menu = m; menuChanged() }
 
     /** Closes the open sheet; false when none was open (Back goes on as usual). */
     fun closeMenu(): Boolean {
@@ -98,7 +104,7 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     fun start() {
         val ch = channel ?: return
         if (sub != null) return
-        sub = ch.subscribe(VIEW, onFailed = {
+        sub = ch.subscribe(name, route?.let { JSONObject().put("route", it) }, onFailed = {
             sub = null
             unavailable = true
             changed()
@@ -119,11 +125,15 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
         if (!v.locked) view = v
     }
 
-    /** A value of the `today` view; one this build cannot read keeps the last one. */
+    /** A value of the view; one this build cannot read keeps the last one. */
     fun received(d: JSONObject) {
         val v = try { ShellListView.fromJson(d) } catch (e: ContractException) { return }
         received++
         overlay.viewed(v)
+        // A fold the view now shows needs no local stand-in any more (design D3).
+        val folded = v.sections.associate { it.id to (it.folded == true) }
+        opened = opened.filterTo(HashSet()) { folded[it] == true }
+        closed = closed.filterTo(HashSet()) { folded[it] == false }
         if (orderAnswered) {
             order = emptyMap()
             orderAnswered = false
@@ -133,8 +143,8 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
         changed()
     }
 
-    /** Whether the screen can stand in for the web Today: a view came, and the account is not locked. */
-    val drawable: Boolean get() = !unavailable && view?.locked == false
+    /** Whether the screen can stand in for the web list: a view came, the account is not locked, and the web app draws this route natively. */
+    val drawable: Boolean get() = !unavailable && view?.locked == false && view?.native != false
 
     fun hides(id: String, section: String): Boolean = overlay.hides(id, section)
 
@@ -144,7 +154,7 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     fun send(task: ShellTaskIntent, section: String? = null) {
         val ch = channel ?: return
         val token = "i${++serial}"
-        if (section != null && TodayModel.leaves(task)) {
+        if (section != null && ListModel.leaves(task)) {
             overlay.hide(task.ids, section, token)
             revision++
         }
@@ -160,7 +170,7 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
             is SurfaceChannel.Answer.Data -> {
                 val r = a.data?.let { try { ShellIntentResult.fromJson(it) } catch (e: ContractException) { null } }
                 val message = r?.message
-                if (!message.isNullOrEmpty()) toast = TodayToast(message, r.undo, ++serial)
+                if (!message.isNullOrEmpty()) toast = ListToast(message, r.undo, ++serial)
             }
         }
     }
@@ -188,18 +198,22 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
     }
 
     /** The toast's Undo: the answer's token back to the web app. */
-    fun undo(t: TodayToast) {
+    fun undo(t: ListToast) {
         val ch = channel ?: return
         t.undo?.let { Undo.send(ch, it) }
         if (toast?.serial == t.serial) toast = null
     }
 
-    fun toastGone(t: TodayToast) {
+    fun toastGone(t: ListToast) {
         if (toast?.serial == t.serial) toast = null
     }
 
-    /** Opens a route in the web app (a row, a tile, a card): the frame pushes its page. */
+    /** The list's own page is wanted over this screen (its note, its completed tasks in full): the frame shows the page. */
+    var pageWanted: () -> Unit = {}
+
+    /** Opens a route in the web app (a row, a tile, a card): the frame pushes its page; this list's own route shows its page. */
     fun open(route: String) {
+        if (route == this.route) return pageWanted()
         leaving()
         channel?.intent(NAVIGATE, ShellNavigate(route = route).toJson()) {}
     }
@@ -217,9 +231,15 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
         ch.intent(SYNC) { syncing = false }
     }
 
+    /**
+     * Folds the open section [section], or opens the folded one ([open]: whether it shows open
+     * now; [folded]: whether the view folds it). The fold shows at once and goes to the web app,
+     * which keeps it where the web list keeps it (native-lists-android D3).
+     */
     fun toggle(section: String, folded: Boolean, open: Boolean) {
         if (folded) opened = if (open) opened - section else opened + section
         else closed = if (open) closed + section else closed - section
+        channel?.intent(TASK, ShellTaskIntent(action = "fold", ids = emptyList(), section = section, open = !open, route = route).toJson()) {}
     }
 
     /** Drops overlay entries that timed out; called on a timer while shown. */
@@ -229,6 +249,7 @@ class TodaySurface(private val now: () -> Long = { android.os.SystemClock.uptime
 
     companion object {
         const val VIEW = "today"
+        const val LIST = "list"
         const val TASK = "task"
         const val NAVIGATE = "navigate"
         const val SYNC = "sync"

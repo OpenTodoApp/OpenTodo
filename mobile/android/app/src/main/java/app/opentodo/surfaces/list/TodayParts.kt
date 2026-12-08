@@ -1,4 +1,4 @@
-package app.opentodo.surfaces.today
+package app.opentodo.surfaces.list
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

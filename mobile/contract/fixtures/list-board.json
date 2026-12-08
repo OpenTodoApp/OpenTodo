@@ -1,0 +1,12 @@
+{
+  "description": "The list view (native-lists-android D1): a project shown as a board: the title alone, not native; the page shows.",
+  "view": "list",
+  "data": "{\"view\":\"list\",\"title\":\"Zuhause\",\"menu\":[],\"tiles\":[],\"cards\":[],\"sections\":[],\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\"},\"locked\":false,\"native\":false}",
+  "expect": {
+    "native": false,
+    "hue": null,
+    "strip": [],
+    "cards": [],
+    "sections": []
+  }
+}
