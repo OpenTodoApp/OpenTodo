@@ -329,11 +329,17 @@ public struct ShellWidgetWorkspaceInbox: Codable, Equatable, Sendable, ContractV
     public var workspaceId: String
     public var count: Int
     public var tasks: [ShellWidgetInboxRow]
+    public var todayCount: Int?
+    public var todayTasks: [ShellWidgetTodayRow]?
+    public var upcoming: ShellWidgetUpcoming?
 
-    public init(workspaceId: String, count: Int, tasks: [ShellWidgetInboxRow]) {
+    public init(workspaceId: String, count: Int, tasks: [ShellWidgetInboxRow], todayCount: Int? = nil, todayTasks: [ShellWidgetTodayRow]? = nil, upcoming: ShellWidgetUpcoming? = nil) {
         self.workspaceId = workspaceId
         self.count = count
         self.tasks = tasks
+        self.todayCount = todayCount
+        self.todayTasks = todayTasks
+        self.upcoming = upcoming
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -342,6 +348,15 @@ public struct ShellWidgetWorkspaceInbox: Codable, Equatable, Sendable, ContractV
         guard tasks.count <= 50 else { throw ContractError.invalid("ShellWidgetWorkspaceInbox.tasks") }
         for item in tasks {
             try item.validate()
+        }
+        if let v = todayTasks {
+            guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetWorkspaceInbox.todayTasks") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = upcoming {
+            try v.validate()
         }
     }
 }
@@ -486,7 +501,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
             }
         }
         if let v = workspaceInboxes {
-            guard v.count <= 20 else { throw ContractError.invalid("ShellWidgetData.workspaceInboxes") }
+            guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetData.workspaceInboxes") }
             for item in v {
                 try item.validate()
             }

@@ -2428,6 +2428,19 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellWidgetInboxRow"
         },
         "maxItems": 50
+      },
+      "todayCount": {
+        "type": "integer"
+      },
+      "todayTasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetTodayRow"
+        },
+        "maxItems": 50
+      },
+      "upcoming": {
+        "$ref": "#/$defs/ShellWidgetUpcoming"
       }
     },
     "required": [
@@ -2529,7 +2542,7 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellWidgetWorkspaceInbox"
         },
-        "maxItems": 20
+        "maxItems": 50
       },
       "deadlineDates": {
         "const": true
