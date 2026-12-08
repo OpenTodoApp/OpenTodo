@@ -123,6 +123,17 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await r.unmount()
   })
 
+  it('More has no Habits entry, and a promoted Habits from before is not primary (habits-space D6)', async () => {
+    await db.userPrefs.put({ id: 'me', sidebar_destinations: 'habits', habits: 'on' } as never)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !!r.container.querySelector('[data-space-switch] [data-segment="habits"]'), 'the Habits space in the switch')
+    await click(moreToggle(r.container))
+    expect(moreItems(r.container)).not.toContain('habits')
+    expect(primaryOf(r.container)).not.toContain('habits')
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('habits')
+    await r.unmount()
+  })
+
   it('a promoted destination leaves More for the primary list, and Calendar opens the mode last used', async () => {
     await setPromoted(null, 'completed', true)
     rememberCalendarMode('week')

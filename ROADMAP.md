@@ -316,6 +316,7 @@ Habits get their own place: easy to start, forgiving on a bad day, connected to 
 | [`habits-complete`](openspec/changes/archive/2026-11-27-habits-complete/) | Habits on a phone with a day strip and thumb rings, today's progress, taking a check-in back, Skip this day, Remind me in the form, and a habit's year | |
 | [`habits-board`](openspec/changes/archive/2026-11-27-habits-board/) | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | |
 | [`today-habits-cards`](openspec/changes/archive/2026-12-01-today-habits-cards/) | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | [#2396](https://github.com/OpenTodoApp/OpenTodo/issues/2396) |
+| [`habits-space`](openspec/changes/habits-space/) | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | |
 
 They land in this order; each ships on its own. Every number stays derived from the records that already sync, and the server computes the same numbers from the same vectors.
 

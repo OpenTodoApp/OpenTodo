@@ -7614,7 +7614,7 @@
   "Go to Habits": [
     "web/src/app/palette/registry.ts"
   ],
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": [
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": [
     "web/src/lib/shortcuts.ts"
   ],
   "Go to Inbox": [
@@ -7805,7 +7805,8 @@
   "Graduated": [
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitSection.tsx",
-    "web/src/app/habits/HabitsScreen.tsx"
+    "web/src/app/habits/HabitsScreen.tsx",
+    "web/src/app/habits/HabitsSidebar.tsx"
   ],
   "Graph": [
     "web/src/app/Sidebar.tsx",
@@ -7948,20 +7949,20 @@
     "web/src/lib/habitActions.ts"
   ],
   "Habits": [
-    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/SpaceSwitch.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/method/HowYouWorkSection.tsx",
     "web/src/app/review/ReviewHabits.tsx",
-    "web/src/app/sidebarDestinations.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
-  "Habits is in the sidebar under More.": [
+  "Habits has its own space in the sidebar.": [
     "web/src/app/method/HowYouWorkSection.tsx"
   ],
   "Habits is off": [
@@ -21502,6 +21503,7 @@
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
+    "web/src/app/habits/HabitsSidebar.tsx",
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
@@ -25598,6 +25600,12 @@
   ],
   "{from} to {to}": [
     "web/src/app/routines/words.tsx"
+  ],
+  "{habit}, done today": [
+    "web/src/app/habits/HabitsSidebar.tsx"
+  ],
+  "{habit}, due today": [
+    "web/src/app/habits/HabitsSidebar.tsx"
   ],
   "{hostOf} · used {relativeTime}": [
     "web/src/app/SsoPanel.tsx"

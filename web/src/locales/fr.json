@@ -1999,7 +1999,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Aller au Focus : une tâche, un minuteur, une pause quand il en faut une",
   "Go to Focus: {text}": "Aller au Focus : {text}",
   "Go to Habits": "Aller aux Habitudes",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Aller aux Habitudes : tes habitudes, leurs sept derniers jours et un bouton pour cocher (quand Habitudes est activé)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Aller aux Habitudes : tes habitudes, leurs sept derniers jours et un bouton pour cocher, et la barre latérale affiche tes habitudes (quand Habitudes est activé)",
   "Go to Inbox": "Aller à la Boîte de réception",
   "Go to Labels": "Aller aux Étiquettes",
   "Go to Locations": "Aller aux lieux",
@@ -2077,7 +2077,7 @@
   "Habit resumed": "Habitude reprise",
   "Habit saved": "Habitude enregistrée",
   "Habits": "Habitudes",
-  "Habits is in the sidebar under More.": "Habitudes se trouve dans la barre latérale, sous Plus.",
+  "Habits has its own space in the sidebar.": "Habitudes a son propre espace dans la barre latérale.",
   "Habits is off": "Habitudes est désactivé",
   "Habits is on.": "Habitudes est activé.",
   "Task completion sound": "Task completion sound",
@@ -7960,5 +7960,7 @@
   "Native channel": "Canal natif",
   "Dropped messages: {list}": "Messages ignorés : {list}",
   "Native screens (beta)": "Écrans natifs (bêta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "L’app dessine elle-même la barre d’onglets et les transitions entre pages, sur cet appareil."
+  "The app draws the tab bar and page transitions itself, on this device.": "L’app dessine elle-même la barre d’onglets et les transitions entre pages, sur cet appareil.",
+  "{habit}, done today": "{habit}, fait aujourd’hui",
+  "{habit}, due today": "{habit}, à faire aujourd’hui"
 }

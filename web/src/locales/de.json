@@ -1999,7 +1999,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Zu Fokus: eine Aufgabe, ein Timer, eine Pause, wenn du sie brauchst",
   "Go to Focus: {text}": "Zu Fokus: {text}",
   "Go to Habits": "Zu Gewohnheiten",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Zu Gewohnheiten: deine Gewohnheiten, ihre letzten sieben Tage und ein Abhak-Knopf (wenn Gewohnheiten an ist)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Zu Gewohnheiten: deine Gewohnheiten, ihre letzten sieben Tage und ein Abhak-Knopf, und die Seitenleiste zeigt deine Gewohnheiten (wenn Gewohnheiten an ist)",
   "Go to Inbox": "Zum Eingang",
   "Go to Labels": "Zu Labels",
   "Go to Locations": "Zu den Orten",
@@ -2077,7 +2077,7 @@
   "Habit resumed": "Gewohnheit fortgesetzt",
   "Habit saved": "Gewohnheit gespeichert",
   "Habits": "Gewohnheiten",
-  "Habits is in the sidebar under More.": "Gewohnheiten findest du in der Seitenleiste unter Mehr.",
+  "Habits has its own space in the sidebar.": "Gewohnheiten hat einen eigenen Bereich in der Seitenleiste.",
   "Habits is off": "Gewohnheiten ist aus",
   "Habits is on.": "Gewohnheiten ist an.",
   "Haptic feedback": "Haptisches Feedback",
@@ -7960,5 +7960,7 @@
   "Native channel": "Nativer Kanal",
   "Dropped messages: {list}": "Verworfene Nachrichten: {list}",
   "Native screens (beta)": "Native Bildschirme (Beta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "Die App zeichnet die Tableiste und die Seitenübergänge selbst, auf diesem Gerät."
+  "The app draws the tab bar and page transitions itself, on this device.": "Die App zeichnet die Tableiste und die Seitenübergänge selbst, auf diesem Gerät.",
+  "{habit}, done today": "{habit}, heute erledigt",
+  "{habit}, due today": "{habit}, heute fällig"
 }
