@@ -44,8 +44,9 @@ export function subtaskInputs(parent: { id: string; project_id: string | null },
  * exactly as createTask plans it, applied as one batch, so Ctrl/Cmd-Z or the palette moves it,
  * its reminders and its time entry to the Trash. No toast: the history alone holds the step.
  */
-export async function addTaskUndoable(input: NewTaskInput): Promise<string> {
+export async function addTaskUndoable(input: NewTaskInput, kept?: { undoId: string | null }): Promise<string> {
   const { ids, changes } = await planNewTasks([input], input.placement ?? 'bottom')
-  await withFiles(ids, [input], changes, (all) => applyBatch(asCreates(all), { source: 'action', label: addedLabel(1) }))
+  // `kept` takes the step's id, for a native sheet's Undo (native-quick-add D2).
+  await withFiles(ids, [input], changes, async (all) => { const entry = await applyBatch(asCreates(all), { source: 'action', label: addedLabel(1) }); if (kept) kept.undoId = entry?.id ?? null })
   return ids[0]
 }

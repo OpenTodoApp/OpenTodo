@@ -175,8 +175,8 @@ export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBott
     openDrawer: () => latest.current.onDrawer(),
     openQuickAdd: () => latest.current.onQuickAdd(),
   }), [])
-  const { shown, minimised, add } = chrome
-  useLayoutEffect(() => { reportChrome({ shown, minimised, add }) }, [shown, minimised, add])
+  const { shown, minimised, add, addTask = false } = chrome
+  useLayoutEffect(() => { reportChrome({ shown, minimised, add, addTask }) }, [shown, minimised, add, addTask])
   // The room under the last row: the native bar's, where it is shown.
   useLayoutEffect(() => {
     const root = document.documentElement.style
