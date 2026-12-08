@@ -104,7 +104,7 @@ const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('
 
 
 /** Why a token stays in the title; it never names anyone (quick-add-assignee D4). */
-function missText(m: Unmatched): string {
+export function missText(m: Unmatched): string {
   const name = m.span.text.slice(1).replace(/[,;]+$/, '')
   if (m.of === 'member') return m.reason === 'ambiguous' ? t('{count} members match “{name}”', { count: m.count, name }) : t('No member “{name}” · stays in the title', { name })
   return m.reason === 'ambiguous' ? t('{count} projects match “{name}”', { count: m.count, name: m.span.text.slice(1) }) : t('No project “{name}” · stays in the title', { name: m.span.text.slice(1) })

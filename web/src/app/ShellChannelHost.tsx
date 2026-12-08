@@ -7,7 +7,7 @@
 // `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
 // by ShellChannelGate, only in a shell that opens the channel.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
+import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
@@ -18,6 +18,7 @@ import { useProjectLayoutRead } from '../lib/liveData'
 import { requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
+import type { QuickAddFeed } from './surfaces/QuickAddHost'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow } from '../lib/sync'
@@ -93,6 +94,7 @@ function useFirstListDrawn(framed: boolean, view: string): boolean {
 
 const TodayViewHost = lazy(() => import('./surfaces/TodayViewHost'))
 const ListViewHost = lazy(() => import('./surfaces/ListViewHost'))
+const QuickAddHost = lazy(() => import('./surfaces/QuickAddHost'))
 const NO_TASKS: readonly Task[] = []
 
 /** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
@@ -137,6 +139,9 @@ export default function ShellChannelHost() {
   // The `list` view's feeds, one per route (native-lists-android D1): a ListViewHost per route while it has subscribers.
   const [lists] = useState(() => new Map<string, ListFeed>())
   const [listRoutes, setListRoutes] = useState<readonly string[]>([])
+  // The native quick-add sheet's engine (native-quick-add D1): mounted at its first question and kept.
+  const [quickAdd] = useState<QuickAddFeed>(() => ({ engine: null, waiting: [] }))
+  const [quickAddWanted, setQuickAddWanted] = useState(false)
   const live = useLiveTasks()
   const liveRef = useRef(live)
   liveRef.current = live
@@ -168,6 +173,22 @@ export default function ShellChannelHost() {
         if (f.emits.size === 0 && lists.get(route) === f) { lists.delete(route); setListRoutes([...lists.keys()]) }
       }
     })
+    // One answer per line, at once when the engine is there (a query: no subscription is kept).
+    ch.view('quick-add', (emit, args) => {
+      let live = true
+      const line = args as unknown as ShellQuickAddLine
+      const answer = () => { if (live && quickAdd.engine) emit(quickAdd.engine.preview(line) as unknown as Record<string, unknown>) }
+      if (quickAdd.engine) answer()
+      else { quickAdd.waiting.push(answer); setQuickAddWanted(true) }
+      return () => { live = false }
+    })
+    ch.intent('quick-add', async (args) => {
+      if (!quickAdd.engine) {
+        setQuickAddWanted(true)
+        await new Promise<void>((resolve) => quickAdd.waiting.push(resolve))
+      }
+      return quickAdd.engine!.add(args as unknown as ShellQuickAdd)
+    })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : lists.get(route))?.fold(section, open) ?? false
     const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet, fold }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
@@ -188,7 +209,7 @@ export default function ShellChannelHost() {
       ch.event('signed-out')
       resetShellChannel()
     }
-  }, [today, lists])
+  }, [today, lists, quickAdd])
 
   useEffect(() => {
     const s = latest.current
@@ -284,6 +305,7 @@ export default function ShellChannelHost() {
     <>
       {channel && <CoveredReport channel={channel} />}
       {todayWanted && <Suspense fallback={null}><TodayViewHost feed={today} /></Suspense>}
+      {quickAddWanted && <Suspense fallback={null}><QuickAddHost feed={quickAdd} /></Suspense>}
       {listRoutes.map((r) => { const feed = lists.get(r); return feed && <Suspense key={r} fallback={null}><ListViewHost route={r} feed={feed} /></Suspense> })}
     </>
   )

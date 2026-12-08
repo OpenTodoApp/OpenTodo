@@ -231,9 +231,10 @@ describe('the channel host', () => {
     expect(tab).toHaveBeenCalledWith('inbox', true)
     off()
 
-    reportChrome({ shown: true, minimised: true, add: false })
+    // addTask: the add button adds a task on this page, so the frame may open its own sheet (native-quick-add D4).
+    reportChrome({ shown: true, minimised: true, add: false, addTask: true })
     requestFrameSetting(false)
-    expect(sent.filter((m) => m.name === 'chrome').map((m) => m.data)).toEqual([{ shown: true, minimised: true, add: false }])
+    expect(sent.filter((m) => m.name === 'chrome').map((m) => m.data)).toEqual([{ shown: true, minimised: true, add: false, addTask: true }])
     expect(sent.filter((m) => m.name === 'frame-setting').map((m) => m.data)).toEqual([{ on: false }])
 
     await r.unmount()

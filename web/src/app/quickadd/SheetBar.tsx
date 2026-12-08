@@ -26,7 +26,7 @@ const DATE_CHIPS = new Set(['today', 'tomorrow', 'next-week'])
 const TOOLS: FieldKind[] = ['priority', 'label', 'estimate', 'project']
 const keepFocus = (e: React.MouseEvent) => e.preventDefault()
 
-function chipWords(chip: Chip, projects: readonly ProjectRef[], labels: readonly LabelRef[], line?: { due: Due | null; datedByPhrase: boolean }): string {
+export function chipWords(chip: Chip, projects: readonly ProjectRef[], labels: readonly LabelRef[], line?: { due: Due | null; datedByPhrase: boolean }): string {
   const text = chipText(chip, projects, labels, line)
   if (chip.kind === 'project') return text.slice(1)
   if (chip.kind === 'label') return findLabel(String(chip.value), labels) ? text.slice(1) : t('New label “{name}”', { name: String(chip.value) })
