@@ -4308,6 +4308,7 @@
   "Show briefing": "ブリーフィングを表示",
   "Show calendar events": "カレンダーの予定を表示",
   "Show completed tasks": "完了したタスクを表示",
+  "Keep completed tasks in place": "完了したタスクを元の位置に表示",
   "Show details": "詳細を表示",
   "Show done today": "今日の完了を表示",
   "Show full task titles": "タスクのタイトルを省略せずに表示",

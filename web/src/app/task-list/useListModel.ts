@@ -12,8 +12,8 @@ import { durationPredicate, loadDurationFilter, saveDurationFilter, type Duratio
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
 import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
-import { boardColumns, requestColumns, completedBySection, completedNewestFirst, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
-import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref } from '../../lib/liveData'
+import { boardColumns, requestColumns, completedBySection, completedNewestFirst, withCompletedInPlace, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
+import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref, useCompletedInPlacePref } from '../../lib/liveData'
 import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
 import { useListDisplay } from './useListDisplay'
 import { orderRank } from '../../lib/viewOrder'
@@ -52,6 +52,19 @@ import { scoreOf, useUrgencyOf } from '../useUrgency'
 import { useSubProjectList } from './useSubProjectList'
 import { heldTasks, releaseHolds, useInboxHolds } from '../../lib/inboxHold'
 import { useInboxVisit } from './inboxVisit'
+
+/** No completed tasks by section: they are in the tree (completed-in-place D1). */
+const NO_DONE: Map<string, Task[]> = new Map()
+
+/**
+ * Completed tasks kept in place join the tree, under their parent and in their section
+ * (completed-in-place D1), when the project's list shows completed tasks.
+ */
+function useCompletedInPlace(projectId: string | null, shown: boolean, tasks: readonly Task[], allTasks: readonly Task[], keep: ((task: Task) => boolean) | null) {
+  const inPlace = useCompletedInPlacePref(projectId) && shown && !!projectId
+  const treeTasks = useMemo(() => (inPlace && projectId ? withCompletedInPlace(tasks, allTasks, projectId, keep) : tasks), [inPlace, projectId, tasks, allTasks, keep])
+  return { inPlace, treeTasks }
+}
 
 export type ListRoute = Extract<Route, ListScope>
 
@@ -278,18 +291,19 @@ export function useListModel(route: ListRoute, userId?: string) {
   // The split, the tree and the section buckets follow the rows a write changed (incremental-list-updates D2).
   const partsOf = useRef(new Derived<TreeParts, [boolean, boolean, string, string | null, Section[], boolean]>(treeParts,
     (prev, changes, tasks) => patchTreeParts(prev, changes, (id) => taskHasChildren(tasks, id)))).current
-  const { split, tree, buckets } = partsOf.get(tasks, treeView, board, today, sectionHome, sections, inbox)
+  const showCompletedPref = useShowCompletedPref(projectId)
+  const reusable = !!projectId && isReusable(projectMap.get(projectId))
+  const { inPlace, treeTasks } = useCompletedInPlace(projectId, showCompletedPref && !reusable && !board && !layout.timeline, tasks, allTasks, keep)
+  const { split, tree, buckets } = partsOf.get(treeTasks, treeView, board, today, sectionHome, sections, inbox)
   const laterTasks = split?.later ?? NO_TASKS
   // Sections with only completed tasks keep a header with "n completed" and Show
   // (task-list-presentation "Empty groups").
   const doneOf = useRef(new Derived<Map<string, Task[]>, [string | null, Map<string, Section>]>(completedBySection, patchCompletedBySection)).current
-  const doneBySection = doneOf.get(allTasks, projectId, layout.sectionMap)
+  const doneBySection = inPlace ? NO_DONE : doneOf.get(allTasks, projectId, layout.sectionMap)
   // With "Show completed tasks" on (project-completed-section), the list layout
   // keeps them in one Completed group at the end, newest first, closed by default.
-  const showCompletedPref = useShowCompletedPref(projectId)
   // A reusable list always ends with its ticked items, under Completed, on every device (reusable-lists D7, reusable-completed D1).
-  const reusable = !!projectId && isReusable(projectMap.get(projectId))
-  const showCompleted = !!projectId && (showCompletedPref || reusable) && !board && !layout.timeline
+  const showCompleted = !!projectId && (showCompletedPref || reusable) && !board && !layout.timeline && !inPlace
   const completedTasks = useMemo(() => (showCompleted ? completedNewestFirst(doneBySection) : NO_TASKS), [showCompleted, doneBySection])
   // The board shows them in a Completed column at its end (board-completed-column), not in a reusable list.
   const boardDone = useMemo(() => (board && !!projectId && showCompletedPref && !reusable ? completedNewestFirst(doneBySection) : null), [board, projectId, showCompletedPref, reusable, doneBySection])
@@ -362,7 +376,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
   // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).
   const grouped = !!display?.groupBy && !['section', 'none', 'project', 'day'].includes(display.groupBy)
-  const sub = useSubProjectList(projectId, !board, !layout.timeline && !grouped && !layout.fieldColumns, allTasks, projects, collapsed, keep)
+  const sub = useSubProjectList(projectId, !board, !layout.timeline && !grouped && !layout.fieldColumns, allTasks, projects, collapsed, keep, inPlace)
   const subProjects = sub.has
   const keptGroups = useRef<ListGroup[] | null>(null)
   const groups = useMemo<ListGroup[]>(() => (keptGroups.current = keepGroups(keptGroups.current, listGroups({

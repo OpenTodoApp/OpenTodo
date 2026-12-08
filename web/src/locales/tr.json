@@ -4607,6 +4607,7 @@
   "Show briefing": "Özeti göster",
   "Show calendar events": "Takvim etkinliklerini göster",
   "Show completed tasks": "Tamamlanan görevleri göster",
+  "Keep completed tasks in place": "Tamamlanan görevleri yerinde tut",
   "Show connections": "Bağlantıları göster",
   "Show connections of {title}": "{title} bağlantılarını göster",
   "Show details": "Ayrıntıları göster",

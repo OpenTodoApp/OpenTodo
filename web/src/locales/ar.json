@@ -4691,6 +4691,7 @@
   "Show briefing": "عرض الإيجاز",
   "Show calendar events": "عرض أحداث التقويم",
   "Show completed tasks": "عرض المهام المكتملة",
+  "Keep completed tasks in place": "إبقاء المهام المكتملة في مكانها",
   "Show connections": "عرض الاتصالات",
   "Show connections of {title}": "عرض اتصالات {title}",
   "Show deadlines as dates": "عرض المواعيد النهائية كتواريخ",
