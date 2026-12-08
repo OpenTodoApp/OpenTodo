@@ -15,7 +15,6 @@ import { formatMinutes } from '../../lib/duration'
 import { minutesUntil } from '../../phone/components/TodayGlance'
 import { intent, listWords, sectionOf, type RowInput } from './listParts'
 
-export { SECTION_PAGE } from './listParts'
 
 /** One event of the Today agenda, its time already in the person's format ("All day", "09:00–10:00"). */
 export interface TodayEvent { id: string; title: string; when: string }

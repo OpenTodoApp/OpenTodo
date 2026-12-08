@@ -13,8 +13,6 @@ export interface ListFeed {
   fold: (section: string, open: boolean) => boolean
 }
 
-export const newListFeed = (): ListFeed => ({ emits: new Set(), last: null, fold: () => false })
-
 export default function ListViewHost({ route, feed }: { route: string; feed: ListFeed }): null {
   const { view, fold } = useListView(route)
   useEffect(() => { feed.fold = fold }, [feed, fold])

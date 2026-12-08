@@ -764,7 +764,6 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
 }
 
 /** The device key that records a summarised day as opened (the collapsed-groups store keeps the exceptions). */
-export { summaryOpenKey } from './groupFold'
 
 /** How many days with tasks Upcoming lists in full before it summarises (sidebar-brand-and-row-grid D8). */
 export const FULL_DAYS = 3
