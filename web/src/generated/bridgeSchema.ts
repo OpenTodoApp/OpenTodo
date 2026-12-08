@@ -193,6 +193,9 @@ export const DEFS: Record<string, Node> = {
       },
       "launch": {
         "type": "boolean"
+      },
+      "list": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -340,6 +343,13 @@ export const DEFS: Record<string, Node> = {
       "section": {
         "type": "string",
         "maxLength": 200
+      },
+      "open": {
+        "type": "boolean"
+      },
+      "route": {
+        "type": "string",
+        "maxLength": 2000
       },
       "before": {
         "type": "string",
@@ -511,6 +521,10 @@ export const DEFS: Record<string, Node> = {
       "count": {
         "type": "integer"
       },
+      "a11y": {
+        "type": "string",
+        "maxLength": 400
+      },
       "rows": {
         "type": "array",
         "items": {
@@ -544,6 +558,13 @@ export const DEFS: Record<string, Node> = {
       "hint": {
         "type": "string",
         "maxLength": 300
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellListEvent"
+        },
+        "maxItems": 6
       }
     },
     "required": [
@@ -753,6 +774,20 @@ export const DEFS: Record<string, Node> = {
       },
       "locked": {
         "type": "boolean"
+      },
+      "hue": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "strip": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellListStripDay"
+        },
+        "maxItems": 7
+      },
+      "native": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -764,6 +799,74 @@ export const DEFS: Record<string, Node> = {
       "sections",
       "words",
       "locked"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellListStripDay": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 20
+      },
+      "day": {
+        "type": "string",
+        "maxLength": 20
+      },
+      "count": {
+        "type": "integer"
+      },
+      "a11y": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "day",
+      "count",
+      "a11y"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellListEvent": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "when": {
+        "type": "string",
+        "maxLength": 60
+      }
+    },
+    "required": [
+      "title",
+      "when"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellListRef": {
+    "type": "object",
+    "properties": {
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "route"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -1700,6 +1803,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
     },
     "today": {
       "since": 1,
+      "data": "ShellListView"
+    },
+    "list": {
+      "since": 1,
+      "args": "ShellListRef",
       "data": "ShellListView"
     }
   },

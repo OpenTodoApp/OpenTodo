@@ -371,7 +371,8 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-kit`](openspec/changes/archive/2026-12-05-native-kit/) | **Shipped.** Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | |
 | [`native-chrome-android`](openspec/changes/archive/2026-12-07-native-chrome-android/) | **Shipped.** The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | |
 | [`native-today-android`](openspec/changes/archive/2026-12-08-native-today-android/) | **Shipped.** Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
-| `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | |
+| [`native-lists-android`](openspec/changes/archive/2026-12-08-native-lists-android/) | **Shipped.** Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | |
+| `native-lists-polish` | What the lists' device check left web-only: the Inbox's Process, subtask folding, a project's dot and progress, a section's add, display options and layout in the native menu | |
 | `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | |
 | [`tablet-shells`](openspec/changes/tablet-shells/) | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | |

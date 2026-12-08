@@ -44,6 +44,11 @@ export function useProjectViewMode(projectId: string | null): ProjectViewMode {
   return useLiveQuery(() => (projectId ? loadViewMode(projectId) : Promise.resolve('list' as const)), [projectId], 'list')
 }
 
+/** The project's layout once read, with the project it is for (undefined while reading): a caller can wait for it (native-lists-android D5). */
+export function useProjectLayoutRead(projectId: string | null): { projectId: string; mode: ProjectViewMode } | null | undefined {
+  return useLiveQuery(() => (projectId ? loadViewMode(projectId).then((mode) => ({ projectId, mode })) : null), [projectId])
+}
+
 /** Section keys folded on this device. */
 export function useCollapsedSections(projectId: string | null): string[] {
   return useLiveQuery(() => (projectId !== null ? loadCollapsedSections(projectId) : Promise.resolve(NO_STRINGS)), [projectId], NO_STRINGS)

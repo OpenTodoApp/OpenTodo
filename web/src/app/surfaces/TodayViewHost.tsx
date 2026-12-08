@@ -12,6 +12,8 @@ export interface TodayFeed {
   last: ShellListView | null
   /** The day order's tasks, for a reorder intent. */
   dayOrder: readonly Task[]
+  /** Today's fold, for the `fold` intent (native-lists-android D3). */
+  fold: (section: string, open: boolean) => boolean
 }
 
 /** The clock for Up next: the minute, as the glance reads it. */
@@ -25,8 +27,8 @@ function useMinute(): number {
 }
 
 export default function TodayViewHost({ feed }: { feed: TodayFeed }): null {
-  const { view, dayOrder } = useTodayView(useMinute())
-  useEffect(() => { feed.dayOrder = dayOrder }, [feed, dayOrder])
+  const { view, dayOrder, fold } = useTodayView(useMinute())
+  useEffect(() => { feed.dayOrder = dayOrder; feed.fold = fold }, [feed, dayOrder, fold])
   useEffect(() => {
     if (!view) return
     feed.last = view
