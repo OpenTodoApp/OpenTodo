@@ -216,7 +216,8 @@ describe('SyncStatus in error state', () => {
 
       act(() => { document.querySelector<HTMLButtonElement>('[data-sync-copy]')!.click() })
       await waitFor(() => document.querySelector('[data-sync-copy]')!.textContent === 'Copied', 'copied feedback')
-      expect(writeText).toHaveBeenCalledWith(expect.stringContaining(message))
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Pending changes: 2'))
+      expect(writeText.mock.calls.flat()).not.toContainEqual(expect.stringContaining(message))
 
       act(() => { document.querySelector<HTMLButtonElement>('[data-sync-retry]')!.click() })
       expect(syncRetries).toBe(1)
