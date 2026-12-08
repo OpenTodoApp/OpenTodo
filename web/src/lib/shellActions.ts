@@ -227,11 +227,6 @@ export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] 
   return draft
 }
 
-/** Text the quick-add widget asked to prefill; read once by the quick-add sheet. */
-export function takeQuickAddPrefill(): string | null {
-  return takeQuickAddDraft()?.text ?? null
-}
-
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
 export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location = location, hist: History = history, synced: () => Promise<void> = afterFirstSync): Promise<ShellUrlAction> {
   const action = shellUrlAction(loc.search, loc.pathname)
