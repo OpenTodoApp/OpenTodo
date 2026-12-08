@@ -9,7 +9,7 @@ import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
 import { afterFirstSync, applyReminderAction, handleShellUrl, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
 import { createHabit } from './habitActions'
-import { logicalToday } from './dates'
+import { addDaysISO, logicalToday } from './dates'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -327,10 +327,18 @@ describe('shell address actions', () => {
     await handleShellUrl(() => false)
     expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
 
-    // Stale date from yesterday is ignored.
+    // A delayed action cannot backdate a newly-created habit.
     history.replaceState(null, '', `/?habit=${id}@2020-01-01:check`)
     await handleShellUrl(() => false)
-    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => !r.deleted_at && r.completed_at != null)).toBe(false)
+    expect(await db.tasks.get(occurrenceId(id, '2020-01-01'))).toBeUndefined()
+    const yesterday = addDaysISO(today, -1)
+    await mutate('task', id, { due: { date: yesterday } })
+    // Log the original date and advance the occurrence that was due when the widget was tapped.
+    history.replaceState(null, '', `/?habit=${id}@${yesterday}:check`)
+    await handleShellUrl(() => false)
+    expect((await db.tasks.get(occurrenceId(id, yesterday)))?.completed_at).toBeTruthy()
+    expect((await db.tasks.get(id))?.due?.date).toBe(today)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
     delete (window as { opentodoShell?: unknown }).opentodoShell
   })
 })

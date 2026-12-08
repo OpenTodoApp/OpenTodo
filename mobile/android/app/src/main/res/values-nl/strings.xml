@@ -134,4 +134,8 @@
     <string name="widget_habits_description">Al je actieve gewoontes met status van vandaag en reeks</string>
     <string name="widget_habits_locked">Vergrendeld · Gewoontes: %1$d</string>
     <string name="widget_habit_server_update">Werk je OpenTodo-server bij voor gewoonte-widgets.</string>
+    <string name="widget_habit_tiny">Kleine gewoonte</string>
+    <string name="widget_habit_tiny_check">Kleine versie registreren: %1$s</string>
+    <string name="widget_habit_show_tiny">Knop voor kleine gewoonte</string>
+    <string name="widget_habit_show_tiny_desc">Toon rechtsonder een tweede knop om de kleine versie te registreren</string>
 </resources>

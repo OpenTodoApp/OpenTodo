@@ -130,6 +130,18 @@ class HabitModelTest {
         assertFalse(cleared.checked)
     }
 
+    @Test fun amountTargetSurvivesIntermediatePublicationsAndRestart() {
+        val model = HabitModel.parse(unlockedJson)!!
+        val water = model.habit("h-water")!!
+        val pending = HabitPending.record(emptyMap(), water.id, today.toString(), HabitPending.OP_CHECK, true, now, amount = 8.0)
+        val intermediate = model.copy(habits = listOf(water.copy(amount = 6.0)), updatedAt = now + 100)
+        val retained = HabitPending.prune(HabitPending.parse(HabitPending.toJson(pending)), intermediate, now + 200)
+        val effective = HabitPending.apply(intermediate.habit(water.id)!!, today, retained, now + 200)
+        assertEquals(8.0, effective.amount!!, 0.001)
+        assertTrue(effective.checked)
+        assertTrue(HabitPending.prune(retained, intermediate.copy(habits = listOf(effective)), now + 300).isEmpty())
+    }
+
     @Test
     fun `day rollover resets checked state and slides window forward`() {
         val model = HabitModel.parse(unlockedJson)!!
@@ -141,6 +153,8 @@ class HabitModelTest {
             ),
         )
         val nextDay = HabitPending.apply(doneRead, LocalDate.of(2026, 10, 23), emptyMap(), now)
+        val longGap = HabitPending.apply(doneRead, today.plusDays(90), emptyMap(), now)
+        assertEquals(today.plusDays(90).toString(), longGap.days.last().day)
         assertFalse(nextDay.checked)
         assertEquals("2026-10-23", nextDay.days.last().day)
         assertEquals("pending", nextDay.days.last().state)
@@ -217,6 +231,18 @@ class HabitModelTest {
         assertEquals("done", fullApplied.days.last().state)
     }
 
+    @Test fun olderBundleNeedsPublishedStateOrAnExplicitReceipt() {
+        val model = HabitModel.parse(unlockedJson)!!
+        val amount = HabitCompat.HabitAction("h-water", today.toString(), "check", 6.0)
+        assertFalse(publishedHabitMatches(model, amount))
+        assertTrue(publishedHabitMatches(model, amount.copy(amount = 4.0)))
+        assertFalse(publishedHabitMatches(model, amount.copy(date = "2026-10-21", amount = 4.0)))
+        assertTrue(publishedHabitMatches(model, HabitCompat.HabitAction("h-read", "2026-10-21", "check")))
+        assertFalse(publishedHabitMatches(model, HabitCompat.HabitAction("h-read", "2026-10-21", "tiny")))
+        assertTrue(habitReceipts("""{"added":[]}""").isEmpty())
+        assertEquals(setOf(amount), habitReceipts("""{"habits":[{"id":"h-water","date":"2026-10-22","op":"check","amount":6}]}"""))
+    }
+
     @Test fun habitCompatRestLogBodyCoversDoneTinyClearAndAmount() {
         val check = HabitCompat.parseWireEntry("h-read@2026-12-07:check")!!
         assertEquals("h-read", check.id)
@@ -247,8 +273,14 @@ class HabitModelTest {
             unit = "glasses",
         )
         val addBody = org.json.JSONObject(HabitCompat.restLogBody(check, amountHabit, "UTC"))
-        assertEquals(1.0, addBody.getDouble("amount"), 0.001)
+        assertEquals(1.0, addBody.getDouble("set_amount"), 0.001)
         assertFalse(addBody.has("state"))
+        val queued = HabitCompat.parseWireEntry("h-water@2026-12-07:check~3.0")!!
+        for (publishedAmount in listOf(2.0, 3.0)) {
+            val replay = org.json.JSONObject(HabitCompat.restLogBody(queued, amountHabit.copy(amount = publishedAmount), "UTC"))
+            assertEquals(3.0, replay.getDouble("set_amount"), 0.001)
+            assertFalse(replay.has("amount"))
+        }
 
         val clearAmtBody = org.json.JSONObject(HabitCompat.restLogBody(uncheck, amountHabit, "UTC"))
         assertEquals(0, clearAmtBody.getInt("set_amount"))

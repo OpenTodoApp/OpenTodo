@@ -123,7 +123,7 @@ object HabitPending {
     const val OP_TINY = "tiny"
     const val OP_UNCHECK = "uncheck"
 
-    data class Entry(val op: String, val at: Long, val steps: Int = 1)
+    data class Entry(val op: String, val at: Long, val steps: Int = 1, val amount: Double? = null)
 
     fun key(habitId: String, date: String): String = "$habitId@$date"
 
@@ -138,26 +138,27 @@ object HabitPending {
             val op = item.optString("op")
             val at = item.optLong("at", 0)
             val steps = item.optInt("steps", 1).coerceAtLeast(1)
-            if ((op == OP_CHECK || op == OP_TINY || op == OP_UNCHECK) && at > 0) out[k] = Entry(op, at, steps)
+            if ((op == OP_CHECK || op == OP_TINY || op == OP_UNCHECK) && at > 0) out[k] = Entry(op, at, steps,
+                item.optDouble("amount").takeIf { it.isFinite() && it >= 0 })
         }
         return out
     }
 
     fun toJson(pending: Map<String, Entry>): String = JSONObject().apply {
         pending.forEach { (k, v) ->
-            put(k, JSONObject().put("op", v.op).put("at", v.at).put("steps", v.steps))
+            put(k, JSONObject().put("op", v.op).put("at", v.at).put("steps", v.steps).put("amount", v.amount))
         }
     }.toString()
 
     fun active(pending: Map<String, Entry>, now: Long): Map<String, Entry> =
         pending.filterValues { now - it.at in 0 until HIDE_MS }
 
-    fun record(pending: Map<String, Entry>, habitId: String, date: String, op: String, isAmount: Boolean, now: Long): Map<String, Entry> {
+    fun record(pending: Map<String, Entry>, habitId: String, date: String, op: String, isAmount: Boolean, now: Long, amount: Double? = null): Map<String, Entry> {
         val k = key(habitId, date)
         val live = active(pending, now)
         val prev = live[k]
         val steps = if (isAmount && op == OP_CHECK && prev?.op == OP_CHECK) (prev.steps + 1).coerceAtMost(50) else 1
-        return live + (k to Entry(op, now, steps))
+        return live + (k to Entry(op, now, steps, amount))
     }
 
     /** Drops expired entries, removed habits, and toggles already reflected by [published]. */
@@ -174,6 +175,7 @@ object HabitPending {
             if (pubToday != null && date != pubToday) return@filter false
             if (h.isAmount) {
                 if (entry.op == OP_UNCHECK) h.checked || (h.amount ?: 0.0) > 0.0
+                else if (entry.amount != null) (h.amount ?: 0.0) != entry.amount
                 else published.updatedAt < entry.at
             } else {
                 when (entry.op) {
@@ -208,7 +210,7 @@ object HabitPending {
             val step = rolled.step ?: 1.0
             val cur = rolled.amount ?: 0.0
             if (entry.op == OP_CHECK) {
-                val next = cur + step * entry.steps
+                val next = entry.amount ?: (cur + step * entry.steps)
                 val done = next >= goal
                 val gained = cur <= 0.0 && next > 0.0
                 rolled.copy(
@@ -271,7 +273,7 @@ object HabitPending {
         val diff = ChronoUnit.DAYS.between(last, today).toInt()
         if (diff <= 0) return habit
         val extra = (1..diff.coerceAtMost(HabitModel.MAX_DAYS)).map { offset ->
-            val d = last.plusDays(offset.toLong())
+            val d = today.minusDays((diff.coerceAtMost(HabitModel.MAX_DAYS) - offset).toLong())
             HabitModel.Day(d.toString(), if (d == today) "pending" else "blank")
         }
         return habit.copy(

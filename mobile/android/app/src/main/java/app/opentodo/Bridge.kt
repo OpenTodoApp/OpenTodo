@@ -31,6 +31,7 @@ class Bridge(
     private val host: Host?,
     private val backgroundDone: ((String?) -> Unit)? = null,
     private val compatHabitDone: (() -> Unit)? = null,
+    private val habitPublication: ((HabitModel) -> Unit)? = null,
 ) {
     interface Host {
         fun requestNotificationPermission(done: (Boolean) -> Unit)
@@ -78,8 +79,6 @@ class Bridge(
 
     private val main = Handler(Looper.getMainLooper())
     private var attachedWebView: WebView? = null
-    @Volatile var sawNativeHabits: Boolean = false
-        private set
 
     /**
      * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
@@ -150,10 +149,10 @@ class Bridge(
                     main.post { wv.evaluateJavascript(HabitCompat.enrichScript(raw), null) }
                 } else {
                     if (HabitCompat.hasNativeHabits(raw)) {
-                        sawNativeHabits = true
                         main.post { attachedWebView?.evaluateJavascript("window.__opentodoNativeHabits=true;", null) }
                     }
                     WidgetStore.publish(context, raw)
+                    habitPublication?.let { receive -> HabitModel.parse(raw)?.let(receive) }
                 }
             }
             "compatHabitDone" -> if (host == null) compatHabitDone?.invoke()

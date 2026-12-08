@@ -7,6 +7,8 @@ import { db } from './db'
 import { resetModuleState } from './moduleState'
 import type { OpenTodoShell } from './shell'
 import { addReminder } from './reminders'
+import { createHabit } from './habitActions'
+import { logicalToday } from './dates'
 import { createTask, mutate } from './ops'
 import { handleShellUrl } from './shellActions'
 import { BACKGROUND_LIMIT_MS, BACKGROUND_NO_SYNC_MS, backgroundSettled, startBackgroundRun, type BackgroundState } from './shellBackground'
@@ -101,6 +103,16 @@ describe('startBackgroundRun', () => {
     await startBackgroundRun({ ...c, search: '?complete=t1' })
     expect(done).toHaveBeenCalledTimes(1)
     expect(c.at()).toBeGreaterThanOrEqual(BACKGROUND_LIMIT_MS)
+  })
+
+  it('acknowledges only habits stored by the dated action handler', async () => {
+    const created = await createHabit({ title: 'Water', rule: 'every day', tiny: '', anchor: '', part: null, amount: { goal: 8, unit: 'cups', step: 1 } })
+    const date = logicalToday()
+    const search = `?habit=${created!.id}@${date}:check~2.0&habit=missing@${date}:check`
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    const location = { pathname: '/habits', search, hash: '' } as Location
+    await Promise.all([startBackgroundRun({ ...clock(), search }), handleShellUrl(() => false, location, hist)])
+    expect(JSON.parse(done.mock.calls[0][0])).toEqual({ added: [], habits: [{ id: created!.id, date, op: 'check', amount: 2 }], failed: true })
   })
 
   it('a Done still waiting when the run says it failed does not write afterwards (#2183)', async () => {

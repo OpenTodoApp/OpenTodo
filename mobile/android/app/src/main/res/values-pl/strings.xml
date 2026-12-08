@@ -136,4 +136,8 @@
     <string name="widget_habits_description">Wszystkie aktywne nawyki z dzisiejszym statusem i serią</string>
     <string name="widget_habits_locked">Zablokowano · Nawyki: %1$d</string>
     <string name="widget_habit_server_update">Zaktualizuj serwer OpenTodo, aby korzystać z widżetów nawyków.</string>
+    <string name="widget_habit_tiny">Mały nawyk</string>
+    <string name="widget_habit_tiny_check">Zapisz małą wersję: %1$s</string>
+    <string name="widget_habit_show_tiny">Przycisk małego nawyku</string>
+    <string name="widget_habit_show_tiny_desc">Pokaż drugi przycisk w prawym dolnym rogu, aby zapisać małą wersję</string>
 </resources>

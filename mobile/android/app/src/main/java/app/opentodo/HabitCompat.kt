@@ -19,13 +19,14 @@ object HabitCompat {
     const val COMPAT_FLAG = "_habitCompat"
 
     /** Parsed wire entry `<id>@<YYYY-MM-DD>:<check|tiny|uncheck>` queued by [WidgetStore.toggleHabit]. */
-    data class HabitAction(val id: String, val date: String, val op: String)
+    data class HabitAction(val id: String, val date: String, val op: String, val amount: Double? = null)
 
     private val WIRE_RE = Regex("^(.+)@(\\d{4}-\\d{2}-\\d{2}):(check|tiny|uncheck)$")
 
     fun parseWireEntry(entry: String): HabitAction? {
-        val m = WIRE_RE.matchEntire(entry) ?: return null
-        return HabitAction(m.groupValues[1], m.groupValues[2], m.groupValues[3])
+        val m = WIRE_RE.matchEntire(entry.substringBefore("~")) ?: return null
+        val amount = if ("~" in entry) entry.substringAfter("~").toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: return null else null
+        return HabitAction(m.groupValues[1], m.groupValues[2], m.groupValues[3], amount)
     }
 
     /**
@@ -36,11 +37,13 @@ object HabitCompat {
         JSONObject().apply {
             put("date", action.date)
             if (timezone.isNotEmpty()) put("timezone", timezone)
-            if (habit?.isAmount == true) {
+            if (action.amount != null) {
+                put("set_amount", action.amount)
+            } else if (habit?.isAmount == true) {
                 if (action.op == HabitPending.OP_UNCHECK) {
                     put("set_amount", 0)
                 } else {
-                    put("amount", habit.step)
+                    put("set_amount", (habit.amount ?: 0.0) + (habit.step ?: 1.0))
                 }
             } else {
                 val state = when (action.op) {
@@ -72,14 +75,20 @@ object HabitCompat {
      * JS evaluated in the WebView after an older server calls `publishWidget(rawJson)`.
      * Reads `opentodo` IndexedDB (read-only) and posts the enriched payload back via `opentodoNative`.
      */
+    private val metricsScript by lazy {
+        requireNotNull(HabitCompat::class.java.getResourceAsStream("/habit-metrics.js")).bufferedReader().use { it.readText() }
+    }
+
     fun enrichScript(rawJson: String): String {
         val quoted = JSONObject.quote(rawJson)
         return """
             (function () {
               if (!window.opentodoNative || !window.indexedDB) return;
+              $metricsScript
               var data;
               try { data = JSON.parse($quoted); } catch (e) { return; }
               if (!data || data.locked || Array.isArray(data.habits)) return;
+              window.__opentodoLegacyHabits = true;
               function pad(n) { return n < 10 ? '0' + n : '' + n; }
               function isoLocal(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
               function dayNum(iso) {
@@ -140,6 +149,13 @@ object HabitCompat {
                         return set;
                       }
 
+                      // Legacy occurrence ids may differ from the engine's deterministic ids.
+                      var metricRows = tasks.map(function (row) {
+                        if (!row || !row.series_id || !row.occurrence_date) return row;
+                        var id = widgetMetrics.occurrenceId(row.series_id, row.occurrence_date);
+                        return row.id === id ? row : Object.assign({}, row, { id: id });
+                      });
+                      var rowsOf = widgetMetrics.habitRowsOf(metricRows);
                       var habits = [];
                       for (var i = 0; i < active.length && habits.length < 50; i++) {
                         var h = active[i];
@@ -199,6 +215,19 @@ object HabitCompat {
                           else break;
                         }
 
+                        if (h.recurrence && h.due && h.due.date) {
+                          var options = { tallies: tallies, weekStart: data.calendar && data.calendar.weekStart };
+                          var rows = rowsOf(h);
+                          var stats = widgetMetrics.habitStats(h, rows, today, options);
+                          if (stats) {
+                            streak = stats.current;
+                            days = widgetMetrics.habitDays(h, rows, isoFromNum(todayZ - 27), today, today, options)
+                              .map(function (cell) { return { day: cell.date, state: cell.state }; });
+                            todayState = days[days.length - 1].state;
+                            checked = todayState === 'done' || todayState === 'tiny';
+                          }
+                        }
+
                         var entry = {
                           id: h.id,
                           title: typeof h.title === 'string' ? h.title : '',
@@ -243,7 +272,9 @@ object HabitCompat {
      * check-in button so genuine op-log entries are created and synced, waits for the IndexedDB
      * `outbox` to drain, and notifies Android via `compatHabitDone`.
      */
-    fun toggleScript(): String = """
+    fun toggleScript(today: String = java.time.LocalDate.now().toString()): String {
+        val logicalDay = JSONObject.quote(today)
+        return """
         (function () {
           if (window.__opentodoHabitCompatToggle) return;
           window.__opentodoHabitCompatToggle = true;
@@ -255,7 +286,10 @@ object HabitCompat {
             var m = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|tiny|uncheck)$/.exec(raw[i]);
             if (m) entries.push({ id: m[1], date: m[2], op: m[3] });
           }
-          if (!entries.length) return;
+          if (!entries.length || entries.length !== raw.length) return;
+          // The legacy page's button always acts on today. Leave other dates queued for the dated API.
+          var publishedToday = $logicalDay;
+          if (entries.some(function (e) { return e.date !== publishedToday; })) return;
 
           var doneSent = false;
           function finish() {
@@ -269,16 +303,16 @@ object HabitCompat {
           function outboxCount(cb) {
             try {
               var req = indexedDB.open('opentodo');
-              req.onerror = function () { cb(0); };
+              req.onerror = function () { cb(null); };
               req.onsuccess = function () {
                 var db = req.result;
-                if (!db.objectStoreNames.contains('outbox')) { db.close(); cb(0); return; }
+                if (!db.objectStoreNames.contains('outbox')) { db.close(); cb(null); return; }
                 var tx = db.transaction(['outbox'], 'readonly');
                 var c = tx.objectStore('outbox').count();
                 c.onsuccess = function () { db.close(); cb(c.result || 0); };
-                c.onerror = function () { db.close(); cb(0); };
+                c.onerror = function () { db.close(); cb(null); };
               };
-            } catch (e) { cb(0); }
+            } catch (e) { cb(null); }
           }
 
           var started = Date.now();
@@ -286,9 +320,13 @@ object HabitCompat {
           var clickAt = 0;
           function tick() {
             if (doneSent) return;
-            if (window.__opentodoNativeHabits) { finish(); return; }
+            if (window.__opentodoNativeHabits) return;
+            if (!window.__opentodoLegacyHabits) {
+              if (Date.now() - started < 15000) setTimeout(tick, 250);
+              return;
+            }
             if (!clicked) {
-              if (Date.now() - started > 15000) { finish(); return; }
+              if (Date.now() - started > 15000) return;
               var ready = 0;
               for (var i = 0; i < entries.length; i++) {
                 var sel = '[data-check-in="' + entries[i].id.replace(/"/g, '\\"') + '"]';
@@ -330,7 +368,7 @@ object HabitCompat {
                         var b = document.querySelector('[data-check-in="' + id.replace(/"/g, '\\"') + '"]');
                         if (!b) return;
                         var row = b.closest('li, [data-habit-row], tr') || b.parentElement;
-                        if (row && row.querySelector('[data-mark="tiny"], [data-ring="tiny"]')) {
+                        if (row && row.querySelector('[data-day="' + publishedToday + '"][data-state="tiny"], [data-check-in] [data-ring="tiny"]')) {
                           b.click();
                           setTimeout(function () {
                             var b2 = document.querySelector('[data-check-in="' + id.replace(/"/g, '\\"') + '"]');
@@ -350,7 +388,7 @@ object HabitCompat {
             // Wait briefly for the op to be written & pushed to server, and publishWidget to fire.
             var elapsed = Date.now() - clickAt;
             if (elapsed < 1800) { setTimeout(tick, 250); return; }
-            if (elapsed > 12000) { finish(); return; }
+            if (elapsed > 12000) return;
             outboxCount(function (n) {
               if (n === 0) setTimeout(finish, 700);
               else setTimeout(tick, 350);
@@ -359,4 +397,5 @@ object HabitCompat {
           setTimeout(tick, 500);
         })();
     """.trimIndent()
+    }
 }

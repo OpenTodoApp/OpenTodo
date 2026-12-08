@@ -1054,3 +1054,12 @@ The Android app SHALL offer a resizable **Habit** home-screen widget that tracks
 #### Scenario: Optional tiny-habit check-in button
 - **WHEN** the user enables the optional Tiny Habit button in `HabitPickActivity` (off by default) and taps it in the single Habit widget
 - **THEN** the widget optimistically records a tiny check-in (`:tiny`) and syncs it through the op log, while tapping the main check button upgrades a tiny check-in to a full check-in
+
+### Requirement: Replay dated widget actions safely
+
+A widget action SHALL survive background interruption, preserve its original date and apply once on retry. Older-server streaks SHALL use the scheduled days of the habit.
+
+#### Scenario: Check in before midnight
+
+- **WHEN** the worker resumes after midnight
+- **THEN** the check-in is applied to its original day

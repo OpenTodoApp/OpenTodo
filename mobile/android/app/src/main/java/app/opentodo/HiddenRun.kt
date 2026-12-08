@@ -59,33 +59,34 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val origin = Prefs(applicationContext).server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
         // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
         // chain that finds the queue empty has nothing to do.
-        val path = if (inputData.getBoolean(WIDGET_RUN, false)) {
-            val prefs = Prefs(applicationContext)
-            val taskIds = prefs.takeWidgetQueue()
-            val habitEntries = prefs.takeHabitQueue()
-            if (taskIds.isEmpty() && habitEntries.isEmpty()) return Result.success()
+        val prefs = Prefs(applicationContext)
+        val widgetRun = inputData.getBoolean(WIDGET_RUN, false)
+        val fallbackHabits = ArrayList<String>()
+        val confirmedHabits = mutableSetOf<String>()
+        var hasTasks = false
+        var retryHabits = false
+        val path = if (widgetRun) {
             val model = HabitModel.parse(prefs.widget)
+            val (taskIds, habitEntries) = prefs.widgetBatch(model)
+            if (taskIds.isEmpty() && habitEntries.isEmpty()) return Result.success()
+            hasTasks = taskIds.isNotEmpty()
             val tz = TimeZone.getDefault().id
-            val fallbackHabits = ArrayList<String>()
-            val retryHabits = ArrayList<String>()
-            var appliedViaRest = false
             for (entry in habitEntries) {
                 val action = HabitCompat.parseWireEntry(entry)
-                if (action == null) continue
+                if (action == null) { prefs.acknowledgeHabit(entry); continue }
                 val body = HabitCompat.restLogBody(action, model?.habit(action.id), tz)
                 when (withContext(Dispatchers.IO) { postHabitLog(origin, action.id, body) }) {
-                    HabitRestResult.OK -> appliedViaRest = true
-                    HabitRestResult.RETRY -> retryHabits += entry
+                    HabitRestResult.OK -> prefs.acknowledgeHabit(entry)
+                    HabitRestResult.RETRY -> retryHabits = true
                     HabitRestResult.FALLBACK -> fallbackHabits += entry
                 }
             }
-            if (retryHabits.isNotEmpty()) {
-                for (id in taskIds) prefs.queueWidgetCompletion(id)
-                for (e in retryHabits) prefs.queueHabitAction(e, coalesce = false)
-                for (e in fallbackHabits) prefs.queueHabitAction(e, coalesce = false)
-                if (runAttemptCount + 1 < ACTION_ATTEMPTS) return Result.retry()
+            WidgetStore.widgetActionPath(taskIds, fallbackHabits) ?: run {
+                // Publication can take a full hidden run. Keep the serialized tap queue free
+                // for the next REST write while the normal coalesced refresh updates widgets.
+                HiddenRun.enqueueRefresh(applicationContext)
+                return if (retryHabits) Result.retry() else Result.success()
             }
-            WidgetStore.widgetActionPath(taskIds, fallbackHabits) ?: if (appliedViaRest) "/" else return Result.success()
         }
         else if (addText != null && addId != null) QuickAddNotification.replyPath(addText, addId)
         else inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
@@ -113,30 +114,54 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 }
             }
             val done = CompletableDeferred<Unit>()
-            val compatDone = CompletableDeferred<Unit>()
-            val hasHabitAction = path.contains("habit=")
+            val habitDone = CompletableDeferred<Unit>()
+            val hasHabitAction = fallbackHabits.isNotEmpty()
+            fun confirm(matches: (HabitCompat.HabitAction) -> Boolean) {
+                for (entry in fallbackHabits) {
+                    if (HabitCompat.parseWireEntry(entry)?.let(matches) == true) confirmedHabits += entry
+                }
+                if (confirmedHabits.size == fallbackHabits.size) habitDone.complete(Unit)
+            }
+            var lastPublication: HabitModel? = null
             val bridge = Bridge(
                 context = applicationContext,
                 origin = origin,
                 host = null,
-                backgroundDone = { r -> result = r; done.complete(Unit) },
-                compatHabitDone = { compatDone.complete(Unit) },
+                backgroundDone = { r ->
+                    result = r
+                    val receipts = habitReceipts(r)
+                    confirm { it in receipts || lastPublication?.let { model -> publishedHabitMatches(model, it) } == true }
+                    done.complete(Unit)
+                },
+                habitPublication = { model ->
+                    lastPublication = model
+                    if (done.isCompleted) confirm { publishedHabitMatches(model, it) }
+                },
+                compatHabitDone = { lastPublication?.let { model -> confirm { publishedHabitMatches(model, it) } } },
             )
             bridge.install(web)
             if (hasHabitAction && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-                WebViewCompat.addDocumentStartJavaScript(web, HabitCompat.toggleScript(), setOf(origin))
+                WebViewCompat.addDocumentStartJavaScript(web, HabitCompat.toggleScript(HabitModel.parse(prefs.widget)?.logicalToday()?.toString() ?: java.time.LocalDate.now().toString()), setOf(origin))
             }
             web.loadUrl(origin + path)
             try {
-                heard = awaitBackgroundDone(done, LIMIT_MS)
-                if (hasHabitAction && !bridge.sawNativeHabits) {
-                    withTimeoutOrNull(18_000L) { compatDone.await() }
+                withTimeoutOrNull(LIMIT_MS) {
+                    if (hasHabitAction) habitDone.await()
+                    if (!hasHabitAction || hasTasks) done.await()
                 }
+                heard = done.isCompleted
             } finally {
                 web.stopLoading()
                 web.destroy()
             }
         }
+        if (widgetRun) {
+            if (loadFailed) return Result.retry()
+            confirmedHabits.forEach(prefs::acknowledgeHabit)
+            if (hasTasks && heard && !runFailed(result)) prefs.acknowledgeWidgetTasks()
+            if (hasTasks && (!heard || runFailed(result)) || confirmedHabits.size < fallbackHabits.size) return Result.retry()
+        }
+        if (retryHabits) return Result.retry()
         addFailed(addText, addId, QuickAddNotification.added(result))
         return if (retriesAction(path, heard, loadFailed, result, runAttemptCount)) Result.retry() else Result.success()
     }
@@ -180,7 +205,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
             val code = conn.responseCode
             Log.i(HABIT_LOG_TAG, "Habit log HTTP $code")
             when (code) {
-                in 200..299 -> HabitRestResult.OK
+                in 200..299 -> if (conn.contentType?.substringBefore(';')?.trim()?.equals("application/json", ignoreCase = true) == true)
+                    HabitRestResult.OK else HabitRestResult.FALLBACK
                 in 500..599 -> HabitRestResult.RETRY
                 else -> HabitRestResult.FALLBACK
             }
@@ -225,6 +251,31 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         private const val HABIT_LOG_TAG = "OpenTodoHabit"
         private const val SYNC_CHANNEL = "sync"
         private const val SYNC_NOTIFICATION = 7301
+    }
+}
+
+/** Older bundles can confirm a date through a fresh widget publication. */
+internal fun publishedHabitMatches(model: HabitModel, action: HabitCompat.HabitAction): Boolean {
+    if (model.locked) return false
+    val habit = model.habit(action.id) ?: return false
+    if (action.amount != null) return model.today == action.date && habit.amount == action.amount
+    val day = habit.days.find { it.day == action.date } ?: return false
+    return when (action.op) {
+        HabitPending.OP_CHECK -> day.state == "done"
+        HabitPending.OP_TINY -> day.state == "tiny"
+        else -> day.state in setOf("missed", "pending", "rest", "blank")
+    }
+}
+
+/** A web bundle with dated actions acknowledges each operation it stored. */
+internal fun habitReceipts(json: String?): Set<HabitCompat.HabitAction> {
+    val entries = try { JSONObject(json ?: return emptySet()).optJSONArray("habits") } catch (_: Exception) { null } ?: return emptySet()
+    return buildSet {
+        for (i in 0 until entries.length()) {
+            val item = entries.optJSONObject(i) ?: continue
+            add(HabitCompat.HabitAction(item.optString("id"), item.optString("date"), item.optString("op"),
+                item.optDouble("amount").takeIf { it.isFinite() && it >= 0 }))
+        }
     }
 }
 

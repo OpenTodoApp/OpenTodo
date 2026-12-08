@@ -134,4 +134,8 @@
     <string name="widget_habits_description">Bugünkü durum ve seriyle tüm etkin alışkanlıkların</string>
     <string name="widget_habits_locked">Kilitli · Alışkanlıklar: %1$d</string>
     <string name="widget_habit_server_update">Alışkanlık araç takımları için OpenTodo sunucunu güncelle.</string>
+    <string name="widget_habit_tiny">Küçük alışkanlık</string>
+    <string name="widget_habit_tiny_check">Küçük sürümü kaydet: %1$s</string>
+    <string name="widget_habit_show_tiny">Küçük alışkanlık düğmesi</string>
+    <string name="widget_habit_show_tiny_desc">Küçük sürümü kaydetmek için sağ alt köşede ikinci bir düğme göster</string>
 </resources>
