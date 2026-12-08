@@ -7,9 +7,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -117,15 +115,18 @@ fun TaskRow(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val facts = RowLook.facts(row)
+    // No intrinsic measurement (native-lists-android D7): it measured every row twice while a
+    // list scrolled. The check's target and the text keep the row's minimum height themselves.
+    val minHeight = RowLook.minHeight(kit.density).dp
     Row(
-        modifier.fillMaxWidth().heightIn(min = RowLook.minHeight(kit.density).dp).height(IntrinsicSize.Min),
+        modifier.fillMaxWidth().heightIn(min = minHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.fillMaxHeight(), enabled = !row.readOnly)
+        PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly)
         Column(
             Modifier
                 .weight(1f)
-                .fillMaxHeight()
+                .heightIn(min = minHeight)
                 .background(if (pressed) kit.color("selected") else kit.color("canvas").copy(alpha = 0f))
                 .combinedClickable(interaction, indication = null, onLongClick = onHold, onClick = onOpen)
                 .semantics(mergeDescendants = true) {

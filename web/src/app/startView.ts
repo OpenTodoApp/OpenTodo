@@ -1,6 +1,7 @@
 // Opening the device's start view (OpenSpec `custom-views`): on launch at the app's
 // root, and from the sidebar's Tasks space (notes-space D2), through one function.
 import { featureOn } from '../lib/features'
+import { resettable } from '../lib/moduleState'
 import { listOf, rememberList } from '../lib/lastList'
 import { getStartView, resolveStartView, type ResolvedStart } from '../lib/views'
 import { readWorkspaceState } from '../lib/workspaces'
@@ -10,8 +11,24 @@ import { navigate, parseRoute, routePath } from './router'
 import { ROUTE_FEATURES } from './screens'
 import { COMBINED_VIEWS } from './combinedViews'
 
+/** The launch's start view while it resolves at the root (the Inbox shown meanwhile is not the launch's screen). */
+let launching: Promise<void> | null = null
+resettable('startViewLaunch', () => { launching = null })
+
+/** The launch's start view, while it still resolves: the native frame hears of the root only after it (native-lists-android 3.2). */
+export function launchPending(): Promise<void> | null {
+  return launching
+}
+
 /** Resolves the start view and opens it; `still()` false drops a late answer (the user went elsewhere). */
-export async function openStartView(opts: { replace?: boolean; still?: () => boolean } = {}): Promise<void> {
+export function openStartView(opts: { replace?: boolean; still?: () => boolean } = {}): Promise<void> {
+  if (!opts.replace) return open(opts)
+  const p = open(opts).finally(() => { if (launching === p) launching = null })
+  launching = p
+  return p
+}
+
+async function open(opts: { replace?: boolean; still?: () => boolean }): Promise<void> {
   const start = await withFeatures(await resolveStartView())
   if (opts.still && !opts.still()) return
   const how = { replace: !!opts.replace }

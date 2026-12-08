@@ -69,6 +69,8 @@ export interface ShellNavigated {
   painted?: boolean
   /** A launch of the app opens this route (the device's start view, or any list under Last used): the frame keeps its cold-start picture and view only of such a screen. Absent while unknown. */
   launch?: boolean
+  /** The route is a list the `list` view draws (native-lists-android D5): Inbox, Upcoming, a project in its List layout, a label. Absent: it is not. */
+  list?: boolean
 }
 
 /** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */
@@ -110,15 +112,19 @@ export type ShellSheet = "date" | "move" | "display" | "select" | "win"
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
   ids: string[]
   /** `reschedule`: the day, YYYY-MM-DD. */
   date?: string
   /** `priority`: 1 (highest) to 4 (none). */
   priority?: number
-  /** `reorder`: the section the row is dropped in. */
+  /** `reorder`: the section the row is dropped in; `fold`: the section folded or opened. */
   section?: string
+  /** `fold`: true opens the section, false folds it. */
+  open?: boolean
+  /** `fold`: the list's route, as the `list` view's subscribe gave it (absent: Today). */
+  route?: string
   /** `reorder`: the row now above it, absent at the top. */
   before?: string
   /** `reorder`: the row now below it, absent at the end. */
@@ -169,6 +175,8 @@ export interface ShellListSection {
   id: string
   title?: string
   count?: number
+  /** The heading as a screen reader reads it: its title and its count in words ("Thursday, Dec 10, 3 open tasks"). */
+  a11y?: string
   rows: ShellRowView[]
   more?: number
   folded?: boolean
@@ -178,6 +186,8 @@ export interface ShellListSection {
   actionsLabel?: string
   tone?: ShellListTone
   hint?: string
+  /** Upcoming's day: the calendar's events of that day while they are shown, drawn above its rows. */
+  events?: ShellListEvent[]
 }
 
 /** A tile under the list's title (Today at a glance): its kind (`next`, `done`, `late`), label, figure and words; `done` of `total` draws the ring; it opens a route or scrolls to a section. */
@@ -239,6 +249,32 @@ export interface ShellListView {
   empty?: ShellListEmpty
   words: ShellListWords
   locked: boolean
+  /** The list's own colour (a project's or a label's), for the light behind its title; absent: the accent. */
+  hue?: string
+  /** Upcoming's week (`phone-ui` "Upcoming's week"): the next seven days from tomorrow. */
+  strip?: ShellListStripDay[]
+  /** false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows. */
+  native?: boolean
+}
+
+/** A day of Upcoming's week: the section it scrolls to, its short weekday and date, its number of tasks (none: drawn, not offered) and its name for assistive technology. */
+export interface ShellListStripDay {
+  id: string
+  label: string
+  day: string
+  count: number
+  a11y: string
+}
+
+/** A calendar event in a list: its title and when, in the person's format ("All day", "09:00–10:00"). */
+export interface ShellListEvent {
+  title: string
+  when: string
+}
+
+/** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
+export interface ShellListRef {
+  route: string
 }
 
 /** The `frame-setting` event: the person turned Native screens on or off in Settings. */
@@ -568,6 +604,7 @@ export const CONTRACT_VERSION = 1
 export interface ChannelViews {
   "counts": { args: undefined; data: ShellCounts }
   "today": { args: undefined; data: ShellListView }
+  "list": { args: ShellListRef; data: ShellListView }
 }
 
 /** The intents of the version 2 channel: their arguments and the data of an applied answer. */
@@ -631,6 +668,9 @@ export const SINCE = {
   ShellCovered: 1,
   ShellListWords: 1,
   ShellListView: 1,
+  ShellListStripDay: 1,
+  ShellListEvent: 1,
+  ShellListRef: 1,
   ShellFrameSetting: 1,
   ShellFileChunk: 0,
   ShellFocusState: 0,

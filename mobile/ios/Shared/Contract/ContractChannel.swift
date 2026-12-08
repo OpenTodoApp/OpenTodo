@@ -202,8 +202,10 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
     public var painted: Bool?
     /// A launch of the app opens this route (the device's start view, or any list under Last used): the frame keeps its cold-start picture and view only of such a screen. Absent while unknown.
     public var launch: Bool?
+    /// The route is a list the `list` view draws (native-lists-android D5): Inbox, Upcoming, a project in its List layout, a label. Absent: it is not.
+    public var list: Bool?
 
-    public init(route: String, title: String? = nil, canGoBack: Bool, depth: Int? = nil, step: ShellNavStep? = nil, painted: Bool? = nil, launch: Bool? = nil) {
+    public init(route: String, title: String? = nil, canGoBack: Bool, depth: Int? = nil, step: ShellNavStep? = nil, painted: Bool? = nil, launch: Bool? = nil, list: Bool? = nil) {
         self.route = route
         self.title = title
         self.canGoBack = canGoBack
@@ -211,6 +213,7 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         self.step = step
         self.painted = painted
         self.launch = launch
+        self.list = list
     }
 
     enum CodingKeys: String, CodingKey {
@@ -221,6 +224,7 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         case step
         case painted
         case launch
+        case list
     }
 
     public init(from decoder: Decoder) throws {
@@ -232,6 +236,7 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         step = try values.decodeIfPresent(String.self, forKey: .step).flatMap(ShellNavStep.init(rawValue:))
         painted = try values.decodeIfPresent(Bool.self, forKey: .painted)
         launch = try values.decodeIfPresent(Bool.self, forKey: .launch)
+        list = try values.decodeIfPresent(Bool.self, forKey: .list)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -337,15 +342,19 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
     public var date: String?
     /// `priority`: 1 (highest) to 4 (none).
     public var priority: Int?
-    /// `reorder`: the section the row is dropped in.
+    /// `reorder`: the section the row is dropped in; `fold`: the section folded or opened.
     public var section: String?
+    /// `fold`: true opens the section, false folds it.
+    public var open: Bool?
+    /// `fold`: the list's route, as the `list` view's subscribe gave it (absent: Today).
+    public var route: String?
     /// `reorder`: the row now above it, absent at the top.
     public var before: String?
     /// `reorder`: the row now below it, absent at the end.
@@ -354,12 +363,14 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
     /// `sheet`: the list the sheet is for (`display`, `select`).
     public var view: String?
 
-    public init(action: String, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil) {
+    public init(action: String, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, open: Bool? = nil, route: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil) {
         self.action = action
         self.ids = ids
         self.date = date
         self.priority = priority
         self.section = section
+        self.open = open
+        self.route = route
         self.before = before
         self.after = after
         self.sheet = sheet
@@ -372,6 +383,8 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         case date
         case priority
         case section
+        case open
+        case route
         case before
         case after
         case sheet
@@ -385,6 +398,8 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         date = try values.decodeIfPresent(String.self, forKey: .date)
         priority = try values.decodeIfPresent(Int.self, forKey: .priority)
         section = try values.decodeIfPresent(String.self, forKey: .section)
+        open = try values.decodeIfPresent(Bool.self, forKey: .open)
+        route = try values.decodeIfPresent(String.self, forKey: .route)
         before = try values.decodeIfPresent(String.self, forKey: .before)
         after = try values.decodeIfPresent(String.self, forKey: .after)
         sheet = try values.decodeIfPresent(String.self, forKey: .sheet).flatMap(ShellSheet.init(rawValue:))
@@ -405,6 +420,9 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         }
         if let v = section {
             guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskIntent.section") }
+        }
+        if let v = route {
+            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellTaskIntent.route") }
         }
         if let v = before {
             guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskIntent.before") }
@@ -549,6 +567,8 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var id: String
     public var title: String?
     public var count: Int?
+    /// The heading as a screen reader reads it: its title and its count in words ("Thursday, Dec 10, 3 open tasks").
+    public var a11y: String?
     public var rows: [ShellRowView]
     public var more: Int?
     public var folded: Bool?
@@ -558,11 +578,14 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var actionsLabel: String?
     public var tone: ShellListTone?
     public var hint: String?
+    /// Upcoming's day: the calendar's events of that day while they are shown, drawn above its rows.
+    public var events: [ShellListEvent]?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil) {
         self.id = id
         self.title = title
         self.count = count
+        self.a11y = a11y
         self.rows = rows
         self.more = more
         self.folded = folded
@@ -571,12 +594,14 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         self.actionsLabel = actionsLabel
         self.tone = tone
         self.hint = hint
+        self.events = events
     }
 
     enum CodingKeys: String, CodingKey {
         case id
         case title
         case count
+        case a11y
         case rows
         case more
         case folded
@@ -585,6 +610,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case actionsLabel
         case tone
         case hint
+        case events
     }
 
     public init(from decoder: Decoder) throws {
@@ -592,6 +618,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         id = try values.decode(String.self, forKey: .id)
         title = try values.decodeIfPresent(String.self, forKey: .title)
         count = try values.decodeIfPresent(Int.self, forKey: .count)
+        a11y = try values.decodeIfPresent(String.self, forKey: .a11y)
         rows = try values.decode([ShellRowView].self, forKey: .rows)
         more = try values.decodeIfPresent(Int.self, forKey: .more)
         folded = try values.decodeIfPresent(Bool.self, forKey: .folded)
@@ -600,6 +627,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         actionsLabel = try values.decodeIfPresent(String.self, forKey: .actionsLabel)
         tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
         hint = try values.decodeIfPresent(String.self, forKey: .hint)
+        events = try values.decodeIfPresent([ShellListEvent].self, forKey: .events)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -608,6 +636,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellListSection.id") }
         if let v = title {
             guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.title") }
+        }
+        if let v = a11y {
+            guard v.utf16.count <= 400 else { throw ContractError.invalid("ShellListSection.a11y") }
         }
         guard rows.count <= 200 else { throw ContractError.invalid("ShellListSection.rows") }
         for item in rows {
@@ -624,6 +655,12 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         }
         if let v = hint {
             guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.hint") }
+        }
+        if let v = events {
+            guard v.count <= 6 else { throw ContractError.invalid("ShellListSection.events") }
+            for item in v {
+                try item.validate()
+            }
         }
     }
 }
@@ -800,8 +837,14 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     public var empty: ShellListEmpty?
     public var words: ShellListWords
     public var locked: Bool
+    /// The list's own colour (a project's or a label's), for the light behind its title; absent: the accent.
+    public var hue: String?
+    /// Upcoming's week (`phone-ui` "Upcoming's week"): the next seven days from tomorrow.
+    public var strip: [ShellListStripDay]?
+    /// false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows.
+    public var native: Bool?
 
-    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool) {
+    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil) {
         self.view = view
         self.title = title
         self.subtitle = subtitle
@@ -812,6 +855,9 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         self.empty = empty
         self.words = words
         self.locked = locked
+        self.hue = hue
+        self.strip = strip
+        self.native = native
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -841,6 +887,73 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
             try v.validate()
         }
         try words.validate()
+        if let v = hue {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellListView.hue") }
+        }
+        if let v = strip {
+            guard v.count <= 7 else { throw ContractError.invalid("ShellListView.strip") }
+            for item in v {
+                try item.validate()
+            }
+        }
+    }
+}
+
+/// A day of Upcoming's week: the section it scrolls to, its short weekday and date, its number of tasks (none: drawn, not offered) and its name for assistive technology.
+public struct ShellListStripDay: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var label: String
+    public var day: String
+    public var count: Int
+    public var a11y: String
+
+    public init(id: String, label: String, day: String, count: Int, a11y: String) {
+        self.id = id
+        self.label = label
+        self.day = day
+        self.count = count
+        self.a11y = a11y
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellListStripDay.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellListStripDay.id") }
+        guard label.utf16.count <= 20 else { throw ContractError.invalid("ShellListStripDay.label") }
+        guard day.utf16.count <= 20 else { throw ContractError.invalid("ShellListStripDay.day") }
+        guard a11y.utf16.count <= 200 else { throw ContractError.invalid("ShellListStripDay.a11y") }
+    }
+}
+
+/// A calendar event in a list: its title and when, in the person's format ("All day", "09:00–10:00").
+public struct ShellListEvent: Codable, Equatable, Sendable, ContractValidating {
+    public var title: String
+    public var when: String
+
+    public init(title: String, when: String) {
+        self.title = title
+        self.when = when
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard title.utf16.count <= 300 else { throw ContractError.invalid("ShellListEvent.title") }
+        guard when.utf16.count <= 60 else { throw ContractError.invalid("ShellListEvent.when") }
+    }
+}
+
+/// Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`).
+public struct ShellListRef: Codable, Equatable, Sendable, ContractValidating {
+    public var route: String
+
+    public init(route: String) {
+        self.route = route
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellListRef.route") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellListRef.route") }
     }
 }
 
