@@ -52,6 +52,7 @@ class NotificationActionsActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val prefs = Prefs(this)
         val initial = NotificationActions.configured(this)
+        val available = NotificationActions.available(this)
         val theme = KitTheme(object : ThemeStore {
             override fun load() = prefs.theme
             override fun save(json: String) { prefs.theme = json }
@@ -63,6 +64,7 @@ class NotificationActionsActivity : ComponentActivity() {
                     ProvideKit(theme) {
                         NotificationActionsSheet(
                             initial = initial,
+                            available = available,
                             onDismiss = { finish() },
                             onSave = { selected ->
                                 NotificationActions.save(this@NotificationActionsActivity, selected)
@@ -79,6 +81,7 @@ class NotificationActionsActivity : ComponentActivity() {
 @Composable
 private fun NotificationActionsSheet(
     initial: List<ReminderNotificationAction>,
+    available: List<ReminderNotificationAction>,
     onDismiss: () -> Unit,
     onSave: (List<ReminderNotificationAction>) -> Unit,
 ) {
@@ -172,7 +175,7 @@ private fun NotificationActionsSheet(
                     .background(kit.color("raised"))
                     .border(1.dp, kit.color("borderSoft"), cardShape),
             ) {
-                val all = ReminderNotificationAction.entries
+                val all = available
                 all.forEachIndexed { idx, action ->
                     val order = selected.indexOf(action)
                     val isSelected = order >= 0

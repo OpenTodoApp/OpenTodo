@@ -58,8 +58,15 @@ object NotificationActions {
     fun toJson(actions: List<ReminderNotificationAction>): String =
         JSONArray(actions.distinct().take(MAX_ACTIONS).map { it.wire }).toString()
 
-    fun configured(context: Context): List<ReminderNotificationAction> =
-        parse(Prefs(context).notificationActions)
+    fun available(context: Context): List<ReminderNotificationAction> {
+        val absolute = runCatching { JSONObject(Prefs(context).widget ?: "{}").optBoolean("snoozeUntil") }.getOrDefault(false)
+        return if (absolute) ReminderNotificationAction.entries else DEFAULTS
+    }
+
+    fun configured(context: Context): List<ReminderNotificationAction> {
+        val supported = available(context)
+        return parse(Prefs(context).notificationActions).filter { it in supported }.ifEmpty { DEFAULTS }
+    }
 
     fun save(context: Context, actions: List<ReminderNotificationAction>) {
         val clean = actions.distinct().take(MAX_ACTIONS).ifEmpty { DEFAULTS }
