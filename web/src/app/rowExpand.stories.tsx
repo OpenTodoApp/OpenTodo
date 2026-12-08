@@ -53,7 +53,9 @@ function Expand({ children }: { children: ReactNode }) {
 }
 
 /** Today with the kitchen quotes expanded: notes, When / Where / How, three subtasks (one done), 2 comments, 1 attachment. */
+// Expands its row once, by script, when it mounts: it reloads per theme.
 export const TodayExpanded: StoryObj = {
+  tags: ['reload-per-theme'],
   ...withSeed(seedExpanded),
   render: () => (
     <div className="-m-4 h-[44rem] overflow-y-auto bg-canvas">

@@ -20,7 +20,7 @@ Share a project with people on your OpenTodo server, such as your partner or a [
 2. Type the person's email address.
 3. Pick a role and select **Share**.
 
-It reaches their devices at their next sync, with its tasks; new contacts [accept first](roles-and-assignments.md#when-someone-is-asked-first). Shared projects show a people icon in the sidebar.
+It reaches their devices at their next sync, with its tasks; new contacts [accept first](roles-and-assignments.md#when-someone-is-asked-first). Shared projects show a people icon in the sidebar (with a mouse, on hover).
 
 ### Sub-projects
 

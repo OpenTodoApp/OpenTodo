@@ -2084,7 +2084,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Перейти в «Фокус»: одна задача, таймер и перерыв, когда он нужен",
   "Go to Focus: {text}": "Перейти в «Фокус»: {text}",
   "Go to Habits": "Перейти в «Привычки»",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Перейти в «Привычки»: ваши привычки, их последние семь дней и кнопка отметки (если привычки включены)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Перейти в «Привычки»: ваши привычки, их последние семь дней и кнопка отметки, а боковая панель показывает ваши привычки (если привычки включены)",
   "Go to Inbox": "Перейти во Входящие",
   "Go to Labels": "Перейти в «Метки»",
   "Go to Locations": "Перейти в «Места»",
@@ -2183,7 +2183,7 @@
   "Habit resumed": "Привычка возобновлена",
   "Habit saved": "Привычка сохранена",
   "Habits": "Привычки",
-  "Habits is in the sidebar under More.": "Привычки находятся на боковой панели в разделе «Ещё».",
+  "Habits has its own space in the sidebar.": "У привычек свой раздел на боковой панели.",
   "Habits is off": "Привычки выключены",
   "Habits is on.": "Привычки включены.",
   "Haptic feedback": "Тактильный отклик",
@@ -4602,6 +4602,7 @@
   "Show briefing": "Показать сводку",
   "Show calendar events": "Показывать события календаря",
   "Show completed tasks": "Показывать выполненные задачи",
+  "Keep completed tasks in place": "Оставлять выполненные задачи на месте",
   "Show connections": "Показать связи",
   "Show connections of {title}": "Показать связи {title}",
   "Show details": "Показать подробности",
@@ -7379,7 +7380,6 @@
   "{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}": "{n, plural, one {Публично: # активная ссылка. Открыть публичные ссылки} few {Публично: # активные ссылки. Открыть публичные ссылки} many {Публично: # активных ссылок. Открыть публичные ссылки} other {Публично: # активной ссылки. Открыть публичные ссылки}}",
   "{n, plural, one {Saved with # contrast warning} other {Saved with # contrast warnings}}": "{n, plural, one {Сохранено с # предупреждением о контрасте} few {Сохранено с # предупреждениями о контрасте} many {Сохранено с # предупреждениями о контрасте} other {Сохранено с # предупреждениями о контрасте}}",
   "{n, plural, one {Show # completed} other {Show # completed}}": "{n, plural, one {Показать # выполненную} few {Показать # выполненные} many {Показать # выполненных} other {Показать # выполненные}}",
-  "{n, plural, one {Start # minute} other {Start # minutes}}": "{n, plural, one {Начать # минуту} few {Начать # минуты} many {Начать # минут} other {Начать # минуты}}",
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": "{n, plural, one {Проверка завершена: был бы записан # элемент, ничего не записано} few {Проверка завершена: было бы записано # элемента, ничего не записано} many {Проверка завершена: было бы записано # элементов, ничего не записано} other {Проверка завершена: было бы записано # элемента, ничего не записано}}",
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": "{n, plural, one {Созданный ею # элемент будет удалён на всех устройствах. Обновлённые ею элементы сохранятся.} few {Созданные ею # элемента будут удалены на всех устройствах. Обновлённые ею элементы сохранятся.} many {Созданные ею # элементов будут удалены на всех устройствах. Обновлённые ею элементы сохранятся.} other {Созданные ею # элемента будут удалены на всех устройствах. Обновлённые ею элементы сохранятся.}}",
   "{n, plural, one {The AI steps used # token} other {The AI steps used # tokens}}": "{n, plural, one {Шаги ИИ израсходовали # токен} few {Шаги ИИ израсходовали # токена} many {Шаги ИИ израсходовали # токенов} other {Шаги ИИ израсходовали # токена}}",
@@ -7961,5 +7961,7 @@
   "Native channel": "Нативный канал",
   "Dropped messages: {list}": "Отброшенные сообщения: {list}",
   "Native screens (beta)": "Нативные экраны (бета)",
-  "The app draws the tab bar and page transitions itself, on this device.": "Приложение само рисует панель вкладок и переходы между страницами на этом устройстве."
+  "The app draws the tab bar and page transitions itself, on this device.": "Приложение само рисует панель вкладок и переходы между страницами на этом устройстве.",
+  "{habit}, done today": "{habit}, выполнено сегодня",
+  "{habit}, due today": "{habit}, на сегодня"
 }

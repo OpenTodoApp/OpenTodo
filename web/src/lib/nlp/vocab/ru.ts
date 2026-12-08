@@ -99,4 +99,5 @@ export const ru: Vocabulary = {
   remindWords: ['напомнить мне', 'напомни мне', 'напомнить', 'напомни'],
   beforeWords: ['заранее'],
   afterWords: [],
+  dueTimeWords: ['в срок'],
 }

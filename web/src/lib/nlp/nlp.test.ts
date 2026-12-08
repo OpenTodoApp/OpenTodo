@@ -163,16 +163,18 @@ describe('attribute tokens', () => {
 describe('vocabularies', () => {
   const codes = Object.keys(VOCABULARIES)
 
-  it('bundles en, de, fr, it, es, pt, nl, tr, pl and ru', () => {
-    expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'tr'])
+  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru and lv', () => {
+    expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'tr'])
   })
 
   it('every vocabulary defines the same keys and table shapes', () => {
     const shape = (v: object) => Object.keys(v).sort()
-    const reference = shape(VOCABULARIES.en)
+    // Optional grammar switches default to false; required vocabulary tables stay identical.
+    const vocabShape = (v: object) => shape({ dottedIntervalCounts: false, bareWeekdaysAfterWeeks: false, ...v })
+    const reference = vocabShape(VOCABULARIES.en)
     for (const code of codes) {
       const v = VOCABULARIES[code]
-      expect(shape(v), code).toEqual(reference)
+      expect(vocabShape(v), code).toEqual(reference)
       expect(v.code).toBe(code)
       expect(v.weekdays, code).toHaveLength(7)
       expect(v.months, code).toHaveLength(12)

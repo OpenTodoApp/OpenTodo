@@ -379,7 +379,7 @@ When the line carries a rule and no date phrase, the task's due date SHALL be th
 - **THEN** the titles are `Call mom starting`, `Leave from` and `Work from home`
 
 ### Requirement: Reminder phrases
-The parser SHALL recognise reminder phrases introduced by a reminder word (`remind me`, `erinnere mich`, `rappelle-moi`, `ricordamelo`, `recuérdame`, `lembre-me` and documented variants) followed by either an offset (`30 min before`, `1 hour after`, `2 days before`) or a moment (a time phrase, optionally with a date phrase). A line MAY carry several reminder phrases; each SHALL become one reminder and one chip. A reminder word with neither an offset nor a moment SHALL stay in the title.
+The parser SHALL recognise reminder phrases introduced by a reminder word (`remind me`, `erinnere mich`, `rappelle-moi`, `ricordamelo`, `recuérdame`, `lembre-me` and documented variants) followed by a due-time phrase (`at due time`, `zur fälligkeit` and documented variants), an offset (`30 min before`, `1 hour after`, `2 days before`) or a moment (a time phrase, optionally with a date phrase). A due-time phrase SHALL become one relative reminder with offset 0, the reminder that fires at the task's due time. A line MAY carry several reminder phrases; each SHALL become one reminder and one chip. A reminder word with none of these bodies SHALL stay in the title, and a due-time phrase without a reminder word SHALL stay in the title too.
 
 #### Scenario: Offset before the due time
 - **WHEN** the user enters `Dentist tomorrow at 15:00 remind me 30 min before`
@@ -396,6 +396,18 @@ The parser SHALL recognise reminder phrases introduced by a reminder word (`remi
 #### Scenario: German reminder
 - **WHEN** the browser language is `de` and the user enters `Zahnarzt morgen um 15 Uhr erinnere mich 30 Minuten vorher`
 - **THEN** the task is due tomorrow at `15:00` with a relative reminder of −30 minutes
+
+#### Scenario: At due time
+- **WHEN** the user enters `Call mom today at 19:00 remind me at due time`
+- **THEN** the title is `Call mom`, the task is due today at `19:00`, and one relative reminder with offset 0 is created, so it fires at `19:00` and follows the task when it is rescheduled
+
+#### Scenario: At due time without a due date
+- **WHEN** the user enters `Prepare slides remind me at due time` in the Inbox
+- **THEN** a relative reminder with offset 0 is created with no firing time, the chip reads `at due time · needs a due date`, and the reminder fires at the due time once the task gets one
+
+#### Scenario: Due-time phrase without a reminder word stays literal
+- **WHEN** the user enters `Call mom at 19:00 at due time`
+- **THEN** no reminder is created and the title is `Call mom at 19:00 at due time`
 
 ### Requirement: Reminder moments resolve against the due date
 A moment reminder (`remind me at 9`, `remind me tomorrow at 9`) SHALL be resolved after the view's defaults are applied. With a due date, the reminder SHALL be relative: its offset is the whole minutes from the due time (09:00 for a date-only due) to the moment, whose date defaults to the due date. Without one, the reminder SHALL be absolute at that moment in the device's zone, the date defaulting to today, or tomorrow when the moment has passed.
@@ -1141,3 +1153,26 @@ In every quick add (the list's line, a section's add row, the phone's sheet, the
 #### Scenario: Same in both parsers
 - **WHEN** an assignee line of the shared vectors is parsed by the web and the server parsers with the same members
 - **THEN** both give the same title and assignee
+
+### Requirement: Relative times in hours and minutes
+The parser SHALL read `in N hours` and `in N minutes`, with the hour and minute words of every bundled language and a one-word count (`in an hour`, `in a minute`), as the clock time N hours or N minutes after now, at minute precision. When that time falls after midnight the due date SHALL be the following day, or later for a large N. The phrase fixes its own date, so "A time already past today means tomorrow" SHALL NOT move it. Parsing stays pure and offline: now comes from the device, and the result is the usual floating `{date, time}` due, written and converged like any created task.
+
+#### Scenario: Minutes from now
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call in 5 minutes`
+- **THEN** the title is `Call` and the task is due `{date: "2026-10-09", time: "16:10"}`
+
+#### Scenario: Minutes past the hour
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call in 90 min`
+- **THEN** the task is due `{date: "2026-10-09", time: "17:35"}`
+
+#### Scenario: Minutes past midnight
+- **WHEN** it is 23:50 on 2026-10-09 and the user enters `Leave in 30 minutes`
+- **THEN** the task is due `{date: "2026-10-10", time: "00:20"}`
+
+#### Scenario: Hours past midnight keep the minutes
+- **WHEN** it is 22:45 on 2026-10-09 and the user enters `Call in 3 hours`
+- **THEN** the task is due `{date: "2026-10-10", time: "01:45"}`
+
+#### Scenario: Another language
+- **WHEN** it is 16:05 on 2026-10-09, German is active, and the user enters `Tee in 10 Minuten`
+- **THEN** the title is `Tee` and the task is due `{date: "2026-10-09", time: "16:15"}`

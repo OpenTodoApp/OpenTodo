@@ -101,12 +101,13 @@ export const Favourites: StoryObj = {
   ),
 }
 
-/** Quiet markers (quiet-sidebar D4, sidebar-v2 D7): the weekly review nine days old (no dot on More: it is on the Review entry inside it) and one unread notification (a dot on the bell). */
+/** Quiet markers (quiet-sidebar D4, sidebar-v2 D7): the weekly review nine days old (no dot on More: it is on the Review entry inside it) and one unread notification (a dot on the bell); Website is shared: with a mouse its people mark and count show over the end of its name on hover (sidebar-room D4). */
 async function seedMarkers() {
   await seedInbox()
   const { db } = await import('../lib/db')
   const { REVIEW_DEFAULTS } = await import('../lib/ops')
   await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - 9 * 86_400_000, _clock: {} })
+  await db.memberships.put({ projectId: seeded.website, scope: `project:${seeded.website}`, role: 'editor', members: [] } as never)
   await db.notifications.put({
     id: 'story-n1', kind: 'assigned', createdAt: Date.now() - 3_600_000, readAt: null,
     payload: { assigneeId: storyUser.id, actorId: 'u-mara', actorName: 'Mara', taskId: seeded.inboxTask, taskTitle: 'Renew passport', projectId: null, projectName: '', at: Date.now() - 3_600_000 },
@@ -227,7 +228,7 @@ export const MoreGroup: StoryObj = {
   render: () => <Acting find={moreHeading} act={open}><Column><Sidebar route={{ view: 'someday' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column></Acting>,
 }
 
-/** The Notes space (notes-space D1): the switch on Notes, All notes, two pinned notes in their order and the notes changed last; the lazy groups are awaited. */
+/** The Notes space (notes-space D1, habits-space D1): the switch on Notes with its name and the other spaces as icons, All notes, two pinned notes in their order and the notes changed last; the lazy groups are awaited. */
 async function seedNotesSpace() {
   await seedInbox()
   const { createNote } = await import('../lib/noteOps')
@@ -240,6 +241,30 @@ const notesRecent = (root: HTMLElement) => root.querySelector<HTMLElement>('[dat
 export const NotesSpace: StoryObj = {
   ...withSeed(seedNotesSpace),
   render: () => <Acting find={notesRecent} act={noop}><Column><Sidebar route={{ view: 'notes' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column></Acting>,
+}
+
+/** The Habits space (habits-space D5): the switch on Habits, the Habits item, Morning with Run done today, This Evening with Read due, and the folded Graduated group. */
+async function seedHabitsSpace() {
+  await seedInbox()
+  const { setHabitsOn } = await import('../lib/habitPrefs')
+  const { completeTask, updateTask } = await import('../lib/ops')
+  const { todayISO } = await import('../lib/dates')
+  await setHabitsOn(true)
+  const habit = async (title: string, extra: Record<string, unknown>) => {
+    const id = await createTask({ title, due: { date: todayISO() }, recurrence: 'every day' })
+    await updateTask(id, { habit: true, ...extra })
+    return id
+  }
+  await completeTask(await habit('Run', { day_part: 'morning' }), { today: todayISO() })
+  await habit('Stretch for ten minutes after the run', { day_part: 'morning' })
+  await habit('Read', { evening: true })
+  await habit('Water the plants', {})
+  await habit('Floss', { habit_graduated_at: 1 })
+}
+const habitsGroups = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-testid="sidebar-habits-graduated"]')
+export const HabitsSpace: StoryObj = {
+  ...withSeed(seedHabitsSpace),
+  render: () => <Acting find={habitsGroups} act={noop}><Column><Sidebar route={{ view: 'habits' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column></Acting>,
 }
 
 // ---- workspaces (OpenSpec change workspaces, task 5.8) ----

@@ -2084,7 +2084,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Przejdź do Skupienia: jedno zadanie, minutnik, przerwa, gdy jej potrzebujesz",
   "Go to Focus: {text}": "Przejdź do Skupienia: {text}",
   "Go to Habits": "Przejdź do Nawyków",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Przejdź do Nawyków: twoje nawyki, ich ostatnie siedem dni i przycisk odhaczania (gdy Nawyki są włączone)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Przejdź do Nawyków: twoje nawyki, ich ostatnie siedem dni i przycisk odhaczania, a pasek boczny pokazuje twoje nawyki (gdy Nawyki są włączone)",
   "Go to Inbox": "Przejdź do Skrzynki",
   "Go to Labels": "Przejdź do Etykiet",
   "Go to Locations": "Przejdź do Miejsc",
@@ -2183,7 +2183,7 @@
   "Habit resumed": "Wznowiono nawyk",
   "Habit saved": "Zapisano nawyk",
   "Habits": "Nawyki",
-  "Habits is in the sidebar under More.": "Nawyki znajdziesz na pasku bocznym w sekcji Więcej.",
+  "Habits has its own space in the sidebar.": "Nawyki mają własną przestrzeń na pasku bocznym.",
   "Habits is off": "Nawyki są wyłączone",
   "Habits is on.": "Nawyki są włączone.",
   "Task completion sound": "Task completion sound",
@@ -4603,6 +4603,7 @@
   "Show briefing": "Pokaż podsumowanie dnia",
   "Show calendar events": "Pokaż wydarzenia z kalendarza",
   "Show completed tasks": "Pokaż ukończone zadania",
+  "Keep completed tasks in place": "Zostaw ukończone zadania na miejscu",
   "Show connections": "Pokaż połączenia",
   "Show connections of {title}": "Pokaż połączenia: {title}",
   "Show details": "Pokaż szczegóły",
@@ -7379,7 +7380,6 @@
   "{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}": "{n, plural, one {Publiczne: # aktywny link. Otwórz linki publiczne} few {Publiczne: # aktywne linki. Otwórz linki publiczne} many {Publiczne: # aktywnych linków. Otwórz linki publiczne} other {Publiczne: # aktywnego linku. Otwórz linki publiczne}}",
   "{n, plural, one {Saved with # contrast warning} other {Saved with # contrast warnings}}": "{n, plural, one {Zapisano z # ostrzeżeniem o kontraście} few {Zapisano z # ostrzeżeniami o kontraście} many {Zapisano z # ostrzeżeniami o kontraście} other {Zapisano z # ostrzeżenia o kontraście}}",
   "{n, plural, one {Show # completed} other {Show # completed}}": "{n, plural, one {Pokaż # ukończone} few {Pokaż # ukończone} many {Pokaż # ukończonych} other {Pokaż # ukończonego}}",
-  "{n, plural, one {Start # minute} other {Start # minutes}}": "{n, plural, one {Rozpocznij # minutę} few {Rozpocznij # minuty} many {Rozpocznij # minut} other {Rozpocznij # minuty}}",
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": "{n, plural, one {Test zakończony: zapisałby # pozycję, nic nie zapisano} few {Test zakończony: zapisałby # pozycje, nic nie zapisano} many {Test zakończony: zapisałby # pozycji, nic nie zapisano} other {Test zakończony: zapisałby # pozycji, nic nie zapisano}}",
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": "{n, plural, one {# utworzony przez nią element zostanie usunięty na każdym urządzeniu.} few {# utworzone przez nią elementy zostaną usunięte na każdym urządzeniu.} many {# utworzonych przez nią elementów zostanie usuniętych na każdym urządzeniu.} other {# utworzonego przez nią elementu zostanie usunięte na każdym urządzeniu.}} Zaktualizowane elementy zostaną zachowane.",
   "{n, plural, one {The AI steps used # token} other {The AI steps used # tokens}}": "{n, plural, one {Kroki AI zużyły # token} few {Kroki AI zużyły # tokeny} many {Kroki AI zużyły # tokenów} other {Kroki AI zużyły # tokenu}}",
@@ -7961,5 +7961,7 @@
   "Native channel": "Kanał natywny",
   "Dropped messages: {list}": "Odrzucone wiadomości: {list}",
   "Native screens (beta)": "Natywne ekrany (beta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "Aplikacja sama rysuje pasek kart i przejścia między stronami, na tym urządzeniu."
+  "The app draws the tab bar and page transitions itself, on this device.": "Aplikacja sama rysuje pasek kart i przejścia między stronami, na tym urządzeniu.",
+  "{habit}, done today": "{habit}, zrobione dziś",
+  "{habit}, due today": "{habit}, do zrobienia dziś"
 }

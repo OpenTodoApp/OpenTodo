@@ -109,4 +109,14 @@
         <item quantity="one">%d taak</item>
         <item quantity="other">%d taken</item>
     </plurals>
+    <string name="widget_theme_title">Widget-uiterlijk</string>
+    <string name="widget_theme_label">Thema</string>
+    <string name="widget_theme_system">Systeem</string>
+    <string name="widget_theme_light">Licht</string>
+    <string name="widget_theme_dark">Donker</string>
+    <string name="widget_menu">Widgetopties</string>
+    <string name="widget_menu_refresh">Vernieuwen</string>
+    <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
+    <string name="widget_menu_configure">Widgetinstellingen</string>
+    <string name="widget_menu_open">Openen in OpenTodo</string>
 </resources>
