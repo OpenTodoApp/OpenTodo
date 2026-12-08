@@ -209,6 +209,7 @@ data class ShellNavigated(
     val step: ShellNavStep? = null,
     val painted: Boolean? = null,
     val launch: Boolean? = null,
+    val list: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("route", route)
@@ -218,6 +219,7 @@ data class ShellNavigated(
         step?.let { put("step", it.wire) }
         painted?.let { put("painted", it) }
         launch?.let { put("launch", it) }
+        list?.let { put("list", it) }
     }
 
     companion object {
@@ -230,6 +232,7 @@ data class ShellNavigated(
             step = o.opt("step")?.takeIf { it != JSONObject.NULL }?.let { ShellNavStep.fromWire(ContractJson.str(it, "ShellNavigated.step")) },
             painted = o.opt("painted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.painted") },
             launch = o.opt("launch")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.launch") },
+            list = o.opt("list")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.list") },
         )
 
         fun parse(json: String): ShellNavigated = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellNavigated"))
@@ -397,6 +400,8 @@ data class ShellTaskIntent(
     val date: String? = null,
     val priority: Long? = null,
     val section: String? = null,
+    val open: Boolean? = null,
+    val route: String? = null,
     val before: String? = null,
     val after: String? = null,
     val sheet: ShellSheet? = null,
@@ -408,6 +413,8 @@ data class ShellTaskIntent(
         date?.let { put("date", it) }
         priority?.let { put("priority", it) }
         section?.let { put("section", it) }
+        open?.let { put("open", it) }
+        route?.let { put("route", it) }
         before?.let { put("before", it) }
         after?.let { put("after", it) }
         sheet?.let { put("sheet", it.wire) }
@@ -422,6 +429,8 @@ data class ShellTaskIntent(
             date = o.opt("date")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.date", 0, Int.MAX_VALUE, Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}\$")) },
             priority = o.opt("priority")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellTaskIntent.priority") },
             section = o.opt("section")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.section", 0, 200) },
+            open = o.opt("open")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellTaskIntent.open") },
+            route = o.opt("route")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.route", 0, 2000) },
             before = o.opt("before")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.before", 0, 200) },
             after = o.opt("after")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.after", 0, 200) },
             sheet = o.opt("sheet")?.takeIf { it != JSONObject.NULL }?.let { ShellSheet.fromWire(ContractJson.str(it, "ShellTaskIntent.sheet")) },
@@ -565,6 +574,7 @@ data class ShellListSection(
     val actionsLabel: String? = null,
     val tone: ShellListTone? = null,
     val hint: String? = null,
+    val events: List<ShellListEvent>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -578,6 +588,7 @@ data class ShellListSection(
         actionsLabel?.let { put("actionsLabel", it) }
         tone?.let { put("tone", it.wire) }
         hint?.let { put("hint", it) }
+        events?.let { put("events", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
     }
 
     companion object {
@@ -594,6 +605,7 @@ data class ShellListSection(
             actionsLabel = o.opt("actionsLabel")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.actionsLabel", 0, 60) },
             tone = o.opt("tone")?.takeIf { it != JSONObject.NULL }?.let { ShellListTone.fromWire(ContractJson.str(it, "ShellListSection.tone")) },
             hint = o.opt("hint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.hint", 0, 300) },
+            events = o.opt("events")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.events", 6) { v, a -> ShellListEvent.fromJson(ContractJson.obj(v, a)) } },
         )
 
         fun parse(json: String): ShellListSection = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListSection"))
@@ -759,6 +771,9 @@ data class ShellListView(
     val empty: ShellListEmpty? = null,
     val words: ShellListWords,
     val locked: Boolean,
+    val hue: String? = null,
+    val strip: List<ShellListStripDay>? = null,
+    val native: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("view", view)
@@ -771,6 +786,9 @@ data class ShellListView(
         empty?.let { put("empty", it.toJson()) }
         put("words", words.toJson())
         put("locked", locked)
+        hue?.let { put("hue", it) }
+        strip?.let { put("strip", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        native?.let { put("native", it) }
     }
 
     companion object {
@@ -786,9 +804,81 @@ data class ShellListView(
             empty = o.opt("empty")?.takeIf { it != JSONObject.NULL }?.let { ShellListEmpty.fromJson(ContractJson.obj(it, "ShellListView.empty")) },
             words = ShellListWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellListView.words"), "ShellListView.words")),
             locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellListView.locked"), "ShellListView.locked"),
+            hue = o.opt("hue")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListView.hue", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
+            strip = o.opt("strip")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListView.strip", 7) { v, a -> ShellListStripDay.fromJson(ContractJson.obj(v, a)) } },
+            native = o.opt("native")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListView.native") },
         )
 
         fun parse(json: String): ShellListView = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListView"))
+    }
+}
+
+/** A day of Upcoming's week: the section it scrolls to, its short weekday and date, its number of tasks (none: drawn, not offered) and its name for assistive technology. */
+data class ShellListStripDay(
+    val id: String,
+    val label: String,
+    val day: String,
+    val count: Long,
+    val a11y: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("label", label)
+        put("day", day)
+        put("count", count)
+        put("a11y", a11y)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellListStripDay = ShellListStripDay(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellListStripDay.id"), "ShellListStripDay.id", 1, 200),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellListStripDay.label"), "ShellListStripDay.label", 0, 20),
+            day = ContractJson.str(ContractJson.need(o, "day", "ShellListStripDay.day"), "ShellListStripDay.day", 0, 20),
+            count = ContractJson.long(ContractJson.need(o, "count", "ShellListStripDay.count"), "ShellListStripDay.count"),
+            a11y = ContractJson.str(ContractJson.need(o, "a11y", "ShellListStripDay.a11y"), "ShellListStripDay.a11y", 0, 200),
+        )
+
+        fun parse(json: String): ShellListStripDay = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListStripDay"))
+    }
+}
+
+/** A calendar event in a list: its title and when, in the person's format ("All day", "09:00–10:00"). */
+data class ShellListEvent(
+    val title: String,
+    val `when`: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("title", title)
+        put("when", `when`)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellListEvent = ShellListEvent(
+            title = ContractJson.str(ContractJson.need(o, "title", "ShellListEvent.title"), "ShellListEvent.title", 0, 300),
+            `when` = ContractJson.str(ContractJson.need(o, "when", "ShellListEvent.when"), "ShellListEvent.when", 0, 60),
+        )
+
+        fun parse(json: String): ShellListEvent = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListEvent"))
+    }
+}
+
+/** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
+data class ShellListRef(
+    val route: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("route", route)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellListRef = ShellListRef(
+            route = ContractJson.str(ContractJson.need(o, "route", "ShellListRef.route"), "ShellListRef.route", 1, 2000),
+        )
+
+        fun parse(json: String): ShellListRef = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListRef"))
     }
 }
 
