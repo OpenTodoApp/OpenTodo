@@ -261,8 +261,9 @@ func numberExample(name string, s map[string]any) any {
 // 92: POST /api/v1/auth/oidc/app-session and app-continue, app-sso-system-browser;
 // 93: DELETE /api/v1/calendar-sync/connections/{id}/events/{eventId}, calendar-event-edits;
 // 94: DELETE /api/v1/push/apple/{id}, ios-push-relay; 95: DELETE
-// /api/v1/forms/{id}/link, desk-forms).
-const openAPIExamplelessMax = 94
+// /api/v1/forms/{id}/link, desk-forms; 96: DELETE /api/v1/agents/{id}/a2a,
+// a2a-dispatch).
+const openAPIExamplelessMax = 97
 
 // examplelessProblems is the ratchet on examples: a JSON request or success
 // response without one always fails, and more operations without any

@@ -777,6 +777,12 @@ export const SETTINGS_COPY = {
       kept: msg('Your own provider ({provider_label}) is kept but unused: own keys are not allowed now.'),
     },
   },
+  'agent-accounts': {
+    title: msg('Agent accounts'),
+    icon: 'bot',
+    description: msg('Dedicated identities for AI agents you can assign tasks to in shared projects.'),
+    learnMore: 'settings/assistants',
+  },
   assistants: {
     title: msg('AI assistants'),
     icon: 'bot',

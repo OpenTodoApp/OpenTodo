@@ -1682,6 +1682,9 @@
     }
   },
   "errors": {
+    "a2a_disabled": [
+      "listed"
+    ],
     "account_active": [
       "409",
       "listed"
@@ -2055,6 +2058,10 @@
     ],
     "mcp_disabled": [
       "409",
+      "listed"
+    ],
+    "member_limit": [
+      "403",
       "listed"
     ],
     "method_not_allowed": [
@@ -4024,6 +4031,15 @@
     }
   },
   "routes": {
+    "DELETE /api/v1/agents/{id}": {
+      "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/agents/{id}/a2a": {
+      "policy": "signed-in.full-tokens.recent"
+    },
+    "DELETE /api/v1/agents/{id}/tokens/{tokenId}": {
+      "policy": "signed-in.full-tokens"
+    },
     "DELETE /api/v1/app-passwords/{id}": {
       "policy": "signed-in"
     },
@@ -4197,6 +4213,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4233,6 +4250,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4419,6 +4437,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4441,6 +4460,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4463,6 +4483,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4491,6 +4512,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4530,6 +4552,53 @@
         "events[].taskTitle": "string",
         "events[].ts": "number",
         "more": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "agents": "array",
+        "agents[].createdAt": "number",
+        "agents[].disabledAt": "number|null",
+        "agents[].id": "string",
+        "agents[].kind": "string",
+        "agents[].name": "string",
+        "agents[].ownerId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents/{id}/a2a": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "card_url": "string",
+        "connected": "boolean",
+        "credential_set": "boolean",
+        "enabled": "boolean",
+        "endpoint_url": "string",
+        "last_error": "string",
+        "last_ok_at": "number",
+        "open_delegations": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents/{id}/tokens": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "tokens": "array",
+        "tokens[].createdAt": "number",
+        "tokens[].expiresAt": "number|null",
+        "tokens[].id": "string",
+        "tokens[].lastUsedAt": "number|null",
+        "tokens[].name": "string",
+        "tokens[].scope": "string",
+        "tokens[].workspaces": "array"
       },
       "statuses": [
         "200"
@@ -6364,6 +6433,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -6806,6 +6876,15 @@
         "position": "number",
         "project_id": "id"
       }
+    },
+    "GET /api/v1/settings/a2a": {
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/assistant": {
       "policy": "signed-in",
@@ -7696,6 +7775,7 @@
         "workspaces[].icon": "string",
         "workspaces[].id": "string",
         "workspaces[].members": "array",
+        "workspaces[].members[].kind": "string",
         "workspaces[].members[].name": "string",
         "workspaces[].members[].role": "string",
         "workspaces[].members[].userId": "string",
@@ -7720,6 +7800,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -7794,6 +7875,7 @@
       "policy": "signed-in",
       "response": {
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -7811,6 +7893,23 @@
     },
     "GET /api/v1/{collection}/{id}": {
       "policy": "signed-in",
+      "statuses": [
+        "200"
+      ]
+    },
+    "PATCH /api/v1/agents/{id}": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "name": "string"
+      },
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
       "statuses": [
         "200"
       ]
@@ -8352,6 +8451,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8382,6 +8482,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8722,6 +8823,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8747,6 +8849,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8772,6 +8875,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8785,6 +8889,73 @@
       "policy": "signed-in",
       "statuses": [
         "200"
+      ]
+    },
+    "POST /api/v1/agents": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "name": "string"
+      },
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
+    "POST /api/v1/agents/{id}/disable": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/agents/{id}/reactivate": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/agents/{id}/tokens": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "name": "string",
+        "scope": "string",
+        "workspaces": "array"
+      },
+      "response": {
+        "secret": "string",
+        "token": "object|null",
+        "token.createdAt": "number",
+        "token.expiresAt": "number|null",
+        "token.id": "string",
+        "token.lastUsedAt": "number|null",
+        "token.name": "string",
+        "token.scope": "string",
+        "token.workspaces": "array"
+      },
+      "statuses": [
+        "201"
       ]
     },
     "POST /api/v1/app-passwords": {
@@ -10763,6 +10934,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -10822,6 +10994,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -10882,6 +11055,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -11618,6 +11792,7 @@
         "memberships[].members": "array",
         "memberships[].members[].avatarVersion": "number",
         "memberships[].members[].email": "string",
+        "memberships[].members[].kind": "string",
         "memberships[].members[].name": "string",
         "memberships[].members[].role": "string",
         "memberships[].members[].userId": "string",
@@ -11657,6 +11832,7 @@
         "workspaces[].icon": "string",
         "workspaces[].id": "string",
         "workspaces[].members": "array",
+        "workspaces[].members[].kind": "string",
         "workspaces[].members[].name": "string",
         "workspaces[].members[].role": "string",
         "workspaces[].members[].userId": "string",
@@ -12179,6 +12355,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12243,6 +12420,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12269,6 +12447,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12297,6 +12476,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12314,6 +12494,27 @@
       "statuses": [
         "200",
         "201"
+      ]
+    },
+    "PUT /api/v1/agents/{id}/a2a": {
+      "policy": "signed-in.full-tokens.recent",
+      "request": {
+        "card_url": "string",
+        "enabled": "boolean|null?",
+        "token": "string|null?"
+      },
+      "response": {
+        "card_url": "string",
+        "connected": "boolean",
+        "credential_set": "boolean",
+        "enabled": "boolean",
+        "endpoint_url": "string",
+        "last_error": "string",
+        "last_ok_at": "number",
+        "open_delegations": "number"
+      },
+      "statuses": [
+        "200"
       ]
     },
     "PUT /api/v1/attachments/{id}/content": {
@@ -12566,6 +12767,18 @@
       "request": {
         "label": "string"
       }
+    },
+    "PUT /api/v1/settings/a2a": {
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/assistant": {
       "policy": "owner-only.credential",
@@ -13047,6 +13260,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",

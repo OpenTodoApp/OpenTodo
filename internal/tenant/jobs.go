@@ -43,7 +43,8 @@ func (t *Tenant) buildJobs() []jobs.Job {
 			jobs.Job{Name: jobs.Backup, Next: t.nextBackup, Run: t.Backups.RunIfDue},
 			jobs.Job{Name: jobs.Webhooks, Next: t.nextDelivery, Run: t.deliver, Retry: deliveryq.Retry},
 			jobs.Job{Name: jobs.Calendars, Next: t.nextCalendars, Run: t.calendars, Check: calendarsCheck},
-			jobs.Job{Name: jobs.Issues, Next: t.nextIssues, Run: t.Issues.RunOnce})
+			jobs.Job{Name: jobs.Issues, Next: t.nextIssues, Run: t.Issues.RunOnce},
+			jobs.Job{Name: jobs.A2A, Next: t.nextA2A, Run: t.A2A.RunOnce})
 		if t.DavPush != nil {
 			// Push to calendar apps (caldav-push D5): woken by every change, at
 			// most once per subscription each davpush.MinGap.
@@ -151,6 +152,14 @@ func (t *Tenant) nextIssues(ctx context.Context) (time.Time, bool, error) {
 		return time.Time{}, false, nil
 	}
 	return t.Issues.Store.NextPoll(ctx)
+}
+
+// nextA2A is the earliest A2A delegation due, only while the owner switch is on.
+func (t *Tenant) nextA2A(ctx context.Context) (time.Time, bool, error) {
+	if t.A2A.Enabled == nil || !t.A2A.Enabled(ctx) {
+		return time.Time{}, false, nil
+	}
+	return t.A2A.Store.NextDue(ctx)
 }
 
 // nextHousekeeping is the first retention deadline (Trash, audit log, expired

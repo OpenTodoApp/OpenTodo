@@ -2,7 +2,7 @@
 // Pull to sync (OpenSpec change pull-to-sync, GitHub issue 1342): what makes a touch
 // a pull, and what leaves it to the page, a row, the edge or another gesture.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ownsTouch, PULL, pullFires, pullLockOf, pullOffset, pullStarts, watchPull, type PullStart } from './pullToSync'
+import { ownsTouch, PULL, pullFires, pullLockOf, pullOffset, pullStarts, watchPull, type PullStart } from './pullGesture'
 import { lockOf, SWIPE } from './rowSwipe'
 
 const atTop: PullStart = { touches: 1, x: 180, scrollTop: 0, busy: false, modal: false, selecting: false, owned: false }
