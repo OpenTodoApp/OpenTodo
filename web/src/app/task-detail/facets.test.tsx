@@ -9,8 +9,18 @@ import { describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { undoBatch } from '../../lib/undo'
 import { createProject, createTask } from '../../lib/ops'
+import { addLabel, createLabel } from '../../lib/labels'
+import { logTime } from '../../lib/timeEntries'
+import { onTaskDialog } from './taskDialogs'
 import { click, key, type, visibleText } from '../../ui/test-utils'
 import { open, setupTaskDetailTests, waitFor } from './taskDetail.testkit'
+
+// Features switched off for one test (workspace-feature-switches): the rest read the real switch.
+const off = vi.hoisted(() => new Set<string>())
+vi.mock('../../lib/features', async (orig) => {
+  const m = await orig<typeof import('../../lib/features')>()
+  return { ...m, useFeature: (id: Parameters<typeof m.useFeature>[0]) => (off.has(id) ? false : m.useFeature(id)) }
+})
 
 setupTaskDetailTests()
 
@@ -60,6 +70,54 @@ describe('facet lines', () => {
     view = await open(fixed)
     expect(lineText(view.container, 'when')).toContain('New York')
     await view.unmount()
+  })
+})
+
+// Labels and tracked time (OpenSpec change task-panel-timeline, design D5).
+describe('labels and tracked time', () => {
+  const at = (h: number, m: number) => new Date(2026, 9, 14, h, m).getTime()
+
+  it('Labels on their own line: after How, the chip alone, only with a label', async () => {
+    const id = await createTask({ title: 'Deck', priority: 2 })
+    let view = await open(id)
+    expect(view.container.querySelector('[data-facet="labels"]')).toBeNull()
+    await view.unmount()
+    await addLabel(id, await createLabel({ name: 'finance' }))
+    view = await open(id)
+    await waitFor(() => !!view.container.querySelector('[data-facet="labels"]'), 'the Labels line')
+    const lines = [...view.container.querySelectorAll('[data-facets] [data-facet]')].map((l) => l.getAttribute('data-facet'))
+    expect(lines.indexOf('labels')).toBe(lines.indexOf('how') + 1)
+    expect(lineText(view.container, 'labels')).toBe('finance')
+    expect(lineText(view.container, 'how')).not.toContain('finance')
+    expect(view.container.querySelector('[data-facet="labels"] [data-part="labels"]')?.getAttribute('aria-haspopup')).toBe('dialog')
+    await view.unmount()
+  })
+
+  it('Tracked time on the How line: "P2 · 2h · 35m tracked", and it opens Time entries', async () => {
+    const id = await createTask({ title: 'Report', priority: 2, estimate_minutes: 120 })
+    await logTime(id, at(9, 0), at(9, 35))
+    const { container, valueButton, unmount } = await open(id)
+    await waitFor(() => lineText(container, 'how').includes('tracked'), 'the tracked part')
+    expect(lineText(container, 'how')).toMatch(/P2\s*·\s*2h\s*·\s*35m tracked/)
+    const asked: string[] = []
+    const stop = onTaskDialog((task, dialog) => asked.push(`${task}:${dialog}`))
+    await click(valueButton('tracked'))
+    stop()
+    expect(asked).toEqual([`${id}:time`])
+    expect(document.querySelector('[data-facet-editor]')).toBeNull()
+    await unmount()
+  })
+
+  it('Time tracking off: no tracked part', async () => {
+    const id = await createTask({ title: 'Report', priority: 2 })
+    await logTime(id, at(9, 0), at(9, 35))
+    off.add('time-tracking')
+    try {
+      const { container, row, unmount } = await open(id)
+      expect(lineText(container, 'how')).toContain('P2')
+      expect(row('tracked')).toBeNull()
+      await unmount()
+    } finally { off.delete('time-tracking') }
   })
 })
 
