@@ -10,7 +10,7 @@ import { createProject, resetDeviceId } from '../../lib/ops'
 import { render, waitFor } from '../../ui/test-utils'
 import { ShellChannelGate } from '../ShellChannelGate'
 import { parse } from '../../lib/nlp'
-import { takeQuickAddPrefill } from '../../lib/shellActions'
+import { takeQuickAddDraft } from '../../lib/shellActions'
 import { onQuickAddSheetRequest } from '../QuickAddSheet'
 import type { ShellChannelMessage, ShellIntentResult, ShellQuickAddPreview } from '../../generated/bridge'
 
@@ -125,10 +125,11 @@ describe('the quick-add view and intent', () => {
     await open()
     const opened = vi.fn()
     const off = onQuickAddSheetRequest(opened)
-    const r = await add({ line: { text: 'Plan the trip', caret: 13, route: '/' }, open: true })
+    // A chip dismissed in the native sheet stays words in the web sheet (the device check's 3.2 row 7).
+    const r = await add({ line: { text: 'Read Friday notes', caret: 17, route: '/', dismissed: [{ start: 5, end: 11 }] }, open: true })
     expect(r.error).toBeUndefined()
     expect(opened).toHaveBeenCalledOnce()
-    expect(takeQuickAddPrefill()).toBe('Plan the trip')
+    expect(takeQuickAddDraft()).toEqual({ text: 'Read Friday notes', dismissed: [{ start: 5, end: 11, text: 'Friday' }] })
     expect(await db.tasks.count()).toBe(0)
     off()
   })

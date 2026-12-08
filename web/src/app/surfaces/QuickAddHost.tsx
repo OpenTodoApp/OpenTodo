@@ -15,7 +15,7 @@ import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { createLabelByName, pastedInputs, useAssignable, useParseContext } from '../QuickAdd'
 import { addLine, addLines, requestQuickAddSheet } from '../QuickAddSheet'
 import { parseRoute } from '../router'
-import { parseLine, quickAddPreview } from './quickAddView'
+import { dismissedSpans, parseLine, quickAddPreview } from './quickAddView'
 
 export interface QuickAddEngine {
   preview: (line: ShellQuickAddLine) => ShellQuickAddPreview
@@ -58,7 +58,7 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
         const route = parseRoute(line.route)
         // More options: the web sheet with the line as typed (D3).
         if (open) {
-          setQuickAddPrefill(line.text)
+          setQuickAddPrefill(line.text, dismissedSpans(line))
           return requestQuickAddSheet() ? { status: 'applied' } : { error: 'not-found', message: 'no quick-add sheet' }
         }
         if (lines && lines.length > 0) {

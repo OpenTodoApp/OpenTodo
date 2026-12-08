@@ -65,7 +65,9 @@ It answers `ShellIntentResult` with the Undo token and "Added", or "{n} tasks ad
 
 Under the field:
 - the chips row: the chips, then the unmatched tokens in the danger tone, then the dashed dates;
-- the tool row: Date, Priority, Project, Label as the web sheet's icons, More options, and send, enabled with a title.
+- the tool row: Date, Priority, Project, Label and More options as icons, and send, enabled with a title. Icons keep the row's width at any font size, so send stays on screen at 200%.
+
+The keyboard's Send and a hardware Enter send; Shift+Enter is a new line. The chips carry the web sheet's field icons, and a miss is a neutral dashed pill, as on the web.
 
 Each tool opens a sheet over the quick-add sheet with the tool's options, and an option goes where D1 says. Date offers the web sheet's quick choices and, on a dated line, "No date"; a calendar is a non-goal, and More options reaches the web sheet's. A chip's × adds its spans to `dismissed`, so the next query leaves them as words, as the web chip's dismiss does. TalkBack reads a chip as its field and words ("Project: Home") with the dismiss as its action.
 
@@ -76,7 +78,7 @@ After an add:
 
 The line left in the sheet when it closes is kept in memory and offered the next time it opens. It is dropped when the account locks or signs out.
 
-"More options" closes the native sheet and sends the `quick-add` intent with `open: true`: the web sheet opens with the line for notes, voice and files, and nothing is added. `open-quick-add` keeps no args, so an older shell's intent stays valid.
+"More options" closes the native sheet and sends the `quick-add` intent with `open: true`: the web sheet opens with the line, and the parts dismissed in the native sheet stay words there, for notes, voice and files; nothing is added. `open-quick-add` keeps no args, so an older shell's intent stays valid.
 
 ### D4. Where the native sheet opens
 
@@ -96,6 +98,11 @@ These budgets are measured on the OnePlus 6 and recorded in this design:
 - the sheet and the keyboard up within one frame of the tap (the IME's animation aside);
 - a keystroke's tint and chips within 50 ms, which is the query, the parse and the draw;
 - the preview under 2 ms of CPU for a 120-character line on the web side, with 40 projects and 20 labels, kept by `quickAddView.perf.test.ts` in `vitest.perf.config.ts`. Measured about 0.6 ms; it was about 4 ms before the date words and project tokens were kept between keystrokes (D1), because each date choice reads its words back through the parser and each project token looks the whole list over.
+
+Measured on the OnePlus 6 (release APK at `d7daf19e`, 3.1; rows in `mobile/AUDIT.md`):
+- the sheet is drawn 31 ms after the tap (median of five, 2 frames). The keyboard is up after 133 ms: Gboard on Android 11 shows in one frame, without an animation, and the sheet moves with it in that frame. Nothing lags behind the keyboard, so `WindowInsets.ime` animation is not needed for this phone;
+- a keystroke's tint and chips follow in 33 to 36 ms, both in the same frame (budget 50 ms);
+- while typing 94 characters one at a time (`adb input`), p99 is 25 to 28 ms against the web sheet's 53 to 65 ms, with no long frame. The native sheet draws about four frames a keystroke against the web sheet's two, and a third count as janky through "high input latency". That flag may come from `adb`'s injected events, but only the native sheet has it: what redraws is looked at in `native-lists-polish`.
 
 ## Data model, size and budget
 

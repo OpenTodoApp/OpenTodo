@@ -16,10 +16,10 @@ import androidx.compose.ui.graphics.drawscope.scale
 /**
  * The few line icons the native screens draw beside the web app's words, on the web icons'
  * 24-unit grid with their 2-unit stroke: repeat, list-checks (subtasks), sun and moon, and the
- * quick-add sheet's calendar, folder, tag, flag, arrow-up and x. Decorative: the words beside
+ * quick-add sheet's calendar, folder, tag, flag, arrow-up, x and more (three dots). Decorative: the words beside
  * them, or the button's own label, carry the meaning.
  */
-enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, FOLDER, TAG, FLAG, ARROW_UP, X }
+enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, FOLDER, TAG, FLAG, ARROW_UP, X, MORE }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, color: Color, modifier: Modifier) {
@@ -87,5 +87,8 @@ private fun path(glyph: Glyph): Path = when (glyph) {
     Glyph.X -> Path().apply {
         moveTo(18f, 6f); lineTo(6f, 18f)
         moveTo(6f, 6f); lineTo(18f, 18f)
+    }
+    Glyph.MORE -> Path().apply {
+        addOval(Rect(4f, 11f, 6f, 13f)); addOval(Rect(11f, 11f, 13f, 13f)); addOval(Rect(18f, 11f, 20f, 13f))
     }
 }

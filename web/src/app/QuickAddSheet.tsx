@@ -17,7 +17,7 @@ import { showBulkToast } from './bulk/toastStore'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import type { Route } from './router'
 import { t } from '../lib/i18n'
-import { takeQuickAddPrefill } from '../lib/shellActions'
+import { takeQuickAddDraft } from '../lib/shellActions'
 import { useMemo, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
 import { isReusable } from '../lib/reusable'
@@ -74,7 +74,7 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId }: {
   // Live projects, archived included, as in the views' quick add: the parser and the
   // pickers leave archived ones out themselves (web-layering, one visibility rule).
   // Text from a native shell's quick-add widget, read once (native-shells D6).
-  const prefill = useMemo(() => (open ? takeQuickAddPrefill() : null), [open])
+  const prefill = useMemo(() => (open ? takeQuickAddDraft() : null), [open])
   const projects = useProjects()
   const labels = useLabels()
   // In a reusable list, its ticked items are suggested while typing, as in the list's own line (reusable-suggest-sheet).
@@ -94,7 +94,7 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId }: {
     <Popover open={open} onClose={onClose} anchor={anchor} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
       <div data-quick-add-sheet>
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>
-        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill ?? undefined} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
+        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
       </div>
     </Popover>
   )
