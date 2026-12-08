@@ -618,9 +618,10 @@
         "more": { "type": "string", "maxLength": 60 },
         "understood": { "type": "string", "maxLength": 60 },
         "tools": { "type": "string", "maxLength": 60 },
-        "close": { "type": "string", "maxLength": 60 }
+        "close": { "type": "string", "maxLength": 60 },
+        "undo": { "type": "string", "maxLength": 60 }
       },
-      "required": ["placeholder", "send", "more", "understood", "tools", "close"],
+      "required": ["placeholder", "send", "more", "understood", "tools", "close", "undo"],
       "additionalProperties": false,
       "x-since": 1
     },

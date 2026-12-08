@@ -8,8 +8,8 @@
 
 ## 2. The native sheet (Android)
 
-- [ ] 2.1 `QuickAddSheet` and `QuickAddSurface`: the field, the tint, the chips with dismiss, the unmatched tokens, the tool row with the kit's action sheets, send, Undo, the draft (D3). Verified by Compose tests over the fixtures: typing sends queries no more often than every 30 ms, and a stale answer is dropped; a tool inserts its token at the caret; a dismiss adds the spans; send sends the intent and empties the field.
-- [ ] 2.2 The frame opens the sheet from the add button when `addTask` is true and from the Inbox hold, and falls back to the web sheet for a locked account or an older web app (D4, D5). Verified by `FrameTest`.
+- [x] 2.1 `QuickAddSheet` and `QuickAddSurface`: the field, the tint, the chips with dismiss, the unmatched tokens, the tool row with the kit's action sheets, send, Undo, the draft (D3). Verified by `QuickAddSurfaceTest` (JVM) and `QuickAddUiTest` over the fixtures: typing sends queries no more often than every 30 ms, and a stale answer is dropped; a tool inserts its token at the caret; a dismiss adds the spans; send sends the intent and empties the field.
+- [x] 2.2 The frame opens the sheet from the add button when `addTask` is true and from the Inbox hold, and falls back to the web sheet for a locked account or an older web app (D4, D5). Verified by `FrameTest` (`theAddButtonOpensTheNativeSheetWhereItAddsATask`, `aLockedAccountsAddOpensTheWebSheet`).
 - [ ] 2.3 Shots in light and dark at 1x and 2x font, with a line that has chips. Verified by the CI gallery.
 
 ## 3. Measure and check
@@ -28,5 +28,5 @@
   - 200% font.
 
   Verified by each row's result and the hardware recorded.
-- [ ] 3.3 `docs/android-app.md` and changelog fragment `changelog.d/Added/native-quick-add.md`. Verified by `make docs-check`.
+- [x] 3.3 `docs/android-app.md` and changelog fragment `changelog.d/Added/native-quick-add.md`. Verified by `make docs-check`.
 - [ ] 3.4 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.

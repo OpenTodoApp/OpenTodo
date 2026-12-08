@@ -1155,14 +1155,16 @@ public struct ShellQuickAddWords: Codable, Equatable, Sendable, ContractValidati
     public var understood: String
     public var tools: String
     public var close: String
+    public var undo: String
 
-    public init(placeholder: String, send: String, more: String, understood: String, tools: String, close: String) {
+    public init(placeholder: String, send: String, more: String, understood: String, tools: String, close: String, undo: String) {
         self.placeholder = placeholder
         self.send = send
         self.more = more
         self.understood = understood
         self.tools = tools
         self.close = close
+        self.undo = undo
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -1173,6 +1175,7 @@ public struct ShellQuickAddWords: Codable, Equatable, Sendable, ContractValidati
         guard understood.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.understood") }
         guard tools.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.tools") }
         guard close.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.close") }
+        guard undo.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.undo") }
     }
 }
 

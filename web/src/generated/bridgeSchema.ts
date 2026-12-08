@@ -1112,6 +1112,10 @@ export const DEFS: Record<string, Node> = {
       "close": {
         "type": "string",
         "maxLength": 60
+      },
+      "undo": {
+        "type": "string",
+        "maxLength": 60
       }
     },
     "required": [
@@ -1120,7 +1124,8 @@ export const DEFS: Record<string, Node> = {
       "more",
       "understood",
       "tools",
-      "close"
+      "close",
+      "undo"
     ],
     "additionalProperties": false,
     "x-since": 1

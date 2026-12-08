@@ -34,7 +34,7 @@ export interface QuickAddInput {
 }
 
 export const quickAddWords = () => ({
-  placeholder: t('Add a task…'), send: t('Add task'), more: t('More options'), understood: t('Understood'), tools: t('Add details'), close: t('Close'),
+  placeholder: t('Add a task…'), send: t('Add task'), more: t('More options'), understood: t('Understood'), tools: t('Add details'), close: t('Close'), undo: t('Undo'),
 })
 
 /** The dismissed parts of the line as the parser takes them: with their text, so an edit there lets them go. */

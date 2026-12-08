@@ -1105,6 +1105,7 @@ data class ShellQuickAddWords(
     val understood: String,
     val tools: String,
     val close: String,
+    val undo: String,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("placeholder", placeholder)
@@ -1113,6 +1114,7 @@ data class ShellQuickAddWords(
         put("understood", understood)
         put("tools", tools)
         put("close", close)
+        put("undo", undo)
     }
 
     companion object {
@@ -1124,6 +1126,7 @@ data class ShellQuickAddWords(
             understood = ContractJson.str(ContractJson.need(o, "understood", "ShellQuickAddWords.understood"), "ShellQuickAddWords.understood", 0, 60),
             tools = ContractJson.str(ContractJson.need(o, "tools", "ShellQuickAddWords.tools"), "ShellQuickAddWords.tools", 0, 60),
             close = ContractJson.str(ContractJson.need(o, "close", "ShellQuickAddWords.close"), "ShellQuickAddWords.close", 0, 60),
+            undo = ContractJson.str(ContractJson.need(o, "undo", "ShellQuickAddWords.undo"), "ShellQuickAddWords.undo", 0, 60),
         )
 
         fun parse(json: String): ShellQuickAddWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddWords"))

@@ -347,6 +347,7 @@ export interface ShellQuickAddWords {
   understood: string
   tools: string
   close: string
+  undo: string
 }
 
 /** The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead. */

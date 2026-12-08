@@ -60,19 +60,18 @@ It answers `ShellIntentResult` with the Undo token and "Added", or "{n} tasks ad
 
 `QuickAddSheet` in `surfaces/add`:
 - It is drawn in the frame's layer over any screen, native list or hosted page.
-- It opens with the field focused and the keyboard requested in the same frame: `WindowInsets.ime` lifts it with the keyboard's own animation.
-- The field is a `BasicTextField` whose visual transformation tints the spans with the kit's `accentSoft` and keeps the text as typed.
+- It opens with the field focused and the keyboard requested in the same frame. The window's root takes the keyboard's height as padding (as it does for the page), so the sheet sits above the keyboard.
+- The field is a `BasicTextField` whose visual transformation tints the spans with the kit's `accentSoft` and keeps the text as typed. Between two previews the tint and the dismissed spans move with the edits (the part before the edit stays, the part after it moves, a span the edit touched goes), so the tint never lags behind the words it marks.
 
 Under the field:
-- the chips row: the chips, then the unmatched tokens in the danger tone;
-- the tool row: Date, Priority, Project, Label;
-- the send button, enabled with a title.
+- the chips row: the chips, then the unmatched tokens in the danger tone, then the dashed dates;
+- the tool row: Date, Priority, Project, Label as the web sheet's icons, More options, and send, enabled with a title.
 
-Each tool opens the kit's `ActionSheet` with the tool's options. Date offers the dashed chips' days and "Pick a date…". An option inserts its token at the caret. A chip's × adds its spans to `dismissed`, so the next query leaves them as words, as the web chip's dismiss does.
+Each tool opens a sheet over the quick-add sheet with the tool's options, and an option goes where D1 says. Date offers the web sheet's quick choices and, on a dated line, "No date"; a calendar is a non-goal, and More options reaches the web sheet's. A chip's × adds its spans to `dismissed`, so the next query leaves them as words, as the web chip's dismiss does. TalkBack reads a chip as its field and words ("Project: Home") with the dismiss as its action.
 
 After an add:
-- the field empties and stays focused;
-- the frame's toast says "Added" with Undo;
+- the field empties at once and stays focused; a failed add gives the line back;
+- the sheet's own toast, above the field, says "Added" with Undo;
 - the sheet keeps the line's list.
 
 The line left in the sheet when it closes is kept in memory and offered the next time it opens. It is dropped when the account locks or signs out.
