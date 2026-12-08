@@ -69,19 +69,23 @@ class TodayShots {
     /** The other native lists (native-lists-android 2.2): Upcoming and a project, light and dark, at 1.0 and 2.0. */
     @Test
     fun upcomingAndAProjectInLightDarkAndTwoFontScales() {
-        for ((name, route) in listOf("list-upcoming" to "/upcoming", "list-project" to "/project/home")) {
+        // One content for the whole test (a rule takes setContent once): the list shown is state.
+        val surfaces = listOf("list-upcoming" to "/upcoming", "list-project" to "/project/home").map { (name, route) ->
             val data = JSONObject(javaClass.classLoader!!.getResource("fixtures/$name.json")!!.readText()).getString("data")
-            val surface = ListSurface(route)
-            surface.received(JSONObject(data))
-            var dark by mutableStateOf(false)
-            var scale by mutableStateOf(1f)
-            compose.setContent {
-                val d = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
-                    ProvideKit(theme, systemDark = dark) { Box(Modifier.width(390.dp)) { ListScreen(surface, 64.dp) } }
-                }
+            name to ListSurface(route).also { it.received(JSONObject(data)) }
+        }
+        var shown by mutableStateOf(surfaces.first().second)
+        var dark by mutableStateOf(false)
+        var scale by mutableStateOf(1f)
+        compose.setContent {
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
+                ProvideKit(theme, systemDark = dark) { Box(Modifier.width(390.dp)) { androidx.compose.runtime.key(shown) { ListScreen(shown, 64.dp) } } }
             }
-            shell("mkdir -p $DIR")
+        }
+        shell("mkdir -p $DIR")
+        for ((name, surface) in surfaces) {
+            shown = surface
             for (dk in listOf(false, true)) for (s in listOf(1f, 2f)) {
                 dark = dk
                 scale = s
