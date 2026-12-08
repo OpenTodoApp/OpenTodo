@@ -137,7 +137,7 @@ Each task SHALL appear once, by its own sector. Each group SHALL show its count 
 - **THEN** the planning list shows the Inbox, and tasks with sectors keep them
 
 ### Requirement: Time sectors switch
-Each user SHALL have the preference `time_sectors`, an additive user_prefs field. Empty or any unknown value means off, `on` means on, and a client SHALL keep an unknown value unchanged. It SHALL be written as an operation, synced to that user's devices only, editable offline, and converging by last-writer-wins. Settings → Account → How you work SHALL show it as a switch below the three choices, off by default whichever choice is made. While it is off:
+Each user SHALL have the preference `time_sectors`, an additive user_prefs field. Empty or any unknown value means off, `on` means on, and a client SHALL keep an unknown value unchanged. It SHALL be written as an operation, synced to that user's devices only, editable offline, and converging by last-writer-wins. Settings → General → Features SHALL show it as a switch, off by default whichever How you work choice is made. While it is off:
 - the Sector segment is hidden unless the task has a sector;
 - the planning list has no Time sectors source;
 - quick add recognises no sector phrase;

@@ -395,6 +395,9 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | Keys | What it does |
 | --- | --- |
 | <kbd>/</kbd> | Settings: focus the search field, which finds sections and single settings by name |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | In settings search: Settings search: move through matching settings |
+| <kbd>Enter</kbd> | In settings search: Settings search: open the highlighted setting |
+| <kbd>Escape</kbd> | In settings search: Settings search: clear the query, then return focus to the navigation pane |
 | <kbd>Enter</kbd> | Focused invitation: Settings → People → Users and invitations: copy the invite link created in this session |
 | <kbd>Delete</kbd> | Focused invitation: Settings → People → Users and invitations: revoke the focused pending invitation |
 | <kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> | In the picture dialog: Settings → Account → Profile, picture dialog: move the picture inside the circle |

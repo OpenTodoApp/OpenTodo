@@ -173,14 +173,12 @@ describe('the list', () => {
     for (const id of ['people', 'server']) expect(render(owner)).toContain(`href="/settings/${id}"`)
   })
 
-  it('on a wide screen the list is the column beside the first section, which is open', () => {
+  it('on a wide screen the list is the column beside the Settings home', () => {
     // Static markup takes the server snapshot of the media query: the two-column layout.
     const html = render(member)
-    expect(html).toContain('data-settings-section="account"')
-    expect(html).toMatch(/<a href="\/settings\/account" data-settings-link="account" aria-current="page"/)
-    expect(html).toMatch(/<h1[^>]*>Account<\/h1>/)
-    // Account is an overview of its sub-pages (settings-subpages).
-    for (const p of ['profile', 'security', 'activity', 'encryption']) expect(html).toContain(`href="/settings/account/${p}" data-settings-subpage="${p}"`)
+    expect(html).toContain('data-settings-section="home"')
+    expect(html).toContain('data-settings-home="true"')
+    expect(html).toMatch(/<h1[^>]*>Settings<\/h1>/)
     expect(html).not.toContain('data-settings-overview=')
   })
 })
@@ -223,7 +221,7 @@ describe('opening a section', () => {
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-subpage="([a-z-]+)"/g)].map((m) => m[1])
     expect(rows(member, 'account')).toEqual(['profile', 'security', 'activity', 'invitations', 'encryption'])
     expect(rows(member, 'appearance')).toEqual(['theme', 'sidebar', 'task-details'])
-    expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps'])
+    expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps', 'features'])
     expect(rows(member, 'language')).toEqual(['language', 'date-time', 'calendar'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])
     expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])

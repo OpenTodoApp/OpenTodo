@@ -309,8 +309,8 @@ if (listsNav.length !== 6 || JSON.stringify(listsNav.slice(0, 4)) !== JSON.strin
 step('settings + export')
 await page.keyboard.press('Escape')
 await page.keyboard.press('g'); await page.keyboard.press('s')
-// Settings opens on its first section (settings-navigation).
-await page.getByRole('heading', { name: 'Account', exact: true }).waitFor()
+// On a wide screen Settings opens on its home, the groups and their sections (settings-rethink D8).
+await page.locator('[data-settings-home]').waitFor()
 // API tokens live in Settings → Integrations → API tokens (settings-subpages); "New token" opens the form.
 await page.goto(`${base}/settings/integrations/tokens`)
 await page.getByRole('button', { name: 'New token' }).click()

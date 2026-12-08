@@ -6,7 +6,7 @@ How the Settings screen is organised: an overview that lists sections, one page 
 ## Requirements
 
 ### Requirement: Settings sections and routes
-Settings SHALL be split into sections at `/settings/<id>`: `account`, `workspaces`, `appearance`, `general`, `language`, `notifications`, `capture`, `about`, `integrations`, `data`, `people` and `server`, and sections with sub-pages SHALL have them at `/settings/<id>/<page>`. `/settings` SHALL open the first visible section from 1024 px wide and the section list below it; `/settings/import` SHALL keep the import screen. An unknown section SHALL open the first visible section. Sections are client screens and open offline; rows that need the server show their offline state inside the section.
+Settings SHALL be split into sections at `/settings/<id>`: `account`, `workspaces`, `appearance`, `general`, `language`, `notifications`, `capture`, `about`, `integrations`, `data`, `people` and `server`, and sections with sub-pages SHALL have them at `/settings/<section>/<page>`. From 1024 px wide `/settings` SHALL open the Settings home (see "Settings overview") and below it SHALL show the section list; `/settings/import` SHALL keep the import screen. An unknown section SHALL open the first visible section. Sections are client screens and open offline; rows that need the server show their offline state inside the section.
 
 #### Scenario: Deep link
 - **WHEN** a signed-in user opens `/settings/integrations` directly or reloads it
@@ -33,7 +33,7 @@ Settings SHALL be split into sections at `/settings/<id>`: `account`, `workspace
 - **THEN** the page opens, and each row that needs the server shows that it needs a connection instead of stale or empty data
 
 ### Requirement: Settings overview
-There SHALL be no separate overview page. Below 1024 px wide the section list (profile card, search field, grouped sections with icon, name and one-line description, the free-software footer) SHALL be the whole screen, where each entry is a link at least 44 px tall that opens its section as a page, and that list SHALL NOT show a section's sub-pages. From 1024 px wide the list SHALL be a navigation pane of 240 px beside the page, its controls starting at the page gutter (see app-shell "One page rhythm"),, separated from it by a hairline: the search field showing its `/` key, the group labels, and one 30 px row per section with its icon and name, the current one on the selected surface; the pane SHALL NOT repeat the profile card, the descriptions or the footer. From 1024 px, when the open section has more than one sub-page this viewer may see, those sub-pages SHALL be listed directly under that section as further 30 px rows, indented, each with its icon and its name, linking to `/settings/<section>/<page>`. The section row SHALL still open the section's overview. A section with no sub-pages, and a section this viewer sees as a single page, SHALL list no rows under it. A name that does not fit its row SHALL be truncated visually and the row's accessible name SHALL be the full name. The pane SHALL keep scrolling inside itself. Pressing `/` on a Settings page outside a text field SHALL focus the search field.
+There SHALL be no separate overview page of sections. Below 1024 px wide the section list (profile card, search field, grouped sections with icon, name and one-line description, the free-software footer) SHALL be the whole screen, where each entry is a link at least 44 px tall that opens its section as a page, and that list SHALL NOT show a section's sub-pages. From 1024 px wide the list SHALL be a navigation pane of 240 px beside the page, its controls starting at the page gutter (see app-shell "One page rhythm"), separated from it by a hairline: the search field showing its `/` key, the group labels, and one 30 px row per section with its icon and name, the current one on the selected surface; the pane SHALL NOT repeat the profile card, the descriptions or the footer. From 1024 px wide, `/settings` SHALL open the Settings home: a "Needs attention" strip (see "Settings home needs attention") and one card per group (You, App, Data, Server) that lists that group's sections with the state word each section shows. From 1024 px wide, when the open section has more than one sub-page this viewer may see, those sub-pages SHALL be listed directly under that section as further 30 px rows, indented, each with its icon and its name, linking to `/settings/<section>/<page>`. The section row SHALL still open the section's overview. A section with no sub-pages, and a section this viewer sees as a single page, SHALL list no rows under it. A name that does not fit its row SHALL be truncated visually and the row's accessible name SHALL be the full name. The pane SHALL keep scrolling inside itself. Pressing `/` on a Settings page outside a text field SHALL focus the search field.
 
 #### Scenario: Phone overview
 - **WHEN** a member opens `/settings` on a 390 px wide screen
@@ -45,7 +45,7 @@ There SHALL be no separate overview page. Below 1024 px wide the section list (p
 
 #### Scenario: Desktop list
 - **WHEN** the owner opens `/settings` on a 1280 px wide screen
-- **THEN** the list is the left column, the Account section is open beside it, Profile, Security, Recent activity, Invitations and End-to-end encryption are listed under Account, and the address is `/settings/account`
+- **THEN** the navigation pane is on the left, the Settings home is beside it with the "Needs attention" strip and the four group cards, no section page is open, and the address is `/settings`
 
 #### Scenario: Navigation pane
 - **WHEN** a user opens `/settings/notifications` on a 1440 px wide screen
@@ -178,11 +178,11 @@ The section list SHALL show sections in this order and in these groups. You: Acc
 - **THEN** the twelve sections appear in the four groups in the stated order
 
 ### Requirement: Account and General section contents
-Account SHALL hold profile and how you work (Profile), the session, password, two-factor, passkeys and linked accounts (Security), recent activity, and encryption; General SHALL hold the start view and the briefing (one synced "Show the briefing" switch, the same preference as the day pages' Hide briefing, screen id `settings/briefing`), keyboard, Focus (the timer mode and lengths, auto-start, the break reminder and the sound of OpenSpec change `focus-mode`, screen id `settings/focus`) and maps; Language and region SHALL hold the language, date and time, and the calendar grid.
+Account SHALL hold profile and how you work (Profile), the session, password, two-factor, passkeys and linked accounts (Security), recent activity, and encryption; General SHALL hold the start view and the briefing (one synced "Show the briefing" switch, the same preference as the day pages' Hide briefing, screen id `settings/briefing`), keyboard, Focus (the timer mode and lengths, auto-start, the break reminder and the sound of OpenSpec change `focus-mode`, screen id `settings/focus`), maps, and Features (the feature switches listed in "Features page", screen id `settings/features`); Language and region SHALL hold the language, date and time, and the calendar grid.
 
 #### Scenario: Where a setting lives
-- **WHEN** the user looks for passkeys and for the date and time format
-- **THEN** passkeys are found on Account → Security and date and time on Language and region → Date and time
+- **WHEN** the user looks for passkeys, for the date and time format and for the Habits switch
+- **THEN** passkeys are found on Account → Security, date and time on Language and region → Date and time, and the Habits switch on General → Features
 
 #### Scenario: Focus settings
 - **WHEN** the user looks for the Pomodoro work length or the break reminder
@@ -299,15 +299,39 @@ Destructive actions in Settings (for example disabling two-factor, removing a pa
 - **THEN** a dialog explains that the local copy is cleared on this device after unsynced changes upload, and signing out proceeds only after confirmation
 
 ### Requirement: Settings search
-The settings list SHALL start with a search field that filters sections and individual rows by label and description as the user types, showing matching rows under their section name; Enter on a result opens the sub-page (or the section) that holds the row, scrolled to the row with the row focused and tinted for a moment (a colour change only, so it holds under reduced motion). The same index SHALL feed the command palette, so a setting is reachable by name from anywhere.
+The settings search field SHALL be on the settings list and on every Settings page. The index of settings SHALL be built from the settings copy table and the section table, so that every settings row is in it and findable by any word in its label, its keywords, its description, its section name or its page name. A query SHALL match a row when every word of the query starts a word in one of those fields. Results SHALL be ranked by the best field each query word matches, in this order: a label word that starts with the query word, a label that contains it, a keyword, a description, then a section or page name; ties keep the order of the sections. While the query is not empty, the results SHALL replace the page content at full width, each with its label, its path ("Section › Page") and its one-line description. Enter on a result SHALL open the sub-page (or section) holding the row, scrolled to the row with the row focused and tinted for a moment (a colour change only, so it holds under reduced motion). Up and Down SHALL move through the results, and Escape SHALL clear the query first. A query with no match SHALL show "No setting matches" with the query and four suggested queries, each of which shows results. The same index SHALL feed the command palette.
 
 #### Scenario: Find a row
 - **WHEN** the user types "week" in the settings search
-- **THEN** "First day of the week" is listed under Language and region, and Enter opens Language and region → Date and time with that card focused and tinted
+- **THEN** "Week starts on" is the first result, shown as "Language and region › Date and time", and Enter opens Language and region → Date and time with that row focused and tinted
+
+#### Scenario: Find a row by a keyword
+- **WHEN** the user types "smtp" in the settings search
+- **THEN** "Outgoing email" is listed as "Server › Outgoing email" and opens `/settings/server/outgoing-email`
+
+#### Scenario: Several words
+- **WHEN** the user types "two factor"
+- **THEN** the two-factor rows under Account → Security are listed before any row that only matches one of the words
+
+#### Scenario: Results take the page
+- **WHEN** the user types "backup" on `/settings/general`
+- **THEN** the page content is replaced by the results at full width, the navigation pane still shows the sections, and clearing the query shows the General page again
+
+#### Scenario: No match
+- **WHEN** the user types "zzz"
+- **THEN** the page shows "No setting matches "zzz"" and the suggested queries "time zone", "password", "backup" and "notifications", and choosing "password" lists its results
+
+#### Scenario: Keyboard
+- **WHEN** a keyboard user types "passkey" and presses Down, then Enter
+- **THEN** the second result is opened, or the first if there is only one, and Escape before Enter clears the query and returns focus to the pane
+
+#### Scenario: Every row is findable
+- **WHEN** the settings test runs the label of each settings copy row as a query
+- **THEN** each row is among the results, and a row whose page has no anchor fails the test naming the row
 
 #### Scenario: From the palette
 - **WHEN** the user types "passkey" in the command palette
-- **THEN** "Account › Passkeys" is listed and opens Account → Security at the passkeys row
+- **THEN** "Account › Security › Passkeys" is listed and opens Account → Security at the passkeys row
 
 ### Requirement: About section
 Settings SHALL have an About section, visible to every account, that shows the server's version while online and a link to the in-app Help, the documentation on the website, the website, the OpenTodo Discord server, the OpenTodo account on X and the source code, a What's new card (OpenSpec `whats-new`), and a Buy Me a Coffee button followed by a quieter text link to sponsor on GitHub Sponsors. The Feedback and problems row SHALL open the "Something isn't working" dialog (OpenSpec `feedback`) rather than the issue list directly. External links SHALL open in a new tab and load nothing into the app; they SHALL be shown offline too, since they are part of the client. The Discord row SHALL be found by the settings search under "discord", "community" and "chat". The X row SHALL be labelled Follow on X and SHALL be found under "x" and "twitter". The What's new card SHALL be found under "news", "changelog" and "what's new". The Feedback row SHALL be found under "feedback", "issue" and "bug". For the owner it SHALL also offer to show the welcome note again.
@@ -567,7 +591,7 @@ Each Settings page SHALL be one flat page: no section SHALL be drawn as a card s
 - **THEN** the settings anatomy test fails naming the page
 
 ### Requirement: Settings sub-pages
-A section whose content runs long SHALL be an overview of sub-pages, each at `/settings/<section>/<page>`: Account (Profile, Security, Recent activity, End-to-end encryption), Appearance (Theme and density, Sidebar, Task details), General (Start view and briefing, Keyboard, Focus timer, Maps), Language and region (Language, Date and time, Calendar grid), Notifications (Reminders, Push notifications, Delivery channels, Weekly digest), Capture (Quick add, Voice capture, Bookmarklet and extension, Email to task), Integrations (Calendar apps (CalDAV), Calendar feeds, Issues, Webhooks, API tokens, Assistant, AI assistants (MCP)), People (Users and invitations, Access policies, Single sign-on) and Server (Backups, Attachments, Outgoing email, Branding, Maps, Automations, Speech to text, Audit log; on a hosted service Download your data, Branding, Maps, Automations and Audit log). The overview SHALL list one row per sub-page the viewer may see, at least 44 px tall, with its icon, its name and, where the server or the device can say it, its state in a word or a number ("On", "Off", "2", "None", "Two-factor off"), as flat rows between hairlines inside a navigation landmark named after the section. A state that the sub-page shows in the warning or danger tone SHALL be shown in the same tone on the overview row. States SHALL load together when the overview opens and SHALL be left out offline or when the server refuses them. A section of which the viewer sees only one sub-page SHALL be that page, without an overview. An unknown or hidden sub-page id SHALL open the section's overview and replace the address. Sub-pages are client screens and open offline like sections.
+A section whose content runs long SHALL be an overview of sub-pages, each at `/settings/<section>/<page>`: Account (Profile, Security, Recent activity, End-to-end encryption), Appearance (Theme and density, Sidebar, Task details), General (Start view and briefing, Keyboard, Focus timer, Maps, Features), Language and region (Language, Date and time, Calendar grid), Notifications (Reminders, Push notifications, Delivery channels, Weekly digest), Capture (Quick add, Voice capture, Bookmarklet and extension, Email to task), Integrations (Calendar apps (CalDAV), Calendar feeds, Issues, Webhooks, API tokens, Assistant, AI assistants (MCP)), People (Users and invitations, Access policies, Single sign-on) and Server (Backups, Attachments, Outgoing email, Branding, Maps, Automations, Speech to text, Audit log; on a hosted service Download your data, Branding, Maps, Automations and Audit log). The overview SHALL list one row per sub-page the viewer may see, at least 44 px tall, with its icon, its name and, where the server or the device can say it, its state in a word or a number ("On", "Off", "2", "None", "Two-factor off"), as flat rows between hairlines inside a navigation landmark named after the section. A state that the sub-page shows in the warning or danger tone SHALL be shown in the same tone on the overview row. States SHALL load together when the overview opens and SHALL be left out offline or when the server refuses them. A section of which the viewer sees only one sub-page SHALL be that page, without an overview. An unknown or hidden sub-page id SHALL open the section's overview and replace the address. Sub-pages are client screens and open offline like sections.
 
 #### Scenario: Integrations overview
 - **WHEN** the owner with two webhooks and calendar feeds off opens `/settings/integrations`
@@ -596,6 +620,10 @@ A section whose content runs long SHALL be an overview of sub-pages, each at `/s
 #### Scenario: Warning on the overview
 - **WHEN** the owner of a server where no backup has run and outgoing email is not configured opens `/settings/server`
 - **THEN** the Backups and Outgoing email rows show their state with a warning dot, and the other rows keep the neutral style
+
+#### Scenario: General overview lists Features
+- **WHEN** a user opens `/settings/general`
+- **THEN** the overview lists Features as one row after Maps, with the number of switches on as its state word
 
 ### Requirement: Sub-page navigation
 From 1024 px a sub-page's header SHALL read as a breadcrumb "Settings › <section> › <page>", where the section links to its overview, and the navigation pane SHALL mark that sub-page's row as the current page and the section row as the current section. Choosing a sub-page row SHALL open that sub-page. Choosing the section row SHALL open the overview, which keeps each sub-page's state in a word. Below 1024 px each level SHALL be its own page: the section list, the overview with a back action to the list, and the sub-page with a back action to its overview, and the section list SHALL NOT list sub-pages. Going back from a sub-page to its overview SHALL put focus on that sub-page's row; opening a sub-page SHALL put focus on its heading. The sub-page's Help link SHALL open the guide section of its main card.
@@ -645,3 +673,45 @@ Every Settings control SHALL follow one save rule. A single control (a switch, a
 #### Scenario: Offline
 - **WHEN** a user opens Attachments offline
 - **THEN** the switch and the fields are disabled with the offline note, while a device setting such as the calendar grid hours still saves
+
+### Requirement: Settings home needs attention
+The Settings home SHALL show a "Needs attention" strip above its group cards, listing the items the owner or the user must act on. The items SHALL be read only from state the client already holds for the session, and each SHALL link to its row. The strip SHALL be hidden when it has no items, and offline.
+
+#### Scenario: Items listed
+- **WHEN** the owner opens the Settings home online, and outgoing email is not configured and two-factor is off
+- **THEN** the strip lists both items, each linked to its row, and the group cards follow it
+
+#### Scenario: Which items count
+- **WHEN** a server has backups configured and no backup run, the owner has push off for this device, and the other items are fine
+- **THEN** the strip lists the backup item and the push item and no others
+
+#### Scenario: Nothing to do
+- **WHEN** a user with two-factor on and push on for this device opens the Settings home
+- **THEN** no strip is shown and the group cards are the first thing on the page
+
+#### Scenario: Offline
+- **WHEN** the user opens the Settings home without a network connection
+- **THEN** the strip is hidden and the group cards open their sections as usual
+
+### Requirement: Features page
+General SHALL have a Features sub-page at `/settings/general/features` that lists the feature switches, one row each, and each row SHALL save at once and keep its synced preference and its data. How you work in Account → Profile SHALL keep the method choices and the start guide, and SHALL link to this page with one row. The page SHALL open and save offline.
+
+#### Scenario: Rows in order
+- **WHEN** the user opens General → Features
+- **THEN** the rows are Habits, Time sectors, Objectives, Energy levels, Billing (with Billing snippets under it while Billing is on), Unlinked mentions and Formatting button, in that order
+
+#### Scenario: Habits switch on the Features page
+- **WHEN** the user turns Habits on at General → Features
+- **THEN** the synced `habits` preference becomes `on`, and the Habits screen is offered as the habits capability specifies
+
+#### Scenario: How you work after the move
+- **WHEN** the user opens How you work in Account → Profile
+- **THEN** the three method choices, the daily focus style, the bento order and the start guide are shown, no feature switch is shown, and one row links to General → Features
+
+#### Scenario: Old anchor
+- **WHEN** a user opens `/settings/account/profile#habits`
+- **THEN** the Features page opens with the Habits row in view
+
+#### Scenario: Offline switch
+- **WHEN** the device is offline and the user turns Time sectors on at General → Features
+- **THEN** the switch shows On at once, and the preference reaches the other devices on the next sync

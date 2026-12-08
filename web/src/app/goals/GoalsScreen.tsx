@@ -15,7 +15,7 @@ export function GoalsOff() {
     <PageBody width="form" data-goals-off>
       <PageHeader title={t('Goals')} />
       <EmptyState title={t('Goals is off')}
-        control={<Button size="sm" variant="secondary" onClick={() => navigate({ view: 'settings', section: 'account', page: 'profile', anchor: 'how-you-work' })}>{t('How you work')}</Button>} />
+        control={<Button size="sm" variant="secondary" onClick={() => navigate({ view: 'settings', section: 'general', page: 'features', anchor: 'goals' })}>{t('Manage features')}</Button>} />
     </PageBody>
   )
 }

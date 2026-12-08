@@ -108,6 +108,10 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       // daily-notes: one note per day.
       page({ id: 'notes', label: msg('Notes'), icon: 'notebook-pen', help: 'settings/notes' }),
       page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
+      page({
+        id: 'features', label: msg('Features'), icon: 'sliders-horizontal', help: 'settings/general',
+        anchors: ['habits', 'time-sectors', 'objectives', 'energy-levels', 'billing', 'billing-snippets', 'unlinked-mentions', 'formatting-button'],
+      }),
     ]),
   },
   {
