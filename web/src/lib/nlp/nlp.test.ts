@@ -169,8 +169,10 @@ describe('vocabularies', () => {
 
   it('every vocabulary defines the same keys and table shapes', () => {
     const shape = (v: object) => Object.keys(v).sort()
-    // Optional grammar switches default to false; required vocabulary tables stay identical.
-    const vocabShape = (v: object) => shape({ dottedIntervalCounts: false, bareWeekdaysAfterWeeks: false, ...v })
+    // Optional grammar switches default to false/empty; required vocabulary tables stay identical.
+    const vocabShape = (v: object) => shape({
+      dottedIntervalCounts: false, bareWeekdaysAfterWeeks: false, cardinalMonthDays: false, monthDayAfter: [], ...v,
+    })
     const reference = vocabShape(VOCABULARIES.en)
     for (const code of codes) {
       const v = VOCABULARIES[code]

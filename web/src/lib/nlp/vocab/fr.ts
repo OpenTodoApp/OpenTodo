@@ -78,6 +78,7 @@ export const fr: Vocabulary = {
   everyOther: ['tous les deux', 'toutes les deux'],
   everyOtherAround: { before: ['un', 'une'], after: ['sur deux'] },
   weekOnWords: ['le'],
+  cardinalMonthDays: true,
   repeatWords: ['et répéter', 'et répète', 'répéter', 'répète', 'et ensuite', 'ensuite', 'et puis', 'puis', 'et'],
   startWords: ['à partir de', 'à partir du', 'dès', 'dès le', 'en commençant', 'commençant'],
   monthTextBefore: ['depuis', 'de', 'du', 'des'],
