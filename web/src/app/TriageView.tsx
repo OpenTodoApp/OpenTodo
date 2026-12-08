@@ -9,7 +9,7 @@ import { useWithMethod } from './help/MethodLink'
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { ComboboxPanel, DESKTOP_HEADER_QUERY, EmptyState, Icon, Notice, PageBody, PageHeader, Dialog, useMediaQuery } from '../ui'
 import { formatDate, formatDueLong, logicalToday } from '../lib/dates'
-import { useAllLabels, useMemberships, useProjects, useReminderRows } from '../lib/localData'
+import { useAllLabels, useMemberships, useProjects, useReminderRows, useSubtasks } from '../lib/localData'
 import { itemKeywords, projectSource, type PickerItem } from '../lib/pickerSources'
 import { moveTaskAcrossScopes } from '../lib/ops'
 import { useMe } from '../lib/sharing'
@@ -152,7 +152,30 @@ function Card({ task, n, total, projects, labels, swipe, onComplete, onSchedule,
         </p>
       )}
       {task.description?.trim() && <div className="mt-3 text-body"><Markdown source={task.description} /></div>}
+      <OpenSubtasks taskId={task.id} />
     </section>
+  )
+}
+
+/** The subtasks shown on the card (triage-decision-groups D3). */
+const SUBTASKS_SHOWN = 5
+
+/** The task's open subtasks under the notes, read-only: enough to tell a task from a project. */
+function OpenSubtasks({ taskId }: { taskId: string }) {
+  const open = useSubtasks(taskId).filter((s) => s.completed_at === null)
+  if (open.length === 0) return null
+  const more = open.length - SUBTASKS_SHOWN
+  return (
+    <ul className="mt-3 flex flex-col gap-1 text-body text-default" data-triage-subtasks>
+      {open.slice(0, SUBTASKS_SHOWN).map((s) => (
+        <li key={s.id} dir="auto" className="flex items-baseline gap-2.5" data-triage-subtask={s.id}>
+          {/* A bullet, not a circle: nothing here can be ticked. */}
+          <span aria-hidden className="size-1.5 shrink-0 -translate-y-0.5 rounded-full bg-current text-faint" />
+          <span className="user-text min-w-0">{s.title || t('Untitled')}</span>
+        </li>
+      ))}
+      {more > 0 && <li className="ps-4 text-meta text-muted" data-triage-subtasks-more>{t('and {n} more', { n: more })}</li>}
+    </ul>
   )
 }
 
@@ -335,17 +358,18 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
   // Back from the panel: the card takes the focus again.
   useEffect(() => { if (!openId) card.current?.focus() }, [openId])
 
+  // In the wide row's order: When, Where, Done, then the walk (triage-decision-groups D1).
   const bar: Decision[] = task ? [
-    { key: 'today', hint: 't', label: t('Today'), run: () => void decide('today') },
-    { key: 'schedule', hint: 's', label: t('Schedule'), run: () => setPicker('schedule') },
-    { key: 'move', hint: 'm', label: t('Move'), run: () => setPicker('move') },
-    { key: 'delegate', hint: 'a', label: t('Delegate'), run: () => setPicker('delegate'), disabled: delegates.length === 0 },
-    { key: 'labels', hint: 'l', label: t('Labels'), run: () => setPicker('labels') },
-    { key: 'someday', hint: 'y', label: t('Someday'), run: () => void decide('someday') },
-    { key: 'complete', hint: 'c', label: t('Complete'), run: () => void decide('complete') },
-    { key: 'trash', hint: 'Del', label: t('Trash'), run: () => void decide('trash') },
-    { key: 'skip', hint: 'j', label: t('Skip'), run: () => void decide('skip') },
-    { key: 'back', hint: 'k', label: t('Back'), run: () => setState((s) => (s ? back(s) : s)), disabled: !state || state.index === 0 },
+    { key: 'today', group: 'when', hint: 't', label: t('Today'), run: () => void decide('today') },
+    { key: 'schedule', group: 'when', hint: 's', label: t('Schedule'), run: () => setPicker('schedule') },
+    { key: 'someday', group: 'when', hint: 'y', label: t('Someday'), run: () => void decide('someday') },
+    { key: 'move', group: 'where', hint: 'm', label: t('Move'), run: () => setPicker('move') },
+    { key: 'labels', group: 'where', hint: 'l', label: t('Labels'), run: () => setPicker('labels') },
+    { key: 'delegate', group: 'where', hint: 'a', label: t('Delegate'), run: () => setPicker('delegate'), disabled: delegates.length === 0 },
+    { key: 'complete', group: 'done', hint: 'c', label: t('Complete'), run: () => void decide('complete') },
+    { key: 'trash', group: 'done', hint: 'Del', label: t('Trash'), run: () => void decide('trash') },
+    { key: 'back', group: 'walk', hint: 'k', label: t('Back'), run: () => setState((s) => (s ? back(s) : s)), disabled: !state || state.index === 0 },
+    { key: 'skip', group: 'walk', hint: 'j', label: t('Skip'), run: () => void decide('skip') },
   ] : []
 
   const body = (
