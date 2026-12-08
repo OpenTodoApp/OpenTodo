@@ -10,7 +10,7 @@ import { setFocusStyle } from '../../lib/bento'
 import { db } from '../../lib/db'
 import { createTask, mutate, resetDeviceId } from '../../lib/ops'
 import type { Task, User } from '../../lib/types'
-import { click, render, waitFor } from '../../ui/test-utils'
+import { click, render, type, waitFor } from '../../ui/test-utils'
 import { bulkMenuGroups } from '../bulk/BulkActions'
 import { bulkToast } from '../bulk/toastStore'
 import { flatItems } from '../../ui'
@@ -18,7 +18,7 @@ import { undoToast } from '../bulk/UndoToast'
 import { resetPanel, setPanelTaskId } from '../panel'
 import { navigate } from '../router'
 import { Shell } from '../Shell'
-import { focusCandidates } from './FocusPicker'
+import FocusPicker, { focusCandidates } from './FocusPicker'
 import { focusMenuState } from './focusRequest'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
@@ -152,5 +152,49 @@ describe('Picker candidates', () => {
   it('a task assigned to someone else is not among today\'s', () => {
     const list = focusCandidates([t('theirs', { due: { date: TODAY }, assignee_id: 'ana' }), t('mine', { due: { date: TODAY }, assignee_id: 'me' })], new Set(), [], TODAY, null, 'me')
     expect(list.map((x) => `${x.today ? 'T' : 'O'}:${x.task.id}`)).toEqual(['T:mine', 'O:theirs'])
+  })
+
+  it('nests subtasks under their parent within the same group, keeping orphan subtasks at root', () => {
+    const tasks = [
+      t('parent', { title: 'Parent task', due: { date: TODAY }, estimate_minutes: 120 }),
+      t('child-fit', { title: 'Quick child', parent_id: 'parent', due: { date: TODAY }, estimate_minutes: 10 }),
+      t('grandchild', { title: 'Grandchild', parent_id: 'child-fit', due: { date: TODAY } }),
+      t('orphan', { title: 'Orphan', parent_id: 'focused-parent', due: { date: TODAY } }),
+      t('focused-parent', { title: 'Focused parent', due: { date: TODAY } }),
+    ]
+    const list = focusCandidates(tasks, new Set(), ['focused-parent'], TODAY, 'S')
+    expect(list.map((x) => ({ id: x.task.id, path: x.path }))).toEqual([
+      { id: 'orphan', path: [] },
+      { id: 'parent', path: [] },
+      { id: 'child-fit', path: ['Parent task'] },
+      { id: 'grandchild', path: ['Parent task', 'Quick child'] },
+    ])
+  })
+})
+
+describe('FocusPicker', () => {
+  it('shows only Today tasks on open with nested subtasks, and searches all tasks on input', async () => {
+    const parentId = await task('Prepare report', 60)
+    await task('Draft outline', 15, { parent_id: parentId })
+    await createTask({ title: 'Future task', due: { date: '2026-10-20' } })
+    const r = await render(<FocusPicker request={{ mode: 'task', slot: null }} onClose={() => {}} />)
+    await waitFor(() => !!q('[data-testid="focus-picker"] [role="option"]'), 'picker options')
+
+    const options = () => [...document.querySelectorAll<HTMLElement>('[data-testid="focus-picker"] [role="option"]')]
+    const headings = () => [...document.querySelectorAll<HTMLElement>('[data-testid="focus-picker"] li[role="presentation"]')].map((h) => h.textContent)
+
+    expect(headings()).toEqual(['Today'])
+    expect(options().map((o) => o.textContent)).toEqual(['Prepare report1h', 'Draft outline15m'])
+    expect(options()[0].style.paddingInlineStart).toBe('8px')
+    expect(options()[1].style.paddingInlineStart).toBe('24px')
+
+    const search = q<HTMLInputElement>('[data-testid="focus-picker"] input')!
+    await type(search, 'future')
+    await waitFor(() => options().length === 1 && options()[0].textContent === 'Future task', 'filtered other task')
+    expect(headings()).toEqual(['Other tasks'])
+
+    await type(search, 'outline')
+    await waitFor(() => options().length === 1 && options()[0].textContent === 'Draft outlinePrepare report', 'filtered subtask with parent context')
+    await r.unmount()
   })
 })
