@@ -109,4 +109,9 @@
         <item quantity="one">%d Aufgabe</item>
         <item quantity="other">%d Aufgaben</item>
     </plurals>
+    <string name="widget_theme_title">Widget-Darstellung</string>
+    <string name="widget_theme_label">Design</string>
+    <string name="widget_theme_system">System</string>
+    <string name="widget_theme_light">Hell</string>
+    <string name="widget_theme_dark">Dunkel</string>
 </resources>
