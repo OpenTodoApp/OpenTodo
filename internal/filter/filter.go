@@ -72,6 +72,8 @@ const (
 	tAssigned
 	// tSection is `section: name` (OpenSpec change section-filter).
 	tSection
+	// tRequest is `request: new|open|waiting|resolved|closed` (OpenSpec change desk-forms).
+	tRequest
 	tWord
 	tString
 )
@@ -104,6 +106,7 @@ var (
 	notesPrefix    = regexp.MustCompile(`(?i)^notes:`)
 	assignedPrefix = regexp.MustCompile(`(?i)^assigned:`)
 	sectionPrefix  = regexp.MustCompile(`(?i)^section:`)
+	requestPrefix  = regexp.MustCompile(`(?i)^request:`)
 	priorityWord   = regexp.MustCompile(`(?i)^p([1-4])$`)
 	anyPriority    = regexp.MustCompile(`^p\d+$`)
 	isoDate        = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
@@ -280,6 +283,20 @@ func energyText(text string, pos int) (string, error) {
 	return v, nil
 }
 
+// requestText accepts one of the five request statuses in any case, kept in
+// lower case (OpenSpec change desk-forms).
+func requestText(text string, pos int) (string, error) {
+	v := strings.ToLower(text)
+	if !slices.Contains(RequestStatuses, v) {
+		return "", fail(pos, "Request status must be new, open, waiting, resolved or closed at position %d", pos+1)
+	}
+	return v, nil
+}
+
+// RequestStatuses are the statuses of a desk request in workflow order
+// (desk-forms D2); the sync package holds the same list.
+var RequestStatuses = []string{"new", "open", "waiting", "resolved", "closed"}
+
 // sectorText accepts a relative word (`this week`, `next-month`) or an absolute
 // period (`2026-W44`), kept as the word ("this-week") or the period in upper
 // case (OpenSpec change time-sectors); anything else is refused naming it.
@@ -303,6 +320,7 @@ var prefixedTerms = []prefixedTerm{
 	{notesPrefix, "notes:", tNotes, needText(`Expected text after "notes:" at position %d`)},
 	{assignedPrefix, "assigned:", tAssigned, needText(`Expected a name after "assigned:" at position %d`)},
 	{sectionPrefix, "section:", tSection, needText(`Expected a section name after "section:" at position %d`)},
+	{requestPrefix, "request:", tRequest, requestText},
 }
 
 func prefixedTermOf(word string) (prefixedTerm, bool) {
@@ -315,7 +333,7 @@ func prefixedTermOf(word string) (prefixedTerm, bool) {
 }
 
 var (
-	simpleKeywords = map[string]bool{"overdue": true, "today": true, "tomorrow": true, "completed": true, "open": true, "subtask": true, "someday": true, "deferred": true, "evening": true, "morning": true, "afternoon": true, "blocked": true, "unblocked": true, "available": true, "habit": true, "recurring": true, "origin": true, "energy": true, "notes": true, "sector": true, "carried": true, "assigned": true, "unassigned": true, "billable": true}
+	simpleKeywords = map[string]bool{"overdue": true, "today": true, "tomorrow": true, "completed": true, "open": true, "subtask": true, "someday": true, "deferred": true, "evening": true, "morning": true, "afternoon": true, "blocked": true, "unblocked": true, "available": true, "habit": true, "recurring": true, "origin": true, "energy": true, "notes": true, "sector": true, "carried": true, "assigned": true, "unassigned": true, "billable": true, "request": true}
 	noKeywords     = map[string]bool{"date": true, "project": true, "labels": true, "time": true, "deadline": true, "start": true, "origin": true, "energy": true, "notes": true, "sector": true, "section": true}
 	weekdays       = map[string]bool{"sunday": true, "monday": true, "tuesday": true, "wednesday": true, "thursday": true, "friday": true, "saturday": true}
 )
@@ -466,6 +484,9 @@ func (p *parser) parseTerm(prev *token) (*Node, error) {
 	case tEnergy:
 		p.i++
 		return &Node{Kind: KindEnergy, Text: t.value}, nil
+	case tRequest:
+		p.i++
+		return &Node{Kind: KindRequest, Text: t.value}, nil
 	case tSector:
 		p.i++
 		return &Node{Kind: KindSector, Text: t.value}, nil

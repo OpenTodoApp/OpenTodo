@@ -60,7 +60,8 @@ func (p vectorPlace) Project(id string) string {
 	return p.def
 }
 func (p vectorPlace) Default() string     { return p.def }
-func (p vectorPlace) Owns(ws string) bool { return p.owned[ws] }
+func (p vectorPlace) Owns(ws string) bool { return ws == allWorkspaces || p.owned[ws] }
+func (p vectorPlace) Mine(id string) bool { return id != "" && !p.foreign[id] }
 
 // taskRow fills the defaults a materialised task row has.
 func taskRow(m map[string]json.RawMessage) Row {

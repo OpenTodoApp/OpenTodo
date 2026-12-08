@@ -29,7 +29,7 @@ Choose **Table** from the `/` menu. <kbd>Tab</kbd> moves to the next cell and ad
 
 ## Images
 
-Paste a screenshot, drop a picture, or choose **Image** from the `/` menu. The file becomes one of the task's [attachments](attachments.md) and shows where you put it. Select it to type a description for screen readers. A picture whose file was removed shows **Removed image**. Pasting a web address of a picture adds a link, never the picture: OpenTodo loads nothing from other sites. With end-to-end encryption the picture is decrypted on your device; on a locked device it reads **Encrypted image**.
+Paste a screenshot, drop a picture, or choose **Image** from the `/` menu. The file becomes one of the task's [attachments](attachments.md) and shows where you put it, in its own shape. Select it to describe it for screen readers. A picture whose file was removed shows **Removed image**. Pasting the web address of a picture adds a link: OpenTodo loads nothing from other sites. With end-to-end encryption the picture is decrypted on your device; on a locked device it reads **Encrypted image**.
 
 ## Mention someone
 

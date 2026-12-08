@@ -103,7 +103,7 @@ func (s *Service) Send(ctx context.Context, m Message) error {
 // records the refusal. Callers check it before creating a link they would
 // otherwise have to revoke (a new reset link revokes the earlier ones).
 func (s *Service) Limited(ctx context.Context, m Message) bool {
-	if s == nil || !s.limiter.Full(m.Kind, m.To) {
+	if s == nil || !s.limiter.full(m.Kind, m.To, m.Owner) {
 		return false
 	}
 	s.record(ctx, audit.EmailFailed(m.ActorID, m.UserID, string(m.Kind), m.To, audit.ReasonRateLimited))
@@ -158,7 +158,7 @@ func (s *Service) send(ctx context.Context, m Message, limited bool) error {
 			return ErrEncrypted
 		}
 	}
-	if limited && !s.limiter.Allow(m.Kind, m.To) {
+	if limited && !s.limiter.allow(m.Kind, m.To, m.Owner) {
 		fail(audit.ReasonRateLimited)
 		return ErrRateLimited
 	}

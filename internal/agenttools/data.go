@@ -15,7 +15,6 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/daypart"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/inbox"
-	"github.com/OpenTodoApp/opentodo/internal/location"
 	"github.com/OpenTodoApp/opentodo/internal/origin"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/timetrack"
@@ -437,6 +436,8 @@ type taskText struct {
 	Location *locationText `json:"location,omitempty"`
 	// BillingText is the text for the invoice (billable-tasks), when set.
 	BillingText string `json:"billing_text,omitempty"`
+	// Requester is who opened a desk request through a public form (desk-forms).
+	Requester *requesterText `json:"requester,omitempty"`
 }
 
 // locationText is the user-written part of a task's location.
@@ -564,6 +565,9 @@ type taskOut struct {
 	// (OpenSpec change urgency-sort): the score and its non-zero components.
 	Urgency      *float64        `json:"urgency,omitempty"`
 	UrgencyParts *[]urgency.Part `json:"urgency_parts,omitempty"`
+	// RequestStatus is a desk request's status (desk-forms); its requester is
+	// in untrusted_text.
+	RequestStatus *string `json:"request_status,omitempty"`
 }
 
 // render builds the assistant-facing view of a task, evaluating dates in loc
@@ -656,6 +660,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 	}
 	out.Blocked = snap.blockedNow(t)
 	snap.renderLocation(t, &out)
+	renderRequest(t, &out)
 	if d := taskDue(t); d != nil {
 		o := &dueOut{due: *d}
 		date, clock := localDue(d, loc)
@@ -679,15 +684,15 @@ type fieldOut struct {
 	// InheritedFrom is the id of the project above that defines the field,
 	// when it is inherited (inherited-custom-fields); empty for the project's own.
 	InheritedFrom string `json:"inherited_from,omitempty"`
-	// Workspace is the id of the workspace that defines the field, when it
-	// is a workspace field (workspace-fields); empty for a project's field.
+	// Workspace is the defining workspace's id (workspace-fields), "*" for a
+	// global field (global-fields); empty for a project's field.
 	Workspace string    `json:"workspace_id,omitempty"`
 	Untrusted fieldText `json:"untrusted_text"`
 }
 
-// fieldsFor lists the custom fields that apply to a project: its workspace's
-// fields (workspace-fields), then the live definitions of its ancestors,
-// farthest first, then its own (none for Inbox).
+// fieldsFor lists the custom fields that apply to a project: the global
+// fields (global-fields), its workspace's fields (workspace-fields), then the
+// live definitions of its ancestors, farthest first, then its own (none for Inbox).
 func (snap *snapshot) fieldsFor(pid string) []opsync.Entity {
 	if pid == "" {
 		return nil
@@ -1063,38 +1068,4 @@ func (a args) date(name string) (string, error) {
 		return "", argErr(name + ": must be a date in YYYY-MM-DD form")
 	}
 	return v, nil
-}
-
-// renderLocation fills a task's location: an encrypted one marks the task
-// encrypted and shows nothing; one linked to a live saved location shows that
-// location's current values (task-locations D2).
-func (snap *snapshot) renderLocation(t opsync.Entity, out *taskOut) {
-	v, ok := t["location"]
-	if !ok || string(v) == "null" {
-		return
-	}
-	if e2ee.IsCiphertextJSON(v) {
-		out.Encrypted = true
-		return
-	}
-	l, err := location.Decode(v)
-	if err != nil {
-		return
-	}
-	if pl, ok := snap.places[l.PlaceID]; ok && l.PlaceID != "" {
-		if name := plainOrEmpty(pl, "name"); name != "" {
-			l.Name = name
-		}
-		if addr := plainOrEmpty(pl, "address"); addr != "" {
-			l.Address = addr
-		}
-		if g, err := location.DecodeGeo(pl["geo"]); err == nil {
-			lat, lon := g.Lat, g.Lon
-			l.Lat, l.Lon = &lat, &lon
-		}
-	}
-	out.Location = &locationOut{Lat: l.Lat, Lon: l.Lon, PlaceID: l.PlaceID}
-	if l.Name != "" || l.Address != "" {
-		out.Untrusted.Location = &locationText{Name: l.Name, Address: l.Address}
-	}
 }

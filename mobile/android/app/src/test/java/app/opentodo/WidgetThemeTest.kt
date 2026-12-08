@@ -1,0 +1,30 @@
+package app.opentodo
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class WidgetThemeTest {
+    @Test fun parseDefaultsToSystem() {
+        assertEquals(WidgetTheme.SYSTEM, WidgetTheme.parse(null))
+        assertEquals(WidgetTheme.SYSTEM, WidgetTheme.parse(""))
+        assertEquals(WidgetTheme.SYSTEM, WidgetTheme.parse("unknown"))
+        assertEquals(WidgetTheme.SYSTEM, WidgetTheme.parse("system"))
+        assertEquals(WidgetTheme.LIGHT, WidgetTheme.parse("light"))
+        assertEquals(WidgetTheme.DARK, WidgetTheme.parse("dark"))
+    }
+
+    @Test fun systemHasNullPaletteAndLightDarkDiffer() {
+        assertNull(WidgetTheme.SYSTEM.palette())
+        val light = WidgetTheme.LIGHT.palette()
+        val dark = WidgetTheme.DARK.palette()
+        assertNotNull(light)
+        assertNotNull(dark)
+        assertNotEquals(light!!.backgroundRes, dark!!.backgroundRes)
+        assertNotEquals(light.text, dark.text)
+        assertNotEquals(light.muted, dark.muted)
+        assertNotEquals(light.accent, dark.accent)
+    }
+}

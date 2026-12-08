@@ -1,0 +1,9 @@
+Bestätige deine Anfrage
+
+Dies ist eine Bestätigung einer Anfrage von OpenTodo.
+
+Jemand hat mit dieser Adresse über ein Formular auf {{.Origin}} eine Anfrage gesendet. Um sie an das Team zu senden, öffne diesen Link:
+
+{{.Link}}
+
+Der Link läuft in {{.Expiry}} ab. Wenn du sie nicht gesendet hast, kannst du diese Nachricht ignorieren: Beim Team kommt nichts an.

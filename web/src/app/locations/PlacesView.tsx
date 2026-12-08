@@ -10,7 +10,7 @@ import { type ChangeEvent, type FormEvent, type KeyboardEvent, useEffect, useMem
 import { composing } from '../../lib/composeKey'
 import { useOpenTasks } from '../../lib/liveTasks'
 import {
-  createPlace, deletePlace, formatCoordinates, geoOf, linkedPlaceId, parseCoordinates, placeEncrypted, reorderPlaces, reverseAddress,
+  createPlace, deletePlace, formatCoordinates, geoOf, linkedPlaceId, parseCoordinates, placeEncrypted, placeManaged, reorderPlaces, reverseAddress,
   round6, updatePlace, useLocationReminders, useMapsOn,
 } from '../../lib/locations'
 import type { Geo, Place } from '../../lib/types'
@@ -157,6 +157,9 @@ function PlaceRow({ place, count, index, total, order, split, selected, onSelect
   const [editing, setEditing] = useState(false)
   const confirm = useConfirm()
   const encrypted = placeEncrypted(place)
+  // A Home Assistant zone is changed there; here it can only be reordered (home-assistant-zones D4).
+  const managed = placeManaged(place)
+  const managedReason = t('Change it in Home Assistant.')
   const name = encrypted ? t('Encrypted') : place.name || t('Untitled location')
   const open = () => navigate({ view: 'place', id: place.id })
   const move = (to: number) => {
@@ -167,12 +170,12 @@ function PlaceRow({ place, count, index, total, order, split, selected, onSelect
   }
   const groups: ActionGroup[] = [
     { items: [
-      { kind: 'action', id: 'edit', label: t('Edit…'), icon: 'pencil', disabled: encrypted, reason: t('Unlock encryption on this device to edit it.'), onSelect: () => setEditing(true) },
+      { kind: 'action', id: 'edit', label: t('Edit…'), icon: 'pencil', disabled: encrypted || managed, reason: managed ? managedReason : t('Unlock encryption on this device to edit it.'), onSelect: () => setEditing(true) },
       { kind: 'action', id: 'up', label: t('Move up'), icon: 'arrow-up', disabled: index === 0, onSelect: () => move(index - 1) },
       { kind: 'action', id: 'down', label: t('Move down'), icon: 'arrow-down', disabled: index === total - 1, onSelect: () => move(index + 1) },
     ] },
     { items: [
-      { kind: 'confirm', id: 'delete', label: t('Delete location'), icon: 'trash-2', tone: 'danger', confirm: {
+      { kind: 'confirm', id: 'delete', label: t('Delete location'), icon: 'trash-2', tone: 'danger', disabled: managed, reason: managedReason, confirm: {
         title: t('Delete “{name}”?', { name }),
         body: count > 0
           ? t('{n, plural, one {# task keeps showing this location as it was set.} other {# tasks keep showing this location as it was set.}}', { n: count })
@@ -257,6 +260,8 @@ export function PlacesView() {
     return out
   }, [reminders, openTasks, geos])
   const order = places.map((p) => p.id)
+  // A Home Assistant zone's pin does not drag (home-assistant-zones D4).
+  const selectedManaged = places.some((p) => p.id === selected && placeManaged(p))
 
   // A selection whose place is gone (deleted here or on another device) is dropped. A place just
   // added is selected before the live list holds it, so only a place that was listed counts.
@@ -318,7 +323,7 @@ export function PlacesView() {
         <div className="flex min-h-0 flex-1 gap-4 -me-page-gutter">
           <div className="-ms-2 w-80 shrink-0 overflow-y-auto ps-2 pe-1 pb-page-gutter" data-places-list>{list}</div>
           <LocationMap label={t('Map of your locations')} points={points} circles={circles} selected={selected} draft={draft}
-            onSelect={select} onPick={pick} onMove={(id, geo) => act(updatePlace(id, { geo }))} onUnavailable={() => setFailed(true)}
+            onSelect={select} onPick={pick} onMove={selectedManaged ? undefined : (id, geo) => act(updatePlace(id, { geo }))} onUnavailable={() => setFailed(true)}
             className="min-w-0 flex-1 overflow-hidden rounded-ss-card" />
         </div>
       </PageBody>

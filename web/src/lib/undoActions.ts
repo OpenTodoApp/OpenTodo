@@ -27,6 +27,7 @@ import { labelKey } from './labels'
 import { descendants } from './tree'
 import { dayPartFields, dayPartName, dayPartOf, doOnPatch, type DayPart, type DoOnChoice } from './dayParts'
 import { energyName, type Energy } from './energy'
+import { isRequest, isRequestStatus, requestStatusName, type RequestStatus } from './requests'
 import { sectorPatch } from './sectorWrites'
 import { planDayDrop } from './dayDrop'
 import { planSortProjects, planTaskMove, planTaskStep, planTasksMove, type Step, type TaskTarget } from './move'
@@ -425,6 +426,11 @@ export async function dropUndoable(target: string, ids: readonly string[]): Prom
     if (part === 'none') return dayPartUndoable(ids, null)
     return part === 'morning' || part === 'afternoon' || part === 'evening' ? dayPartUndoable(ids, part) : null
   }
+  // A desk board's status columns (desk-forms D2).
+  if (target.startsWith('request:')) {
+    const status = target.slice('request:'.length)
+    return isRequestStatus(status) ? requestStatusUndoable(ids, status) : null
+  }
   // Upcoming's day groups (upcoming-drag).
   if (target.startsWith('day:')) {
     const date = target.slice('day:'.length)
@@ -624,6 +630,15 @@ export async function dayPartUndoable(ids: readonly string[], part: DayPart | nu
     .map((task) => ({ entity: 'task', entityId: task.id, patch: { ...fields } }))
   if (!changes.length) return { entry: null, label: '' }
   return apply(changes, movedTo(part))
+}
+
+/** Set the status of the requests among `ids` (a board column, the status menu): one step with Undo, named after the status. */
+export async function requestStatusUndoable(ids: readonly string[], status: RequestStatus): Promise<UndoableResult> {
+  const { tasks } = await readTicked(ids)
+  const changes: Change[] = tasks.filter((task) => isRequest(task) && task.request_status !== status)
+    .map((task) => ({ entity: 'task', entityId: task.id, patch: { request_status: status } }))
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, t('Moved to {target}', { target: requestStatusName(status) }))
 }
 
 /**

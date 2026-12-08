@@ -208,11 +208,15 @@ The client SHALL offer a per-device switch "Single-key shortcuts" in Settings â†
 - **THEN** pressing `q` opens the quick add
 
 ### Requirement: Go keys choose the sidebar space
-The go sequences SHALL show the sidebar space of the screen they open (`app-shell` "Sidebar spaces"): `g e` SHALL open Notes and show the Notes space, and every `g` sequence that opens a task screen (Inbox, Today, Upcoming, the calendar, a method view, Labels, Views, All projects and the others) SHALL show the Tasks space; `g s`, `g ?` and the other sequences that open a neutral screen SHALL keep the space as it was. No key SHALL be added or moved for the spaces: `g n` stays Go to Anytime. The `?` sheet and the keyboard guide SHALL describe `g e` as opening Notes with the Notes sidebar, generated from the registry. The space is device state, so the keys work offline and nothing is sent or converged.
+The go sequences SHALL show the sidebar space of the screen they open (`app-shell` "Sidebar spaces"): `g e` SHALL open Notes and show the Notes space, `g` then `Shift+H` SHALL open Habits and show the Habits space, and every `g` sequence that opens a task screen (Inbox, Today, Upcoming, the calendar, a method view, Labels, Views, All projects and the others) SHALL show the Tasks space; `g s`, `g ?` and the other sequences that open a neutral screen SHALL keep the space as it was. No key SHALL be added or moved for the spaces: `g n` stays Go to Anytime and `g h` stays Go to Updates. The `?` sheet and the keyboard guide SHALL describe `g e` as opening Notes with the Notes sidebar and `g` then `Shift+H` as opening Habits with the Habits sidebar, generated from the registry. The space is device state, so the keys work offline and nothing is sent or converged.
 
 #### Scenario: Into notes and back
 - **WHEN** the user in Today presses `g e`, then `g t`
 - **THEN** Notes opens with the Notes space in the sidebar, then Today opens with the Tasks space
+
+#### Scenario: Into habits
+- **WHEN** the user in Today presses `g` then `Shift+H`
+- **THEN** Habits opens with the Habits space in the sidebar
 
 #### Scenario: Settings in between
 - **WHEN** the user in the Notes space presses `g s`
@@ -364,3 +368,14 @@ A screen SHALL NOT print a sentence, footer or badge whose purpose is to teach k
 #### Scenario: Daily check
 - **WHEN** the user opens the Daily check at 390 px or 1280 px
 - **THEN** no sentence about `f`, `c` or Enter is printed above the groups
+
+### Requirement: One key for the quick add popup
+`Shift+Q` SHALL open the command bar in Add mode on every screen outside a text field and an open dialog, including list screens that have their own quick add, where `q` keeps focusing that quick add. The task SHALL take the screen's defaults as in "Add mode". A screen that binds `Shift+Q` itself (the Notes page's note from a template) SHALL keep it. The key SHALL be listed under Everywhere in Help â†’ Keyboard shortcuts.
+
+#### Scenario: From Today
+- **WHEN** the user is on Today, outside a text field, and presses `Shift+Q`
+- **THEN** the command bar opens in Add mode with focus in its field, and a task added there is due today
+
+#### Scenario: Notes keep their key
+- **WHEN** the user presses `Shift+Q` on the Notes page
+- **THEN** a new note from a template starts, as before

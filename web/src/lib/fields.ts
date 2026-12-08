@@ -1,5 +1,5 @@
-// Custom fields (OpenSpec `custom-fields`): definitions per project or per
-// workspace (`workspace-fields`), typed values
+// Custom fields (OpenSpec `custom-fields`): definitions per project, per
+// workspace (`workspace-fields`) or for every project (`global-fields`), typed values
 // on tasks. Definitions are `field` entities written through mutate()/mutateMany()
 // like sections (design D1); values are `fields.<id>` ops on the task, written as
 // a partial `fields` map that mutateMany unfolds (design D2). Everything here is
@@ -8,7 +8,7 @@ import { db } from './db'
 import { formatDate, type ResolvedDateTime, currentDateTime } from './dates'
 import { mutate, mutateMany, type Change } from './ops'
 import { planStep, positionAtEnd } from './ordering'
-import { applicableFields, fieldDescendants, fieldPlace, fieldWorkspace, isWorkspaceField, liveFields, workspaceFields, type FieldPlacement } from './fieldTree'
+import { ALL_WORKSPACES, applicableFields, fieldDescendants, fieldPlace, fieldWorkspace, isGlobalField, isWorkspaceField, liveFields, workspaceFields, type FieldPlacement } from './fieldTree'
 import type { FieldDef, FieldType, FieldValue, Project, Task, Workspace } from './types'
 import { Partition, workspaceLabel } from './workspaces'
 import { currentLocale, t, msg, translatedList } from './i18n'
@@ -205,10 +205,18 @@ export async function workspaceFieldsOf(workspaceId: string): Promise<FieldDef[]
   return workspaceFields(workspaceId, tree.place, tree.defs)
 }
 
-/** The live projects of one workspace. */
+/** The live projects of one workspace; for ALL_WORKSPACES, every project of the person's own (global-fields D2). */
 function projectsOf(workspaceId: string, tree: FieldTree): Project[] {
+  if (workspaceId === ALL_WORKSPACES) return tree.projects.filter((p) => tree.place.mine(p.id))
   return tree.projects.filter((p) => tree.place.project(p.id) === workspaceId)
 }
+
+/** The workspaces the person owns, whose fields a global field's name must not take. */
+function ownedWorkspaces(tree: FieldTree): Workspace[] {
+  return tree.workspaces.filter((w) => tree.place.owns(w.id))
+}
+
+const everyProjectClash = (name: string) => new FieldError(t('“{name}” is already a field of every project.', { name }))
 
 const sameName = (d: FieldDef, key: string) => d.name.trim().toLocaleLowerCase() === key
 
@@ -224,6 +232,7 @@ function checkName(name: string, projectId: string, tree: FieldTree, exceptId?: 
   const nameOf = (pid: string) => tree.projects.find((p) => p.id === pid)?.name ?? ''
   for (const d of applicableFields(projectId, tree.projects, tree.defs, tree.place)) {
     if (d.id === exceptId || !sameName(d, key)) continue
+    if (isGlobalField(d)) throw everyProjectClash(trimmed)
     if (isWorkspaceField(d)) {
       const ws = tree.workspaces.find((w) => w.id === fieldWorkspace(d, tree.place))
       throw new FieldError(t('This project already has a field named “{name}” from “{workspace}”.', { name: trimmed, workspace: ws ? workspaceLabel(ws.name, ws.default) : '' }))
@@ -249,14 +258,22 @@ function nameShape(name: string): string {
 
 /**
  * A workspace field's name (workspace-fields "Names and limits across a
- * workspace"): unique, ignoring case, among the workspace's fields and the own
- * fields of every project in it.
+ * workspace"): unique, ignoring case, among the workspace's fields, the global
+ * fields and the own fields of every project in it. A global field's
+ * (global-fields D3): among the global fields, the fields of every workspace
+ * the person owns and the own fields of every project of theirs.
  */
 function checkWorkspaceName(name: string, workspaceId: string, tree: FieldTree, exceptId?: string): string {
   const trimmed = nameShape(name)
   const key = trimmed.toLocaleLowerCase()
-  if (workspaceFields(workspaceId, tree.place, tree.defs).some((d) => d.id !== exceptId && sameName(d, key))) {
+  const clash = (ws: string) => workspaceFields(ws, tree.place, tree.defs).some((d) => d.id !== exceptId && sameName(d, key))
+  if (clash(ALL_WORKSPACES)) throw everyProjectClash(trimmed)
+  if (workspaceId !== ALL_WORKSPACES && clash(workspaceId)) {
     throw new FieldError(t('This workspace already has a field named “{name}”.', { name: trimmed }))
+  }
+  if (workspaceId === ALL_WORKSPACES) {
+    const ws = ownedWorkspaces(tree).find((w) => clash(w.id))
+    if (ws) throw new FieldError(t('The workspace “{workspace}” already has a field named “{name}”.', { name: trimmed, workspace: workspaceLabel(ws.name, ws.default) }))
   }
   for (const p of projectsOf(workspaceId, tree)) {
     if (liveFields(p.id, tree.defs).some((d) => d.id !== exceptId && sameName(d, key))) {
@@ -271,9 +288,10 @@ function checkOwner(workspaceId: string, tree: FieldTree): void {
   if (!tree.place.owns(workspaceId)) throw new FieldError(t('Only the workspace’s owner can change its fields.'))
 }
 
-/** The 30-field limit counts a workspace's fields on every project of the workspace. */
+/** The 30-field limit counts a workspace's fields, and the global ones, on every project of the workspace. */
 function checkWorkspaceLimit(workspaceId: string, tree: FieldTree): void {
-  if (workspaceFields(workspaceId, tree.place, tree.defs).length >= MAX_FIELDS) throw new FieldError(t('A workspace can have at most {n} fields.', { n: MAX_FIELDS }))
+  const global = workspaceId === ALL_WORKSPACES ? 0 : workspaceFields(ALL_WORKSPACES, tree.place, tree.defs).length
+  if (global + workspaceFields(workspaceId, tree.place, tree.defs).length >= MAX_FIELDS) throw new FieldError(t('A workspace can have at most {n} fields.', { n: MAX_FIELDS }))
   for (const p of projectsOf(workspaceId, tree)) {
     if (applicableFields(p.id, tree.projects, tree.defs, tree.place).length >= MAX_FIELDS) {
       throw new FieldError(t('The project “{project}” would have more than {n} fields.', { n: MAX_FIELDS, project: p.name }))
@@ -337,6 +355,11 @@ export async function createWorkspaceField(workspace: Pick<Workspace, 'id' | 'de
   return id
 }
 
+/** Add a field for every project of the person (global-fields D1): a workspace field of ALL_WORKSPACES. Returns its id. */
+export function createGlobalField(input: { name: string; type: FieldType; options?: string }): Promise<string> {
+  return createWorkspaceField({ id: ALL_WORKSPACES, default: false }, input)
+}
+
 export async function renameField(id: string, name: string): Promise<void> {
   const def = await db.fields.get(id)
   if (!def || def.deleted_at) return
@@ -392,7 +415,7 @@ export async function reorderField(id: string, delta: -1 | 1 | 'top' | 'bottom')
   return true
 }
 
-export { fieldDescendants, fieldWorkspace, isWorkspaceField, liveFields, workspaceFields } from './fieldTree'
+export { ALL_WORKSPACES, fieldDescendants, fieldWorkspace, isGlobalField, isWorkspaceField, liveFields, workspaceFields } from './fieldTree'
 
 /** Set one value of a task (null clears); one `fields.<id>` op, nothing else touched. */
 export async function setFieldValue(taskId: string, defId: string, value: FieldValue): Promise<void> {

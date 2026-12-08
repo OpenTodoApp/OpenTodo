@@ -13,7 +13,7 @@ import { useUserPrefsRow } from '../../lib/localData'
 import { cardCopy, rowCopy } from '../../lib/settingsCopy'
 import { useMethodMode } from '../../lib/method/mode'
 import { openStartGuide } from '../../lib/startGuide'
-import { firstRunDone, formattingButtonOn, setFormattingButton } from '../../lib/userPrefs'
+import { firstRunDone, formattingButtonOn, setFormattingButton, setUnlinkedMentions, unlinkedMentionsOn } from '../../lib/userPrefs'
 import { readBentoOrder, readFocusStyle, setBentoOrder, setFocusStyle, type BentoOrder, type FocusStyle } from '../../lib/bento'
 import { energyLevelsOn, setEnergyLevels } from '../../lib/energy'
 import { billingOn, setBilling } from '../../lib/billing'
@@ -63,7 +63,7 @@ function HabitsRow() {
   const [said, setSaid] = useState(false)
   return (
     <SettingRow {...rowCopy('how-you-work', 'habits')} id="habits" htmlFor="habits-switch"
-      status={said && on ? <span data-habits-on-note>{t('Habits is in the sidebar under More.')} <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button></span> : null}
+      status={said && on ? <span data-habits-on-note>{t('Habits has its own space in the sidebar.')} <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button></span> : null}
       control={<span data-habits-switch><Switch id="habits-switch" checked={on} onChange={(v) => { setSaid(v); act(setHabitsOn(v)) }} label={t('Habits')} hideLabel /></span>} />
   )
 }
@@ -96,6 +96,9 @@ export function HowYouWorkSection() {
       <SettingRow {...rowCopy('how-you-work', 'billing')} id="billing" htmlFor="billing-switch"
         control={<span data-billing-switch><Switch id="billing-switch" checked={billingOn(prefs)} onChange={(on) => act(setBilling(on))} label={t('Billing')} hideLabel /></span>} />
       {billingOn(prefs) && <BillingSnippetsRow stored={prefs?.billing_snippets ?? ''} />}
+      {/* On by default; off hides the folded Unlinked mentions line, never a link (GitHub issue #2246). */}
+      <SettingRow {...rowCopy('how-you-work', 'unlinked')} id="unlinked-mentions" htmlFor="unlinked-mentions-switch"
+        control={<span data-unlinked-mentions-switch><Switch id="unlinked-mentions-switch" checked={unlinkedMentionsOn(prefs)} onChange={(on) => act(setUnlinkedMentions(on))} label={t('Unlinked mentions')} hideLabel /></span>} />
       {/* On by default; off hides the Formatting toggle of notes and comments on a computer (notes-toolbar-desktop D4). */}
       <SettingRow {...rowCopy('how-you-work', 'formatting')} id="formatting-button" htmlFor="formatting-button-switch"
         control={<span data-formatting-button-switch><Switch id="formatting-button-switch" checked={formattingButtonOn(prefs)} onChange={(on) => act(setFormattingButton(on))} label={t('Formatting button')} hideLabel /></span>} />

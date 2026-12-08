@@ -19,7 +19,7 @@ export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?:
   const { task, readOnly, userId } = props
   const { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add } = useTaskFacts(props)
   const row = (f: Fact) => {
-    const fixed = readOnly || (f.id === 'origin' && parts.get('origin')?.fixed)
+    const fixed = readOnly || f.fixed || (f.id === 'origin' && parts.get('origin')?.fixed)
     const content = f.value ?? f.empty
     const cls = `flex min-h-8 min-w-0 items-center gap-2 rounded-control px-1.5 text-start text-body ${f.value === null ? 'text-faint' : f.tone ?? 'text-default'}`
     return (

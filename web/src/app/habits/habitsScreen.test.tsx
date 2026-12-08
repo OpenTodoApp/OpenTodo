@@ -335,3 +335,21 @@ describe('Habits off (task 3.2)', () => {
     expect((await db.tasks.get(occurrenceId(read, '2026-11-11')))!.completed_at).not.toBeNull()
   })
 })
+
+describe('Go keys choose the sidebar space (habits-space 3.2)', () => {
+  it('Into habits: g then Shift+H opens Habits with the Habits space in the sidebar', async () => {
+    window.matchMedia = ((media: string) => ({ matches: media.includes('min-width') || media.includes('pointer: fine'), media, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => true })) as typeof window.matchMedia
+    const read = await habit('Read', 'every day', '2026-11-11', { evening: true })
+    await setHabitsOn(true)
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const segment = (id: string) => document.querySelector(`[data-space-switch] [data-segment="${id}"]`)
+    await waitFor(() => segment('tasks')?.getAttribute('aria-checked') === 'true', 'the Tasks space')
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    await key(document, 'g')
+    await key(document, 'H', { shiftKey: true })
+    await waitFor(() => location.pathname === '/habits', 'Habits open')
+    await waitFor(() => segment('habits')?.getAttribute('aria-checked') === 'true' && !!document.querySelector(`[data-space-habit="${read}"]`), 'the Habits space')
+    await r.unmount()
+  })
+})

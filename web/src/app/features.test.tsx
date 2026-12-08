@@ -92,7 +92,7 @@ describe('featureOn', () => {
 })
 
 describe('nothing of a feature that is off stays visible', () => {
-  const more = (on: ReturnType<typeof allBut>) => moreEntriesOf({ shared: true, reviewDot: null, reviewText: '', unreadBadge: null, unreadTotal: 0, ask: true, habits: true, on })
+  const more = (on: ReturnType<typeof allBut>) => moreEntriesOf({ shared: true, reviewDot: null, reviewText: '', unreadBadge: null, unreadTotal: 0, ask: true, on })
   const seenOn = new Set(more(allBut(null)).map((m) => ROUTE_FEATURES[m.route.view]))
   // Today with a limit: the selected task's slot command, a Today slot that no feature gates.
   const withSlot = (features: PaletteContext['features']) => ({ ...ctx(features), slot: 'waiting' as const })
@@ -111,7 +111,9 @@ describe('nothing of a feature that is off stays visible', () => {
   })
 
   it('offers the gated destinations and commands while everything is on', () => {
-    for (const f of ['habits', 'focus', 'routines', 'reviews', 'locations'] as const) expect(seenOn.has(f)).toBe(true)
+    // Notes and Habits are sidebar spaces, not More destinations (notes-space D4, habits-space D6).
+    for (const f of ['focus', 'routines', 'reviews', 'locations'] as const) expect(seenOn.has(f)).toBe(true)
+    expect(seenOn.has('habits')).toBe(false)
     const ids = commands(withSlot(allBut(null))).map((c) => c.id)
     for (const id of ['go:notes', 'go:daily-note', 'go:day', 'new:frame', 'go:habits', 'task:focus', 'go:rules', 'routine:run', 'go:review', 'go:stats', 'go:places', 'task:location', 'replan:day', 'note:run-routine']) {
       expect(ids).toContain(id)

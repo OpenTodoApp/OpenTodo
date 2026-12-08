@@ -223,6 +223,8 @@ export const InboxSplitEmpty: StoryObj = {
 export const InboxSplitSelected: StoryObj = {
   ...withSeed(() => seedInboxSources(true)),
   render: () => <Split><TaskListView route={{ view: 'inbox' }} userId={storyUser.id} userRole={storyUser.role} /></Split>,
+  // The selected task in the split differs after an in-place theme change.
+  tags: ['reload-per-theme'],
 }
 
 /** "Open tasks: In a side panel" (task-side-panel D1, D4): the account's choice, and the panel open on this device. */
@@ -246,4 +248,6 @@ export const TodaySidePanelEmpty: StoryObj = {
 export const ProjectSidePanelSelected: StoryObj = {
   ...withSeed(() => seedSidePanel(() => seedProjectWithSections(false), 'Review the homepage copy')),
   render: () => <Split><TaskListView route={{ view: 'project', id: seeded.website }} userId={storyUser.id} userRole={storyUser.role} /></Split>,
+  // The selected task in the side panel differs after an in-place theme change.
+  tags: ['reload-per-theme'],
 }

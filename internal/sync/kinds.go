@@ -162,6 +162,14 @@ const (
 	// design D1): 1 to MaxMemoryText characters after trimming, on one line, or
 	// an encrypted account's ciphertext string in its place.
 	kMemoryText
+	// kRequester is a desk request's requester (OpenSpec change desk-forms,
+	// design D1): null, ciphertext, or {name, email} checked in forms.go.
+	kRequester
+	// kFormFields is a request form's field list and kFormPresets its presets
+	// (desk-forms D3): whole values checked in forms.go; the field list may be
+	// ciphertext, the presets may be null.
+	kFormFields
+	kFormPresets
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -215,6 +223,9 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kObjectivePeriod: checkObjectivePeriod,
 	kRadius:          orNull(checkRadius),
 	kMemoryText:      checkMemoryText,
+	kRequester:       orNull(checkRequester),
+	kFormFields:      checkFormFields,
+	kFormPresets:     orNull(checkFormPresets),
 }
 
 // checkRadius accepts a whole number of metres from MinReminderRadius to

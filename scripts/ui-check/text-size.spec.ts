@@ -19,12 +19,17 @@ const STORIES = [
   { name: 'Settings → Appearance', id: 'settings-app-appearance--default', ready: '#appearance-text-size-select' },
 ]
 
-async function open(page: Page, id: string, ready: string, scale = LARGEST) {
-  await page.setViewportSize({ width: WIDTH, height: 740 })
-  await page.goto(storyPath(id, 'theme:light'))
+async function open(page: Page, id: string, ready: string, scale = LARGEST, locale = 'en', width = WIDTH) {
+  await page.setViewportSize({ width, height: 740 })
+  await page.goto(storyPath(id, `theme:light;locale:${locale}`))
   await page.locator(ready).first().waitFor()
   await waitForStory(page)
   // Once the story has settled, as the app's hook sets the scale after start.
+  await rescale(page, scale)
+}
+
+/** Set the text scale on a settled story and wait until the layout has settled at it. */
+async function rescale(page: Page, scale: number) {
   await page.evaluate((s) => { document.documentElement.style.setProperty('--ot-text-scale', String(s)) }, scale)
   await waitForStory(page)
   // Measure the settled layout: the new scale starts transitions sized in rem (the tab bar's
@@ -132,3 +137,27 @@ test(`at 100 % every English tab name is whole at ${WIDTH} px`, async ({ page })
   expect(tabs.map((t) => t.name)).toEqual(NAMES)
   expect(tabs.filter((t) => !t.fits || !t.inside).map((t) => t.name), 'every name is whole and in its tab').toEqual([])
 })
+
+// In every shipped language (GitHub issue 2213: Dutch "Vandaag" and "Binnenkort" ran into
+// each other on a phone): at the narrow phone widths, at 100 % and at the largest step, each
+// tab's name stays in its tab, wrapped at a space or ending in an ellipsis inside it.
+// One test per language and width: a test that loaded the story for all twelve languages
+// took about 40 s on CI, past the 30 s a test gets. Each test loads the story once, measures
+// at 100 %, then sets the largest step as `open` does after load and measures again.
+const LANGUAGES = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']
+for (const locale of LANGUAGES) for (const width of [360, 390]) {
+  test(`in ${locale} the tab names stay in their tabs at ${width} px, at 100 % and the largest text size`, async ({ page }) => {
+    const out: string[] = []
+    await open(page, 'screens-shell--list-only', '[data-tab-bar]', 1, locale, width)
+    for (const scale of [1, LARGEST]) {
+      if (scale !== 1) await rescale(page, scale)
+      const tabs = await tabNames(page)
+      expect(tabs, `${scale * 100} %: the four tab names are shown`).toHaveLength(4)
+      for (const t of tabs) {
+        if (!t.inside) out.push(`${scale * 100} %: ${t.name} runs out of its tab`)
+        else if (!t.fits && !t.clipped) out.push(`${scale * 100} %: ${t.name} spills instead of ending in an ellipsis`)
+      }
+    }
+    expect(out).toEqual([])
+  })
+}

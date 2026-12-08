@@ -1,0 +1,1 @@
+- **Today drawn natively in the Android app (Native screens, beta).** With Native screens on, Today is drawn by the app itself: the same tasks and words as the page, with swipes to complete and schedule, a hold for the menu, drag to reorder, and Undo. It opens straight to your day at launch; sheets such as the date picker and selection still come from the page.

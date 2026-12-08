@@ -1,5 +1,5 @@
 // One task on a phone list (OpenSpec change phone-ui-trial, "Phone task rows"): a
-// check with a 44 px target, the title on up to two lines, and one quiet line of
+// check with a 44 px target (the row is --phone-row tall: 48 px, 44 px in Compact; phone-row-density), the title on up to two lines, and one quiet line of
 // at most four facts. No grip, no row buttons: a tap opens the task, the check
 // completes it, and everything else is a swipe, a hold or the task's own page. In
 // a list it can be indented under its task with a fold, ticked in selection, and
@@ -7,6 +7,7 @@
 import type { HTMLAttributes, PointerEvent as ReactPointerEvent, ReactNode, Ref } from 'react'
 import { Icon, type IconName } from '../../ui'
 import { t } from '../../lib/i18n'
+import { PRIORITY_RING } from '../../lib/priority'
 
 /** A fact on the row's second line: a time, a project, a date. */
 export interface PhoneRowFact {
@@ -21,6 +22,8 @@ export interface PhoneRowFact {
 export interface PhoneRowModel {
   id: string
   title: string
+  /** The full title when `title` shows a web address short (inbox-row-polish D3): the open control's description. */
+  fullTitle?: string
   done?: boolean
   /** 1 is the highest, 4 none. */
   priority: 1 | 2 | 3 | 4
@@ -30,7 +33,6 @@ export interface PhoneRowModel {
 /** The row shows at most this many facts (the interface budget counts the check and the title too). */
 export const MAX_ROW_FACTS = 4
 
-const RING: Record<number, string> = { 1: 'border-p1', 2: 'border-p2', 3: 'border-p3', 4: 'border-input' }
 const TONE: Record<string, string> = { danger: 'text-danger', accent: 'text-accent' }
 
 /** What a swipe adds to the row: the gesture's start and the edge it uncovers (`useRowSwipe`). */
@@ -51,7 +53,7 @@ export interface PhoneRowFold {
 const INDENT_REM = 1.5
 const MAX_DEPTH = 3
 
-export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth = 0, fold, selecting = false, ticked = false, onTick, inline, attrs, overlay, lifted = false, mark, end, strike = true }: {
+export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth = 0, fold, selecting = false, ticked = false, onTick, inline, attrs, overlay, lifted = false, mark, end, strike = true, dim = false }: {
   row: PhoneRowModel
   /** A task the person may not change: the check is off. */
   readOnly?: boolean
@@ -79,6 +81,8 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
   end?: ReactNode
   /** A done title is struck through; Completed shows it muted without the strike (completed-view-review). */
   strike?: boolean
+  /** A muted title: a task scheduled out of the Inbox while it is on screen (inbox-scheduled-held D2). */
+  dim?: boolean
 }) {
   const facts = (row.facts ?? []).slice(0, MAX_ROW_FACTS)
   const tickable = selecting && !!onTick && !readOnly
@@ -90,11 +94,11 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
       className={`relative flex min-w-0 items-start ${ticked ? 'bg-accent-soft' : 'bg-surface'} ${swipe ? 'touch-pan-y' : ''} ${lifted ? 'z-[2] opacity-70 shadow-3' : ''}`}>
       {swipe?.layers}{overlay}
       {mark ? (
-        <span aria-hidden data-phone-mark className="flex h-14 w-12 shrink-0 items-center justify-center text-faint">{mark}</span>
+        <span aria-hidden data-phone-mark className="flex h-(--phone-row) w-12 shrink-0 items-center justify-center text-faint">{mark}</span>
       ) : selecting ? (
         <button type="button" role="checkbox" aria-checked={ticked} disabled={!tickable} aria-label={t('Select {title}', { title: row.title })}
           onClick={() => onTick?.(row.id)} data-phone-tick
-          className="press-selected flex h-14 w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-3 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
+          className="press-selected flex h-(--phone-row) w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-(--phone-row-pad) focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
           <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-md border-2 ${ticked ? 'border-transparent bg-accent text-on-accent' : 'border-input'} ${tickable ? '' : 'opacity-40'}`}>
             {ticked && <Icon name="check" size="xs" />}
           </span>
@@ -102,20 +106,20 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
       ) : (
         <button type="button" aria-pressed={!!row.done} disabled={readOnly} aria-label={row.done ? t('Reopen task') : t('Complete task')}
           onClick={() => onToggle(row.id)} data-phone-check
-          className="press-selected flex h-14 w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-3 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
-          <span aria-hidden data-check-mark className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${row.done ? 'border-transparent bg-faint text-on-accent' : RING[row.priority]}`}>
+          className="press-selected flex h-(--phone-row) w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-(--phone-row-pad) focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
+          <span aria-hidden data-check-mark className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${row.done ? 'border-transparent bg-faint text-on-accent' : PRIORITY_RING[row.priority]}`}>
             {row.done && <Icon name="check" size="xs" />}
           </span>
         </button>
       )}
-      {inline ? <div className="flex min-h-14 min-w-0 flex-1 items-center py-1 pe-2" data-phone-inline>{inline}</div> : (
-        <button type="button" onClick={() => (tickable ? onTick?.(row.id) : selecting ? undefined : onOpen(row.id))} data-phone-open data-row-open
-          className="press-selected flex min-h-14! min-w-0 flex-1 flex-col justify-center py-2 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
-          <span data-row-title className={`line-clamp-2 text-prose ${row.done ? (strike ? 'text-faint line-through' : 'text-muted') : 'text-strong'}`}>{row.title}</span>
+      {inline ? <div className="flex min-h-(--phone-row) min-w-0 flex-1 items-center py-1 pe-2" data-phone-inline>{inline}</div> : (
+        <button type="button" onClick={() => (tickable ? onTick?.(row.id) : selecting ? undefined : onOpen(row.id))} data-phone-open data-row-open aria-description={row.fullTitle}
+          className="press-selected flex min-h-(--phone-row)! min-w-0 flex-1 flex-col justify-center py-2 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
+          <span data-row-title className={`line-clamp-2 break-words text-prose ${row.done ? (strike ? 'text-faint line-through' : 'text-muted') : dim ? 'text-muted' : 'text-strong'}`}>{row.title}</span>
           {facts.length > 0 && (
             <span className="mt-0.5 flex min-w-0 items-center gap-x-2 text-meta text-muted" data-phone-facts>
               {facts.map((f) => (
-                <span key={f.id} data-fact={f.id} className={`inline-flex min-w-0 items-center gap-1 ${TONE[f.tone ?? ''] ?? ''} ${f.id === 'project' || facts.length === 1 ? 'shrink' : 'shrink-0'}`}>
+                <span key={f.id} data-fact={f.id} className={`inline-flex min-w-0 items-center gap-1 ${TONE[f.tone ?? ''] ?? ''} ${f.id === 'project' || f.id === 'labels' || facts.length === 1 ? 'shrink' : 'shrink-0'}`}>
                   {f.mark}
                   {f.icon && <Icon name={f.icon} size="xs" />}
                   <span className="truncate">{f.text}</span>
@@ -125,10 +129,10 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
           )}
         </button>
       )}
-      {end && <span className="flex h-14 shrink-0 items-center pe-1" data-phone-end>{end}</span>}
+      {end && <span className="flex h-(--phone-row) shrink-0 items-center pe-1" data-phone-end>{end}</span>}
       {fold && !inline && (
         <button type="button" aria-expanded={fold.open} aria-label={fold.open ? t('Collapse subtasks') : t('Expand subtasks')} onClick={fold.onToggle} data-phone-fold-row
-          className="press-selected flex h-14 w-11 shrink-0 items-center justify-center rounded-full bg-clip-content px-1.5 py-3 text-muted focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
+          className="press-selected flex h-(--phone-row) w-11 shrink-0 items-center justify-center rounded-full bg-clip-content px-1.5 py-(--phone-row-pad) text-muted focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
           <Icon name={fold.open ? 'chevron-down' : 'chevron-right'} size="sm" />
         </button>
       )}

@@ -1,0 +1,24 @@
+{
+  "description": "The today view (native-today-android D1): nothing due: the empty line, Close the day alone.",
+  "view": "today",
+  "data": "{\"view\":\"today\",\"title\":\"Today\",\"subtitle\":\"Thursday 22 October\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\"},\"menu\":[{\"id\":\"select\",\"label\":\"Select\",\"icon\":\"check-square\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"select\",\"view\":\"today\"}}],\"tiles\":[],\"cards\":[{\"kind\":\"close-day\",\"title\":\"Close the day\",\"end\":true,\"route\":\"/review/close\"}],\"sections\":[{\"id\":\"today\",\"rows\":[],\"reorderable\":true}],\"empty\":{\"title\":\"Nothing due today.\"},\"locked\":false}",
+  "expect": {
+    "locked": false,
+    "empty": "Nothing due today.",
+    "tiles": [],
+    "cards": [
+      "close-day"
+    ],
+    "sections": [
+      {
+        "id": "today",
+        "title": null,
+        "count": null,
+        "rows": 0,
+        "more": 0,
+        "folded": false,
+        "reorderable": true
+      }
+    ]
+  }
+}

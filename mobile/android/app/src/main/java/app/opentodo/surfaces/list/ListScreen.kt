@@ -1,0 +1,406 @@
+package app.opentodo.surfaces.list
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.opentodo.contract.ShellListCard
+import app.opentodo.contract.ShellListTile
+import app.opentodo.contract.ShellListTone
+import app.opentodo.contract.ShellRowAction
+import app.opentodo.contract.ShellRowView
+import app.opentodo.kit.Check
+import app.opentodo.kit.EmptyState
+import app.opentodo.kit.Gestures
+import app.opentodo.kit.Kit
+import app.opentodo.kit.GlyphIcon
+import app.opentodo.kit.Glyph
+import app.opentodo.kit.KitTextButton
+import app.opentodo.kit.PageGlow
+import app.opentodo.kit.PageHeader
+import app.opentodo.kit.PageTitle
+import app.opentodo.kit.PullToSync
+import app.opentodo.kit.RowAction
+import app.opentodo.kit.RowFact
+import app.opentodo.kit.RowModel
+import app.opentodo.kit.SectionHeader
+import app.opentodo.kit.Sheet
+import app.opentodo.kit.TaskRow
+import app.opentodo.kit.Tokens
+import app.opentodo.kit.UndoToast
+import app.opentodo.kit.rememberHaptics
+import app.opentodo.kit.rememberReducedMotion
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
+/**
+ * A native list (native-today-android D3, native-lists-android D6): the page header over the
+ * light (the accent, or the list's own colour), Today's tiles or Upcoming's week, the cards, the
+ * sections with their events and rows in a lazy list keyed by id, the empty state, the hold menu,
+ * the header's menu and the undo toast. [bottom] is the room the frame's tab bar takes.
+ */
+@Composable
+fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) {
+    val kit = Kit.current
+    val view = surface.view
+    val list = rememberLazyListState()
+    val haptic = rememberHaptics()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(surface) {
+        while (true) {
+            delay(1_000)
+            surface.tick()
+        }
+    }
+    val barShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 120 } }
+    // Read so a change of the overlay draws again.
+    val revision = surface.revision
+    val items = remember(view, revision, surface.opened, surface.closed, surface.order) {
+        view?.let { ListModel.items(it, surface.opened, surface.closed, surface.order) { id, s -> surface.hides(id, s) } } ?: emptyList()
+    }
+    Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
+        PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
+        PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp)) {
+                item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle) }
+                items(items, key = { it.key }, contentType = { it::class }) { item ->
+                    val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
+                    when (item) {
+                        is ListItem.Strip -> WeekStrip(item.days, m) { d ->
+                            // The day's heading, after the title item; a folded day (a calm later one) opens (3.2).
+                            val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
+                            if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
+                            val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
+                            if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
+                        }
+                        is ListItem.Events -> DayEvents(item.events, m)
+                        is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
+                        is ListItem.Card -> if (item.card.kind == ListModel.BRIEFING) {
+                            // On the phone the briefing is the header's line, under the date (ListHeader).
+                            BasicText(item.card.title, m.padding(start = 4.dp, bottom = 16.dp), style = kit.text(Tokens.Type.PROSE, "muted"))
+                        } else CardRow(item.card, m) { item.card.route?.let(surface::open) }
+                        is ListItem.Heading -> GroupHeading(
+                            item.section, item.open, m,
+                            onToggle = { surface.toggle(item.section.id, folded = item.section.folded == true, open = item.open) },
+                            onAction = { item.section.actions?.firstOrNull()?.let { surface.act(it) } },
+                            onMenu = { surface.openMenu(ListMenu.Section(item.section)) },
+                        )
+                        is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
+                        is ListItem.Row -> SwipeRow(
+                            item.row, m, rowShape(item.first, item.last), divider = !item.first,
+                            onCheck = { ask ->
+                                haptic(if (ask == Check.Ask.COMPLETE) "success" else "tick")
+                                item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
+                            },
+                            onOpen = { surface.open(item.row.route) },
+                            onHold = { surface.openMenu(ListMenu.Row(item.row, item.section)) },
+                            onLift = { haptic("selection") },
+                            onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
+                            reorderable = item.reorderable,
+                            onDrop = { steps ->
+                                val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
+                                ListModel.moved(ids, item.row.id, steps)?.let { next ->
+                                    haptic("tick")
+                                    surface.reorder(item.section, next, item.row.id)
+                                }
+                            },
+                        )
+                        is ListItem.More -> KitTextButton(view!!.words.more.replace("{count}", item.count.toString()), { surface.open(surface.route ?: "/today") }, m)
+                        is ListItem.Empty -> EmptyState(item.empty.title, m, detail = item.empty.body)
+                    }
+                }
+            }
+        }
+        PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
+            view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
+        }, trailing = {
+            if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
+        })
+        surface.toast?.let { t ->
+            UndoToast(
+                t.message, view?.words?.undo ?: "", onUndo = { surface.undo(t) }, onGone = { surface.toastGone(t) },
+                Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = bottom + 12.dp).widthIn(max = 480.dp),
+            )
+        }
+        when (val m = surface.menu) {
+            is ListMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
+                surface.closeMenu()
+                surface.act(a, m.section)
+            }
+            is ListMenu.Section -> ActionSheet(m.section.actionsLabel ?: m.section.title ?: "", m.section.actions.orEmpty(), onDismiss = { surface.closeMenu() }) { a ->
+                surface.closeMenu()
+                surface.act(a)
+            }
+            ListMenu.Header -> if (view != null) ActionSheet(view.title, view.menu, onDismiss = { surface.closeMenu() }) { a ->
+                surface.closeMenu()
+                surface.act(a)
+            }
+            null -> {}
+        }
+    }
+}
+
+/** The row as the kit draws it, from the view's row. */
+internal fun rowModel(row: ShellRowView): RowModel = RowModel(
+    id = row.id,
+    title = row.title,
+    priority = row.priority.toInt(),
+    done = row.done,
+    facts = row.facts.map { f -> RowFact(f.kind, f.text, f.tone?.wire, f.color) },
+    accessibleName = row.a11y,
+    checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",
+    actions = row.actions.map { RowAction(it.id, it.label) },
+    readOnly = row.contextual == true,
+)
+
+/**
+ * A row that swipes (phone-ui row swipes): right completes, left schedules, each past the reveal
+ * distance; a hold opens its menu. Under reduced motion it does not follow the finger, and the
+ * release still acts, and the same actions stay in the menu and the screen reader's actions.
+ */
+@Composable
+private fun SwipeRow(
+    row: ShellRowView,
+    modifier: Modifier,
+    shape: androidx.compose.ui.graphics.Shape,
+    divider: Boolean,
+    onCheck: (Check.Ask) -> Unit,
+    onOpen: () -> Unit,
+    onHold: () -> Unit,
+    onAction: (String) -> Unit,
+    reorderable: Boolean,
+    onDrop: (Int) -> Unit,
+    onLift: () -> Unit,
+) {
+    val kit = Kit.current
+    val reduced = rememberReducedMotion()
+    val density = LocalDensity.current
+    val reveal = with(density) { Gestures.Pull.THRESHOLD.dp.toPx() }
+    val offset = remember(row.id) { Animatable(0f) }
+    val travel = remember(row.id) { floatArrayOf(0f) }
+    val scope = rememberCoroutineScope()
+    val right = row.actions.firstOrNull { it.id == "complete" }
+    val left = row.actions.firstOrNull { it.id == "schedule" }
+    val indent = ((row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
+    // A hold tints the row; releasing opens its menu, a move after the hold drags it (app-shell's
+    // coarse-pointer rows; reorderable sections only). The row's own long click takes the rest of
+    // the touch, so the finger is followed in the Initial pass, before it.
+    var held by remember(row.id) { mutableStateOf(false) }
+    var lift by remember(row.id) { mutableStateOf<Float?>(null) }
+    var height by remember { mutableStateOf(1) }
+    val slop = with(density) { 8.dp.toPx() }
+    Box(
+        modifier.fillMaxWidth()
+            .onSizeChanged { height = it.height.coerceAtLeast(1) }
+            .zIndex(if (lift != null) 1f else 0f)
+            .graphicsLayer {
+                translationY = lift ?: 0f
+                if (lift != null) { shadowElevation = 8.dp.toPx(); this.shape = shape }
+            }
+            .pointerInput(row.id, reorderable) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    var start: Float? = null
+                    while (true) {
+                        val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                        // On screen, the finger is where the row's layer puts it plus the layer's lift.
+                        val y = c.position.y + (lift ?: 0f)
+                        if (held && start == null) start = y
+                        if (!c.pressed) {
+                            val dy = start?.let { y - it } ?: 0f
+                            if (held) { if (reorderable && abs(dy) >= slop) onDrop(Math.round(dy / height)) else onHold() }
+                            held = false
+                            lift = null
+                            break
+                        }
+                        if (held && reorderable && start != null) lift = y - start
+                    }
+                }
+            }
+            .clip(shape)
+            .draggable(
+                rememberDraggableState { d ->
+                    val next = travel[0] + d
+                    if ((next > 0 && right != null) || (next < 0 && left != null) || next == 0f) {
+                        travel[0] = next
+                        // Under reduced motion the row stays put; the release still acts.
+                        if (!reduced) scope.launch { offset.snapTo(next) }
+                    }
+                },
+                Orientation.Horizontal,
+                onDragStarted = { travel[0] = 0f },
+                onDragStopped = {
+                    val o = travel[0]
+                    travel[0] = 0f
+                    when {
+                        o >= reveal && right != null -> onAction(right.id)
+                        o <= -reveal && left != null -> onAction(left.id)
+                    }
+                    offset.animateTo(0f, tween(Tokens.Duration.UI))
+                },
+            ),
+    ) {
+        val o = offset.value
+        if (o != 0f) {
+            val doing = if (o > 0) right else left
+            Row(
+                Modifier.matchParentSize().background(kit.color(if (o > 0) "success" else "accent")).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (o > 0) Arrangement.Start else Arrangement.End,
+            ) {
+                BasicText(doing?.label ?: "", style = kit.text(Tokens.Type.META, "onAccent").copy(fontWeight = FontWeight.Medium).let { s -> if (abs(o) >= reveal) s else s.copy(color = s.color.copy(alpha = 0.7f)) })
+            }
+        }
+        val card = cardColor()
+        val hairline = kit.color("borderSoft")
+        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
+            // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
+            // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
+            .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .padding(start = indent)) {
+            TaskRow(remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
+        }
+    }
+}
+
+/** A part that stays web (design D4) as a compact card: its title and summary; a tap opens it. */
+@Composable
+private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
+    val kit = Kit.current
+    if (card.kind == "close-day") return CloseDay(card, modifier, onTap)
+    val tone = when (card.tone) {
+        ShellListTone.DANGER -> "danger"
+        ShellListTone.ACCENT -> "accent"
+        else -> "muted"
+    }
+    val tappable = card.route != null
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .background(kit.color(if (card.kind == "event") "canvas" else "surface"))
+            .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .let { if (tappable) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
+            .heightIn(min = 44.dp)
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, card.summary).joinToString(", ") }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        BasicText(card.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, "text"), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        card.summary?.let { BasicText(it, style = kit.text(Tokens.Type.META, tone), maxLines = 1) }
+    }
+}
+
+/** The end of the day (`CloseDayRow`): a line, then what was closed and a small ☾ button at the end. */
+@Composable
+private fun CloseDay(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
+    val kit = Kit.current
+    val line = kit.color("border")
+    Row(
+        modifier.fillMaxWidth().padding(top = 16.dp).padding(horizontal = 8.dp)
+            .drawBehind { drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // Read with the button, not on its own.
+        BasicText(card.summary ?: "", Modifier.weight(1f).clearAndSetSemantics {}, style = kit.text(Tokens.Type.META, "muted"), maxLines = 2)
+        Row(
+            Modifier.heightIn(min = Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                .let { if (card.route != null) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
+                .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, card.summary).joinToString(", ") }
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            GlyphIcon(Glyph.MOON, kit.color("muted"), Modifier.size(14.dp))
+            BasicText(card.title, style = kit.text(Tokens.Type.BODY, "text").copy(fontWeight = FontWeight.Medium), maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun MenuButton(label: String, onClick: () -> Unit) {
+    val kit = Kit.current
+    Box(
+        Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { BasicText("•••", style = kit.text(Tokens.Type.META, "muted")) }
+}
+
+/** A list of actions in a sheet: the hold menu and the header's menu. Destructive ones in the danger colour. */
+@Composable
+private fun ActionSheet(title: String, actions: List<ShellRowAction>, onDismiss: () -> Unit, onPick: (ShellRowAction) -> Unit) {
+    val kit = Kit.current
+    Sheet(onDismiss, header = {
+        BasicText(title, Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { heading() }, style = kit.text(Tokens.Type.TITLE, "textStrong"), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            for (a in actions) {
+                BasicText(
+                    a.label,
+                    Modifier.fillMaxWidth().heightIn(min = Tokens.Size.HIT_TARGET.dp)
+                        .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onPick(a) }
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    style = kit.text(Tokens.Type.PROSE, if (a.destructive == true) "danger" else "text"),
+                )
+            }
+        }
+    }
+}

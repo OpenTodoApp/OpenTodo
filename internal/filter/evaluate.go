@@ -33,6 +33,7 @@ const (
 	KindSection   = "section"
 	KindOrigin    = "origin"
 	KindEnergy    = "energy"
+	KindRequest   = "request"
 	KindSector    = "sector"
 	KindWorkspace = "workspace"
 	KindField     = "field"
@@ -110,12 +111,18 @@ type Context struct {
 
 // FieldPlace is what a field term reads to apply workspace fields: the
 // workspace whose fields apply to a project ("" for none), the default
-// workspace and whether the viewer owns a workspace.
+// workspace, whether the viewer owns a workspace, and whether a project is the
+// viewer's own, so their global fields apply (global-fields D2).
 type FieldPlace interface {
 	Project(id string) string
 	Default() string
 	Owns(workspaceID string) bool
+	Mine(projectID string) bool
 }
+
+// allWorkspaces is the workspace_id of a global field (internal/sync
+// AllWorkspaces, global-fields D1): it applies to every project that is Mine.
+const allWorkspaces = "*"
 
 // tracked is the map a tracked term reads.
 func (c Context) tracked(occurrence bool) map[string]int {
@@ -403,6 +410,9 @@ func (k *compiler) build(n *Node) (Pred, error) {
 	case KindEnergy:
 		want := n.Text
 		return func(t Row) bool { return energyOf(t) == want }, nil
+	case KindRequest:
+		want := n.Text
+		return func(t Row) bool { return requestStatusOf(t) == want }, nil
 	case KindSector:
 		// A relative word means the viewer's period of that name (time-sectors).
 		want := n.Text
@@ -550,6 +560,9 @@ func (k *compiler) applies(t Row, def Row) bool {
 		ws := str(def, "workspace_id")
 		if ws == "" {
 			ws = place.Default()
+		}
+		if ws == allWorkspaces {
+			return place.Mine(pid)
 		}
 		return place.Owns(ws) && place.Project(pid) == ws
 	}
@@ -742,6 +755,18 @@ func energyOf(t Row) string {
 	return ""
 }
 
+// requestStatusOf is a request's status, "" for a task without a requester;
+// a status this build does not know reads as open (desk-forms D2).
+func requestStatusOf(t Row) string {
+	if isNull(t["requester"]) {
+		return ""
+	}
+	if s := str(t, "request_status"); slices.Contains(RequestStatuses, s) {
+		return s
+	}
+	return "open"
+}
+
 func (k *compiler) isBlocked(t Row) bool {
 	if k.blocked == nil {
 		k.blocked = map[string]bool{}
@@ -869,6 +894,8 @@ func (k *compiler) keyword(w string) Pred {
 		return func(t Row) bool { return str(t, "assignee_id") != "" }
 	case "unassigned":
 		return func(t Row) bool { return str(t, "assignee_id") == "" }
+	case "request":
+		return func(t Row) bool { return requestStatusOf(t) != "" }
 	case "billable":
 		// By the task's own flag or its project's (billable-tasks D2, D8).
 		billable := map[string]bool{}

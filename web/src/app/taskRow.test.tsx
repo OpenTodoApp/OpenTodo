@@ -511,15 +511,50 @@ describe('time column (rows-v2 D2, D3)', () => {
   })
 })
 
+describe('a web address in the title (inbox-row-polish D3)', () => {
+  const long = 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x'
+  const row = (title: string) => render(<ul><TaskRow task={task({ title })} selected={false} showProject={false} onToggle={() => {}} onOpen={() => {}} /></ul>)
+
+  it('A long address: the row shows it short, the full title is the tooltip', async () => {
+    const r = await row(long)
+    const shown = r.container.querySelector<HTMLElement>('[data-row-title]')!
+    expect(visibleText(shown)).toBe('Read example.com/…/segmentsegmentsegmentseg…')
+    // The tooltip carries the full title even when the line is not cut.
+    expect(shown.getAttribute('data-tip')).toBe(long)
+    await r.unmount()
+  })
+
+  it('Host only', async () => {
+    const r = await row('Check https://www.example.org')
+    expect(visibleText(r.container.querySelector('[data-row-title]')!)).toBe('Check example.org')
+    await r.unmount()
+  })
+
+  it('Screen reader: named by the text it shows, described with the full title', async () => {
+    const r = await row(long)
+    const open = r.container.querySelector<HTMLElement>('[data-row-open]')!
+    expect(spokenText(open)).toContain('Read example.com/…/segmentsegmentsegmentseg…')
+    expect(open.getAttribute('aria-description')).toBe(long)
+    await r.unmount()
+  })
+
+  it('a title without an address has no extra tooltip or description', async () => {
+    const r = await row('Water the plants')
+    expect(r.container.querySelector('[data-row-open]')!.hasAttribute('aria-description')).toBe(false)
+    expect(r.container.querySelector('[data-row-title]')!.hasAttribute('data-tip')).toBe(false)
+    await r.unmount()
+  })
+})
+
 describe('revealed row actions (rows-v2 D7)', () => {
   const row = (extra: Partial<TaskRowProps> = {}) =>
     render(<ul><TaskRow task={task({ priority: 3 })} selected={false} showProject={false} onToggle={() => {}} onOpen={() => {}} {...extra} /></ul>)
 
-  it('three real buttons after the open control, shown only on a fine pointer from 768 px, revealed on hover and focus', async () => {
+  it('three real buttons after the open control, shown only on a fine pointer from 768 px, revealed on hover and on their own focus', async () => {
     const r = await row({ onMore: () => {}, progress: { done: 1, total: 2 } })
     const cluster = r.container.querySelector('[data-row-actions]')!
     expect([...cluster.querySelectorAll('[data-row-action]')].map((b) => b.getAttribute('data-row-action'))).toEqual(['schedule', 'priority', 'more'])
-    for (const cls of ['hidden', 'md:pointer-fine:flex', 'opacity-0', 'group-hover:opacity-100', 'group-focus-within:opacity-100']) expect(cluster.className.split(/\s+/)).toContain(cls)
+    for (const cls of ['hidden', 'md:pointer-fine:flex', 'opacity-0', 'group-hover:opacity-100', 'focus-within:opacity-100', 'has-[[aria-expanded=true]]:opacity-100']) expect(cluster.className.split(/\s+/)).toContain(cls)
     // The trailing group fades in its place but stays heard.
     const trailing = r.container.querySelector('[data-row-trailing]')!
     expect(trailing.className).toContain('md:pointer-fine:group-hover:opacity-0')
@@ -527,6 +562,49 @@ describe('revealed row actions (rows-v2 D7)', () => {
     // Tab order: open control, then Schedule, Priority, More.
     const order = [...r.container.querySelectorAll('li button')].map((b) => b.getAttribute('data-row-action') ?? (b.hasAttribute('data-row-open') ? 'open' : 'check'))
     expect(order).toEqual(['check', 'open', 'schedule', 'priority', 'more'])
+    await r.unmount()
+  })
+
+  it('after j no action is shown; after Tab the first action has focus and the actions are shown (inbox-row-polish D1)', async () => {
+    const r = await row({ onMore: () => {} })
+    const cluster = r.container.querySelector<HTMLElement>('[data-row-actions]')!
+    const open = r.container.querySelector<HTMLElement>('[data-row-open]')!
+    // The cursor is focus on the open control: nothing reveals the cluster from the row's focus any more.
+    expect(cluster.className).not.toMatch(/group-focus-within/)
+    const trailing = r.container.querySelector('[data-row-trailing]')!
+    expect(trailing.className).not.toMatch(/group-focus-within/)
+    expect(trailing.className).toContain('md:pointer-fine:group-has-[[data-row-actions]:focus-within]:opacity-0')
+    await act(async () => { open.focus() })
+    expect(cluster.contains(document.activeElement)).toBe(false)
+    // Tab from the open control lands on the first action, inside the cluster, which then shows.
+    const order = [...r.container.querySelectorAll<HTMLElement>('li button')]
+    const next = order[order.indexOf(open as HTMLButtonElement) + 1]
+    expect(next.getAttribute('data-row-action')).toBe('schedule')
+    await act(async () => { next.focus() })
+    expect(cluster.contains(document.activeElement)).toBe(true)
+    await r.unmount()
+  })
+
+  it('Shift+Tab back to the open control hides them', async () => {
+    const r = await row({ onMore: () => {} })
+    const cluster = r.container.querySelector<HTMLElement>('[data-row-actions]')!
+    const open = r.container.querySelector<HTMLElement>('[data-row-open]')!
+    await act(async () => { cluster.querySelector<HTMLElement>('[data-row-action="schedule"]')!.focus() })
+    expect(cluster.contains(document.activeElement)).toBe(true)
+    await act(async () => { open.focus() })
+    expect(cluster.contains(document.activeElement)).toBe(false)
+    await r.unmount()
+  })
+
+  it('keyboard focus marks the row, not the title (inbox-row-polish D2)', async () => {
+    const css = (await import('../index.css?raw')).default.replace(/\s+/g, ' ')
+    expect(css).toContain('li[data-task-id] [data-row-open]:focus-visible, html:root[data-contrast="high"] li[data-task-id] [data-row-open]:focus-visible { outline: none; }')
+    expect(css).toContain('li[data-task-id]:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible)) { outline: 2px solid var(--color-focus); outline-offset: -2px; }')
+    // The selected row keeps its fill and bar; the ring is drawn inside the row, around them.
+    expect(css).toContain('.row-selected::before {')
+    expect(css).toContain('li[data-task-id].row-selected:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible))::before { inset-inline-start: 3px; }')
+    const r = await row({})
+    expect(r.container.querySelector('li')!.className).toContain('rounded-control')
     await r.unmount()
   })
 
@@ -804,6 +882,45 @@ describe('origin chip', () => {
     const r = await row({ origin: '[Cannot decrypt]' })
     expect(r.container.querySelector('[data-origin]')).toBeNull()
     await r.unmount()
+  })
+
+  // A task's link in its row (row-link, GitHub issue 2464).
+  const attach = (over: Record<string, unknown>) => db.attachments.put({
+    id: 'l1', task_id: 't', comment_id: null, author_id: 'u', name: 'Design spec', mime: 'text/uri-list', size: 0, sha256: '',
+    url: 'https://docs.example.com/spec', encrypted: false, created_at: 1, uploaded_at: null, deleted_at: null, ...over,
+  } as never)
+
+  it('a task without an origin shows its first link, which opens the page and not the task', async () => {
+    await attach({})
+    const onOpen = vi.fn()
+    const r = await row({}, { onOpen })
+    await waitFor(() => !!r.container.querySelector('a[data-origin="attachment"]'), 'the link chip')
+    const chip = r.container.querySelector<HTMLAnchorElement>('a[data-origin="attachment"]')!
+    expect(chip.getAttribute('href')).toBe('https://docs.example.com/spec')
+    expect(chip.target).toBe('_blank')
+    expect(chip.rel).toBe('noopener noreferrer')
+    // The name holds the words the item shows (WCAG 2.5.3 Label in Name).
+    expect(chip.getAttribute('aria-label')).toBe('Open link Design spec, docs.example.com')
+    expect(visibleText(chip)).toBe('docs.example.com')
+    expect(chip.closest('[data-row-open]')).toBeNull()
+    chip.addEventListener('click', (e) => e.preventDefault())
+    chip.click()
+    expect(onOpen).not.toHaveBeenCalled()
+    await r.unmount()
+  })
+
+  it('the origin wins over a link, and a link that is not http(s) or sits on a comment is not shown', async () => {
+    await attach({})
+    const withOrigin = await row({ origin: issue })
+    await waitFor(() => !!withOrigin.container.querySelector('a[data-origin="issue"]'))
+    expect(withOrigin.container.querySelector('[data-origin="attachment"]')).toBeNull()
+    await withOrigin.unmount()
+    await attach({ url: 'javascript:alert(1)' })
+    await attach({ id: 'l2', url: 'https://example.org/c', comment_id: 'c1' })
+    const bare = await row({})
+    // The rows read one shared map, which still holds the first test's link until the query answers.
+    await waitFor(() => !bare.container.querySelector('[data-origin]') && !!bare.container.querySelector('[data-attachments]'), 'the link to leave the row')
+    await bare.unmount()
   })
 })
 

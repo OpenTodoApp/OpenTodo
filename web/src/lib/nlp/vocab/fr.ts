@@ -84,4 +84,5 @@ export const fr: Vocabulary = {
   remindWords: ['rappelle-moi', 'rappelle moi'],
   beforeWords: ['avant', 'plus tôt'],
   afterWords: ['après', 'plus tard'],
+  dueTimeWords: ["à l'échéance"],
 }

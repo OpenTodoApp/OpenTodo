@@ -28,11 +28,13 @@ To add the same reminder to every task that gets a date, set a [default reminder
 
 ## When a reminder goes off
 
-While OpenTodo is open, a reminder pops up in the corner of the screen with **Snooze 10 min**, **1 hour**, **Tomorrow 09:00** and **Dismiss**; on a phone, **Snooze** opens the three choices. This works without a connection and without any permission.
+While OpenTodo is open, a reminder pops up in the corner of the screen with **Done**, **Snooze 10 min**, **1 hour**, **Tomorrow 09:00** and **Dismiss**; on a phone, **Snooze** opens the three choices. This works without a connection and without any permission.
 
 To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. On an iPhone this needs the installed app. See [Notifications](notifications.md).
 
 Snoozing or dismissing on one device applies to all of them.
+
+A repeating task or habit you haven't completed or skipped reminds you again on each later day it comes around, at the same time, until you complete or skip it. Reminders at a fixed date and time, and tasks that repeat after completion, fire only once.
 
 ## Location reminders
 

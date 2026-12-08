@@ -50,6 +50,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | --- | --- |
 | <kbd>Ctrl+K</kbd> / <kbd>⌘+K</kbd> | Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes) |
 | <kbd>q</kbd> | Quick add a task (the command bar in Add mode on screens without a quick add) |
+| <kbd>Shift+Q</kbd> | Quick add a task in the command bar from any screen, with the screen's defaults |
 | <kbd>+</kbd> · <kbd>&gt;</kbd> · <kbd>?</kbd> | First character in the command bar: add a task, run a command, ask the assistant; the same character again returns to Search |
 | <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In the command bar: add what you typed as a task |
 | <kbd>Shift+Enter</kbd> | In the command bar's Add mode: add the task and open it |
@@ -98,7 +99,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+S</kbd> | Go to Statistics: what you completed, created and let slip |
 | <kbd>g</kbd> then <kbd>Shift+W</kbd> | Go to Waiting: what is assigned to someone else or blocked |
 | <kbd>g</kbd> then <kbd>Shift+D</kbd> | Close the day: how it went, carry over what is left, a line for tomorrow |
-| <kbd>g</kbd> then <kbd>Shift+H</kbd> | Go to Habits: your habits, their last seven days and a check button (while Habits is on) |
+| <kbd>g</kbd> then <kbd>Shift+H</kbd> | Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on) |
 | <kbd>g</kbd> then <kbd>Shift+F</kbd> | Go to Focus: one task, a timer, a break when you need one |
 | <kbd>g</kbd> then <kbd>j</kbd> | Open today's note (while Daily notes is on) |
 | <kbd>g</kbd> then <kbd>e</kbd> | Go to Notes: every note with search, and the sidebar shows your notes |

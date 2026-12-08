@@ -7,7 +7,7 @@ import { db } from './db'
 import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
-import { afterFirstSync, applyReminderAction, handleShellUrl, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddPrefill } from './shellActions'
+import { afterFirstSync, applyReminderAction, handleShellUrl, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -299,8 +299,8 @@ describe('shell address actions', () => {
     const action = await handleShellUrl(() => { opened++; return true })
     expect(action).toEqual({ kind: 'add', text: 'Call the plumber tomorrow 9am' })
     expect(opened).toBe(1)
-    expect(takeQuickAddPrefill()).toBe('Call the plumber tomorrow 9am')
-    expect(takeQuickAddPrefill()).toBeNull()
+    expect(takeQuickAddDraft()?.text).toBe('Call the plumber tomorrow 9am')
+    expect(takeQuickAddDraft()).toBeNull()
     expect(location.search).toBe('')
     expect(await db.tasks.count()).toBe(0)
   })

@@ -85,6 +85,24 @@ describe('a renamed level (priority-names)', () => {
 })
 
 describe('a detailed row', () => {
+  it('shows the notes under the details as plain text, unless the list hides them (detailed-row-notes)', async () => {
+    const notes = '**100** für 1 Woche\n\nzweite Zeile'
+    const r = await render(<ul>
+      <TaskRow task={task({ id: 'd', title: '12/2025', description: notes, completed_at: 1 })} selected={false} showProject={false} onToggle={noop} onOpen={noop} layout="detailed" />
+      <TaskRow task={task({ id: 'h', title: 'Hidden', description: notes })} selected={false} showProject={false} onToggle={noop} onOpen={noop} layout="detailed" hidden={['notes']} />
+      <TaskRow task={task({ id: 'l', title: 'Line', description: notes })} selected={false} showProject={false} onToggle={noop} onOpen={noop} layout="line" />
+    </ul>)
+    await waitFor(() => r.container.querySelector('[data-task-id="d"] [data-card-notes]') !== null, 'the notes')
+    const shown = r.container.querySelector('[data-task-id="d"] [data-card-notes]')!
+    expect(visibleText(shown)).toContain('100 für 1 Woche')
+    expect(visibleText(shown)).not.toContain('**')
+    // The row shows the notes, so the notes marker beside the title would repeat them.
+    expect(r.container.querySelector('[data-task-id="d"] [data-row-head]')!.innerHTML).not.toContain('Has notes')
+    expect(r.container.querySelector('[data-task-id="h"] [data-card-notes]')).toBeNull()
+    expect(r.container.querySelector('[data-task-id="l"] [data-card-notes]')).toBeNull()
+    await r.unmount()
+  })
+
   it('has the title, the parent, then the date, the priority as text, the project and every label', async () => {
     const labels = [label('l1', 'call'), label('l2', 'errand'), label('l3', 'waiting')]
     const project = { id: 'p', name: 'Home', color: '#f59e0b' } as never

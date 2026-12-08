@@ -181,6 +181,25 @@
   ],
   "labels": [
     {
+      "name": "a desk request reads as its form's name (desk-forms D5)",
+      "origin": {
+        "kind": "form",
+        "id": "f3b1c2",
+        "title": "Hardware problem"
+      },
+      "valid": true,
+      "label": "Hardware problem"
+    },
+    {
+      "name": "a form origin needs an id",
+      "origin": {
+        "kind": "form",
+        "title": "Hardware problem"
+      },
+      "valid": false,
+      "label": null
+    },
+    {
       "name": "a link into another app reads as its scheme (app-links D5)",
       "origin": {
         "kind": "url",

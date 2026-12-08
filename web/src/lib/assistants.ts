@@ -52,7 +52,11 @@ export interface McpOAuthClient {
 
 /** GET /api/v1/me/mcp-consent: who asks to connect, for what, and where the answer goes. */
 export interface McpConsentInfo {
-  client: { id: string; name: string; dynamic: boolean }
+  /**
+   * `name` is the app's identity: for a self-registered client, the platform its
+   * redirect belongs to. `claimedName` is the name it gave itself, quoted only.
+   */
+  client: { id: string; name: string; dynamic: boolean; claimedName?: string }
   scope: 'read' | 'agent'
   redirectHost: string
 }

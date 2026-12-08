@@ -8,7 +8,7 @@
 // While sync needs attention, its status takes the brand line's place (sync-indicator-attention D2).
 import { useState } from 'react'
 import { PersonAvatar } from './PersonAvatar'
-import { IconButton, Menu, MenuItem, MenuSeparator, SidebarItem } from '../ui'
+import { IconButton, Menu, MenuItem, MenuSeparator } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import type { User } from '../lib/types'
 import { t } from '../lib/i18n'
@@ -26,12 +26,11 @@ const IDLE = 'text-faint hover:bg-sunken hover:text-default dark:hover:bg-raised
 /** Below 768 px every control of the row keeps a touch-height target. */
 const TOUCH = 'max-md:min-h-11 max-md:min-w-11 touch-target'
 
-export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, onFeedback = openFeedback, onAssistant, onSignOut }: {
+export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback = openFeedback, onAssistant, onSignOut }: {
   route: Route
   user: User
   /** The icon rail. */
   collapsed: boolean
-  onSearch?: () => void
   onShortcuts?: () => void
   /** Opens "Something isn't working" (feedback-door); the shell closes the drawer first. */
   onFeedback?: () => void
@@ -77,7 +76,6 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
         {onAssistant && <IconButton icon="message-circle" label={t('Assistant')} shortcut={keysOf('global.assistant')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={onAssistant} aria-haspopup="dialog" data-assistant-launcher />}
         <NotificationBell compact={collapsed} />
         <RelayIndicator />
-        {collapsed && onSearch && <SidebarItem icon="search" label={t('Search and commands')} collapsed onClick={onSearch} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />}
       </div>
       {/* The brand line ends the sidebar (sidebar-brand-and-row-grid D1): quiet, it opens About. A sync
           that needs attention takes its slot, the same height, so nothing moves (sync-indicator-attention D2). */}

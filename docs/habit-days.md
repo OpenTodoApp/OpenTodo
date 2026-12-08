@@ -11,7 +11,7 @@ order: 52
 
 <picture><source srcset="images/habit-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/habit-page-light.webp" alt="A habit's page: its title with how often, the part of the day and the anchor, Check in, its notes, the tiny version, strength, kept, streak and best, and the month grid of done days."></picture>
 
-A habit's page (open it from its title on the [Habits screen](habits.md)) shows how often it repeats and its anchor beside the title, its notes, the tiny version, its numbers and its month. **Edit** in its **⋯** menu changes the habit itself.
+A habit's page (open it from its title on the [Habits screen](habits.md)) shows how often it repeats and its anchor beside the title, its notes, the tiny version, its numbers and its month. At its top, **Check in**, **Tiny version** and **Skip** log today. **Edit** in its **⋯** menu changes the habit itself.
 
 ## The tiny version and the anchor
 

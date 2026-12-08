@@ -8,6 +8,7 @@ import { quietOn } from './away'
 import { logicalDay } from './dates'
 import { db, getMeta, setMeta } from './db'
 import { isDue } from './reminderTime'
+import { withRepeat } from './repeatReminder'
 import type { Project, Reminder, Task } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 import { keptAmong } from './subtasks'
@@ -70,8 +71,10 @@ export function dueReminders(
   away = '',
 ): DueReminder[] {
   const out: DueReminder[] = []
-  for (const r of reminders) {
-    const task = tasks.get(r.task_id)
+  for (const stored of reminders) {
+    const task = tasks.get(stored.task_id)
+    // A repeating task left open fires again on each later occurrence day (missed-occurrence-reminders).
+    const r = withRepeat(stored, task, now)
     if (!isDue(r, task, now)) continue
     // Away with reminders paused (away-periods D4): dropped, also once the period ends.
     if (heldAway(away, r.fire_at)) continue

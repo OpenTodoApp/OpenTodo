@@ -48,8 +48,10 @@ jobs:
     name: Publish to ghcr.io/opentodoapp/charts
     if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
-    # Waits up to 90 minutes for the release image (published only after every CI gate).
-    timeout-minutes: 120
+    # Waits up to 5 hours for the release image, which is published only after every CI gate
+    # and the maintainer's approvals; 90 minutes was too short for 1.8.0, 1.10.0 and 1.13.0-1.13.2,
+    # which have no chart.
+    timeout-minutes: 330
     permissions:
       contents: read
       packages: write
@@ -60,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
-      - uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
       - name: The chart names this release
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -79,11 +81,11 @@ jobs:
       - name: Wait for the release image
         run: |
           image=$(printf '%s' "$IMAGE" | tr '[:upper:]' '[:lower:]'):${VERSION}
-          for i in $(seq 1 90); do
+          for i in $(seq 1 300); do
             if docker manifest inspect "$image" > /dev/null 2>&1; then echo "$image is published"; exit 0; fi
             sleep 60
           done
-          echo "::error::$image was not published within 90 minutes"; exit 1
+          echo "::error::$image was not published within 5 hours"; exit 1
       - name: Package and push
         run: |
           registry=$(printf '%s' "$REGISTRY" | tr '[:upper:]' '[:lower:]')

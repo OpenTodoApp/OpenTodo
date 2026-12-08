@@ -25,6 +25,7 @@ import { obsidianPlace, originIcon } from '../lib/taskOrigin'
 import { openOrigin, originLink } from '../lib/originOpen'
 import { appLinkActivation, isAppLink, useAppLinkSchemes } from '../lib/appLinks'
 import type { Origin } from '../lib/types'
+import type { RowLink } from '../lib/attachments'
 import { act } from './actionError'
 
 /** The text a chip reads as (lib/taskOrigin `originText`): never an import's id. */
@@ -50,11 +51,21 @@ const LINK = 'inline-flex max-w-40 min-w-0 rounded-chip outline-none hover:text-
 const stop = (e: SyntheticEvent) => e.stopPropagation()
 
 /**
- * `iconOnly` shows the kind's icon without the text (an imported origin in a row, whose id
+ * A task's link attachment read as a `url` origin, so its row shows it like one
+ * (row-link D1): the host, and the attachment's name as the tooltip when it says more.
+ */
+export function linkOrigin(link: RowLink): Origin {
+  const origin: Origin = { kind: 'url', url: link.url }
+  return link.name && link.name !== originText(origin) ? { ...origin, title: link.name } : origin
+}
+
+/**
+ * `attached` marks a link attachment shown in a task's row (`linkOrigin`): named "Open
+ * link <name>" rather than as a source. `iconOnly` shows the kind's icon without the text (an imported origin in a row, whose id
  * is not for reading); the text stays in the chip's accessible name. A row under 30 rem
  * shows every quiet chip so (row-title-first-on-phones, index.css "The property column").
  */
-export function OriginChip({ origin, quiet = false, iconOnly = false }: { origin: Origin; quiet?: boolean; iconOnly?: boolean }) {
+export function OriginChip({ origin, quiet = false, iconOnly = false, attached = false }: { origin: Origin; quiet?: boolean; iconOnly?: boolean; attached?: boolean }) {
   const text = originText(origin)
   const icon = originIcon(origin)
   // Re-reads when the viewer changes their list of app link schemes (app-links D5).
@@ -67,7 +78,8 @@ export function OriginChip({ origin, quiet = false, iconOnly = false }: { origin
     : <NeutralChip icon={icon}>{text}</NeutralChip>
   // An import already reads as a sentence ("Imported from Trello"); the others name their source.
   const imported = origin.kind === 'import'
-  const label = imported ? text : t('Opens the source {text}', { text })
+  // A link's name holds the host it shows (WCAG 2.5.3 Label in Name; row-link-label-in-name).
+  const label = imported ? text : attached ? t('Open link {name}', { name: origin.title ? `${origin.title}, ${text}` : text }) : t('Opens the source {text}', { text })
   const from = imported ? text : t('From {text}', { text })
   const link = originLink(origin)
   if (link?.app) {
@@ -95,7 +107,7 @@ export function OriginChip({ origin, quiet = false, iconOnly = false }: { origin
   const href = origin.kind === 'obsidian' ? null : safeUrl(origin.url)
   if (href) {
     return withTip(
-      <a href={href} target="_blank" rel="noopener noreferrer" data-origin={origin.kind}
+      <a href={href} target="_blank" rel="noopener noreferrer" data-origin={attached ? 'attachment' : origin.kind}
         aria-label={label} className={`mt-0.5 shrink-0 ${LINK} ${quiet ? TOUCH : ''}`}
         onClick={stop} onPointerDown={stop}>
         {face}

@@ -14,7 +14,8 @@ import { addedWhere } from '../addedWhere'
 import { isInboxTask } from '../../lib/inbox'
 import { ACTION_TOAST_MS, showBulkToast } from '../bulk/toastStore'
 import { navigate, type Route } from '../router'
-import { selectTask } from '../signals'
+import { openTaskInList, selectTask } from '../signals'
+import { getProject } from '../../lib/localData'
 import { offerMoveToWorkspace } from '../workspaceNav'
 
 /**
@@ -65,9 +66,25 @@ export async function afterListAdd(id: string, c: {
   }
   // Not awaited, so the quick add is free for the next line at once.
   // Loaded with the first add: not needed on first load (web/bundle-budget.json).
-  void import('./announceAdded').then((m) => m.announceIfOutOfSight(id, { list: c.list, placement: c.placement, root: c.root, select: c.select }))
+  // Outside the Inbox, a task the line placed in another list (a date, a project) says where, with Open.
+  const elsewhere = inbox ? undefined : () => { void announceElsewhere(id, c.today) }
+  void import('./announceAdded').then((m) => m.announceIfOutOfSight(id, { list: c.list, placement: c.placement, root: c.root, select: c.select, elsewhere }))
     .catch(() => false) // offline before it was cached: no announcement
     .then((announced) => { if (!announced && inbox) void offerMoveToWorkspace(id) })
+}
+
+/**
+ * "Added to Friday" or "Added to Home renovation" with Open, for a task added from a
+ * list that does not show it (GitHub issue #2432): Open opens the task as its page,
+ * with Esc going to its own list.
+ */
+async function announceElsewhere(id: string, today: string): Promise<void> {
+  const task = await getTask(id)
+  if (!task || task.deleted_at) return
+  const where = addedWhere(task, today, currentDateTime())
+  const project = task.project_id ? await getProject(task.project_id) : undefined
+  const label = where?.label ?? t('Added to {name}', { name: project && !project.deleted_at ? project.name : t('Inbox') })
+  showBulkToast(label, null, { ttl: ACTION_TOAST_MS, action: { label: t('Open'), run: () => openTaskInList(task) } })
 }
 
 /**

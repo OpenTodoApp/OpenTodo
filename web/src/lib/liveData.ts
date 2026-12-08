@@ -11,8 +11,9 @@ import { CALENDAR_COMPLETED_META_KEY, DEFAULT_GRID_PREFS, GRID_PREFS_META_KEY, n
 import { hiddenIn, readCalendarsHidden } from './calendarVisibility'
 import { useUserPrefsRow, useWorkspaceStateLoaded } from './localData'
 import { compareByPosition } from './ordering'
-import { loadCollapsedSections, loadListColumns, loadShowCompleted, loadViewMode, type ProjectViewMode } from './sections'
+import { loadCollapsedSections, loadCompletedInPlace, loadListColumns, loadShowCompleted, loadViewMode, type ProjectViewMode } from './sections'
 import type { CalendarEvent, CalendarSubscription, ProjectPrefs, Section, Task } from './types'
+import { ALL_WORKSPACES } from './workspaces'
 
 // Shared with the rest of the app (web-layering): one live query each, one visibility rule.
 export { getTask, useAllLabels, useMembershipMap, useMemberships, useProjects as useLiveProjects } from './localData'
@@ -26,7 +27,7 @@ const NO_TASKS: Task[] = []
 /** Every section row of a project, deleted ones included (they still resolve a task's section). */
 export function useProjectSectionRows(projectId: string | null): Section[] {
   return useLiveQuery(
-    () => (projectId ? db.sections.where('project_id').equals(projectId).toArray() : Promise.resolve(NO_SECTIONS)), [projectId], NO_SECTIONS,
+    () => (projectId !== null ? db.sections.where('project_id').equals(projectId).toArray() : Promise.resolve(NO_SECTIONS)), [projectId], NO_SECTIONS,
   )
 }
 
@@ -43,9 +44,14 @@ export function useProjectViewMode(projectId: string | null): ProjectViewMode {
   return useLiveQuery(() => (projectId ? loadViewMode(projectId) : Promise.resolve('list' as const)), [projectId], 'list')
 }
 
+/** The project's layout once read, with the project it is for (undefined while reading): a caller can wait for it (native-lists-android D5). */
+export function useProjectLayoutRead(projectId: string | null): { projectId: string; mode: ProjectViewMode } | null | undefined {
+  return useLiveQuery(() => (projectId ? loadViewMode(projectId).then((mode) => ({ projectId, mode })) : null), [projectId])
+}
+
 /** Section keys folded on this device. */
 export function useCollapsedSections(projectId: string | null): string[] {
-  return useLiveQuery(() => (projectId ? loadCollapsedSections(projectId) : Promise.resolve(NO_STRINGS)), [projectId], NO_STRINGS)
+  return useLiveQuery(() => (projectId !== null ? loadCollapsedSections(projectId) : Promise.resolve(NO_STRINGS)), [projectId], NO_STRINGS)
 }
 
 /** Whether the project's list shows custom fields as columns on this device. */
@@ -61,6 +67,11 @@ export function useProjectPrefsRow(projectId: string | null): ProjectPrefs | nul
 /** Whether the project's list keeps its completed tasks in a Completed group on this device (project-completed-section). */
 export function useShowCompletedPref(projectId: string | null): boolean {
   return useLiveQuery(() => (projectId ? loadShowCompleted(projectId) : Promise.resolve(false)), [projectId], false)
+}
+
+/** Whether the project's shown completed tasks stay in place (completed-in-place D2); this device only. */
+export function useCompletedInPlacePref(projectId: string | null): boolean {
+  return useLiveQuery(() => (projectId ? loadCompletedInPlace(projectId) : Promise.resolve(false)), [projectId], false)
 }
 
 /**
@@ -91,13 +102,15 @@ export function useCalendarSubscriptions(): CalendarSubscription[] {
 }
 
 /**
- * The calendars hidden in the current workspace (calendars-per-workspace D1); `hidden` is
+ * The calendars hidden in the current workspace (calendars-per-workspace D1), or in All workspaces; `hidden` is
  * undefined until both the prefs row and the workspace have been read, so nothing is
  * shown or written on a guess.
  */
 export function useHiddenCalendars(): { workspace: string; hidden: ReadonlySet<string> | undefined } {
   const row = useUserPrefsRow()
-  const workspace = useWorkspaceStateLoaded()?.current
+  const state = useWorkspaceStateLoaded()
+  // All workspaces keeps its own entry under "*" (all-workspaces D6).
+  const workspace = state && (state.all ? ALL_WORKSPACES : state.current)
   const loaded = row !== undefined && workspace !== undefined
   const stored = row?.calendars_hidden
   const hidden = useMemo(() => (loaded ? hiddenIn(readCalendarsHidden({ calendars_hidden: stored }), workspace) : undefined), [loaded, stored, workspace])

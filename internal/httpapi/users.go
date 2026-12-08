@@ -162,11 +162,14 @@ func (s *Server) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
 	// (OpenSpec change workspaces, design D10); each is audited.
 	var handovers []opsync.WorkspaceHandover
 	ctx = opsync.WithWorkspaceHandovers(ctx, &handovers)
+	// Its forms' unconfirmed submissions go with it, and then their files.
+	pending := s.pendingFormFiles(ctx, id)
 	notify, err := s.auth.DeleteUser(ctx, actor.ID, id, in.ConfirmEmail)
 	if err != nil {
 		s.userError(w, err)
 		return
 	}
+	s.removeFormFiles(pending)
 	for _, h := range handovers {
 		if h.NewOwner == "" {
 			s.audit.Record(ctx, audit.WorkspaceDeleted(actor.ID, h.WorkspaceID))
