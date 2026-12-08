@@ -129,6 +129,10 @@ export const SETTINGS_SECTION_IDS = [
   'integrations', 'data',
   'people', 'server',
 ] as const
+
+/** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
+export const SETTINGS_TWO_COLUMN_QUERY = '(min-width: 64rem)'
+
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
 
 /**

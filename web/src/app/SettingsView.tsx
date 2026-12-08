@@ -3,7 +3,7 @@ import { PersonAvatar } from './PersonAvatar'
 import { Badge, Icon, type IconName, Input, LearnMore, PageBody, PageHeader, SettingsPageProvider, TruncatedText, useMediaQuery, useSettingsPageLead, Kbd } from '../ui'
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '../lib/types'
-import { LEGACY_SETTINGS_IDS, navigate, routePath, type SettingsSectionId } from './router'
+import { LEGACY_SETTINGS_IDS, SETTINGS_TWO_COLUMN_QUERY, navigate, routePath, type SettingsSectionId } from './router'
 import { firstSection, groupedSections, resolvePage, resolveSection, scopeOf, soleVisiblePage, visiblePages, type SettingsPage, type SettingsScope, type SettingsSection } from './settingsSections'
 import { anchorTarget, entryRoute, openSetting, requestSettingsFocus, searchSettingsRanked, takeSettingsFocus, type RankedSettingHit } from './settingsIndex'
 import { ConfigWarningsNotice } from './ConfigWarnings'
@@ -30,8 +30,7 @@ const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
   people: 'settings/people', server: 'settings/server',
 }
 
-/** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
-export const SETTINGS_TWO_COLUMN_QUERY = '(min-width: 64rem)'
+export { SETTINGS_TWO_COLUMN_QUERY }
 
 /** How long a setting opened from search or a link stays highlighted (settings-subpages D3). */
 export const HIGHLIGHT_MS = 1600
@@ -181,7 +180,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const crumb = twoColumn && (
     <span className="flex min-w-0 shrink items-center gap-1 text-h3 font-normal text-muted" data-settings-crumb>
       <a href={routePath({ view: 'settings' })} className="shrink-0 rounded-control pointer-coarse:-my-3 pointer-coarse:py-3 hover:text-default focus-visible:outline-2 focus-visible:outline-focus"
-        onClick={(e) => followLink(e, { view: 'settings', section: first.id })}>{t('Settings')}</a>
+        onClick={(e) => followLink(e, { view: 'settings' })}>{t('Settings')}</a>
       <Icon name="chevron-right" size="xs" />
       {sub && (
         <>
