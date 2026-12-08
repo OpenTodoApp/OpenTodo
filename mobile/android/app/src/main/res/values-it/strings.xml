@@ -114,4 +114,9 @@
     <string name="widget_theme_system">Sistema</string>
     <string name="widget_theme_light">Chiaro</string>
     <string name="widget_theme_dark">Scuro</string>
+    <string name="widget_menu">Opzioni widget</string>
+    <string name="widget_menu_refresh">Aggiorna</string>
+    <string name="widget_menu_refreshing">Aggiornamento widget…</string>
+    <string name="widget_menu_configure">Impostazioni widget</string>
+    <string name="widget_menu_open">Apri in OpenTodo</string>
 </resources>

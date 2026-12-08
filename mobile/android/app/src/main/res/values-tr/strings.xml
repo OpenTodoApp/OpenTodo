@@ -114,4 +114,9 @@
     <string name="widget_theme_system">Sistem</string>
     <string name="widget_theme_light">Açık</string>
     <string name="widget_theme_dark">Koyu</string>
+    <string name="widget_menu">Widget seçenekleri</string>
+    <string name="widget_menu_refresh">Yenile</string>
+    <string name="widget_menu_refreshing">Widget yenileniyor…</string>
+    <string name="widget_menu_configure">Widget ayarları</string>
+    <string name="widget_menu_open">OpenTodo’da aç</string>
 </resources>
