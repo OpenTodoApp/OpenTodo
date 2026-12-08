@@ -36,16 +36,22 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'workspaces', 'appearance', 'general', 'language', 'notifications', 'capture', 'about', 'integrations', 'data', 'people', 'server'] as const
+const TEN = ['account', 'workspaces', 'appearance', 'general', 'features', 'language', 'notifications', 'capture', 'about', 'integrations', 'data', 'people', 'server'] as const
 
 describe('routes', () => {
-  it('parses and builds /settings/<section> for the twelve sections', () => {
+  it('parses and builds /settings/<section> for the thirteen sections', () => {
     expect(SETTINGS_SECTION_IDS).toEqual(TEN)
     for (const id of SETTINGS_SECTION_IDS) {
       expect(parseRoute(`/settings/${id}`)).toEqual({ view: 'settings', section: id })
       expect(routePath({ view: 'settings', section: id })).toBe(`/settings/${id}`)
       expect(routePath(parseRoute(`/settings/${id}`))).toBe(`/settings/${id}`)
     }
+  })
+
+  it('opens General → Features as the Features section, replacing the address (settings-features-section D4)', () => {
+    expect(parseRoute('/settings/general/features')).toEqual({ view: 'settings', section: 'features' })
+    expect(canonicalPath('/settings/general/features')).toBe('/settings/features')
+    expect(canonicalPath('/settings/general/maps')).toBeNull()
   })
 
   it('opens every legacy id as the section or sub-page that holds its content, replacing the address', () => {
@@ -97,7 +103,7 @@ describe('section table', () => {
     const shape = (u: User) => groupedSections(u).map((g) => [g.group.label, g.sections.map((s) => s.id)])
     expect(shape(owner)).toEqual([
       ['You', ['account', 'workspaces', 'appearance']],
-      ['App', ['general', 'language', 'notifications', 'capture', 'about']],
+      ['App', ['general', 'features', 'language', 'notifications', 'capture', 'about']],
       ['Data', ['integrations', 'data']],
       ['Server', ['people', 'server']],
     ])
@@ -221,7 +227,7 @@ describe('opening a section', () => {
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-subpage="([a-z-]+)"/g)].map((m) => m[1])
     expect(rows(member, 'account')).toEqual(['profile', 'security', 'activity', 'invitations', 'encryption'])
     expect(rows(member, 'appearance')).toEqual(['theme', 'sidebar', 'task-details'])
-    expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps', 'features'])
+    expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps'])
     expect(rows(member, 'language')).toEqual(['language', 'date-time', 'calendar'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])
     expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])

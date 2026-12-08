@@ -58,7 +58,7 @@ export function HowYouWorkSection() {
       <DailyFocusRows style={readFocusStyle(prefs)} order={readBentoOrder(prefs)}
         onStyle={(s) => act(setFocusStyle(s))} onOrder={(o) => act(setBentoOrder(o))} />
       <SettingRow {...rowCopy('how-you-work', 'features')} id="how-you-work-features"
-        control={<Button variant="secondary" size="sm" onClick={() => navigate({ view: 'settings', section: 'general', page: 'features' })} data-open-features>{t('Manage features')}</Button>} />
+        control={<Button variant="secondary" size="sm" onClick={() => navigate({ view: 'settings', section: 'features' })} data-open-features>{t('Manage features')}</Button>} />
       {!demo && (
         <SettingRow {...rowCopy('how-you-work', 'guide')} id="start-guide"
           status={prefs === undefined ? null : <span data-start-guide-state>{firstRunDone(prefs) ? t('Finished') : t('Not finished')}</span>}

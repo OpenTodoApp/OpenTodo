@@ -4,7 +4,7 @@ summary: "Dated personal goals whose progress is derived from linked habits, pro
 audience: user
 section: Reference
 specs: []
-screens: [goals]
+screens: [goals, features/goals]
 order: 52
 ---
 
@@ -14,7 +14,7 @@ A goal is a dated target ("Run a half marathon by June", "Keep sleep above 7 hou
 
 ## Turn Goals on or off
 
-**Settings → Account → How you work → Goals** turns Goals on or off for your account on every device. It is off by default and independent of Habits. Off hides the Goals space and trackers without deleting any goal.
+**Settings → Features → Goals** turns Goals on or off for your account on every device. It is off by default and independent of Habits. Off hides the Goals space and trackers without deleting any goal.
 
 ## Goals space and trackers
 

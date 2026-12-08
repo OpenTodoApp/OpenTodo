@@ -122,10 +122,10 @@ export function offersQuickAdd(r: Route): boolean {
   return VIEW_QUICK_ADD[r.view]
 }
 
-/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region). */
+/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region, settings-features-section Features). */
 export const SETTINGS_SECTION_IDS = [
   'account', 'workspaces', 'appearance',
-  'general', 'language', 'notifications', 'capture', 'about',
+  'general', 'features', 'language', 'notifications', 'capture', 'about',
   'integrations', 'data',
   'people', 'server',
 ] as const
@@ -200,6 +200,8 @@ export function parseRoute(pathname: string): Route {
       if (parts[1] === 'import') return { view: 'import' }
       if (parts[1] && parts[1] in LEGACY_SETTINGS_IDS) { const l = LEGACY_SETTINGS_IDS[parts[1]]; return { view: 'settings', section: l.section, ...(l.page ? { page: l.page } : {}), ...(l.anchor ? { anchor: l.anchor } : {}) } }
       // A sub-page id is checked against the section table by the Settings screen (settings-subpages).
+      // General → Features became its own section (settings-features-section D4).
+      if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features' }
       if (!isSettingsSection(parts[1])) return { view: 'settings' }
       if (parts[1] === 'appearance' && parts[2] === 'themes' && parts[3] && /^[a-z0-9-]{1,64}$/.test(parts[3])) return { view: 'theme-editor', id: parts[3] }
       return parts[2] && /^[a-z][a-z-]*$/.test(parts[2]) ? { view: 'settings', section: parts[1], page: parts[2] } : { view: 'settings', section: parts[1] }
@@ -338,6 +340,7 @@ export function canonicalPath(pathname: string): string | null {
   if (parts[0] === 'filter') return '/views/new'
   if (parts[0] === 'view') return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] && parts[1] in LEGACY_SETTINGS_IDS) return routePath(parseRoute(path))
+  if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features'
   return null
 }
 

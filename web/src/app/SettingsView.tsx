@@ -25,7 +25,7 @@ export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', language: 'settings/language',
+  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features', language: 'settings/language',
   notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
@@ -218,7 +218,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
           ) : (
             <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
               <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
-                lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : shown.description(user)} />
+                lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : PAGE_LEADS[shown.id] ? t(PAGE_LEADS[shown.id]) : shown.description(user)} />
               <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
                 {hasOverview && !sub
                   ? <SettingsOverviewPage section={shown} user={user} />
@@ -239,6 +239,8 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
  * Kept here, in the lazy Settings chunk, not in the copy table the shell loads.
  */
 const PAGE_LEADS: Readonly<Record<string, string>> = {
+  // settings-features-section D3: the section's list line names features; its page says what a switch does.
+  features: msg('Optional features you can turn on or off. Turning one off keeps your data.'),
   'account/profile': msg('Who you are on this server, and how much of the method the app shows.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
   'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),

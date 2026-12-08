@@ -4,7 +4,7 @@ summary: "A calm place for habits: a row each with the last seven days, cards in
 audience: user
 section: Guides
 specs: [habits]
-screens: [habits]
+screens: [habits, features/habits]
 order: 51
 ---
 # Habits
@@ -15,7 +15,7 @@ A habit is a repeating task you want to keep, such as reading every evening. Hab
 
 ## Turn Habits on or off
 
-**Settings → Account → How you work → Habits** turns habits on or off for your account, on every device. Until you choose, **Track as a habit** under a task's repeat rule also turns them on.
+**Settings → Features → Habits** turns habits on or off for your account, on every device. Until you choose, **Track as a habit** under a task's repeat rule also turns them on.
 
 **Off means off**: no Habits screen, cards in Today or habit control anywhere, and habits show as plain repeating tasks. Nothing is deleted, and completing a habit still records the day.
 

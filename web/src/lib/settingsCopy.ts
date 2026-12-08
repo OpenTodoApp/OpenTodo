@@ -107,6 +107,9 @@ export const SETTINGS_COPY = {
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), keywords: ['formatting', 'toolbar', 'bold', 'italic', 'lists', 'links', 'editor'] },
     },
   },
+  // Settings → Features, its two groups (settings-features-section D3).
+  'features-planning': { title: msg('Planning'), icon: 'calendar-range' },
+  'features-tasks': { title: msg('Tasks and notes'), icon: 'list-checks' },
   // Settings → Account → Invitations (member-add-consent).
   invitations: {
     title: msg('Invitations'),

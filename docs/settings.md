@@ -49,7 +49,11 @@ How the app behaves: [Settings: App](settings-app.md).
 
 ### General
 
-[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities**, **Maps** and **Features**.
+[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities**, **Tasks**, **Notes** and **Maps**.
+
+### Features
+
+[Features](settings-features.md): the optional features, each with its switch and a link to its guide.
 
 ### Language and region
 
