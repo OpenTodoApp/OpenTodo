@@ -484,10 +484,10 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'themes.save', keys: ['Ctrl+S', '⌘+S'], description: 'Theme editor: save the theme', section: 'settings', scope: 'view', views: ['theme-editor'], typing: true },
 
   // ---- comments and notes
-  { id: 'panel.comment', keys: ['Shift+C'], description: 'Comment on the open task: switch to the Comments tab and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)', section: 'comments', scope: 'panel' },
+  { id: 'panel.comment', keys: ['Shift+C'], description: 'Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)', section: 'comments', scope: 'panel', dialog: true },
   { id: 'editor.send', keys: ['Ctrl+Enter', '⌘+Enter'], description: 'Post the comment, reply or edit; Esc cancels or leaves the field', section: 'comments', scope: 'editor', local: true, typing: true, when: 'in a comment' },
-  { id: 'panel.thread', keys: ['Tab', 'Enter'], description: 'In the Comments tab: reach Reply, Edit and Delete; in the Activity tab: expand a group or load older activity', section: 'comments', scope: 'panel', local: true, when: 'in the thread' },
-  { id: 'panel.tabs', keys: ['←', '→'], description: 'Switch between Comments, Activity and History in the task panel', section: 'comments', scope: 'panel', local: true, when: 'on the task tabs' },
+  { id: 'panel.thread', keys: ['Tab', 'Enter'], description: 'In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries', section: 'comments', scope: 'panel', local: true, when: 'in the timeline' },
+  { id: 'panel.tabs', keys: ['←', '→'], description: 'Show All or Comments in the task’s timeline', section: 'comments', scope: 'panel', local: true, when: 'on the timeline filter' },
   { id: 'project.activity', keys: ['Shift+H'], description: 'Show or hide the project activity; Tab reaches the person and kind filters', section: 'comments', scope: 'view', views: ['project'] },
   { id: 'editor.inline', keys: ['Ctrl+B', 'Ctrl+I', 'Ctrl+Shift+X', 'Ctrl+E', 'Ctrl+K'], description: 'In the notes and comments: bold, italic, strikethrough, inline code, link (⌘ on a Mac)', section: 'comments', scope: 'editor', local: true, typing: true },
   { id: 'editor.heading', keys: ['Ctrl+Alt+1', 'Ctrl+Alt+2', 'Ctrl+Alt+3', 'Ctrl+Alt+0'], description: 'In the notes and comments: heading 1–3 / normal text', section: 'comments', scope: 'editor', local: true, typing: true },

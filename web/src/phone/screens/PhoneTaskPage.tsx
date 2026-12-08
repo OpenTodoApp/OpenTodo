@@ -17,7 +17,7 @@ import { useShortcutScope } from '../../app/shortcuts'
 import { TitleField } from '../../app/TitleField'
 import { AddFactMenu } from '../../app/task-detail/AddFactMenu'
 import { AttachmentsRow } from '../../app/task-detail/AttachmentsRow'
-import { ConversationTabs } from '../../app/task-detail/ConversationTabs'
+import { TaskTimeline } from '../../app/task-detail/TaskTimeline'
 import { PartEditor, type PropertiesProps } from '../../app/task-detail/Facets'
 import { FieldsGroup } from '../../app/task-detail/FieldsGroup'
 import { useFollowing, useOccurrenceView } from '../../app/task-detail/occurrenceView'
@@ -144,7 +144,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             <FieldsGroup task={task} readOnly={locked} />
             <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} boxed onToggle={m.toggle} onOpen={onOpen} />
             <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={root} />
-            <ConversationTabs task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} page />
+            <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} page />
             {/* Above the conversation's sticky tab bar (z 5), which would otherwise paint over the open composer. */}
             <div ref={setFooter} data-panel-footer className="sticky bottom-0 z-[6] bg-canvas pb-3 pt-2 empty:hidden" />
           </div>

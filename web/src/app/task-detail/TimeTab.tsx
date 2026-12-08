@@ -8,7 +8,6 @@ import { PersonAvatar } from '../PersonAvatar'
 import { Button, ErrorText, Field, Icon, Input, Menu, MenuItem } from '../../ui'
 import { formatMinutes, parseDuration } from '../../lib/duration'
 import { hhmmOf, logicalToday, todayISO } from '../../lib/dates'
-import { keysOf } from '../../lib/shortcuts'
 import { memberName } from '../../lib/sharing'
 import { isRunning, minutesOf } from '../../lib/time'
 import { entryParts } from './EntryLine'
@@ -29,28 +28,9 @@ export function at(day: string, clock: string): number {
 }
 const localDay = (ms: number) => todayISO(new Date(ms))
 
-/** The Start or Stop item of the panel's task menu (design D5). */
-export function TrackMenuItem({ task }: { task: Task }) {
-  const running = useRunningEntry()
-  const stop = running?.task_id === task.id
-  if (task.deleted_at || (!stop && task.completed_at)) return null
-  return <MenuItem label={stop ? t('Stop tracking') : t('Start tracking')} icon={stop ? 'square' : 'timer'} shortcut={keysOf('list.track')} onSelect={() => act(toggleTracking(task.id))} />
-}
-
 /** The minutes of `entries`, those that started from `since` on when given. */
 const sumFrom = (entries: readonly TimeEntry[], now: number, since?: number) =>
   entries.reduce((n, e) => (since !== undefined && e.started_at < since ? n : n + minutesOf(e, now)), 0)
-
-/**
- * The total of a task's entries, ticking while one of them runs (the tab label):
- * for a repeating task, its current occurrence's (fix-recurring-tracked-time).
- */
-export function useTaskTotal(taskId: string): number {
-  const entries = useTaskEntries(taskId)
-  const since = useOccurrenceStart(taskId)
-  const now = useMinuteNow(entries.some(isRunning))
-  return useMemo(() => sumFrom(entries, now, since), [entries, now, since])
-}
 
 /** The "Add time" form: a duration ending now (or at 17:00 on another day), or a start and an end. */
 function AddTime({ taskId, onDone }: { taskId: string; onDone: () => void }) {
