@@ -109,7 +109,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
                     role="radio"
                     aria-checked={active}
                     onClick={() => setOften(opt.id)}
-                    className={`rounded-control border px-3 py-2 text-left text-body transition-colors ${active ? 'border-accent bg-selected font-medium text-strong' : 'border-default bg-surface text-default hover:bg-hover'}`}
+                    className={`rounded-control border px-3 py-2 text-start text-body transition-colors ${active ? 'border-accent bg-selected font-medium text-strong' : 'border-default bg-surface text-default hover:bg-hover'}`}
                   >
                     {opt.label}
                   </button>
@@ -151,7 +151,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
                   data-habit-times
                 />
                 <span className="text-body text-muted">{often === 'week' ? t('times per week') : t('times per month')}</span>
-                <div className="ml-auto flex gap-1">
+                <div className="ms-auto flex gap-1">
                   {(often === 'week' ? [2, 3, 4, 5] : [4, 8, 12, 20]).map((n) => (
                     <button
                       key={n}

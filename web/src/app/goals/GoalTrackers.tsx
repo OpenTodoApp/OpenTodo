@@ -30,7 +30,7 @@ function GoalTrackerList({ today, scope }: { today: string; scope: 'today' | 'ha
               <button
                 type="button"
                 onClick={() => navigate({ view: 'goals', id: g.id })}
-                className="surface-card flex items-center gap-2.5 rounded-control px-3 py-2 text-left transition-colors hover:bg-hover"
+                className="surface-card flex items-center gap-2.5 rounded-control px-3 py-2 text-start transition-colors hover:bg-hover"
               >
                 <span className="max-w-44 truncate text-body font-medium text-default">{g.title}</span>
                 <span className="text-meta tabular-nums text-muted">{pct}%</span>

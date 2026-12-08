@@ -76,7 +76,7 @@ export default function HabitsScreen({ id }: { id?: string } = {}) {
                   type="button"
                   data-hue={card.hue}
                   onClick={() => openHabitForm({ title })}
-                  className="surface-card group flex items-start gap-3 rounded-card p-4 text-left transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="surface-card group flex items-start gap-3 rounded-card p-4 text-start transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-hue-soft text-hue-solid">
                     <Icon name={card.icon} size="sm" />

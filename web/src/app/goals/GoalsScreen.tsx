@@ -55,7 +55,7 @@ export default function GoalsScreen({ id }: { id?: string } = {}) {
                 <button
                   type="button"
                   onClick={() => navigate({ view: 'goals', id: g.id })}
-                  className="surface-card flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-hover"
+                  className="surface-card flex w-full items-center justify-between gap-4 px-4 py-3 text-start transition-colors hover:bg-hover"
                 >
                   <div className="min-w-0">
                     <span className="block truncate text-body font-medium text-default">{g.title}</span>
@@ -84,7 +84,7 @@ export default function GoalsScreen({ id }: { id?: string } = {}) {
             <ul className="space-y-1.5">
               {model.completed.map((g) => (
                 <li key={g.id}>
-                  <button type="button" onClick={() => navigate({ view: 'goals', id: g.id })} className="flex w-full items-center justify-between rounded-control px-3 py-2 text-left text-muted hover:bg-hover">
+                  <button type="button" onClick={() => navigate({ view: 'goals', id: g.id })} className="flex w-full items-center justify-between rounded-control px-3 py-2 text-start text-muted hover:bg-hover">
                     <span className="truncate text-body">{g.title}</span>
                     <span className="text-meta">100%</span>
                   </button>

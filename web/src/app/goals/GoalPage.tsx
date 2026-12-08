@@ -190,7 +190,7 @@ export function GoalPage({ id }: { id: string }) {
               const sev = model.evaluate(sg, period)
               return (
                 <li key={sg.id}>
-                  <button type="button" onClick={() => navigate({ view: 'goals', id: sg.id })} className="surface-card flex w-full items-center justify-between px-3 py-2 text-left hover:bg-hover">
+                  <button type="button" onClick={() => navigate({ view: 'goals', id: sg.id })} className="surface-card flex w-full items-center justify-between px-3 py-2 text-start hover:bg-hover">
                     <span className="truncate text-body text-default">{sg.title}</span>
                     <span className="text-meta tabular-nums text-muted">{Math.round(sev.progress * 100)}%</span>
                   </button>
