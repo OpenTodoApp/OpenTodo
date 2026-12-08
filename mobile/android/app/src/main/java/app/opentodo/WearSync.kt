@@ -25,9 +25,10 @@ object WearProtocol {
             val projectId: String? = null,
             val workspaceId: String? = null,
             val labelIds: List<String> = emptyList(),
+            val changedFields: Set<String>? = null,
         ) : Action
-        data class Add(val text: String, val id: String) : Action
-        data class Habit(val habitId: String) : Action
+        data class Add(val text: String, val id: String, val workspaceId: String? = null, val projectId: String? = null) : Action
+        data class Habit(val habitId: String, val checked: Boolean? = null, val date: String? = null, val amount: Double? = null) : Action
         data object Refresh : Action
     }
 
@@ -73,18 +74,22 @@ object WearProtocol {
                     projectId = projectId,
                     workspaceId = workspaceId,
                     labelIds = labels,
+                    changedFields = o.optJSONArray("fields")?.let { fields ->
+                        (0 until fields.length()).map { fields.optString(it) }.toSet()
+                    },
                 )
             }
             "add" -> {
                 val text = o.optString("text").trim().take(QuickAddNotification.MAX_TEXT)
                 if (text.isEmpty()) return null
                 val id = o.optString("id").trim().take(128).ifEmpty { java.util.UUID.randomUUID().toString() }
-                Action.Add(text, id)
+                Action.Add(text, id, optNullableText(o, "workspaceId", 200), optNullableText(o, "projectId", 200))
             }
             "habit" -> {
                 val id = o.optString("id").trim().take(200)
                 if (id.isEmpty()) return null
-                Action.Habit(id)
+                Action.Habit(id, if (o.has("checked")) o.optBoolean("checked") else null,
+                    o.optString("date").takeIf(DATE::matches), o.optDouble("amount").takeIf { it.isFinite() && it >= 0 })
             }
             "refresh" -> Action.Refresh
             else -> null
@@ -112,6 +117,10 @@ object WearProtocol {
             if (action.workspaceId != null) put("workspace_id", action.workspaceId)
         }
         put("labels", JSONArray(action.labelIds))
+        // Legacy watches send a full edit. New ones identify changes against the original row.
+        action.changedFields?.let { fields ->
+            keys().asSequence().filterNot(fields::contains).toList().forEach { remove(it) }
+        }
     }.toString()
 
     private fun optNullableText(o: JSONObject, key: String, max: Int): String? =
@@ -162,7 +171,7 @@ object WearSync {
                     HiddenRun.enqueueOnce(app, QuickAddNotification.replyPath(action.text, action.id))
                 }
             }
-            is WearProtocol.Action.Habit -> handleHabit(app, action.habitId)
+            is WearProtocol.Action.Habit -> HiddenRun.receiveWearAction(app, java.util.UUID.randomUUID(), action)
             WearProtocol.Action.Refresh -> {
                 val prefs = Prefs(app)
                 prefs.widget?.let { pushSnapshot(app, it) }
@@ -199,22 +208,4 @@ object WearSync {
         }
     }
 
-    private fun handleHabit(context: Context, habitId: String) {
-        // When habit widget toggling is present (e.g. merged habit-widget branch), toggle directly;
-        // otherwise trigger a background refresh of /habits.
-        try {
-            val m = WidgetStore::class.java.getMethod("toggleHabit", Context::class.java, String::class.java)
-            m.invoke(WidgetStore, context, habitId)
-            return
-        } catch (e: Exception) {
-            // Fall through to two-arg overload or /habits refresh.
-        }
-        try {
-            val m = WidgetStore::class.java.getMethod("toggleHabit", Context::class.java, String::class.java, Boolean::class.javaPrimitiveType)
-            m.invoke(WidgetStore, context, habitId, false)
-            return
-        } catch (e: Exception) {
-            if (Prefs(context).server != null) HiddenRun.enqueueOnce(context, "/habits")
-        }
-    }
 }

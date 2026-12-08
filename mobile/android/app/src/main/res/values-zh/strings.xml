@@ -118,4 +118,5 @@
     <string name="widget_menu_refreshing">正在刷新小组件…</string>
     <string name="widget_menu_configure">小组件设置</string>
     <string name="widget_menu_open">在 OpenTodo 中打开</string>
+    <string name="wear_action_failed">OpenTodo 无法保存手表上的一项更改。</string>
 </resources>

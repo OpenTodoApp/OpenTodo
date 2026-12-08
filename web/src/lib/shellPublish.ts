@@ -24,15 +24,15 @@ import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
-import type { Membership } from './types'
-import type { Project, Reminder, Task } from './types'
+import { continuedIds, habitDays, habitGoal, habitRowsOf, habitStats, habitStep, isGraduated, isOpenHabit, type HabitOptions } from './habits'
+import type { HabitTally, Membership, Project, Reminder, Task } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { readWorkspaceState, type WorkspaceState } from './workspaces'
+import { Partition, readWorkspaceState, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -206,6 +206,7 @@ export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked:
 /** The Project widget's projects and rows per project (android-project-widget D1). */
 const PROJECT_MAX = 50
 const PROJECT_ROWS = 20
+const HABIT_MAX = 50
 
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
@@ -214,8 +215,9 @@ const PROJECT_ROWS = 20
  * its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while readable;
  * locked, the counts alone.
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly (Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'> & { workspace_id?: string | null })[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, workspaces?: WorkspaceState): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
+  const partition = !locked && workspaces && workspaces.list.length ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id), projects) : null
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
     if (!task.project_id) continue
@@ -229,6 +231,7 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
     return {
       id: p.id,
       name: p.name,
+      ...(partition ? { workspaceId: partition.project(p.id) } : {}),
       count: list.length,
       tasks: list.slice(0, PROJECT_ROWS).map((task) => {
         const due = localDueOf(task.due)
@@ -241,6 +244,52 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
           priority: task.priority,
         }
       }),
+    }
+  })
+}
+
+/**
+ * Active, ungraduated habits for the Habit widget (android-habit-widget D1):
+ * each habit's today check state, current streak, target/amount progress and
+ * 28-day history (oldest first), at most 50. Locked: id, checked and streak only.
+ */
+export function shellHabits(allTasks: readonly Task[], tallies: readonly HabitTally[], today: string, locked: boolean, weekStart = 1): NonNullable<ShellWidgetData['habits']> {
+  const continued = continuedIds(allTasks)
+  const active = allTasks
+    .filter((task) => isOpenHabit(task) && !isGraduated(task) && !continued.has(task.id))
+    .slice()
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id))
+    .slice(0, HABIT_MAX)
+  if (!active.length) return []
+  const rowsOf = habitRowsOf(allTasks)
+  const opts: HabitOptions = { tallies, weekStart }
+  const from = addDaysISO(today, -27)
+  return active.map((habit) => {
+    const rows = rowsOf(habit)
+    const stats = habitStats(habit, rows, today, opts)
+    const days = habitDays(habit, rows, from, today, today, opts)
+    const todayCell = days.at(-1)
+    const checked = !!todayCell && (todayCell.state === 'done' || todayCell.state === 'tiny')
+    const streak = stats?.current ?? 0
+    if (locked) return { id: habit.id, checked, streak }
+    const goal = habitGoal(habit)
+    const state: 'kept' | 'due' | 'later' = checked ? 'kept' : (!habit.due || habit.due.date <= today || goal > 0 ? 'due' : 'later')
+    return {
+      id: habit.id,
+      title: habit.title,
+      checked,
+      state,
+      streak,
+      ...(stats?.best ? { best: stats.best } : {}),
+      ...(goal > 0 ? {
+        amount: stats?.amount ?? 0,
+        goal,
+        step: habitStep(habit),
+        ...(habit.habit_unit ? { unit: habit.habit_unit.slice(0, 40) } : {}),
+      } : {}),
+      ...(stats?.target && stats.period ? { target: stats.target, period: stats.period, kept: stats.kept } : {}),
+      ...(habit.habit_color ? { color: habit.habit_color.slice(0, 40) } : {}),
+      days: days.map((d) => ({ day: d.date, state: d.state })),
     }
   })
 }
@@ -399,10 +448,11 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
-  const [tasks, memberships, me, projects, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
+  const [tasks, memberships, me, projects, tallies, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), db.habitTallies.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
+  const weekStart = currentDateTime().weekStart
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
   const inboxDisplay = listDisplayOf('inbox', prefs)
@@ -413,9 +463,10 @@ async function publishToday(now = Date.now()): Promise<void> {
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
+    wearQuickAddDestination: true,
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(open, today, locked, me, projects, progress),
-    calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
+    calendar: shellCalendar(open, projects, today, locked, weekStart, dayView),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
     inbox: shellInbox(open, tasks, locked, {
@@ -423,7 +474,10 @@ async function publishToday(now = Date.now()): Promise<void> {
       scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
-    projects: shellProjects(open, projects, locked, progress),
+    projects: shellProjects(open, projects, locked, progress, workspaces),
+    workspaces: workspaces.list.slice(0, 50).map((w) => locked ? { id: w.id } : { id: w.id, name: w.name, default: w.id === workspaces.defaultId }),
+    // The Habit widget's active habits and 28-day history (android-habit-widget D1).
+    habits: shellHabits(tasks, tallies, today, locked, weekStart),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
@@ -456,8 +510,8 @@ export function startShellPublishers(): () => void {
       syncQuickAddReply()
     }, DEBOUNCE_MS)
   }
-  // Any change to tasks, reminders, projects (trashed or archived), places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
-  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray()])).subscribe({ next: run, error: () => undefined })
+  // Any change to tasks, reminders, projects (trashed or archived), habit tallies, places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
+  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.habitTallies.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray()])).subscribe({ next: run, error: () => undefined })
   const offEnc = onEncryptionChange(run)
   // The icon badge's Count is kept in this device's storage, which liveQuery does not see.
   const offBadge = has('badge') ? onBadgeModeChange(run) : () => {}

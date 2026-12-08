@@ -24,7 +24,7 @@ android {
         applicationId = "app.opentodo"
         minSdk = 30
         targetSdk = 36
-        versionCode = (versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]).coerceAtLeast(1)
+        versionCode = 100_000_000 + (versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]).coerceAtLeast(1)
         versionName = appVersion
     }
 
@@ -90,6 +90,7 @@ dependencies {
     implementation("androidx.wear.protolayout:protolayout-material3:1.3.0")
     implementation("androidx.wear.protolayout:protolayout-expression:1.3.0")
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
     implementation("com.google.guava:guava:33.3.1-android")
 

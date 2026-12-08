@@ -12,10 +12,10 @@ class WatchListenerService : WearableListenerService() {
             if (event.dataItem.uri.path != WatchMessenger.PATH_SNAPSHOT) continue
             when (event.type) {
                 DataEvent.TYPE_CHANGED -> {
-                    val json = DataMapItem.fromDataItem(event.dataItem).dataMap.getString(WatchMessenger.KEY_JSON)
-                    WearStore.saveSnapshot(applicationContext, json)
+                    val data = DataMapItem.fromDataItem(event.dataItem).dataMap
+                    WatchMessenger.snapshotChanged(applicationContext, data)
                 }
-                DataEvent.TYPE_DELETED -> WearStore.saveSnapshot(applicationContext, null)
+                DataEvent.TYPE_DELETED -> WatchMessenger.snapshotChanged(applicationContext, null)
             }
         }
     }

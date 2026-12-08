@@ -28,7 +28,12 @@ data class WearSnapshot(
     val views: List<ViewSlice> = emptyList(),
     val labels: List<LabelItem> = emptyList(),
     val priorityNames: List<String> = listOf("", "", "", ""),
+    val dayStart: Int = 0,
+    val canChooseAddDestination: Boolean = false,
 ) {
+    fun habitDate(now: java.time.LocalDateTime = java.time.LocalDateTime.now()): String =
+        now.minusMinutes(dayStart.toLong()).toLocalDate().toString()
+
     data class TaskRow(
         val id: String,
         val title: String?,
@@ -79,6 +84,7 @@ data class WearSnapshot(
         val projectName: String?,
         val workspaceId: String?,
         val labelIds: List<String>,
+        val changedFields: Set<String>? = null,
     ) {
         fun applyTo(row: TaskRow, today: String?): TaskRow = row.copy(
             title = title,
@@ -116,6 +122,7 @@ data class WearSnapshot(
         val checked: Boolean,
         val state: String?,
         val streak: Int,
+        val goal: Double? = null,
     ) {
         val isTiny: Boolean get() = state == "tiny"
     }
@@ -455,6 +462,7 @@ data class WearSnapshot(
                         checked = h.optBoolean("checked", false),
                         state = text(h, "state", 16),
                         streak = h.optInt("streak", 0).coerceAtLeast(0),
+                        goal = h.optDouble("goal").takeIf { it.isFinite() && it > 0 },
                     )
                     if (habits.size >= 30) break
                 }
@@ -549,7 +557,10 @@ data class WearSnapshot(
                 count = o.optInt("count", tasks.size).coerceAtLeast(0),
                 overdue = o.optInt("overdue", tasks.count { it.overdue }).coerceAtLeast(0),
                 canComplete = !locked && "complete" in actionSet,
-                canCheckHabits = !locked && "habit-check" in actionSet,
+                // The phone applies dated habit actions via REST when the web app publishes habit rows.
+                canCheckHabits = !locked && rawHabits != null,
+                canChooseAddDestination = !locked && o.optBoolean("wearQuickAddDestination", false),
+                dayStart = o.optInt("dayStart", 0).takeIf { it in 0 until 24 * 60 } ?: 0,
                 tasks = tasks,
                 inboxTasks = inboxTasks,
                 inboxCount = inboxCount,
@@ -722,6 +733,7 @@ data class WearSnapshot(
 
         fun encodeEditAction(edit: TaskEdit): String = JSONObject().apply {
             put("kind", "edit")
+            if (edit.changedFields != null) put("fields", JSONArray(edit.changedFields.toList()))
             put("id", edit.taskId)
             put("title", edit.title.trim().take(200))
             put("priority", edit.priority.coerceIn(1, 4))
@@ -732,15 +744,20 @@ data class WearSnapshot(
             put("labels", JSONArray(edit.labelIds))
         }.toString()
 
-        fun encodeAddAction(text: String, id: String): String = JSONObject().apply {
+        fun encodeAddAction(text: String, id: String, workspaceId: String?, projectId: String?): String = JSONObject().apply {
+            if (workspaceId != null) put("workspaceId", workspaceId)
+            if (projectId != null) put("projectId", projectId)
             put("kind", "add")
             put("text", text.trim().take(500))
             put("id", id)
         }.toString()
 
-        fun encodeHabitAction(habitId: String): String = JSONObject().apply {
+        fun encodeHabitAction(habitId: String, checked: Boolean, date: String, amount: Double?): String = JSONObject().apply {
             put("kind", "habit")
             put("id", habitId)
+            put("checked", checked)
+            put("date", date)
+            if (amount != null) put("amount", amount)
         }.toString()
 
         fun encodeRefreshAction(): String = JSONObject().put("kind", "refresh").toString()

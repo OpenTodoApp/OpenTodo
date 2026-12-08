@@ -61,6 +61,14 @@ class WearProtocolTest {
         assertEquals(WearProtocol.Action.Refresh, WearProtocol.parseAction("""{"kind":"refresh"}"""))
     }
 
+    @Test fun renameFromPartialSnapshotPreservesUnseenFields() {
+        val raw = """{"kind":"edit","id":"t1","title":"New title","dueDate":null,"projectId":null,"labels":[],"priority":4,"fields":["title"]}"""
+        val edit = WearProtocol.parseAction(raw) as WearProtocol.Action.Edit
+        val patch = org.json.JSONObject(WearProtocol.editPatchJson(edit))
+        assertEquals(setOf("title"), patch.keys().asSequence().toSet())
+        assertEquals("New title", patch.getString("title"))
+    }
+
     @Test fun rejectsInvalidOrEmptyPayloads() {
         assertNull(WearProtocol.parseAction(null))
         assertNull(WearProtocol.parseAction("not-json"))

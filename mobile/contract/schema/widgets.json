@@ -294,6 +294,10 @@
             "$ref": "#/$defs/ShellWidgetProjectRow"
           },
           "maxItems": 20
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 200
         }
       },
       "required": [
@@ -303,6 +307,117 @@
       ],
       "additionalProperties": false,
       "x-since": 0
+    },
+    "ShellWidgetHabitDayState": {
+      "description": "One day's state in the Habit widget's history grid (android-habit-widget D1).",
+      "type": "string",
+      "enum": [
+        "blank",
+        "done",
+        "tiny",
+        "partial",
+        "skipped",
+        "missed",
+        "rest",
+        "pending",
+        "upcoming"
+      ],
+      "x-since": 1
+    },
+    "ShellWidgetHabitDay": {
+      "description": "One day cell of a Habit widget's 28-day history.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "state": {
+          "$ref": "#/$defs/ShellWidgetHabitDayState"
+        }
+      },
+      "required": [
+        "day",
+        "state"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellWidgetHabitState": {
+      "description": "Where a habit's current occurrence stands today.",
+      "type": "string",
+      "enum": [
+        "kept",
+        "due",
+        "later"
+      ],
+      "x-since": 1
+    },
+    "ShellWidgetHabit": {
+      "description": "One habit for the Habit widget (android-habit-widget D1). Locked: id, checked and streak only, no title, unit or days.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/ShellWidgetHabitState"
+        },
+        "streak": {
+          "type": "integer"
+        },
+        "best": {
+          "type": "integer"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "goal": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "target": {
+          "type": "integer"
+        },
+        "period": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "kept": {
+          "type": "integer"
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetHabitDay"
+          },
+          "maxItems": 28
+        }
+      },
+      "required": [
+        "id",
+        "checked",
+        "streak"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
     },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",
@@ -322,11 +437,12 @@
       "x-since": 0
     },
     "ShellWidgetAction": {
-      "description": "What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`.",
+      "description": "What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `habit-check` opens `/?habit=<id>@<date>:check|uncheck`.",
       "type": "string",
       "enum": [
         "complete",
-        "complete-on"
+        "complete-on",
+        "habit-check"
       ],
       "x-since": 0
     },
@@ -388,12 +504,30 @@
           },
           "maxItems": 50
         },
+        "habits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetHabit"
+          },
+          "maxItems": 50
+        },
         "deadlineDates": {
           "const": true,
           "description": "The account shows deadlines as dates (deadline-dates D1); absent when off."
         },
         "badge": {
           "$ref": "#/$defs/ShellWidgetBadge"
+        },
+        "workspaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetWorkspace"
+          },
+          "maxItems": 50
+        },
+        "wearQuickAddDestination": {
+          "type": "boolean",
+          "description": "The web app accepts explicit workspace and project identifiers on background quick add."
         }
       },
       "required": [
@@ -405,6 +539,27 @@
       ],
       "additionalProperties": false,
       "x-since": 0
+    },
+    "ShellWidgetWorkspace": {
+      "description": "One workspace for Quick add presets and workspace-scoped widgets. Locked: id only, no name.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string"
+        },
+        "default": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
     }
   },
   "x-methods": {

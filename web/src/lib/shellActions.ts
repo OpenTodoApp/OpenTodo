@@ -33,7 +33,7 @@ export type FocusAction = 'pause' | 'resume'
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
-  | { kind: 'add'; text: string; id?: string }
+  | { kind: 'add'; text: string; id?: string; workspace?: string; project?: string }
   | { kind: 'focus'; action: FocusAction }
   | null
 
@@ -64,7 +64,11 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   const add = p.get('add')
   // A quick-add notification's reply also names the task's id (android-quick-add-notification D4).
   const addId = p.get('id')
-  if (add != null) return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}) }
+  if (add != null) {
+    const workspace = p.get('workspace')?.trim().slice(0, 200)
+    const project = p.get('project')?.trim().slice(0, 200)
+    return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}), ...(workspace ? { workspace } : {}), ...(project ? { project } : {}) }
+  }
   return null
 }
 
@@ -234,7 +238,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  if (action.kind === 'add') p.delete('id')
+  if (action.kind === 'add') for (const key of ['id', 'workspace', 'project']) p.delete(key)
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -260,7 +264,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   else if (has('background')) {
     if (action.text.trim()) {
       await counted(async () => {
-        const id = await (await import('./shellQuickAdd')).applyNotificationAdd(action.text, action.id)
+        const id = await (await import('./shellQuickAdd')).applyNotificationAdd(action.text, action.id, new Date(), action)
         if (id) added = [...added, id]
         return true
       })

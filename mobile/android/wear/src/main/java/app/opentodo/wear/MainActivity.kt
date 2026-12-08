@@ -170,8 +170,8 @@ class MainActivity : ComponentActivity() {
                             composerTitle = ""
                             editingTask = null
                         },
-                        onCreate = { composedLine ->
-                            WatchMessenger.sendAdd(this, composedLine)
+                        onCreate = { composedLine, workspaceId, projectId ->
+                            WatchMessenger.sendAdd(this, composedLine, workspaceId, projectId)
                             Toast.makeText(this, R.string.wear_added, Toast.LENGTH_SHORT).show()
                             composerOpen = false
                             composerTitle = ""
@@ -1059,7 +1059,7 @@ private fun TaskComposerScreen(
     editingTask: WearSnapshot.TaskRow? = null,
     onEditTitle: () -> Unit,
     onCancel: () -> Unit,
-    onCreate: (String) -> Unit,
+    onCreate: (String, String?, String?) -> Unit,
     onSaveEdit: (WearSnapshot.TaskEdit) -> Unit,
 ) {
     val isEdit = editingTask != null
@@ -1341,6 +1341,16 @@ private fun TaskComposerScreen(
                                     projectName = projectName,
                                     workspaceId = if (projectId == null) workspaceId else null,
                                     labelIds = selectedLabelIds.toList(),
+                                    changedFields = buildSet {
+                                        if (title.trim() != editingTask.title) add("title")
+                                        if (priority != editingTask.priority) add("priority")
+                                        if (dueToken != initialDueToken) add("due")
+                                        if (projectId != (initialProject?.id ?: editingTask.projectId) || workspaceId != initialWsId) {
+                                            add("project_id")
+                                            add("workspace_id")
+                                        }
+                                        if (selectedLabelIds != initialLabelIds) add("labels")
+                                    },
                                 ),
                             )
                         } else {
@@ -1348,10 +1358,13 @@ private fun TaskComposerScreen(
                                 title = title,
                                 dueToken = dueToken,
                                 priority = priority,
-                                projectName = projectName,
+                                projectName = if (snapshot?.canChooseAddDestination == true) null else projectName,
                                 labels = selectedLabelNames,
                             )
-                            if (line.isNotEmpty()) onCreate(line)
+                            if (line.isNotEmpty()) {
+                                if (snapshot?.canChooseAddDestination == true) onCreate(line, workspaceId, projectId)
+                                else onCreate(line, null, null)
+                            }
                         }
                     },
                     buttonSize = EdgeButtonSize.Small,
@@ -1461,7 +1474,7 @@ private fun TaskComposerScreen(
                     )
                 }
 
-                if (workspaces.size > 1) {
+                if (workspaces.size > 1 && (editingTask != null || snapshot?.canChooseAddDestination == true)) {
                     item(key = "row-ws") {
                         val wsName = workspaces.firstOrNull { it.id == workspaceId }?.name ?: workspaces.first().name
                         SubmenuTriggerRow(

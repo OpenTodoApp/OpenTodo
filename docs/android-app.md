@@ -3,13 +3,19 @@ title: The Android app
 summary: "The OpenTodo app for Android: connect it to your server, reminders without a push service, sharing, widgets and fingerprint unlock."
 audience: user
 section: Reference
-specs: [android-widget-theme, android-widget-menu]
+specs: [android-widget-theme, android-widget-menu, wear-companion]
 screens: [android-app]
 order: 22
 ---
 # The Android app
 
 The OpenTodo app for Android opens your own OpenTodo server, like the [installed web app](install-phone.md), and adds what only a phone app can do: reminders on time without a push service, sharing files from other apps, home-screen widgets and fingerprint unlock. It needs Android 8.0 or later with Android System WebView 111 or later, and an OpenTodo server; it talks to nothing else. The app shows your server through the phone's system WebView; on a phone whose WebView is older and cannot be updated (some devices without Google Play services), the app says so, and a browser with its own engine, such as Firefox, works instead.
+
+## Wear OS companion
+
+Install the matching phone and watch builds. The watch reads the phone’s snapshot and queues task and habit changes while disconnected. After reconnection the phone acknowledges each request once it is in its persistent background queue.
+
+The Wear-enabled builds use the Google Play services Wearable client under the [Android SDK licence](https://developer.android.com/studio/terms). The standard GitHub and F-Droid phone releases exclude it. Public distribution of the Wear-enabled binaries requires a project licensing decision.
 
 ## Install the app
 
