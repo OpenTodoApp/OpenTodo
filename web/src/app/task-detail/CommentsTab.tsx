@@ -3,7 +3,7 @@
 // behaviour"): threads oldest first, chat style, with the composer after the
 // newest one. Built from local storage, so it reads and writes offline. Viewers
 // may comment, so it ignores the panel's read-only mode.
-import { forwardRef, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { forwardRef, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useAttachmentLimits } from '../../lib/attachments'
 import {
@@ -79,10 +79,16 @@ export interface CommentsViewProps {
   expand?: number
   /** The composer's field: the rich editor (default) or the plain text field (stories with fixed baselines). */
   richComposer?: boolean
+  /**
+   * Lays out the threads among other entries (the task timeline, task-panel-timeline D1):
+   * given the function that draws one thread as a list item, it returns the list.
+   * Without it the threads are the list.
+   */
+  layout?: (thread: (entry: Thread) => ReactNode) => ReactNode
 }
 
 export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(function CommentsView(
-  { taskId, threads, me, role, members, name, onCreate, onEdit, onDelete, onReact, error, focusComment, now, attachments, canAttach = false, composerHost, expand = 0, richComposer, request = false }, composerRef,
+  { taskId, threads, me, role, members, name, onCreate, onEdit, onDelete, onReact, error, focusComment, now, attachments, canAttach = false, composerHost, expand = 0, richComposer, request = false, layout }, composerRef,
 ) {
   // On a request a comment is an internal note unless written as a reply to the requester (desk-forms D6);
   // every comment starts internal, so nothing reaches the requester by accident.
@@ -261,25 +267,27 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
     <p className="text-meta text-faint">{t('Sign in to comment.')}</p>
   )
 
+  const renderThread = (entry: Thread) => (
+    <li key={entry.root.id} id={`comment-${entry.root.id}`} tabIndex={-1} data-thread={entry.root.id}
+      className={`rounded-control focus-visible:outline-2 focus-visible:outline-focus ${focusComment === entry.root.id ? 'bg-accent-soft' : ''}`}>
+      {renderComment(entry.root, false)}
+      {entry.replies.length > 0 && (
+        <ol className="ms-4 mt-3 space-y-3 border-s-2 border-default ps-4 sm:ms-[1.125rem]" aria-label={t('Replies')}>
+          {entry.replies.map((r) => (
+            <li key={r.id} id={`comment-${r.id}`} tabIndex={-1} data-reply={r.id}>{renderComment(r, true)}</li>
+          ))}
+        </ol>
+      )}
+    </li>
+  )
+
   return (
     <div className="space-y-4">
-      {threads.length === 0 ? (
+      {layout ? layout(renderThread) : threads.length === 0 ? (
         <p className="text-meta text-faint" data-comments-empty>{t('No comments yet.')}</p>
       ) : (
         <ol className="space-y-4" aria-label={t('Comments')}>
-          {threads.map((entry) => (
-            <li key={entry.root.id} id={`comment-${entry.root.id}`} tabIndex={-1} data-thread={entry.root.id}
-              className={`rounded-control focus-visible:outline-2 focus-visible:outline-focus ${focusComment === entry.root.id ? 'bg-accent-soft' : ''}`}>
-              {renderComment(entry.root, false)}
-              {entry.replies.length > 0 && (
-                <ol className="ms-4 mt-3 space-y-3 border-s-2 border-default ps-4 sm:ms-[1.125rem]" aria-label={t('Replies')}>
-                  {entry.replies.map((r) => (
-                    <li key={r.id} id={`comment-${r.id}`} tabIndex={-1} data-reply={r.id}>{renderComment(r, true)}</li>
-                  ))}
-                </ol>
-              )}
-            </li>
-          ))}
+          {threads.map(renderThread)}
         </ol>
       )}
       {error && <ErrorText>{error}</ErrorText>}
@@ -299,10 +307,12 @@ export interface CommentsTabProps {
   focusComment?: string | null
   composerHost?: HTMLElement | null
   expand?: number
+  /** Lays the threads out among the timeline's other entries (CommentsViewProps.layout); gets the shown threads. */
+  layout?: (threads: Thread[], thread: (entry: Thread) => ReactNode) => ReactNode
 }
 
 /** Container: reads comments, members and the signed-in user from local storage. */
-export const CommentsTab = forwardRef<HTMLElement | null, CommentsTabProps>(function CommentsTab({ task, userId, focusComment, composerHost, expand }, composerRef) {
+export const CommentsTab = forwardRef<HTMLElement | null, CommentsTabProps>(function CommentsTab({ task, userId, focusComment, composerHost, expand, layout }, composerRef) {
   const storedMe = useMe()
   const me = userId ?? storedMe
   const memberships = useMembershipMap()
@@ -322,8 +332,9 @@ export const CommentsTab = forwardRef<HTMLElement | null, CommentsTabProps>(func
   // Resolves whether the change was made, so an editor closes only on success.
   const run = async (fn: () => Promise<unknown>) => (await attempt(async () => { await fn(); return true })) ?? false
 
+  const threads = threadOrder(comments).filter(threadVisible)
   return (
-    <CommentsView ref={composerRef} taskId={task.id} threads={threadOrder(comments).filter(threadVisible)} me={me}
+    <CommentsView ref={composerRef} taskId={task.id} threads={threads} me={me} layout={layout && ((thread) => layout(threads, thread))}
       role={roleOf(task.project_id, memberships)} members={targets} name={name} error={error}
       focusComment={focusComment} attachments={attachments} canAttach={!demo && limits?.enabled !== false} composerHost={composerHost} expand={expand}
       request={isDeskRequest}

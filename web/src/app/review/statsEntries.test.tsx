@@ -2,7 +2,7 @@
 // The time entries list and the Today period in Statistics (OpenSpec change
 // statistics-time-entries, tasks 1.2, 1.4, 2.3 to 2.6, 3.2 to 3.4, 4.2): the period's
 // own entries newest first under the tiles, a running entry counting up, the cap and
-// Show more, a row opening its task on the Time tab and the way back, Today's tiles and
+// Show more, a row opening its task with Time entries open (task-panel-timeline D4) and the way back, Today's tiles and
 // Keeping up, the export of today, and `/stats?period=` without remembering it.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,7 +16,7 @@ import { click, render, spokenText, visibleText, waitFor } from '../../ui/test-u
 import { resetPanel } from '../panel'
 import { navigate, useRoute } from '../router'
 import { openedTask, resetTaskPage, TaskPageHost } from '../taskPage.testkit'
-import { readTaskTab } from '../task-detail/taskTab'
+import { readTimelineFilter } from '../task-detail/TaskTimeline'
 import { currentAddress, settleTrail } from '../taskTrail'
 import { useEffect } from 'react'
 import { ENTRIES_FIRST, StatsContent, StatsView } from './StatsView'
@@ -180,7 +180,7 @@ describe('Statistics: time entries', () => {
     await r.unmount()
   })
 
-  it('A row opens its task on the Time tab; an edit there shows in the list; going back focuses the row on the same period', async () => {
+  it('A row opens its task with Time entries open; an edit there shows in the list; going back focuses the row on the same period', async () => {
     const { first } = await seedToday()
     navigate({ view: 'stats', period: 'today' })
     const r = await render(<Host />)
@@ -188,11 +188,11 @@ describe('Statistics: time entries', () => {
     const row = rows(r.container)[1]
     expect(row.getAttribute('href')).toMatch(/^\/task\//)
     await click(row)
-    await waitFor(() => !!r.container.querySelector('[data-time-tab]'), 'the Time tab')
+    await waitFor(() => !!document.querySelector('[data-task-dialog="time"] [data-time-tab]'), 'Time entries')
     expect(openedTask()).toBe(row.dataset.taskId)
-    // For this open only: the remembered tab stays the user's own.
-    expect(readTaskTab()).toBe('comments')
-    // Offline edit through the Time tab's own write.
+    // For this open only: the remembered filter stays the user's own.
+    expect(readTimelineFilter()).toBe('all')
+    // Offline edit through Time entries' own write.
     await updateTimeEntry(first, { ended_at: at(14, 10, 30) })
     history.back()
     await waitFor(() => location.pathname === '/stats' && rows(r.container).length === 2, 'back on Statistics')
@@ -212,7 +212,7 @@ describe('Statistics: time entries', () => {
     await click(r.container.querySelector<HTMLElement>('[data-entries-more]')!)
     await waitFor(() => rows(r.container).length === 14, 'all fourteen')
     await click(rows(r.container)[12])
-    await waitFor(() => !!r.container.querySelector('[data-time-tab]'), 'the Time tab')
+    await waitFor(() => !!document.querySelector('[data-task-dialog="time"] [data-time-tab]'), 'Time entries')
     // Away to the Inbox, then Statistics on Today again from a link.
     navigate({ view: 'inbox' })
     await waitFor(() => location.pathname === '/', 'the inbox')
@@ -232,7 +232,7 @@ describe('Statistics: time entries', () => {
     expect(ev.defaultPrevented).toBe(false)
     // The app did not navigate: its route is still Statistics, and no task page is shown.
     expect(r.container.querySelector('[data-stats-page]')).not.toBeNull()
-    expect(r.container.querySelector('[data-time-tab]')).toBeNull()
+    expect(document.querySelector('[data-task-dialog="time"] [data-time-tab]')).toBeNull()
     await r.unmount()
   })
 })

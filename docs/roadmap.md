@@ -261,6 +261,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `floating-surfaces` | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | Shipped in 1.13 |
 | `inbox-row-polish` | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | Shipped |
 | `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | Shipped |
+| `task-panel-timeline` | A task's comments and changes as one timeline, oldest first, ending at the composer, with an All and Comments filter; Version history and Time entries as dialogs from the task's menu; labels on their own facet line and the tracked time on How | In progress (19 of 20) |
 | `triage-decision-groups` | Process the Inbox groups its decisions from 768 px by when, where and done, with Back, Skip and Open at the row's end, and the card lists the task's open subtasks | In progress (8 of 9) |
 
 ## Habits area

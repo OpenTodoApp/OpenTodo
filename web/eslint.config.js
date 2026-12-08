@@ -34,7 +34,7 @@ const PHONE_MAY_IMPORT = [
   'task-detail/useTaskDetail', 'task-detail/useTaskFacts', 'task-detail/usePropertiesModel', 'task-detail/occurrenceView', 'task-detail/taskPageProps',
   // Editors and sections shown unchanged.
   'task-detail/Facets', 'task-detail/AddFactMenu', 'task-detail/TaskActionsMenu', 'task-detail/TaskNotes', 'task-detail/Subtasks', 'task-detail/FieldsGroup',
-  'task-detail/AttachmentsRow', 'task-detail/ConversationTabs', 'task-detail/TaskHead', 'task-detail/TaskPageDialog', 'task-detail/RotationLine',
+  'task-detail/AttachmentsRow', 'task-detail/TaskTimeline', 'task-detail/TaskHead', 'task-detail/TaskPageDialog', 'task-detail/RotationLine',
   'task-detail/WhenControl', 'task-list/EarlierActions', 'habits/TodayStrip', 'habits/shared', 'TitleField', 'LabelPicker', 'ProjectMark', 'locations/LocationPreview', 'SampleNotice',
   // The task list (phone-lists D1 to D5): its wiring, its groups and row renderer, and the parts of a list shown as they are.
   'task-list/useListScreen', 'task-list/ListGroups', 'task-list/ListHeader', 'task-list/ListChrome', 'task-list/TaskListRow', 'task-list/rowHold', 'task-list/rowDraw', 'task-list/belowLine', 'listDrop',

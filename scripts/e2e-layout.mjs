@@ -32,7 +32,7 @@
 //     button keeps empty room for it (phone-fab-scroll-room, GitHub issue 1382),
 //   - on the settings pages that ask for it, two controls overlap or a control touches a
 //     row divider (themes-layout-template),
-//   - on a task's page, the conversation's tab bar paints over the open comment composer
+//   - on a task's page, the timeline bar paints over the open comment composer
 //     pinned to the bottom (GitHub issue 1939),
 //   - any screen or overlay has a serious or critical axe-core issue (colour contrast,
 //     names, labels, roles), in light and dark (release 0.2.0; first added for the
@@ -381,7 +381,7 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
       run.step = 'swipe back'
       for (const m of await swipeBack(page, base, width)) await fail(page, 'swipe-back', null, m)
     }
-    // GitHub issue 1939: the open composer, pinned over the thread, covers the tab bar scrolling under it (Chromium, a phone).
+    // GitHub issue 1939: the open composer, pinned over the thread, covers the timeline bar scrolling under it (Chromium, a phone).
     if (engine === 'chromium' && width === 390 && !ONLY && !OTHER_LANG) {
       run.step = 'pinned composer'
       for (const m of await pinnedComposer(page, base)) await fail(page, 'pinned-composer', null, m)
@@ -497,8 +497,8 @@ async function tabletResize(p, base) {
 }
 
 // GitHub issue 1939: on a task's page with the comment composer open, the page scrolled
-// back until the conversation's tab bar is under the pinned composer shows the composer
-// there, not the tab bar painted over it. Returns the problems.
+// back until the timeline bar is under the pinned composer shows the composer
+// there, not the timeline bar painted over it. Returns the problems.
 async function pinnedComposer(p, base) {
   const problems = []
   try {
@@ -516,7 +516,7 @@ async function pinnedComposer(p, base) {
     await p.waitForTimeout(300)
     const s = await p.evaluate(() => {
       const scroller = document.getElementById('content')
-      const bar = document.querySelector('[data-conversation] [role=tablist]')?.parentElement
+      const bar = document.querySelector('[data-timeline-bar]')
       const footer = document.querySelector('[data-panel-footer]')
       if (!scroller || !bar || !footer) return { missing: true }
       // Scroll back until the bar's place in the flow is just inside the composer's top.
@@ -527,9 +527,9 @@ async function pinnedComposer(p, base) {
       const y = Math.max(b.top, f.top) + 2
       return { covered: !!document.elementFromPoint(b.left + 24, y)?.closest('[data-panel-footer]') }
     })
-    if (s.missing) problems.push('the tab bar or the pinned composer was not found')
-    else if (s.apart) problems.push('the tab bar could not be scrolled under the pinned composer')
-    else if (s.covered === false) problems.push('the conversation\'s tab bar paints over the open composer pinned to the bottom')
+    if (s.missing) problems.push('the timeline bar or the pinned composer was not found')
+    else if (s.apart) problems.push('the timeline bar could not be scrolled under the pinned composer')
+    else if (s.covered === false) problems.push('the timeline bar paints over the open composer pinned to the bottom')
   } catch (err) {
     problems.push(`could not be checked: ${err.message.split('\n')[0]}`)
   }
