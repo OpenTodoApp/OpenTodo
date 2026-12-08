@@ -1,0 +1,11 @@
+Nova resposta ao seu pedido: {{.Title}}
+
+A equipa de {{.Origin}} respondeu ao seu pedido "{{.Title}}":
+
+{{.Text}}
+
+Para responder, abra a página do pedido:
+
+{{.Link}}
+
+O link não expira. As respostas a esta mensagem não são lidas.

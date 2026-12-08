@@ -1,0 +1,11 @@
+Nowa odpowiedź na twoje zgłoszenie: {{.Title}}
+
+Zespół na {{.Origin}} odpowiedział na twoje zgłoszenie „{{.Title}}”:
+
+{{.Text}}
+
+Aby odpowiedzieć, otwórz stronę zgłoszenia:
+
+{{.Link}}
+
+Link nie wygasa. Odpowiedzi na tę wiadomość nie są czytane.

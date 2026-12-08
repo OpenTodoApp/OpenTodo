@@ -1,0 +1,9 @@
+Conferma la tua richiesta
+
+Questa è una conferma di richiesta da OpenTodo.
+
+Qualcuno ha inviato una richiesta con questo indirizzo tramite un modulo su {{.Origin}}. Per inviarla al team, apri questo link:
+
+{{.Link}}
+
+Il link scade tra {{.Expiry}}. Se non l'hai inviata tu, puoi ignorare questo messaggio: al team non arriva nulla.

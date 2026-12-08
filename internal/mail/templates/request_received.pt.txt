@@ -1,0 +1,9 @@
+Pedido recebido
+
+Esta é uma confirmação do OpenTodo.
+
+A equipa de {{.Origin}} recebeu o seu pedido "{{.Title}}". Acompanhe-o e responda à equipa na página dele:
+
+{{.Link}}
+
+O link não expira. Guarde-o para si: quem o tiver pode ler o pedido e responder.

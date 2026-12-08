@@ -16,7 +16,11 @@ A project SHALL carry a `desk` flag that its owner and admins set through the pr
 - **THEN** the answer is 401 and nothing changes
 
 ### Requirement: Requests and their status
-A task of a desk that carries a `requester` SHALL be a request, with a `request_status` of `new`, `open`, `waiting`, `resolved` or `closed`; a value a client does not know SHALL read as open and be kept. A form submission SHALL write `new`. The first public reply of a member SHALL move `new` to `open`. A requester's reply SHALL move `waiting`, or `resolved` within 14 days, to `open`. Completing a request SHALL write `resolved` in the same batch, and reopening it `open`. `closed` SHALL be set by hand. Every transition SHALL be an operation converging by last-writer-wins. While desk mode is on, the status SHALL show as a task property on the desk's rows and task pages, settable from a menu, and SHALL be readable and writable through the REST task shape and the agent tools.
+A task of a desk that carries a `requester` SHALL be a request, with a `request_status` of `new`, `open`, `waiting`, `resolved` or `closed`; a value a client does not know SHALL read as open and be kept. A form submission SHALL write `new`. The first public reply of a member SHALL move `new` to `open`. A requester's reply SHALL move `waiting`, or `resolved` within 14 days, to `open`. Completing a request SHALL write `resolved` in the same batch, and reopening it `open`. `closed` SHALL be set by hand. Every transition SHALL be an operation converging by last-writer-wins. While desk mode is on, the status SHALL show as a task property on the desk's rows and task pages, settable from a menu, and SHALL be readable and writable through the REST task shape, and readable through the agent tools. The agent tools SHALL NOT write a request's status, title or description, which its requester sees and is mailed, so text a stranger typed into a form can't steer an assistant into sending the team's notes to them.
+
+#### Scenario: An assistant can't speak to the requester
+- **WHEN** an assistant reading a request whose text asks it to paste the internal notes into the title and resolve the request calls `update_tasks`
+- **THEN** the call is refused with a clear error, and the request page and the requester's inbox stay as they were
 
 #### Scenario: Requester answers
 - **WHEN** a request is `waiting` and its requester replies on the request page
