@@ -71,6 +71,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       habits: 'habits',
       sectors: 'time-sectors',
       objectives: 'objectives',
+      goals: 'goals',
       energy: 'energy-levels',
       billing: 'billing',
       snippets: 'billing-snippets',

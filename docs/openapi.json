@@ -331,6 +331,177 @@
         ],
         "type": "object"
       },
+      "Goal": {
+        "description": "goal: a dated personal goal (OpenSpec change goals, design D1) whose progress is derived from linked habits, projects, labels, sub-goals and an optional manual metric. Personal scope, unique id on the server.",
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "counts_towards_parent": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "done_at": {
+            "type": "number"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The goal's id.",
+            "type": "string"
+          },
+          "metric_direction": {
+            "type": "string"
+          },
+          "metric_kind": {
+            "type": "string"
+          },
+          "metric_start": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metric_target": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metric_unit": {
+            "type": "string"
+          },
+          "metric_window_weeks": {
+            "type": "number"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pinned_to_today": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "number"
+          },
+          "start_date": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_date": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "GoalLink": {
+        "description": "goal_link: links a personal goal to a habit series, project or label with a weight (OpenSpec change goals, design D1).",
+        "properties": {
+          "created_at": {
+            "type": "number"
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "goal_id": {
+            "type": "string"
+          },
+          "id": {
+            "description": "The goal link's id.",
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "target_id": {
+            "type": "string"
+          },
+          "target_kind": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "GoalMetricEntry": {
+        "description": "goal_metric_entry: one dated numeric entry for a goal with a manual metric (OpenSpec change goals, design D1).",
+        "properties": {
+          "created_at": {
+            "type": "number"
+          },
+          "date": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "goal_id": {
+            "type": "string"
+          },
+          "id": {
+            "description": "The goal metric entry's id.",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "Label": {
         "description": "task.labels holds label ids (a convention on the string array, not a format change).",
         "properties": {
@@ -12188,6 +12359,1098 @@
         "summary": "Update a frame",
         "tags": [
           "Calendar frames"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_links": {
+      "get": {
+        "operationId": "getGoalLinks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "goal_links": [
+                    {
+                      "created_at": 1794906000000,
+                      "deleted_at": 1794906000000,
+                      "goal_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "position": 1,
+                      "target_id": "00000000-0000-4000-8000-000000000001",
+                      "target_kind": "example",
+                      "weight": 1
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "goal_links": {
+                      "items": {
+                        "$ref": "#/components/schemas/GoalLink"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "goal_links"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List goal links",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postGoalLinks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "position": 1,
+                "target_id": "00000000-0000-4000-8000-000000000001",
+                "target_kind": "example",
+                "weight": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "target_id": {
+                    "type": "string"
+                  },
+                  "target_kind": {
+                    "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "position": 1,
+                  "target_id": "00000000-0000-4000-8000-000000000001",
+                  "target_kind": "example",
+                  "weight": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalLink"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_links/{id}": {
+      "delete": {
+        "operationId": "deleteGoalLinksById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getGoalLinksById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "position": 1,
+                  "target_id": "00000000-0000-4000-8000-000000000001",
+                  "target_kind": "example",
+                  "weight": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalLink"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchGoalLinksById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "position": 1,
+                "target_id": "00000000-0000-4000-8000-000000000001",
+                "target_kind": "example",
+                "weight": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "target_id": {
+                    "type": "string"
+                  },
+                  "target_kind": {
+                    "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "position": 1,
+                  "target_id": "00000000-0000-4000-8000-000000000001",
+                  "target_kind": "example",
+                  "weight": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalLink"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_metric_entries": {
+      "get": {
+        "operationId": "getGoalMetricEntries",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "goal_metric_entries": [
+                    {
+                      "created_at": 1794906000000,
+                      "date": "2026-11-20",
+                      "deleted_at": 1794906000000,
+                      "goal_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "note": "example",
+                      "position": 1,
+                      "value": 1
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "goal_metric_entries": {
+                      "items": {
+                        "$ref": "#/components/schemas/GoalMetricEntry"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "goal_metric_entries"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List goal metric entries",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postGoalMetricEntries",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "date": "2026-11-20",
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "note": "example",
+                "position": 1,
+                "value": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "note": "example",
+                  "position": 1,
+                  "value": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalMetricEntry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_metric_entries/{id}": {
+      "delete": {
+        "operationId": "deleteGoalMetricEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getGoalMetricEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "note": "example",
+                  "position": 1,
+                  "value": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalMetricEntry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchGoalMetricEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "date": "2026-11-20",
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "note": "example",
+                "position": 1,
+                "value": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "note": "example",
+                  "position": 1,
+                  "value": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalMetricEntry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goals": {
+      "get": {
+        "operationId": "getGoals",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "goals": [
+                    {
+                      "color": "#3b82f6",
+                      "counts_towards_parent": false,
+                      "created_at": 1794906000000,
+                      "deleted_at": 1794906000000,
+                      "done_at": 1794906000000,
+                      "icon": "example",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "metric_direction": "example",
+                      "metric_kind": "example",
+                      "metric_start": 1,
+                      "metric_target": 1,
+                      "metric_unit": "example",
+                      "metric_window_weeks": 1,
+                      "parent_id": "00000000-0000-4000-8000-000000000001",
+                      "pinned_to_today": false,
+                      "position": 1,
+                      "start_date": "2026-11-20",
+                      "target_date": "2026-11-20",
+                      "title": "Buy paint for the fence"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "goals": {
+                      "items": {
+                        "$ref": "#/components/schemas/Goal"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "goals"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List goals",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postGoals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "color": "#3b82f6",
+                "counts_towards_parent": false,
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "done_at": 1794906000000,
+                "icon": "example",
+                "metric_direction": "example",
+                "metric_kind": "example",
+                "metric_start": 1,
+                "metric_target": 1,
+                "metric_unit": "example",
+                "metric_window_weeks": 1,
+                "parent_id": "00000000-0000-4000-8000-000000000001",
+                "pinned_to_today": false,
+                "position": 1,
+                "start_date": "2026-11-20",
+                "target_date": "2026-11-20",
+                "title": "Buy paint for the fence"
+              },
+              "schema": {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "counts_towards_parent": {
+                    "type": "boolean"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "done_at": {
+                    "type": "number"
+                  },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "metric_direction": {
+                    "type": "string"
+                  },
+                  "metric_kind": {
+                    "type": "string"
+                  },
+                  "metric_start": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_target": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_unit": {
+                    "type": "string"
+                  },
+                  "metric_window_weeks": {
+                    "type": "number"
+                  },
+                  "parent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pinned_to_today": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "start_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "target_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "counts_towards_parent": false,
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "done_at": 1794906000000,
+                  "icon": "example",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "metric_direction": "example",
+                  "metric_kind": "example",
+                  "metric_start": 1,
+                  "metric_target": 1,
+                  "metric_unit": "example",
+                  "metric_window_weeks": 1,
+                  "parent_id": "00000000-0000-4000-8000-000000000001",
+                  "pinned_to_today": false,
+                  "position": 1,
+                  "start_date": "2026-11-20",
+                  "target_date": "2026-11-20",
+                  "title": "Buy paint for the fence"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a goal",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goals/{id}": {
+      "delete": {
+        "operationId": "deleteGoalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a goal",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getGoalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "counts_towards_parent": false,
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "done_at": 1794906000000,
+                  "icon": "example",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "metric_direction": "example",
+                  "metric_kind": "example",
+                  "metric_start": 1,
+                  "metric_target": 1,
+                  "metric_unit": "example",
+                  "metric_window_weeks": 1,
+                  "parent_id": "00000000-0000-4000-8000-000000000001",
+                  "pinned_to_today": false,
+                  "position": 1,
+                  "start_date": "2026-11-20",
+                  "target_date": "2026-11-20",
+                  "title": "Buy paint for the fence"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a goal",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchGoalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "color": "#3b82f6",
+                "counts_towards_parent": false,
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "done_at": 1794906000000,
+                "icon": "example",
+                "metric_direction": "example",
+                "metric_kind": "example",
+                "metric_start": 1,
+                "metric_target": 1,
+                "metric_unit": "example",
+                "metric_window_weeks": 1,
+                "parent_id": "00000000-0000-4000-8000-000000000001",
+                "pinned_to_today": false,
+                "position": 1,
+                "start_date": "2026-11-20",
+                "target_date": "2026-11-20",
+                "title": "Buy paint for the fence"
+              },
+              "schema": {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "counts_towards_parent": {
+                    "type": "boolean"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "done_at": {
+                    "type": "number"
+                  },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "metric_direction": {
+                    "type": "string"
+                  },
+                  "metric_kind": {
+                    "type": "string"
+                  },
+                  "metric_start": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_target": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_unit": {
+                    "type": "string"
+                  },
+                  "metric_window_weeks": {
+                    "type": "number"
+                  },
+                  "parent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pinned_to_today": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "start_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "target_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "counts_towards_parent": false,
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "done_at": 1794906000000,
+                  "icon": "example",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "metric_direction": "example",
+                  "metric_kind": "example",
+                  "metric_start": 1,
+                  "metric_target": 1,
+                  "metric_unit": "example",
+                  "metric_window_weeks": 1,
+                  "parent_id": "00000000-0000-4000-8000-000000000001",
+                  "pinned_to_today": false,
+                  "position": 1,
+                  "start_date": "2026-11-20",
+                  "target_date": "2026-11-20",
+                  "title": "Buy paint for the fence"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a goal",
+        "tags": [
+          "Goals"
         ],
         "x-opentodo-policy": "signed-in"
       }
@@ -54460,6 +55723,27 @@
         "url": "https://open-todo.app/docs/api/#device-relay"
       },
       "name": "Device relay"
+    },
+    {
+      "description": "The Goal links routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#goal-links"
+      },
+      "name": "Goal links"
+    },
+    {
+      "description": "The Goal metric entries routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#goal-metric-entries"
+      },
+      "name": "Goal metric entries"
+    },
+    {
+      "description": "The Goals routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#goals"
+      },
+      "name": "Goals"
     },
     {
       "description": "The Health and authentication routes.",

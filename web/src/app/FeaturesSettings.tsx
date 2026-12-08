@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { billingOn, setBilling } from '../lib/billing'
 import { energyLevelsOn, setEnergyLevels } from '../lib/energy'
 import { useFeatures } from '../lib/features'
+import { goalsEnabled, setGoalsOn } from '../lib/goalPrefs'
 import { setHabitsOn, useHabitsEnabled } from '../lib/habitPrefs'
 import { t } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
@@ -39,6 +40,9 @@ export function FeaturesSettings() {
         control={<span data-time-sectors-switch><Switch id="time-sectors-switch" checked={timeSectorsOn(prefs)} onChange={(v) => act(setTimeSectors(v))} label={t('Time sectors')} hideLabel /></span>} />
       {on('reviews') && <SettingRow {...rowCopy('features', 'objectives')} id="objectives" htmlFor="objectives-switch"
         control={<span data-objectives-switch><Switch id="objectives-switch" checked={objectivesOn(prefs)} onChange={(v) => act(setObjectivesOn(v))} label={t('Objectives')} hideLabel /></span>} />}
+      {/* Off by default (OpenSpec change goals): off hides the Goals space and trackers, never deletes a goal. */}
+      <SettingRow {...rowCopy('features', 'goals')} id="goals" htmlFor="goals-switch"
+        control={<span data-goals-switch><Switch id="goals-switch" checked={goalsEnabled(prefs)} onChange={(v) => act(setGoalsOn(v))} label={t('Goals')} hideLabel /></span>} />
       <SettingRow {...rowCopy('features', 'energy')} id="energy-levels" htmlFor="energy-levels-switch"
         control={<span data-energy-levels-switch><Switch id="energy-levels-switch" checked={energyLevelsOn(prefs)} onChange={(v) => act(setEnergyLevels(v))} label={t('Energy levels')} hideLabel /></span>} />
       <SettingRow {...rowCopy('features', 'billing')} id="billing" htmlFor="billing-switch"

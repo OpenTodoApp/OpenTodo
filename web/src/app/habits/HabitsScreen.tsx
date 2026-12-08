@@ -7,9 +7,10 @@ import { habitStats, keptDays } from '../../lib/habits'
 import { resume } from '../../lib/habitActions'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { t } from '../../lib/i18n'
-import { Button, EmptyState, ListGroupHeader, PageBody, PageHeader, useMediaQuery, type HueName } from '../../ui'
+import { Button, EmptyState, Icon, type IconName, ListGroupHeader, PageBody, PageHeader, useMediaQuery, type HueName } from '../../ui'
 import { HabitBoard } from './HabitBoard'
 import { HabitsOverview } from './HabitsOverview'
+import { GoalTrackerStrip } from '../goals/GoalTrackers'
 import type { Task } from '../../lib/types'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
@@ -23,6 +24,15 @@ import { AmountHost } from './AmountDialog'
 import { GROUP_TITLE, progressText, useHabitsModel } from './useHabitsModel'
 
 export const STARTERS = [() => t('Drink water'), () => t('Read 10 minutes'), () => t('Walk after lunch')]
+
+const STARTER_CARDS: { title: () => string; meta: () => string; icon: IconName; hue: HueName }[] = [
+  { title: () => t('Drink water'), meta: () => t('Every day · 8 glasses'), icon: 'sparkles', hue: 'blue' },
+  { title: () => t('Read 10 minutes'), meta: () => t('Evening · 1 page on hard days'), icon: 'book-open', hue: 'indigo' },
+  { title: () => t('Walk after lunch'), meta: () => t('Afternoon · After lunch'), icon: 'activity', hue: 'green' },
+  { title: () => t('Morning stretch'), meta: () => t('Morning · 2 min fallback'), icon: 'sunrise', hue: 'yellow' },
+  { title: () => t('Workout'), meta: () => t('3 times a week · Strength'), icon: 'dumbbell', hue: 'pink' },
+  { title: () => t('Evening journal'), meta: () => t('Evening · 1 line before bed'), icon: 'moon', hue: 'violet' },
+]
 
 export function HabitsOff() {
   return (
@@ -49,14 +59,40 @@ export default function HabitsScreen({ id }: { id?: string } = {}) {
       <PageHeader title={t('Habits')} help="habits" meta={progressText(model.progress, true)}
         actions={<Button variant="primary" size="sm" icon="plus" onClick={() => openHabitForm()} data-new-habit>{t('New habit')}</Button>} />
       {model.count === 0 && model.graduated.length === 0 && (
-        <EmptyState title={t('Start with something small')}
-          control={(
-            <div className="flex flex-wrap justify-center gap-2" data-habit-starters>
-              {STARTERS.map((s) => <Button key={s()} size="sm" variant="secondary" onClick={() => openHabitForm({ title: s() })}>{s()}</Button>)}
+        <section className="py-8" data-habit-starters>
+          <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-heading font-semibold text-strong">{t('Start with something small')}</h2>
+              <p className="mt-1 text-body text-muted">{t('Pick a starter to pre-fill the drawer, or create your own habit.')}</p>
             </div>
-          )} />
+            <Button variant="primary" size="sm" icon="plus" onClick={() => openHabitForm()}>{t('Create custom')}</Button>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {STARTER_CARDS.map((card) => {
+              const title = card.title()
+              return (
+                <button
+                  key={title}
+                  type="button"
+                  data-hue={card.hue}
+                  onClick={() => openHabitForm({ title })}
+                  className="surface-card group flex items-start gap-3 rounded-card p-4 text-start transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-hue-soft text-hue-solid">
+                    <Icon name={card.icon} size="sm" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-body font-medium text-strong group-hover:text-accent">{title}</span>
+                    <span className="mt-0.5 block text-meta text-muted">{card.meta()}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
       )}
       {board && model.count > 0 && <HabitsOverview habits={model.open} rowsOf={model.rowsOf} today={today} opts={opts} progress={model.progress} />}
+      <GoalTrackerStrip today={today} scope="habits" />
       {board ? <HabitBoard groups={model.groups} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} /> : model.groups.map(({ g, items }) => (
         <section key={g} aria-label={GROUP_TITLE[g]()} data-habit-group={g}>
           <ListGroupHeader title={GROUP_TITLE[g]()} />
