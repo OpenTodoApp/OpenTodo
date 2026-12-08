@@ -266,6 +266,9 @@ export const DEFS: Record<string, Node> = {
       },
       "add": {
         "type": "boolean"
+      },
+      "addTask": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -867,6 +870,342 @@ export const DEFS: Record<string, Node> = {
     },
     "required": [
       "route"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddRange": {
+    "type": "object",
+    "properties": {
+      "start": {
+        "type": "integer"
+      },
+      "end": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "start",
+      "end"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddLine": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "caret": {
+        "type": "integer"
+      },
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "dismissed": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddRange"
+        },
+        "maxItems": 50
+      }
+    },
+    "required": [
+      "text",
+      "route"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddSpan": {
+    "type": "object",
+    "properties": {
+      "start": {
+        "type": "integer"
+      },
+      "end": {
+        "type": "integer"
+      },
+      "kind": {
+        "type": "string",
+        "maxLength": 20
+      }
+    },
+    "required": [
+      "start",
+      "end",
+      "kind"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddChip": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "kind": {
+        "type": "string",
+        "maxLength": 20
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "field": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "spans": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddRange"
+        },
+        "maxItems": 10
+      },
+      "dismiss": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [
+      "key",
+      "kind",
+      "text",
+      "field",
+      "spans",
+      "dismiss"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddMiss": {
+    "type": "object",
+    "properties": {
+      "start": {
+        "type": "integer"
+      },
+      "end": {
+        "type": "integer"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 400
+      }
+    },
+    "required": [
+      "start",
+      "end",
+      "text"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddOption": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "insert": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "line": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "caret": {
+        "type": "integer"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [
+      "id",
+      "label"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddToolId": {
+    "type": "string",
+    "enum": [
+      "date",
+      "priority",
+      "project",
+      "label"
+    ],
+    "x-since": 1
+  },
+  "ShellQuickAddTool": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/ShellQuickAddToolId"
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "range": {
+        "$ref": "#/$defs/ShellQuickAddRange"
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddOption"
+        },
+        "maxItems": 500
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "options"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddWords": {
+    "type": "object",
+    "properties": {
+      "placeholder": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "send": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "more": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "understood": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "tools": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "close": {
+        "type": "string",
+        "maxLength": 60
+      }
+    },
+    "required": [
+      "placeholder",
+      "send",
+      "more",
+      "understood",
+      "tools",
+      "close"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAddPreview": {
+    "type": "object",
+    "properties": {
+      "parsing": {
+        "type": "boolean"
+      },
+      "locked": {
+        "type": "boolean"
+      },
+      "spans": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddSpan"
+        },
+        "maxItems": 60
+      },
+      "chips": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddChip"
+        },
+        "maxItems": 30
+      },
+      "unmatched": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddMiss"
+        },
+        "maxItems": 20
+      },
+      "dates": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddOption"
+        },
+        "maxItems": 6
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddTool"
+        },
+        "maxItems": 4
+      },
+      "words": {
+        "$ref": "#/$defs/ShellQuickAddWords"
+      }
+    },
+    "required": [
+      "parsing",
+      "locked",
+      "spans",
+      "chips",
+      "unmatched",
+      "dates",
+      "tools",
+      "words"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellQuickAdd": {
+    "type": "object",
+    "properties": {
+      "line": {
+        "$ref": "#/$defs/ShellQuickAddLine"
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "maxItems": 100
+      },
+      "open": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "line"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -1809,6 +2148,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellListRef",
       "data": "ShellListView"
+    },
+    "quick-add": {
+      "since": 1,
+      "args": "ShellQuickAddLine",
+      "data": "ShellQuickAddPreview"
     }
   },
   "intents": {
@@ -1846,6 +2190,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
     "undo": {
       "since": 1,
       "args": "ShellUndo",
+      "data": "ShellIntentResult"
+    },
+    "quick-add": {
+      "since": 1,
+      "args": "ShellQuickAdd",
       "data": "ShellIntentResult"
     }
   },

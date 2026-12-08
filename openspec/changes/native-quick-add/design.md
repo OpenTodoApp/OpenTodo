@@ -32,18 +32,23 @@ The sheet sends it as a `query` (the channel's one-shot read), never a subscript
 
 The answer, `ShellQuickAddPreview`, holds:
 - `spans` (`{ start, end, kind }`), for the tint;
-- `chips` (`{ key, kind, text, start, end }`), in the web sheet's order, each with its words from `chipText`;
-- `unmatched` (`{ start, end, text, hint }`);
-- `dates`: the dashed date chips while the line has no date, each `{ label, insert }`;
-- `tools`: the four tools, each with its label and its options. An option is `{ id, label, insert, color? }`. Project options are the projects the person may add to, label options the labels, priority options P1 to P4.
-- `words`: the placeholder, send, "Added", "More options", "Pick a date…" and the dismiss label.
-- `parsing`: false when the person turned parsing off on this device. The sheet then tints nothing and shows no chips.
+- `chips` (`{ key, kind, text, field, spans, dismiss, color? }`), in the web sheet's order: `text` is the chip's words from the phone sheet's bar (`chipWords`), `field` the field's name for TalkBack, `spans` the parts of the line it was read from, `dismiss` the dismiss button's label ("Keep “Friday” as text");
+- `unmatched` (`{ start, end, text }`), with the web sheet's words for each miss;
+- `dates`: the dashed date chips while the line has no date (Today, Tomorrow, Next week);
+- `tools`: Date, Priority, Project and Label, each with its label, its `range` and its options;
+- `words`: the placeholder, send, "More options", "Understood", the tool row's name and "Close";
+- `parsing`: false when the person turned parsing off on this device. The sheet then tints nothing and shows no chips;
+- `locked`: true while the account is locked (D5).
 
-An option's `insert` is the token the web sheet's tool inserts (`startToken`), worded in the person's language. Kotlin inserts it at the caret, with a space, and never builds a token itself.
+An option is `{ id, label, color? }` and says what to put where, so Kotlin never builds a token or a date's words:
+- a tool with a `range` (Priority and Project: the chip's range, or the end of the line; Label: the end of the line) has options with `insert`, the token the web sheet's tool inserts (`projectToken`, `labelToken`, the priority tokens), with the spaces it needs around it. Kotlin replaces the range with it.
+- a date option (the dashed dates and the Date tool) has `line` and `caret`: the whole line with its date words replaced, as the web date picker writes them (`withDue`), and where the caret goes. "No date" is offered while the line has one.
+
+The words of the date choices and the project tokens do not change from one keystroke to the next, so the host keeps them while its settings and project list hold.
 
 ### D2. Adding is an intent
 
-The `quick-add` intent carries `ShellQuickAddLine` and an optional `lines`, the pasted lines. The web app does exactly what the web sheet's `onAdd` and `onAddMany` do:
+The `quick-add` intent carries `line` (a `ShellQuickAddLine`), an optional `lines`, the pasted lines, and an optional `open` (D3). The web app does exactly what the web sheet's `onAdd` and `onAddMany` do:
 - `parse`;
 - `toTaskInput`, which creates unknown `@labels` through ops;
 - `withDefaults(taskDefaults(route))`;
@@ -72,7 +77,7 @@ After an add:
 
 The line left in the sheet when it closes is kept in memory and offered the next time it opens. It is dropped when the account locks or signs out.
 
-"More options" closes the native sheet and sends `open-quick-add` with the line (the intent gains an optional `text`), so the web sheet opens with it for notes, voice and files.
+"More options" closes the native sheet and sends the `quick-add` intent with `open: true`: the web sheet opens with the line for notes, voice and files, and nothing is added. `open-quick-add` keeps no args, so an older shell's intent stays valid.
 
 ### D4. Where the native sheet opens
 
@@ -91,7 +96,7 @@ While the account is locked, the view answers `locked: true` and the frame opens
 These budgets are measured on the OnePlus 6 and recorded in this design:
 - the sheet and the keyboard up within one frame of the tap (the IME's animation aside);
 - a keystroke's tint and chips within 50 ms, which is the query, the parse and the draw;
-- the parse itself under 2 ms for a 120-character line on the web side, kept by a perf test in `vitest.perf.config.ts`.
+- the preview under 2 ms of CPU for a 120-character line on the web side, with 40 projects and 20 labels, kept by `quickAddView.perf.test.ts` in `vitest.perf.config.ts`. Measured about 0.6 ms; it was about 4 ms before the date words and project tokens were kept between keystrokes (D1), because each date choice reads its words back through the parser and each project token looks the whole list over.
 
 ## Data model, size and budget
 

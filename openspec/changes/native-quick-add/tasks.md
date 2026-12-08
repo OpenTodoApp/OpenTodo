@@ -1,10 +1,10 @@
 ## 1. The web side
 
-- [ ] 1.1 Contract: the `quick-add` view with `ShellQuickAddLine` args and `ShellQuickAddPreview` data, the `quick-add` intent (`ShellQuickAddLine` and `lines`), `open-quick-add` with an optional `text`, and `ShellChrome.addTask`. Generated TypeScript, Kotlin and Swift; fixtures for an English line, a German line, a line with a dismissed chip, and parsing off. Verified by `make bridge-contract` and the fixture tests.
-- [ ] 1.2 `quickAddView.ts`: the preview from `parse` and the sheet's chip words, tools and dates (design D1). Verified by `quickAddView.test.ts`: for the quick-add vectors, the spans and chips equal the web sheet's.
-- [ ] 1.3 The `quick-add` intent through the web sheet's own add path, with list defaults and pasted lines (D2). Verified by intent tests: same task as the web sheet, offline included; an empty title is refused; unknown labels are created.
-- [ ] 1.4 `chrome.addTask`, and `open-quick-add` with `text` prefilling the web sheet (D3, D4). Verified by `ShellChannelHost.test.tsx`.
-- [ ] 1.5 Budget: the preview for a 120-character line under 2 ms (`vitest.perf.config.ts`), recorded in `docs/performance.md`. Verified by the perf test.
+- [x] 1.1 Contract: the `quick-add` view with `ShellQuickAddLine` args and `ShellQuickAddPreview` data, the `quick-add` intent (`line`, `lines` and `open`), and `ShellChrome.addTask`. Generated TypeScript, Kotlin and Swift; fixtures for an English line, a German line, a line with a dismissed chip, and parsing off. Verified by `make bridge-contract` and the fixture tests.
+- [x] 1.2 `quickAddView.ts`: the preview from `parse` and the sheet's chip words, tools and dates (design D1). Verified by `surfaces/quickAdd.test.tsx`: the chips are the parser's, and each tool says what to put where.
+- [x] 1.3 The `quick-add` intent through the web sheet's own add path, with list defaults and pasted lines (D2). Verified by `surfaces/quickAdd.test.tsx` over a local database: the list's defaults, a dismissed chip kept as words, pasted lines with one Undo, an empty title refused.
+- [x] 1.4 `chrome.addTask`, and the intent's `open` prefilling the web sheet (D3, D4). Verified by `ShellChannelHost.test.tsx` and `surfaces/quickAdd.test.tsx`.
+- [x] 1.5 Budget: the preview for a 120-character line under 2 ms (`vitest.perf.config.ts`), recorded in `docs/performance.md`. Verified by the perf test.
 
 ## 2. The native sheet (Android)
 

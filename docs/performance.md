@@ -216,6 +216,11 @@ timing it, so a slow runner cannot make them fail:
   busy runner does not stretch; a native list's view (`native-lists-android`:
   Inbox, Upcoming, a project, a label) keeps the same budget for 200 rows of a
   project in three sections (`web/src/app/surfaces/listView.perf.test.ts`);
+- the native quick add's preview (`native-quick-add`), what the app hands the
+  Android sheet on each keystroke, takes under 2 ms of CPU for a 120-character
+  line with 40 projects and 20 labels (about 0.6 ms measured, the date words and
+  project tokens kept between keystrokes;
+  `web/src/app/surfaces/quickAddView.perf.test.ts`);
 - each page of a first sync is written in one local transaction, and two
   devices that receive the same operations in different orders end with the
   same rows;

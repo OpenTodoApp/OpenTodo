@@ -322,7 +322,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | Shipped |
 | `native-lists-android` | Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | Shipped |
 | `native-lists-polish` | What the lists' device check left web-only: the Inbox's Process, subtask folding, a project's dot and progress, a section's add, display options and layout in the native menu | Planned |
-| `native-quick-add` | A native quick-add sheet with the web app's parser (Android half; iOS with `native-lists-ios`) | Planned |
+| `native-quick-add` | A native quick-add sheet with the web app's parser (Android half; iOS with `native-lists-ios`) | In progress (5 of 12) |
 | `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | Planned |
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |

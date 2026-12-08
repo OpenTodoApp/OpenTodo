@@ -214,6 +214,11 @@ export function notificationAddsSaved(): readonly string[] {
   return added
 }
 
+/** Text for the next quick-add sheet: a native sheet's More options (native-quick-add D3). */
+export function setQuickAddPrefill(text: string): void {
+  pendingAdd = text
+}
+
 /** Text the quick-add widget asked to prefill; read once by the quick-add sheet. */
 export function takeQuickAddPrefill(): string | null {
   const text = pendingAdd

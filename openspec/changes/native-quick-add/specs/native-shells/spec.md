@@ -6,7 +6,7 @@ Over bridge version 2 the web app SHALL provide a `quick-add` view, asked as a o
 - the chips with their words;
 - the unmatched tokens;
 - the dashed date chips;
-- the tools' options with the tokens they insert;
+- the tools' options, each with what it puts in the line: a token, or the line with its new date words;
 - whether parsing is on.
 
 A `quick-add` intent SHALL add the line, or several pasted lines, as the web sheet adds them: the same parse, the same list defaults, created through the app's operations, answered with Undo. The `chrome` event SHALL say whether the add button adds a task. A locked account SHALL answer the view as locked.

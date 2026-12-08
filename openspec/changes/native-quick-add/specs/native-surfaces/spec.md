@@ -16,7 +16,7 @@ The words, chips and tokens SHALL come from the web app. The add button in Notes
 
 #### Scenario: A tool inserts a token
 - **WHEN** the person opens Project in the tool row and picks "Home"
-- **THEN** the project's token is inserted at the caret, and the Home chip appears
+- **THEN** the project's token goes in the line, in place of the project the line named if any, and the Home chip appears
 
 #### Scenario: More options
 - **WHEN** the person types "Plan the trip" and chooses More options
