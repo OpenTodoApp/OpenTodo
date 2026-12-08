@@ -1,0 +1,1 @@
+- **Process the Inbox groups its decisions.** From 768 px the buttons read by intent: Today, Schedule and Someday; Move, Labels and Delegate; Complete and Trash; then Back, Skip and Open at the row's end. The keys are unchanged. The card also lists the task's open subtasks, so you can tell a task from a project.
