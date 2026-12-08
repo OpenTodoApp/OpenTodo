@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Task detail panel
-Opening a task SHALL show it as its own page at `/task/<id>` (see "Task page") for editing title, notes, project, priority, dates and every other task property, with complete, delete and close actions. The page SHALL show every property in its facts column, a property without a value as a quiet action that sets it (see "Task facts column"). A task SHALL open from Enter on a selected row, from a double-click on a row, from Open task in an expanded row, from Open details or `Shift+Enter` in the desktop inline editor, and from a finger tap or a click below 768 px. Fine-pointer selection and editing in eligible lists follow `task-list-presentation` "A click selects the row, a second click edits its title". Enter in an already active inline editor saves the edit and closes the editor, as defined by "Inline title editing". Only a page that keeps a split SHALL show the task in the shell's panel slot beside its content instead, and only from 1024 px; below that it opens the page too. The pages that keep a split are Process the Inbox, the Inbox itself (see `inbox-triage` "Inbox list and detail"), and, for a user who chose the side panel (`appearance-preferences` "Task opening preference"), the lists of "Task details in a side panel". In the Inbox split the task under the cursor shows beside the list and Enter opens its page. Where another capability says the task panel or the detail panel, it means the task page, or the docked panel on a page that keeps a split.
+Opening a task SHALL show it as its own page at `/task/<id>` (see "Task page") for editing title, notes, project, priority, dates and every other task property, with complete, delete and close actions. The page SHALL list the properties the task has in its facts column, and offer every other property in one Add menu there (see "Task facts: what is set, and Add"). A task SHALL open from Enter on a selected row, from a double-click on a row, from Open task in an expanded row, from Open details or `Shift+Enter` in the desktop inline editor, from a finger tap or a click below 768 px, and from a click on a row under the account's "Open details" choice (`task-list-presentation` "Click a task to: the account's choice and the server's default"). Fine-pointer selection and editing in eligible lists follow `task-list-presentation` "A click selects the row, a second click edits its title". Enter in an already active inline editor saves the edit and closes the editor, as defined by "Inline title editing". Only a page that keeps a split SHALL show the task in the shell's panel slot beside its content instead, and only from 1024 px; below that it opens the page too. The pages that keep a split are Process the Inbox, the Inbox itself (see `inbox-triage` "Inbox list and detail"), and, for a user who chose the side panel (`appearance-preferences` "Task opening preference"), the lists of "Task details in a side panel". In the Inbox split the task under the cursor shows beside the list and Enter opens its page. Where another capability says the task panel or the detail panel, it means the task page, or the docked panel on a page that keeps a split.
 
 #### Scenario: Open from the list
 - **WHEN** the user presses Enter on a selected task, or taps a task's title on a touch screen
@@ -17,7 +17,7 @@ Opening a task SHALL show it as its own page at `/task/<id>` (see "Task page") f
 
 #### Scenario: Empty task shows few things
 - **WHEN** the user opens a task with a title, a project and nothing else
-- **THEN** the facts column shows the priority and the project as values, every other fact as a quiet action such as "Set a deadline", and no empty form field
+- **THEN** the facts column lists the project and one Add menu, no row reads as an unset property such as "Set a deadline", and no empty form field is shown
 
 #### Scenario: Open on a phone
 - **WHEN** the user opens a task from Today on a 390×844 phone
@@ -121,11 +121,11 @@ Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month an
 - **THEN** that row's details open under it in the list, and the panel shows the selected row's task
 
 #### Scenario: Expand the row beside the panel
-- **WHEN** a device had stored "Click a task to: Expand the row", the panel is open in Today and the user clicks the title of "Order the tiles"
+- **WHEN** a device had stored the old device preference "Click a task to: Expand the row", the panel is open in Today and the user clicks the title of "Order the tiles"
 - **THEN** the row is selected and its details stay hidden, the panel shows "Order the tiles", and focus stays on its row
 
 #### Scenario: Expand the row with the panel closed
-- **WHEN** a device had stored "Click a task to: Expand the row", the panel is closed and the user clicks the title of "Order the tiles"
+- **WHEN** a device had stored the old device preference "Click a task to: Expand the row", the panel is closed and the user clicks the title of "Order the tiles"
 - **THEN** the row is selected, its details stay hidden, and the panel opens with "Order the tiles"
 
 #### Scenario: Following a large list

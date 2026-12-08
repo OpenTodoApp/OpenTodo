@@ -58,3 +58,7 @@ One settings row fewer. The phone preview uses one gesture and reuses the existi
 ## Size
 
 Reuse the existing row menu, swipe handling and editor, with no dependency. Against `534f8ab5f`, the first-load graph grew from 712,852 to 713,626 bytes gzip (+774), including 263 bytes in the entry chunk. Both are within the existing budget. The stripped Linux server binary changed from 46,977,184 to 46,964,896 bytes (-12,288).
+
+## After click-default
+
+`click-default` (#2006, archived before this change) brought "Click a task to" back as a synced account choice with a server default: "Select, then edit the title" (this change's rule, the default) and "Open details". The device preference this change removed stays removed, and "Expand the row" has no successor. Before archiving, the deltas were reconciled on 2026-12-08: the click rule is what the default choice does, "Open details" opens on a click and never starts the inline editor, the "No setting" scenario became "Open details as the account's choice" and "An old device preference is ignored", and `web-app` "Task detail panel" keeps the facts wording of `task-page-facts` (f5384e417).

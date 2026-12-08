@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Inline title editing
-In the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, a qualifying fine-pointer click on the title of the row that was already selected when the press began SHALL turn its title into a text field in place, with the caret where the user clicked ("A click selects the row, a second click edits its title"). This SHALL hold with the task page preference, beside the side panel and in the Inbox's split alike. `F2` on a selected editable row SHALL open the same editor with the caret at the end. Enter or a click outside the row SHALL save the title and end editing without opening an add field. Esc SHALL discard the title change and leave the row selected. `Shift+Enter` SHALL save and open the task. Only one row SHALL be edited inline at a time. Pressing and moving in its field selects text, and the other rows stay draggable. Edits SHALL apply locally at once, work offline and converge per field like any title edit, also while the side panel shows the same task. Viewers SHALL never get the inline editor. The row's controls keep their own actions.
+In the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, a qualifying fine-pointer click on the title of the row that was already selected when the press began SHALL turn its title into a text field in place, with the caret where the user clicked ("A click selects the row, a second click edits its title"). This SHALL hold with the task page preference, beside the side panel and in the Inbox's split alike. `F2` on a selected editable row SHALL open the same editor with the caret at the end. Enter or a click outside the row SHALL save the title and end editing without opening an add field. Esc SHALL discard the title change and leave the row selected. `Shift+Enter` SHALL save and open the task. Only one row SHALL be edited inline at a time. Pressing and moving in its field selects text, and the other rows stay draggable. Edits SHALL apply locally at once, work offline and converge per field like any title edit, also while the side panel shows the same task. Viewers SHALL never get the inline editor. Under the account's "Open details" choice ("Click a task to: the account's choice and the server's default") a click SHALL never start the editor; `F2` and **Edit** still do. The row's controls keep their own actions.
 
 The existing single-row actions menu SHALL offer **Edit** in those lists for one writable task or subtask. On touch, the menu is reachable with the existing hold gesture and through More actions where available. The action SHALL select the row and focus the title field in the same row without opening the task. The compact touch editor SHALL provide visible and accessible **Save** and **Cancel** controls. It uses the existing title operation, leaves the checkbox and nesting controls in place and restores focus to the list after saving or cancelling. The bulk menu and viewers SHALL have no Edit action.
 
@@ -66,8 +66,8 @@ In the phone preview below 768 px, a short left swipe released at 48 px or more 
 - **THEN** no title field opens and the row stays selected
 
 #### Scenario: Preference to open details
-- **WHEN** a device had stored "Click a task to: Open details" before this change, and the user clicks the title of a row that is not selected with the task page preference
-- **THEN** the row is selected and no page opens, as on every other device
+- **WHEN** a device had stored the old device preference "Click a task to: Open details", the account's choice is "Select, then edit the title", and the user clicks the title of a row that is not selected with the task page preference
+- **THEN** the row is selected and no page opens, as on the account's other devices
 
 #### Scenario: Selecting text does not drag
 - **WHEN** the user is editing a title inline in a manually ordered list and drags across the words in its field
@@ -78,7 +78,7 @@ In the phone preview below 768 px, a short left swipe released at 48 px or more 
 - **THEN** the row is selected and the task shows in the panel, and no inline editor opens
 
 #### Scenario: Empty area with "Open details"
-- **WHEN** a device had stored "Click a task to: Open details", and the user clicks a row's left padding with the task page preference
+- **WHEN** a device had stored the old device preference "Click a task to: Open details", the account's choice is "Select, then edit the title", and the user clicks a row's left padding with the task page preference
 - **THEN** the row is selected and no page opens
 
 #### Scenario: Controls keep their actions
@@ -92,8 +92,8 @@ In the phone preview below 768 px, a short left swipe released at 48 px or more 
 ## REMOVED Requirements
 
 ### Requirement: "Click a task to" and double-click
-**Reason**: The device preference could not say what a click does: the result also depended on the pointer, the width, the task opening preference and the list (GitHub issue 1405). One rule replaces its three choices ("A click selects the row, a second click edits its title"), and its double-click moves there unchanged.
-**Migration**: None for data: the choice lived only in the device's browser storage, was never synced, and is no longer read. "Edit in place": a click selects and a second click (or `F2`) edits. "Open details": a click selects; Enter, a double-click or Open task opens. "Expand the row": a click selects; → or Show details expands.
+**Reason**: The device preference could not say what a click does: the result also depended on the pointer, the width, the task opening preference and the list (GitHub issue 1405). One rule replaces its three choices ("A click selects the row, a second click edits its title"), and its double-click moves there unchanged. The choice between selecting and opening is the account's since `click-default` ("Click a task to: the account's choice and the server's default"); "Expand the row" has no successor.
+**Migration**: None for data: the device choice lived only in the browser's storage, was never synced, and is no longer read; the account's choice (synced) governs. "Expand the row": a click selects; → or Show details expands.
 
 ## ADDED Requirements
 
@@ -104,7 +104,7 @@ This SHALL apply to the list layout of the Inbox, Today, Upcoming, Anytime, Some
 
 A double-click on a task row of those lists or a board card SHALL open the task's page, including when the side panel or the Inbox's split is shown. The second click of a double-click SHALL do nothing of its own, so a double-click on a row that was not selected never shows a title field; a double-click on the selected row whose first click turned the title into a field SHALL open the page and close the field with nothing changed. A double-click on a row's controls (the checkbox, the chevron, the selection box, the revealed actions, the disclosure, the edit bar) SHALL keep their own meaning, and a double-click inside a title already being edited SHALL select a word and open nothing.
 
-Shift or Ctrl/⌘ clicks and Select mode SHALL keep ticking rows, a press that moves into a drag or a swipe SHALL not select or edit on release, and a row's controls keep their actions. Enter or Space on the row's open control, assistive-technology activation of it, and a click without a matching pointer press SHALL open the task as Enter does. A finger tap, including on a hybrid device with a fine pointer connected, and a click below 768 px SHALL open the task as before. The destination is the page, the side panel or the Inbox's split where they show. The keyboard SHALL be unchanged: Enter opens the task, `F2` edits the title, → shows the details and `a` adds a subtask. No setting changes this rule. Selection works offline and performs no data write.
+Shift or Ctrl/⌘ clicks and Select mode SHALL keep ticking rows, a press that moves into a drag or a swipe SHALL not select or edit on release, and a row's controls keep their actions. Enter or Space on the row's open control, assistive-technology activation of it, and a click without a matching pointer press SHALL open the task as Enter does. A finger tap, including on a hybrid device with a fine pointer connected, and a click below 768 px SHALL open the task as before. The destination is the page, the side panel or the Inbox's split where they show. The keyboard SHALL be unchanged: Enter opens the task, `F2` edits the title, → shows the details and `a` adds a subtask. This rule SHALL be what a click does under the account's "Select, then edit the title", the server's default until the owner changes it; under "Open details" a click SHALL open the task as Enter does ("Click a task to: the account's choice and the server's default"). Selection works offline and performs no data write.
 
 #### Scenario: First click selects in Today
 - **WHEN** Today is shown with the task page preference on a 1280 px screen with a mouse, and the user clicks the title of "Pay rent", which is not selected
@@ -170,6 +170,10 @@ Shift or Ctrl/⌘ clicks and Select mode SHALL keep ticking rows, a press that m
 - **WHEN** a row is selected with a click and the user presses Enter
 - **THEN** the task opens: its page, or the side panel or the Inbox's split where they show
 
-#### Scenario: No setting
-- **WHEN** the user opens Settings → General → Keyboard
-- **THEN** there is no "Click a task to" setting, and a device that had stored "Open details" or "Expand the row" follows this rule
+#### Scenario: Open details as the account's choice
+- **WHEN** the account's "Click a task to" is "Open details" and the user clicks the title of "Pay rent", which is not selected, with the task page preference
+- **THEN** the task's page opens as with Enter, and no title field opens
+
+#### Scenario: An old device preference is ignored
+- **WHEN** a device had stored the old device preference "Click a task to" as "Expand the row" and the account follows the server's default, "Select, then edit the title"
+- **THEN** a click selects the row and a second click edits its title, and no details expand under it
