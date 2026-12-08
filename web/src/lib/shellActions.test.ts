@@ -17,6 +17,12 @@ beforeEach(async () => {
 })
 
 describe('shell address actions', () => {
+  it('retains the original snooze instant after delayed background delivery', async () => {
+    const until = Date.UTC(2026, 9, 20, 10)
+    await applyReminderAction('late-snooze', 'snooze', until + 60_000, undefined, until)
+    expect((await db.reminders.get('late-snooze'))?.fire_at).toBe(until)
+  })
+
   it('reads the actions and ignores anything else', () => {
     expect(shellUrlAction('?reminder=r1&action=snooze')).toEqual({ kind: 'reminder', id: 'r1', action: 'snooze' })
     expect(shellUrlAction('?reminder=r1&action=delete')).toBeNull()
