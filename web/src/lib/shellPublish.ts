@@ -120,7 +120,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       overdue,
     }
   })
-  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on'] }
+  return { updatedAt: now, locked, wearQuickAddDestination: true, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on'] }
 }
 
 /**
@@ -463,7 +463,6 @@ async function publishToday(now = Date.now()): Promise<void> {
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
-    wearQuickAddDestination: true,
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(open, today, locked, me, projects, progress),
     calendar: shellCalendar(open, projects, today, locked, weekStart, dayView),
