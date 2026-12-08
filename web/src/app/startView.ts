@@ -1,6 +1,7 @@
 // Opening the device's start view (OpenSpec `custom-views`): on launch at the app's
 // root, and from the sidebar's Tasks space (notes-space D2), through one function.
 import { featureOn } from '../lib/features'
+import { resettable } from '../lib/moduleState'
 import { listOf, rememberList } from '../lib/lastList'
 import { getStartView, resolveStartView, type ResolvedStart } from '../lib/views'
 import { readWorkspaceState } from '../lib/workspaces'
@@ -12,6 +13,7 @@ import { COMBINED_VIEWS } from './combinedViews'
 
 /** The launch's start view while it resolves at the root (the Inbox shown meanwhile is not the launch's screen). */
 let launching: Promise<void> | null = null
+resettable('startViewLaunch', () => { launching = null })
 
 /** The launch's start view, while it still resolves: the native frame hears of the root only after it (native-lists-android 3.2). */
 export function launchPending(): Promise<void> | null {
