@@ -1,0 +1,1 @@
+- **The Today count matches the Today list again.** A graduated habit, or a task in an archived project, still counted in the sidebar, the tab bar, the workspace switcher and the app icon badge although Today no longer listed it. A graduated habit's deadline no longer shows on the calendar either.

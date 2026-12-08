@@ -8,16 +8,24 @@ import { compareByPosition, compareDueThenPriority } from './ordering'
 import type { Project, Task } from './types'
 import { inToday, inUpcoming, overdueInToday, upcomingDate } from './views'
 
+/** The ids of the archived projects, whose tasks the cross-project views leave out. */
+export function archivedIds(projects: readonly Pick<Project, 'id' | 'archived'>[]): ReadonlySet<string> {
+  return new Set(projects.filter((p) => p.archived).map((p) => p.id))
+}
+
 /**
- * The tasks the cross-project views consider: tasks of archived projects stay
- * out, except in the archived project's own list (`keepProject`), and graduated
- * habits stay out of every list (habits-home D7).
+ * Whether the lists show `task`: a graduated habit is in no list (habits-home D7), and
+ * a task of an archived project is only in that project's own list (`keepProject`).
+ * The sidebar counts and the app badge count by the same rule, so they match the lists.
  */
+export function listed(task: Pick<Task, 'project_id' | 'habit_graduated_at'>, archived?: ReadonlySet<string>, keepProject?: string): boolean {
+  return task.habit_graduated_at == null && (!task.project_id || !archived?.has(task.project_id) || task.project_id === keepProject)
+}
+
+/** The tasks the cross-project views consider: the ones `listed` keeps. */
 export function withoutArchived(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], keepProject?: string): Task[] {
-  const hidden = new Set(projects.filter((p) => p.archived).map((p) => p.id))
-  // A graduated habit is in no list (habits-home D7) whatever its project.
-  if (hidden.size === 0) return tasks.some((t) => t.habit_graduated_at != null) ? tasks.filter((t) => t.habit_graduated_at == null) : [...tasks]
-  return tasks.filter((t) => t.habit_graduated_at == null && (!t.project_id || !hidden.has(t.project_id) || t.project_id === keepProject))
+  const archived = archivedIds(projects)
+  return tasks.filter((t) => listed(t, archived, keepProject))
 }
 
 /**

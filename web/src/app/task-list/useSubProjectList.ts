@@ -4,6 +4,7 @@
 // rows each write changed (D7).
 import { useMemo, useRef } from 'react'
 import { appendTo } from '../../lib/collections'
+import { listed } from '../../lib/dayLists'
 import { isInlineOpen, patchViewTasks, withCompletedInPlace, type SubProjectList } from '../../lib/listGroups'
 import { openCountsByProject } from '../../lib/liveTasks'
 import { useLiveSections } from '../../lib/localData'
@@ -11,7 +12,8 @@ import { buildProjectTree, rollUpCounts, type ProjectNode } from '../../lib/proj
 import { Derived, patchSorted, perList } from '../../lib/taskDelta'
 import type { Project, Task } from '../../lib/types'
 
-const listed = (task: Task) => !task.completed_at && task.habit_graduated_at == null
+// Each project's own list keeps its tasks when it is archived, so no archived set here.
+const open = (task: Task) => !task.completed_at && listed(task)
 const NO_NODES: ProjectNode[] = []
 const NO_TASKS: Task[] = []
 const NO_PARENTS = { parentOf: () => undefined, hasChildren: () => false }
@@ -19,14 +21,14 @@ const NO_PARENTS = { parentOf: () => undefined, hasChildren: () => false }
 /** Every project's open tasks, in the snapshot's order (by id). */
 const openByProject = perList<Map<string, Task[]>>((tasks) => {
   const m = new Map<string, Task[]>()
-  for (const task of tasks) if (task.project_id && listed(task)) appendTo(m, task.project_id, task)
+  for (const task of tasks) if (task.project_id && open(task)) appendTo(m, task.project_id, task)
   return m
 }, (prev, changes) => {
   const next = new Map(prev)
   for (const c of changes) {
     for (const id of new Set([c.before?.project_id, c.after?.project_id])) {
       if (!id) continue
-      const list = patchSorted(next.get(id) ?? NO_TASKS, [{ id: c.id, after: c.after?.project_id === id ? c.after : undefined }], listed).list
+      const list = patchSorted(next.get(id) ?? NO_TASKS, [{ id: c.id, after: c.after?.project_id === id ? c.after : undefined }], open).list
       if (list.length) next.set(id, list)
       else next.delete(id)
     }
