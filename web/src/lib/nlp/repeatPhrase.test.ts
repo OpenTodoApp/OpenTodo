@@ -30,6 +30,45 @@ describe('ruleFromText (repeat-field-language)', () => {
     for (const [language, text, rule] of cases) expect(ruleFromText(text, at([language])), `${language}: ${text}`).toBe(rule)
   })
 
+  it('reads day-of-the-month rules in every supported language', () => {
+    const cases: [string, string, string][] = [
+      ['nl', 'elke 15e', 'every 15th'],
+      ['nl', 'elke 15de', 'every 15th'],
+      ['nl', 'elke 1ste', 'every 1st'],
+      ['nl', 'elke maand op de 15e', 'every 15th'],
+      ['nl', 'de 15e van elke maand', 'every 15th'],
+      ['nl', 'maandelijks op de 15e', 'every 15th'],
+      ['fr', 'chaque 15', 'every 15th'],
+      ['fr', 'tous les 15 du mois', 'every 15th'],
+      ['fr', 'chaque mois le 15', 'every 15th'],
+      ['fr', 'mensuellement le 15', 'every 15th'],
+      ['fr', 'le 15 de chaque mois', 'every 15th'],
+      ['es', 'cada 15', 'every 15th'],
+      ['es', 'cada día 15', 'every 15th'],
+      ['es', 'cada mes el 15', 'every 15th'],
+      ['es', 'mensualmente el día 15', 'every 15th'],
+      ['es', 'el 15 de cada mes', 'every 15th'],
+      ['it', 'ogni 15', 'every 15th'],
+      ['it', 'ogni 15 del mese', 'every 15th'],
+      ['it', 'ogni mese il 15', 'every 15th'],
+      ['it', 'mensilmente il 15', 'every 15th'],
+      ['it', 'il 15 di ogni mese', 'every 15th'],
+      ['pt', 'todo dia 15', 'every 15th'],
+      ['pt', 'todo mês no dia 15', 'every 15th'],
+      ['pt', 'mensalmente no dia 15', 'every 15th'],
+      ['pt', 'dia 15 de cada mês', 'every 15th'],
+      ['de', 'jeden 15.', 'every 15th'],
+      ['de', 'jeden Monat am 15.', 'every 15th'],
+      ['de', 'monatlich am 15.', 'every 15th'],
+      ['pl', 'co 15.', 'every 15th'],
+      ['en', 'every 15th', 'every 15th'],
+      ['en', 'every month on the 15th', 'every 15th'],
+      ['en', 'monthly on the 15th', 'every 15th'],
+      ['en', 'the 15th of every month', 'every 15th'],
+    ]
+    for (const [language, text, rule] of cases) expect(ruleFromText(text, at([language])), `${language}: ${text}`).toBe(rule)
+  })
+
   it('reads an end date and a count', () => {
     expect(ruleFromText('jede Woche bis 31.12.2026', at(['de']))).toBe('every week until 2026-12-31')
     expect(ruleFromText('elke week 10 keer', at(['nl']))).toBe('every week for 10 times')

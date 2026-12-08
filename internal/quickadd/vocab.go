@@ -100,6 +100,7 @@ type Vocab struct {
 	// Latvian ordinal intervals and weekdays directly after a week interval.
 	DottedIntervalCounts   bool     `json:"dottedIntervalCounts"`
 	BareWeekdaysAfterWeeks bool     `json:"bareWeekdaysAfterWeeks"`
+	BareDayOfMonth         bool     `json:"bareDayOfMonth"`
 	RepeatWords            []string `json:"repeatWords"`
 	StartWords             []string `json:"startWords"`
 	RemindWords            []string `json:"remindWords"`

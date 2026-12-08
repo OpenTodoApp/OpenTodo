@@ -1099,6 +1099,7 @@
   "weekOnWords": [
    "le"
   ],
+  "bareDayOfMonth": true,
   "repeatWords": [
    "et repeter",
    "et repete",
@@ -1476,6 +1477,7 @@
    "il",
    "di"
   ],
+  "bareDayOfMonth": true,
   "repeatWords": [
    "e ripeti",
    "e ripetere",
@@ -1845,6 +1847,7 @@
    "el",
    "los"
   ],
+  "bareDayOfMonth": true,
   "repeatWords": [
    "y repetir",
    "y repite",
@@ -2230,6 +2233,7 @@
    "as",
    "aos"
   ],
+  "bareDayOfMonth": true,
   "repeatWords": [
    "e repetir",
    "e repete",

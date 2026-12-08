@@ -14423,6 +14423,206 @@
     "reminders": [],
     "someday": false
    }
+  },
+  {
+   "name": "Day of month (nl): Huur elke 15e",
+   "line": "Huur elke 15e",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "nl"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Huur",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (nl): Huur elke maand op de 15e",
+   "line": "Huur elke maand op de 15e",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "nl"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Huur",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (nl): Huur de 15e van elke maand",
+   "line": "Huur de 15e van elke maand",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "nl"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Huur",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (fr): Loyer chaque 15",
+   "line": "Loyer chaque 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Loyer",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (es): Alquiler cada día 15",
+   "line": "Alquiler cada día 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Alquiler",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (it): Affitto ogni 15 del mese",
+   "line": "Affitto ogni 15 del mese",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "it"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Affitto",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (pt): Aluguel todo dia 15",
+   "line": "Aluguel todo dia 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Aluguel",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (de): Miete monatlich am 15.",
+   "line": "Miete monatlich am 15.",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Miete",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
   }
  ]
 }

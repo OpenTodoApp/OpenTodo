@@ -130,6 +130,8 @@ export interface Vocabulary {
   dottedIntervalCounts?: boolean
   /** A weekday may directly follow a week interval, without an "on" word. */
   bareWeekdaysAfterWeeks?: boolean
+  /** A bare number (1–31) after "every" / "every month" names a day of the month (French, Spanish, Italian, Portuguese). */
+  bareDayOfMonth?: boolean
   /**
    * Connectors directly before a recurrence phrase, removed with it ("and repeat",
    * "repeating", "and then", D4). Read only when a rule follows: "Repeat the test" keeps its words.

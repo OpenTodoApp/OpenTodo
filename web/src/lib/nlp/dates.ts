@@ -218,7 +218,7 @@ export function monthAt(tokens: readonly Token[], i: number, v: Vocabulary, allo
   return 0
 }
 
-const DAY_RE = /^(\d{1,2})(?:st|nd|rd|th|er|o|a|º|°|ª|\.)?$/
+const DAY_RE = /^(\d{1,2})(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.)?$/
 const YEAR_RE = /^(\d{4})$/
 
 export function dayNumber(token: Token | undefined): number {
@@ -401,7 +401,7 @@ function weekdayPhraseAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx
  * `e`, `ème` and `re`. Used only before a weekday, so "2e" is a day number nowhere else.
  * A bare number is a count, never an ordinal.
  */
-const ORDINAL_RE = /^([1-4])(?:st|nd|rd|th|er|re|eme|e|o|a|º|°|ª|\.)$/
+const ORDINAL_RE = /^([1-4])(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.)$/
 
 /**
  * An ordinal directly before a weekday at token i: an ordinal word, a word of

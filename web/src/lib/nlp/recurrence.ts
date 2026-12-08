@@ -90,6 +90,45 @@ function ordinalAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: num
   return word ? { n: word.n, value: word.value } : null
 }
 
+function daySuffix(d: number): string {
+  return d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th'
+}
+
+function dayPattern(d: number): string {
+  return `${d}${daySuffix(d)}`
+}
+
+/**
+ * A day-of-the-month number at k (1–31): a suffixed ordinal ("15th", "15.",
+ * "15e") or, when the language allows bare cardinals ("chaque 15", "cada 15",
+ * "ogni 15"), a bare 1–31 not followed by a unit, weekday, times word or month.
+ */
+function dayOfMonthAt(tokens: readonly Token[], k: number, v: Vocabulary): number {
+  const t = tokens[k]
+  if (!t || t.quoted) return 0
+  const isBare = /^\d+$/.test(t.norm)
+  const d = isBare ? (v.bareDayOfMonth && /^\d{1,2}$/.test(t.norm) ? Number(t.norm) : 0) : dayNumber(t)
+  if (d < 1 || d > 31) return 0
+  if (monthAt(tokens, k + 1, v, true) > 0) return 0
+  const of = phraseAt(tokens, k + 1, v.ofWords, `${v.code}:of`)
+  if (of && monthAt(tokens, k + 1 + of, v, true) > 0) return 0
+  if (isBare) {
+    if (anyUnitAt(tokens, k + 1, v)) return 0
+    if (weekdayPluralAt(tokens, k + 1, v) >= 0 || phraseAt(tokens, k + 1, v.weekdayAll, `${v.code}:wdall`) > 0) return 0
+    if (phraseAt(tokens, k + 1, v.timesWords.after, `${v.code}:taft`) > 0) return 0
+  }
+  return d
+}
+
+/** "[on] [the] [day] <day-of-month>" after "every month" or "monthly" ("elke maand op de 15e", "jeden Monat am 15."). */
+function monthlyDayAt(tokens: readonly Token[], k: number, v: Vocabulary): { n: number; pattern: string } | null {
+  const on = phraseAt(tokens, k, v.weekOnWords, `${v.code}:weekon`)
+  const art = phraseAt(tokens, k + on, v.ordinalArticles, `${v.code}:ordart`)
+  const day = phraseAt(tokens, k + on + art, v.units.day, `${v.code}:unit:day`)
+  const d = dayOfMonthAt(tokens, k + on + art + day, v)
+  return d ? { n: on + art + day + 1, pattern: dayPattern(d) } : null
+}
+
 /** The pattern after "every" at token k: [N] unit, weekday list, collective weekday, ordinal forms. */
 function patternAt(tokens: readonly Token[], k: number, v: Vocabulary): Pattern | null {
   const all = phraseAt(tokens, k, v.weekdayAll, `${v.code}:wdall`)
@@ -106,6 +145,14 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary): Pattern 
     const pattern = count && count !== 1 ? `${count} ${unit.unit}s` : unit.unit
     const on = unit.unit === 'week' ? weeksOnAt(tokens, k + n, v) : null
     if (on) return { n: n + on.n, pattern: `${pattern} on ${on.days}`, monthly: false }
+    if (!count && unit.unit === 'month') {
+      const md = monthlyDayAt(tokens, k + n, v)
+      if (md) return { n: n + md.n, pattern: md.pattern, monthly: false }
+    }
+    if (!count && unit.unit === 'day') {
+      const d = dayOfMonthAt(tokens, k + n, v)
+      if (d) return { n: n + 1, pattern: dayPattern(d), monthly: true }
+    }
     return { n, pattern, monthly: false }
   }
   if (count && anyUnitAt(tokens, k + 1, v)) return null // "every 3 hours": not expressible
@@ -131,11 +178,12 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary): Pattern 
     }
     // A bare day of the month ("every 15th"); ordinal words alone mean nothing.
     if (/^\d/.test(tokens[k].norm) && ord.value >= 1 && ord.value <= 31) {
-      const suffix = ord.value % 10 === 1 && ord.value !== 11 ? 'st' : ord.value % 10 === 2 && ord.value !== 12 ? 'nd' : ord.value % 10 === 3 && ord.value !== 13 ? 'rd' : 'th'
-      return { n: ord.n, pattern: `${ord.value}${suffix}`, monthly: true }
+      return { n: ord.n, pattern: dayPattern(ord.value), monthly: true }
     }
     return null
   }
+  const bareDay = dayOfMonthAt(tokens, k, v)
+  if (bareDay) return { n: 1, pattern: dayPattern(bareDay), monthly: true }
   const list = weekdayListAt(tokens, k, v)
   return list ? { n: list.n, pattern: list.days, monthly: false } : null
 }
@@ -316,8 +364,16 @@ function ruleAt(tokens: readonly Token[], i: number, ctx: DateContext): Recurren
     if (other) consider(other.pattern, i + other.n)
     const one = lookupAt(tokens, i, v.everyOne, `${v.code}:every1`)
     if (one) {
-      consider(one.value, i + one.n)
+      const md = one.value === 'month' ? monthlyDayAt(tokens, i + one.n, v) : null
+      if (md) consider(md.pattern, i + one.n + md.n)
+      else consider(one.value, i + one.n)
       continue
+    }
+    // "[on] [the] [day] <day-of-month> <of every month>" ("de 15e van elke maand", "the 15th of every month").
+    const md = monthlyDayAt(tokens, i, v)
+    if (md) {
+      const om = ofMonthAt(tokens, i + md.n, ctx)
+      if (om) consider(md.pattern, i + md.n + om)
     }
     const ev = phraseAt(tokens, i, v.every, `${v.code}:every`)
     if (!ev) continue

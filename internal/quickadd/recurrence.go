@@ -132,6 +132,58 @@ func daySuffix(n int) string {
 	return "th"
 }
 
+func dayPattern(n int) string {
+	return fmt.Sprintf("%d%s", n, daySuffix(n))
+}
+
+func dayOfMonthAt(tokens []token, k int, v *Vocab) int {
+	t := tok(tokens, k)
+	if t == nil {
+		return 0
+	}
+	isBare := digitsRE.MatchString(t.norm)
+	d := 0
+	if isBare {
+		if v.BareDayOfMonth && len(t.norm) <= 2 {
+			d, _ = strconv.Atoi(t.norm)
+		}
+	} else {
+		d = dayNumber(t)
+	}
+	if d < 1 || d > 31 {
+		return 0
+	}
+	if monthAt(tokens, k+1, v, true) > 0 {
+		return 0
+	}
+	if of := phraseAt(tokens, k+1, v.OfWords); of > 0 && monthAt(tokens, k+1+of, v, true) > 0 {
+		return 0
+	}
+	if isBare {
+		if anyUnitAt(tokens, k+1, v) {
+			return 0
+		}
+		if weekdayPluralAt(tokens, k+1, v) >= 0 || phraseAt(tokens, k+1, v.WeekdayAll) > 0 {
+			return 0
+		}
+		if phraseAt(tokens, k+1, v.TimesWords.After) > 0 {
+			return 0
+		}
+	}
+	return d
+}
+
+func monthlyDayAt(tokens []token, k int, v *Vocab) (int, string, bool) {
+	on := phraseAt(tokens, k, v.WeekOnWords)
+	art := phraseAt(tokens, k+on, v.OrdinalArticles)
+	day := phraseAt(tokens, k+on+art, v.Units.Day)
+	d := dayOfMonthAt(tokens, k+on+art+day, v)
+	if d == 0 {
+		return 0, "", false
+	}
+	return on + art + day + 1, dayPattern(d), true
+}
+
 func patternAt(tokens []token, k int, v *Vocab) *recPattern {
 	if all := phraseAt(tokens, k, v.WeekdayAll); all > 0 {
 		return &recPattern{all, "weekday", false}
@@ -161,6 +213,16 @@ func patternAt(tokens []token, k int, v *Vocab) *recPattern {
 				return &recPattern{n + on, text + " on " + days, false}
 			}
 		}
+		if count == 0 && unit == "month" {
+			if mn, pat, ok := monthlyDayAt(tokens, k+n, v); ok {
+				return &recPattern{n + mn, pat, false}
+			}
+		}
+		if count == 0 && unit == "day" {
+			if d := dayOfMonthAt(tokens, k+n, v); d > 0 {
+				return &recPattern{n + 1, dayPattern(d), true}
+			}
+		}
 		return &recPattern{n, text, false}
 	}
 	if count > 0 && anyUnitAt(tokens, k+1, v) {
@@ -188,9 +250,12 @@ func patternAt(tokens []token, k int, v *Vocab) *recPattern {
 			return nil
 		}
 		if t := tokens[k].norm; t != "" && t[0] >= '0' && t[0] <= '9' && val >= 1 && val <= 31 {
-			return &recPattern{on, fmt.Sprintf("%d%s", val, daySuffix(val)), true}
+			return &recPattern{on, dayPattern(val), true}
 		}
 		return nil
+	}
+	if d := dayOfMonthAt(tokens, k, v); d > 0 {
+		return &recPattern{1, dayPattern(d), true}
 	}
 	if n, days := weekdayListAt(tokens, k, v); n > 0 {
 		return &recPattern{n, days, false}
@@ -423,8 +488,19 @@ func ruleAt(tokens []token, i int, ctx *dateCtx) *recMatch {
 			consider(pattern, i+n)
 		}
 		if n, p, ok := lookupAt(tokens, i, v.EveryOne); ok {
+			if p == "month" {
+				if mn, pat, mok := monthlyDayAt(tokens, i+n, v); mok {
+					consider(pat, i+n+mn)
+					continue
+				}
+			}
 			consider(p, i+n)
 			continue
+		}
+		if mn, pat, mok := monthlyDayAt(tokens, i, v); mok {
+			if om := ofMonthAt(tokens, i+mn, ctx); om > 0 {
+				consider(pat, i+mn+om)
+			}
 		}
 		ev := phraseAt(tokens, i, v.Every)
 		if ev == 0 {

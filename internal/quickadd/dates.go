@@ -232,7 +232,7 @@ func monthAt(tokens []token, i int, v *Vocab, allowAbbr bool) int {
 }
 
 var (
-	dayRE  = regexp.MustCompile(`^(\d{1,2})(?:st|nd|rd|th|er|o|a|º|°|ª|\.)?$`)
+	dayRE  = regexp.MustCompile(`^(\d{1,2})(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.)?$`)
 	yearRE = regexp.MustCompile(`^(\d{4})$`)
 	numRE  = regexp.MustCompile(`^\d{1,3}$`)
 )
@@ -455,7 +455,7 @@ func weekdayPhraseAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int
 
 // ordinalRE is a number from 1 to 4 with an ordinal suffix: dayRE's suffixes plus
 // the French e, ème and re. Used only before a weekday; a bare number is a count.
-var ordinalRE = regexp.MustCompile(`^([1-4])(?:st|nd|rd|th|er|re|eme|e|o|a|º|°|ª|\.)$`)
+var ordinalRE = regexp.MustCompile(`^([1-4])(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.)$`)
 
 // weekdayOrdinalAt reads an ordinal directly before a weekday at i: an ordinal
 // word, a word of OrdinalsBeforeWeekday (Portuguese "segunda"), or a suffixed
