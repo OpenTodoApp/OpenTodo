@@ -265,9 +265,10 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
     case 'blocked-by':
       return frame('lock', t('Blocked by'), (
         <div className="space-y-2">
-          <ComboboxPanel<Task> label={t('Blocked by')} placeholder={t('Find a task this one waits for…')} source={m.blockerItems}
+          <ComboboxPanel<Task> label={t('Blocked by')} placeholder={t('Find or create a task this one waits for…')} source={m.blockerItems}
             getKey={(tk) => tk.id} getLabel={(tk) => tk.title || t('Untitled')} getPath={(tk) => [m.projectName(tk)]} multiple selected={task.blocked_by ?? []}
-            rankContext="task.blocked-by" emptyText={t('No open task can block this one.')} onPick={(tk) => m.toggleBlocker(tk.id)} onClose={onClose} />
+            rankContext="task.blocked-by" emptyText={t('No open task can block this one. Type a title to create one.')}
+            onPick={(tk) => m.toggleBlocker(tk.id)} onCreate={(title) => m.createBlocker(title)} onClose={onClose} />
           {m.blockError && <ErrorText>{m.blockError}</ErrorText>}
         </div>
       ))

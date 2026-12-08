@@ -216,3 +216,45 @@ describe('origin', () => {
     await unmount()
   })
 })
+
+describe('blocked by', () => {
+  it('Add then Blocked by lets the user create a new blocker task in the same project and assigns it', async () => {
+    const p = await createProject({ name: 'Home' })
+    const id = await createTask({ title: 'Hang shelves', project_id: p })
+    const { container, row, add, editor, unmount } = await open(id)
+    await add('Blocked by')
+    await waitFor(() => !!editor()?.querySelector('input'), 'the blocked-by combobox')
+    const input = editor()!.querySelector('input') as HTMLInputElement
+    await type(input, 'Order brackets')
+    await waitFor(() => [...editor()!.querySelectorAll('[role="option"]')].some((o) => o.textContent?.includes('Create') && o.textContent?.includes('Order brackets')), 'the create option')
+    await key(input, 'Enter')
+    await waitFor(async () => ((await db.tasks.get(id))?.blocked_by?.length ?? 0) === 1, 'the blocker assigned')
+    const updated = (await db.tasks.get(id))!
+    const blockerId = updated.blocked_by![0]
+    const blocker = (await db.tasks.get(blockerId))!
+    expect(blocker.title).toBe('Order brackets')
+    expect(blocker.project_id).toBe(p)
+    // Picker stays open (multiple) with the new blocker selected, and the Who line shows it.
+    await waitFor(() => !!editor() && [...editor()!.querySelectorAll('[role="option"][aria-selected="true"]')].some((o) => o.textContent?.includes('Order brackets')), 'blocker selected in picker')
+    expect(lineText(container, 'who')).toContain('waits for Order brackets')
+    expect(row('blocked-by')).toBeTruthy()
+    await unmount()
+  })
+
+  it('creates a new blocker in the Inbox when the blocked task has no project', async () => {
+    const id = await createTask({ title: 'Call dentist' })
+    const { add, editor, unmount } = await open(id)
+    await add('Blocked by')
+    await waitFor(() => !!editor()?.querySelector('input'), 'the blocked-by combobox')
+    const input = editor()!.querySelector('input') as HTMLInputElement
+    await type(input, 'Find phone number')
+    await waitFor(() => [...editor()!.querySelectorAll('[role="option"]')].some((o) => o.textContent?.includes('Create') && o.textContent?.includes('Find phone number')), 'the create option')
+    await key(input, 'Enter')
+    await waitFor(async () => ((await db.tasks.get(id))?.blocked_by?.length ?? 0) === 1, 'the blocker assigned')
+    const blockerId = (await db.tasks.get(id))!.blocked_by![0]
+    const blocker = (await db.tasks.get(blockerId))!
+    expect(blocker.title).toBe('Find phone number')
+    expect(blocker.project_id).toBeNull()
+    await unmount()
+  })
+})
