@@ -101,12 +101,13 @@ export const Favourites: StoryObj = {
   ),
 }
 
-/** Quiet markers (quiet-sidebar D4, sidebar-v2 D7): the weekly review nine days old (no dot on More: it is on the Review entry inside it) and one unread notification (a dot on the bell). */
+/** Quiet markers (quiet-sidebar D4, sidebar-v2 D7): the weekly review nine days old (no dot on More: it is on the Review entry inside it) and one unread notification (a dot on the bell); Website is shared: with a mouse its people mark and count show over the end of its name on hover (sidebar-room D4). */
 async function seedMarkers() {
   await seedInbox()
   const { db } = await import('../lib/db')
   const { REVIEW_DEFAULTS } = await import('../lib/ops')
   await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - 9 * 86_400_000, _clock: {} })
+  await db.memberships.put({ projectId: seeded.website, scope: `project:${seeded.website}`, role: 'editor', members: [] } as never)
   await db.notifications.put({
     id: 'story-n1', kind: 'assigned', createdAt: Date.now() - 3_600_000, readAt: null,
     payload: { assigneeId: storyUser.id, actorId: 'u-mara', actorName: 'Mara', taskId: seeded.inboxTask, taskTitle: 'Renew passport', projectId: null, projectName: '', at: Date.now() - 3_600_000 },

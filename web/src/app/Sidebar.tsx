@@ -27,7 +27,7 @@ import { SidebarSchedule } from './calendar/SidebarSchedule'
 import { useShownSpace } from '../lib/sidebarSpace'
 import { SpaceSwitch } from './SpaceSwitch'
 import { useFeatures } from '../lib/features'
-import { AddTaskItem, MoreMenu, useDestinations } from './sidebarDestinations'
+import { MoreMenu, useDestinations } from './sidebarDestinations'
 import { ProjectsGroup, useProjectEdits, useRevealProject } from './SidebarProjects'
 import { openTasksLabel, useSidebarCounts } from './useSidebarCounts'
 import { useSidebarFind } from './useSidebarFind'
@@ -125,16 +125,16 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
     // leave the projects without room (sidebar-small-screens, GitHub issue 2193).
     <div className="flex h-full flex-col" data-sidebar-collapsed={collapsed || undefined}>
       <div className={`shrink-0 pt-[max(0.75rem,var(--safe-top))] ${collapsed ? 'px-1.5' : 'px-3'}`}>
-        {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6); search beside it, in the rail's footer when collapsed. */}
+        {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6), then Add task in the Tasks space and search (sidebar-room D1);
+            the rail stacks the same three at its top (D3). The phone drawer leaves adding to the add button. */}
         <SidebarHeader left={<WorkspaceControl route={route} />} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
-          collapsed={collapsed} onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
+          collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addSlot={!drawer}
+          onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
       </div>
       <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
       {/* The block above the groups: its top padding, not the scroller's, keeps a focus ring's room at the top edge while the group headers stick at 0. */}
       <div className="pt-1">
         {on('notes') && !all && <SpaceSwitch space={space} collapsed={collapsed} />}
-        {/* Add task (add-task-button D1): above the destinations in the Tasks space; the phone drawer leaves it to the add button. */}
-        {space === 'tasks' && !drawer && onAddTask && <AddTaskItem collapsed={collapsed} hint={hints} onClick={onAddTask} />}
         {space === 'notes' ? (
           <nav className="space-y-0.5" aria-label={t('Notes')} data-sidebar-primary>
             {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}
@@ -199,7 +199,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
       </div>
       {/* The day's schedule (sidebar-schedule, issue 536): pinned above the footer, outside the scroller; not in the rail or the phone drawer. */}
       {!collapsed && !drawer && on('calendar') && <SidebarSchedule />}
-      <SidebarFooter route={route} user={user} collapsed={collapsed} onSearch={onSearch} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onSignOut={onSignOut} />
+      <SidebarFooter route={route} user={user} collapsed={collapsed} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onSignOut={onSignOut} />
     </div>
   )
 }

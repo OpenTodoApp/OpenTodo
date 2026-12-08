@@ -120,13 +120,38 @@ describe('SidebarGroup header', () => {
 })
 
 // sidebar-v2 D1: the header row is a slot; search and the rail live in the primitive.
+// sidebar-room D1, D3: Add task sits after search at the row's end, and the rail stacks the three in that order.
 describe('SidebarHeader', () => {
-  it('the rail shows the mark alone, named "OpenTodo" with a tooltip', async () => {
-    const r = await render(<SidebarHeader left={<span>OpenTodo</span>} rail={<svg data-rail-mark />} railLabel="OpenTodo" collapsed onSearch={() => {}} searchLabel="Search" />)
+  it('the rail shows the mark, named "OpenTodo", then Search and Add task under it', async () => {
+    const r = await render(<SidebarHeader left={<span>OpenTodo</span>} rail={<svg data-rail-mark />} railLabel="OpenTodo" collapsed
+      onAdd={() => {}} addLabel="Add task" addShortcut="q" onSearch={() => {}} searchLabel="Search" />)
     const mark = r.container.querySelector('[role="img"]')!
     expect(mark.getAttribute('aria-label')).toBe('OpenTodo')
     expect(mark.querySelector('[data-rail-mark]')).not.toBeNull()
-    expect(r.container.querySelector('[data-palette-button]')).toBeNull()
+    const order = [...r.container.querySelectorAll('[role="img"], [data-add-task-button], [data-palette-button]')]
+      .map((e) => e.hasAttribute('data-add-task-button') ? 'add' : e.hasAttribute('data-palette-button') ? 'search' : 'mark')
+    expect(order).toEqual(['mark', 'search', 'add'])
+    expect(r.container.querySelector('[data-add-task-button]')!.getAttribute('aria-keyshortcuts')).toBe('q')
+    await r.unmount()
+  })
+
+  it('Add task sits after Search at the row\'s end, named Add task with q', async () => {
+    let added = 0
+    const r = await render(<SidebarHeader left={<button type="button" data-workspace>Home</button>} rail={null} railLabel="OpenTodo"
+      onAdd={() => added++} addLabel="Add task" addShortcut="q" onSearch={() => {}} searchLabel="Search and commands" />)
+    const buttons = [...r.container.querySelectorAll('button')]
+    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Home', 'Search and commands', 'Add task'])
+    const add = r.container.querySelector<HTMLButtonElement>('[data-add-task-button]')!
+    expect(add.getAttribute('aria-keyshortcuts')).toBe('q')
+    add.click()
+    expect(added).toBe(1)
+    await r.unmount()
+  })
+
+  it('without onAdd the row holds the slot and Search only', async () => {
+    const r = await render(<SidebarHeader left={<span>Home</span>} rail={null} railLabel="OpenTodo" addLabel="Add task" onSearch={() => {}} searchLabel="Search" />)
+    expect(r.container.querySelector('[data-add-task-button]')).toBeNull()
+    expect(r.container.querySelector('[data-palette-button]')).not.toBeNull()
     await r.unmount()
   })
 

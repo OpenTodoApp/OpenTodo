@@ -20,7 +20,7 @@ import { projectActivity, taskActivity } from './activity'
 import { todayLimitOf } from './closedList'
 import { isInboxTask } from './inbox'
 import { lineageRows } from './lineageRows'
-import { assignedToSomeoneElse } from './dayLists'
+import { assignedToSomeoneElse, withoutArchived } from './dayLists'
 import { countedTasks, overdueOf } from './statsCounted'
 import { spanOf, type Span } from './timeline'
 import { inToday } from './views'
@@ -349,7 +349,7 @@ export function useBlockStats(block: Extract<AssistantBlock, { kind: 'stats' }>,
     const dayStart = currentDayStart()
     const completed = counted.filter((tk) => tk.completed_at !== null && logicalDay(tk.completed_at, dayStart) >= block.from && logicalDay(tk.completed_at, dayStart) <= block.to).length
     const gone = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
-    const open = tasks.filter((tk) => !tk.deleted_at && !tk.completed_at && !(tk.project_id && gone.has(tk.project_id)))
+    const open = withoutArchived(tasks.filter((tk) => !tk.deleted_at && !tk.completed_at && !(tk.project_id && gone.has(tk.project_id))), projects)
     const byId = new Map(tasks.map((tk) => [tk.id, tk]))
     return {
       completed, overdue: overdueOf(counted, projects, today).length,

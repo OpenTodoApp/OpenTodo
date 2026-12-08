@@ -5468,6 +5468,7 @@
         "mfa.restricted": "boolean",
         "minClientVersion": "number",
         "speech": "object",
+        "time_format": "string",
         "time_sectors": "boolean",
         "user": "object|null",
         "user.createdAt": "number",

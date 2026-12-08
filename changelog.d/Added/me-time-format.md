@@ -1,0 +1,1 @@
+- **`GET /api/v1/me` carries your time format.** `time_format` is `12h`, `24h` or `system`, so apps that use the API, such as desktop companions, can show times the way you chose.

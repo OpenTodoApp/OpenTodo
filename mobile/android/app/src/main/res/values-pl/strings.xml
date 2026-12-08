@@ -111,4 +111,9 @@
         <item quantity="many">%d zadań</item>
         <item quantity="other">%d zadania</item>
     </plurals>
+    <string name="widget_theme_title">Wygląd widżetu</string>
+    <string name="widget_theme_label">Motyw</string>
+    <string name="widget_theme_system">System</string>
+    <string name="widget_theme_light">Jasny</string>
+    <string name="widget_theme_dark">Ciemny</string>
 </resources>
