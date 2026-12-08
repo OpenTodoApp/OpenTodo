@@ -110,6 +110,8 @@ object HabitCompat {
               }
               var req;
               try { req = indexedDB.open('opentodo'); } catch (e) { emit(data); return; }
+              // Only the web app may create its schema on a fresh install.
+              req.onupgradeneeded = function () { req.transaction.abort(); };
               req.onerror = function () { emit(data); };
               req.onsuccess = function () {
                 var db = req.result;
@@ -303,6 +305,8 @@ object HabitCompat {
           function outboxCount(cb) {
             try {
               var req = indexedDB.open('opentodo');
+              // Only the web app may create its schema on a fresh install.
+              req.onupgradeneeded = function () { req.transaction.abort(); };
               req.onerror = function () { cb(null); };
               req.onsuccess = function () {
                 var db = req.result;
