@@ -121,6 +121,68 @@ describe('labels and tracked time', () => {
   })
 })
 
+// Version history and Time entries from the task (task-panel-timeline D4).
+describe('the task dialogs', () => {
+  const at = (h: number, m: number) => new Date(2026, 9, 14, h, m).getTime()
+  const menuItem = async (container: HTMLElement, label: string) => {
+    await click(container.querySelector('button[aria-label="Task actions"]')!)
+    await waitFor(() => document.querySelectorAll('[role="menu"] [role="menuitem"]').length > 0, 'the menu')
+    return [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]')].find((i) => i.textContent?.includes(label)) ?? null
+  }
+
+  it('Time entries without tracked time: 45m from the menu, and How reads "45m tracked"', async () => {
+    const id = await createTask({ title: 'Report' })
+    const { container, unmount } = await open(id)
+    expect(lineText(container, 'how')).not.toContain('tracked')
+    await click((await menuItem(container, 'Time entries'))!)
+    const dialog = () => document.querySelector<HTMLElement>('[data-task-dialog="time"]')
+    await waitFor(() => !!dialog()?.querySelector('[data-time-add-open]'), 'Time entries')
+    await click(dialog()!.querySelector<HTMLElement>('[data-time-add-open]')!)
+    await type(dialog()!.querySelector<HTMLInputElement>('[data-time-duration]')!, '45m')
+    await click([...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Save')!)
+    await waitFor(() => lineText(container, 'how').includes('45m tracked'), 'the How line')
+    await unmount()
+  })
+
+  it('Version history from the menu, for a viewer too; Escape closes it with focus back on the menu button', async () => {
+    const id = await createTask({ title: 'Report' })
+    const { container, unmount } = await open(id, { readOnly: true })
+    await click((await menuItem(container, 'Version history'))!)
+    await waitFor(() => !!document.querySelector('[data-task-dialog="history"]'), 'Version history')
+    await key(document.activeElement!, 'Escape')
+    await waitFor(() => !document.querySelector('[data-task-dialog="history"]'), 'closed')
+    await waitFor(() => document.activeElement === container.querySelector('button[aria-label="Task actions"]'), 'focus on the menu button')
+    await unmount()
+  })
+
+  it('Time tracking off: no Time entries in the menu', async () => {
+    off.add('time-tracking')
+    try {
+      const id = await createTask({ title: 'Report' })
+      const { container, unmount } = await open(id)
+      expect(await menuItem(container, 'Version history')).not.toBeNull()
+      expect([...document.querySelectorAll('[role="menu"] [role="menuitem"]')].some((i) => i.textContent?.includes('Time entries'))).toBe(false)
+      await key(document.activeElement!, 'Escape')
+      await unmount()
+    } finally { off.delete('time-tracking') }
+  })
+
+  it('Escape: Time entries opened from "35m tracked" closes with focus back on it', async () => {
+    const id = await createTask({ title: 'Report' })
+    await logTime(id, at(9, 0), at(9, 35))
+    const { container, valueButton, unmount } = await open(id)
+    await waitFor(() => !!valueButton('tracked'), 'the tracked part')
+    const part = valueButton('tracked')
+    part.focus()
+    await click(part)
+    await waitFor(() => !!document.querySelector('[data-task-dialog="time"]'), 'Time entries')
+    await key(document.activeElement!, 'Escape')
+    await waitFor(() => !document.querySelector('[data-task-dialog="time"]'), 'closed')
+    await waitFor(() => document.activeElement === container.querySelector('[data-part="tracked"]'), 'focus on the tracked part')
+    await unmount()
+  })
+})
+
 describe('popover editors', () => {
   it('Enter on Do on opens the When popover with focus inside; Escape closes it with focus back on the part', async () => {
     const id = await createTask({ title: 'Plan', due: { date: '2026-10-15' } })

@@ -11,7 +11,7 @@ export type TaskDialog = 'history' | 'time'
 const listeners = new Set<(id: string, dialog: TaskDialog) => void>()
 /** The dialog one task opens with, once: a request no open task took yet. */
 let once: { id: string; dialog: TaskDialog } | null = null
-/** True while `openTaskTime` itself opens the task, so its own open does not expire `once`. */
+/** True while `openTaskDialog` itself opens the task, so its own open does not expire `once`. */
 let arming = false
 resettable('taskDialogOnce', () => { once = null; arming = false })
 // Any other open of a task expires a request no task view took (a page that never mounted).
@@ -36,11 +36,14 @@ export function showTaskDialog(id: string, dialog: TaskDialog): void {
   for (const fn of listeners) fn(id, dialog)
 }
 
-/** Open a task with Time entries open (statistics-time-entries D4, task-panel-timeline D4). */
-export function openTaskTime(id: string): void {
-  once = { id, dialog: 'time' }
+/** Open a task with `dialog` open over it (statistics-time-entries D4, task-panel-timeline D4). */
+export function openTaskDialog(id: string, dialog: TaskDialog): void {
+  once = { id, dialog }
   // A view already showing that task takes it at once (it does not mount again).
-  for (const fn of listeners) fn(id, 'time')
+  for (const fn of listeners) fn(id, dialog)
   arming = true
   try { openTaskPanel(id) } finally { arming = false }
 }
+
+/** Open a task with Time entries open (Statistics' time entries). */
+export const openTaskTime = (id: string) => openTaskDialog(id, 'time')

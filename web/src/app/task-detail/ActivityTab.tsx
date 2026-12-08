@@ -1,7 +1,9 @@
-// Activity tab of the task panel (OpenSpec task-detail-redesign D6; activity-log
-// "Per-task activity", "Grouped activity runs"): derived events folded into runs
-// of one person's changes, newest first. Built from local storage (offline, with
-// unsent changes marked pending); "Load older" pages history from the server.
+// The task's activity (OpenSpec task-detail-redesign D6; activity-log "Per-task
+// activity", "Grouped activity runs"): derived events folded into runs of one
+// person's changes. Built from local storage (offline, with unsent changes marked
+// pending); older pages come from the server. The task timeline (TaskTimeline,
+// task-panel-timeline D1) draws the runs among the comments; ActivityView draws
+// them alone, newest first (the stories).
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { describeEvent, fetchActivity, guestActorLabel, mergeOlder, usePendingOpIds, useTaskActivity } from '../../lib/activity'
 import { type ActivityRun, groupRuns, summarizeRun } from '../../lib/activityRuns'
@@ -44,7 +46,8 @@ export interface ActivityViewProps {
   times?: { created: number; completed: number | null }
 }
 
-function RunItem({ run, name, project, task, onOpenComment, now }: { run: ActivityRun } & Pick<ActivityViewProps, 'name' | 'project' | 'task' | 'onOpenComment' | 'now'>) {
+/** One run: a comment line, or a person's changes that expand to their events (the task timeline draws these too). */
+export function RunItem({ run, name, project, task, onOpenComment, now }: { run: ActivityRun } & Pick<ActivityViewProps, 'name' | 'project' | 'task' | 'onOpenComment' | 'now'>) {
   const [open, setOpen] = useState(false)
   const first = run.events[0]
   const actor = name(run.actor, first)
@@ -123,8 +126,8 @@ export function ActivityView({ runs, name, project, task, onOpenComment, canLoad
   )
 }
 
-/** Container: local events, pending ops and server paging. */
-export function ActivityTab({ task, userId, onOpenComment }: { task: Task; userId?: string; onOpenComment: (commentId: string) => void }) {
+/** The task's activity as runs: local events with pending ops marked, and older pages from the server (also the task timeline's). */
+export function useActivityRuns(task: Task, userId?: string) {
   const online = useOnline()
   useFieldDefs() // "changed Cost" rather than fields.<id> (custom-fields)
   const storedMe = useMe()
@@ -173,9 +176,5 @@ export function ActivityTab({ task, userId, onOpenComment }: { task: Task; userI
     }
   }
 
-  return (
-    <ActivityView runs={runs} name={name} project={project} task={taskTitle} onOpenComment={onOpenComment}
-      times={{ created: task.created_at, completed: task.completed_at }}
-      canLoadOlder={more && online} loadState={loadState} onLoadOlder={() => void loadOlder()} />
-  )
+  return { runs, name, project, taskTitle, canLoadOlder: more && online, loadState, loadOlder }
 }

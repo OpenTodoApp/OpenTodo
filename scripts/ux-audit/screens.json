@@ -80,14 +80,14 @@
   "frequency": "daily",
   "core": true,
   "layoutCheck": null,
-  "layoutCheckReason": "a tab of the panel, opened by the tour after task-detail",
+  "layoutCheckReason": "the timeline filter of the panel, opened by the tour after task-detail",
   "story": "Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
    "steps": [
     {
-     "click": "[data-conversation] [role=\"tab\"][id$=\"-tab-comments\"]"
+     "click": "[data-timeline-filter] [data-segment=\"comments\"]"
     }
    ]
   }
@@ -100,14 +100,14 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": null,
-  "layoutCheckReason": "a tab of the panel, opened by the tour after task-detail",
+  "layoutCheckReason": "the timeline of the panel, opened by the tour after task-detail",
   "story": "Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
    "steps": [
     {
-     "click": "[data-conversation] [role=\"tab\"][id$=\"-tab-activity\"]"
+     "click": "[data-timeline-filter] [data-segment=\"all\"]"
     }
    ]
   }
@@ -131,14 +131,17 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": null,
-  "layoutCheckReason": "a tab of the panel, opened by the tour after task-detail",
+  "layoutCheckReason": "a dialog from the panel's menu, opened by the tour after task-detail",
   "story": "Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
    "steps": [
     {
-     "click": "[data-conversation] [role=\"tab\"][id$=\"-tab-time\"]"
+     "click": "[data-detail-for] button[aria-label=\"Task actions\"]"
+    },
+    {
+     "click": "[role=\"menuitem\"][data-open-time]"
     }
    ]
   }

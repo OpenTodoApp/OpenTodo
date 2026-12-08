@@ -84,6 +84,23 @@ describe('registry completeness', () => {
   })
 })
 
+describe('Version history (task-panel-timeline D4)', () => {
+  it('"Version history of <title>" opens the selected task with its Version history', async () => {
+    const task = { id: 't1', title: 'Write the report', completed_at: null, deleted_at: null } as unknown as Task
+    const list = { readOnly: () => true, open: () => {}, toggleComplete: () => {} } as unknown as ListState
+    const cmds = commands({ ...ctx, project: undefined, view: undefined, label: undefined, section: undefined, route: { view: 'inbox' }, list, task })
+    const history = cmds.find((x) => x.id === 'task:history')!
+    expect(history.label).toBe('Version history of “Write the report”')
+    const { onTaskDialog } = await import('../task-detail/taskDialogs')
+    const asked: string[] = []
+    const stop = onTaskDialog((id, dialog) => asked.push(`${id}:${dialog}`))
+    await history.run()
+    stop()
+    expect(asked).toEqual(['t1:history'])
+    expect(location.pathname).toBe('/task/t1')
+  })
+})
+
 describe('Focus commands (focus-mode D8)', () => {
   const task = { id: 't1', title: 'Write the report', completed_at: null, deleted_at: null } as unknown as Task
   const list = { readOnly: () => false, open: () => {}, toggleComplete: () => {} } as unknown as ListState

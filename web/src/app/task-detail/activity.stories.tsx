@@ -3,7 +3,7 @@ import { groupRuns } from '../../lib/activityRuns'
 import type { ActivityEvent, ActivityKind } from '../../lib/types'
 import { ActivityView } from './ActivityTab'
 
-// Activity tab of the task panel (OpenSpec change task-detail-redesign, D6): a
+// The task's activity runs, as the timeline draws them among the comments (OpenSpec change task-detail-redesign, D6; task-panel-timeline D1): a
 // single event, a grouped run, a pending run and a compact comment line.
 const meta: Meta = { title: 'Task/Activity' }
 export default meta

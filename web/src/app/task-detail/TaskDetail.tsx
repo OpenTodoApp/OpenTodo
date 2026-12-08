@@ -16,7 +16,7 @@ import { SampleNotice } from '../SampleNotice'
 import { isSample } from '../../lib/sampleTasks'
 import { t } from '../../lib/i18n'
 import { AttachmentsRow } from './AttachmentsRow'
-import { ConversationTabs } from './ConversationTabs'
+import { TaskTimeline } from './TaskTimeline'
 import { Facets } from './Facets'
 import { FieldsGroup } from './FieldsGroup'
 import { BillingSlot } from './BillingSlot'
@@ -146,7 +146,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
           <TaskNotes task={task} readOnly={locked} />
         </div>
-        <ConversationTabs task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
+        <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
       </div>
       <div ref={setFooter} data-panel-footer className="shrink-0 border-t border-default bg-surface px-4 py-3 empty:hidden" />
       {m.pageDialog && <TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} />}

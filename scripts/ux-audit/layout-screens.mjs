@@ -591,27 +591,29 @@ export const OVERLAYS = {
   },
   async 'task-history'(p) {
     await p.locator('[data-task-id]').filter({ hasText: 'Get three quotes' }).first().locator('[data-row-open]').press('Enter')
+    // Version history is a dialog from the task's menu (task-panel-timeline D4).
     const panel = p.locator('[data-detail-for]')
-    const tab = panel.getByRole('tab', { name: 'History' })
-    await tab.evaluate((el) => el.scrollIntoView({ block: 'start' }))
-    await tab.click()
-    const versions = panel.getByRole('list', { name: 'Versions' })
+    await panel.getByRole('button', { name: 'Task actions' }).click()
+    await p.getByRole('menuitem', { name: 'Version history' }).click()
+    const dialog = p.locator('[data-task-dialog="history"]')
+    const versions = dialog.getByRole('list', { name: 'Versions' })
     await versions.waitFor({ timeout: 10000 })
+    const close = async () => p.keyboard.press('Escape')
     const first = versions.getByRole('button', { expanded: false }).first()
     // A task with only its creation has one line and nothing to expand (task-facts-set-only).
     if (await first.count() === 0) {
       const created = versions.locator('[data-version-created]').first()
       await created.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      return { overlay: created, kind: 'inline', after: async () => panel.getByRole('tab', { name: /^Comments/ }).click() }
+      return { overlay: created, kind: 'inline', after: close }
     }
     await first.focus()
     await p.keyboard.press('Enter')
     // The first change of the expanded version (values and its Restore action) is the
     // part to check; a whole version can be taller than a phone screen.
-    const change = panel.locator('[aria-label^="Changes:"] > li').first()
+    const change = dialog.locator('[aria-label^="Changes:"] > li').first()
     await change.waitFor()
     await change.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-    return { overlay: change, kind: 'inline', after: async () => panel.getByRole('tab', { name: /^Comments/ }).click() }
+    return { overlay: change, kind: 'inline', after: close }
   },
   async 'assignee-picker'(p) {
     await p.locator('[data-task-id]').filter({ hasText: 'Pick paint colours' }).first().locator('[data-row-open]').press('Enter')
