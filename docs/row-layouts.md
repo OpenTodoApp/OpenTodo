@@ -18,7 +18,7 @@ Task rows come in two layouts:
 
 The date stays on the row in both layouts. Priority is never shown by colour alone: a one-line row shows the bars (three for priority 1, two for priority 2, one for priority 3) after the title, and screen readers read "Priority 1".
 
-In desktop lists, a faint line separates each top-level task and its visible subtasks from the next group. **Detailed** keeps the lines in narrow panes, including beside task details. **One line** shows them in wide lists. Phone cards use their own dividers.
+In desktop lists a faint line separates each top-level task and its subtasks from the next; **Detailed** keeps the lines in narrow panes too.
 
 ## For every list
 
@@ -26,7 +26,7 @@ In desktop lists, a faint line separates each top-level task and its visible sub
 
 ## Priority circles
 
-**Settings › Appearance › Theme and density › Priority circles** sets the style for open tasks in lists and details on desktop and phone. **Filled** (default) fills P1 more strongly than P2. **Outline only** keeps their coloured borders. P3 always has a blue outline and P4 a neutral one. The setting syncs across devices.
+**Settings › Appearance › Theme and density › Priority circles**: **Filled** (the default) fills the P1 and P2 circles, **Outline only** keeps just their coloured borders. It syncs to your devices.
 
 ## For one view, project or label
 
