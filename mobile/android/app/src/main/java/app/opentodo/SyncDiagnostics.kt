@@ -88,6 +88,8 @@ object SyncDiagnostics {
                 if (!window.indexedDB) { cb(info); return; }
                 var req;
                 try { req = indexedDB.open('opentodo'); } catch (e) { cb(info); return; }
+                // Only the web app may create its schema on a fresh install.
+                req.onupgradeneeded = function () { req.transaction.abort(); };
                 req.onerror = function () { cb(info); };
                 req.onsuccess = function () {
                   var db = req.result;
