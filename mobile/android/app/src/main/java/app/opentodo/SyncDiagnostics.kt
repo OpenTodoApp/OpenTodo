@@ -11,8 +11,8 @@ import org.json.JSONObject
  *   on a server whose web bundle does not yet include the native `<Popover>`, opens a sheet matching
  *   OpenTodo's existing `Popover` bottom-sheet styling with the full error sentence, live IndexedDB
  *   outbox/held-op diagnostics (sanitized — no private task content), and Copy + Retry + Close actions.
- * - Passively observes failed `/api/v1/sync` responses in memory so HTTP status codes and server
- *   error payloads appear directly in the copied debug report.
+ * - Passively observes failed `/api/v1/sync` responses in memory so HTTP status codes and failure times
+ *   appear directly in the copied debug report.
  */
 object SyncDiagnostics {
     fun copyToClipboard(context: Context, text: String): Boolean {
@@ -60,19 +60,9 @@ object SyncDiagnostics {
                         lastSyncFailure = null;
                         return;
                       }
-                      var snap = { time: new Date().toISOString(), status: resp.status, statusText: resp.statusText || '', body: '' };
-                      lastSyncFailure = snap;
-                      try {
-                        resp.clone().text().then(function (txt) {
-                          snap.body = String(txt || '').slice(0, 600);
-                        }).catch(function () {});
-                      } catch (e) {}
-                    }, function (err) {
-                      lastSyncFailure = {
-                        time: new Date().toISOString(),
-                        status: 0,
-                        error: err && err.name ? (err.name + ': ' + (err.message || '')) : String(err || 'Network error')
-                      };
+                      lastSyncFailure = { time: new Date().toISOString(), status: resp.status };
+                    }, function () {
+                      lastSyncFailure = { time: new Date().toISOString(), status: 0 };
                     });
                   }
                   return p;
@@ -137,21 +127,19 @@ object SyncDiagnostics {
               }
 
               function copyText(text, done) {
-                var ok = false;
-                try {
-                  if (window.opentodoNative && typeof window.opentodoNative.postMessage === 'function') {
-                    window.opentodoNative.postMessage(JSON.stringify({ method: 'copyText', args: [text] }));
-                    ok = true;
-                  }
-                } catch (e) {}
-                if (ok) { done(true); return; }
                 try {
                   if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
                     return;
                   }
                 } catch (e) {}
-                done(false);
+                var field = document.createElement('textarea');
+                field.value = text;
+                var parent = document.querySelector('[data-opentodo-sync-sheet] [role="dialog"]') || document.body;
+                parent.appendChild(field);
+                field.select();
+                try { done(document.execCommand('copy')); } catch (e) { done(false); }
+                finally { field.remove(); }
               }
 
               function closeSheet() {
@@ -171,13 +159,8 @@ object SyncDiagnostics {
                 readDbDiagnostics(function (dbInfo) {
                   var lines = [];
                   lines.push('Status: ' + label + ' (' + state + ')');
-                  if (detail) lines.push('Error: ' + detail);
                   if (lastSyncFailure) {
-                    if (lastSyncFailure.status) {
-                      lines.push('HTTP: ' + lastSyncFailure.status + (lastSyncFailure.statusText ? (' ' + lastSyncFailure.statusText) : '') + ' at ' + lastSyncFailure.time);
-                    }
-                    if (lastSyncFailure.body) lines.push('Response: ' + lastSyncFailure.body);
-                    if (lastSyncFailure.error) lines.push('Fetch error: ' + lastSyncFailure.error + ' at ' + lastSyncFailure.time);
+                    lines.push((lastSyncFailure.status ? 'HTTP: ' + lastSyncFailure.status : 'Network error') + ' at ' + lastSyncFailure.time);
                   }
                   if (dbInfo.outbox !== null) {
                     lines.push('Pending outbox ops: ' + dbInfo.outbox + (dbInfo.outboxSample.length ? (' [' + dbInfo.outboxSample.join(', ') + ']') : ''));
@@ -188,7 +171,6 @@ object SyncDiagnostics {
                   if (dbInfo.lastSeq !== null) lines.push('Cursor/Seq: ' + dbInfo.lastSeq);
                   lines.push('Online: ' + (navigator.onLine ? 'yes' : 'no'));
                   lines.push('Server: ' + (location.origin || ''));
-                  lines.push('Route: ' + (location.pathname || '/'));
                   lines.push('Android app: ' + appVersion);
                   lines.push('Captured: ' + new Date().toISOString());
                   var report = lines.join('\n');
