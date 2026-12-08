@@ -5,7 +5,7 @@
 import { useMemo, useRef } from 'react'
 import { appendTo } from '../../lib/collections'
 import { listed } from '../../lib/dayLists'
-import { isInlineOpen, patchViewTasks, type SubProjectList } from '../../lib/listGroups'
+import { isInlineOpen, patchViewTasks, withCompletedInPlace, type SubProjectList } from '../../lib/listGroups'
 import { openCountsByProject } from '../../lib/liveTasks'
 import { useLiveSections } from '../../lib/localData'
 import { buildProjectTree, rollUpCounts, type ProjectNode } from '../../lib/projects'
@@ -47,14 +47,14 @@ const ownTasks = () => new Derived<Task[], [string, readonly Project[]]>(
  * rows offer their arrow; `keep` is the view's query and duration filters.
  */
 export function useSubProjectList(projectId: string | null, on: boolean, offered: boolean, allTasks: readonly Task[], projects: readonly Project[],
-  collapsed: ReadonlySet<string>, keep: ((task: Task) => boolean) | null): { has: boolean; list: SubProjectList | undefined } {
+  collapsed: ReadonlySet<string>, keep: ((task: Task) => boolean) | null, withDone = false): { has: boolean; list: SubProjectList | undefined } {
   const tree = useMemo(() => buildProjectTree(projects), [projects])
   const children = (projectId && tree.nodes.get(projectId)?.children) || NO_NODES
   const own = openCountsByProject(allTasks)
   const counts = useMemo(() => rollUpCounts(own, tree, new Set(tree.nodes.keys())), [own, tree])
   const sections = useLiveSections()
   // Per open sub-project: its tasks, and the filtered list kept while they and the filters are the same (D7).
-  const cache = useRef(new Map<string, { own: ReturnType<typeof ownTasks>; src?: readonly Task[]; keep?: typeof keep; out?: readonly Task[] }>()).current
+  const cache = useRef(new Map<string, { own: ReturnType<typeof ownTasks>; src?: readonly Task[]; keep?: typeof keep; all?: readonly Task[]; out?: readonly Task[] }>()).current
   const list = useMemo(() => {
     if (!on || !children.length) return undefined
     const base = { children, counts, offered, sections }
@@ -65,7 +65,12 @@ export function useSubProjectList(projectId: string | null, on: boolean, offered
         let c = cache.get(n.id)
         if (!c) cache.set(n.id, (c = { own: ownTasks() }))
         const open = c.own.get(allTasks, n.id, projects)
-        if (c.src !== open || c.keep !== keep) Object.assign(c, { src: open, keep, out: keep ? open.filter(keep) : open })
+        // With the page's completed tasks kept in place, a sub-project's join its rows too (completed-in-place D3).
+        const all = withDone ? allTasks : undefined
+        if (c.src !== open || c.keep !== keep || c.all !== all) {
+          const shown = keep ? open.filter(keep) : open
+          Object.assign(c, { src: open, keep, all, out: all ? withCompletedInPlace(shown, all, n.id, keep) : shown })
+        }
         tasks.set(n.id, c.out!)
         walk(n.children)
       }
@@ -73,6 +78,6 @@ export function useSubProjectList(projectId: string | null, on: boolean, offered
     walk(children)
     for (const id of cache.keys()) if (!tasks.has(id)) cache.delete(id)
     return { ...base, tasks }
-  }, [on, children, counts, offered, sections, collapsed, allTasks, projects, keep, cache])
+  }, [on, children, counts, offered, sections, collapsed, allTasks, projects, keep, cache, withDone])
   return { has: children.length > 0, list }
 }

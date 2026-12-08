@@ -65,6 +65,11 @@ android {
             signingConfigs.findByName("release")?.let { signingConfig = it }
             vcsInfo.include = false
         }
+        debug {
+            // Side-by-side debug install alongside the signed release app (app.opentodo).
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
     }
 
     buildFeatures {

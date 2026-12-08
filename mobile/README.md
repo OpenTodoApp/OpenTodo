@@ -58,6 +58,8 @@ cd mobile/android && ./gradlew :app:assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
+Debug builds use `applicationIdSuffix = ".debug"` (`app.opentodo.debug`, launcher label **OpenTodo Debug**) so they can be installed side by side with the signed release app (`app.opentodo`). Release builds remain `app.opentodo`.
+
 Without a local SDK, the image CI's tooling is closest to works too:
 
 ```sh

@@ -56,7 +56,8 @@ import { originOf, rowOrigin } from '../lib/taskOrigin'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
 import { linkOrigin, OriginChip } from './OriginChip'
-import { DEADLINE_TONE, ladderTone, PRIORITY_RING } from './rowTone'
+import { DEADLINE_TONE, ladderTone } from './rowTone'
+import { PRIORITY_RING } from '../lib/priority'
 import { RowActionCluster } from './task-list/RowActionCluster'
 import { useIsPanelTask } from './panel'
 import { useDeadlineDates } from '../lib/deadlineDates'
@@ -74,7 +75,7 @@ import { shortAddresses } from '../lib/shortAddress'
 
 /** The details of an expanded row (row-expand D3), loaded on the first expand. */
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
-// A board card's notes preview (board-polish D6): loaded with the first board that shows it.
+// The notes preview of a board card (board-polish D6) and of a detailed row (detailed-row-notes D1): loaded with the first one shown.
 const CardNotes = lazy(() => import('./CardNotes'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
 
@@ -818,7 +819,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const undecryptable = !!task._e2ee?.raw?.title, shortTitle = useShortTitle(task.title, undecryptable)
   // The name controls read for the task ("Complete Buy milk"); ciphertext is never read out.
   const name = undecryptable || !task.title ? t('Untitled') : task.title
-  const counts = rowCounts({ progress, notes: !!task.description, comments, attachments })
+  const counts = rowCounts({ progress, notes: !!task.description && !(detailed && !hides('notes')), comments, attachments }) // a detailed row shows them (detailed-row-notes D1)
   // Custom field values of the task's project (custom-fields): three values, then "+n".
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
@@ -996,7 +997,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           undecryptable={undecryptable} unencrypted={unencrypted} measure={!inline && !departing} />
         {!card && <RowMarks priority={detailed ? null : priority} m={m} counts={counts} />}
         </div>
-        {card && notes && task.description && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
+        {task.description && (card ? notes : detailed && !hides('notes')) && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
         {meta}
       </button>}
       {trailing}

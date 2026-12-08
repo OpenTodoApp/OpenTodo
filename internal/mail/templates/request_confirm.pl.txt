@@ -1,0 +1,9 @@
+Potwierdź swoje zgłoszenie
+
+To potwierdzenie zgłoszenia od OpenTodo.
+
+Ktoś wysłał zgłoszenie z tego adresu przez formularz na {{.Origin}}. Aby wysłać je do zespołu, otwórz ten link:
+
+{{.Link}}
+
+Link wygasa za {{.Expiry}}. Jeśli to nie ty je wysyłasz, możesz zignorować tę wiadomość: nic nie trafi do zespołu.

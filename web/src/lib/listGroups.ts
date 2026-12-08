@@ -1070,6 +1070,18 @@ export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
 }
 
 /**
+ * A project's open tasks with its completed ones added, for a list that keeps them in
+ * place (completed-in-place D1): the tree then puts each under its parent and in its
+ * section by position, as if it were open. `keep` is the view's query and duration
+ * filters. The open list itself when the project has no completed task to add.
+ */
+export function withCompletedInPlace(open: readonly Task[], allTasks: readonly Task[], projectId: string, keep: ((task: Task) => boolean) | null): readonly Task[] {
+  const done = allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
+    && task.habit_graduated_at == null && (!keep || keep(task)))
+  return done.length ? [...open, ...done] : open
+}
+
+/**
  * completedBySection after `changes` (incremental-list-updates D2): the same map when no
  * changed row is a completed task of the project; otherwise the section lists that held
  * or now hold a changed row, each in the snapshot's order (by id).

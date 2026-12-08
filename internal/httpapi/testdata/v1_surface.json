@@ -1785,6 +1785,10 @@
       "400",
       "listed"
     ],
+    "confirmation_invalid": [
+      "404",
+      "listed"
+    ],
     "confirmation_mismatch": [
       "400",
       "listed"
@@ -2722,6 +2726,7 @@
         "maps": "string",
         "method_mode": "string",
         "objectives": "string",
+        "priority_circle_style": "string",
         "priority_name_1": "string",
         "priority_name_2": "string",
         "priority_name_3": "string",
@@ -3951,6 +3956,7 @@
       "maps": "string",
       "method_mode": "string",
       "objectives": "string",
+      "priority_circle_style": "string",
       "priority_name_1": "string",
       "priority_name_2": "string",
       "priority_name_3": "string",
@@ -5100,6 +5106,10 @@
         "attachments": "boolean",
         "confirmEmail": "boolean",
         "fields": "array",
+        "files": "object",
+        "files.maxFileBytes": "number",
+        "files.maxFiles": "number",
+        "files.types": "array",
         "honeypot": "string",
         "name": "string",
         "stamp": "string"
@@ -6310,6 +6320,15 @@
       "response": {
         "inherited_from": "any",
         "kept_away": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/projects/{id}/forms": {
+      "policy": "signed-in",
+      "response": {
+        "forms": "array"
       },
       "statuses": [
         "200"
@@ -9490,6 +9509,22 @@
         "workspace_id": "nullable_string"
       }
     },
+    "POST /api/v1/forms/confirm": {
+      "policy": "public",
+      "request": {
+        "secret": "string"
+      },
+      "response": {
+        "confirmEmail": "boolean",
+        "confirmation": "string",
+        "emailed": "boolean",
+        "pageLink": "string",
+        "redirectUrl": "string"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
     "POST /api/v1/forms/{id}/link": {
       "policy": "signed-in.full-tokens.recent",
       "response": {
@@ -9506,12 +9541,15 @@
     "POST /api/v1/forms/{token}/submit": {
       "policy": "public",
       "response": {
+        "confirmEmail": "boolean",
         "confirmation": "string",
+        "emailed": "boolean",
         "pageLink": "string",
         "redirectUrl": "string"
       },
       "statuses": [
-        "201"
+        "201",
+        "202"
       ]
     },
     "POST /api/v1/frames": {

@@ -1,0 +1,9 @@
+Demande reçue
+
+Ceci est une confirmation d'OpenTodo.
+
+L'équipe de {{.Origin}} a reçu votre demande « {{.Title}} ». Suivez-la et répondez à l'équipe sur sa page :
+
+{{.Link}}
+
+Le lien n'expire pas. Gardez-le pour vous : toute personne qui l'a peut lire la demande et répondre.

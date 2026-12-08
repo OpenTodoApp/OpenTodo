@@ -3494,6 +3494,9 @@
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Facets.tsx"
   ],
+  "Choose how P1 and P2 look in task lists and details.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Choose how many times, from 1 to {max}.": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -6905,6 +6908,9 @@
   "Files to attach": [
     "web/src/app/quickadd/PendingFiles.tsx"
   ],
+  "Filled": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Filter": [
     "web/src/app/FeedView.tsx",
     "web/src/app/task-list/ListFilter.tsx",
@@ -9062,6 +9068,9 @@
   ],
   "Keep away from AI assistants": [
     "web/src/app/AgentAccessRow.tsx"
+  ],
+  "Keep completed tasks in place": [
+    "web/src/app/ProjectHeader.tsx"
   ],
   "Keep editing": [
     "web/src/app/themes/ThemeEditor.tsx"
@@ -13408,6 +13417,9 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/editor/NoteOutline.tsx"
   ],
+  "Outline only": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Outlook was not connected: Microsoft did not complete the sign-in. Try again.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
@@ -14086,6 +14098,10 @@
   ],
   "Priority 4": [
     "web/src/app/themes/tokenNames.ts"
+  ],
+  "Priority circles": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Priority is {name}": [
     "web/src/app/filter/conditionText.ts"
@@ -19760,6 +19776,9 @@
   "This change would move the item out of its project’s sharing.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This confirmation link has expired or was already used.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This confirmation link is no longer valid.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -19907,7 +19926,7 @@
   "This form is no longer available.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "This form needs email confirmation, which this server does not offer yet.": [
+  "This form needs email confirmation, which this server can’t send.": [
     "web/src/lib/i18n/errors.ts"
   ],
   "This habit no longer exists.": [
