@@ -431,13 +431,28 @@ export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task
   workspaces: WorkspaceState
   projects?: readonly Project[]
   progress?: ReadonlyMap<string, Progress>
+  schedule?: { today: string; now: number; me?: string | null; partition: Partition; prefs?: UserPrefs; picked?: readonly Task[] }
 }): NonNullable<ShellWidgetData['workspaceInboxes']> {
-  return opts.workspaces.list.slice(0, 20).map((w) => {
+  const byWorkspace = new Map<string, Task[]>()
+  if (opts.schedule) for (const task of tasks) {
+    const id = opts.schedule.partition.taskRow(task)
+    const group = byWorkspace.get(id)
+    if (group) group.push(task)
+    else byWorkspace.set(id, [task])
+  }
+  return opts.workspaces.list.slice(0, 50).map((w) => {
     const slice = shellInbox(tasks, all, locked, {
       ...opts,
       workspaces: { ...opts.workspaces, current: w.id, all: false },
     })
-    return { workspaceId: w.id, count: slice.count, tasks: slice.tasks }
+    const inbox = { workspaceId: w.id, count: slice.count, tasks: slice.tasks }
+    if (!opts.schedule) return inbox
+    const { today, now, me, partition } = opts.schedule
+    const scoped = byWorkspace.get(w.id) ?? []
+    const picked = opts.schedule.picked?.filter((task) => partition.taskRow(task) === w.id)
+    const day = shellWidget(scoped, today, now, locked, me, opts.projects, opts.progress, picked, partition)
+    return { ...inbox, todayCount: day.count, todayTasks: day.tasks,
+      upcoming: shellUpcoming(scoped, today, locked, me, opts.projects, opts.progress, upcomingOptions(all, scoped, opts.projects ?? [], opts.schedule.prefs, today), partition) }
   })
 }
 
@@ -690,8 +705,9 @@ async function publishToday(now = Date.now()): Promise<void> {
   const scoreOf = (pool: readonly Task[]) => inboxUrgency(pool, today, viewerZone(), currentDayStart())
   const liveLabels = labels.filter((l) => !l.deleted_at)
   const liveProjects = projects.filter((p) => !p.deleted_at)
+  const picked = pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me })
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me }), partition),
+    ...shellWidget(open, today, now, locked, me, projects, progress, picked, partition),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
@@ -713,6 +729,7 @@ async function publishToday(now = Date.now()): Promise<void> {
       workspaces: shellWorkspaces(workspaces, locked),
       workspaceInboxes: shellWorkspaceInboxes(open, tasks, locked, {
         display: inboxDisplay, workspaces, projects, progress, scoreOf,
+        schedule: partition && { today, now, me, partition, prefs, picked },
       }),
     } : {}),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks

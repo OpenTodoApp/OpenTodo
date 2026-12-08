@@ -1,1 +1,1 @@
-- **Configurable Android View & Workspace widget.** Place a scrollable widget showing Today, Upcoming, Inbox, or any Project scoped to a chosen Workspace.
+- **Configurable Android View & Workspace widget.** Place a scrollable widget showing Today, Upcoming, Inbox, or any Project scoped to a chosen Workspace. Workspace-scoped widgets count matching tasks before limiting visible rows and keep other workspaces out of the list.

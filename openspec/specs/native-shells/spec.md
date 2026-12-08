@@ -1329,6 +1329,15 @@ The Android shell SHALL provide a resizable home-screen widget ("View") whose wo
 - **WHEN** the account is encrypted and locked
 - **THEN** the View widget shows no task titles, workspace names, or project names, displaying only the locked state and task count
 
+### Requirement: Isolate workspace widget rows
+
+The widget SHALL select and count rows within the chosen workspace before limiting the list. A missing workspace publication SHALL yield no actionable rows.
+
+#### Scenario: Select a workspace absent from the publication
+
+- **WHEN** the stored workspace has no published slice
+- **THEN** the widget shows no rows from another workspace
+
 ### Requirement: Add task from outside the app opens the native sheet
 
 On Android with native screens on, Add task from the launcher shortcut or the quick settings tile SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.

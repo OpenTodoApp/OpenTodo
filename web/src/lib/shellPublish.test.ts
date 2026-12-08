@@ -652,8 +652,8 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
     current: 'w-personal',
     defaultId: 'w-personal',
     list: [
-      { id: 'w-personal', name: 'Personal', personal: true, role: 'owner' } as WorkspaceState['list'][number],
-      { id: 'w-work', name: 'Work', personal: false, role: 'owner' } as WorkspaceState['list'][number],
+      { id: 'w-personal', name: 'Personal', default: true, role: 'owner', icon: '', color: '', ownerId: 'owner' },
+      { id: 'w-work', name: 'Work', default: false, role: 'owner', icon: '', color: '', ownerId: 'owner' },
     ],
   }
 
@@ -674,10 +674,10 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
     expect(today.tasks.find((r) => r.id === 't-personal')?.workspaceId).toBe('w-personal')
     expect(today.tasks.find((r) => r.id === 't-work')?.workspaceId).toBe('w-work')
 
-    const up = shellUpcoming(tasks, '2026-04-20', false, null, projects, undefined, [], partition)
+    const up = shellUpcoming(tasks, '2026-04-20', false, null, projects, undefined, {}, partition)
     expect(up.tasks.find((r) => r.id === 't-up')?.workspaceId).toBe('w-work')
 
-    const projs = shellProjects(tasks, projects, false, undefined, undefined, [], partition)
+    const projs = shellProjects(tasks, projects, false, undefined, undefined, partition)
     expect(projs[0].workspaceId).toBe('w-work')
 
     expect(shellWorkspaces(wsState, false)).toEqual([
@@ -689,6 +689,20 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
       { workspaceId: 'w-personal', count: 1, tasks: [{ id: 'i-personal', title: 'Sort mail', priority: 4 }] },
       { workspaceId: 'w-work', count: 1, tasks: [{ id: 'i-work', title: 'Triage PR', priority: 4 }] },
     ])
+  })
+
+  it('keeps a small workspace visible when another fills the global Today list', () => {
+    const tasks = Array.from({ length: 60 }, (_, i) => task('busy-' + i, { due: { date: '2026-04-20' } }))
+    tasks.push(task('work-only', { workspace_id: 'w-work', due: { date: '2026-04-20' } }))
+    const picked = task('picked', { workspace_id: 'w-work' })
+    tasks.push(picked)
+    const partition = new Partition(wsState.defaultId, wsState.list.map((w) => w.id), [], tasks)
+    const scopes = shellWorkspaceInboxes(tasks, tasks, false, {
+      workspaces: wsState, schedule: { today: '2026-04-20', now: NOW, partition, picked: [picked] },
+    })
+    expect(scopes[0].todayCount).toBe(60)
+    expect(scopes[0].todayTasks).toHaveLength(50)
+    expect(scopes[1].todayTasks?.map((row) => row.id)).toEqual(['picked', 'work-only'])
   })
 
   it('omits names and rows while locked', () => {
