@@ -65,6 +65,8 @@ import app.opentodo.kit.Check
 import app.opentodo.kit.EmptyState
 import app.opentodo.kit.Gestures
 import app.opentodo.kit.Kit
+import app.opentodo.kit.GlyphIcon
+import app.opentodo.kit.Glyph
 import app.opentodo.kit.KitTextButton
 import app.opentodo.kit.PageGlow
 import app.opentodo.kit.PageHeader
@@ -187,7 +189,7 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     title = row.title,
     priority = row.priority.toInt(),
     done = row.done,
-    facts = row.facts.map { f -> RowFact(f.kind, f.text, f.tone?.wire, null) },
+    facts = row.facts.map { f -> RowFact(f.kind, f.text, f.tone?.wire, f.color) },
     accessibleName = row.a11y,
     checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",
     actions = row.actions.map { RowAction(it.id, it.label) },
@@ -296,7 +298,7 @@ private fun SwipeRow(
         val hairline = kit.color("borderSoft")
         Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
-            .drawBehind { if (divider) drawLine(hairline, Offset(48.dp.toPx(), 0f), Offset(size.width, 0f), 1f) }) {
+            .drawBehind { if (divider) drawLine(hairline, Offset(48.dp.toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }) {
             TaskRow(rowModel(row), onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
         }
     }
@@ -306,6 +308,7 @@ private fun SwipeRow(
 @Composable
 private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
     val kit = Kit.current
+    if (card.kind == "close-day") return CloseDay(card, modifier, onTap)
     val tone = when (card.tone) {
         ShellListTone.DANGER -> "danger"
         ShellListTone.ACCENT -> "accent"
@@ -329,6 +332,32 @@ private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) 
     }
 }
 
+/** The end of the day (`CloseDayRow`): a line, then what was closed and a small ☾ button at the end. */
+@Composable
+private fun CloseDay(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
+    val kit = Kit.current
+    val line = kit.color("border")
+    Row(
+        modifier.fillMaxWidth().padding(top = 16.dp).padding(horizontal = 8.dp)
+            .drawBehind { drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        BasicText(card.summary ?: "", Modifier.weight(1f), style = kit.text(Tokens.Type.META, "muted"), maxLines = 2)
+        Row(
+            Modifier.heightIn(min = Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                .let { if (card.route != null) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            GlyphIcon(Glyph.MOON, kit.color("muted"), Modifier.size(14.dp))
+            BasicText(card.title, style = kit.text(Tokens.Type.BODY, "text").copy(fontWeight = FontWeight.Medium), maxLines = 1)
+        }
+    }
+}
+
 @Composable
 private fun MenuButton(label: String, onClick: () -> Unit) {
     val kit = Kit.current
@@ -337,7 +366,7 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { BasicText("•••", style = kit.text(Tokens.Type.META, "text")) }
+    ) { BasicText("•••", style = kit.text(Tokens.Type.META, "muted")) }
 }
 
 /** A list of actions in a sheet: the hold menu and the header's menu. Destructive ones in the danger colour. */

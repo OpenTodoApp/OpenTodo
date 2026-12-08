@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import app.opentodo.contract.ShellListSection
 import app.opentodo.contract.ShellListTile
 import app.opentodo.kit.Kit
+import app.opentodo.kit.GlyphIcon
+import app.opentodo.kit.Glyph
 import app.opentodo.kit.KitTextButton
 import app.opentodo.kit.Tokens
 
@@ -119,6 +121,10 @@ private fun NextCard(t: ShellListTile, stacked: Boolean, onTap: () -> Unit) {
         Column {
             Kicker(t.label, "accent")
             if (t.value.isNotEmpty()) BasicText(t.value, style = kit.text(Tokens.Type.DISPLAY, "textStrong").copy(fontFeatureSettings = "tnum"), maxLines = 1)
+            // No time: the web card's sun badge (`sun` on the accent).
+            else Box(Modifier.padding(top = 4.dp).size(36.dp).clip(CircleShape).background(kit.color("accent")), contentAlignment = Alignment.Center) {
+                GlyphIcon(Glyph.SUN, kit.color("onAccent"), Modifier.size(16.dp))
+            }
             t.note?.let { BasicText(it, style = kit.text(Tokens.Type.META, "muted"), maxLines = 1) }
         }
         Box(Modifier.width(2.dp).heightIn(min = 56.dp).fillMaxHeight().clip(CircleShape).background(kit.color("accent").copy(alpha = 0.3f)))
@@ -207,7 +213,7 @@ internal fun Chevron(color: Color, modifier: Modifier) {
 @Composable
 internal fun DrawerButton(label: String, onClick: () -> Unit) {
     val kit = Kit.current
-    val color = kit.color("text")
+    val color = kit.color("muted")
     Box(
         Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)

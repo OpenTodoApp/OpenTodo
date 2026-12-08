@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -33,6 +34,12 @@ import app.opentodo.contract.ShellDensity
 
 /** A fact on the row's second line: a time, a project, a date (`PhoneRowFact`). [tone] is `danger` or `accent`; [mark] a role drawn as a dot before it (a project's colour). */
 data class RowFact(val id: String, val text: String, val tone: String? = null, val mark: String? = null)
+
+/** A fact's dot: a colour role, or a project's own `#rrggbb`. */
+@Composable
+private fun markColor(mark: String): Color =
+    if (mark.startsWith("#") && mark.length == 7) mark.substring(1).toLongOrNull(16)?.let { Color(0xFF000000 or it) } ?: Kit.current.color("muted")
+    else Kit.current.color(mark)
 
 /** An action the row offers to screen readers (and later to swipes and its menu): the web app's id and label. */
 data class RowAction(val id: String, val label: String)
@@ -59,6 +66,13 @@ data class RowModel(
 object RowLook {
     /** The row shows at most this many facts (`MAX_ROW_FACTS`). */
     const val MAX_FACTS = 4
+
+    /** The icon before a fact's words, as the phone row draws it (`rowModel`): subtasks and repeat. */
+    fun glyph(f: RowFact): Glyph? = when (f.id) {
+        "subtasks" -> Glyph.SUBTASKS
+        "repeat" -> Glyph.REPEAT
+        else -> null
+    }
 
     fun facts(row: RowModel): List<RowFact> = row.facts.take(MAX_FACTS)
 
@@ -132,8 +146,10 @@ fun TaskRow(
                     facts.forEachIndexed { i, f ->
                         val shrinks = f.id == "project" || f.id == "labels" || facts.size == 1
                         Row(if (shrinks) Modifier.weight(1f, fill = false) else Modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            f.mark?.let { Box(Modifier.size(8.dp).background(kit.color(it), CircleShape)) }
-                            BasicText(f.text, style = kit.text(Tokens.Type.META, RowLook.factRole(f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            f.mark?.let { Box(Modifier.size(8.dp).background(markColor(it), CircleShape)) }
+                            val style = kit.text(Tokens.Type.META, RowLook.factRole(f))
+                            RowLook.glyph(f)?.let { GlyphIcon(it, style.color, Modifier.size(12.dp)) }
+                            BasicText(f.text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
