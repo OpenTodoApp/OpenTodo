@@ -514,9 +514,8 @@ export const OVERLAYS = {
   },
   async 'mention-picker'(p) {
     await p.locator('[data-task-id]').filter({ hasText: 'Get three quotes' }).first().locator('[data-row-open]').press('Enter')
-    const comments = p.locator('[data-detail-for]').getByRole('tab', { name: /^Comments/ })
-    await comments.evaluate((el) => el.scrollIntoView({ block: 'start' }))
-    await comments.click()
+    // The timeline ends at the composer whatever its filter (task-panel-timeline).
+    await p.locator('[data-detail-for] [data-timeline]').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     // The composer rests as one line until clicked (task-panel-facets D4).
     const resting = p.locator('[data-detail-for] [data-composer-resting]')
     // Focus, not click: the reminder toast can cover the bottom of the panel on a phone.
