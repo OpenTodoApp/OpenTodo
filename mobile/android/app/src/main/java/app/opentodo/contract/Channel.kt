@@ -316,11 +316,13 @@ data class ShellChrome(
     val shown: Boolean,
     val minimised: Boolean,
     val add: Boolean,
+    val addTask: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("shown", shown)
         put("minimised", minimised)
         put("add", add)
+        addTask?.let { put("addTask", it) }
     }
 
     companion object {
@@ -329,6 +331,7 @@ data class ShellChrome(
             shown = ContractJson.bool(ContractJson.need(o, "shown", "ShellChrome.shown"), "ShellChrome.shown"),
             minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellChrome.minimised"), "ShellChrome.minimised"),
             add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
+            addTask = o.opt("addTask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.addTask") },
         )
 
         fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))
@@ -882,6 +885,314 @@ data class ShellListRef(
         )
 
         fun parse(json: String): ShellListRef = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListRef"))
+    }
+}
+
+/** A part of a quick-add line, by character offsets (UTF-16, as the field counts them). */
+data class ShellQuickAddRange(
+    val start: Long,
+    val end: Long,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("start", start)
+        put("end", end)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddRange = ShellQuickAddRange(
+            start = ContractJson.long(ContractJson.need(o, "start", "ShellQuickAddRange.start"), "ShellQuickAddRange.start"),
+            end = ContractJson.long(ContractJson.need(o, "end", "ShellQuickAddRange.end"), "ShellQuickAddRange.end"),
+        )
+
+        fun parse(json: String): ShellQuickAddRange = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddRange"))
+    }
+}
+
+/** The native quick-add sheet's line (native-quick-add D1): its text, the caret, the route of the list it was opened over (for that list's defaults) and the parts whose chips the person dismissed, kept as words. */
+data class ShellQuickAddLine(
+    val text: String,
+    val caret: Long? = null,
+    val route: String,
+    val dismissed: List<ShellQuickAddRange>? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("text", text)
+        caret?.let { put("caret", it) }
+        put("route", route)
+        dismissed?.let { put("dismissed", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddLine = ShellQuickAddLine(
+            text = ContractJson.str(ContractJson.need(o, "text", "ShellQuickAddLine.text"), "ShellQuickAddLine.text", 0, 4000),
+            caret = o.opt("caret")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellQuickAddLine.caret") },
+            route = ContractJson.str(ContractJson.need(o, "route", "ShellQuickAddLine.route"), "ShellQuickAddLine.route", 1, 2000),
+            dismissed = o.opt("dismissed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddLine.dismissed", 50) { v, a -> ShellQuickAddRange.fromJson(ContractJson.obj(v, a)) } },
+        )
+
+        fun parse(json: String): ShellQuickAddLine = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddLine"))
+    }
+}
+
+/** Words of the line the parse understood, tinted in the field; `kind` is the attribute (due, project, label, priority…). */
+data class ShellQuickAddSpan(
+    val start: Long,
+    val end: Long,
+    val kind: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("start", start)
+        put("end", end)
+        put("kind", kind)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddSpan = ShellQuickAddSpan(
+            start = ContractJson.long(ContractJson.need(o, "start", "ShellQuickAddSpan.start"), "ShellQuickAddSpan.start"),
+            end = ContractJson.long(ContractJson.need(o, "end", "ShellQuickAddSpan.end"), "ShellQuickAddSpan.end"),
+            kind = ContractJson.str(ContractJson.need(o, "kind", "ShellQuickAddSpan.kind"), "ShellQuickAddSpan.kind", 0, 20),
+        )
+
+        fun parse(json: String): ShellQuickAddSpan = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddSpan"))
+    }
+}
+
+/** One understood attribute under the field, in the web sheet's order: its words, its field's name for a screen reader, the parts of the line it came from (dismissing adds them to the line's `dismissed`) and the dismiss button's name. */
+data class ShellQuickAddChip(
+    val key: String,
+    val kind: String,
+    val text: String,
+    val field: String,
+    val spans: List<ShellQuickAddRange>,
+    val dismiss: String,
+    val color: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("key", key)
+        put("kind", kind)
+        put("text", text)
+        put("field", field)
+        put("spans", org.json.JSONArray().also { a -> spans.forEach { a.put(it.toJson()) } })
+        put("dismiss", dismiss)
+        color?.let { put("color", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddChip = ShellQuickAddChip(
+            key = ContractJson.str(ContractJson.need(o, "key", "ShellQuickAddChip.key"), "ShellQuickAddChip.key", 1, 100),
+            kind = ContractJson.str(ContractJson.need(o, "kind", "ShellQuickAddChip.kind"), "ShellQuickAddChip.kind", 0, 20),
+            text = ContractJson.str(ContractJson.need(o, "text", "ShellQuickAddChip.text"), "ShellQuickAddChip.text", 0, 300),
+            field = ContractJson.str(ContractJson.need(o, "field", "ShellQuickAddChip.field"), "ShellQuickAddChip.field", 0, 60),
+            spans = ContractJson.list(ContractJson.need(o, "spans", "ShellQuickAddChip.spans"), "ShellQuickAddChip.spans", 10) { v, a -> ShellQuickAddRange.fromJson(ContractJson.obj(v, a)) },
+            dismiss = ContractJson.str(ContractJson.need(o, "dismiss", "ShellQuickAddChip.dismiss"), "ShellQuickAddChip.dismiss", 0, 400),
+            color = o.opt("color")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddChip.color", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
+        )
+
+        fun parse(json: String): ShellQuickAddChip = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddChip"))
+    }
+}
+
+/** A token the parse could not place (a project no one has), with why it stays in the title. */
+data class ShellQuickAddMiss(
+    val start: Long,
+    val end: Long,
+    val text: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("start", start)
+        put("end", end)
+        put("text", text)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddMiss = ShellQuickAddMiss(
+            start = ContractJson.long(ContractJson.need(o, "start", "ShellQuickAddMiss.start"), "ShellQuickAddMiss.start"),
+            end = ContractJson.long(ContractJson.need(o, "end", "ShellQuickAddMiss.end"), "ShellQuickAddMiss.end"),
+            text = ContractJson.str(ContractJson.need(o, "text", "ShellQuickAddMiss.text"), "ShellQuickAddMiss.text", 0, 400),
+        )
+
+        fun parse(json: String): ShellQuickAddMiss = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddMiss"))
+    }
+}
+
+/** A choice of a tool or a dashed date chip. Choosing it either puts `insert` in place of its tool's `range`, the caret after it, or makes `line` the whole line with the caret at `caret`. The sheet does nothing else with it. */
+data class ShellQuickAddOption(
+    val id: String,
+    val label: String,
+    val insert: String? = null,
+    val line: String? = null,
+    val caret: Long? = null,
+    val color: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("label", label)
+        insert?.let { put("insert", it) }
+        line?.let { put("line", it) }
+        caret?.let { put("caret", it) }
+        color?.let { put("color", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddOption = ShellQuickAddOption(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellQuickAddOption.id"), "ShellQuickAddOption.id", 1, 200),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellQuickAddOption.label"), "ShellQuickAddOption.label", 0, 300),
+            insert = o.opt("insert")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddOption.insert", 0, 400) },
+            line = o.opt("line")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddOption.line", 0, 4000) },
+            caret = o.opt("caret")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellQuickAddOption.caret") },
+            color = o.opt("color")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddOption.color", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
+        )
+
+        fun parse(json: String): ShellQuickAddOption = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddOption"))
+    }
+}
+
+/** Which tool: the date menu, priority, project or label. */
+enum class ShellQuickAddToolId(val wire: String) {
+    DATE("date"),
+    PRIORITY("priority"),
+    PROJECT("project"),
+    LABEL("label"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellQuickAddToolId? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellQuickAddToolId =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
+data class ShellQuickAddTool(
+    val id: ShellQuickAddToolId,
+    val label: String,
+    val range: ShellQuickAddRange? = null,
+    val options: List<ShellQuickAddOption>,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id.wire)
+        put("label", label)
+        range?.let { put("range", it.toJson()) }
+        put("options", org.json.JSONArray().also { a -> options.forEach { a.put(it.toJson()) } })
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddTool = ShellQuickAddTool(
+            id = ShellQuickAddToolId.parse(ContractJson.need(o, "id", "ShellQuickAddTool.id"), "ShellQuickAddTool.id"),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellQuickAddTool.label"), "ShellQuickAddTool.label", 0, 60),
+            range = o.opt("range")?.takeIf { it != JSONObject.NULL }?.let { ShellQuickAddRange.fromJson(ContractJson.obj(it, "ShellQuickAddTool.range")) },
+            options = ContractJson.list(ContractJson.need(o, "options", "ShellQuickAddTool.options"), "ShellQuickAddTool.options", 500) { v, a -> ShellQuickAddOption.fromJson(ContractJson.obj(v, a)) },
+        )
+
+        fun parse(json: String): ShellQuickAddTool = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddTool"))
+    }
+}
+
+/** The native sheet's words that no part carries. */
+data class ShellQuickAddWords(
+    val placeholder: String,
+    val send: String,
+    val more: String,
+    val understood: String,
+    val tools: String,
+    val close: String,
+    val undo: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("placeholder", placeholder)
+        put("send", send)
+        put("more", more)
+        put("understood", understood)
+        put("tools", tools)
+        put("close", close)
+        put("undo", undo)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddWords = ShellQuickAddWords(
+            placeholder = ContractJson.str(ContractJson.need(o, "placeholder", "ShellQuickAddWords.placeholder"), "ShellQuickAddWords.placeholder", 0, 200),
+            send = ContractJson.str(ContractJson.need(o, "send", "ShellQuickAddWords.send"), "ShellQuickAddWords.send", 0, 60),
+            more = ContractJson.str(ContractJson.need(o, "more", "ShellQuickAddWords.more"), "ShellQuickAddWords.more", 0, 60),
+            understood = ContractJson.str(ContractJson.need(o, "understood", "ShellQuickAddWords.understood"), "ShellQuickAddWords.understood", 0, 60),
+            tools = ContractJson.str(ContractJson.need(o, "tools", "ShellQuickAddWords.tools"), "ShellQuickAddWords.tools", 0, 60),
+            close = ContractJson.str(ContractJson.need(o, "close", "ShellQuickAddWords.close"), "ShellQuickAddWords.close", 0, 60),
+            undo = ContractJson.str(ContractJson.need(o, "undo", "ShellQuickAddWords.undo"), "ShellQuickAddWords.undo", 0, 60),
+        )
+
+        fun parse(json: String): ShellQuickAddWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddWords"))
+    }
+}
+
+/** The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead. */
+data class ShellQuickAddPreview(
+    val parsing: Boolean,
+    val locked: Boolean,
+    val spans: List<ShellQuickAddSpan>,
+    val chips: List<ShellQuickAddChip>,
+    val unmatched: List<ShellQuickAddMiss>,
+    val dates: List<ShellQuickAddOption>,
+    val tools: List<ShellQuickAddTool>,
+    val words: ShellQuickAddWords,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("parsing", parsing)
+        put("locked", locked)
+        put("spans", org.json.JSONArray().also { a -> spans.forEach { a.put(it.toJson()) } })
+        put("chips", org.json.JSONArray().also { a -> chips.forEach { a.put(it.toJson()) } })
+        put("unmatched", org.json.JSONArray().also { a -> unmatched.forEach { a.put(it.toJson()) } })
+        put("dates", org.json.JSONArray().also { a -> dates.forEach { a.put(it.toJson()) } })
+        put("tools", org.json.JSONArray().also { a -> tools.forEach { a.put(it.toJson()) } })
+        put("words", words.toJson())
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddPreview = ShellQuickAddPreview(
+            parsing = ContractJson.bool(ContractJson.need(o, "parsing", "ShellQuickAddPreview.parsing"), "ShellQuickAddPreview.parsing"),
+            locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellQuickAddPreview.locked"), "ShellQuickAddPreview.locked"),
+            spans = ContractJson.list(ContractJson.need(o, "spans", "ShellQuickAddPreview.spans"), "ShellQuickAddPreview.spans", 60) { v, a -> ShellQuickAddSpan.fromJson(ContractJson.obj(v, a)) },
+            chips = ContractJson.list(ContractJson.need(o, "chips", "ShellQuickAddPreview.chips"), "ShellQuickAddPreview.chips", 30) { v, a -> ShellQuickAddChip.fromJson(ContractJson.obj(v, a)) },
+            unmatched = ContractJson.list(ContractJson.need(o, "unmatched", "ShellQuickAddPreview.unmatched"), "ShellQuickAddPreview.unmatched", 20) { v, a -> ShellQuickAddMiss.fromJson(ContractJson.obj(v, a)) },
+            dates = ContractJson.list(ContractJson.need(o, "dates", "ShellQuickAddPreview.dates"), "ShellQuickAddPreview.dates", 6) { v, a -> ShellQuickAddOption.fromJson(ContractJson.obj(v, a)) },
+            tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 4) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
+            words = ShellQuickAddWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellQuickAddPreview.words"), "ShellQuickAddPreview.words")),
+        )
+
+        fun parse(json: String): ShellQuickAddPreview = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPreview"))
+    }
+}
+
+/** The `quick-add` intent (native-quick-add D2): adds the line, or each of `lines` (pasted), as the web sheet adds it. With `open`, adds nothing and opens the web sheet with the line instead (More options). */
+data class ShellQuickAdd(
+    val line: ShellQuickAddLine,
+    val lines: List<String>? = null,
+    val open: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("line", line.toJson())
+        lines?.let { put("lines", org.json.JSONArray().also { a -> it.forEach { a.put(it) } }) }
+        open?.let { put("open", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAdd = ShellQuickAdd(
+            line = ShellQuickAddLine.fromJson(ContractJson.obj(ContractJson.need(o, "line", "ShellQuickAdd.line"), "ShellQuickAdd.line")),
+            lines = o.opt("lines")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAdd.lines", 100) { v, a -> ContractJson.str(v, a, 0, 4000) } },
+            open = o.opt("open")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellQuickAdd.open") },
+        )
+
+        fun parse(json: String): ShellQuickAdd = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAdd"))
     }
 }
 

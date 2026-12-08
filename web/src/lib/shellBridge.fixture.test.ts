@@ -31,10 +31,12 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellRoles, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
+import { quickAddPreview } from '../app/surfaces/quickAddView'
+import { resolveDateTime } from './dates'
 import type { ListGroup, ListRow } from './listGroups'
 import css from '../index.css?raw'
 import { parseRgba, toHex } from '../ui/tokens/resolve'
@@ -688,6 +690,32 @@ function listFixtures(): Record<string, unknown> {
   }
 }
 
+/** The `quick-add` view (native-quick-add D1): a line's preview as the native sheet draws it. */
+function quickAddFixtures(): Record<string, unknown> {
+  const projects = [{ id: 'home', name: 'Home', color: '#2563eb' }, { id: 'work', name: 'Work' }]
+  const labels = [{ id: 'l1', name: 'errand', color: '#16a34a' }]
+  const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
+  const context = (languages: string[]) => ({ today: TODAY, now: '08:00', languages, projects, weekStart: 1 })
+  const preview = (description: string, line: ShellQuickAddLine, languages: string[] | null) => {
+    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false })
+    return {
+      description: `The quick-add view (native-quick-add D1): ${description}`,
+      view: 'quick-add',
+      line: JSON.stringify(line),
+      data: JSON.stringify(v),
+      expect: { parsing: v.parsing, chips: v.chips.map((c) => ({ kind: c.kind, text: c.text })), spans: v.spans.length, dates: v.dates.map((d) => d.id), tools: v.tools.map((t) => ({ id: t.id, options: t.options.length })) },
+    }
+  }
+  const line = (text: string, extra: Partial<ShellQuickAddLine> = {}): ShellQuickAddLine => ({ text, caret: text.length, route: '/', ...extra })
+  return {
+    'quick-add-en.json': preview('an English line with a date, a time, a priority and a project.', line('Call Sam tomorrow 9 p1 #Home'), ['en']),
+    'quick-add-de.json': preview('a German line with a date and a label.', line('Zahnarzt anrufen morgen @errand'), ['de']),
+    'quick-add-plain.json': preview('a line with a title alone: the dashed dates offered.', line('Water the plants'), ['en']),
+    'quick-add-dismissed.json': preview('the date chip of a line dismissed: its words stay in the title.', line('Read Friday notes', { dismissed: [{ start: 5, end: 11 }] }), ['en']),
+    'quick-add-off.json': preview('parsing off on this device: no tint, no chips.', line('Call Sam tomorrow'), null),
+  }
+}
+
 /**
  * bridge-contract D4 to D7: messages of the version 2 channel, each way, that a shell and the
  * web app must read (`messages`, with what each carries), and messages each side drops or
@@ -789,7 +817,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -833,6 +861,10 @@ describe('Android bridge fixtures', () => {
   it('channel messages and views follow the contract (mobile/contract/schema/channel.json)', () => {
     for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
     for (const [name, f] of Object.entries({ ...todayFixtures(), ...listFixtures() }) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
+    for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
+      expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellQuickAddLine', JSON.parse(f.line)), name).toBeNull()
+    }
     const ch = channelFixtures()
     const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null
     for (const { message } of (ch['channel-messages.json'] as { messages: { message: string }[] }).messages) {

@@ -31,6 +31,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.opentodo.surfaces.add.QuickAddSheet
+import app.opentodo.surfaces.add.QuickAddSurface
 import app.opentodo.surfaces.list.ListScreen
 import app.opentodo.surfaces.list.ListSurface
 import org.json.JSONObject
@@ -60,6 +62,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** The picture over the page (the screen leaving, while it slides off). */
     private val over = layer()
     private val bar = ComposeView(activity).apply { setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow) }
+    /** The native quick-add sheet (native-quick-add D3, D4): over every screen while it is open. */
+    val quickAdd = QuickAddSurface()
+    private val addLayer = ComposeView(activity).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        visibility = View.GONE
+    }
     /** The native Today (native-today-android): over the page while the frame shows Today. */
     val today = ListSurface()
     /** The other native lists by route, the most recent last (native-lists-android D6): their last views draw at once on return. */
@@ -121,6 +129,13 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         wire(today)
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        root.addView(addLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        quickAdd.changed = {
+            addLayer.visibility = if (quickAdd.shown) View.VISIBLE else View.GONE
+            showChrome()
+        }
+        // A locked account or an older web app: the web sheet, as before (D4, D5).
+        quickAdd.fallback = { intent("open-quick-add") }
         // The layers sit inside the root's padding (the system bars), as the page does.
         under.visibility = View.GONE
         over.visibility = View.GONE
@@ -168,6 +183,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ch.on("ready") {
             loaded = true
             update(force = true)
+            // The sheet's words and dates are there before the first tap.
+            if (hosted) quickAdd.warm()
             // The cold start's picture stays until the lists are drawn with their tasks.
             if (coldShown) afterWebDraw { endColdStart() }
         }
@@ -177,17 +194,19 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
-        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; showToday() }
-        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; showToday() }
+        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
+        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
         countsSub = null
         today.attach(ch)
         for (s in lists.values) s.attach(ch)
+        quickAdd.attach(ch)
+        addLayer.setContent { ProvideKit(b.theme) { QuickAddSheet(quickAdd) } }
         todayLayer.setContent {
             ProvideKit(b.theme) { current?.let { s -> key(s) { ListScreen(s, TAB_BAR_ROOM_DP.dp) } } }
         }
         bar.setContent {
             ProvideKit(b.theme) {
-                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { tab(it, hold = true) }, onAdd = { intent("open-quick-add") })
+                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() })
             }
         }
     }
@@ -221,6 +240,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                 read(d) { ShellCounts.fromJson(it) }?.let { c ->
                     counts = c
                     if (c.encrypted == true) cold.forget()
+                    // An encrypted account's line is not kept beyond the open sheet (D5).
+                    quickAdd.keepDraft = c.encrypted != true
                     ui.inbox = c.inbox
                     ui.today = c.today
                     ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
@@ -346,11 +367,17 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         if (wanted?.menu != null) showChrome()
     }
 
-    /** Back closes a sheet of the native list first. */
-    fun closeSheet(): Boolean = todayLayer.visibility == View.VISIBLE && current?.closeMenu() == true
+    /** Back closes the quick-add sheet (its tool's options first), then a sheet of the native list. */
+    fun closeSheet(): Boolean {
+        if (quickAdd.shown) {
+            if (quickAdd.tool != null) quickAdd.closeTool() else quickAdd.close()
+            return true
+        }
+        return todayLayer.visibility == View.VISIBLE && current?.closeMenu() == true
+    }
 
     private fun showChrome() {
-        ui.shown = hosted && chrome.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
+        ui.shown = hosted && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
     }
@@ -358,6 +385,23 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun tab(t: ShellTab, hold: Boolean) {
         capture(force = true)
         channel()?.intent("tab", ShellTabPress(tab = t, hold = if (hold) true else null).toJson()) {}
+    }
+
+    /** The add button: the native sheet over the list on screen where it adds a task, else the web app's own (D4). */
+    internal fun add() {
+        if (chrome.addTask == true && channel() != null) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
+    }
+
+    /** The Inbox hold: to the Inbox, with the native sheet over it, on a web app that has the sheet's view (D4). */
+    internal fun hold(t: ShellTab) {
+        if (t != ShellTab.INBOX || chrome.addTask == null || channel() == null) return tab(t, hold = true)
+        tab(t, hold = false)
+        openQuickAdd("/")
+    }
+
+    private fun openQuickAdd(route: String) {
+        current?.closeMenu()
+        quickAdd.open(route)
     }
 
     private fun intent(name: String) {
@@ -453,7 +497,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** A Back gesture starts: the page shows as its picture over the picture of the screen below. */
     fun backStarted() {
-        if (!canGoBack() || reduceMotion()) return
+        // Back closes the quick-add sheet first: the page under it stays.
+        if (!canGoBack() || reduceMotion() || quickAdd.shown) return
         val current = stack.top?.picture ?: return
         settle()
         dragging = true
@@ -523,7 +568,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
      */
     fun touch(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) capture(force = false)
-        if (!hosted) return false
+        // The quick-add sheet takes its own touches; the edge is the sheet's while it is open.
+        if (!hosted || quickAdd.shown) return false
         val density = activity.resources.displayMetrics.density
         val e = edge
         when (ev.actionMasked) {

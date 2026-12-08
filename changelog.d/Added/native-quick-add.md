@@ -1,0 +1,1 @@
+- **Quick add drawn natively in the Android app (Native screens, beta).** With Native screens on, the add button opens the app's own quick add with the keyboard already up: the same tinted words, chips, dates and tools as the page's quick add, Undo after each task, pasted lines added at once, and More options for the page's notes, voice and files.
