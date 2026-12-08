@@ -87,6 +87,9 @@
    "overlay": "task-detail",
    "steps": [
     {
+     "clickIfVisible": "[data-toast-region] button:has-text(\"Dismiss\")"
+    },
+    {
      "click": "[data-timeline-filter] [data-segment=\"comments\"]"
     }
    ]
@@ -106,6 +109,9 @@
   "open": {
    "overlay": "task-detail",
    "steps": [
+    {
+     "clickIfVisible": "[data-toast-region] button:has-text(\"Dismiss\")"
+    },
     {
      "click": "[data-timeline-filter] [data-segment=\"all\"]"
     }

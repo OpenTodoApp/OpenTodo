@@ -132,7 +132,9 @@ describe('Task timeline', () => {
 
   it('Older entries: "Show older" at the top loads earlier changes above the first entry', async () => {
     fetchActivity.mockReset()
+    // A task whose creation is older than what this device holds (made before the activity log, or synced in).
     const id = await createTask({ title: 'Report' })
+    await db.activity.clear()
     const older: ActivityEvent = { id: 'old1', kind: 'edited', actor: 'me', entity: 'task', entityId: id, taskId: id, ts: MONDAY - 30 * DAY, opIds: ['oldop'], changes: [{ field: 'title', from: 'Old', to: 'Report' }] }
     fetchActivity.mockResolvedValueOnce({ events: [older], more: false } as unknown as ActivityPage)
     const v = await render(<TaskTimeline task={await load(id)} userId="me" readOnly={false} />)
@@ -140,10 +142,19 @@ describe('Task timeline', () => {
     const list = v.container.querySelector('[data-timeline] ol[aria-label="Activity"]')!
     expect(v.container.querySelector('[data-show-older]')!.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await click(v.container.querySelector('[data-show-older]')!)
-    await waitFor(() => entries(v.container).length === 2, 'the older entry')
+    await waitFor(() => entries(v.container).length === 1, 'the older entry')
     expect(fetchActivity).toHaveBeenCalledWith('task', id, undefined)
     expect(list.querySelector('li')!.textContent).toContain('changed the title')
     expect(v.container.querySelector('[data-show-older]')).toBeNull()
+    await v.unmount()
+  })
+
+  it('a task whose creation is on this device offers nothing older', async () => {
+    const id = await createTask({ title: 'Report' })
+    const v = await render(<TaskTimeline task={await load(id)} userId="me" readOnly={false} />)
+    await waitFor(() => entries(v.container).length === 1, 'the creation')
+    expect(v.container.querySelector('[data-show-older]')).toBeNull()
+    expect(segment(v.container, 'comments').textContent).toBe('Comments')
     await v.unmount()
   })
 })

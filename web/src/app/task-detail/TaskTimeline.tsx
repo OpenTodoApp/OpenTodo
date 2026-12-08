@@ -203,7 +203,8 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
     const entries = timelineEntries(threads, activity.runs)
     return (
       <>
-        {activity.canLoadOlder && (
+        {/* Nothing is older than the task's creation: once it is here, there is nothing more to show. */}
+        {activity.canLoadOlder && !created && (
           <Button variant="ghost" size="sm" busy={activity.loadState === 'loading'} onClick={loadOlder} data-show-older>{t('Show older')}</Button>
         )}
         {activity.loadState === 'error' && <ErrorText>{t('Older activity could not be loaded.')}</ErrorText>}
@@ -225,12 +226,12 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
       {/* The heading and filter pin under the panel header while the timeline scrolls (web-app "Timeline filter").
           The row spans the panel's padding, so what scrolls under it is hidden to the panel's edge. */}
       <div ref={bar} data-timeline-bar
-        className={`sticky z-5 -mx-4 flex min-h-11 items-center gap-3 px-4 py-1.5 ${page ? 'top-[var(--panel-header-h,0px)] bg-canvas' : 'top-0 bg-surface'}`}>
+        className={`sticky z-5 -mx-4 flex min-h-11 items-center gap-3 px-4 py-1.5 ${page ? 'top-[var(--panel-header-h,0px)]' : 'top-0'} bg-surface`}>
         <h2 id={`timeline-${task.id}`} className="text-body font-semibold text-strong">{t('Activity')}</h2>
         <SegmentedControl label={t('Show')} value={filter} onChange={setFilter} className="ms-auto" data-timeline-filter
           options={[
             { id: 'all', label: t('All') },
-            { id: 'comments', label: t('Comments'), count: count ?? undefined,
+            { id: 'comments', label: t('Comments'), count: count || undefined,
               name: count ? `${t('Comments')}, ${t('{n, plural, one {# comment} other {# comments}}', { n: count })}` : t('Comments') },
           ]} />
       </div>

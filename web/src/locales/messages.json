@@ -964,7 +964,6 @@
     "web/src/app/WorkspaceControl.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/menus/useProjectMenu.tsx",
-    "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/assistantBlocks.ts"
   ],
@@ -3231,9 +3230,6 @@
   "Changes to my tasks": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Changes to this task show up here, also while offline.": [
-    "web/src/app/task-detail/ActivityTab.tsx"
-  ],
   "Changes: {summary}": [
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
@@ -4019,9 +4015,6 @@
   "Completed tasks per project: {values}.": [
     "web/src/app/review/StatsView.tsx"
   ],
-  "Completed {instant}": [
-    "web/src/app/task-detail/ActivityTab.tsx"
-  ],
   "Completed: {title}.": [
     "web/src/app/TriageView.tsx"
   ],
@@ -4602,7 +4595,6 @@
   ],
   "Created {instant}": [
     "web/src/app/MembersPanel.tsx",
-    "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx"
   ],
   "Created {instant} · used {relativeTime}": [
@@ -9752,8 +9744,7 @@
   ],
   "Load older activity": [
     "web/src/app/ProjectActivity.tsx",
-    "web/src/app/WorkspaceActivity.tsx",
-    "web/src/app/task-detail/ActivityTab.tsx"
+    "web/src/app/WorkspaceActivity.tsx"
   ],
   "Load older updates": [
     "web/src/app/FeedView.tsx"
@@ -11246,9 +11237,6 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx"
   ],
-  "No activity yet": [
-    "web/src/app/task-detail/ActivityTab.tsx"
-  ],
   "No app passwords yet.": [
     "web/src/app/CaldavPanel.tsx"
   ],
@@ -12571,7 +12559,6 @@
   "Older activity could not be loaded.": [
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/WorkspaceActivity.tsx",
-    "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx"
   ],
   "Older changes": [
