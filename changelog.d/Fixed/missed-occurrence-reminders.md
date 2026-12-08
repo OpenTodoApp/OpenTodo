@@ -1,1 +1,0 @@
-- **Repeating tasks and habits remind you again after a missed day.** A reminder fired only on the day the task was due, so a repeating task or habit you didn't complete or skip went quiet for good. Its reminder now fires again on each later day it comes around, at the same time, until you complete or skip it (#2428).

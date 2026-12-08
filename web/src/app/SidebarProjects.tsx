@@ -19,7 +19,7 @@ import { prefersReducedMotion } from './motion'
 import { ProjectMark } from './ProjectMark'
 import { ProjectPickerField } from './ProjectPickerField'
 import { ProjectRowMenu } from './ProjectRowMenu'
-import { navigate, type Route } from './router'
+import { navigateFromSidebar, type Route } from './router'
 import { SidebarAppearance } from './sidebarAppearanceLazy'
 import { MAX_INDENT } from './TaskRow'
 import { taskDrop } from './taskDrop'
@@ -175,7 +175,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
 
   return (
     <SidebarGroup title={t('Projects')} collapsible open={open} onToggle={onToggle} count={projects.length} collapsed={collapsed} actions={(<>
-      <SidebarGroupAction active={route.view === 'projects'} onClick={() => navigate({ view: 'projects' })} aria-label={t('All projects')}>{t('All')}</SidebarGroupAction>
+      <SidebarGroupAction active={route.view === 'projects'} onClick={() => navigateFromSidebar({ view: 'projects' })} aria-label={t('All projects')}>{t('All')}</SidebarGroupAction>
       <SidebarGroupAction ref={find.findOpener} onClick={() => (finding ? find.closeFind() : find.openFind())} aria-label={t('Find in the sidebar')} aria-pressed={finding} active={finding}><Icon name="search" size="xs" /></SidebarGroupAction>
       <ProjectsGroupMenu projects={projects} sortable={tree.roots.filter((n) => movable(n.id)).length > 1} onNew={startAdding} />
     </>)}>
@@ -192,7 +192,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
             <li data-drag-id="sidebar-project" key={n.id} role="treeitem" aria-level={n.depth + 1} aria-expanded={has ? !isCollapsed : undefined}
               data-project-row={n.id} data-menu-row data-drop-target={`project:${n.id}`} data-task-drop={canEditTasks(roleOf(n.id, memberMap)) ? taskDrop.project(n.id) : undefined}
               onPointerDown={!editing && movable(n.id) ? (e) => startDrag(e, n) : undefined}
-              className={`group relative flex items-center rounded-control ${countsAll ? 'ui-swap-row ' : ''}${movingProject ? '' : 'data-drop-active:ring-2 data-drop-active:ring-accent'} ${rowGap(shownRows, i)} ${drop === 'inside' ? feedback.inside : ''}`} style={{ paddingInlineStart: collapsed ? 0 : `${levels * INDENT_REM}rem` }}>
+              className={`group relative flex items-center rounded-control ${countsAll ? 'ui-swap-row ' : collapsed ? '' : 'ui-room-row '}${movingProject ? '' : 'data-drop-active:ring-2 data-drop-active:ring-accent'} ${rowGap(shownRows, i)} ${drop === 'inside' ? feedback.inside : ''}`} style={{ paddingInlineStart: collapsed ? 0 : `${levels * INDENT_REM}rem` }}>
               <GuideLines levels={levels} />
               {(drop === 'before' || drop === 'after') && (
                 // The task list's line with a dot, starting at the level the project lands on.
@@ -224,20 +224,23 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
                 depth={n.depth}
                 active={route.view === 'project' && route.id === n.id}
                 collapsed={collapsed}
-                onClick={() => navigate({ view: 'project', id: n.id })}
+                onClick={() => navigateFromSidebar({ view: 'project', id: n.id })}
                 onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => onRowKey(e, n)}
                 label={p.name}
                 title={collapsed ? undefined : projectPath(p, projectById)}
                 leading={<ProjectMark project={p} />}
+                // The row's end over the name with a mouse (sidebar-room D4): the shared mark and the count in the trail, the unread dot inline.
+                trail="room"
+                reveal={memberMap.has(n.id) ? <span className="text-faint" data-shared-mark><Icon name="users" size={14} /></span> : null}
                 badge={<>
-                  {memberMap.has(n.id) && <span className="text-faint"><Icon name="users" size={14} /><span className="sr-only">{t('Shared project')}</span></span>}
+                  {memberMap.has(n.id) && <span className="sr-only">{t('Shared project')}</span>}
                   {unread.get(n.id) ? <StatusDot label={t('Unread changes')} data-unread /> : null}
                 </>}
                 count={count} countMode={countsAll ? 'swap' : countMode} countLabel={openTasksLabel(count)}
                 aria-description={count && isCollapsed && has ? t('Open tasks including sub-projects') : undefined}
               />}
               {!collapsed && <ProjectRowMenu project={p} movable={movable(n.id)} edges={siblingEdges(tree, n)} appearance
-                onRename={() => setRenamingProject(n.id)} className={countsAll && !editing ? 'ui-swap-menu' : 'hover-reveal'} />}
+                onRename={() => setRenamingProject(n.id)} className={countsAll && !editing ? 'ui-swap-menu' : countsAll ? 'hover-reveal' : 'ui-room-menu hover-reveal'} />}
             </li>
           )
         })}
@@ -321,7 +324,7 @@ function NewProjectForm({ projects, parentId, onParent, onDone }: { projects: Pr
     const id = await createProject({ name, parent_id: parentId || null, color, icon })
     if (parentId) await toggleCollapsedProject(parentId, false)
     onDone()
-    navigate({ view: 'project', id })
+    navigateFromSidebar({ view: 'project', id })
   }
   return (
     <form ref={form} onSubmit={(e) => void submit(e)} className="space-y-1 scroll-mb-4 px-1 pt-1" data-new-project-form>

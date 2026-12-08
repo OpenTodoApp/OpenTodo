@@ -1,0 +1,1 @@
+- **Detailed rows show a task's notes.** Under the title, the first two lines of the notes as plain text, as on a board card, so short notes can be read without opening the task. Turn it off per list with **Notes** under **Show on rows**.

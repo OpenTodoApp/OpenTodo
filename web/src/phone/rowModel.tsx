@@ -10,6 +10,7 @@ import type { ListRow } from '../lib/listGroups'
 import type { Progress } from '../lib/subtasks'
 import type { Label, Project, RowProperty, Task } from '../lib/types'
 import { ProjectMark } from '../app/ProjectMark'
+import { shortAddresses } from '../lib/shortAddress'
 import { MAX_ROW_FACTS, type PhoneRowFact, type PhoneRowModel } from './components/PhoneRow'
 
 /** The title as shown: an encrypted title that cannot be read, or none, reads Untitled. */
@@ -56,5 +57,8 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
 
 /** A task as the phone row draws it. */
 export function rowOf(task: Task, implied: ListRow['implied'], of: FactsOf): PhoneRowModel {
-  return { id: task.id, title: shownTitle(task), done: !!task.completed_at, priority: (task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4, facts: factsOf(task, implied, of) }
+  // A web address in the title reads short, as on the desktop row (inbox-row-polish D3).
+  const shown = shownTitle(task)
+  const short = shown === task.title ? shortAddresses(shown) : { text: shown, shortened: false }
+  return { id: task.id, title: short.text, ...(short.shortened ? { fullTitle: task.title } : {}), done: !!task.completed_at, priority: (task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4, facts: factsOf(task, implied, of) }
 }

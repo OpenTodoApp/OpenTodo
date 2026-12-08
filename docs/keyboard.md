@@ -99,7 +99,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+S</kbd> | Go to Statistics: what you completed, created and let slip |
 | <kbd>g</kbd> then <kbd>Shift+W</kbd> | Go to Waiting: what is assigned to someone else or blocked |
 | <kbd>g</kbd> then <kbd>Shift+D</kbd> | Close the day: how it went, carry over what is left, a line for tomorrow |
-| <kbd>g</kbd> then <kbd>Shift+H</kbd> | Go to Habits: your habits, their last seven days and a check button (while Habits is on) |
+| <kbd>g</kbd> then <kbd>Shift+H</kbd> | Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on) |
 | <kbd>g</kbd> then <kbd>Shift+F</kbd> | Go to Focus: one task, a timer, a break when you need one |
 | <kbd>g</kbd> then <kbd>j</kbd> | Open today's note (while Daily notes is on) |
 | <kbd>g</kbd> then <kbd>e</kbd> | Go to Notes: every note with search, and the sidebar shows your notes |

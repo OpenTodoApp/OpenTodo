@@ -51,6 +51,21 @@ test('the schema checks refuse what the generator cannot mirror', () => {
     [{ A: { type: 'null', 'x-since': 0 } }, /type must be one of/],
   ]
   for (const [defs, err] of cases) assert.throws(() => loadSchemas(schemaDir(defs)), err)
+  const channel = (c, defs = { A: obj({}) }) => {
+    const dir = schemaDir(defs)
+    fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify({ 'x-channel': c }))
+    return () => loadSchemas(dir)
+  }
+  assert.throws(channel({ views: { a: { data: 'A' } } }), /since is required/)
+  assert.throws(channel({ views: { a: { since: 0, data: 'B' } } }), /data must name an object definition/)
+  assert.throws(channel({ events: { a: { since: 0 } } }), /from must be page or shell/)
+  assert.throws(channel({ events: { Ready: { since: 0, from: 'page' } } }), /lowercase with dashes/)
+  assert.throws(channel({ topics: {} }), /no group topics/)
+  assert.throws(() => loadSchemas(schemaDir({ A: obj({ a: { type: 'object', 'x-payload': true, properties: {} } }) })), /x-payload is true on a bare/)
+  const versioned = schemaDir({ A: { ...obj({}), 'x-since': 2 } })
+  fs.writeFileSync(path.join(versioned, '..', 'VERSION'), '1\n')
+  assert.throws(() => loadSchemas(versioned), /newer than the contract version 1/)
+  fs.rmSync(path.join(versioned, '..', 'VERSION'))
   assert.throws(() => loadSchemas(schemaDir({ A: obj({}) }, { m: 'B' })), /unknown definition B/)
 })
 
@@ -64,6 +79,15 @@ test('the additive rule allows additions and refuses breaks', () => {
   assert.deepEqual(additiveProblems(released, snap({ ...base, A: obj({ a: { type: 'string' }, b: { type: 'integer' } }, ['a', 'b']) })), ['A.b: newly required'])
   assert.deepEqual(additiveProblems(released, snap({ ...base, E: { ...base.E, enum: ['x'] } })), ['E: value y removed'])
   assert.deepEqual(additiveProblems(released, snap({ E: base.E })), ['A: removed'])
+  const withChannel = (events) => {
+    const dir = schemaDir(base)
+    fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify({ 'x-channel': { events } }))
+    return snapshot(loadSchemas(dir))
+  }
+  const ready = { ready: { since: 0, from: 'page' } }
+  assert.deepEqual(additiveProblems(withChannel(ready), withChannel({ ...ready, gone: { since: 0, from: 'page' } })), [])
+  assert.deepEqual(additiveProblems(withChannel(ready), withChannel({})), ['events:ready: removed'])
+  assert.deepEqual(additiveProblems(withChannel(ready), withChannel({ ready: { since: 0, from: 'shell' } })), ['events:ready: type changed from page, data none to shell, data none'])
 })
 
 test('the generated validator follows the schema', async () => {
@@ -75,6 +99,8 @@ test('the generated validator follows the schema', async () => {
   const tag = { id: 'ab$', count: 2, v: 1 }
   assert.equal(validate('Rows', [{ kind: 'text', text: 'hi' }, { kind: 'tag', tags: [tag], totals: { a: 1 } }]), null)
   assert.match(validate('Rows', [{ kind: 'image' }]), /Rows\[0\]: unknown kind "image"/)
+  assert.equal(validate('Envelope', { name: 'tags', data: { anything: [1] } }), null)
+  assert.match(validate('Envelope', { name: 'tags', data: [1] }), /Envelope.data: must be an object/)
   assert.match(validate('Tag', { ...tag, id: '' }), /Tag.id: shorter than 1/)
   assert.match(validate('Tag', { ...tag, id: 'AB' }), /does not match/)
   assert.match(validate('Tag', { ...tag, count: 1.5 }), /must be an integer/)

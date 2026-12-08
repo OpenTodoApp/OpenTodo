@@ -41,6 +41,8 @@ export interface QueryFilter {
   /** The context queries are checked and evaluated in. */
   ctx: FilterContext
   setQuery: (query: string) => void
+  /** The stored query is still being read: `test` lets no task through until it is. */
+  loading: boolean
 }
 
 /** While the stored query is not read yet the view shows no task, rather than every task for a moment. */
@@ -71,7 +73,7 @@ export function useQueryFilter(key: string, tasks: readonly Task[]): QueryFilter
     }
   }, [query, ctx, loading])
   const setQuery = useCallback((q: string) => act(saveQueryFilter(key, q)), [key])
-  return { query, test, ctx, setQuery }
+  return { query, test, ctx, setQuery, loading }
 }
 
 /** The active filter in the header's lead line: its words, a clear control; the words reopen the filter. */

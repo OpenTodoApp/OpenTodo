@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { useDatabase } from '../../lib/db'
 import { recordPick } from '../../lib/pickRank'
 import { flush, key, render, type, waitFor } from '../test-utils'
-import { ComboboxPanel } from './Combobox'
+import { ComboboxPanel, PALETTE_LIST, windowEnd } from './Combobox'
 
 type Item = { id: string; name: string; email?: string; path?: string[] }
 const PEOPLE: Item[] = [
@@ -206,5 +206,19 @@ describe('ComboboxPanel', () => {
     expect(active.getAttribute('aria-posinset')).toBe('10000')
     expect(rows().length).toBeLessThan(60)
     await unmount()
+  })
+})
+
+describe('the palette list (GitHub issue: palette gap)', () => {
+  it('fills the full-screen sheet below 640 px and keeps its cap from 640 px', () => {
+    for (const c of ['max-sm:flex-1', 'max-sm:min-h-0', 'sm:max-h-[min(26rem,60vh)]']) expect(PALETTE_LIST).toContain(c)
+    expect(PALETTE_LIST.split(' ')).not.toContain('max-h-[min(26rem,60vh)]')
+  })
+
+  it('a windowed list renders the rows of its measured height, not only of the default', () => {
+    const rh = 44, count = 500
+    expect(windowEnd(count, 0, 640, rh)).toBeGreaterThan(windowEnd(count, 0, 320, rh))
+    expect(windowEnd(count, 0, 640, rh)).toBe(Math.ceil(640 / rh) + 8)
+    expect(windowEnd(10, 0, 640, rh)).toBe(10)
   })
 })

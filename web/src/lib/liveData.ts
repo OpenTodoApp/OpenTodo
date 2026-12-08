@@ -11,7 +11,7 @@ import { CALENDAR_COMPLETED_META_KEY, DEFAULT_GRID_PREFS, GRID_PREFS_META_KEY, n
 import { hiddenIn, readCalendarsHidden } from './calendarVisibility'
 import { useUserPrefsRow, useWorkspaceStateLoaded } from './localData'
 import { compareByPosition } from './ordering'
-import { loadCollapsedSections, loadListColumns, loadShowCompleted, loadViewMode, type ProjectViewMode } from './sections'
+import { loadCollapsedSections, loadCompletedInPlace, loadListColumns, loadShowCompleted, loadViewMode, type ProjectViewMode } from './sections'
 import type { CalendarEvent, CalendarSubscription, ProjectPrefs, Section, Task } from './types'
 import { ALL_WORKSPACES } from './workspaces'
 
@@ -62,6 +62,11 @@ export function useProjectPrefsRow(projectId: string | null): ProjectPrefs | nul
 /** Whether the project's list keeps its completed tasks in a Completed group on this device (project-completed-section). */
 export function useShowCompletedPref(projectId: string | null): boolean {
   return useLiveQuery(() => (projectId ? loadShowCompleted(projectId) : Promise.resolve(false)), [projectId], false)
+}
+
+/** Whether the project's shown completed tasks stay in place (completed-in-place D2); this device only. */
+export function useCompletedInPlacePref(projectId: string | null): boolean {
+  return useLiveQuery(() => (projectId ? loadCompletedInPlace(projectId) : Promise.resolve(false)), [projectId], false)
 }
 
 /**

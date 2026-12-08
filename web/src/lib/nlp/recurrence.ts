@@ -95,7 +95,11 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary): Pattern 
   const all = phraseAt(tokens, k, v.weekdayAll, `${v.code}:wdall`)
   if (all) return { n: all, pattern: 'weekday', monthly: false }
   // [N] unit, and "[N] weeks on <weekdays>" (quick-add-weekday-recurrence D1)
-  const count = /^\d{1,3}$/.test(tokens[k]?.norm ?? '') && !tokens[k].quoted ? Number(tokens[k].norm) : 0
+  const token = tokens[k]
+  const number = token && !token.quoted
+    ? (v.dottedIntervalCounts && anyUnitAt(tokens, k + 1, v) ? token.norm.replace(/\.$/, '') : token.norm)
+    : ''
+  const count = /^\d{1,3}$/.test(number) ? Number(number) : 0
   const unit = recUnitAt(tokens, k + (count ? 1 : 0), v)
   if (unit) {
     const n = (count ? 1 : 0) + unit.n
@@ -174,7 +178,7 @@ function weekdayListAt(tokens: readonly Token[], k: number, v: Vocabulary): { n:
 /** "on Saturday", "am Samstag", "le samedi" after a week count: the weekdays the rule keeps. */
 function weeksOnAt(tokens: readonly Token[], k: number, v: Vocabulary): { n: number; days: string } | null {
   const on = phraseAt(tokens, k, v.weekOnWords, `${v.code}:weekon`)
-  if (!on) return null
+  if (!on && !v.bareWeekdaysAfterWeeks) return null
   const list = weekdayListAt(tokens, k + on, v)
   return list ? { n: on + list.n, days: list.days } : null
 }
@@ -200,7 +204,12 @@ function countWeekdayAt(tokens: readonly Token[], k: number, v: Vocabulary): num
 function everyOtherAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number; pattern: string } | null {
   const noun = (k: number): { n: number; pattern: string } | null => {
     const unit = recUnitAt(tokens, k, v)
-    if (unit) return { n: unit.n, pattern: `2 ${unit.unit}s` }
+    if (unit) {
+      const on = unit.unit === 'week' ? weeksOnAt(tokens, k + unit.n, v) : null
+      return on
+        ? { n: unit.n + on.n, pattern: `2 weeks on ${on.days}` }
+        : { n: unit.n, pattern: `2 ${unit.unit}s` }
+    }
     const wd = weekdayPluralAt(tokens, k, v)
     if (wd >= 0) return { n: 1, pattern: `2 weeks on ${WEEKDAY_EN[wd]}` }
     return null

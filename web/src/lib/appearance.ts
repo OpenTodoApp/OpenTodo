@@ -21,16 +21,17 @@ export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
 
 /**
  * Destinations the user may promote from the sidebar's More group to its primary items (app-shell "Sidebar structure").
- * `notes` left with notes-space (D4): Notes is a sidebar space now; a stored `notes` is ignored on read and kept in the row.
+ * `notes` left with notes-space (D4) and `habits` with habits-space (D6): each is a sidebar space now; a stored `notes`
+ * or `habits` is ignored on read and kept in the row.
  * fewer-destinations (D2, D4, D7): Anytime is primary; Loop home and Next are gone; Waiting, Someday and Assigned to me
  * are built-in views, pinned like any view. A stored `loop`, `next`, `anytime`, `waiting`, `someday` or `assigned` is
  * ignored here and kept in the row (lib/favourites shows a promoted built-in view as a favourite).
  */
-export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus', 'habits'] as const
+export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus'] as const
 export type Promotable = (typeof PROMOTABLE)[number]
 
 /** The workspace feature of a destination that has one (workspace-feature-switches D4); the others are always on. */
-const DESTINATION_FEATURES: Partial<Record<string, FeatureId>> = { calendar: 'calendar', focus: 'focus', habits: 'habits' }
+const DESTINATION_FEATURES: Partial<Record<string, FeatureId>> = { calendar: 'calendar', focus: 'focus' }
 
 /** The destinations among `ids` whose feature the current workspace allows (`on`); stored promotions are not touched. */
 export function destinationsIn<T extends string>(ids: readonly T[], on: (id: FeatureId | null | undefined) => boolean): T[] {
@@ -263,6 +264,19 @@ export function setAppearanceThemes(t: ThemeCache): void {
   reapplyAppearance()
 }
 
+const appliedListeners = new Set<() => void>()
+
+/** Runs `fn` after each appearance the app applies to its own document (the native channel's theme, native-kit D2); returns the way to stop. */
+export function onAppearanceApplied(fn: () => void): () => void {
+  appliedListeners.add(fn)
+  return () => void appliedListeners.delete(fn)
+}
+
+/** The appearance last applied and the resolved themes of both sides, or null before the first. */
+export function appearanceNow(): { appearance: Appearance; themes: ThemeCache } | null {
+  return lastApplied && lastApplied.doc === document ? { appearance: lastApplied.a, themes: themesNow } : null
+}
+
 /** Applies the last appearance again (the operating system switched between light and dark). */
 export function reapplyAppearance(): void {
   if (lastApplied) applyAppearance(lastApplied.a, lastApplied.doc, lastApplied.derived)
@@ -322,6 +336,7 @@ export function applyAppearance(a: Appearance, doc: Document = document, derived
   if (doc === document && shown !== barsSent && setSystemBars(shown)) barsSent = shown
   // Private mode or blocked storage: the next start shows the defaults until the row is read.
   writeJSON(CACHE_KEY, { mode: a.mode, accent, bar, ...(custom ? { custom: { input: a.custom, ...custom } } : {}) })
+  if (doc === document) for (const fn of appliedListeners) fn()
 }
 
 function setMeta(doc: Document, name: string, content: string) {

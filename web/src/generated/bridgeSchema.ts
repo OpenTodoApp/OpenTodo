@@ -4,6 +4,305 @@
 type Node = Record<string, unknown>
 
 export const DEFS: Record<string, Node> = {
+  "ShellChannelKind": {
+    "type": "string",
+    "enum": [
+      "query",
+      "subscribe",
+      "unsubscribe",
+      "intent",
+      "answer",
+      "push",
+      "event"
+    ],
+    "x-since": 1
+  },
+  "ShellChannelErrorCode": {
+    "type": "string",
+    "enum": [
+      "invalid",
+      "not-found",
+      "locked",
+      "forbidden",
+      "conflict",
+      "limit"
+    ],
+    "x-since": 1
+  },
+  "ShellChannelError": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "$ref": "#/$defs/ShellChannelErrorCode"
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellChannelMessage": {
+    "type": "object",
+    "properties": {
+      "v": {
+        "const": 2
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "kind": {
+        "$ref": "#/$defs/ShellChannelKind"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "args": {
+        "type": "object",
+        "x-payload": true
+      },
+      "data": {
+        "type": "object",
+        "x-payload": true
+      },
+      "seq": {
+        "type": "integer"
+      },
+      "error": {
+        "$ref": "#/$defs/ShellChannelError"
+      }
+    },
+    "required": [
+      "v",
+      "id",
+      "kind"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellIntentStatus": {
+    "type": "string",
+    "enum": [
+      "applied",
+      "queued"
+    ],
+    "x-since": 1
+  },
+  "ShellIntentResult": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "$ref": "#/$defs/ShellIntentStatus"
+      },
+      "undo": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellNextTimed": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string"
+      },
+      "time": {
+        "type": "string",
+        "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+      }
+    },
+    "required": [
+      "id",
+      "time"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellCounts": {
+    "type": "object",
+    "properties": {
+      "inbox": {
+        "type": "integer"
+      },
+      "today": {
+        "type": "integer"
+      },
+      "nextTimedToday": {
+        "$ref": "#/$defs/ShellNextTimed"
+      },
+      "locked": {
+        "type": "boolean"
+      },
+      "tabs": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTab"
+        },
+        "maxItems": 3
+      },
+      "encrypted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "inbox",
+      "today",
+      "locked"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellNavigated": {
+    "type": "object",
+    "properties": {
+      "route": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "title": {
+        "type": "string"
+      },
+      "canGoBack": {
+        "type": "boolean"
+      },
+      "depth": {
+        "type": "integer"
+      },
+      "step": {
+        "$ref": "#/$defs/ShellNavStep"
+      },
+      "painted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "route",
+      "canGoBack"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellNavStep": {
+    "type": "string",
+    "enum": [
+      "push",
+      "pop",
+      "replace"
+    ],
+    "x-since": 1
+  },
+  "ShellTab": {
+    "type": "string",
+    "enum": [
+      "inbox",
+      "today",
+      "upcoming",
+      "search"
+    ],
+    "x-since": 1
+  },
+  "ShellTabPress": {
+    "type": "object",
+    "properties": {
+      "tab": {
+        "$ref": "#/$defs/ShellTab"
+      },
+      "hold": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "tab"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellNavigate": {
+    "type": "object",
+    "properties": {
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "route"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellChrome": {
+    "type": "object",
+    "properties": {
+      "shown": {
+        "type": "boolean"
+      },
+      "minimised": {
+        "type": "boolean"
+      },
+      "add": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "shown",
+      "minimised",
+      "add"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFrame": {
+    "type": "object",
+    "properties": {
+      "setting": {
+        "type": "boolean"
+      },
+      "hosted": {
+        "type": "boolean"
+      },
+      "insetBottom": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "setting",
+      "hosted"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFrameSetting": {
+    "type": "object",
+    "properties": {
+      "on": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "on"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
   "ShellFileChunk": {
     "type": "object",
     "properties": {
@@ -33,7 +332,8 @@ export const DEFS: Record<string, Node> = {
       "data",
       "last"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellFocusState": {
     "type": "string",
@@ -42,7 +342,8 @@ export const DEFS: Record<string, Node> = {
       "paused",
       "done",
       "none"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellFocusMode": {
     "type": "string",
@@ -50,21 +351,24 @@ export const DEFS: Record<string, Node> = {
       "pomodoro",
       "flowtime",
       "countdown"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellFocusPhase": {
     "type": "string",
     "enum": [
       "work",
       "break"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellFocusBreak": {
     "type": "string",
     "enum": [
       "short",
       "long"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellFocus": {
     "type": "object",
@@ -117,14 +421,16 @@ export const DEFS: Record<string, Node> = {
       "v",
       "state"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellGeofenceTrigger": {
     "type": "string",
     "enum": [
       "arrive",
       "leave"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellGeofence": {
     "type": "object",
@@ -161,7 +467,8 @@ export const DEFS: Record<string, Node> = {
       "radius",
       "on"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellGeofencePayload": {
     "type": "object",
@@ -184,7 +491,8 @@ export const DEFS: Record<string, Node> = {
       "version",
       "regions"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellLocationPermission": {
     "type": "string",
@@ -193,7 +501,8 @@ export const DEFS: Record<string, Node> = {
       "foreground-only",
       "denied",
       "unavailable"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellPushSubscription": {
     "type": "object",
@@ -218,7 +527,8 @@ export const DEFS: Record<string, Node> = {
       "p256dh",
       "auth"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellPushError": {
     "type": "string",
@@ -228,7 +538,8 @@ export const DEFS: Record<string, Node> = {
       "failed",
       "action-required",
       "network"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellPushState": {
     "type": "object",
@@ -255,7 +566,8 @@ export const DEFS: Record<string, Node> = {
       "available",
       "registered"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellReminder": {
     "type": "object",
@@ -286,14 +598,16 @@ export const DEFS: Record<string, Node> = {
       "taskId",
       "fireAt"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellReminderSchedule": {
     "type": "array",
     "items": {
       "$ref": "#/$defs/ShellReminder"
     },
-    "maxItems": 10000
+    "maxItems": 10000,
+    "x-since": 0
   },
   "ShellCapability": {
     "type": "string",
@@ -320,8 +634,11 @@ export const DEFS: Record<string, Node> = {
       "scroll-top",
       "focus",
       "quick-add-notification",
-      "badge"
-    ]
+      "badge",
+      "surfaces",
+      "frame"
+    ],
+    "x-since": 0
   },
   "ShellPermission": {
     "type": "string",
@@ -329,7 +646,8 @@ export const DEFS: Record<string, Node> = {
       "granted",
       "denied",
       "exact-denied"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellHaptic": {
     "type": "string",
@@ -339,7 +657,8 @@ export const DEFS: Record<string, Node> = {
       "warning",
       "error",
       "selection"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellSystemBars": {
     "type": "object",
@@ -356,7 +675,8 @@ export const DEFS: Record<string, Node> = {
       "color",
       "dark"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellQuickAddRequest": {
     "type": "object",
@@ -371,7 +691,8 @@ export const DEFS: Record<string, Node> = {
     "required": [
       "reply"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellQuickAddState": {
     "type": "string",
@@ -379,7 +700,118 @@ export const DEFS: Record<string, Node> = {
       "on",
       "off",
       "denied"
-    ]
+    ],
+    "x-since": 0
+  },
+  "ShellRoles": {
+    "type": "object",
+    "additionalProperties": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+    },
+    "x-since": 1
+  },
+  "ShellRadius": {
+    "type": "object",
+    "properties": {
+      "chip": {
+        "type": "number"
+      },
+      "control": {
+        "type": "number"
+      },
+      "card": {
+        "type": "number"
+      },
+      "surface": {
+        "type": "number"
+      },
+      "popover": {
+        "type": "number"
+      },
+      "phoneCard": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "chip",
+      "control",
+      "card",
+      "surface",
+      "popover",
+      "phoneCard"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellDensity": {
+    "type": "string",
+    "enum": [
+      "comfortable",
+      "compact"
+    ],
+    "x-since": 1
+  },
+  "ShellTypeface": {
+    "type": "string",
+    "enum": [
+      "inter",
+      "system",
+      "serif",
+      "mono"
+    ],
+    "x-since": 1
+  },
+  "ShellTheme": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "light": {
+        "$ref": "#/$defs/ShellRoles"
+      },
+      "dark": {
+        "$ref": "#/$defs/ShellRoles"
+      },
+      "side": {
+        "$ref": "#/$defs/ShellThemeSide"
+      },
+      "radius": {
+        "$ref": "#/$defs/ShellRadius"
+      },
+      "density": {
+        "$ref": "#/$defs/ShellDensity"
+      },
+      "typeface": {
+        "$ref": "#/$defs/ShellTypeface"
+      },
+      "listSize": {
+        "type": "integer"
+      },
+      "titleWeight": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "light",
+      "dark",
+      "radius",
+      "density",
+      "typeface"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellThemeSide": {
+    "type": "string",
+    "enum": [
+      "light",
+      "dark"
+    ],
+    "x-since": 1
   },
   "ShellWidgetSubtasks": {
     "type": "object",
@@ -395,7 +827,8 @@ export const DEFS: Record<string, Node> = {
       "done",
       "total"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetTodayRow": {
     "type": "object",
@@ -437,7 +870,8 @@ export const DEFS: Record<string, Node> = {
       "priority",
       "overdue"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetUpcomingRow": {
     "type": "object",
@@ -476,7 +910,8 @@ export const DEFS: Record<string, Node> = {
       "date",
       "priority"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetInboxRow": {
     "type": "object",
@@ -502,7 +937,8 @@ export const DEFS: Record<string, Node> = {
       "id",
       "priority"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetProjectRow": {
     "type": "object",
@@ -534,7 +970,8 @@ export const DEFS: Record<string, Node> = {
       "id",
       "priority"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetDay": {
     "type": "object",
@@ -551,7 +988,8 @@ export const DEFS: Record<string, Node> = {
       "day",
       "done"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetCompleted": {
     "type": "object",
@@ -570,7 +1008,8 @@ export const DEFS: Record<string, Node> = {
     "required": [
       "today"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetUpcoming": {
     "type": "object",
@@ -590,7 +1029,8 @@ export const DEFS: Record<string, Node> = {
       "count",
       "tasks"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetCalendar": {
     "type": "object",
@@ -612,7 +1052,8 @@ export const DEFS: Record<string, Node> = {
       "weekStart",
       "dayView"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetInbox": {
     "type": "object",
@@ -632,7 +1073,8 @@ export const DEFS: Record<string, Node> = {
       "count",
       "tasks"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetProject": {
     "type": "object",
@@ -660,7 +1102,8 @@ export const DEFS: Record<string, Node> = {
       "count",
       "tasks"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -675,14 +1118,16 @@ export const DEFS: Record<string, Node> = {
     "required": [
       "counts"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   },
   "ShellWidgetAction": {
     "type": "string",
     "enum": [
       "complete",
       "complete-on"
-    ]
+    ],
+    "x-since": 0
   },
   "ShellWidgetData": {
     "type": "object",
@@ -753,7 +1198,8 @@ export const DEFS: Record<string, Node> = {
       "overdue",
       "tasks"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "x-since": 0
   }
 }
 
@@ -767,6 +1213,99 @@ export const METHODS: Record<string, string> = {
   "publishWidget": "ShellWidgetData"
 }
 
+/** The views, intents and events of the version 2 channel, with the definitions of their arguments and data and the version that added them. */
+export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { since: number; from?: 'page' | 'shell'; args?: string; data?: string }>> = {
+  "views": {
+    "counts": {
+      "since": 1,
+      "data": "ShellCounts"
+    }
+  },
+  "intents": {
+    "navigate": {
+      "since": 1,
+      "args": "ShellNavigate",
+      "data": "ShellIntentResult"
+    },
+    "back": {
+      "since": 1,
+      "data": "ShellIntentResult"
+    },
+    "tab": {
+      "since": 1,
+      "args": "ShellTabPress",
+      "data": "ShellIntentResult"
+    },
+    "open-drawer": {
+      "since": 1,
+      "data": "ShellIntentResult"
+    },
+    "open-quick-add": {
+      "since": 1,
+      "data": "ShellIntentResult"
+    }
+  },
+  "events": {
+    "ready": {
+      "since": 1,
+      "from": "page"
+    },
+    "locked": {
+      "since": 1,
+      "from": "page"
+    },
+    "unlocked": {
+      "since": 1,
+      "from": "page"
+    },
+    "signed-out": {
+      "since": 1,
+      "from": "page"
+    },
+    "navigated": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellNavigated"
+    },
+    "server-upgraded": {
+      "since": 1,
+      "from": "page"
+    },
+    "chrome": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellChrome"
+    },
+    "frame-setting": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellFrameSetting"
+    },
+    "visible": {
+      "since": 1,
+      "from": "shell"
+    },
+    "hidden": {
+      "since": 1,
+      "from": "shell"
+    },
+    "memory-low": {
+      "since": 1,
+      "from": "shell"
+    },
+    "frame": {
+      "since": 1,
+      "from": "shell",
+      "data": "ShellFrame"
+    },
+    "theme": {
+      "since": 1,
+      "from": "page",
+      "data": "ShellTheme"
+    }
+  }
+}
+
 /** Checks `value` against definition `name`: null when valid, else the first problem with its path. */
 export function validate(name: string, value: unknown): string | null {
   const def = DEFS[name]
@@ -775,6 +1314,7 @@ export function validate(name: string, value: unknown): string | null {
 }
 
 function check(s: Node, v: unknown, at: string): string | null {
+  if (s['x-payload']) return v && typeof v === 'object' && !Array.isArray(v) ? null : `${at}: must be an object`
   if (typeof s.$ref === 'string') return check(DEFS[s.$ref.replace('#/$defs/', '')], v, at)
   if (Array.isArray(s.oneOf)) {
     const kind = v && typeof v === 'object' ? (v as Node).kind : undefined

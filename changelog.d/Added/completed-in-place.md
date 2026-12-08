@@ -1,0 +1,1 @@
+- **Completed tasks can stay where they were.** With **Show completed tasks** on, a project's **Project** menu offers **Keep completed tasks in place**: completed tasks then stay under their parent, in their section and in their order, struck through, instead of moving to the Completed group. Sub-projects opened in the list do the same.

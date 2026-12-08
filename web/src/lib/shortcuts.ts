@@ -184,7 +184,7 @@ export const SHORTCUTS: Shortcut[] = [
   // Close the day (close-the-day D6): `g d` is the Day calendar and `Shift+D` alone duplicates in a list; a `g` sequence meets neither.
   { id: 'go.close', keys: ['g Shift+D'], label: 'Close the day', description: 'Close the day: how it went, carry over what is left, a line for tomorrow', section: 'go', scope: 'global' },
   // Habits (habits-home D9): `g h` is Updates, so the screen takes the shifted H; it does nothing while Habits is off.
-  { id: 'go.habits', keys: ['g Shift+H'], label: 'Habits', description: 'Go to Habits: your habits, their last seven days and a check button (while Habits is on)', section: 'go', scope: 'global' },
+  { id: 'go.habits', keys: ['g Shift+H'], label: 'Habits', description: 'Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)', section: 'go', scope: 'global' },
   { id: 'go.focus', keys: ['g Shift+F'], label: 'Focus', description: 'Go to Focus: one task, a timer, a break when you need one', section: 'go', scope: 'global' },
   // Daily notes (daily-notes D5): `j` for journal; it does nothing while Daily notes is off.
   { id: 'go.dailyNote', keys: ['g j'], label: 'Today\'s note', description: 'Open today\'s note (while Daily notes is on)', section: 'go', scope: 'global' },

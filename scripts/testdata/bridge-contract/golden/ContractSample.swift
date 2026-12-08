@@ -151,3 +151,21 @@ public enum Row: Codable, Equatable, Sendable, ContractValidating {
 
 /// A top-level array.
 public typealias Rows = [Row]
+
+/// A message whose body the name picks (x-channel).
+public struct Envelope: Codable, Equatable, Sendable, ContractValidating {
+    public var name: String
+    public var data: ContractRaw?
+
+    public init(name: String, data: ContractRaw? = nil) {
+        self.name = name
+        self.data = data
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        if let v = data {
+            guard case .object = v else { throw ContractError.invalid("Envelope.data") }
+        }
+    }
+}

@@ -128,3 +128,24 @@ internal fun RowsParse(v: Any?, at: String): Rows = ContractJson.list(v, at, 10)
 
 /** Reads the JSON text of a [Rows]; throws [ContractException] on a wrong value. */
 fun parseRows(json: String): Rows = RowsParse(ContractJson.parse(json), "Rows")
+
+/** A message whose body the name picks (x-channel). */
+data class Envelope(
+    val name: String,
+    val data: JSONObject? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("name", name)
+        data?.let { put("data", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): Envelope = Envelope(
+            name = ContractJson.str(ContractJson.need(o, "name", "Envelope.name"), "Envelope.name", 0, Int.MAX_VALUE),
+            data = o.opt("data")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.obj(it, "Envelope.data") },
+        )
+
+        fun parse(json: String): Envelope = fromJson(ContractJson.obj(ContractJson.parse(json), "Envelope"))
+    }
+}

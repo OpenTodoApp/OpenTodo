@@ -1,18 +1,35 @@
 package app.opentodo
 
+import app.opentodo.contract.Contract
 import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellChannelKind
+import app.opentodo.contract.ShellChannelMessage
+import app.opentodo.contract.ShellCounts
+import app.opentodo.contract.ShellChrome
+import app.opentodo.contract.ShellFrame
+import app.opentodo.contract.ShellFrameSetting
+import app.opentodo.contract.ShellIntentResult
+import app.opentodo.contract.ShellNavStep
+import app.opentodo.contract.ShellNavigate
+import app.opentodo.contract.ShellNavigated
+import app.opentodo.contract.ShellTab
+import app.opentodo.contract.ShellTabPress
 import app.opentodo.contract.ShellFileChunk
 import app.opentodo.contract.ShellFocus
 import app.opentodo.contract.ShellGeofencePayload
 import app.opentodo.contract.ShellHaptic
 import app.opentodo.contract.ShellQuickAddRequest
 import app.opentodo.contract.ShellSystemBars
+import app.opentodo.contract.ShellTheme
+import app.opentodo.kit.FallbackRoles
 import app.opentodo.contract.ShellWidgetData
 import app.opentodo.contract.parseShellReminderSchedule
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -100,5 +117,89 @@ class ContractFixtureTest {
         val w = ShellWidgetData.parse("""{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","later"]}""")
         assertEquals(listOf(app.opentodo.contract.ShellWidgetAction.COMPLETE), w.actions)
         assertNull(ShellHaptic.fromWire(fixture("haptics.json").getString("unknown")))
+    }
+
+    @Test
+    fun countsViewsReadAsTheShellShowsThem() {
+        for (name in fixtures.filter { it.startsWith("counts-") }) {
+            val f = fixture(name)
+            val c = ShellCounts.parse(f.getString("data"))
+            val want = f.getJSONObject("expect")
+            assertEquals(name, want.getLong("inbox"), c.inbox)
+            assertEquals(name, want.getLong("today"), c.today)
+            assertEquals(name, want.getBoolean("locked"), c.locked)
+            assertEquals(name, want.getBoolean("encrypted"), c.encrypted ?: false)
+            val next = want.optJSONObject("next")
+            assertEquals(name, next?.getString("id"), c.nextTimedToday?.id)
+            assertEquals(name, next?.getString("time"), c.nextTimedToday?.time)
+            assertEquals(name, next?.optString("title")?.takeIf { next.opt("title") != JSONObject.NULL }, c.nextTimedToday?.title)
+            val tabs = want.optJSONArray("tabs")?.let { a -> (0 until a.length()).map { a.getString(it) } }
+            assertEquals(name, tabs, c.tabs?.map { it.wire })
+            assertEquals(name, JSONObject(f.getString("data")).toString(), c.toJson().toString())
+        }
+    }
+
+    /** native-kit 1.2: the theme events read as sent; OpenTodo's own roles are the generated fallback table. */
+    @Test
+    fun themeEventsReadAsSent() {
+        for (name in fixtures.filter { it.startsWith("theme-") }) {
+            val f = fixture(name)
+            val t = ShellTheme.parse(f.getString("data"))
+            val want = f.getJSONObject("expect")
+            assertEquals(name, want.optString("side").takeIf { want.opt("side") != JSONObject.NULL }, t.side?.wire)
+            assertEquals(name, want.getString("density"), t.density.wire)
+            assertEquals(name, want.getString("typeface"), t.typeface.wire)
+            assertEquals(name, want.optLong("listSize").takeIf { want.opt("listSize") != JSONObject.NULL }, t.listSize)
+            assertEquals(name, want.getJSONObject("radius").getDouble("card"), t.radius.card, 0.0)
+            assertEquals(name, want.getInt("roles"), t.light.size)
+            for (side in listOf("light", "dark")) {
+                val roles = if (side == "light") t.light else t.dark
+                val picked = want.getJSONObject(side)
+                for (k in picked.keys()) assertEquals("$name $side $k", picked.getString(k), roles[k])
+            }
+            // A map's keys keep no order, so the round trip is compared as values.
+            assertEquals(name, t, ShellTheme.parse(t.toJson().toString()))
+        }
+        val default = ShellTheme.parse(fixture("theme-default.json").getString("data"))
+        val hex = { argb: Long -> "#%06x".format(argb and 0xFFFFFF) + if (argb ushr 24 == 0xFFL) "" else "%02x".format(argb ushr 24) }
+        assertEquals(default.light, FallbackRoles.LIGHT.mapValues { hex(it.value) })
+        assertEquals(default.dark, FallbackRoles.DARK.mapValues { hex(it.value) })
+    }
+
+    @Test
+    fun channelMessagesReadAndRefusedOnesThrow() {
+        val messages = fixture("channel-messages.json")
+        assertEquals(Contract.VERSION.toLong(), messages.getLong("version"))
+        val list = messages.getJSONArray("messages")
+        for (i in 0 until list.length()) {
+            val raw = list.getJSONObject(i).getString("message")
+            val m = ShellChannelMessage.parse(raw)
+            when {
+                m.kind == ShellChannelKind.ANSWER && m.error == null && m.id.startsWith("i-") -> ShellIntentResult.fromJson(m.data!!)
+                m.kind == ShellChannelKind.PUSH || (m.kind == ShellChannelKind.ANSWER && m.error == null) -> ShellCounts.fromJson(m.data!!)
+                m.kind == ShellChannelKind.EVENT && m.name == "navigated" -> ShellNavigated.fromJson(m.data!!).let { n ->
+                    // A pushed page carries its depth and step; an older page sends neither.
+                    assertEquals(raw, if (n.route == "/today") null else ShellNavStep.PUSH, n.step)
+                    assertEquals(raw, if (n.route == "/today") null else 2L, n.depth)
+                }
+                m.kind == ShellChannelKind.EVENT && m.name == "frame" -> assertEquals(64L, ShellFrame.fromJson(m.data!!).insetBottom)
+                m.kind == ShellChannelKind.EVENT && m.name == "chrome" -> ShellChrome.fromJson(m.data!!).let { assertTrue(it.shown && it.minimised && !it.add) }
+                m.kind == ShellChannelKind.EVENT && m.name == "frame-setting" -> assertEquals(false, ShellFrameSetting.fromJson(m.data!!).on)
+                m.kind == ShellChannelKind.INTENT -> {
+                    assertTrue(raw, m.name in Contract.INTENTS)
+                    when (m.name) {
+                        "tab" -> ShellTabPress.fromJson(m.args!!).let { assertEquals(ShellTab.INBOX, it.tab); assertEquals(true, it.hold) }
+                        "navigate" -> assertEquals("/upcoming", ShellNavigate.fromJson(m.args!!).route)
+                    }
+                }
+                m.kind == ShellChannelKind.EVENT -> assertTrue(raw, m.name in Contract.PAGE_EVENTS + Contract.SHELL_EVENTS)
+            }
+            if (m.id == "q-3") { assertNotNull(m.error); assertNull(m.error!!.code) }
+        }
+        val refused = fixture("channel-refused.json").getJSONArray("refused")
+        for (i in 0 until refused.length()) {
+            val r = refused.getJSONObject(i)
+            assertThrows(r.getString("why"), ContractException::class.java) { ShellChannelMessage.parse(r.getString("message")) }
+        }
     }
 }

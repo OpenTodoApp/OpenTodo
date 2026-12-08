@@ -14,7 +14,9 @@
     "urgent-alarms",
     "first-paint",
     "focus",
-    "quick-add-notification"
+    "quick-add-notification",
+    "surfaces",
+    "frame"
   ],
   "backgroundOnly": [
     "background"

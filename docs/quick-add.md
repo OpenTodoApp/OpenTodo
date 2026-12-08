@@ -1,6 +1,6 @@
 ---
 title: Quick add syntax
-summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, nine languages and voice capture."
+summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, ten languages and voice capture."
 audience: user
 section: Reference
 specs: [natural-language-capture, voice-capture, manual-ordering, task-list-presentation, task-assignment]
@@ -9,7 +9,7 @@ order: 10
 ---
 # Quick add syntax
 
-Type one line in the quick-add box (press `q` in any task view, or click **Add task** at the top of the sidebar) and OpenTodo picks out the due date and time, project, labels, priority and estimate:
+Type one line in the quick-add box (press `q` in any task view, or click **Add task**, the + after Search at the top of the sidebar) and OpenTodo picks out the due date and time, project, labels, priority and estimate:
 
 ```
 Meeting with Sarah next Wed at 3pm #work @call p1 +30m
@@ -81,7 +81,7 @@ Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when
 | `May`, `December` (full name alone) | the 1st of that month, but only when the line has no other date: a later date wins (`Collect the invoices from September and send them next Monday at 10am` is due next Monday at 10:00, and *September* stays in the title). Right after `from`, `since`, `of` or `for` (`seit`, `von`, `ab`, `für`; `depuis`, `de`, `du`; `da`, `di`, `del`; `desde`, `de`, `del`; `desde`, `de`, `do`) a month name alone is always text. Abbreviations (`mar`, `jan`) need a day number next to them. |
 | `12/11`, `12-11`, `12/11/2027`, `2026-11-03` | numeric dates; see day/month order below |
 | `at 3pm`, `3:30 pm`, `16:30`, `at 9`, `noon`, `midnight` | that time today, or tomorrow if it has already passed (your [day start](dates-and-times.md#when-a-day-ends) counts); a date such as `today`, or a deadline of today (`by today`), keeps that day. Without `am`/`pm`, hours are 24-hour (`at 3` is 03:00). |
-| `in 3 hours` | that clock time, rolling to tomorrow past midnight |
+| `in 3 hours`, `in 20 minutes`, `in 90 min` | that clock time from now, rolling to tomorrow past midnight |
 
 Words like `on` and `due` in front of a date are removed with it (`Pay bill on Friday` → *Pay bill*); `by` in front of a date sets the deadline instead (see **Deadlines** below). `last Friday` always means the last Friday of the month, never the one that has passed: in `Review notes from last Friday`, dismiss the chip (or quote the words) to keep them in the title. Bare numbers are never times (`Buy 3 apples` stays as typed): write `at 3`, `3pm` or `15:00`.
 
@@ -155,7 +155,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish and Russian**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian and Latvian**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -167,6 +167,7 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Dutch | `vandaag`, `morgen om 15 uur`, `overmorgen`, `op vrijdag`, `volgende woensdag`, `komende vrijdag`, `over 3 dagen`, `volgende week`, `3 maart`, `ma 1 mrt`, `om 15:30`, `om half 4`, `om 8 uur 's avonds` |
 | Polish | `dziś`, `jutro o 9:30`, `pojutrze`, `w piątek`, `w środę o 15:00`, `w przyszły poniedziałek`, `za 3 dni`, `za 2 tygodnie`, `12 listopada`, `pon. 2 lis`, `o 17:00` |
 | Russian | `сегодня`, `завтра в 15:00`, `послезавтра`, `в пятницу`, `в следующую среду`, `через 3 дня`, `на следующей неделе`, `12 ноября`, `ср. 14 окт`, `в 3 часа дня` |
+| Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
 
 Ordinal weekdays work in every language, with the ordinal words or a number with its suffix (`2nd`, `2.`, `2º`, `2e`): `am zweiten Montag`, `dritten Freitag im November`, `le 2e lundi de novembre`, `secondo lunedì`, `tercer viernes de noviembre`, `segunda segunda-feira`, `última sexta`. In Portuguese, `segunda` and `quarta` count as *second* and *fourth* only right before a weekday; alone they are Monday and Wednesday.
 
@@ -174,7 +175,7 @@ Accents are optional (`manana`, `nachsten`, `fevrier` work too). Two-letter Germ
 
 ## Views and defaults
 
-Quick add, and **Add task** in the sidebar, which opens it, still takes the view's context for anything the line does not set: today in Today, tomorrow in Upcoming, the current project in a project view, the current label in a label view. Anything the line does set wins, so `Plan trip next Monday #travel` typed in Today goes to *Travel* on Monday. Labels add up instead: `@call` typed in the *errand* label view gives the task both labels, so it stays in the view you added it from. A task added in **Someday** is parked, unless the line sets a date (`Read Proust tomorrow` is due tomorrow instead).
+Quick add, and **Add task** at the top of the sidebar, which opens it, still takes the view's context for anything the line does not set: today in Today, tomorrow in Upcoming, the current project in a project view, the current label in a label view. Anything the line does set wins, so `Plan trip next Monday #travel` typed in Today goes to *Travel* on Monday. Labels add up instead: `@call` typed in the *errand* label view gives the task both labels, so it stays in the view you added it from. A task added in **Someday** is parked, unless the line sets a date (`Read Proust tomorrow` is due tomorrow instead).
 
 ## Where new tasks go
 
@@ -274,6 +275,7 @@ A rule and reminders can be typed in the same line. Each gets its own chip and i
 | `every day starting tomorrow`, `every Monday from 16 Nov` | `jeden Tag ab morgen` | `tous les jours à partir de demain` | `ogni giorno a partire da domani`, `da domani` | `cada día a partir de mañana`, `desde mañana` | `todo dia a partir de amanhã`, `desde amanhã` | `elke dag vanaf morgen` | `codziennie od jutra`, `co poniedziałek od 16 listopada` | `ежедневно начиная с завтра`, `каждый понедельник с 16 ноября` |
 | `remind me 30 min before` | `erinnere mich 30 Minuten vorher` | `rappelle-moi 30 min avant` | `ricordamelo 30 minuti prima` | `recuérdame 30 minutos antes` | `lembre-me 30 minutos antes` | `herinner me 30 minuten van tevoren` | `przypomnij mi 30 minut wcześniej` | `напомнить 30 минут заранее` |
 | `remind me at 9` | `erinnere mich um 9 Uhr` | `rappelle-moi à 9h` | `ricordamelo alle 9` | `recuérdame a las 9` | `lembre-me às 9` | `herinner me om 9 uur` | `przypomnij mi o 9` | `напомнить в 9:00` |
+| `remind me at due time` | `erinnere mich zur fälligkeit` | `rappelle-moi à l'échéance` | `ricordamelo alla scadenza` | `recuérdame a la hora` | `lembre-me na hora` | `herinner me op de vervaldatum` | `przypomnij mi kiedy przyjdzie czas` | `напомнить в срок` |
 
 Rules cover the whole [rule grammar](recurrence.md): weekday lists (`every mon, wed and fri`), `every weekday`, `every 15th`, `every 2nd Tuesday`, `every last Friday`, `every last day`, `every first weekday` (`jeden ersten Werktag`, `chaque premier jour ouvré`, `ogni primo giorno feriale`, `cada primer día laborable`, `todo primeiro dia útil`; in Dutch also `elke werkdag` and `op werkdagen` for every weekday, in Polish `co dzień roboczy`), with `after completion`, `until 31 Dec` or `for 10 times` at the end. The stored rule is always the English canonical form, whatever language you typed. A phrase the grammar cannot express, such as `every 3 hours`, stays in the title; only the first rule of a line counts. After a monthly rule, `of the month` is accepted and changes nothing (`every 2nd monday of the month`, `jeden zweiten Montag im Monat`, `tous les 2e lundis du mois`, `ogni secondo lunedì del mese`, `cada segundo lunes del mes`, `toda segunda segunda-feira do mês` are all `every 2nd monday`). A bare number before a weekday is a count, not an ordinal: `every 2 Mondays` (`alle 2 Montage`, `cada 2 lunes`) is not a rule and stays as typed, with no date.
 
@@ -283,7 +285,7 @@ Rules cover the whole [rule grammar](recurrence.md): weekday lists (`every mon, 
 
 **Connectors.** `and repeat`, `repeat`, `repeating`, `and then`, `then` or `and` directly before a rule leave the title with it (`und dann`, `wiederholen`; `et répéter`, `puis`; `y repetir`, `luego`; `e poi`, `ripeti`; `e repetir`, `depois`). Without a rule after them they stay: `Repeat the test` is just a title, and so is `Work from home` or `Call mom starting tomorrow` without a rule next to the start word.
 
-**Reminders.** `remind me` followed by an offset (`30 min before`, `1 hour after`, `2 days before`) or a moment (`at 9`, `tomorrow at 9`, `20 Oct at 9`). Several reminders per line are fine. A moment on a task with a due date becomes a reminder relative to it, counting a date-only due as 09:00 (`Pay rent 3 Nov remind me at 8` reminds an hour before), so it moves with the task and repeats with the series. On a task without a due date a moment is a one-off reminder at that time (tomorrow if the time has passed today), and an offset waits until the task gets a due date (its chip says *needs a due date*). `remind me` alone, or in quotes, stays in the title. The task, its rule and its reminders are saved together, offline too.
+**Reminders.** `remind me` followed by an offset (`30 min before`, `1 hour after`, `2 days before`), a due-time phrase (`at due time`: the reminder fires at the due time itself) or a moment (`at 9`, `tomorrow at 9`, `20 Oct at 9`). Several reminders per line are fine. A moment on a task with a due date becomes a reminder relative to it, counting a date-only due as 09:00 (`Pay rent 3 Nov remind me at 8` reminds an hour before), so it moves with the task and repeats with the series. On a task without a due date a moment is a one-off reminder at that time (tomorrow if the time has passed today), and an offset waits until the task gets a due date (its chip says *needs a due date*). `remind me` alone, or in quotes, stays in the title. The task, its rule and its reminders are saved together, offline too.
 
 ## Not understood
 

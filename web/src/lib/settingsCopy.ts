@@ -203,6 +203,7 @@ export const SETTINGS_COPY = {
       themes: { label: msg('Theme') },
       theme: { label: msg('Accent') },
       textSize: { label: msg('Text size') },
+      priorityCircles: { label: msg('Priority circles'), description: msg('Choose how P1 and P2 look in task lists and details.') },
       density: { label: msg('Density'), description: msg('Compact tightens rows, headers and the sidebar; touch targets stay full size.') },
       rows: { label: msg('Task rows'), description: msg('Detailed adds the parent task and a line of dates, priority and labels.') },
       titles: { label: msg('Show full task titles'), description: msg('Long titles wrap in lists, boards and Today instead of ending with an ellipsis.') },
@@ -210,6 +211,7 @@ export const SETTINGS_COPY = {
       haptics: { label: msg('Haptic feedback'), description: msg('A short vibration when you complete a task or pick one up with a long press.') },
       completionSound: { label: msg('Task completion sound'), description: msg('Play a short sound when you complete a task.') },
       zoom: { label: msg('Allow pinch zoom'), description: msg('Pinch to zoom the app on this device. Turn it off for a more app-like feel.') },
+      nativeScreens: { label: msg('Native screens (beta)'), description: msg('The app draws the tab bar and page transitions itself, on this device.') },
     },
   },
   sidebar: {
@@ -544,6 +546,7 @@ export const SETTINGS_COPY = {
       x: { label: msg('Follow on X'), description: msg('Releases and what is being built, on X.') },
       source: { label: msg('Source code'), description: msg('A star on GitHub helps other people find it.') },
       welcome: { label: msg('Welcome note'), description: msg('The thank-you shown the first time you opened this server.') },
+      channel: { label: msg('Native channel'), description: msg('Dropped messages: {list}') },
     },
   },
   // Settings → About → What's new (OpenSpec whats-new): the card's copy; its entries are English.

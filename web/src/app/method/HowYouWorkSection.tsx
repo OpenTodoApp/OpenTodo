@@ -63,7 +63,7 @@ function HabitsRow() {
   const [said, setSaid] = useState(false)
   return (
     <SettingRow {...rowCopy('how-you-work', 'habits')} id="habits" htmlFor="habits-switch"
-      status={said && on ? <span data-habits-on-note>{t('Habits is in the sidebar under More.')} <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button></span> : null}
+      status={said && on ? <span data-habits-on-note>{t('Habits has its own space in the sidebar.')} <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button></span> : null}
       control={<span data-habits-switch><Switch id="habits-switch" checked={on} onChange={(v) => { setSaid(v); act(setHabitsOn(v)) }} label={t('Habits')} hideLabel /></span>} />
   )
 }

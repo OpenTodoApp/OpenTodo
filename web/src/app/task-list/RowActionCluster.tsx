@@ -2,7 +2,8 @@
 // row actions", design D7): Edit (row-edit-action D1) or Show details (row-expand D2),
 // Schedule, Priority and More at the row's right edge, in
 // the place of the trailing group while the pointer is over the row or focus is
-// inside it. They are real buttons at all times (reachable by Tab, never hover-only);
+// inside the cluster itself (inbox-row-polish D1: the cursor on the row's open control
+// alone does not reveal them, so they never cover the title as `j` and `k` move). They are real buttons at all times (reachable by Tab, never hover-only);
 // CSS shows them only on a fine pointer from 768 px, and on touch they are not
 // displayed at all, so they are neither tab stops nor heard there. Each writes through
 // the same path as its key: Priority as one undo step, More through the list's
@@ -62,7 +63,7 @@ export function RowActionCluster({ task, onMore, force = false, editable = true,
   // A focused part of the row's facts (a cut project name takes focus to show it whole) is never
   // covered by the actions that its focus would reveal over the row's end (WCAG 2.4.11, large text),
   // nor is the urgency score while it has the focus (urgency-sort D4).
-  const shown = force || scheduling ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-has-[[data-project]_:focus-visible]:pointer-events-none! group-has-[[data-project]_:focus-visible]:opacity-0! group-has-[[data-row-meta]_:focus-visible]:pointer-events-none! group-has-[[data-row-meta]_:focus-visible]:opacity-0! group-has-[[data-urgency-chip]:focus-visible]:pointer-events-none! group-has-[[data-urgency-chip]:focus-visible]:opacity-0!'
+  const shown = force || scheduling ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 has-[[aria-expanded=true]]:pointer-events-auto has-[[aria-expanded=true]]:opacity-100 group-has-[[data-project]_:focus-visible]:pointer-events-none! group-has-[[data-project]_:focus-visible]:opacity-0! group-has-[[data-row-meta]_:focus-visible]:pointer-events-none! group-has-[[data-row-meta]_:focus-visible]:opacity-0! group-has-[[data-urgency-chip]:focus-visible]:pointer-events-none! group-has-[[data-urgency-chip]:focus-visible]:opacity-0!'
   return (
     <span data-row-actions="" onKeyDown={onKeyDown} onFocus={(e) => reveal(e.target as HTMLElement)}
       className={`absolute top-px inset-e-1 z-raised hidden items-center gap-2 rounded-control border border-strong bg-pop px-0.5 shadow-2 transition-opacity duration-(--duration-ui) md:pointer-fine:flex ${shown}`}>

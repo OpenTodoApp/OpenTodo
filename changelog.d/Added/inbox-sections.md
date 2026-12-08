@@ -1,1 +1,0 @@
-- **Sections in the Inbox.** The Inbox has **+ Add section** under its list, so incoming tasks can be grouped, *Work* and *Home* for example, and processed one part at a time. Inbox sections work like a project's (rename, colour, reorder, fold, drag tasks in) and are yours alone (#2495).

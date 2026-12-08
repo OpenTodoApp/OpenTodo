@@ -1,0 +1,306 @@
+{
+  "description": "The version 2 channel between the web app and a shell's native surfaces (bridge-contract D4 to D8).",
+  "$defs": {
+    "ShellChannelKind": {
+      "description": "What a message is: a request (query, subscribe, unsubscribe, intent), the answer to one, a push for a subscription, or an event.",
+      "type": "string",
+      "enum": [
+        "query",
+        "subscribe",
+        "unsubscribe",
+        "intent",
+        "answer",
+        "push",
+        "event"
+      ],
+      "x-since": 1
+    },
+    "ShellChannelErrorCode": {
+      "description": "Why a request failed: it does not follow the contract or names nothing known (invalid), its task or view is gone (not-found), the account is locked (locked), the account may not do it (forbidden), it clashes with a newer change (conflict), or it is over the channel's limits (limit).",
+      "type": "string",
+      "enum": [
+        "invalid",
+        "not-found",
+        "locked",
+        "forbidden",
+        "conflict",
+        "limit"
+      ],
+      "x-since": 1
+    },
+    "ShellChannelError": {
+      "description": "The failure of a request, in its answer. A code this build does not know reads as absent: the request still failed.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ShellChannelErrorCode"
+        },
+        "message": {
+          "type": "string",
+          "description": "For the local log, never shown."
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellChannelMessage": {
+      "description": "Every message on the channel, both ways. `id` pairs an answer with its request and a push with its subscription; `seq` grows per subscription. `args` and `data` follow the definition x-channel names for `name`, and are read once the name is known. A message is at most 512 KB.",
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kind": {
+          "$ref": "#/$defs/ShellChannelKind"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The view, intent or event. Absent on an answer and an unsubscribe."
+        },
+        "args": {
+          "type": "object",
+          "x-payload": true
+        },
+        "data": {
+          "type": "object",
+          "x-payload": true
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "error": {
+          "$ref": "#/$defs/ShellChannelError"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellIntentStatus": {
+      "description": "An intent the web app applied, or queued in the outbox while offline (a success for a surface).",
+      "type": "string",
+      "enum": [
+        "applied",
+        "queued"
+      ],
+      "x-since": 1
+    },
+    "ShellIntentResult": {
+      "description": "The data of an intent's answer when it did not fail. `undo` is the token of the Undo intent, `message` the text of the toast.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ShellIntentStatus"
+        },
+        "undo": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNextTimed": {
+      "description": "The first open task due today at a time still ahead. The title only under the include-titles rule, never when encrypted.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+        }
+      },
+      "required": [
+        "id",
+        "time"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellCounts": {
+      "description": "The `counts` view (D8): the open tasks of the Inbox and of Today as the tab bar counts them, the next timed task of today (absent when there is none), and whether the account is locked (then both counts are 0 and there is no next task).",
+      "type": "object",
+      "properties": {
+        "inbox": {
+          "type": "integer"
+        },
+        "today": {
+          "type": "integer"
+        },
+        "nextTimedToday": {
+          "$ref": "#/$defs/ShellNextTimed"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "tabs": {
+          "description": "The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShellTab" },
+          "maxItems": 3
+        },
+        "encrypted": {
+          "description": "The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "inbox",
+        "today",
+        "locked"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNavigated": {
+      "description": "The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn.",
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "title": {
+          "type": "string"
+        },
+        "canGoBack": {
+          "type": "boolean"
+        },
+        "depth": {
+          "description": "0 for a list (a destination of the tab bar or the menu), more for a page pushed above one: a task, Settings and its pages.",
+          "type": "integer"
+        },
+        "step": {
+          "$ref": "#/$defs/ShellNavStep"
+        },
+        "painted": {
+          "description": "The route has drawn its first frame.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "route",
+        "canGoBack"
+      ],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNavStep": {
+      "description": "How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace).",
+      "type": "string",
+      "enum": ["push", "pop", "replace"],
+      "x-since": 1
+    },
+    "ShellTab": {
+      "description": "A tab of the phone's tab bar.",
+      "type": "string",
+      "enum": ["inbox", "today", "upcoming", "search"],
+      "x-since": 1
+    },
+    "ShellTabPress": {
+      "description": "The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does.",
+      "type": "object",
+      "properties": {
+        "tab": { "$ref": "#/$defs/ShellTab" },
+        "hold": { "type": "boolean" }
+      },
+      "required": ["tab"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNavigate": {
+      "description": "The `navigate` intent: open a route of the web app, a path as `navigated` reports it.",
+      "type": "object",
+      "properties": {
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["route"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellChrome": {
+      "description": "The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell \"Phone navigation\"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only.",
+      "type": "object",
+      "properties": {
+        "shown": { "type": "boolean" },
+        "minimised": { "type": "boolean" },
+        "add": { "type": "boolean" }
+      },
+      "required": ["shown", "minimised", "add"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFrame": {
+      "description": "The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change.",
+      "type": "object",
+      "properties": {
+        "setting": { "type": "boolean" },
+        "hosted": { "type": "boolean" },
+        "insetBottom": { "type": "integer" }
+      },
+      "required": ["setting", "hosted"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFrameSetting": {
+      "description": "The `frame-setting` event: the person turned Native screens on or off in Settings.",
+      "type": "object",
+      "properties": {
+        "on": { "type": "boolean" }
+      },
+      "required": ["on"],
+      "additionalProperties": false,
+      "x-since": 1
+    }
+  },
+  "x-channel": {
+    "views": {
+      "counts": { "since": 1, "data": "ShellCounts" }
+    },
+    "intents": {
+      "navigate": { "since": 1, "args": "ShellNavigate", "data": "ShellIntentResult" },
+      "back": { "since": 1, "data": "ShellIntentResult" },
+      "tab": { "since": 1, "args": "ShellTabPress", "data": "ShellIntentResult" },
+      "open-drawer": { "since": 1, "data": "ShellIntentResult" },
+      "open-quick-add": { "since": 1, "data": "ShellIntentResult" }
+    },
+    "events": {
+      "ready": { "since": 1, "from": "page" },
+      "locked": { "since": 1, "from": "page" },
+      "unlocked": { "since": 1, "from": "page" },
+      "signed-out": { "since": 1, "from": "page" },
+      "navigated": { "since": 1, "from": "page", "data": "ShellNavigated" },
+      "server-upgraded": { "since": 1, "from": "page" },
+      "chrome": { "since": 1, "from": "page", "data": "ShellChrome" },
+      "frame-setting": { "since": 1, "from": "page", "data": "ShellFrameSetting" },
+      "visible": { "since": 1, "from": "shell" },
+      "hidden": { "since": 1, "from": "shell" },
+      "memory-low": { "since": 1, "from": "shell" },
+      "frame": { "since": 1, "from": "shell", "data": "ShellFrame" }
+    }
+  }
+}

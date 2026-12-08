@@ -1,1 +1,0 @@
-- **Your own projects stay encrypted on your devices until you choose otherwise.** Once a device holds a project as yours while encryption is on, everything you write in it, files included, leaves that device encrypted. Only turning encryption off on the device returns it to plaintext; projects others share with you stay plaintext as before.

@@ -30,6 +30,13 @@ const shipped = [
   'opentodo-android/opentodo-android-0.20.0.aab',
   'opentodo-site-bundle-v0.20.0/opentodo-site-bundle-v0.20.0.tar.gz',
   'web-manifest/opentodo-web-manifest-v0.20.0.json',
+  // The Linux packages of ot (ot-package-managers D3), as nfpm names them.
+  'opentodo-cli-linux-packages/opentodo-cli_0.20.0-1_amd64.deb',
+  'opentodo-cli-linux-packages/opentodo-cli_0.20.0-1_arm64.deb',
+  'opentodo-cli-linux-packages/opentodo-cli-0.20.0-1.x86_64.rpm',
+  'opentodo-cli-linux-packages/opentodo-cli-0.20.0-1.aarch64.rpm',
+  'opentodo-cli-linux-packages/opentodo-cli_0.20.0-r1_x86_64.apk',
+  'opentodo-cli-linux-packages/opentodo-cli_0.20.0-r1_aarch64.apk',
 ]
 // What else the run's artifacts hold, some of it named like a release file.
 const stray = [
@@ -43,6 +50,8 @@ const stray = [
   'opentodo-android-test-report/index.html',
   'ui-check-report-1/opentodo-shot.png',
   'opentodo-android/opentodo-android-0.20.0.apk.idsig',
+  'opentodo-cli-linux-packages/opentodo-cli_0.20.0-1_amd64.deb.sig',
+  'opentodo-cli-linux-packages/other-tool_1.0.0_amd64.deb',
 ]
 
 function tree(files) {
@@ -76,6 +85,30 @@ test('a release without every binary fails', () => {
     const r = spawnSync('sh', [script, path.join(dir, 'artifacts'), path.join(dir, 'release')], { encoding: 'utf8' })
     assert.notEqual(r.status, 0)
     assert.match(r.stderr, /missing release binary ot-darwin-arm64/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a release without every Linux package fails', () => {
+  const dir = tree(shipped.filter((f) => !f.endsWith('.aarch64.rpm')))
+  try {
+    const r = spawnSync('sh', [script, path.join(dir, 'artifacts'), path.join(dir, 'release')], { encoding: 'utf8' })
+    assert.notEqual(r.status, 0)
+    assert.match(r.stderr, /missing Linux package opentodo-cli-\*\.aarch64\.rpm/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a candidate\'s packages, spelled the way each format writes a pre-release, are collected', () => {
+  const rc = shipped.map((f) => f.replace(/0\.20\.0(-1|-r1)/, '0.20.0~rc.1$1'))
+  const dir = tree(rc)
+  try {
+    execFileSync('sh', [script, path.join(dir, 'artifacts'), path.join(dir, 'release')], { stdio: 'pipe', cwd: root, env: { ...process.env, GITHUB_REF_NAME: 'v0.20.0-rc.1' } })
+    const got = readdirSync(path.join(dir, 'release'))
+    assert.ok(got.includes('opentodo-cli_0.20.0~rc.1-1_amd64.deb'))
+    assert.ok(got.includes('opentodo-cli-0.20.0~rc.1-1.aarch64.rpm'))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
