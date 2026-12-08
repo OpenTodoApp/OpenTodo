@@ -49,6 +49,20 @@ describe('shell bridge', () => {
     expect(schedule).toHaveBeenCalledWith(JSON.stringify([{ id: 'r', taskId: 't', fireAt: 5 }]))
   })
 
+  it('keeps all workspace totals when the row previews exceed Android’s payload limit', () => {
+    const send = vi.fn<(json: string) => void>()
+    install({ bridge: 1, platform: 'android', capabilities: ['widgets'], publishWidget: send })
+    const tasks = Array.from({ length: 50 }, (_, i) => ({ id: String(i), title: 'a'.repeat(200), priority: 1 }))
+    const workspaceInboxes = Array.from({ length: 50 }, (_, i) => ({ workspaceId: String(i), count: 100, tasks }))
+    publishWidget({ updatedAt: 1, locked: false, count: 0, overdue: 0, tasks: [], workspaceInboxes })
+    const json = send.mock.calls[0][0]
+    expect(json.length).toBeLessThanOrEqual(512 * 1024)
+    const slices = JSON.parse(json).workspaceInboxes
+    expect(slices).toHaveLength(50)
+    expect(slices[49].count).toBe(100)
+    expect(slices[49].tasks[0]).toEqual(tasks[0])
+  })
+
   it('hands the Focus session only to a shell that lists focus, once per change', () => {
     const publish = vi.fn()
     install({ bridge: 1, platform: 'ios', app: '1.7.0', capabilities: ['reminders'], publishFocus: publish })

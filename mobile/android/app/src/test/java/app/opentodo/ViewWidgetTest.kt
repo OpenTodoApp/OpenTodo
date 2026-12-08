@@ -96,6 +96,41 @@ class ViewWidgetTest {
         assertEquals("Triage PR", model.row("iw1", null)?.title)
     }
 
+    @Test fun scopedRowsCanBeCompletedOutsideTheGlobalPublication() {
+        val model = WidgetModel.parse("""{"actions":["complete","complete-on"],"inbox":{"count":1,"tasks":[{"id":"other"}]},
+            "workspaceInboxes":[{"workspaceId":"work","todayCount":57,"todayTasks":[{"id":"only-today","due":"2026-04-04"}],
+            "upcoming":{"count":63,"tasks":[{"id":"only-upcoming","date":"2026-04-06","due":"2026-04-08"}]}}]}""")!!
+        val today = ViewWidgetConfig("work", ViewWidgetConfig.Kind.TODAY)
+        val upcoming = ViewWidgetConfig("work", ViewWidgetConfig.Kind.UPCOMING)
+        assertEquals(57, ViewWidget.resolveCount(today, model, emptySet()))
+        assertEquals(62, ViewWidget.resolveCount(upcoming, model, setOf("only-upcoming@2026-04-06")))
+        assertEquals("only-today@2026-04-04", model.completion(model.row("only-today", null)!!))
+        assertEquals("only-upcoming@2026-04-08", model.completion(model.row("only-upcoming", "2026-04-06")!!))
+        val absent = ViewWidgetConfig("gone", ViewWidgetConfig.Kind.INBOX)
+        assertEquals(0, ViewWidget.resolveCount(absent, model, emptySet()))
+        assertTrue(ViewWidget.resolveItems(absent, model, emptySet()).isEmpty())
+    }
+
+    @Test fun oldCappedListsHaveNoExactWorkspaceTotal() {
+        val model = WidgetModel.parse("""{"count":80,"tasks":[{"id":"only","workspaceId":"work"}],
+            "upcoming":{"count":85,"tasks":[{"id":"future","date":"2026-04-04","workspaceId":"work"}]}}""")!!
+        for (kind in listOf(ViewWidgetConfig.Kind.TODAY, ViewWidgetConfig.Kind.UPCOMING)) {
+            val config = ViewWidgetConfig("work", kind)
+            assertNull(ViewWidget.resolveCount(config, model, emptySet()))
+            assertEquals(1, ViewWidget.resolveItems(config, model, emptySet()).filterIsInstance<WidgetModel.Item.Task>().size)
+        }
+    }
+
+    @Test fun staleProjectSelectionCannotExposeAnotherWorkspace() {
+        val model = WidgetModel.parse(sampleJson)!!
+        val stale = ViewWidgetConfig("w-work", ViewWidgetConfig.Kind.PROJECT, "p-home")
+        assertNull(ViewWidget.resolveCount(stale, model, emptySet()))
+        assertTrue(ViewWidget.resolveItems(stale, model, emptySet()).isEmpty())
+        val old = WidgetModel.parse("""{"projects":[{"id":"unknown","name":"Old project"}]}""")!!
+        assertTrue(old.pickableProjects("w-work").isEmpty())
+        assertEquals(listOf("unknown"), old.pickableProjects(null).map { it.id })
+    }
+
     @Test fun metaCompatEnrichesOnlyUnlockedPayloadsMissingWorkspaceMetadata() {
         assertTrue(WidgetMetaCompat.needsEnrich("""{"updatedAt":1,"locked":false,"count":0,"tasks":[]}"""))
         assertFalse(WidgetMetaCompat.needsEnrich("""{"updatedAt":1,"locked":true,"count":0,"tasks":[]}"""))
