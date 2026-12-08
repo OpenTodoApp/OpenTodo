@@ -15,10 +15,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 
 /**
  * The few line icons the native screens draw beside the web app's words, on the web icons'
- * 24-unit grid with their 2-unit stroke: repeat, list-checks (subtasks), sun and moon. Decorative:
- * the words beside them carry the meaning.
+ * 24-unit grid with their 2-unit stroke: repeat, list-checks (subtasks), sun and moon, and the
+ * quick-add sheet's calendar, folder, tag, flag, arrow-up, x and more (three dots). Decorative: the words beside
+ * them, or the button's own label, carry the meaning.
  */
-enum class Glyph { REPEAT, SUBTASKS, SUN, MOON }
+enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, FOLDER, TAG, FLAG, ARROW_UP, X, MORE }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, color: Color, modifier: Modifier) {
@@ -57,5 +58,37 @@ private fun path(glyph: Glyph): Path = when (glyph) {
         val disc = Path().apply { addOval(Rect(3f, 3f, 21f, 21f)) }
         val bite = Path().apply { addOval(Rect(11f, -3f, 25f, 11f)) }
         op(disc, bite, PathOperation.Difference)
+    }
+    Glyph.CALENDAR -> Path().apply {
+        addRoundRect(androidx.compose.ui.geometry.RoundRect(3f, 4f, 21f, 22f, 2f, 2f))
+        moveTo(16f, 2f); lineTo(16f, 6f)
+        moveTo(8f, 2f); lineTo(8f, 6f)
+        moveTo(3f, 10f); lineTo(21f, 10f)
+    }
+    Glyph.FOLDER -> Path().apply {
+        moveTo(4f, 20f); lineTo(20f, 20f); quadraticTo(22f, 20f, 22f, 18f); lineTo(22f, 8f); quadraticTo(22f, 6f, 20f, 6f)
+        lineTo(12.1f, 6f); lineTo(9.6f, 3.9f); quadraticTo(9f, 3f, 7.9f, 3f); lineTo(4f, 3f); quadraticTo(2f, 3f, 2f, 5f)
+        lineTo(2f, 18f); quadraticTo(2f, 20f, 4f, 20f); close()
+    }
+    Glyph.TAG -> Path().apply {
+        moveTo(12.6f, 2.6f); lineTo(21.4f, 11.4f); quadraticTo(22.4f, 12.5f, 21.4f, 13.6f); lineTo(14.6f, 20.4f)
+        quadraticTo(13.5f, 21.4f, 12.4f, 20.4f); lineTo(2.6f, 10.6f); lineTo(2f, 4f); quadraticTo(2f, 2f, 4f, 2f); lineTo(11.2f, 2f); close()
+        addOval(Rect(7f, 7f, 8f, 8f))
+    }
+    Glyph.FLAG -> Path().apply {
+        moveTo(4f, 22f); lineTo(4f, 4f)
+        cubicTo(7f, 1.5f, 10f, 2.5f, 12f, 3.5f); cubicTo(14f, 4.5f, 17f, 5.5f, 20f, 4f); lineTo(20f, 14f)
+        cubicTo(17f, 15.5f, 14f, 14.5f, 12f, 13.5f); cubicTo(10f, 12.5f, 7f, 11.5f, 4f, 14f)
+    }
+    Glyph.ARROW_UP -> Path().apply {
+        moveTo(5f, 12f); lineTo(12f, 5f); lineTo(19f, 12f)
+        moveTo(12f, 19f); lineTo(12f, 5f)
+    }
+    Glyph.X -> Path().apply {
+        moveTo(18f, 6f); lineTo(6f, 18f)
+        moveTo(6f, 6f); lineTo(18f, 18f)
+    }
+    Glyph.MORE -> Path().apply {
+        addOval(Rect(4f, 11f, 6f, 13f)); addOval(Rect(11f, 11f, 13f, 13f)); addOval(Rect(18f, 11f, 20f, 13f))
     }
 }
