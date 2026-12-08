@@ -321,8 +321,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | Shipped in 1.17 |
 | `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | Shipped |
 | `native-lists-android` | Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | Shipped |
-| `native-lists-polish` | What the lists' device check left web-only: the Inbox's Process, subtask folding, a project's dot and progress, a section's add, display options and layout in the native menu | Planned |
-| `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | Planned |
+| `native-lists-polish` | What the lists' and quick add's device checks left web-only or open: the Inbox's Process, subtask folding, a project's dot and progress, a section's add, display options and layout in the native menu; the quick-add sheet's redraws per keystroke, its tint per kind and its dashed Project and Label chips | Planned |
+| `native-quick-add` | The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS with `native-lists-ios` | Shipped |
 | `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | Planned |
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |

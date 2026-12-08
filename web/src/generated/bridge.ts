@@ -95,6 +95,8 @@ export interface ShellChrome {
   shown: boolean
   minimised: boolean
   add: boolean
+  /** The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4). */
+  addTask?: boolean
 }
 
 /** The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change. */
@@ -275,6 +277,96 @@ export interface ShellListEvent {
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
 export interface ShellListRef {
   route: string
+}
+
+/** A part of a quick-add line, by character offsets (UTF-16, as the field counts them). */
+export interface ShellQuickAddRange {
+  start: number
+  end: number
+}
+
+/** The native quick-add sheet's line (native-quick-add D1): its text, the caret, the route of the list it was opened over (for that list's defaults) and the parts whose chips the person dismissed, kept as words. */
+export interface ShellQuickAddLine {
+  text: string
+  caret?: number
+  route: string
+  dismissed?: ShellQuickAddRange[]
+}
+
+/** Words of the line the parse understood, tinted in the field; `kind` is the attribute (due, project, label, priority…). */
+export interface ShellQuickAddSpan {
+  start: number
+  end: number
+  kind: string
+}
+
+/** One understood attribute under the field, in the web sheet's order: its words, its field's name for a screen reader, the parts of the line it came from (dismissing adds them to the line's `dismissed`) and the dismiss button's name. */
+export interface ShellQuickAddChip {
+  key: string
+  kind: string
+  text: string
+  field: string
+  spans: ShellQuickAddRange[]
+  dismiss: string
+  color?: string
+}
+
+/** A token the parse could not place (a project no one has), with why it stays in the title. */
+export interface ShellQuickAddMiss {
+  start: number
+  end: number
+  text: string
+}
+
+/** A choice of a tool or a dashed date chip. Choosing it either puts `insert` in place of its tool's `range`, the caret after it, or makes `line` the whole line with the caret at `caret`. The sheet does nothing else with it. */
+export interface ShellQuickAddOption {
+  id: string
+  label: string
+  insert?: string
+  line?: string
+  caret?: number
+  color?: string
+}
+
+/** Which tool: the date menu, priority, project or label. */
+export type ShellQuickAddToolId = "date" | "priority" | "project" | "label"
+
+/** A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
+export interface ShellQuickAddTool {
+  id: ShellQuickAddToolId
+  label: string
+  range?: ShellQuickAddRange
+  options: ShellQuickAddOption[]
+}
+
+/** The native sheet's words that no part carries. */
+export interface ShellQuickAddWords {
+  placeholder: string
+  send: string
+  more: string
+  understood: string
+  tools: string
+  close: string
+  undo: string
+}
+
+/** The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead. */
+export interface ShellQuickAddPreview {
+  parsing: boolean
+  locked: boolean
+  spans: ShellQuickAddSpan[]
+  chips: ShellQuickAddChip[]
+  unmatched: ShellQuickAddMiss[]
+  dates: ShellQuickAddOption[]
+  tools: ShellQuickAddTool[]
+  words: ShellQuickAddWords
+}
+
+/** The `quick-add` intent (native-quick-add D2): adds the line, or each of `lines` (pasted), as the web sheet adds it. With `open`, adds nothing and opens the web sheet with the line instead (More options). */
+export interface ShellQuickAdd {
+  line: ShellQuickAddLine
+  lines?: string[]
+  open?: boolean
 }
 
 /** The `frame-setting` event: the person turned Native screens on or off in Settings. */
@@ -605,6 +697,7 @@ export interface ChannelViews {
   "counts": { args: undefined; data: ShellCounts }
   "today": { args: undefined; data: ShellListView }
   "list": { args: ShellListRef; data: ShellListView }
+  "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
 }
 
 /** The intents of the version 2 channel: their arguments and the data of an applied answer. */
@@ -617,6 +710,7 @@ export interface ChannelIntents {
   "sync": { args: undefined; data: ShellIntentResult }
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
+  "quick-add": { args: ShellQuickAdd; data: ShellIntentResult }
 }
 
 /** The events of the version 2 channel: who sends each and its data. */
@@ -671,6 +765,17 @@ export const SINCE = {
   ShellListStripDay: 1,
   ShellListEvent: 1,
   ShellListRef: 1,
+  ShellQuickAddRange: 1,
+  ShellQuickAddLine: 1,
+  ShellQuickAddSpan: 1,
+  ShellQuickAddChip: 1,
+  ShellQuickAddMiss: 1,
+  ShellQuickAddOption: 1,
+  ShellQuickAddToolId: 1,
+  ShellQuickAddTool: 1,
+  ShellQuickAddWords: 1,
+  ShellQuickAddPreview: 1,
+  ShellQuickAdd: 1,
   ShellFrameSetting: 1,
   ShellFileChunk: 0,
   ShellFocusState: 0,

@@ -68,7 +68,8 @@ export function setFrameOut(o: typeof out): () => void {
 }
 
 /** What the frame's tab bar shows, by the web app's rules: the bar, minimised, the add button. */
-export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean }
+/** `addTask`: the add button adds a task here, not a note (native-quick-add D4). */
+export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean }
 
 /** Tells the frame what its bar shows now (sent while hosted only). */
 export function reportChrome(c: FrameChrome): void {
