@@ -6,6 +6,7 @@ import { clearExits, playExit } from './exit'
 import { useSheetDrag } from './sheetDrag'
 import { trapTab, useWide } from './stack'
 import { isolate, useOverlay } from './useOverlay'
+import { useOverlayRoot } from './overlayRoot'
 import { t } from '../../lib/i18n'
 
 export interface DialogProps {
@@ -37,7 +38,8 @@ export interface DialogProps {
    * visible above it and its body scrolling inside (lean-chrome D3, used by the start
    * guide). It slides up within the emphasis duration and only fades under reduced
    * motion. From 640 px up both are the same centred card, which fades and scales up.
-   * `palette` (the command bar, palette-quick-add D4): the full-screen sheet below 640 px;
+   * `palette` (the command bar, palette-quick-add D4): the full-screen sheet below 640 px, a
+   * column that ends above the on-screen keyboard and lets its content fill the height;
    * from 640 px a 40 rem card 12 vh from the top, without a visible title bar or body
    * padding, so the content brings its own field and footer; the close button sits at
    * the end of the first row, which leaves 2.5 rem for it.
@@ -74,7 +76,7 @@ const HEADER_PALETTE = 'sticky top-0 z-raised flex items-center gap-2 border-b b
 const HEADER_SIDE = 'flex items-center gap-1 border-b border-default ps-4 pe-1 pt-[var(--safe-top)]'
 const CARD = {
   center: 'h-fit min-h-full w-full bg-surface outline-none sm:surface-overlay sm:my-auto sm:min-h-0',
-  palette: 'h-fit min-h-full w-full bg-surface outline-none sm:surface-overlay sm:relative sm:mt-[12vh] sm:mb-auto sm:min-h-0 sm:overflow-hidden sm:max-w-[40rem]',
+  palette: 'h-fit min-h-full w-full bg-surface outline-none max-sm:flex max-sm:h-full max-sm:flex-col sm:h-fit sm:surface-overlay sm:relative sm:mt-[12vh] sm:mb-auto sm:min-h-0 sm:overflow-hidden sm:max-w-[40rem]',
   sheet: 'dialog-sheet mt-auto h-fit max-h-[66dvh] w-full overflow-y-auto overscroll-contain rounded-t-card border-t border-default bg-surface shadow-3 outline-none sm:surface-overlay sm:my-auto sm:max-h-none sm:overflow-visible sm:border-t-0',
   bottom: 'dialog-sheet mt-auto h-fit max-h-[80dvh] w-full overflow-y-auto overscroll-contain rounded-t-card border-t border-default bg-surface shadow-3 outline-none sm:max-w-2xl',
   side: 'flex h-full w-full flex-col bg-surface pe-safe max-sm:ps-safe shadow-3 outline-none sm:border-s sm:border-default',
@@ -107,7 +109,7 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
     return () => { if (motion === 'dialog') playExit(el, { closing: '.dialog-card', className: 'overlay-scrim-exit' }) }
   }, [motion, side])
   const tree = (
-    <div ref={root} className={`fixed z-overlay flex bg-scrim ${side ? 'inset-x-0 top-0 justify-end' : `inset-0 justify-center overflow-y-auto overscroll-contain px-safe sm:ps-[max(1rem,var(--safe-start))] sm:pe-[max(1rem,var(--safe-end))] sm:pt-4 ${placement === 'bottom' ? '' : 'sm:pb-[max(1rem,var(--safe-bottom))]'}`}`} style={side ? { bottom: 'var(--vv-bottom, 0px)' } : undefined} data-overlay-root {...isolate}
+    <div ref={root} className={`fixed z-overlay flex bg-scrim ${side ? 'inset-x-0 top-0 justify-end' : `inset-0 justify-center overflow-y-auto overscroll-contain px-safe sm:ps-[max(1rem,var(--safe-start))] sm:pe-[max(1rem,var(--safe-end))] sm:pt-4 ${placement === 'bottom' ? '' : 'sm:pb-[max(1rem,var(--safe-bottom))]'}`}`} style={side || placement === 'palette' ? { bottom: 'var(--vv-bottom, 0px)' } : undefined} data-overlay-root {...isolate}
       onClick={(e) => { if (dismissable && e.target === e.currentTarget) onClose() }}
       onKeyDown={(e) => { if (panel.current) trapTab(e, panel.current); e.stopPropagation() }}>
       <div ref={panel} role={role} aria-modal="true" aria-labelledby={label ? undefined : titleId} aria-label={label} tabIndex={-1} data-overlay="dialog" data-testid={testId} {...data}
@@ -118,14 +120,15 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
           {actions}
           <Button variant="ghost" size="sm" className="touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></Button>
         </div>
-        <div className={`${side ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3' : placement === 'palette' ? 'pb-[var(--safe-bottom)]' : 'p-4 pb-[max(1rem,var(--safe-bottom))]'} ${className}`} data-overlay-body>{children}</div>
+        <div className={`${side ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3' : placement === 'palette' ? 'pb-[var(--safe-bottom)] max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col' : 'p-4 pb-[max(1rem,var(--safe-bottom))]'} ${className}`} data-overlay-body>{children}</div>
         {footer && <div className="border-t border-default px-3 pb-[max(0.75rem,var(--safe-bottom))] pt-2">{footer}</div>}
       </div>
     </div>
   )
   // Rendered inline on the server (tests render to static markup), in a portal in the
   // browser so no ancestor's overflow or transform clips it.
-  return typeof document === 'undefined' ? tree : createPortal(tree, document.body)
+  const overlayRoot = useOverlayRoot()
+  return overlayRoot ? createPortal(tree, overlayRoot) : tree
 }
 
 /**

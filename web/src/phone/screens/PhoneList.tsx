@@ -4,9 +4,10 @@
 // tasks, groups, order, selection, drag and every write are the same; this file
 // draws it for a phone: the phone header, each list's own parts, the groups with the
 // phone row, the selection bar and the prompts. No add line: the add button adds.
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
-import type { Briefing } from '../../lib/briefing'
+import { takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
+import { withoutLate } from '../../lib/briefing'
 import { completedOpenKey, DONE_OPEN_KEY } from '../../lib/listGroups'
 import { LOGBOOK_PAGE } from '../../lib/logbook'
 import { canEditTasks, roleOf } from '../../lib/sharing'
@@ -42,15 +43,6 @@ import { WeekStrip } from '../components/WeekStrip'
 const NO_DONE = new Map<string, never[]>()
 const earlierActions = (ids: readonly string[]) => <EarlierActions ids={ids} compact />
 
-/**
- * Today's briefing on a phone, without what the Late card says (phone-calm D4): the late facts go,
- * and a briefing that had nothing else to say goes with them.
- */
-function withoutLate(b: Briefing | null): Briefing | null {
-  if (b?.mode !== 'today' || !b.facts.some((f) => f.kind === 'late')) return b
-  const facts = b.facts.filter((f) => f.kind !== 'late')
-  return facts.length ? { ...b, facts } : null
-}
 
 export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRoute; userId?: string; userRole?: AccountRole; onMenu: () => void }) {
   const s = useListScreen(route, userId, userRole)
@@ -58,6 +50,20 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
     selection, ticked, contextIds, inline, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, rowMenu, ownOrder, manual, drag, own, hiddenDone, showCompleted,
     completedNarrowed, currentProject, currentLabel, currentPlace, phoneActions, agenda } = s
   const coarse = useMediaQuery('(pointer: coarse)')
+  // The native Today's Select (native-today-android D5): this list starts selection mode.
+  const selectAsk = useSelectRequest()
+  useEffect(() => { if (selectAsk?.view === route.view) { setSelectMode(true); takeSelectRequest() } }, [selectAsk, route.view, setSelectMode])
+  // A native list's Move to project (native-lists-android D4): the row's actions, opened into the picker.
+  const pickerAsk = useRowPickerRequest()
+  const { setSelectedId, ui: listUi } = s
+  useEffect(() => {
+    if (!pickerAsk) return
+    takeRowPickerRequest()
+    setSelectedId(pickerAsk.id)
+    listUi.openActions(pickerAsk.picker)
+  }, [pickerAsk, setSelectedId, listUi])
+  // A native list over this one steps aside while it selects (native-today-android D5).
+  useEffect(() => { reportSelecting(selectMode ? route.view : null); return () => reportSelecting(null) }, [selectMode, route.view])
   const renderRow = useRowRenderer({
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board: false, manual, ownOrder: !!ownOrder, dayOrderIds: s.dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,

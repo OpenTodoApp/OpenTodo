@@ -156,6 +156,16 @@
         },
         "locked": {
           "type": "boolean"
+        },
+        "tabs": {
+          "description": "The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShellTab" },
+          "maxItems": 3
+        },
+        "encrypted": {
+          "description": "The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -167,7 +177,7 @@
       "x-since": 1
     },
     "ShellNavigated": {
-      "description": "The `navigated` event: the page's route, its title for the native frame, and whether Back stays in the app.",
+      "description": "The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn.",
       "type": "object",
       "properties": {
         "route": {
@@ -179,6 +189,25 @@
         },
         "canGoBack": {
           "type": "boolean"
+        },
+        "depth": {
+          "description": "0 for a list (a destination of the tab bar or the menu), more for a page pushed above one: a task, Settings and its pages.",
+          "type": "integer"
+        },
+        "step": {
+          "$ref": "#/$defs/ShellNavStep"
+        },
+        "painted": {
+          "description": "The route has drawn its first frame.",
+          "type": "boolean"
+        },
+        "launch": {
+          "description": "A launch of the app opens this route (the device's start view, or any list under Last used): the frame keeps its cold-start picture and view only of such a screen. Absent while unknown.",
+          "type": "boolean"
+        },
+        "list": {
+          "description": "The route is a list the `list` view draws (native-lists-android D5): Inbox, Upcoming, a project in its List layout, a label. Absent: it is not.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -187,13 +216,473 @@
       ],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellNavStep": {
+      "description": "How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace).",
+      "type": "string",
+      "enum": ["push", "pop", "replace"],
+      "x-since": 1
+    },
+    "ShellTab": {
+      "description": "A tab of the phone's tab bar.",
+      "type": "string",
+      "enum": ["inbox", "today", "upcoming", "search"],
+      "x-since": 1
+    },
+    "ShellTabPress": {
+      "description": "The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does.",
+      "type": "object",
+      "properties": {
+        "tab": { "$ref": "#/$defs/ShellTab" },
+        "hold": { "type": "boolean" }
+      },
+      "required": ["tab"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellNavigate": {
+      "description": "The `navigate` intent: open a route of the web app, a path as `navigated` reports it.",
+      "type": "object",
+      "properties": {
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["route"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellChrome": {
+      "description": "The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell \"Phone navigation\"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only.",
+      "type": "object",
+      "properties": {
+        "shown": { "type": "boolean" },
+        "minimised": { "type": "boolean" },
+        "add": { "type": "boolean" },
+        "addTask": { "description": "The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).", "type": "boolean" }
+      },
+      "required": ["shown", "minimised", "add"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFrame": {
+      "description": "The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change.",
+      "type": "object",
+      "properties": {
+        "setting": { "type": "boolean" },
+        "hosted": { "type": "boolean" },
+        "insetBottom": { "type": "integer" }
+      },
+      "required": ["setting", "hosted"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListTone": {
+      "description": "A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted.",
+      "type": "string",
+      "enum": ["accent", "danger", "muted"],
+      "x-since": 1
+    },
+    "ShellSheet": {
+      "description": "A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win).",
+      "type": "string",
+      "enum": ["date", "move", "display", "select", "win"],
+      "x-since": 1
+    },
+    "ShellTaskIntent": {
+      "description": "The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.",
+      "type": "object",
+      "properties": {
+        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "ids": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "maxItems": 1000 },
+        "date": { "description": "`reschedule`: the day, YYYY-MM-DD.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "priority": { "description": "`priority`: 1 (highest) to 4 (none).", "type": "integer" },
+        "section": { "description": "`reorder`: the section the row is dropped in; `fold`: the section folded or opened.", "type": "string", "maxLength": 200 },
+        "open": { "description": "`fold`: true opens the section, false folds it.", "type": "boolean" },
+        "route": { "description": "`fold`: the list's route, as the `list` view's subscribe gave it (absent: Today).", "type": "string", "maxLength": 2000 },
+        "before": { "description": "`reorder`: the row now above it, absent at the top.", "type": "string", "maxLength": 200 },
+        "after": { "description": "`reorder`: the row now below it, absent at the end.", "type": "string", "maxLength": 200 },
+        "sheet": { "$ref": "#/$defs/ShellSheet" },
+        "view": { "description": "`sheet`: the list the sheet is for (`display`, `select`).", "type": "string", "maxLength": 40 }
+      },
+      "required": ["action", "ids"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellUndo": {
+      "description": "The `undo` intent: the token an intent's answer gave.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 1, "maxLength": 100 }
+      },
+      "required": ["token"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellRowAction": {
+      "description": "An action a native row, section or menu offers: its label (and icon name from the web app's set), and the `task` intent it sends.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "label": { "type": "string", "maxLength": 200 },
+        "icon": { "type": "string", "maxLength": 60 },
+        "destructive": { "type": "boolean" },
+        "task": { "$ref": "#/$defs/ShellTaskIntent" }
+      },
+      "required": ["id", "label", "task"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellRowFact": {
+      "description": "One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "maxLength": 20 },
+        "text": { "type": "string", "maxLength": 300 },
+        "tone": { "$ref": "#/$defs/ShellListTone" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "required": ["kind", "text"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellRowView": {
+      "description": "A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 2000 },
+        "done": { "type": "boolean" },
+        "priority": { "type": "integer" },
+        "depth": { "type": "integer" },
+        "contextual": { "type": "boolean" },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 5 },
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
+        "route": { "type": "string", "maxLength": 2000 },
+        "a11y": { "type": "string", "maxLength": 3000 }
+      },
+      "required": ["id", "title", "done", "priority", "facts", "actions", "route", "a11y"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListSection": {
+      "description": "A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 300 },
+        "count": { "type": "integer" },
+        "a11y": { "description": "The heading as a screen reader reads it: its title and its count in words (\"Thursday, Dec 10, 3 open tasks\").", "type": "string", "maxLength": 400 },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/ShellRowView" }, "maxItems": 200 },
+        "more": { "type": "integer" },
+        "folded": { "type": "boolean" },
+        "reorderable": { "type": "boolean" },
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
+        "actionsLabel": { "description": "With several actions, the name of the one button that opens them as a menu (Earlier's \"Reschedule\"); without it each action is its own button.", "type": "string", "maxLength": 60 },
+        "tone": { "$ref": "#/$defs/ShellListTone" },
+        "hint": { "type": "string", "maxLength": 300 },
+        "events": { "description": "Upcoming's day: the calendar's events of that day while they are shown, drawn above its rows.", "type": "array", "items": { "$ref": "#/$defs/ShellListEvent" }, "maxItems": 6 }
+      },
+      "required": ["id", "rows", "reorderable"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListTile": {
+      "description": "A tile under the list's title (Today at a glance): its kind (`next`, `done`, `late`), label, figure and words; `done` of `total` draws the ring; it opens a route or scrolls to a section.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "maxLength": 20 },
+        "label": { "type": "string", "maxLength": 100 },
+        "value": { "type": "string", "maxLength": 100 },
+        "detail": { "type": "string", "maxLength": 500 },
+        "note": { "description": "A short line under the figure: Up next's \"in 47m\", Done today's \"2 left\".", "type": "string", "maxLength": 100 },
+        "done": { "type": "integer" },
+        "total": { "type": "integer" },
+        "route": { "type": "string", "maxLength": 2000 },
+        "section": { "type": "string", "maxLength": 200 },
+        "a11y": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["kind", "label", "value", "a11y"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListCard": {
+      "description": "A part of the list that stays web (native-today-android D4): its kind (`briefing`, `agenda`, `habits`, `away`, `close-day`, `totals`, `log-win`; an unknown one is drawn plain), title, summary and tone, above the sections or below them (`end`), and the route it opens.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 300 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "tone": { "$ref": "#/$defs/ShellListTone" },
+        "end": { "type": "boolean" },
+        "route": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["kind", "title"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListEmpty": {
+      "description": "What an empty list says.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 300 },
+        "body": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["title"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellCovered": {
+      "description": "The `covered` event (native-today-android D5): the page shows something over its list (a sheet, a dialog, a menu, the drawer, or the list in selection mode), so a native screen standing in for the list steps aside until it is uncovered.",
+      "type": "object",
+      "properties": {
+        "covered": { "type": "boolean" }
+      },
+      "required": ["covered"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListWords": {
+      "description": "The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing.",
+      "type": "object",
+      "properties": {
+        "undo": { "type": "string", "maxLength": 60 },
+        "menu": { "type": "string", "maxLength": 60 },
+        "more": { "description": "The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.", "type": "string", "maxLength": 120 },
+        "syncing": { "type": "string", "maxLength": 60 },
+        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 }
+      },
+      "required": ["undo", "menu", "more", "syncing"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListView": {
+      "description": "A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it.",
+      "type": "object",
+      "properties": {
+        "view": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 300 },
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "menu": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
+        "tiles": { "type": "array", "items": { "$ref": "#/$defs/ShellListTile" }, "maxItems": 4 },
+        "cards": { "type": "array", "items": { "$ref": "#/$defs/ShellListCard" }, "maxItems": 10 },
+        "sections": { "type": "array", "items": { "$ref": "#/$defs/ShellListSection" }, "maxItems": 60 },
+        "empty": { "$ref": "#/$defs/ShellListEmpty" },
+        "words": { "$ref": "#/$defs/ShellListWords" },
+        "locked": { "type": "boolean" },
+        "hue": { "description": "The list's own colour (a project's or a label's), for the light behind its title; absent: the accent.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "strip": { "description": "Upcoming's week (`phone-ui` \"Upcoming's week\"): the next seven days from tomorrow.", "type": "array", "items": { "$ref": "#/$defs/ShellListStripDay" }, "maxItems": 7 },
+        "native": { "description": "false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows.", "type": "boolean" }
+      },
+      "required": ["view", "title", "menu", "tiles", "cards", "sections", "words", "locked"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListStripDay": {
+      "description": "A day of Upcoming's week: the section it scrolls to, its short weekday and date, its number of tasks (none: drawn, not offered) and its name for assistive technology.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "maxLength": 20 },
+        "day": { "type": "string", "maxLength": 20 },
+        "count": { "type": "integer" },
+        "a11y": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "label", "day", "count", "a11y"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListEvent": {
+      "description": "A calendar event in a list: its title and when, in the person's format (\"All day\", \"09:00–10:00\").",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 300 },
+        "when": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["title", "when"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellListRef": {
+      "description": "Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`).",
+      "type": "object",
+      "properties": {
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["route"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddRange": {
+      "description": "A part of a quick-add line, by character offsets (UTF-16, as the field counts them).",
+      "type": "object",
+      "properties": {
+        "start": { "type": "integer" },
+        "end": { "type": "integer" }
+      },
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddLine": {
+      "description": "The native quick-add sheet's line (native-quick-add D1): its text, the caret, the route of the list it was opened over (for that list's defaults) and the parts whose chips the person dismissed, kept as words.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 4000 },
+        "caret": { "type": "integer" },
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "dismissed": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddRange" }, "maxItems": 50 }
+      },
+      "required": ["text", "route"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddSpan": {
+      "description": "Words of the line the parse understood, tinted in the field; `kind` is the attribute (due, project, label, priority…).",
+      "type": "object",
+      "properties": {
+        "start": { "type": "integer" },
+        "end": { "type": "integer" },
+        "kind": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["start", "end", "kind"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddChip": {
+      "description": "One understood attribute under the field, in the web sheet's order: its words, its field's name for a screen reader, the parts of the line it came from (dismissing adds them to the line's `dismissed`) and the dismiss button's name.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "kind": { "type": "string", "maxLength": 20 },
+        "text": { "type": "string", "maxLength": 300 },
+        "field": { "type": "string", "maxLength": 60 },
+        "spans": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddRange" }, "maxItems": 10 },
+        "dismiss": { "type": "string", "maxLength": 400 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "required": ["key", "kind", "text", "field", "spans", "dismiss"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddMiss": {
+      "description": "A token the parse could not place (a project no one has), with why it stays in the title.",
+      "type": "object",
+      "properties": {
+        "start": { "type": "integer" },
+        "end": { "type": "integer" },
+        "text": { "type": "string", "maxLength": 400 }
+      },
+      "required": ["start", "end", "text"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddOption": {
+      "description": "A choice of a tool or a dashed date chip. Choosing it either puts `insert` in place of its tool's `range`, the caret after it, or makes `line` the whole line with the caret at `caret`. The sheet does nothing else with it.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "maxLength": 300 },
+        "insert": { "type": "string", "maxLength": 400 },
+        "line": { "type": "string", "maxLength": 4000 },
+        "caret": { "type": "integer" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddToolId": {
+      "description": "Which tool: the date menu, priority, project or label.",
+      "type": "string",
+      "enum": ["date", "priority", "project", "label"],
+      "x-since": 1
+    },
+    "ShellQuickAddTool": {
+      "description": "A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ShellQuickAddToolId" },
+        "label": { "type": "string", "maxLength": 60 },
+        "range": { "$ref": "#/$defs/ShellQuickAddRange" },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddOption" }, "maxItems": 500 }
+      },
+      "required": ["id", "label", "options"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddWords": {
+      "description": "The native sheet's words that no part carries.",
+      "type": "object",
+      "properties": {
+        "placeholder": { "type": "string", "maxLength": 200 },
+        "send": { "type": "string", "maxLength": 60 },
+        "more": { "type": "string", "maxLength": 60 },
+        "understood": { "type": "string", "maxLength": 60 },
+        "tools": { "type": "string", "maxLength": 60 },
+        "close": { "type": "string", "maxLength": 60 },
+        "undo": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["placeholder", "send", "more", "understood", "tools", "close", "undo"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddPreview": {
+      "description": "The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead.",
+      "type": "object",
+      "properties": {
+        "parsing": { "type": "boolean" },
+        "locked": { "type": "boolean" },
+        "spans": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddSpan" }, "maxItems": 60 },
+        "chips": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddChip" }, "maxItems": 30 },
+        "unmatched": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddMiss" }, "maxItems": 20 },
+        "dates": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddOption" }, "maxItems": 6 },
+        "tools": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddTool" }, "maxItems": 4 },
+        "words": { "$ref": "#/$defs/ShellQuickAddWords" }
+      },
+      "required": ["parsing", "locked", "spans", "chips", "unmatched", "dates", "tools", "words"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAdd": {
+      "description": "The `quick-add` intent (native-quick-add D2): adds the line, or each of `lines` (pasted), as the web sheet adds it. With `open`, adds nothing and opens the web sheet with the line instead (More options).",
+      "type": "object",
+      "properties": {
+        "line": { "$ref": "#/$defs/ShellQuickAddLine" },
+        "lines": { "type": "array", "items": { "type": "string", "maxLength": 4000 }, "maxItems": 100 },
+        "open": { "type": "boolean" }
+      },
+      "required": ["line"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFrameSetting": {
+      "description": "The `frame-setting` event: the person turned Native screens on or off in Settings.",
+      "type": "object",
+      "properties": {
+        "on": { "type": "boolean" }
+      },
+      "required": ["on"],
+      "additionalProperties": false,
+      "x-since": 1
     }
   },
   "x-channel": {
     "views": {
-      "counts": { "since": 1, "data": "ShellCounts" }
+      "counts": { "since": 1, "data": "ShellCounts" },
+      "today": { "since": 1, "data": "ShellListView" },
+      "list": { "since": 1, "args": "ShellListRef", "data": "ShellListView" },
+      "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" }
     },
-    "intents": {},
+    "intents": {
+      "navigate": { "since": 1, "args": "ShellNavigate", "data": "ShellIntentResult" },
+      "back": { "since": 1, "data": "ShellIntentResult" },
+      "tab": { "since": 1, "args": "ShellTabPress", "data": "ShellIntentResult" },
+      "open-drawer": { "since": 1, "data": "ShellIntentResult" },
+      "open-quick-add": { "since": 1, "data": "ShellIntentResult" },
+      "sync": { "since": 1, "data": "ShellIntentResult" },
+      "task": { "since": 1, "args": "ShellTaskIntent", "data": "ShellIntentResult" },
+      "undo": { "since": 1, "args": "ShellUndo", "data": "ShellIntentResult" },
+      "quick-add": { "since": 1, "args": "ShellQuickAdd", "data": "ShellIntentResult" }
+    },
     "events": {
       "ready": { "since": 1, "from": "page" },
       "locked": { "since": 1, "from": "page" },
@@ -201,9 +690,13 @@
       "signed-out": { "since": 1, "from": "page" },
       "navigated": { "since": 1, "from": "page", "data": "ShellNavigated" },
       "server-upgraded": { "since": 1, "from": "page" },
+      "chrome": { "since": 1, "from": "page", "data": "ShellChrome" },
+      "frame-setting": { "since": 1, "from": "page", "data": "ShellFrameSetting" },
+      "covered": { "since": 1, "from": "page", "data": "ShellCovered" },
       "visible": { "since": 1, "from": "shell" },
       "hidden": { "since": 1, "from": "shell" },
-      "memory-low": { "since": 1, "from": "shell" }
+      "memory-low": { "since": 1, "from": "shell" },
+      "frame": { "since": 1, "from": "shell", "data": "ShellFrame" }
     }
   }
 }

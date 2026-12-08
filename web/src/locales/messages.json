@@ -3494,6 +3494,9 @@
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Facets.tsx"
   ],
+  "Choose how P1 and P2 look in task lists and details.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Choose how many times, from 1 to {max}.": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -6905,6 +6908,9 @@
   "Files to attach": [
     "web/src/app/quickadd/PendingFiles.tsx"
   ],
+  "Filled": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Filter": [
     "web/src/app/FeedView.tsx",
     "web/src/app/task-list/ListFilter.tsx",
@@ -7614,7 +7620,7 @@
   "Go to Habits": [
     "web/src/app/palette/registry.ts"
   ],
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": [
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": [
     "web/src/lib/shortcuts.ts"
   ],
   "Go to Inbox": [
@@ -7805,7 +7811,8 @@
   "Graduated": [
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitSection.tsx",
-    "web/src/app/habits/HabitsScreen.tsx"
+    "web/src/app/habits/HabitsScreen.tsx",
+    "web/src/app/habits/HabitsSidebar.tsx"
   ],
   "Graph": [
     "web/src/app/Sidebar.tsx",
@@ -7948,20 +7955,20 @@
     "web/src/lib/habitActions.ts"
   ],
   "Habits": [
-    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/SpaceSwitch.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/method/HowYouWorkSection.tsx",
     "web/src/app/review/ReviewHabits.tsx",
-    "web/src/app/sidebarDestinations.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
-  "Habits is in the sidebar under More.": [
+  "Habits has its own space in the sidebar.": [
     "web/src/app/method/HowYouWorkSection.tsx"
   ],
   "Habits is off": [
@@ -9061,6 +9068,9 @@
   ],
   "Keep away from AI assistants": [
     "web/src/app/AgentAccessRow.tsx"
+  ],
+  "Keep completed tasks in place": [
+    "web/src/app/ProjectHeader.tsx"
   ],
   "Keep editing": [
     "web/src/app/themes/ThemeEditor.tsx"
@@ -10847,6 +10857,10 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Native channel": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Native screens (beta)": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Natural-language parsing, its languages and the date order": [
@@ -13403,6 +13417,9 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/editor/NoteOutline.tsx"
   ],
+  "Outline only": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Outlook was not connected: Microsoft did not complete the sign-in. Try again.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
@@ -14081,6 +14098,10 @@
   ],
   "Priority 4": [
     "web/src/app/themes/tokenNames.ts"
+  ],
+  "Priority circles": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Priority is {name}": [
     "web/src/app/filter/conditionText.ts"
@@ -18530,6 +18551,9 @@
   "The app could not show a notification. Allow notifications for OpenTodo in the iPhone's Settings.": [
     "web/src/app/ShellNotifications.tsx"
   ],
+  "The app draws the tab bar and page transitions itself, on this device.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "The app showed a test notification on this device.": [
     "web/src/app/ShellNotifications.tsx"
   ],
@@ -19752,6 +19776,9 @@
   "This change would move the item out of its project’s sharing.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This confirmation link has expired or was already used.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This confirmation link is no longer valid.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -19899,7 +19926,7 @@
   "This form is no longer available.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "This form needs email confirmation, which this server does not offer yet.": [
+  "This form needs email confirmation, which this server can’t send.": [
     "web/src/lib/i18n/errors.ts"
   ],
   "This habit no longer exists.": [
@@ -21495,6 +21522,7 @@
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
+    "web/src/app/habits/HabitsSidebar.tsx",
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
@@ -25592,6 +25620,12 @@
   "{from} to {to}": [
     "web/src/app/routines/words.tsx"
   ],
+  "{habit}, done today": [
+    "web/src/app/habits/HabitsSidebar.tsx"
+  ],
+  "{habit}, due today": [
+    "web/src/app/habits/HabitsSidebar.tsx"
+  ],
   "{hostOf} · used {relativeTime}": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -26388,9 +26422,6 @@
   "{n, plural, one {Show # more} other {Show # more}}": [
     "web/src/app/review/StatsDetail.tsx",
     "web/src/app/review/StatsView.tsx"
-  ],
-  "{n, plural, one {Start # minute} other {Start # minutes}}": [
-    "web/src/app/focus/FocusParts.tsx"
   ],
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": [
     "web/src/app/routines/RoutineEditor.tsx"

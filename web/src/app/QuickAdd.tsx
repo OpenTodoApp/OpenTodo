@@ -121,7 +121,7 @@ export function useAssignable(projects: readonly ProjectRef[]): MemberRef[] {
 }
 
 /** The parse options of a line typed now, or null while parsing is off. */
-function useParseContext(settings: QuickAddSettings, projects: readonly ProjectRef[], projectId: string | null, members: readonly MemberRef[]): () => Omit<ParseContext, 'dismissed'> | null {
+export function useParseContext(settings: QuickAddSettings, projects: readonly ProjectRef[], projectId: string | null, members: readonly MemberRef[]): () => Omit<ParseContext, 'dismissed'> | null {
   // The user's date format fills the automatic numeric order, and their first day of
   // the week decides "next week" (date-time-preferences D5, D6).
   const { prefs: dtPrefs, resolved } = useDateTimeFormat()
@@ -179,6 +179,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   projectId?: string | null
   /** Prefilled line (the capture screen proposes the shared page's title); parsed like typed text. */
   initialValue?: string
+  /** Parts of the initial line kept as words (a native sheet's dismissed chips, native-quick-add D3). */
+  initialDismissed?: readonly Span[]
   /** Form id, so a button elsewhere can submit it with `form=`. */
   formId?: string
   /** Hide the `q` shortcut hint (it does not apply outside the task views). */
@@ -206,7 +208,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   choices?: { items: readonly NextChoice[]; onPick: (choice: NextChoice) => void }
   /** Whether pasted files wait under the field and are attached to the new task (quick-add-files); off where the screen lists files itself. */
   pasteFiles?: boolean
-}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true }, ref) {
+}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true }, ref) {
   // The `q` badge is printed only while "Show shortcut hints" is on (keyboard-shortcuts).
   const hints = useShortcutHints()
   const [value, setValue] = useState(initialValue ?? '')
@@ -223,7 +225,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   const notesField = useNotesField(inputRef)
   const { notes } = notesField
   const notesAllowed = notesOn && layout !== 'palette'
-  const [dismissed, setDismissed] = useState<Span[]>([])
+  const [dismissed, setDismissed] = useState<Span[]>(() => [...(initialDismissed ?? [])])
   const [highlight, setHighlight] = useState<number | null>(null)
   const [settings, setSettings] = useState(loadQuickAddSettings)
   useEffect(() => onQuickAddSettingsChange(() => setSettings(loadQuickAddSettings())), [])

@@ -7,8 +7,8 @@ object Contract {
     /** mobile/contract/VERSION: what the shell reports as `schema`. */
     const val VERSION = 1
 
-    val VIEWS: Set<String> = setOf("counts")
-    val INTENTS: Set<String> = setOf()
-    val PAGE_EVENTS: Set<String> = setOf("ready", "locked", "unlocked", "signed-out", "navigated", "server-upgraded", "theme")
-    val SHELL_EVENTS: Set<String> = setOf("visible", "hidden", "memory-low")
+    val VIEWS: Set<String> = setOf("counts", "today", "list", "quick-add")
+    val INTENTS: Set<String> = setOf("navigate", "back", "tab", "open-drawer", "open-quick-add", "sync", "task", "undo", "quick-add")
+    val PAGE_EVENTS: Set<String> = setOf("ready", "locked", "unlocked", "signed-out", "navigated", "server-upgraded", "chrome", "frame-setting", "covered", "theme")
+    val SHELL_EVENTS: Set<String> = setOf("visible", "hidden", "memory-low", "frame")
 }

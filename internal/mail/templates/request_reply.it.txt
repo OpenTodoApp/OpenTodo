@@ -1,0 +1,11 @@
+Nuova risposta alla tua richiesta: {{.Title}}
+
+Il team di {{.Origin}} ha risposto alla tua richiesta «{{.Title}}»:
+
+{{.Text}}
+
+Per rispondere, apri la pagina della richiesta:
+
+{{.Link}}
+
+Il link non scade. Le risposte a questo messaggio non vengono lette.

@@ -884,3 +884,93 @@ Over bridge version 2 the web app SHALL send the shell the resolved colour roles
 #### Scenario: An older shell
 - **WHEN** the web app adds a colour role that the shell's contract version does not know
 - **THEN** the role is not sent to that shell, and the shell draws with the roles it knows
+
+### Requirement: Hosted pages and navigation messages
+A shell that draws a native frame SHALL list the capability `frame` and SHALL tell the web app over bridge version 2 that it draws the tab bar and Back, with the space its bar takes at the bottom. The web app, hosted this way, SHALL report every route change with the page's title, its depth (0 for a destination of the tab bar or the menu, more for deeper pages), how it was reached (a new page, a step back or a replacement), whether it can go back and whether the page has drawn, and what the tab bar shows: the bar at all, minimised by the page's scroll, and the add button. The shell SHALL be able to ask the web app to open a route, go back, act on a tap or hold of a tab, open the menu drawer and open quick add. Only the shell decides where Back goes. The web app SHALL NOT change its history on its own while hosted, except by following a link the person tapped, which it reports. Titles follow the encrypted-account rule. These messages carry no task data and add no synced data.
+
+#### Scenario: A link inside a page
+- **WHEN** the person taps a project's name inside a hosted task page
+- **THEN** the web app opens the project and reports it as a new page, and the shell pushes a screen for it
+
+#### Scenario: Back from the shell
+- **WHEN** the shell asks the web app to go back from a task opened from Upcoming
+- **THEN** the web app shows Upcoming and reports it as a step back with depth 0
+
+#### Scenario: Locked account
+- **WHEN** an encrypted account, locked or not, has a task page open
+- **THEN** the report carries no title, so the task's title never reaches the shell
+
+### Requirement: The shell keeps the last screen for a quick start
+A shell with the native frame SHALL keep an image of the last root screen and the last tab counts on the device, and SHALL draw them on a cold start until the web app reports that its page has drawn. For an encrypted account, the shell SHALL NOT keep or show such an image while the account is locked, and SHALL delete it on sign-out, server change and lock. The image never leaves the device and is never synced.
+
+#### Scenario: Cold start
+- **WHEN** the person opens the app after it was closed, with Native screens on
+- **THEN** the tab bar and the last Today appear at once, and the live page replaces them without a jump once it has drawn
+
+#### Scenario: Locked account
+- **WHEN** the app starts with the encrypted account locked
+- **THEN** no image of the last screen is shown, and the unlock screen appears
+
+### Requirement: Today view and task intents over the bridge
+Over bridge version 2 the web app SHALL provide a `today` view that lists exactly what the phone Today lists, each row with the facts (the phone row's details, each with its tone), priority, actions and accessible name the phone row has, the tiles, the cards and the menu, computed from the device's local data. It SHALL accept the task intents complete, reopen, reschedule (one task or a group, to the phone's choices or a date), clear the date, set priority, delete, reorder within a section where the phone allows it, open a web sheet over the surface (the date sheet, selection) and undo, and SHALL apply each through the same operations as the phone's action, with its undo entry and message. A task that no longer exists SHALL be refused with `not-found`. While an encrypted account is locked, the view SHALL carry its title only (the `counts` view carries the counts) and intents SHALL be refused with `locked`. Offline, intents are stored as operations and synced with the next sync, converging through the op log.
+
+#### Scenario: Same content
+- **WHEN** the seeded test day is open in the web Today and the `today` view is computed at the same moment
+- **THEN** both list the same tasks in the same groups and order, with the same details
+
+#### Scenario: Deleted elsewhere
+- **WHEN** the shell sends complete for a task another device deleted and the phone synced
+- **THEN** the answer is `not-found`, and the next view no longer lists the task
+
+#### Scenario: Locked
+- **WHEN** the account is locked and the shell sends complete
+- **THEN** the answer is `locked`, and nothing changes
+
+### Requirement: Android debug builds install side by side with the release app
+The Android `debug` build type SHALL use the `.debug` application ID suffix (`app.opentodo.debug`) and a distinct launcher label (`OpenTodo Debug`) so contributors can install and test debug builds alongside the signed `app.opentodo` release app without affecting offline data or sync state of the release app.
+
+#### Scenario: Installing a debug APK on a phone with the release app
+- **WHEN** a contributor installs the `debug` APK on a device that already has `app.opentodo` installed
+- **THEN** Android installs `app.opentodo.debug` alongside `app.opentodo` with its own isolated storage and launcher icon, leaving the release app's offline tasks and sync state untouched
+
+#### Scenario: Release APK remains unchanged
+- **WHEN** the `release` APK is built
+- **THEN** its application ID remains `app.opentodo`, with `vcsInfo.include = false` and no debug overrides bundled
+
+### Requirement: List view over the bridge
+Over bridge version 2 the web app SHALL provide a `list` view for a list's route (Inbox, Upcoming, a project, a label) that lists exactly what the phone list for that route lists, in the same shape as the `today` view: each row with the phone row's facts, priority, actions and accessible name, the sections with their headings, counts (also in words, for a screen reader) and folds, the cards for the parts that stay web, the menu, and for Upcoming the week of days with their counts and each day's events. The page's `navigated` event SHALL say whether its route is a list the view draws, SHALL not be sent for the root while the launch's start view still opens, and a route it does not draw SHALL give the title alone. The `task` intent SHALL also fold and unfold a section, storing the fold where the web list stores it, and SHALL open the web project picker for one task. Locked accounts, deleted tasks and offline changes follow the `today` view's rules.
+
+#### Scenario: Same content
+- **WHEN** a project with two sections, one folded, is open in the web list and its `list` view is computed at the same moment
+- **THEN** both list the same tasks in the same sections and order, with the same details, and the folded section is folded in both
+
+#### Scenario: A fold the web list keeps
+- **WHEN** the person folds a project's section in the native list, then turns Native screens off and opens the project
+- **THEN** the web list shows the section folded, as a fold made in the web list on that device would be
+
+#### Scenario: A board
+- **WHEN** the person switches a project from List to Board while its native list is shown
+- **THEN** the page reports the route is not a native list, and the web board shows
+
+### Requirement: Quick add over the bridge
+Over bridge version 2 the web app SHALL provide a `quick-add` view, asked as a one-shot query with the line (text, caret, the list's route, dismissed spans). It SHALL answer from the web sheet's own parse with:
+- the recognised spans;
+- the chips with their words;
+- the unmatched tokens;
+- the dashed date chips;
+- the tools' options, each with what it puts in the line: a token, or the line with its new date words;
+- whether parsing is on.
+
+A `quick-add` intent SHALL add the line, or several pasted lines, as the web sheet adds them: the same parse, the same list defaults, created through the app's operations, answered with Undo. The `chrome` event SHALL say whether the add button adds a task. A locked account SHALL answer the view as locked.
+
+#### Scenario: Same chips
+- **WHEN** the native sheet asks the view for "Call Sam tomorrow 9 p1 #Home"
+- **THEN** the answer's chips and spans are those the web sheet shows for the same line at the same moment
+
+#### Scenario: Same task, offline
+- **WHEN** the phone is offline and the person sends "Call Sam tomorrow 9 p1 #Home" from the native sheet over the Inbox
+- **THEN** the task is created locally with that title, date, time, priority and project, Undo is offered, and the laptop shows it after the next sync
+
+#### Scenario: A dismissed chip
+- **WHEN** the person dismisses the date chip of "Read Friday's notes" and sends
+- **THEN** the task's title is "Read Friday's notes" and it has no date

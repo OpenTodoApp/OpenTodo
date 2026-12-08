@@ -1,0 +1,9 @@
+Anfrage erhalten
+
+Dies ist eine Bestätigung von OpenTodo.
+
+Das Team auf {{.Origin}} hat deine Anfrage „{{.Title}}“ erhalten. Verfolge sie und antworte dem Team auf ihrer Seite:
+
+{{.Link}}
+
+Der Link läuft nicht ab. Behalte ihn für dich: Wer ihn hat, kann die Anfrage lesen und antworten.

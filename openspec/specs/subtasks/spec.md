@@ -17,7 +17,7 @@ A task MAY reference a parent task through the existing `parent_id` field, to an
 - **THEN** the subtask is shown at the top level of its project until the parent arrives, then nests beneath it, with no operation written
 
 ### Requirement: Create subtasks
-The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). A new subtask SHALL inherit the parent's project, default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline; one made from a checked line SHALL be created completed.
+The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). `a` SHALL open the add-subtask line under the selected writable row in the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, whether selection came from a qualifying click, `j`/`k` or the arrow keys. This applies with either task-opening preference (`task-list-presentation` "A click selects the row, a second click edits its title"). `a` typed while a title or another field is being edited SHALL stay text in that field. A new subtask SHALL inherit the parent's project, default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline. It synchronizes when the device reconnects and converges through the existing creation operation. One made from a checked line SHALL be created completed.
 
 #### Scenario: Add from the detail panel
 - **WHEN** the user types "Book hotel" in the "Add subtask" input of "Plan trip" and presses Enter
@@ -26,6 +26,14 @@ The user SHALL be able to add a subtask from an "Add subtask" input in the paren
 #### Scenario: Add from the keyboard offline
 - **WHEN** the device is offline, "Plan trip" is selected and the user presses `a`, types a title and presses Enter
 - **THEN** the subtask is shown under "Plan trip", survives a reload and is uploaded when the network returns
+
+#### Scenario: Click, then a
+- **WHEN** the user clicks the title of "Plan trip" in Today with a mouse on a 1280 px screen and presses `a`, with the task page preference, and again with the side panel, and again in a project and in the Inbox
+- **THEN** each time the add-subtask line opens under "Plan trip", and the title of "Plan trip" is unchanged
+
+#### Scenario: Typing in the title
+- **WHEN** the user is editing the title of "Plan trip" in place and types `a`
+- **THEN** the letter is added to the title and no add-subtask line opens
 
 #### Scenario: Add from the row menu
 - **WHEN** the user presses and holds "Plan trip" on a phone, chooses Add subtask, types "Book hotel" and sends it

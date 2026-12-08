@@ -39,8 +39,9 @@ android {
         buildConfigField("boolean", "PLAY_BUILD", playBuild.toString())
     }
 
-    // The bridge contract's shared fixtures (mobile/contract/fixtures), read by the JVM tests as fixtures/<name>.
+    // The bridge contract's shared fixtures (mobile/contract/fixtures), read by the JVM and the instrumented tests as fixtures/<name>.
     sourceSets.getByName("test").resources.srcDir("../../contract")
+    sourceSets.getByName("androidTest").resources.srcDir("../../contract")
 
     // Only the Play build overlays the release manifest (tools:node="remove" on the location permissions).
     if (playBuild) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
@@ -63,6 +64,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
             vcsInfo.include = false
+        }
+        debug {
+            // Side-by-side debug install alongside the signed release app (app.opentodo).
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
     }
 

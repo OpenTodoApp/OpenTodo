@@ -1,0 +1,7 @@
+Pedido resolvido: {{.Title}}
+
+A equipa de {{.Origin}} marcou o seu pedido "{{.Title}}" como resolvido. Se faltar alguma coisa, responda na página dele dentro de 14 dias e ele volta a abrir:
+
+{{.Link}}
+
+O link não expira.

@@ -115,6 +115,7 @@
                   "calendar_unreachable",
                   "channels_disabled",
                   "clock_skew",
+                  "confirmation_invalid",
                   "confirmation_mismatch",
                   "confirmation_unavailable",
                   "conflict",
@@ -11335,6 +11336,88 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/forms/confirm": {
+      "post": {
+        "description": "`{secret}` from the mailed confirmation link, which finds its form → 201 as `submit`; the request is created once\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postFormsConfirm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "secret": "example-secret"
+              },
+              "schema": {
+                "properties": {
+                  "secret": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "secret"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "confirmEmail": false,
+                  "confirmation": "example",
+                  "emailed": false,
+                  "pageLink": "example",
+                  "redirectUrl": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
+                    "confirmation": {
+                      "type": "string"
+                    },
+                    "emailed": {
+                      "type": "boolean"
+                    },
+                    "pageLink": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "confirmEmail",
+                    "confirmation",
+                    "emailed",
+                    "pageLink",
+                    "redirectUrl"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Forms confirm",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
     "/api/v1/forms/{id}/link": {
       "delete": {
         "description": "revoke → 204\n\nRefuses read and agent tokens.",
@@ -11550,6 +11633,13 @@
                   "fields": [
                     {}
                   ],
+                  "files": {
+                    "maxFileBytes": 1,
+                    "maxFiles": 1,
+                    "types": [
+                      "example"
+                    ]
+                  },
                   "honeypot": "example",
                   "name": "Ada",
                   "stamp": "example"
@@ -11568,6 +11658,31 @@
                       },
                       "type": "array"
                     },
+                    "files": {
+                      "properties": {
+                        "maxFileBytes": {
+                          "type": "number"
+                        },
+                        "maxFiles": {
+                          "type": "number"
+                        },
+                        "types": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "maxFileBytes",
+                        "maxFiles",
+                        "types"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
                     "honeypot": {
                       "type": "string"
                     },
@@ -11582,6 +11697,7 @@
                     "attachments",
                     "confirmEmail",
                     "fields",
+                    "files",
                     "honeypot",
                     "name",
                     "stamp"
@@ -11606,7 +11722,7 @@
     },
     "/api/v1/forms/{token}/submit": {
       "post": {
-        "description": "the visitor's values as a form body → 201 `{confirmation, redirectUrl, pageLink}`\n\nNo authentication.",
+        "description": "the visitor's values (and files) as a form body → 201 `{confirmation, redirectUrl, pageLink, emailed, confirmEmail}`, or 202 when the form needs email confirmation\n\nNo authentication.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -11626,14 +11742,22 @@
             "content": {
               "application/json": {
                 "example": {
+                  "confirmEmail": false,
                   "confirmation": "example",
+                  "emailed": false,
                   "pageLink": "example",
                   "redirectUrl": "https://todo.example.com/"
                 },
                 "schema": {
                   "properties": {
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
                     "confirmation": {
                       "type": "string"
+                    },
+                    "emailed": {
+                      "type": "boolean"
                     },
                     "pageLink": {
                       "type": "string"
@@ -11643,7 +11767,9 @@
                     }
                   },
                   "required": [
+                    "confirmEmail",
                     "confirmation",
+                    "emailed",
                     "pageLink",
                     "redirectUrl"
                   ],
@@ -11652,6 +11778,47 @@
               }
             },
             "description": "Created"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "confirmEmail": false,
+                  "confirmation": "example",
+                  "emailed": false,
+                  "pageLink": "example",
+                  "redirectUrl": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "confirmEmail": {
+                      "type": "boolean"
+                    },
+                    "confirmation": {
+                      "type": "string"
+                    },
+                    "emailed": {
+                      "type": "boolean"
+                    },
+                    "pageLink": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "confirmEmail",
+                    "confirmation",
+                    "emailed",
+                    "pageLink",
+                    "redirectUrl"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Accepted"
           },
           "4XX": {
             "$ref": "#/components/responses/Error"
@@ -16761,7 +16928,7 @@
     },
     "/api/v1/me": {
       "get": {
-        "description": "`{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](https://open-todo.app/docs/api/#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](https://open-todo.app/docs/api/#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](https://open-todo.app/docs/day-parts/) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](https://open-todo.app/docs/time-sectors/) switch, so a client can read quick-add lines like the app; `keep_open_subtasks` is true when the account [keeps open subtasks](https://open-todo.app/docs/keep-open-subtasks/), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](https://open-todo.app/docs/today-limit/) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field",
+        "description": "`{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](https://open-todo.app/docs/api/#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](https://open-todo.app/docs/api/#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](https://open-todo.app/docs/day-parts/) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](https://open-todo.app/docs/time-sectors/) switch, so a client can read quick-add lines like the app; `time_format` is the account's [time format](https://open-todo.app/docs/settings-app/#date-and-time), `\"12h\"`, `\"24h\"` or `\"system\"` (follow the language; also when never chosen), so a client shows times like the app; `keep_open_subtasks` is true when the account [keeps open subtasks](https://open-todo.app/docs/keep-open-subtasks/), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](https://open-todo.app/docs/today-limit/) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -16813,6 +16980,7 @@
                   "speech": {
                     "connected": false
                   },
+                  "time_format": "system",
                   "time_sectors": false,
                   "user": {
                     "createdAt": 1794906000002,
@@ -16967,6 +17135,9 @@
                     "speech": {
                       "additionalProperties": true,
                       "type": "object"
+                    },
+                    "time_format": {
+                      "type": "string"
                     },
                     "time_sectors": {
                       "type": "boolean"
@@ -28766,6 +28937,64 @@
           "Keeping a project away from assistants"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/projects/{id}/forms": {
+      "get": {
+        "description": "`{forms}`: the desk's live forms in their order, read-only (forms are written as ops)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getProjectsByIdForms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "forms": [
+                    {}
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "forms": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "forms"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List project forms",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
       }
     },
     "/api/v1/projects/{id}/grants": {
@@ -45125,7 +45354,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{body, parent_id?, mentions?}` → 201 comment; 429 `rate_limited` past 60 new comments a minute",
+        "description": "`{body, parent_id?, mentions?, visibility?}` → 201 comment; `visibility` `\"\"` or `public` (a reply a desk request's requester sees, written once); 429 `rate_limited` past 60 new comments a minute",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },

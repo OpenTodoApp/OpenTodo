@@ -146,3 +146,13 @@ export function briefingFacts(input: BriefingInput): Briefing {
   if (reply) facts.push(reply)
   return { mode: 'today', facts, open: list.length, planned: load.planned }
 }
+
+/**
+ * Today's briefing on a phone, without what the Late card says (phone-calm D4): the late facts go,
+ * and a briefing that had nothing else to say goes with them.
+ */
+export function withoutLate(b: Briefing | null): Briefing | null {
+  if (b?.mode !== 'today' || !b.facts.some((f) => f.kind === 'late')) return b
+  const facts = b.facts.filter((f) => f.kind !== 'late')
+  return facts.length ? { ...b, facts } : null
+}

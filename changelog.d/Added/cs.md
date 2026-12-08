@@ -1,0 +1,1 @@
+- **The app is available in Czech (Čeština).** Pick it in Settings → Language and region → Language. A community translation by @hlinaCZ, reviewed by a native speaker (#1583).

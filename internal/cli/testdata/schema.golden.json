@@ -133,7 +133,7 @@
         {
           "name": "remind",
           "type": "string_list",
-          "description": "reminder without the reminder word: \"30 min before\", \"at 9\", \"tomorrow at 9\" (repeatable)"
+          "description": "reminder without the reminder word: \"30 min before\", \"at due time\", \"at 9\", \"tomorrow at 9\" (repeatable)"
         },
         {
           "name": "natural",

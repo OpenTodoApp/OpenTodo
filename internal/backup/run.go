@@ -201,10 +201,14 @@ func (s *Service) backupTo(ctx context.Context, dest Destination, set Settings, 
 		return nil, err
 	}
 	if local != nil {
-		// Already in the destination directory: make it durable and rename it
-		// into place, so a crash never leaves a half-written archive under
-		// the final name.
+		// Already in the destination directory: make it durable, close the
+		// handle (required before renaming on Windows), and rename it into
+		// place, so a crash never leaves a half-written archive under the
+		// final name.
 		if err := f.Sync(); err != nil {
+			return nil, fmt.Errorf("write to %s: %w", local.dir, err)
+		}
+		if err := f.Close(); err != nil {
 			return nil, fmt.Errorf("write to %s: %w", local.dir, err)
 		}
 		if err := os.Rename(f.Name(), filepath.Join(local.dir, name)); err != nil {

@@ -67,6 +67,22 @@ export default [
     rules: { 'react-hooks/refs': 'error' },
   },
   {
+    // The workbench freezes the clock (web/src/app/stories/clock.ts): Date.now() does not advance,
+    // so a difference of two readings in a story is always zero. Measure elapsed time with
+    // performance.now() (design-workbench-hardening D7). An offset from the frozen now stays
+    // allowed: a literal, arithmetic or an UPPER_CASE constant on the right (Date.now() - 10 * MIN).
+    files: ['src/**/*.stories.{ts,tsx}', 'src/app/stories/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: "BinaryExpression[operator='-'][left.type='CallExpression'][left.callee.object.name='Date'][left.callee.property.name='now'][right.type!='Literal'][right.type!='BinaryExpression'][right.name!=/^[A-Z][A-Z0-9_]*$/]",
+        message: 'Date.now() does not advance in a story (the workbench freezes the clock): measure elapsed time with performance.now().',
+      }, {
+        selector: "BinaryExpression[operator='-'][left.type='NewExpression'][left.callee.name='Date'][right.type!='Literal'][right.type!='BinaryExpression'][right.name!=/^[A-Z][A-Z0-9_]*$/]",
+        message: 'new Date() does not advance in a story (the workbench freezes the clock): measure elapsed time with performance.now().',
+      }],
+    },
+  },
+  {
     // Function size (OpenSpec web-component-structure): a component or hook longer
     // than 250 lines is split into hooks, pure functions in src/lib and smaller
     // bodies. Tests, stories and test kits are exempt (a describe block is long).
@@ -152,8 +168,9 @@ export default [
   // phone screen imports from src/app only the shared hooks, models and editors
   // listed in PHONE_MAY_IMPORT, never a desktop screen.
   ...[
-    { files: ['src/app/**/*.{ts,tsx}'], ignores: ['src/app/Shell.tsx'], extra: [{ regex: '(^|/)phone(/|$)', message: 'Only Shell.tsx imports the phone UI (phone-ui-trial D1).' }] },
-    { files: ['src/app/Shell.tsx'], ignores: [], extra: [] },
+    // The native surfaces' views (native-today-android D1) are the phone screens' data for a native list: they read the phone's row model and glance.
+    { files: ['src/app/**/*.{ts,tsx}'], ignores: ['src/app/Shell.tsx', 'src/app/surfaces/**'], extra: [{ regex: '(^|/)phone(/|$)', message: 'Only Shell.tsx imports the phone UI (phone-ui-trial D1).' }] },
+    { files: ['src/app/Shell.tsx', 'src/app/surfaces/**/*.{ts,tsx}'], ignores: [], extra: [] },
     { files: ['src/phone/**/*.{ts,tsx}'], ignores: [], extra: [{ regex: `(^|/)app/(?!(${PHONE_MAY_IMPORT.join('|')})$)`, message: 'A phone screen imports from src/app only what PHONE_MAY_IMPORT lists (shared hooks, models and editors), never a desktop screen (phone-ui-trial D1).' }] },
   ].map(({ files, ignores, extra }) => ({
     files,

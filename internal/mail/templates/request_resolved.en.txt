@@ -1,0 +1,7 @@
+Request resolved: {{.Title}}
+
+The team at {{.Origin}} marked your request "{{.Title}}" as resolved. If something is missing, answer on its page within 14 days and it opens again:
+
+{{.Link}}
+
+The link does not expire.

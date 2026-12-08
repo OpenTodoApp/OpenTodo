@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"cmp"
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
@@ -17,7 +18,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/OpenTodoApp/opentodo/internal/auth"
-	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/origin"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -34,6 +34,9 @@ const (
 	formSubmitsPerHour = 10  // per client address and form
 	formDailyCap       = 200 // requests created per form; refused and bot submissions don't count
 	formAddrPerMinute  = 120 // public form requests per client address
+	formMailsPerHour   = 20  // confirmation and received messages per form
+	formConfirmsPerIP  = 5   // confirmations an hour per client address, all forms together
+	formUploads        = 8   // submissions streaming files at once, server-wide
 	// Per link, far above one address's limit, so a single address can't
 	// make a form unavailable to everyone else.
 	formLinkPerMinute = 20 * formAddrPerMinute
@@ -50,18 +53,33 @@ const (
 
 type formLimiters struct {
 	create, read, submit, daily, addr *rateLimiter
+	// mail bounds the messages a form's visitors cause (confirmations and
+	// received messages), so a form can't spend the server's mail.
+	mail *rateLimiter
+	// confirmIP bounds the confirmations one client address causes across all
+	// forms, so a few addresses can't fill an owner's request mail.
+	confirmIP *rateLimiter
+	// uploads bounds the submissions streaming files to <data>/tmp at once.
+	uploads chan struct{}
+	// pending holds the bytes of unconfirmed submissions' files being stored,
+	// per form and per link creator, until their form_pending row counts them.
+	pending *opsync.QuotaHolds
 	// key signs a form page's load time; a restart asks open pages to reload.
 	key []byte
 }
 
 func (s *Server) registerFormRoutes(mux *routes) {
 	s.forms = formLimiters{
-		create: s.limit("form.create", 20, time.Hour),
-		read:   s.limit("form.read", formLinkPerMinute, time.Minute),
-		submit: s.limit("form.submit", formSubmitsPerHour, time.Hour),
-		daily:  s.limit("form.daily", formDailyCap, 24*time.Hour),
-		addr:   s.limit("form.addr", formAddrPerMinute, time.Minute),
-		key:    make([]byte, 32),
+		create:    s.limit("form.create", 20, time.Hour),
+		read:      s.limit("form.read", formLinkPerMinute, time.Minute),
+		submit:    s.limit("form.submit", formSubmitsPerHour, time.Hour),
+		daily:     s.limit("form.daily", formDailyCap, 24*time.Hour),
+		addr:      s.limit("form.addr", formAddrPerMinute, time.Minute),
+		mail:      s.limit("form.mail", formMailsPerHour, time.Hour),
+		confirmIP: s.limit("form.confirm_ip", formConfirmsPerIP, time.Hour),
+		uploads:   make(chan struct{}, formUploads),
+		key:       make([]byte, 32),
+		pending:   &opsync.QuotaHolds{},
 	}
 	if _, err := rand.Read(s.forms.key); err != nil {
 		panic(err)
@@ -72,9 +90,14 @@ func (s *Server) registerFormRoutes(mux *routes) {
 	mux.handle("POST /api/v1/forms/{id}/link", manage.Recent(), s.handleCreateFormLink)
 	mux.handle("GET /api/v1/forms/{id}/link", manage, s.handleFormLinkStatus)
 	mux.handle("DELETE /api/v1/forms/{id}/link", manage, s.handleRevokeFormLink)
+	// A desk's forms, read-only: they are written as ops (desk-forms 4.1).
+	mux.handle("GET /api/v1/projects/{id}/forms", signedIn, s.handleListForms)
 	const why = "request forms, OpenSpec desk-forms: anyone with the link opens the form and submits a request; the secret in the address is the credential"
 	mux.handle("GET /api/v1/forms/{token}", public(why).DemoDenied(), s.handleFormDefinition)
 	mux.handle("POST /api/v1/forms/{token}/submit", public(why).DemoDenied(), s.handleFormSubmit)
+	// The confirmation names no form: its secret finds the link (D5), so the
+	// mailed link carries nothing a visitor sent.
+	mux.handle("POST /api/v1/forms/confirm", public("request forms, OpenSpec desk-forms: a visitor confirms their submission with the secret mailed to them, which is the credential").DemoDenied(), s.handleFormConfirm)
 }
 
 // deskUnavailable is why a desk can't be turned on for uid ("" when it can):
@@ -224,6 +247,35 @@ func (s *Server) handleRevokeFormLink(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// handleListForms lists a project's live forms in their order, for its
+// members: {forms: [...]}, each with every stored field.
+func (s *Server) handleListForms(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	uid, pid := userFrom(ctx).ID, r.PathValue("id")
+	live, _, role, err := s.sync.ProjectStatus(ctx, uid, pid)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if !live || role == "" {
+		writeError(w, http.StatusNotFound, "not_found", "project not found")
+		return
+	}
+	all, err := s.sync.List(ctx, uid, "form", false)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	forms := []opsync.Entity{}
+	for _, f := range all {
+		if idOf(f["project_id"]) == pid && !f.Deleted() {
+			forms = append(forms, f)
+		}
+	}
+	slices.SortStableFunc(forms, func(a, b opsync.Entity) int { return cmp.Compare(a.Number("position"), b.Number("position")) })
+	writeJSON(w, http.StatusOK, map[string]any{"forms": forms})
+}
+
 // liveForm is a usable form behind a link, as its creator sees it.
 type liveForm struct {
 	link    *auth.ResolvedFormLink
@@ -247,10 +299,6 @@ func (s *Server) resolveForm(w http.ResponseWriter, r *http.Request) (liveForm, 
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
 		return liveForm{}, false
 	}
-	invalid := func() (liveForm, bool) {
-		writeError(w, http.StatusNotFound, "form_invalid", auth.ErrFormLinkInvalid.Error())
-		return liveForm{}, false
-	}
 	l, err := s.auth.LookupFormLink(ctx, r.PathValue("token"))
 	if errors.Is(err, auth.ErrFormLinkInvalid) {
 		// Guessing links costs as much as guessing passwords.
@@ -258,12 +306,25 @@ func (s *Server) resolveForm(w http.ResponseWriter, r *http.Request) (liveForm, 
 			writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
 			return liveForm{}, false
 		}
-		return invalid()
+		return formInvalid(w)
 	}
 	if err != nil {
 		s.internal(w, err)
 		return liveForm{}, false
 	}
+	return s.openForm(w, r, l)
+}
+
+// formInvalid answers the one 404 of every unusable link.
+func formInvalid(w http.ResponseWriter) (liveForm, bool) {
+	writeError(w, http.StatusNotFound, "form_invalid", auth.ErrFormLinkInvalid.Error())
+	return liveForm{}, false
+}
+
+// openForm runs the use-time checks of a resolved link: its own limit and
+// usableForm. On failure it has answered and returns ok=false.
+func (s *Server) openForm(w http.ResponseWriter, r *http.Request, l *auth.ResolvedFormLink) (liveForm, bool) {
+	ctx := r.Context()
 	if !s.forms.read.allow(l.ID) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form is used too often, try again later")
 		return liveForm{}, false
@@ -274,7 +335,7 @@ func (s *Server) resolveForm(w http.ResponseWriter, r *http.Request) (liveForm, 
 		return liveForm{}, false
 	}
 	if !ok {
-		return invalid()
+		return formInvalid(w)
 	}
 	if err := s.auth.TouchFormLink(ctx, l.ID); err != nil {
 		s.log.Warn("form link last use", "err", err)
@@ -407,9 +468,13 @@ func (s *Server) handleFormDefinition(w http.ResponseWriter, r *http.Request) {
 		}
 		fields = append(fields, item)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"name": lf.name, "fields": fields,
-		"attachments": false, "confirmEmail": string(lf.form["confirm_email"]) == "true",
-		"honeypot": formHoneypot, "stamp": s.formStamp(lf.link.ID, s.now())})
+	out := map[string]any{"name": lf.name, "fields": fields, "attachments": false, "files": nil,
+		"confirmEmail": string(lf.form["confirm_email"]) == "true", "honeypot": formHoneypot, "stamp": s.formStamp(lf.link.ID, s.now())}
+	if perFile, ok := s.formFileLimit(r.Context(), lf); ok {
+		out["attachments"] = true
+		out["files"] = map[string]any{"maxFiles": formMaxFiles, "maxFileBytes": perFile, "types": formFileExtensions()}
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // redirectURL is the form's redirect when it is an http(s) URL.
@@ -419,85 +484,6 @@ func redirectURL(f opsync.Entity) string {
 		return u
 	}
 	return ""
-}
-
-// submitted answers a submission: the confirmation, the redirect and the
-// request page's link.
-func (s *Server) submitted(w http.ResponseWriter, r *http.Request, lf liveForm, link string) {
-	writeJSON(w, http.StatusCreated, map[string]any{"confirmation": idOf(lf.form["confirmation"]), "redirectUrl": redirectURL(lf.form), "pageLink": link})
-}
-
-// handleFormSubmit turns a visitor's submission into a request (desk-forms D5).
-func (s *Server) handleFormSubmit(w http.ResponseWriter, r *http.Request) {
-	lf, ok := s.resolveForm(w, r)
-	if !ok {
-		return
-	}
-	r.Body = http.MaxBytesReader(w, r.Body, formMaxBody)
-	if err := r.ParseMultipartForm(formMaxBody); err != nil && !errors.Is(err, http.ErrNotMultipart) {
-		writeError(w, http.StatusBadRequest, "invalid_input", "the body must be a form of at most 64 KB")
-		return
-	}
-	if r.MultipartForm != nil && len(r.MultipartForm.File) > 0 {
-		writeError(w, http.StatusBadRequest, "invalid_input", "attachments: this form takes no files")
-		return
-	}
-	if !s.forms.submit.allow(clientIP(r) + "|" + lf.link.ID) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
-		return
-	}
-	// A slot of the daily cap is reserved before anything else, so concurrent
-	// submissions can't overrun it, and given back unless a request is created
-	// (desk-forms D5).
-	release, ok := s.forms.daily.reserve(lf.link.FormID)
-	if !ok {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "this form received too many requests, try again later")
-		return
-	}
-	created := false
-	defer func() {
-		if !created {
-			release()
-		}
-	}()
-	age, fresh := s.stampAge(lf.link.ID, r.PostForm.Get(formStamp))
-	if !fresh {
-		writeError(w, http.StatusBadRequest, "form_expired", "the form is out of date: reload it and send it again")
-		return
-	}
-	fake := func() {
-		s.submitted(w, r, lf, s.publicOrigin(r)+"/t/"+ids.Secret(auth.TaskPageSecretBytes)+"/"+requestPageLabel)
-	}
-	// A bot fills the hidden field or sends at once: it sees a success and
-	// nothing is created (D5).
-	if r.PostForm.Get(formHoneypot) != "" || age < formMinFill {
-		fake()
-		return
-	}
-	if string(lf.form["confirm_email"]) == "true" {
-		writeError(w, http.StatusConflict, "confirmation_unavailable", "this form needs email confirmation, which this server does not offer yet")
-		return
-	}
-	req := opsync.Requester{Name: strings.TrimSpace(r.PostForm.Get("name")), Email: strings.TrimSpace(r.PostForm.Get("email"))}
-	switch {
-	case !utf8.ValidString(req.Name) || !validName(req.Name):
-		writeError(w, http.StatusBadRequest, "invalid_input", "name: 1 to 40 characters on one line")
-		return
-	case !opsync.ValidEmail(req.Email):
-		writeError(w, http.StatusBadRequest, "invalid_input", "email: one email address")
-		return
-	}
-	body, msg := lf.taskBody(r.PostForm)
-	if msg != "" {
-		writeError(w, http.StatusBadRequest, "invalid_input", msg)
-		return
-	}
-	created = s.createRequest(w, r, lf, req, body)
-}
-
-func validName(name string) bool {
-	n := utf8.RuneCountInString(name)
-	return n >= 1 && n <= opsync.MaxRequesterLen && !strings.ContainsAny(name, "\r\n")
 }
 
 // taskBody maps the visitor's values onto task fields, or names the first
@@ -580,80 +566,6 @@ func fieldInput(typ, v string) json.RawMessage {
 		return nil
 	}
 	return mustJSON(v)
-}
-
-// createRequest writes the request as ops by the link's creator from the
-// device form:<form-id>, with the form's presets, and publishes its page. It
-// reports whether the request was written.
-func (s *Server) createRequest(w http.ResponseWriter, r *http.Request, lf liveForm, req opsync.Requester, body map[string]json.RawMessage) bool {
-	ctx := r.Context()
-	creator := lf.link.CreatedBy
-	now := s.now().UnixMilli()
-	p := opsync.DecodeFormPresets(lf.form["presets"])
-	if _, has := body["priority"]; !has {
-		body["priority"] = mustJSON(4)
-		if p.Priority > 0 {
-			body["priority"] = mustJSON(p.Priority)
-		}
-	}
-	if len(p.Labels) > 0 {
-		body["labels"] = mustJSON(p.Labels)
-	}
-	if p.SectionID != "" {
-		body["section_id"] = mustJSON(p.SectionID)
-	}
-	if p.AssigneeID != "" {
-		body["assignee_id"] = mustJSON(p.AssigneeID)
-	}
-	if p.Billable {
-		body["billable"] = json.RawMessage("true")
-	}
-	formID := idOf(lf.form["id"])
-	body["project_id"] = mustJSON(lf.project)
-	body["origin"] = mustJSON(origin.Origin{Kind: origin.KindForm, ID: formID, Title: truncateRunes(lf.name, origin.MaxTitle)})
-	body["requester"] = mustJSON(req)
-	body["request_status"] = mustJSON(opsync.RequestNew)
-	body["created_at"] = mustJSON(now)
-	body["position"] = mustJSON(now)
-	// The presets are the desk's own: a stale one (a deleted section, a label or
-	// assignee that no longer applies) makes the form unavailable rather than
-	// telling a visitor about the desk's internals.
-	unavailable := func(why string, err error) {
-		s.log.Warn("request form refused a submission", "form", formID, "why", why, "err", err)
-		writeError(w, http.StatusConflict, "form_unavailable", "this form can't take requests right now")
-	}
-	if msg, err := s.checkTaskFields(ctx, creator, body, nil); err != nil || msg != "" {
-		unavailable(msg, err)
-		return false
-	}
-	if msg, err := s.checkReferences(ctx, creator, "task", body); err != nil || msg != "" {
-		unavailable(msg, err)
-		return false
-	}
-	if msg, err := s.checkSections(ctx, creator, "task", body, nil); err != nil || msg != "" {
-		unavailable(msg, err)
-		return false
-	}
-	id := ids.New()
-	device := opsync.FormDevice(formID)
-	if _, err := s.applyAs(ctx, creator, device, deviceOps("task", id, body, s.opTS(), device)); err != nil {
-		if !writeLimited(w, err) {
-			unavailable("apply", err)
-		}
-		return false
-	}
-	u, err := s.auth.UserByID(ctx, creator)
-	if err != nil {
-		s.internal(w, err)
-		return true
-	}
-	_, secret, err := s.auth.PublishTaskPage(ctx, u, auth.PublishInput{TaskID: id, Rights: "reply", Label: requestPageLabel, Request: true})
-	if err != nil {
-		s.internal(w, err)
-		return true
-	}
-	s.submitted(w, r, lf, s.publicOrigin(r)+"/t/"+secret+"/"+requestPageLabel)
-	return true
 }
 
 func truncateRunes(s string, n int) string {

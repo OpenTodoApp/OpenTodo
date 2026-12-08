@@ -1,0 +1,271 @@
+package app.opentodo.surfaces.list
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.opentodo.SurfaceChannel
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellIntentResult
+import app.opentodo.contract.ShellListView
+import app.opentodo.contract.ShellNavigate
+import app.opentodo.contract.ShellRowAction
+import app.opentodo.contract.ShellTaskIntent
+import app.opentodo.kit.Undo
+import org.json.JSONObject
+
+/** The sheet open over the screen: a row's hold menu, a section's, or the header's. */
+sealed interface ListMenu {
+    data class Row(val row: app.opentodo.contract.ShellRowView, val section: String) : ListMenu
+    data class Section(val section: app.opentodo.contract.ShellListSection) : ListMenu
+    data object Header : ListMenu
+}
+
+/** A toast: the web app's words for a change, and the token that undoes it. */
+data class ListToast(val message: String, val undo: String?, val serial: Long)
+
+/**
+ * A native list's state and its way to the web app (native-today-android D2, D3; native-lists-android
+ * D6): it subscribes to its view while shown (`today`, or `list` for [route]), sends each action's
+ * `task` intent as the view prepared it, keeps the optimistic overlay and shows the answer's toast.
+ * It decides nothing about tasks: every word and every intent comes from the view.
+ */
+class ListSurface(
+    /** The list's route for the `list` view; null for Today's own `today` view. */
+    val route: String? = null,
+    private val now: () -> Long = { android.os.SystemClock.uptimeMillis() },
+) {
+    /** The view this surface follows. */
+    val name: String get() = if (route == null) VIEW else LIST
+    var view by mutableStateOf<ShellListView?>(null)
+        private set
+    /** Bumped when the overlay changes what is drawn. */
+    var revision by mutableIntStateOf(0)
+        private set
+    var toast by mutableStateOf<ListToast?>(null)
+        private set
+    var syncing by mutableStateOf(false)
+        private set
+    /** Folded sections the person opened, and open ones they folded, on this device while shown. */
+    var opened by mutableStateOf(emptySet<String>())
+        private set
+    var closed by mutableStateOf(emptySet<String>())
+        private set
+
+    /** The web app has no `today` view (an older server): the frame keeps the web Today. */
+    var unavailable by mutableStateOf(false)
+        private set
+    /** Called when the view arrives or the web app refuses it, so the frame can show or hide the screen. */
+    var changed: () -> Unit = {}
+    /** Called before a page opens over the screen: the frame keeps a picture of it to slide over. */
+    var leaving: () -> Unit = {}
+
+    /** The sheet open now; while one is, the frame hides its tab bar and Back closes it. */
+    var menu by mutableStateOf<ListMenu?>(null)
+        private set
+    /** Called when a sheet opens or closes. */
+    var menuChanged: () -> Unit = {}
+
+    fun openMenu(m: ListMenu) { menu = m; menuChanged() }
+
+    /** Closes the open sheet; false when none was open (Back goes on as usual). */
+    fun closeMenu(): Boolean {
+        if (menu == null) return false
+        menu = null
+        menuChanged()
+        return true
+    }
+
+    /** Sections a drag reordered, in their new order, until a view after the web app's answer. */
+    var order by mutableStateOf(emptyMap<String, List<String>>())
+        private set
+    private var orderAnswered = false
+
+    val overlay = Overlay(now)
+    private var channel: SurfaceChannel? = null
+    private var sub: String? = null
+    private var serial = 0L
+
+    /** A new channel (a new web view): the view is asked again once shown. */
+    fun attach(ch: SurfaceChannel?) {
+        if (ch === channel) return
+        stop()
+        // The first channel finds the launch's kept view on screen, and replaces it once the web app sends its own.
+        if (channel != null) view = null
+        channel = ch
+        unavailable = false
+    }
+
+    /** Views received since the screen was attached: the frame keeps every tenth (2.4). */
+    var received = 0
+        private set
+
+    /** Shown: the view follows the web app's data. */
+    fun start() {
+        val ch = channel ?: return
+        if (sub != null) return
+        startedAt = android.os.SystemClock.uptimeMillis()
+        sub = ch.subscribe(name, route?.let { JSONObject().put("route", it) }, onFailed = {
+            sub = null
+            unavailable = true
+            changed()
+        }) { d -> received(d) }
+    }
+
+    /** Hidden: no view is sent while nothing draws it. */
+    fun stop() {
+        sub?.let { channel?.unsubscribe(it) }
+        sub = null
+        // A sheet does not outlive the screen: it is not there again the next time Today shows.
+        closeMenu()
+    }
+
+    /** The view kept at the last stop, drawn at launch before the web app answers (2.4). */
+    fun restore(d: JSONObject) {
+        val v = try { ShellListView.fromJson(d) } catch (e: ContractException) { return }
+        if (!v.locked) view = v
+    }
+
+    /** A value of the view; one this build cannot read keeps the last one. */
+    fun received(d: JSONObject) {
+        val v = try { ShellListView.fromJson(d) } catch (e: ContractException) { return }
+        received++
+        overlay.viewed(v)
+        // A fold the view now shows needs no local stand-in any more (design D3).
+        val folded = v.sections.associate { it.id to (it.folded == true) }
+        opened = opened.filterTo(HashSet()) { folded[it] == true }
+        closed = closed.filterTo(HashSet()) { folded[it] == false }
+        if (orderAnswered) {
+            order = emptyMap()
+            orderAnswered = false
+        }
+        view = v
+        revision++
+        changed()
+    }
+
+    private var startedAt = 0L
+
+    /**
+     * Shown and asked for its first view, for at most [WAIT_MS]: the frame draws the screen's
+     * canvas meanwhile rather than the web page it stands in for (3.2: the web project flashed
+     * between the drawer and the native project). A view that says the page shows ends it.
+     */
+    val waiting: Boolean
+        get() = view == null && !unavailable && sub != null && android.os.SystemClock.uptimeMillis() - startedAt < WAIT_MS
+
+    /** Whether the screen can stand in for the web list: a view came, the account is not locked, and the web app draws this route natively. */
+    val drawable: Boolean get() = !unavailable && view?.locked == false && view?.native != false
+
+    fun hides(id: String, section: String): Boolean = overlay.hides(id, section)
+
+    /** Sends [action]'s intent; [section] is where its row stands, for the overlay. */
+    fun act(action: ShellRowAction, section: String? = null) = send(action.task, section)
+
+    fun send(task: ShellTaskIntent, section: String? = null) {
+        val ch = channel ?: return
+        val token = "i${++serial}"
+        if (section != null && ListModel.leaves(task)) {
+            overlay.hide(task.ids, section, token)
+            revision++
+        }
+        ch.intent(TASK, task.toJson()) { a -> answered(token, a) }
+    }
+
+    private fun answered(token: String, a: SurfaceChannel.Answer) {
+        when (a) {
+            is SurfaceChannel.Answer.Failed -> {
+                overlay.failed(token)
+                revision++
+            }
+            is SurfaceChannel.Answer.Data -> {
+                val r = a.data?.let { try { ShellIntentResult.fromJson(it) } catch (e: ContractException) { null } }
+                val message = r?.message
+                if (!message.isNullOrEmpty()) toast = ListToast(message, r.undo, ++serial)
+            }
+        }
+    }
+
+    /**
+     * A drag left row [id] at its place in [ids] (its section's rows, in the new order): the
+     * `reorder` intent with the rows now above and below it, as the web list's drop writes it.
+     */
+    fun reorder(section: String, ids: List<String>, id: String) {
+        val ch = channel ?: return
+        val i = ids.indexOf(id)
+        val above = ids.getOrNull(i - 1)
+        val below = ids.getOrNull(i + 1)
+        if (i < 0 || (above == null && below == null)) return
+        order = order + (section to ids)
+        orderAnswered = false
+        revision++
+        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, before = above, after = below)
+        ch.intent(TASK, task.toJson()) { a ->
+            if (a is SurfaceChannel.Answer.Failed) {
+                order = order - section
+                revision++
+            } else orderAnswered = true
+        }
+    }
+
+    /** The toast's Undo: the answer's token back to the web app. */
+    fun undo(t: ListToast) {
+        val ch = channel ?: return
+        t.undo?.let { Undo.send(ch, it) }
+        if (toast?.serial == t.serial) toast = null
+    }
+
+    fun toastGone(t: ListToast) {
+        if (toast?.serial == t.serial) toast = null
+    }
+
+    /** The list's own page is wanted over this screen (its note, its completed tasks in full): the frame shows the page. */
+    var pageWanted: () -> Unit = {}
+
+    /** Opens a route in the web app (a row, a tile, a card): the frame pushes its page; this list's own route shows its page. */
+    fun open(route: String) {
+        if (route == this.route) return pageWanted()
+        leaving()
+        channel?.intent(NAVIGATE, ShellNavigate(route = route).toJson()) {}
+    }
+
+    /** The header's ☰: the web app opens its menu of places, as the frame's edge swipe does. */
+    fun drawer() {
+        channel?.intent(DRAWER) {}
+    }
+
+    /** The pull: the web app syncs, and the view follows. */
+    fun sync() {
+        val ch = channel ?: return
+        if (syncing) return
+        syncing = true
+        ch.intent(SYNC) { syncing = false }
+    }
+
+    /**
+     * Folds the open section [section], or opens the folded one ([open]: whether it shows open
+     * now; [folded]: whether the view folds it). The fold shows at once and goes to the web app,
+     * which keeps it where the web list keeps it (native-lists-android D3).
+     */
+    fun toggle(section: String, folded: Boolean, open: Boolean) {
+        if (folded) opened = if (open) opened - section else opened + section
+        else closed = if (open) closed + section else closed - section
+        channel?.intent(TASK, ShellTaskIntent(action = "fold", ids = emptyList(), section = section, open = !open, route = route).toJson()) {}
+    }
+
+    /** Drops overlay entries that timed out; called on a timer while shown. */
+    fun tick() {
+        if (overlay.expire()) revision++
+    }
+
+    companion object {
+        /** How long a list waits for its first view on the canvas before the page shows. */
+        const val WAIT_MS = 400L
+        const val VIEW = "today"
+        const val LIST = "list"
+        const val TASK = "task"
+        const val NAVIGATE = "navigate"
+        const val SYNC = "sync"
+        const val DRAWER = "open-drawer"
+    }
+}

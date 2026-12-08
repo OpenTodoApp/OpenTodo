@@ -1,0 +1,1 @@
+- Android list widgets now include a `...` menu button in the upper-right corner to manually refresh the widget or open its configuration settings.

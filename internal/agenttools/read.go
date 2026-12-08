@@ -559,6 +559,9 @@ type commentOut struct {
 	AuthorIsYou bool    `json:"author_is_you"`
 	CreatedAt   *string `json:"created_at,omitempty"`
 	EditedAt    *string `json:"edited_at,omitempty"`
+	// Visibility is "public" for a reply the requester of a desk request sees
+	// (desk-forms); left out for an internal note or an ordinary comment.
+	Visibility string `json:"visibility,omitempty"`
 }
 
 type attachmentText struct {
@@ -624,7 +627,8 @@ func (r *Registry) taskDetail(ctx context.Context, userID, id string, loc *time.
 		aid := str(c, "author_id")
 		name := snap.people[aid]
 		comments = append(comments, commentOut{ID: str(c, "id"), ParentID: strPtr(c, "parent_id"), AuthorID: aid, AuthorIsYou: aid == userID,
-			Untrusted: commentText{Body: str(c, "body"), Author: name}, CreatedAt: isoTime(c.Number("created_at")), EditedAt: isoTime(c.Number("edited_at"))})
+			Untrusted: commentText{Body: str(c, "body"), Author: name}, CreatedAt: isoTime(c.Number("created_at")), EditedAt: isoTime(c.Number("edited_at")),
+			Visibility: str(c, "visibility")})
 	}
 	shown := map[string]bool{}
 	for _, c := range comments {

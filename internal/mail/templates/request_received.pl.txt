@@ -1,0 +1,9 @@
+Zgłoszenie otrzymane
+
+To potwierdzenie od OpenTodo.
+
+Zespół na {{.Origin}} otrzymał twoje zgłoszenie „{{.Title}}”. Śledź je i odpowiadaj zespołowi na jego stronie:
+
+{{.Link}}
+
+Link nie wygasa. Zachowaj go dla siebie: każdy, kto go ma, może przeczytać zgłoszenie i odpowiedzieć.

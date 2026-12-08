@@ -203,8 +203,7 @@ export function LengthDialog({ initial, presets = [], onStart, onClose }: { init
         {presets.length > 0 && (
           <div className="flex flex-wrap gap-2" role="group" aria-label={t('Presets')} data-focus-presets>
             {presets.map((m) => (
-              <Button key={m} size="sm" variant="secondary" type="button" onClick={() => onStart(m)} data-focus-preset={m}
-                aria-label={t('{n, plural, one {Start # minute} other {Start # minutes}}', { n: m })}>{t('{n} min', { n: m })}</Button>
+              <Button key={m} size="sm" variant="secondary" type="button" onClick={() => onStart(m)} data-focus-preset={m}>{t('{n} min', { n: m })}</Button>
             ))}
           </div>
         )}

@@ -1,0 +1,7 @@
+Talep çözüldü: {{.Title}}
+
+{{.Origin}} adresindeki ekip "{{.Title}}" talebini çözüldü olarak işaretledi. Eksik bir şey varsa 14 gün içinde sayfasından yanıt ver, talep yeniden açılır:
+
+{{.Link}}
+
+Bağlantının süresi dolmaz.

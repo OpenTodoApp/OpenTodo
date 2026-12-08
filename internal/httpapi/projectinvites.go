@@ -296,13 +296,13 @@ func (s *Server) registerWithProjectInvite(w http.ResponseWriter, r *http.Reques
 // /api/v1/pages/ (task-pages), and a public link's, the segment after /public/ or
 // /api/v1/public/, which may start with the link's name (public-link-board).
 func redactPath(p string) string {
-	for _, prefix := range []string{"/t/", "/n/", "/api/v1/pages/", "/public/", "/api/v1/public/"} {
+	for _, prefix := range []string{"/t/", "/n/", "/f/", "/api/v1/pages/", "/public/", "/api/v1/public/"} {
 		if rest, ok := strings.CutPrefix(p, prefix); ok && rest != "" {
 			_, tail, _ := strings.Cut(rest, "/")
 			if tail != "" {
 				tail = "/" + tail
 			}
-			if prefix == "/t/" || prefix == "/n/" {
+			if prefix == "/t/" || prefix == "/n/" || prefix == "/f/" {
 				tail = "" // the label after the secret says what the task or note is about
 			}
 			return prefix + "[redacted]" + tail
@@ -313,7 +313,8 @@ func redactPath(p string) string {
 	}
 	parts := strings.Split(p, "/")
 	for i, part := range parts {
-		if strings.HasPrefix(part, auth.ProjectInviteSecretPrefix) || strings.HasPrefix(part, auth.WorkspaceInviteSecretPrefix) || strings.HasPrefix(part, "oti_") || strings.HasPrefix(part, "otv_") || strings.HasPrefix(part, "otr_") || strings.HasPrefix(part, auth.PublicLinkSecretPrefix) || strings.HasPrefix(part, rules.StopLinkPrefix) {
+		if strings.HasPrefix(part, auth.ProjectInviteSecretPrefix) || strings.HasPrefix(part, auth.WorkspaceInviteSecretPrefix) || strings.HasPrefix(part, "oti_") || strings.HasPrefix(part, "otv_") || strings.HasPrefix(part, "otr_") || strings.HasPrefix(part, auth.PublicLinkSecretPrefix) || strings.HasPrefix(part, rules.StopLinkPrefix) ||
+			strings.HasPrefix(part, auth.FormLinkSecretPrefix) || strings.HasPrefix(part, auth.FormPendingSecretPrefix) {
 			parts[i] = "[redacted]"
 		}
 	}
