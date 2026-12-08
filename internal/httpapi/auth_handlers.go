@@ -401,7 +401,14 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	out["automations"] = s.automationsStatus(r.Context(), u.ID)
 	// The Day parts preference (day-parts D5), so a client without the synced
 	// preferences (the CLI) reads quick-add lines as the app does.
+	// The Time format preference (me-time-format), so a client without the
+	// synced preferences shows times as the app does: "12h", "24h", or
+	// "system" (follow the device's language), also when it was never set.
+	out["time_format"] = "system"
 	if prefs, err := s.sync.Get(r.Context(), u.ID, "user_prefs", "me"); err == nil {
+		if f := idOf(prefs["time_format"]); f == "12h" || f == "24h" {
+			out["time_format"] = f
+		}
 		out["day_parts"] = idOf(prefs["day_parts"]) == "on"
 		// And Energy levels (task-energy D3), for the CLI's `~deep` tokens.
 		out["energy_levels"] = idOf(prefs["energy"]) == "on"

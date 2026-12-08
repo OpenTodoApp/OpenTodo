@@ -109,6 +109,11 @@
         <item quantity="one">%d tâche</item>
         <item quantity="other">%d tâches</item>
     </plurals>
+    <string name="widget_theme_title">Apparence du widget</string>
+    <string name="widget_theme_label">Thème</string>
+    <string name="widget_theme_system">Système</string>
+    <string name="widget_theme_light">Clair</string>
+    <string name="widget_theme_dark">Sombre</string>
     <string name="widget_menu">Options du widget</string>
     <string name="widget_menu_refresh">Actualiser</string>
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
