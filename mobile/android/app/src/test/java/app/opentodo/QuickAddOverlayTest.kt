@@ -26,25 +26,22 @@ class QuickAddOverlayTest {
         assertTrue(QuickAddOverlay.accepts(Intent.ACTION_VIEW, "opentodo-open", "/?add="))
         assertFalse(QuickAddOverlay.accepts(Intent.ACTION_VIEW, "opentodo-open", "/today"))
 
-        val model = WidgetModel.parse("""{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"projects":[{"id":"p1","name":"Haus bau","count":0,"tasks":[]}]}""")
-        val prefill = QuickAddOverlay.buildPrefill("/?add=&workspace=w1&project=p1&priority=1&due=today", model)
-        assertEquals(" #Hausbau p1 today", prefill.text)
-        assertEquals(0, prefill.cursor)
-        assertEquals("w1", prefill.workspaceId)
-
-        val withText = QuickAddOverlay.buildPrefill("/?add=Buy+milk&priority=2&due=tomorrow", model)
-        assertEquals("Buy milk p2 tomorrow", withText.text)
-        assertEquals(8, withText.cursor)
+        assertFalse(QuickAddOverlay.needsRoute("/?add=Buy%20milk%20%26%20eggs"))
+        assertEquals("Buy milk & eggs", QuickAddOverlay.text("/?add=Buy%20milk%20%26%20eggs"))
+        assertTrue(QuickAddOverlay.needsRoute("/?add=Buy+milk&workspace=w1&project=p1&label=l1"))
     }
 
     @Test
-    fun `overlay script isolates quick-add sheet, fast-paths auth, and supports warm reuse`() {
+    fun `overlay script isolates quick-add sheet, uses the engine session, and supports warm reuse`() {
         val js = QuickAddOverlay.overlayScript()
         assertTrue(js.contains("background: transparent"))
         assertTrue(js.contains("#root"))
         assertTrue(js.contains("[data-quick-add-sheet]"))
         assertTrue(js.contains("[data-add-button]"))
-        assertTrue(js.contains("/api/v1/auth/status"))
+        assertFalse(js.contains("window.fetch ="))
+        assertFalse(js.contains("indexedDB.open"))
+        assertTrue(js.contains("!routed && addBtn"))
+        assertTrue(js.contains("post('draft:' + field.value)"))
         assertTrue(js.contains("__opentodoQuickAddActivate"))
         assertTrue(js.contains("opentodoOverlay"))
         assertTrue(js.contains("focusField"))

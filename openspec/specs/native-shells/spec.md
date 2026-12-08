@@ -955,3 +955,12 @@ When the user invokes the **Add task** quick action from long-pressing the OpenT
 #### Scenario: Encrypted account preserves typed text
 - **WHEN** the account uses end-to-end encryption and the user submits text in the quick-add overlay
 - **THEN** the app opens `MainActivity` at `/?add=<text>` with the typed text prefilled rather than dropping it
+
+### Requirement: Respect current overlay session
+
+The overlay SHALL use the web engine’s authoritative session state and restore edited text when handing off to the main activity.
+
+#### Scenario: Hand off a draft
+
+- **WHEN** the overlay falls back after typing
+- **THEN** the main activity receives the current draft

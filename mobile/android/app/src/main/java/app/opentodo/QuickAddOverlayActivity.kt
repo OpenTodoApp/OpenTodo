@@ -33,8 +33,6 @@ import java.io.File
 
 /** Pure helpers for [QuickAddOverlayActivity], unit-tested on the JVM. */
 object QuickAddOverlay {
-    data class Prefill(val text: String, val cursor: Int, val workspaceId: String?)
-
     /** Validates and normalizes the quick-add path handed to the overlay WebView. */
     fun targetPath(path: String?): String =
         if (path != null && path.startsWith("/") && !path.startsWith("//")) path else ReminderSchedule.QUICK_ADD_PATH
@@ -43,91 +41,20 @@ object QuickAddOverlay {
     fun accepts(action: String?, scheme: String?, path: String?): Boolean =
         Shortcut.isQuickAdd(action, scheme, path)
 
-    /**
-     * Parses preset query parameters (`add`, `workspace`, `project`, `labels`, `priority`, `due`)
-     * into text + caret position that OpenTodo's in-app `QuickAdd` parses natively into chips
-     * (`#Project`, `@Label`, `p1`-`p3`, `today`/`tomorrow`). Works immediately on a warm WebView
-     * without reloading and against both current and older servers.
-     */
-    fun buildPrefill(path: String?, model: WidgetModel?): Prefill {
-        if (path.isNullOrEmpty()) return Prefill("", 0, null)
-        val q = path.indexOf('?')
-        if (q < 0) return Prefill("", 0, null)
-        var addText = ""
-        var workspaceId: String? = null
-        var projectId: String? = null
-        val labelIds = ArrayList<String>()
-        var priority: Int? = null
-        var due: String? = null
-        for (pair in path.substring(q + 1).split('&')) {
-            if (pair.isEmpty()) continue
-            val eq = pair.indexOf('=')
-            val key = decode(if (eq >= 0) pair.substring(0, eq) else pair)
-            val value = if (eq >= 0) decode(pair.substring(eq + 1)) else ""
-            when (key) {
-                "add" -> addText = value.trim().take(QuickAddNotification.MAX_TEXT)
-                "workspace" -> if (value.isNotEmpty()) workspaceId = value.take(200)
-                "project" -> if (value.isNotEmpty()) projectId = value.take(200)
-                "labels", "label" -> value.split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach { labelIds += it }
-                "priority" -> value.toIntOrNull()?.takeIf { it in 1..3 }?.let { priority = it }
-                "due" -> if (value == "today" || value == "tomorrow" || Regex("""\d{4}-\d\d-\d\d""").matches(value)) due = value
-            }
-        }
-        val tokens = ArrayList<String>()
-        if (projectId != null) {
-            val name = model?.project(projectId)?.name?.replace(Regex("\\s+"), "")
-            if (!name.isNullOrEmpty()) tokens += "#$name"
-        }
-        if (labelIds.isNotEmpty() && model != null) {
-            // Look up label names when present on the widget model (quick-add-presets).
-            for (lid in labelIds) {
-                val lname = lookupLabelName(model, lid)?.replace(Regex("\\s+"), "")
-                if (!lname.isNullOrEmpty()) tokens += "@$lname"
-            }
-        }
-        if (priority != null) tokens += "p$priority"
-        if (due != null) tokens += due
+    /** Structured defaults belong to the web route that knows their IDs and workspace. */
+    fun needsRoute(path: String): Boolean = '&' in path
 
-        if (tokens.isEmpty()) return Prefill(addText, addText.length, workspaceId)
-        val suffix = tokens.joinToString(" ")
-        return if (addText.isEmpty()) {
-            // Leading space with caret at 0 so the user can start typing the title immediately
-            // while seeing all prefilled chips (#Project, @Label, P1, Today) live underneath.
-            Prefill(" $suffix", 0, workspaceId)
-        } else {
-            Prefill("$addText $suffix", addText.length, workspaceId)
-        }
-    }
-
-    private fun lookupLabelName(model: WidgetModel, id: String): String? {
-        return try {
-            val m = model.javaClass.getMethod("pickableLabels", String::class.java)
-            @Suppress("UNCHECKED_CAST")
-            val list = m.invoke(model, null) as? List<Any> ?: return null
-            for (item in list) {
-                val itemId = item.javaClass.getMethod("getId").invoke(item) as? String
-                if (itemId == id) return item.javaClass.getMethod("getName").invoke(item) as? String
-            }
-            null
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private fun decode(s: String): String = try {
-        java.net.URLDecoder.decode(s, "UTF-8")
-    } catch (e: Exception) {
-        s
+    fun text(path: String): String = try {
+        java.net.URLDecoder.decode(path.substringAfter("add=", "").substringBefore('&'), "UTF-8")
+    } catch (e: IllegalArgumentException) {
+        ""
     }
 
     /**
      * Document-start script injected ONLY into the overlay WebView:
      * 1. Hides `#root` and makes `html`/`body` transparent before first paint so only OpenTodo's
      *    actual `QuickAddSheet` portal (and its nested pickers) floats 1:1 over the Home Screen.
-     * 2. Fast-paths the initial `/api/v1/auth/status` call from cached `localStorage` so cold start
-     *    renders `QuickAddSheet` immediately without waiting for a network round-trip, while
-     *    revalidating auth asynchronously in the background.
-     * 3. Supports warm pooling via `window.__opentodoQuickAddActivate(wantOpen)`: a pre-warmed
+     * 2. Supports warm pooling via `window.__opentodoQuickAddActivate(wantOpen)`: a pre-warmed
      *    WebView opens `[data-quick-add-sheet]` in one frame by clicking `[data-add-button]` with
      *    zero page reload, focuses the textarea immediately, and notifies Android on dismiss.
      */
@@ -145,58 +72,11 @@ object QuickAddOverlay {
             try { window.opentodoOverlay && window.opentodoOverlay.postMessage(String(msg)); } catch (e) {}
           }
 
-          // Async auth fast-path: resolve initial /api/v1/auth/status immediately from cached
-          // localStorage so React mounts Shell + QuickAddSheet with 0 ms network wait, then
-          // revalidate against the server asynchronously in the background.
-          var AUTH_CACHE_KEY = '__opentodo_overlay_auth';
-          var origFetch = window.fetch;
-          var authFastPathed = false;
-          if (typeof origFetch === 'function') {
-            window.fetch = function (input, init) {
-              var url = typeof input === 'string' ? input : (input && input.url) || '';
-              var method = ((init && init.method) || 'GET').toUpperCase();
-              if (!authFastPathed && method === 'GET' && url.indexOf('/api/v1/auth/status') >= 0) {
-                var cachedUser = null;
-                try { cachedUser = localStorage.getItem('opentodo.user'); } catch (e) {}
-                if (cachedUser) {
-                  authFastPathed = true;
-                  var cachedAuth = null;
-                  try { cachedAuth = localStorage.getItem(AUTH_CACHE_KEY); } catch (e) {}
-                  var body = cachedAuth;
-                  if (!body) {
-                    try { body = JSON.stringify({ authenticated: true, user: JSON.parse(cachedUser) }); } catch (e) { body = null; }
-                  }
-                  if (body) {
-                    // Revalidate asynchronously without blocking initial render.
-                    origFetch.call(window, input, init).then(function (resp) {
-                      if (!resp || !resp.ok) return;
-                      return resp.clone().text().then(function (txt) {
-                        try {
-                          var parsed = JSON.parse(txt);
-                          if (parsed && parsed.authenticated) {
-                            localStorage.setItem(AUTH_CACHE_KEY, txt);
-                          } else {
-                            localStorage.removeItem(AUTH_CACHE_KEY);
-                            post('fallback');
-                          }
-                        } catch (e) {}
-                      });
-                    }).catch(function () {});
-                    return Promise.resolve(new Response(body, {
-                      status: 200,
-                      headers: { 'Content-Type': 'application/json' }
-                    }));
-                  }
-                }
-              }
-              return origFetch.call(window, input, init);
-            };
-          }
-
-          var active = location.search.indexOf('add=') >= 0 || location.search === '?add';
+          var routed = new URLSearchParams(location.search).has('add');
+          var active = routed;
           var seen = false;
           var closed = false;
-          var added = false;
+          var addedStatus = null;
           var warmed = false;
           var clickedAdd = false;
           var fallbackTimer = null;
@@ -213,10 +93,22 @@ object QuickAddOverlay {
             } catch (e) {}
           }
 
+          function titleField(sheet) {
+            return sheet.querySelector('.quick-add-field') || sheet.querySelector('textarea, input[type="text"]');
+          }
+
+          document.addEventListener('input', function (event) {
+            var field = event.target;
+            var sheet = field.closest && field.closest('[data-quick-add-sheet]');
+            if (sheet && field === titleField(sheet)) {
+              post('draft:' + field.value);
+            }
+          }, true);
+
           function focusField(applyPrefill) {
             var sheet = document.querySelector('[data-quick-add-sheet]');
             if (!sheet) return;
-            var el = sheet.querySelector('textarea, input');
+            var el = titleField(sheet);
             if (!el) return;
             try {
               if (applyPrefill && pendingPrefill !== null) {
@@ -256,9 +148,15 @@ object QuickAddOverlay {
             if (!active) return;
             if (closed) return;
             if (sheet) {
-              var status = sheet.querySelector('[data-sheet-added]');
-              if (status && status.textContent && status.textContent.trim().length > 0) added = true;
+              var status = sheet.querySelector('[data-sheet-added] span');
+              if (seen && status && status !== addedStatus) {
+                closed = true;
+                active = false;
+                post('close:added');
+                return;
+              }
               if (!seen) {
+                addedStatus = status;
                 seen = true;
                 if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
                 post('ready');
@@ -271,10 +169,10 @@ object QuickAddOverlay {
             if (seen) {
               closed = true;
               active = false;
-              post(added ? 'close:added' : 'close');
+              post(document.querySelector('input[type="password"]') ? 'fallback' : 'close');
               return;
             }
-            if (addBtn && !clickedAdd) {
+            if (!routed && addBtn && !clickedAdd) {
               clickedAdd = true;
               try { addBtn.click(); } catch (e) {}
               return;
@@ -286,12 +184,12 @@ object QuickAddOverlay {
             }
           }
 
-          window.__opentodoQuickAddActivate = function (wantOpen, prefill, cursor, workspaceId) {
+          window.__opentodoQuickAddActivate = function (wantOpen, prefill) {
             if (!wantOpen) {
               active = false;
               seen = false;
               closed = false;
-              added = false;
+              addedStatus = null;
               clickedAdd = false;
               pendingPrefill = null;
               if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
@@ -301,29 +199,14 @@ object QuickAddOverlay {
               }
               return;
             }
-            if (workspaceId && window.indexedDB) {
-              try {
-                var req = indexedDB.open('opentodo');
-                req.onsuccess = function () {
-                  var db = req.result;
-                  try {
-                    if (db.objectStoreNames.contains('meta')) {
-                      var tx = db.transaction(['meta'], 'readwrite');
-                      tx.objectStore('meta').put({ key: 'currentWorkspace', value: workspaceId });
-                      tx.oncomplete = function () { db.close(); };
-                      tx.onerror = function () { db.close(); };
-                    } else { db.close(); }
-                  } catch (e) { try { db.close(); } catch (x) {} }
-                };
-              } catch (e) {}
-            }
+            routed = false;
             active = true;
             seen = false;
             closed = false;
-            added = false;
+            addedStatus = null;
             clickedAdd = false;
             pendingPrefill = typeof prefill === 'string' ? prefill : '';
-            pendingCursor = typeof cursor === 'number' ? cursor : pendingPrefill.length;
+            pendingCursor = pendingPrefill.length;
             armFallback();
             check();
           };
@@ -355,6 +238,7 @@ object QuickAddOverlayPool {
     interface Listener {
         fun onReady()
         fun onClose(added: Boolean)
+        fun onDraft(text: String)
         fun onFallback()
         fun onHaptic(constant: Int)
         fun onCompletionSound()
@@ -368,7 +252,7 @@ object QuickAddOverlayPool {
     private var shell: ShellStore? = null
     private var warmed = false
     private var listener: Listener? = null
-    private var pendingPrefill: QuickAddOverlay.Prefill? = null
+    private var pendingPrefill: String? = null
     private var pauseRunnable: Runnable? = null
 
     /** Silently pre-warms the overlay WebView in the background after MainActivity paints. */
@@ -378,6 +262,7 @@ object QuickAddOverlayPool {
         if (!supported()) return
         main.post {
             if (web != null && origin == server) return@post
+            clearInternal()
             create(app, server, "/")
         }
     }
@@ -387,15 +272,15 @@ object QuickAddOverlayPool {
         if (!supported()) return null
         val app = activity.applicationContext
         cancelPendingPause()
-        listener = l
         val existing = web
-        val reuse = existing != null && origin == server
-        val wv = if (reuse) {
+        val routed = QuickAddOverlay.needsRoute(path)
+        val wv = if (existing != null && origin == server && !routed) {
             existing
         } else {
             clearInternal()
-            create(app, server, "/") ?: return null
+            create(app, server, if (routed) path else "/") ?: return null
         }
+        listener = l
         wrapper?.baseContext = activity
         (wv.parent as? ViewGroup)?.removeView(wv)
         wv.onResume()
@@ -404,16 +289,15 @@ object QuickAddOverlayPool {
     }
 
     /** Activates Quick Add after [web] is attached to the Activity window so focus, prefills & IME work immediately. */
-    fun activate(prefill: QuickAddOverlay.Prefill) {
+    fun activate(prefill: String) {
         pendingPrefill = prefill
         if (warmed) dispatchActivate(prefill)
     }
 
-    private fun dispatchActivate(prefill: QuickAddOverlay.Prefill) {
+    private fun dispatchActivate(prefill: String) {
         val wv = web ?: return
-        val quoted = org.json.JSONObject.quote(prefill.text)
-        val wsArg = prefill.workspaceId?.let { org.json.JSONObject.quote(it) } ?: "null"
-        wv.evaluateJavascript("window.__opentodoQuickAddActivate && window.__opentodoQuickAddActivate(true, $quoted, ${prefill.cursor}, $wsArg)", null)
+        val quoted = org.json.JSONObject.quote(prefill)
+        wv.evaluateJavascript("window.__opentodoQuickAddActivate && window.__opentodoQuickAddActivate(true, $quoted)", null)
     }
 
     /** Detaches the WebView from the finishing Activity and parks it paused after sync settles. */
@@ -434,9 +318,19 @@ object QuickAddOverlayPool {
         main.post { clearInternal() }
     }
 
+    /** Return a visible draft to the app when the engine drops its key or signs out. */
+    fun invalidateSession() {
+        main.post {
+            val active = listener
+            clearInternal()
+            active?.onFallback()
+        }
+    }
+
     private fun clearInternal() {
         cancelPendingPause()
         listener = null
+        pendingPrefill = null
         warmed = false
         origin = null
         shell = null
@@ -509,14 +403,21 @@ object QuickAddOverlayPool {
         WebViewCompat.addWebMessageListener(wv, "opentodoOverlay", rules) { _, message, sourceOrigin, isMainFrame, _ ->
             if (!isMainFrame || Bridge.originOf(sourceOrigin) != server) return@addWebMessageListener
             val msg = message.data ?: return@addWebMessageListener
-            main.post { onMessage(msg) }
+            main.post { if (web === wv) onMessage(msg) }
         }
         WebViewCompat.addDocumentStartJavaScript(wv, QuickAddOverlay.overlayScript(), rules)
 
         wv.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                if (web !== wv) return
+                if (warmed && listener != null) listener?.onFallback()
+                warmed = false
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (Bridge.originOf(request.url) == server) return false
-                if (request.isForMainFrame) main.post { listener?.onFallback() }
+                if (request.isForMainFrame) main.post { if (web === wv) listener?.onFallback() }
                 return true
             }
 
@@ -526,11 +427,11 @@ object QuickAddOverlayPool {
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) main.post { listener?.onFallback() }
+                if (request.isForMainFrame) main.post { if (web === wv) listener?.onFallback() }
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                if (request.isForMainFrame) main.post { listener?.onFallback() }
+                if (request.isForMainFrame) main.post { if (web === wv) listener?.onFallback() }
             }
         }
 
@@ -539,6 +440,10 @@ object QuickAddOverlayPool {
     }
 
     private fun onMessage(msg: String) {
+        if (msg.startsWith("draft:")) {
+            listener?.onDraft(msg.removePrefix("draft:").take(QuickAddNotification.MAX_TEXT))
+            return
+        }
         when (msg) {
             "warmed" -> {
                 warmed = true
@@ -588,8 +493,8 @@ object QuickAddOverlayPool {
 /**
  * Floating transparent overlay hosting OpenTodo's real in-app `QuickAddSheet` 1:1 over the Home
  * Screen without launching `MainActivity` behind it (android-quick-add-overlay). Reuses the
- * pre-warmed [QuickAddOverlayPool] WebView so opens appear nearly instantaneously (~30-50 ms when
- * warm) while auth revalidation and sync run asynchronously in the background.
+ * pre-warmed [QuickAddOverlayPool] for plain captures. A preset opens its own web route so the
+ * engine applies workspace, project and label IDs using the active account.
  */
 class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listener {
     private val main = Handler(Looper.getMainLooper())
@@ -608,12 +513,11 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listene
         }
         val prefs = Prefs(this)
         val server = prefs.server
-        path = QuickAddOverlay.targetPath(rawPath)
+        path = savedInstanceState?.getString("path") ?: QuickAddOverlay.targetPath(rawPath)
         if (server == null) {
             fallbackToMain()
             return
         }
-        val prefill = QuickAddOverlay.buildPrefill(path, WidgetModel.parse(prefs.widget))
 
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.TRANSPARENT)
@@ -628,7 +532,8 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listene
         web = webView
         root.addView(webView)
         setContentView(root)
-        QuickAddOverlayPool.activate(prefill)
+        if (!QuickAddOverlay.needsRoute(path)) QuickAddOverlayPool.activate(QuickAddOverlay.text(path))
+        main.postDelayed({ if (!ready && !finishing && !isDestroyed) fallbackToMain() }, 5000L)
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(
@@ -658,9 +563,14 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listene
         super.onNewIntent(intent)
         val rawPath = intent.data?.schemeSpecificPart
         if (!QuickAddOverlay.accepts(intent.action, intent.data?.scheme, rawPath)) return
+        setIntent(intent)
         path = QuickAddOverlay.targetPath(rawPath)
-        val prefill = QuickAddOverlay.buildPrefill(path, WidgetModel.parse(Prefs(this).widget))
-        QuickAddOverlayPool.activate(prefill)
+        recreate()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("path", path)
     }
 
     override fun onReady() {
@@ -679,6 +589,16 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listene
     }
 
     override fun onClose(added: Boolean) = closeOverlay(added)
+
+    override fun onDraft(text: String) {
+        val uri = android.net.Uri.parse(path)
+        path = uri.buildUpon().clearQuery().apply {
+            appendQueryParameter("add", text)
+            for (key in uri.queryParameterNames - "add") {
+                for (value in uri.getQueryParameters(key)) appendQueryParameter(key, value)
+            }
+        }.build().toString()
+    }
 
     override fun onFallback() = fallbackToMain()
 
@@ -709,6 +629,7 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddOverlayPool.Listene
     private fun fallbackToMain() {
         if (finishing) return
         finishing = true
+        QuickAddOverlayPool.clear()
         startActivity(
             WidgetStore.openIntent(this, path)
                 .putExtra(EXTRA_NO_OVERLAY, true)
