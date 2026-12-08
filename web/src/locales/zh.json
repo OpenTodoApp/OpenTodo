@@ -7973,5 +7973,8 @@
   "No backup has run yet": "尚未运行过备份",
   "Outgoing email is not configured": "尚未配置发件邮箱",
   "Two-factor authentication is off": "两步验证已关闭",
-  "Push notifications are off for this device": "此设备已关闭推送通知"
+  "Push notifications are off for this device": "此设备已关闭推送通知",
+  "Habits, Goals, Time sectors, Billing and other optional features": "习惯、目标、时间段、计费及其他可选功能",
+  "Planning": "规划",
+  "Tasks and notes": "任务与笔记"
 }

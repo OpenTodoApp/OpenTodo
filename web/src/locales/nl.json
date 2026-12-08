@@ -7973,5 +7973,8 @@
   "No backup has run yet": "Er is nog geen back-up uitgevoerd",
   "Outgoing email is not configured": "Uitgaande e-mail is niet ingesteld",
   "Two-factor authentication is off": "Tweefactorauthenticatie staat uit",
-  "Push notifications are off for this device": "Pushmeldingen staan uit op dit apparaat"
+  "Push notifications are off for this device": "Pushmeldingen staan uit op dit apparaat",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Gewoonten, doelen, tijdsvakken, facturering en andere optionele functies",
+  "Planning": "Planning",
+  "Tasks and notes": "Taken en notities"
 }

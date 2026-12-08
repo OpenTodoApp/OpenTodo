@@ -2652,7 +2652,6 @@
     "web/src/app/menus/projectMenu.tsx"
   ],
   "Billing": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/task-detail/BillingGroup.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -6183,7 +6182,6 @@
     "web/src/app/filter/conditionText.ts"
   ],
   "Energy levels": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Energy levels are turned off": [
@@ -7332,7 +7330,6 @@
     "web/src/app/FormattingToggle.tsx"
   ],
   "Formatting button": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Former member": [
@@ -7735,7 +7732,6 @@
     "web/src/app/goals/GoalPage.tsx"
   ],
   "Goals": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/goals/GoalTrackers.tsx",
@@ -7955,7 +7951,6 @@
     "web/src/lib/habitActions.ts"
   ],
   "Habits": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/habits/HabitPage.tsx",
@@ -7977,6 +7972,9 @@
   ],
   "Habits is on.": [
     "web/src/app/habits/HabitSection.tsx"
+  ],
+  "Habits, Goals, Time sectors, Billing and other optional features": [
+    "web/src/app/settingsSections.ts"
   ],
   "Haptic feedback": [
     "web/src/app/AppearanceSection.tsx",
@@ -12422,7 +12420,6 @@
     "web/src/lib/objectives.ts"
   ],
   "Objectives": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/objectives/ObjectivesStrip.tsx",
     "web/src/app/objectives/ReviewObjectives.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -13262,6 +13259,7 @@
     "web/src/app/rules/RuleFields.tsx"
   ],
   "Optional features you can turn on or off. Turning one off keeps your data.": [
+    "web/src/app/SettingsView.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Optional for everyone": [
@@ -13938,6 +13936,9 @@
   ],
   "Planned estimates against a {minutes} day": [
     "web/src/app/calendar/CapacityLine.tsx"
+  ],
+  "Planning": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Plans from {source}": [
     "web/src/app/calendar/FrameBand.tsx"
@@ -18264,6 +18265,9 @@
   "Tasks and fields": [
     "web/src/app/FieldColumns.tsx"
   ],
+  "Tasks and notes": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Tasks and projects without notes": [
     "web/src/app/notes/NotesPage.tsx"
   ],
@@ -20542,7 +20546,6 @@
     "web/src/lib/sectorNames.ts"
   ],
   "Time sectors": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/calendar/planSource.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -21389,7 +21392,6 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "Unlinked mentions": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/lib/settingsCopy.ts"
   ],

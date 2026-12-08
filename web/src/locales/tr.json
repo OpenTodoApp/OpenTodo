@@ -7973,5 +7973,8 @@
   "No backup has run yet": "Henüz yedekleme çalıştırılmadı",
   "Outgoing email is not configured": "Giden e-posta yapılandırılmamış",
   "Two-factor authentication is off": "İki adımlı doğrulama kapalı",
-  "Push notifications are off for this device": "Bu cihaz için anlık bildirimler kapalı"
+  "Push notifications are off for this device": "Bu cihaz için anlık bildirimler kapalı",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Alışkanlıklar, hedefler, zaman dilimleri, faturalama ve diğer isteğe bağlı özellikler",
+  "Planning": "Planlama",
+  "Tasks and notes": "Görevler ve notlar"
 }

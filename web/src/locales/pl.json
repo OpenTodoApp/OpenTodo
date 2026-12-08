@@ -7973,5 +7973,8 @@
   "No backup has run yet": "Nie wykonano jeszcze żadnej kopii zapasowej",
   "Outgoing email is not configured": "Poczta wychodząca nie jest skonfigurowana",
   "Two-factor authentication is off": "Uwierzytelnianie dwuskładnikowe jest wyłączone",
-  "Push notifications are off for this device": "Powiadomienia push są wyłączone na tym urządzeniu"
+  "Push notifications are off for this device": "Powiadomienia push są wyłączone na tym urządzeniu",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Nawyki, cele, sektory czasu, rozliczenia i inne opcjonalne funkcje",
+  "Planning": "Planowanie",
+  "Tasks and notes": "Zadania i notatki"
 }

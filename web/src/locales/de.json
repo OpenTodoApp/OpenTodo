@@ -7973,5 +7973,8 @@
   "No backup has run yet": "Es wurde noch keine Sicherung ausgeführt",
   "Outgoing email is not configured": "Ausgehende E-Mails sind nicht eingerichtet",
   "Two-factor authentication is off": "Zwei-Faktor-Authentifizierung ist aus",
-  "Push notifications are off for this device": "Push-Benachrichtigungen sind auf diesem Gerät aus"
+  "Push notifications are off for this device": "Push-Benachrichtigungen sind auf diesem Gerät aus",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Gewohnheiten, Ziele, Zeitabschnitte, Abrechnung und weitere optionale Funktionen",
+  "Planning": "Planung",
+  "Tasks and notes": "Aufgaben und Notizen"
 }
