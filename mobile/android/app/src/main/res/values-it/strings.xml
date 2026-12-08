@@ -109,4 +109,9 @@
         <item quantity="one">%d attività</item>
         <item quantity="other">%d attività</item>
     </plurals>
+    <string name="widget_theme_title">Aspetto widget</string>
+    <string name="widget_theme_label">Tema</string>
+    <string name="widget_theme_system">Sistema</string>
+    <string name="widget_theme_light">Chiaro</string>
+    <string name="widget_theme_dark">Scuro</string>
 </resources>

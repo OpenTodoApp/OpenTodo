@@ -97,11 +97,14 @@ type Vocab struct {
 	// (quick-add-weekday-recurrence D1, D3, D4): "every 2 weeks on Saturday",
 	// "and repeat every Monday", "every day starting tomorrow".
 	WeekOnWords []string `json:"weekOnWords"`
-	RepeatWords []string `json:"repeatWords"`
-	StartWords  []string `json:"startWords"`
-	RemindWords []string `json:"remindWords"`
-	BeforeWords []string `json:"beforeWords"`
-	AfterWords  []string `json:"afterWords"`
+	// Latvian ordinal intervals and weekdays directly after a week interval.
+	DottedIntervalCounts   bool     `json:"dottedIntervalCounts"`
+	BareWeekdaysAfterWeeks bool     `json:"bareWeekdaysAfterWeeks"`
+	RepeatWords            []string `json:"repeatWords"`
+	StartWords             []string `json:"startWords"`
+	RemindWords            []string `json:"remindWords"`
+	BeforeWords            []string `json:"beforeWords"`
+	AfterWords             []string `json:"afterWords"`
 }
 
 // MonthVocab holds a month's full names and abbreviations.
@@ -130,7 +133,7 @@ var Vocabularies = func() map[string]*Vocab {
 }()
 
 // Bundled lists the bundled language codes in the web app's order.
-var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru"}
+var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv"}
 
 // ActiveLanguages reduces preferred tags ("de-CH", "ja") to bundled codes in
 // order, always ending with English.

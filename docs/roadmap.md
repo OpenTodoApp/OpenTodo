@@ -257,6 +257,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
 | `quick-filters` | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | Shipped in 1.13 |
 | `floating-surfaces` | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | Shipped in 1.13 |
+| `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | In progress (11 of 12) |
 
 ## Habits area
 
