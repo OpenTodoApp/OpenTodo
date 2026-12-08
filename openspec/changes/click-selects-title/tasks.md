@@ -26,6 +26,7 @@
 
 ## 5. Docs and checks
 
-- [ ] 5.1 `docs/task-panel.md`, `docs/expand-a-row.md`, `docs/settings-app.md` (with the note for people who chose a setting), `docs/sidebar-schedule.md`, `docs/process-the-inbox.md`; `changelog.d/Changed/click-selects-title.md`; the change's ROADMAP.md row marked shipped. Verify: `make docs` and `make docs-check`.
+- [x] 5.1 `docs/task-panel.md`, `docs/expand-a-row.md`, `docs/settings-app.md` (with the note for people who chose a setting), `docs/sidebar-schedule.md`, `docs/process-the-inbox.md`; `changelog.d/Changed/click-selects-title.md`; the change's ROADMAP.md row marked shipped. Verify: `make docs` and `make docs-check`.
+  - Checked on 2026-12-08: the five pages already describe the shipped rule, and `settings-app.md` describes the account's "Click a task to" from `click-default`, so no note for people who chose the device setting is needed. No changelog fragment: the entry "One click selects a task, a second click edits its title" already shipped in CHANGELOG.md. The ROADMAP row is marked shipped.
 - [x] 5.2 The first load stays within `web/bundle-budget.json` without raising it. Verify: `npm run build` in web/ and `make bundle-budget`.
 - [x] 5.3 Typecheck, lint, `make ui-lint`, `make openspec-validate`, `node --test scripts/repo-checks.test.mjs`, `npm test` in web/, and `make check` before the last task is ticked.
