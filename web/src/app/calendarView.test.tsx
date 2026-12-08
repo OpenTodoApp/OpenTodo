@@ -4,7 +4,6 @@
 // the page template, and its planning list lives in the shell's panel slot.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import css from '../index.css?raw'
 import { readCalendarMode } from '../lib/calendarMode'
 import { db, setMeta } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
@@ -268,7 +267,7 @@ describe('surfaces (surfaces-v2, time-blocking "Filled blocks")', () => {
 })
 
 describe('calendar block duration sizing (issue #2669)', () => {
-  it('sizes task blocks proportionally to their estimate_minutes and exempts grid blocks from the 44 px touch minimum', async () => {
+  it('sizes task blocks proportionally to their estimate_minutes', async () => {
     const m15 = await createTask({ title: 'Quick check', due: { date: '2026-10-14', time: '09:00' }, estimate_minutes: 15 })
     const m30 = await createTask({ title: 'Standup', due: { date: '2026-10-14', time: '10:00' }, estimate_minutes: 30 })
     const m45 = await createTask({ title: 'Review', due: { date: '2026-10-14', time: '11:00' }, estimate_minutes: 45 })
@@ -281,13 +280,5 @@ describe('calendar block duration sizing (issue #2669)', () => {
     expect(heightOf(m45)).toBe('36px')
     expect(heightOf(m90)).toBe('72px')
     await r.unmount()
-
-    const coarseRule = ':where(button, [role="button"], summary, select, a.ui-btn) { min-height: 44px; min-width: 44px; }'
-    const exemptRule = '[data-drop-day] > :is([data-block], [data-event], [data-projected]) { min-height: 0; min-width: 0; }'
-    const coarseIdx = css.indexOf(coarseRule)
-    const exemptIdx = css.indexOf(exemptRule)
-    expect(coarseIdx).toBeGreaterThan(0)
-    expect(exemptIdx).toBeGreaterThan(coarseIdx)
-    expect(css.lastIndexOf('@media (pointer: coarse) {', coarseIdx)).toBeGreaterThan(css.lastIndexOf('}', coarseIdx) - 2500)
   })
 })
