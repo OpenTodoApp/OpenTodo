@@ -2,8 +2,7 @@
 // activity", "Grouped activity runs"): derived events folded into runs of one
 // person's changes. Built from local storage (offline, with unsent changes marked
 // pending); older pages come from the server. The task timeline (TaskTimeline,
-// task-panel-timeline D1) draws the runs among the comments; ActivityView draws
-// them alone, newest first (the stories).
+// task-panel-timeline D1) draws the runs among the comments.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { describeEvent, fetchActivity, guestActorLabel, mergeOlder, usePendingOpIds, useTaskActivity } from '../../lib/activity'
 import { type ActivityRun, groupRuns, summarizeRun } from '../../lib/activityRuns'
@@ -13,11 +12,7 @@ import { useOnline } from '../../lib/online'
 import { memberName, useMe } from '../../lib/sharing'
 import type { ActivityEvent, ActivityKind, Task } from '../../lib/types'
 import { PersonAvatar } from '../PersonAvatar'
-import { ErrorText, Tooltip } from '../../ui'
-import { Button } from '../../ui'
-import { Icon, type IconName } from '../../ui'
-import { EmptyState } from '../../ui'
-import { useDateTimeFormat } from '../DateTimePrefsProvider'
+import { Icon, type IconName, Tooltip } from '../../ui'
 import { useFieldDefs } from '../useFields'
 import { RelativeTime } from './RelativeTime'
 import { t } from '../../lib/i18n'
@@ -29,25 +24,19 @@ const KIND_ICON: Record<ActivityKind, IconName> = {
   time_tracked: 'timer', time_changed: 'timer',
 }
 
-export interface ActivityViewProps {
-  runs: ActivityRun[]
+/** What a run needs to read: names, project names, task titles, and how to open a comment. */
+export interface RunProps {
   name: (id: string, ev?: ActivityEvent) => string
   project: (id: string | null) => string
   /** Titles of tasks named in events (what a task waits for), when known on this device. */
   task?: (id: string) => string | undefined
-  /** Open the Comments tab at a comment. */
+  /** Open a comment shown elsewhere in the timeline. */
   onOpenComment: (commentId: string) => void
-  /** Older events can be fetched (online and the server has more). */
-  canLoadOlder: boolean
-  loadState: 'idle' | 'loading' | 'error'
-  onLoadOlder: () => void
   now?: number
-  /** The task's created and completed times: the first entries of Activity (ux-overhaul). */
-  times?: { created: number; completed: number | null }
 }
 
 /** One run: a comment line, or a person's changes that expand to their events (the task timeline draws these too). */
-export function RunItem({ run, name, project, task, onOpenComment, now }: { run: ActivityRun } & Pick<ActivityViewProps, 'name' | 'project' | 'task' | 'onOpenComment' | 'now'>) {
+export function RunItem({ run, name, project, task, onOpenComment, now }: { run: ActivityRun } & RunProps) {
   const [open, setOpen] = useState(false)
   const first = run.events[0]
   const actor = name(run.actor, first)
@@ -97,31 +86,6 @@ export function RunItem({ run, name, project, task, onOpenComment, now }: { run:
           ))}
         </ol>
       )}
-    </div>
-  )
-}
-
-export function ActivityView({ runs, name, project, task, onOpenComment, canLoadOlder, loadState, onLoadOlder, now, times }: ActivityViewProps) {
-  const dt = useDateTimeFormat()
-  return (
-    <div className="space-y-3">
-      {times && (
-        <p className="text-meta text-faint" data-activity-times>
-          {t('Created {instant}', { instant: dt.formatInstant(times.created, 'datetime') })}
-          {times.completed && ` · ${t('Completed {instant}', { instant: dt.formatInstant(times.completed, 'datetime') })}`}
-        </p>
-      )}
-      {runs.length === 0 ? (
-        <EmptyState icon="history" title={t('No activity yet')} body={t('Changes to this task show up here, also while offline.')} />
-      ) : (
-        <ol className="space-y-3" aria-label={t('Activity')}>
-          {runs.map((r) => <li key={r.id}><RunItem run={r} name={name} project={project} task={task} onOpenComment={onOpenComment} now={now} /></li>)}
-        </ol>
-      )}
-      {canLoadOlder && (
-        <Button variant="ghost" size="sm" busy={loadState === 'loading'} onClick={onLoadOlder}>{t('Load older activity')}</Button>
-      )}
-      {loadState === 'error' && <ErrorText>{t('Older activity could not be loaded.')}</ErrorText>}
     </div>
   )
 }

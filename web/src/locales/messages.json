@@ -965,7 +965,7 @@
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/menus/useProjectMenu.tsx",
     "web/src/app/task-detail/ActivityTab.tsx",
-    "web/src/app/task-detail/ConversationTabs.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/assistantBlocks.ts"
   ],
   "Ada · yesterday": [
@@ -1317,9 +1317,9 @@
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Add task": [
+    "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
-    "web/src/app/quickadd/SheetBar.tsx",
-    "web/src/app/sidebarDestinations.tsx"
+    "web/src/app/quickadd/SheetBar.tsx"
   ],
   "Add task below": [
     "web/src/app/bulk/BulkActions.tsx",
@@ -1532,6 +1532,7 @@
     "web/src/app/Sidebar.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/SyncScopeField.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/ui/Combobox/useCombobox.ts"
   ],
@@ -1546,6 +1547,7 @@
   "All day": [
     "web/src/app/CalendarEvents.tsx",
     "web/src/app/calendar/TodayAgenda.tsx",
+    "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/themes/ThemePreview.tsx"
   ],
   "All done for today.": [
@@ -2831,6 +2833,7 @@
     "web/src/app/calendar/SidebarSchedule.tsx",
     "web/src/app/calendar/TodayAgenda.tsx",
     "web/src/app/calendar/eventActions.ts",
+    "web/src/app/surfaces/useTodayView.ts",
     "web/src/lib/calendarEventEdits.ts"
   ],
   "Busy calendar events add to each day in Day, Week and Month.": [
@@ -3667,12 +3670,14 @@
     "web/src/ui/overlay/Popover.tsx"
   ],
   "Close again": [
-    "web/src/app/CloseDayRow.tsx"
+    "web/src/app/CloseDayRow.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Close the day": [
     "web/src/app/CloseDayRow.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/CloseDay.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Close the day progress": [
@@ -3848,7 +3853,7 @@
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/lib/webhooks.ts"
   ],
-  "Comment on the open task: switch to the Comments tab and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": [
+  "Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": [
     "web/src/lib/shortcuts.ts"
   ],
   "Comment on {task}: {text}": [
@@ -3872,17 +3877,11 @@
   "Comments": [
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
-    "web/src/app/task-detail/ConversationTabs.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/activity.ts"
   ],
   "Comments and notes": [
     "web/src/lib/shortcuts.ts"
-  ],
-  "Comments, activity, history and time": [
-    "web/src/app/task-detail/ConversationTabs.tsx"
-  ],
-  "Comments, {n}": [
-    "web/src/app/task-detail/ConversationTabs.tsx"
   ],
   "Common tasks": [
     "web/src/app/help/HelpView.tsx"
@@ -3924,6 +3923,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-detail/OccurrenceScope.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/task-list/RowSwipe.tsx"
@@ -3988,6 +3988,7 @@
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -4601,7 +4602,8 @@
   ],
   "Created {instant}": [
     "web/src/app/MembersPanel.tsx",
-    "web/src/app/task-detail/ActivityTab.tsx"
+    "web/src/app/task-detail/ActivityTab.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx"
   ],
   "Created {instant} · used {relativeTime}": [
     "web/src/app/SecurityPanel.tsx"
@@ -4833,7 +4835,8 @@
     "web/src/app/CloseDayRow.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/review/DoneForToday.tsx",
-    "web/src/app/sidebarDestinations.tsx"
+    "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Day length": [
     "web/src/app/CalendarSettings.tsx",
@@ -5559,6 +5562,7 @@
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/CloseDay.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/lib/listGroups.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
@@ -7962,6 +7966,7 @@
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/method/HowYouWorkSection.tsx",
     "web/src/app/review/ReviewHabits.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
@@ -8144,8 +8149,7 @@
     "web/src/app/assistant/AssistantPanel.tsx",
     "web/src/app/menus/useProjectMenu.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
-    "web/src/app/routines/RoutinesView.tsx",
-    "web/src/app/task-detail/ConversationTabs.tsx"
+    "web/src/app/routines/RoutinesView.tsx"
   ],
   "History could not be loaded.": [
     "web/src/app/HistoryPanel.tsx",
@@ -8583,9 +8587,6 @@
   "In shared projects this includes text other members wrote. Changes are only proposed: nothing in your tasks changes until you review and apply them, and you can undo them. Conversations stay on this device. You can withdraw consent in Settings → Integrations → Assistant.": [
     "web/src/app/assistant/AssistantConsent.tsx"
   ],
-  "In the Comments tab: reach Reply, Edit and Delete; in the Activity tab: expand a group or load older activity": [
-    "web/src/lib/shortcuts.ts"
-  ],
   "In the Inbox: process its tasks one at a time": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8669,6 +8670,9 @@
   ],
   "In the slot {slot}": [
     "web/src/app/TaskRow.tsx"
+  ],
+  "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": [
+    "web/src/lib/shortcuts.ts"
   ],
   "In {breadcrumb}": [
     "web/src/app/TaskRow.tsx"
@@ -9253,6 +9257,7 @@
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/task-list/RowDetails.tsx",
     "web/src/app/themes/tokenNames.ts",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/facets.ts",
@@ -9422,6 +9427,7 @@
   ],
   "Late": [
     "web/src/app/ProjectsTable.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "Later": [
@@ -9784,8 +9790,8 @@
   ],
   "Loading history": [
     "web/src/app/HistoryPanel.tsx",
-    "web/src/app/task-detail/ConversationTabs.tsx",
-    "web/src/app/task-detail/HistoryTab.tsx"
+    "web/src/app/task-detail/HistoryTab.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx"
   ],
   "Loading image": [
     "web/src/app/Markdown.tsx"
@@ -9929,6 +9935,7 @@
   "Log a win": [
     "web/src/app/palette/BarParts.tsx",
     "web/src/app/palette/registry.ts",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListGroups.tsx"
   ],
   "Log as": [
@@ -10455,6 +10462,7 @@
   ],
   "More actions": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/ui/patterns/PageHeader.tsx"
   ],
@@ -10598,7 +10606,8 @@
   ],
   "Move to Trash": [
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/notes/NoteBulkActions.tsx"
+    "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Move to a project": [
     "web/src/app/TriageView.tsx"
@@ -11174,6 +11183,7 @@
     "web/src/app/palette/registry.ts",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/dates.ts",
@@ -11290,7 +11300,8 @@
     "web/src/app/themes/TokenList.tsx"
   ],
   "No comments yet.": [
-    "web/src/app/task-detail/CommentsTab.tsx"
+    "web/src/app/task-detail/CommentsTab.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx"
   ],
   "No conversion": [
     "web/src/app/routines/wordPicker.tsx"
@@ -12072,6 +12083,7 @@
     "web/src/app/settingsSections.ts",
     "web/src/app/task-detail/TaskNotes.tsx",
     "web/src/app/themes/EditorSections.tsx",
+    "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
@@ -12133,6 +12145,7 @@
     "web/src/lib/push.ts"
   ],
   "Nothing due today.": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Nothing else scheduled today.": [
@@ -12558,7 +12571,8 @@
   "Older activity could not be loaded.": [
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/WorkspaceActivity.tsx",
-    "web/src/app/task-detail/ActivityTab.tsx"
+    "web/src/app/task-detail/ActivityTab.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx"
   ],
   "Older changes": [
     "web/src/app/HistoryPanel.tsx",
@@ -13022,6 +13036,7 @@
   ],
   "Open menu": [
     "web/src/app/Shell.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/PhonePageHeader.tsx"
   ],
   "Open note": [
@@ -15111,6 +15126,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -15296,6 +15312,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Reschedule": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/EarlierActions.tsx"
   ],
   "Reschedule earlier tasks…": [
@@ -16033,7 +16050,8 @@
     "web/src/app/calendar/SidebarSchedule.tsx"
   ],
   "Schedule…": [
-    "web/src/app/bulk/BulkActions.tsx"
+    "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "Schema version": [
     "web/src/app/RestoreSection.tsx"
@@ -16061,7 +16079,6 @@
   ],
   "Search and commands": [
     "web/src/app/Sidebar.tsx",
-    "web/src/app/SidebarFooter.tsx",
     "web/src/app/palette/BarParts.tsx",
     "web/src/app/palette/CommandPalette.tsx"
   ],
@@ -16221,6 +16238,7 @@
     "web/src/app/settingsIndex.ts"
   ],
   "Select": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Select a task to decide where it goes, or press {key} to process {count, plural, one {it} other {all #, one at a time}}.": [
@@ -16720,9 +16738,13 @@
   ],
   "Show": [
     "web/src/app/Sections.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/task-list/announceAdded.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Show All or Comments in the task’s timeline": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Show Markdown source": [
     "web/src/app/NotesEditor.tsx",
@@ -16843,6 +16865,9 @@
   ],
   "Show notes on cards": [
     "web/src/app/task-list/listExtras.tsx"
+  ],
+  "Show older": [
+    "web/src/app/task-detail/TaskTimeline.tsx"
   ],
   "Show on a display": [
     "web/src/app/ViewsView.tsx",
@@ -17986,9 +18011,6 @@
   "Swipe right to complete, left to schedule. Also in a task's menu.": [
     "web/src/app/task-list/RowSwipe.tsx"
   ],
-  "Switch between Comments, Activity and History in the task panel": [
-    "web/src/lib/shortcuts.ts"
-  ],
   "Switch to All workspaces": [
     "web/src/app/palette/registry.ts"
   ],
@@ -18030,7 +18052,8 @@
     "web/src/app/DataSettings.tsx"
   ],
   "Syncing…": [
-    "web/src/app/PullToSync.tsx"
+    "web/src/app/PullToSync.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "System": [
     "web/src/app/AppearanceSection.tsx",
@@ -18127,9 +18150,6 @@
   "Task completion sound": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
-  ],
-  "Task conversation": [
-    "web/src/app/task-detail/ConversationTabs.tsx"
   ],
   "Task created": [
     "web/src/lib/webhooks.ts"
@@ -20502,6 +20522,8 @@
   ],
   "Time entries": [
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/task-detail/TaskActionsMenu.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-detail/TimeTab.tsx"
   ],
   "Time for a break?": [
@@ -20573,12 +20595,6 @@
   "Time zone: {text}": [
     "web/src/app/task-detail/ZoneControl.tsx"
   ],
-  "Time · {duration}": [
-    "web/src/app/task-detail/ConversationTabs.tsx"
-  ],
-  "Time, {duration}": [
-    "web/src/app/task-detail/ConversationTabs.tsx"
-  ],
   "Timeline": [
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/task-list/ListChrome.tsx",
@@ -20625,9 +20641,6 @@
   ],
   "Time|icon category": [
     "web/src/ui/icons/catalogue.ts"
-  ],
-  "Time|tracking": [
-    "web/src/app/task-detail/ConversationTabs.tsx"
   ],
   "Tiny version": [
     "web/src/app/habits/DayMenu.tsx",
@@ -20734,6 +20747,8 @@
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/todayView.ts",
+    "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/task-list/useListScreen.tsx",
@@ -20817,6 +20832,7 @@
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/dates.ts",
@@ -21285,6 +21301,7 @@
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesInboxCard.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -21639,6 +21656,7 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Up next": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "Up to 5. Each one chooses the events it receives.": [
@@ -21916,6 +21934,13 @@
   ],
   "Verify your email address to use this": [
     "web/src/lib/rules/catalogue.ts"
+  ],
+  "Version history": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx"
+  ],
+  "Version history of {title}": [
+    "web/src/app/palette/registry.ts"
   ],
   "Version notices": [
     "web/src/app/WhatsNew.tsx",
@@ -23917,13 +23942,14 @@
   "in the picture dialog": [
     "web/src/lib/shortcuts.ts"
   ],
-  "in the thread": [
+  "in the timeline": [
     "web/src/lib/shortcuts.ts"
   ],
   "in {projects}": [
     "web/src/lib/rules/summary.ts"
   ],
   "in {time}": [
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "indigo": [
@@ -24361,7 +24387,7 @@
   "on or before": [
     "web/src/app/filter/ConditionEditor.tsx"
   ],
-  "on the task tabs": [
+  "on the timeline filter": [
     "web/src/lib/shortcuts.ts"
   ],
   "on {name}": [
@@ -25825,6 +25851,7 @@
   ],
   "{n, plural, one {# comment} other {# comments}}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
   "{n, plural, one {# completed after its due date} other {# completed after their due date}}": [
@@ -26757,6 +26784,7 @@
   ],
   "{n} left": [
     "web/src/app/review/ReviewProgress.tsx",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/phone/components/TodayGlance.tsx"
   ],
   "{n} min": [
@@ -26770,7 +26798,8 @@
     "web/src/lib/nlp/reminders.ts"
   ],
   "{n} more": [
-    "web/src/app/connections/ConnectionsGraph.tsx"
+    "web/src/app/connections/ConnectionsGraph.tsx",
+    "web/src/app/surfaces/todayView.ts"
   ],
   "{n} more tasks in {title}": [
     "web/src/app/calendar/SlotBlock.tsx"

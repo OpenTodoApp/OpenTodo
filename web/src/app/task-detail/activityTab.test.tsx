@@ -11,7 +11,8 @@ import { createTask, resetDeviceId, updateTask } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { ActivityEvent, ActivityKind } from '../../lib/types'
 import { click, render, waitFor } from '../../ui/test-utils'
-import { ActivityView, type ActivityViewProps } from './ActivityTab'
+import { RunItem, type RunProps } from './ActivityTab'
+import type { ActivityRun } from '../../lib/activityRuns'
 import { TaskTimeline } from './TaskTimeline'
 
 const MIN = 60_000
@@ -20,15 +21,17 @@ let n = 0
 const ev = (kind: ActivityKind, actor: string, ts: number, changes: { field: string; from?: unknown; to?: unknown }[] = [], entityId = 't1'): ActivityEvent =>
   ({ id: `e${++n}`, kind, actor, entity: kind.startsWith('comment') ? 'comment' : 'task', entityId, taskId: 't1', ts, opIds: [`op${n}`], changes: changes.map((c) => ({ from: null, to: null, ...c })) })
 
-function props(events: ActivityEvent[], over: Partial<ActivityViewProps> = {}, pending?: Set<string>): ActivityViewProps {
+type Props = RunProps & { runs: ActivityRun[] }
+function props(events: ActivityEvent[], over: Partial<Props> = {}, pending?: Set<string>): Props {
   const names: Record<string, string> = { me: 'You', alice: 'Alice', bob: 'Bob' }
-  return {
-    runs: groupRuns(events, { pending }), name: (id) => names[id] ?? 'Someone', project: (id) => (id ? 'Work' : 'Inbox'),
-    onOpenComment: vi.fn(), canLoadOlder: false, loadState: 'idle', onLoadOlder: vi.fn(), now: NOW, ...over,
-  }
+  return { runs: groupRuns(events, { pending }), name: (id) => names[id] ?? 'Someone', project: (id) => (id ? 'Work' : 'Inbox'), onOpenComment: vi.fn(), now: NOW, ...over }
+}
+/** The runs as the timeline draws them. */
+function ActivityView({ runs, ...p }: Props) {
+  return <ol>{runs.map((r) => <li key={r.id}><RunItem run={r} {...p} /></li>)}</ol>
 }
 
-describe('ActivityView', () => {
+describe('activity runs', () => {
   it('folds a burst of edits into one run that expands to its events', async () => {
     const v = await render(<ActivityView {...props([
       ev('edited', 'me', NOW - 1 * MIN, [{ field: 'priority', from: 4, to: 1 }]),
@@ -74,15 +77,6 @@ describe('ActivityView', () => {
     expect(line.textContent).toContain('1 h ago')
     await click(line.querySelector('button')!)
     expect(p.onOpenComment).toHaveBeenCalledWith('c9')
-    await v.unmount()
-  })
-
-  it('offers older activity only when it can be loaded', async () => {
-    const p = props([], { canLoadOlder: true })
-    const v = await render(<ActivityView {...p} />)
-    expect(v.container.textContent).toContain('No activity yet')
-    await click([...v.container.querySelectorAll('button')].find((b) => b.textContent?.includes('Load older'))!)
-    expect(p.onLoadOlder).toHaveBeenCalled()
     await v.unmount()
   })
 })
