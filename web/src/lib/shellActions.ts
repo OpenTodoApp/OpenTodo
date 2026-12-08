@@ -93,7 +93,7 @@ const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
  * so the shell tries it again later; true when it wrote its operation or had nothing left to do.
  */
 export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now(), at?: number, until?: number): Promise<boolean> {
-  if (action === 'snooze') await snoozeReminder(id, until != null && until > now ? until : '10m', now)
+  if (action === 'snooze') await snoozeReminder(id, until ?? '10m', now)
   else if (action === 'dismiss') await dismissReminder(id, now)
   else {
     const r = await db.reminders.get(id)

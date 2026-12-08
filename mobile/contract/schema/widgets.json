@@ -365,6 +365,10 @@
           "maxLength": 10,
           "description": "The logical today, `YYYY-MM-DD`."
         },
+        "snoozeUntil": {
+          "type": "boolean",
+          "description": "The background engine accepts an absolute reminder snooze instant."
+        },
         "dayStart": {
           "type": "integer",
           "description": "The minutes after midnight the day starts."

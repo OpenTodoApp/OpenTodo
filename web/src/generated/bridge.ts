@@ -700,6 +700,8 @@ export interface ShellWidgetData {
   actions?: ShellWidgetAction[]
   /** The logical today, `YYYY-MM-DD`. */
   today?: string
+  /** The background engine accepts an absolute reminder snooze instant. */
+  snoozeUntil?: boolean
   /** The minutes after midnight the day starts. */
   dayStart?: number
   completed?: ShellWidgetCompleted

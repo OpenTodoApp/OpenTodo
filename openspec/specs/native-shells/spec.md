@@ -1030,3 +1030,12 @@ The Android shell SHALL let the user configure which 1 to 3 action buttons appea
 #### Scenario: Tapping a custom snooze action
 - **WHEN** the user taps a configured snooze action such as `1 hour` or `Tomorrow 9:00` on a reminder notification
 - **THEN** the reminder is snoozed to that target time and synced through the web app's op log
+
+### Requirement: Honor absolute snooze targets
+
+A custom snooze SHALL preserve its absolute target across an offline delay and schedule replacement, when the web bundle advertises absolute snooze support. Older bundles SHALL offer only the actions they support.
+
+#### Scenario: Deliver a delayed snooze
+
+- **WHEN** a snooze action arrives after its target
+- **THEN** the original instant is retained

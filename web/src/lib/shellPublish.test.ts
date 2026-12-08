@@ -112,6 +112,7 @@ describe('the widgets\' Today list', () => {
     const inProject = tasks.map((t) => (t.id === 'late' ? { ...t, project_id: 'p1' } : t))
     const w = shellWidget(inProject, today, NOW, false, null, [{ id: 'p1', name: 'Home' }])
     expect(w.actions).toEqual(['complete', 'complete-on'])
+    expect(w.snoozeUntil).toBe(true)
     expect(w.tasks.find((r) => r.id === 'late')).toMatchObject({ project: 'Home', date: '2026-10-20', overdue: true })
     // The Inbox has no project name; a task due today carries no date.
     const now = w.tasks.find((r) => r.id === 'now')!
