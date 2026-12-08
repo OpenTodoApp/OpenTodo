@@ -6,7 +6,7 @@ import { installShellLinks, type OpenTodoShell } from './shell'
 import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWorkspaceInboxes, shellWorkspaces, widgetTasks } from './shellPublish'
 import { Partition } from './workspaces'
 import { progressMap } from './subtasks'
-import type { Reminder, Task, Workspace } from './types'
+import type { Project, Reminder, Task, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -479,8 +479,8 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
     current: 'w-personal',
     defaultId: 'w-personal',
     list: [
-      { id: 'w-personal', name: 'Personal', personal: true, role: 'owner' } as WorkspaceState['list'][number],
-      { id: 'w-work', name: 'Work', personal: false, role: 'owner' } as WorkspaceState['list'][number],
+      { id: 'w-personal', name: 'Personal', default: true, role: 'owner', icon: '', color: '', ownerId: 'owner' },
+      { id: 'w-work', name: 'Work', default: false, role: 'owner', icon: '', color: '', ownerId: 'owner' },
     ],
   }
 
@@ -516,6 +516,18 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
       { workspaceId: 'w-personal', count: 1, tasks: [{ id: 'i-personal', title: 'Sort mail', priority: 4 }] },
       { workspaceId: 'w-work', count: 1, tasks: [{ id: 'i-work', title: 'Triage PR', priority: 4 }] },
     ])
+  })
+
+  it('keeps a small workspace visible when another fills the global Today list', () => {
+    const tasks = Array.from({ length: 60 }, (_, i) => task('busy-' + i, { due: { date: '2026-04-20' } }))
+    tasks.push(task('work-only', { workspace_id: 'w-work', due: { date: '2026-04-20' } }))
+    const partition = new Partition(wsState.defaultId, wsState.list.map((w) => w.id), [], tasks)
+    const scopes = shellWorkspaceInboxes(tasks, tasks, false, {
+      workspaces: wsState, schedule: { today: '2026-04-20', now: NOW, partition },
+    })
+    expect(scopes[0].todayCount).toBe(60)
+    expect(scopes[0].todayTasks).toHaveLength(50)
+    expect(scopes[1].todayTasks?.map((row) => row.id)).toEqual(['work-only'])
   })
 
   it('omits names and rows while locked', () => {

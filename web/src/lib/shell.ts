@@ -206,7 +206,16 @@ export async function testNotification(): Promise<boolean | null> {
 export function publishWidget(data: ShellWidgetData): boolean {
   const s = shell()
   if (!s || !has('widgets') || !s.publishWidget) return false
-  s.publishWidget(JSON.stringify(data))
+  // Android accepts 512 KiB of widget JSON. Keep each slice's true count when many
+  // workspaces together exceed that limit, so every widget still receives fresh data.
+  let json = JSON.stringify(data)
+  if (s.platform === 'android' && data.workspaceInboxes?.length) {
+    for (let limit = 25; json.length > 512 * 1024 && limit >= 0; limit = limit ? Math.floor(limit / 2) : -1) {
+      json = JSON.stringify(data, (key, value: unknown) =>
+        (key === 'tasks' || key === 'todayTasks') && Array.isArray(value) ? value.slice(0, limit) : value)
+    }
+  }
+  s.publishWidget(json)
   return true
 }
 

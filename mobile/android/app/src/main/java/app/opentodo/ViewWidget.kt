@@ -82,7 +82,7 @@ class ViewWidget : AppWidgetProvider() {
                 ViewWidgetConfig.Kind.TODAY -> context.getString(R.string.widget_today)
                 ViewWidgetConfig.Kind.UPCOMING -> context.getString(R.string.widget_upcoming)
                 ViewWidgetConfig.Kind.INBOX -> context.getString(R.string.widget_inbox)
-                ViewWidgetConfig.Kind.PROJECT -> model?.project(config.projectId)?.name ?: context.getString(R.string.widget_project)
+                ViewWidgetConfig.Kind.PROJECT -> model?.project(config.projectId, config.workspaceId)?.name ?: context.getString(R.string.widget_project)
             }
             val wsName = model?.workspaceName(config.workspaceId)
             return if (!wsName.isNullOrEmpty() && config.view != ViewWidgetConfig.Kind.PROJECT) "$wsName · $viewName" else viewName
@@ -94,7 +94,7 @@ class ViewWidget : AppWidgetProvider() {
                 ViewWidgetConfig.Kind.TODAY -> model.visibleCountForWorkspace(config.workspaceId, pending)
                 ViewWidgetConfig.Kind.UPCOMING -> model.upcomingCountForWorkspace(config.workspaceId, pending)
                 ViewWidgetConfig.Kind.INBOX -> model.inboxCountForWorkspace(config.workspaceId, pending)
-                ViewWidgetConfig.Kind.PROJECT -> model.project(config.projectId)?.let { model.projectCount(it, pending) }
+                ViewWidgetConfig.Kind.PROJECT -> model.project(config.projectId, config.workspaceId)?.let { model.projectCount(it, pending) }
             }
         }
 
@@ -104,7 +104,7 @@ class ViewWidget : AppWidgetProvider() {
                 ViewWidgetConfig.Kind.TODAY -> model.itemsForWorkspace(config.workspaceId, pending)
                 ViewWidgetConfig.Kind.UPCOMING -> model.upcomingItemsForWorkspace(config.workspaceId, pending)
                 ViewWidgetConfig.Kind.INBOX -> model.inboxItemsForWorkspace(config.workspaceId, pending)
-                ViewWidgetConfig.Kind.PROJECT -> model.project(config.projectId)?.let { model.projectItems(it, pending) } ?: emptyList()
+                ViewWidgetConfig.Kind.PROJECT -> model.project(config.projectId, config.workspaceId)?.let { model.projectItems(it, pending) } ?: emptyList()
             }
         }
 
@@ -118,10 +118,12 @@ class ViewWidget : AppWidgetProvider() {
                 val cfg = ViewWidgetConfig.parse(prefs.widgetView(id))
                 val count = resolveCount(cfg, model, pending)
                 val title = headerLabel(context, cfg, model)
-                val project = if (cfg.view == ViewWidgetConfig.Kind.PROJECT) model?.project(cfg.projectId) else null
+                val project = if (cfg.view == ViewWidgetConfig.Kind.PROJECT) model?.project(cfg.projectId, cfg.workspaceId) else null
 
                 val message = when {
                     model == null -> context.getString(R.string.widget_open_app)
+                    model.locked && (count == null || cfg.workspaceId != null && cfg.view == ViewWidgetConfig.Kind.TODAY) ->
+                        context.getString(R.string.widget_calendar_locked)
                     model.locked -> when (cfg.view) {
                         ViewWidgetConfig.Kind.TODAY -> context.getString(R.string.widget_locked, count ?: 0, model.overdue)
                         ViewWidgetConfig.Kind.UPCOMING -> context.getString(R.string.widget_upcoming_locked, count ?: 0)

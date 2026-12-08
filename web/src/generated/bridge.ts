@@ -697,6 +697,9 @@ export interface ShellWidgetWorkspaceInbox {
   workspaceId: string
   count: number
   tasks: ShellWidgetInboxRow[]
+  todayCount?: number
+  todayTasks?: ShellWidgetTodayRow[]
+  upcoming?: ShellWidgetUpcoming
 }
 
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
