@@ -2,6 +2,7 @@
 // (OpenSpec change display-mode, task 1.1): pure functions over task rows.
 import { describe, expect, it } from 'vitest'
 import { completedOn, earlierIds, groupToday, groupUpcoming, nextDays, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
+import { countLookups, sidebarCounts } from './sidebarCounts'
 import type { Task } from './types'
 
 const TODAY = '2026-10-14'
@@ -68,6 +69,19 @@ describe('day lists', () => {
     const c = task({ title: 'Inbox', due: { date: TODAY } })
     expect(todayList(withoutArchived([a, b, c], projects), TODAY).map((t) => t.title)).toEqual(['Live', 'Inbox'])
     expect(projectOpenList(withoutArchived([a, b, c], projects, 'p1'), 'p1').map((t) => t.title)).toEqual(['Archived'])
+  })
+
+  it('the sidebar counts leave out what the lists leave out: a graduated habit, a task of an archived project', () => {
+    const projects = [{ id: 'p1', archived: true }]
+    const habit = task({ title: 'Habit', due: { date: TODAY }, habit_graduated_at: 1 })
+    const archived = task({ title: 'Archived', project_id: 'p1', due: { date: TODAY } })
+    const loose = task({ title: 'Loose', habit_graduated_at: 1 })
+    const live = task({ title: 'Live', due: { date: TODAY } })
+    const unplaced = task({ title: 'Unplaced' })
+    const all = [habit, archived, loose, live, unplaced]
+    const c = sidebarCounts(all, TODAY, 'me', countLookups(all, new Set(['p1'])))
+    expect(todayList(withoutArchived(all, projects), TODAY).map((t) => t.title)).toEqual(['Live'])
+    expect([c.today, [...c.inbox]]).toEqual([1, [unplaced.id]])
   })
 
   // OpenSpec change multi-day-tasks, D5 and the modified start-dates scenarios.

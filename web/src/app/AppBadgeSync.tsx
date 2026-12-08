@@ -1,6 +1,7 @@
 // The app icon badge (OpenSpec changes `app-icon-badge`, `badge-overdue`): the signed-in
 // app keeps it current. The per-device choice in Settings is AppBadge.tsx.
 import { useAppBadge } from '../lib/appBadge'
+import { useArchivedIds } from '../lib/localData'
 import { useMe } from '../lib/sharing'
 import { useLiveTasks, useOpenTasks } from '../lib/liveTasks'
 import { useSettledValue } from '../lib/useSettledValue'
@@ -16,6 +17,7 @@ export function AppBadgeSync(): null {
   const zone = useViewerZone()
   const { dayStart } = useDateTimeFormat()
   const me = useMe()
-  useAppBadge(open, live !== undefined, today, dayStart, zone, me)
+  const archived = useArchivedIds()
+  useAppBadge(open, archived, live !== undefined, today, dayStart, zone, me)
   return null
 }
