@@ -29,4 +29,4 @@
 
   Verified by each row's result and the hardware recorded.
 - [x] 3.3 `docs/android-app.md` and changelog fragment `changelog.d/Added/native-quick-add.md`. Verified by `make docs-check`.
-- [ ] 3.4 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
+- [x] 3.4 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.

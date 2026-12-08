@@ -373,7 +373,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-today-android`](openspec/changes/archive/2026-12-08-native-today-android/) | **Shipped.** Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
 | [`native-lists-android`](openspec/changes/archive/2026-12-08-native-lists-android/) | **Shipped.** Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | |
 | `native-lists-polish` | What the lists' and quick add's device checks left web-only or open: the Inbox's Process, subtask folding, a project's dot and progress, a section's add, display options and layout in the native menu; the quick-add sheet's redraws per keystroke, its tint per kind and its dashed Project and Label chips | |
-| [`native-quick-add`](openspec/changes/native-quick-add/) | A native quick-add sheet with the web app's parser (Android half; iOS with `native-lists-ios`) | |
+| [`native-quick-add`](openspec/changes/archive/2026-12-08-native-quick-add/) | **Shipped.** The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS with `native-lists-ios` | |
 | [`tablet-shells`](openspec/changes/tablet-shells/) | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | |
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | |
