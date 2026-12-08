@@ -328,7 +328,7 @@ object SwipeActions {
                 function cleanup() {
                   window.removeEventListener('pointermove', onMove, true);
                   window.removeEventListener('pointerup', onUp, true);
-                  window.removeEventListener('pointercancel', onUp, true);
+                  window.removeEventListener('pointercancel', onCancel, true);
                 }
 
                 function resetRow() {
@@ -346,6 +346,12 @@ object SwipeActions {
                     row.style.overflow = '';
                     for (var i = 0; i < kids.length; i++) kids[i].style.transition = '';
                   }, 190);
+                }
+
+                function onCancel(ev) {
+                  if (ev.pointerId !== pid) return;
+                  cleanup();
+                  if (locked) resetRow();
                 }
 
                 function onUp(ev) {
@@ -382,7 +388,7 @@ object SwipeActions {
 
                 window.addEventListener('pointermove', onMove, true);
                 window.addEventListener('pointerup', onUp, true);
-                window.addEventListener('pointercancel', onUp, true);
+                window.addEventListener('pointercancel', onCancel, true);
               }, true);
 
               // Settings entry inside Settings -> Appearance overview (with icon), plus General -> Tasks & Appearance -> Task details.
