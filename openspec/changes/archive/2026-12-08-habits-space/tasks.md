@@ -30,8 +30,9 @@
   - Recorded, minor: the switch's tooltip opens down over the first row; in dark the selected segment is quieter than the selected row (SegmentedControl's existing tokens).
   - Outside this change: Arabic phone weekdays on the Habits screen all read "ال" (the abbreviation is sliced instead of using `weekday: 'narrow'`); the Today habit card cuts its title with room to spare; at 768 px the Habits screen's Today tile wraps "0 of 1".
   - German fits ("Gewohnheiten" whole in the same row width), RTL mirrors the order, and the arrows follow reading order.
-- [ ] 4.5 `npm test` and `npm run build` in `web/`, `make ui-lint`, `make check`. Verify: all pass.
+- [x] 4.5 `npm test` and `npm run build` in `web/`, `make ui-lint`, `make check`. Verify: all pass.
   - The full `npm test` and `make check` ran in CI on #2667 (all checks passed); ticked when the change is archived after the merge, since repo-check refuses an open change with every task ticked. Locally the touched areas' tests (119 files), the build, the bundle budget and `make ui-lint`.
+  - The full `npm test`, `npm run build`, `make ui-lint` and `make check` passed in CI on #2667 before it merged (2026-12-08).
 - [x] 4.6 Changelog fragment `changelog.d/Changed/habits-space.md` and a row in ROADMAP.md under "Habits area". Verify: `node --test scripts/repo-checks.test.mjs`.
 
 ## Workflow follow-up

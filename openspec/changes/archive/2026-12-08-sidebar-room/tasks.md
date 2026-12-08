@@ -28,7 +28,8 @@
   - The menu's end edge against the name's ellipsis (second review 7).
   - The printed counts on the folded Labels and Views headings are older (second review 9).
   - "7" beside the people mark can read as a member count (first review 5): the count is in the row's name, and the follow-up for the other rows can revisit it.
-- [ ] 4.4 `npm test` and `npm run build` in `web/`, `make ui-lint`, `make check`. Verify: all pass.
+- [x] 4.4 `npm test` and `npm run build` in `web/`, `make ui-lint`, `make check`. Verify: all pass.
+  - The full `npm test`, `npm run build`, `make ui-lint` and `make check` passed in CI on #2661 before it merged (2026-12-08).
 - [x] 4.5 Changelog fragment `changelog.d/Changed/sidebar-room.md` and a row in ROADMAP.md under "UX polish (2026-11 feedback)". Verify: `node --test scripts/repo-checks.test.mjs`.
 
 ## Workflow follow-up

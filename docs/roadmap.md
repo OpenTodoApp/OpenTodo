@@ -259,8 +259,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
 | `quick-filters` | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | Shipped in 1.13 |
 | `floating-surfaces` | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | Shipped in 1.13 |
-| `inbox-row-polish` | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | In progress (10 of 12) |
-| `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | In progress (11 of 12) |
+| `inbox-row-polish` | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | Shipped |
+| `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | Shipped |
 
 ## Habits area
 
@@ -273,7 +273,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `habits-complete` | Habits on a phone with a day strip and thumb rings, today's progress, taking a check-in back, Skip this day, Remind me in the form, and a habit's year | Shipped in 1.10 |
 | `habits-board` | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | Shipped in 1.10 |
 | `today-habits-cards` | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | Shipped in 1.13 |
-| `habits-space` | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | In progress (13 of 14) |
+| `habits-space` | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | Shipped |
 
 ## Shells that feel native
 
