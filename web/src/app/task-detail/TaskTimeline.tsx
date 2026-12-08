@@ -20,10 +20,10 @@ import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useShortcutScope } from '../shortcuts'
 import { RunItem, useActivityRuns } from './ActivityTab'
 import { CommentsTab } from './CommentsTab'
-import { TimeTab } from './TimeTab'
 import { onTaskDialog, takeTaskDialog, type TaskDialog } from './taskDialogs'
 
 const HistoryTab = lazy(() => import('./HistoryTab').then((m) => ({ default: m.HistoryTab })))
+const TimeTab = lazy(() => import('./TimeTab').then((m) => ({ default: m.TimeTab })))
 
 export const TIMELINE_KEY = 'ot.taskTimeline'
 /** The remembered tab of the four-tab area this replaces (task-panel-timeline D6). */
@@ -247,7 +247,9 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
       )}
       {dialog?.which === 'time' && tracking && (
         <Dialog title={t('Time entries')} onClose={() => setDialog(null)} trigger={dialog.trigger} placement="sheet" size="lg" data-task-dialog="time">
-          <TimeTab task={task} readOnly={readOnly} />
+          <Suspense fallback={<Skeleton shape="line" count={4} />}>
+            <TimeTab task={task} readOnly={readOnly} />
+          </Suspense>
         </Dialog>
       )}
     </section>
