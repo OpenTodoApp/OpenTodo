@@ -83,7 +83,7 @@ class ListScreenUiTest {
     fun drawsTheSeededDayAndSubscribes() {
         show()
         assertEquals("today", sent.first { it.optString("kind") == "subscribe" }.getString("name"))
-        compose.onNodeWithText("Earlier").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Earlier, ", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Close the day").assertExists()
     }
@@ -168,7 +168,7 @@ class ListScreenUiTest {
         }
         compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Überweisung «Miete»", substring = true))
         // The headings come before their rows in the order of focus.
-        val earlier = compose.onNodeWithText("Earlier").fetchSemanticsNode()
+        val earlier = compose.onNodeWithContentDescription("Earlier, ", substring = true).fetchSemanticsNode()
         val rent = compose.onNodeWithContentDescription("Überweisung «Miete»", substring = true).fetchSemanticsNode()
         assertTrue(earlier.boundsInRoot.top < rent.boundsInRoot.top)
     }

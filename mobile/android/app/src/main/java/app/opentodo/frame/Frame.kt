@@ -337,7 +337,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         for (s in lists.values) if (s !== wanted) s.stop()
         wanted?.start()
         if (wanted != null) current = wanted
-        val shown = wanted != null && wanted.drawable && !covered
+        val waiting = wanted != null && wanted.waiting
+        val shown = wanted != null && (wanted.drawable || waiting) && !covered
+        // A list still waiting for its first view: the page shows if none comes in time.
+        if (waiting) page.postDelayed({ showToday() }, ListSurface.WAIT_MS)
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
         webPage()?.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (wanted?.menu != null) showChrome()

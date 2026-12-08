@@ -104,6 +104,7 @@ class ListSurface(
     fun start() {
         val ch = channel ?: return
         if (sub != null) return
+        startedAt = android.os.SystemClock.uptimeMillis()
         sub = ch.subscribe(name, route?.let { JSONObject().put("route", it) }, onFailed = {
             sub = null
             unavailable = true
@@ -142,6 +143,16 @@ class ListSurface(
         revision++
         changed()
     }
+
+    private var startedAt = 0L
+
+    /**
+     * Shown and asked for its first view, for at most [WAIT_MS]: the frame draws the screen's
+     * canvas meanwhile rather than the web page it stands in for (3.2: the web project flashed
+     * between the drawer and the native project). A view that says the page shows ends it.
+     */
+    val waiting: Boolean
+        get() = view == null && !unavailable && sub != null && android.os.SystemClock.uptimeMillis() - startedAt < WAIT_MS
 
     /** Whether the screen can stand in for the web list: a view came, the account is not locked, and the web app draws this route natively. */
     val drawable: Boolean get() = !unavailable && view?.locked == false && view?.native != false
@@ -248,6 +259,8 @@ class ListSurface(
     }
 
     companion object {
+        /** How long a list waits for its first view on the canvas before the page shows. */
+        const val WAIT_MS = 400L
         const val VIEW = "today"
         const val LIST = "list"
         const val TASK = "task"

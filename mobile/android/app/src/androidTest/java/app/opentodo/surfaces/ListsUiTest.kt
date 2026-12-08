@@ -68,7 +68,10 @@ class ListsUiTest {
         show("/project/home", "list-project.json")
         compose.onNodeWithText("Moving checklist").assertIsDisplayed()
         assertTrue(compose.onAllNodesWithTextCount("Water the plants") == 0)
-        compose.onNodeWithText("Later").performClick()
+        // The heading reads as the web heading does, and offers to unfold (3.2's TalkBack check).
+        val heading = compose.onNodeWithContentDescription("Later, 1 open task").fetchSemanticsNode()
+        assertTrue(heading.config.contains(androidx.compose.ui.semantics.SemanticsActions.Expand))
+        compose.onNodeWithContentDescription("Later, ", substring = true).performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Water the plants").assertIsDisplayed()
         val fold = intents().last()

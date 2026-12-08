@@ -106,6 +106,9 @@ describe('the list view', () => {
     expect(live!.fold(view.sections.find((s) => s.title === 'Later')!.id, false)).toBe(true)
     await waitFor(() => !!live?.view?.sections.find((s) => s.title === 'Later')?.folded, 'the fold')
     expect(titlesSent(live!.view!)).not.toContain('Plan offsite')
+    // A project's own list does not name it on each row, as the phone list (3.2).
+    expect(view.sections.flatMap((s) => s.rows).flatMap((r) => r.facts).some((f) => f.kind === 'project')).toBe(false)
+    expect(view.sections.find((s) => s.title === 'Later')!.a11y).toMatch(/^Later, \d+ open tasks?$/)
   })
 
   it('gives a label its colour and rows', async () => {
@@ -113,6 +116,9 @@ describe('the list view', () => {
     const view = await same({ view: 'label', id: home }, 'Write report')
     expect(view.title).toBe('Home')
     expect(view.hue).toMatch(/^#[0-9a-f]{6}$/i)
+    // Nor a label's own name, or the project (3.2).
+    const facts = view.sections.flatMap((s) => s.rows).flatMap((r) => r.facts)
+    expect(facts.some((f) => f.kind === 'labels' || f.kind === 'project')).toBe(false)
   })
 
   it('says a board is not native', async () => {

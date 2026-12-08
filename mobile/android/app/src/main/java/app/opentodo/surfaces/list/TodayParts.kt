@@ -35,6 +35,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -244,7 +249,14 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
         Row(
             Modifier.weight(1f).heightIn(min = Tokens.Size.HIT_TARGET.dp)
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onToggle)
-                .semantics(mergeDescendants = true) { heading() },
+                // Read as the web heading is (3.2): its title and count in words, a button that folds, its state.
+                .clearAndSetSemantics {
+                    heading()
+                    contentDescription = section.a11y ?: section.title ?: ""
+                    role = Role.Button
+                    onClick { onToggle(); true }
+                    if (open) collapse { onToggle(); true } else expand { onToggle(); true }
+                },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

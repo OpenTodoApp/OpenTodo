@@ -566,6 +566,7 @@ data class ShellListSection(
     val id: String,
     val title: String? = null,
     val count: Long? = null,
+    val a11y: String? = null,
     val rows: List<ShellRowView>,
     val more: Long? = null,
     val folded: Boolean? = null,
@@ -580,6 +581,7 @@ data class ShellListSection(
         put("id", id)
         title?.let { put("title", it) }
         count?.let { put("count", it) }
+        a11y?.let { put("a11y", it) }
         put("rows", org.json.JSONArray().also { a -> rows.forEach { a.put(it.toJson()) } })
         more?.let { put("more", it) }
         folded?.let { put("folded", it) }
@@ -597,6 +599,7 @@ data class ShellListSection(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellListSection.id"), "ShellListSection.id", 1, 200),
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.title", 0, 300) },
             count = o.opt("count")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellListSection.count") },
+            a11y = o.opt("a11y")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.a11y", 0, 400) },
             rows = ContractJson.list(ContractJson.need(o, "rows", "ShellListSection.rows"), "ShellListSection.rows", 200) { v, a -> ShellRowView.fromJson(ContractJson.obj(v, a)) },
             more = o.opt("more")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellListSection.more") },
             folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.folded") },

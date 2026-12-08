@@ -33,7 +33,7 @@ The menu of every list carries Select, which opens the web list in selection mod
 
 ### D3. Folding is an intent
 
-Today's folds are device state (`useCollapsedGroups`), and the native Today kept them locally. A project's section fold is a write (`setSectionCollapsed`, synced to the account), so every fold now goes through the new `fold` action of the `task` intent: `{ action: "fold", ids: [], section, open, route }`. The web app applies it to whatever store the list folds in (the device's group store, or the project's sections with its op), so the native list never decides where a fold lives. The surface shows the fold at once (the optimistic overlay holds it) and the next view confirms it.
+Today's folds are device state (`useCollapsedGroups`), and the native Today kept them locally. The other lists fold in more than one store: Upcoming's days in the device's group store, a project's sections in the device's section store (`setSectionCollapsed`, kept per device like the web list's), its completed tasks in another key. So every fold now goes through the new `fold` action of the `task` intent: `{ action: "fold", ids: [], section, open, route }`. The web app applies it to whatever store the list folds in, so the native list never decides where a fold lives, and a fold made natively is the web list's fold on that phone. (The device check found that the first draft of this design called the section fold synced: it is not, on the web either.) The surface shows the fold at once (the optimistic overlay holds it) and the next view confirms it.
 
 ### D4. Moving a task to a project
 
@@ -51,7 +51,26 @@ On Android, `TodaySurface` becomes `ListSurface(name, route)` and `TodayScreen` 
 
 The budgets of `native-today-android` D7 hold for every list: first row from a kept view within 400 ms of the launcher tap, and a fling of 200 rows with no frame over 16 ms on the OnePlus 6. Its fling had about 3 % of frames between 16 and 21 ms. Candidates, to be measured one by one with `dumpsys gfxinfo` and a Compose composition trace before the fix is chosen: rows recomposed by an unstable parameter (lambdas made per item, `RowFact` lists rebuilt per view), the row's `Modifier.semantics` and custom actions built on every composition, and the per-row `animateItem()`. The view budget (8 ms for 200 rows) applies to `listView` too and is recorded in `docs/performance.md`.
 
-**Measured cause and fix (2.5).** The shared row (`TaskRow`) asked for its intrinsic height (`height(IntrinsicSize.Min)`) so the check's target could fill a two-line row: Compose then measures every row twice, the text included, on each new row a fling brings in. The row now keeps its minimum height on the check and the text instead, and the list remembers each row's model by its row, so a view that leaves a row unchanged does not rebuild it. The before and after numbers on the OnePlus 6 are in 3.1.
+**Measured cause and fix (2.5).** The shared row (`TaskRow`) asked for its intrinsic height (`height(IntrinsicSize.Min)`) so the check's target could fill a two-line row: Compose then measures every row twice, the text included, on each new row a fling brings in. The row now keeps its minimum height on the check and the text instead, and the list remembers each row's model by its row, so a view that leaves a row unchanged does not rebuild it. The before and after numbers on the OnePlus 6 follow.
+
+**Measured (3.1).** OnePlus 6, release APKs (main at `b458736` before, this change at `f56fc13` after), the same server and account; `gfxinfo` reset, five flings down and five up, three runs each. Each set has one heavy run, so the medians are compared.
+
+| Screen | Frames | Janky % (median) | p90 | p99 | Frames > 16 ms (median) |
+| --- | --- | --- | --- | --- | --- |
+| Today, 203 rows, before | 745–755 | 11.7 | 16–17 ms | 20–23 ms | 79 |
+| Today, 203 rows, after | 746–752 | 8.6 | 15–22 ms | 19–26 ms | 54 |
+| Inbox, 203 rows | 706–714 | 5.1 | 15–20 ms | 18–25 ms | 29 |
+| A project, 200 rows in two sections | 729–735 | 6.7 | 15 ms | 19–20 ms | 41 |
+
+The rows here carry a project and a label, so Today's "before" is heavier than the 3 % of `native-today-android`'s plain rows. The row change cuts the frames over 16 ms on Today by about a third; the lists stay at p90 15 ms in their median runs. A fling with no frame over 16 ms is not reached yet: the next candidates are the per-row `animateItem()` and the semantics built on each composition, for a later change.
+
+**Switching (3.1).** By tab, Inbox → Today → Inbox has its rows in the first frame each way. By the drawer, the page's own project showed for a moment before the native one, while its first view came: a list that waits for its first view now draws its canvas for up to 400 ms instead (`ListSurface.waiting`). While the drawer is open, the list behind its scrim is the web list: the drawer is the page's, and the native list steps aside for it as for a sheet.
+
+**Cold start under Last used (3.2).** At the root, the web app shows the Inbox while it reads the start view, then opens the last list. Its `navigated` for the root reached the frame first, which then forgot the kept list as "another screen than the one pictured". The root's `navigated` now waits for the launch's start view (`launchPending`), so the frame hears only of the screen the launch ends on.
+
+## Open questions
+
+Found by the device check and left for a follow-up change (`native-lists-polish`), each still in reach through the web list (switch off) or the project's page: the Inbox's Process button, a parent row's fold chevron for its subtasks, a project's colour dot and "% done" in the header, a section's "+", the display options and the layout switch in the native menu, and the tab bar's label at 200%.
 
 ## Data model, size and budget
 

@@ -369,6 +369,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 200 },
         "title": { "type": "string", "maxLength": 300 },
         "count": { "type": "integer" },
+        "a11y": { "description": "The heading as a screen reader reads it: its title and its count in words (\"Thursday, Dec 10, 3 open tasks\").", "type": "string", "maxLength": 400 },
         "rows": { "type": "array", "items": { "$ref": "#/$defs/ShellRowView" }, "maxItems": 200 },
         "more": { "type": "integer" },
         "folded": { "type": "boolean" },

@@ -121,8 +121,10 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
                         is ListItem.Strip -> WeekStrip(item.days, m) { d ->
-                            // The day's heading, after the title item.
-                            val at = items.indexOfFirst { it is ListItem.Heading && it.section.id == d.id }
+                            // The day's heading, after the title item; a folded day (a calm later one) opens (3.2).
+                            val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
+                            if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
+                            val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
                             if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
                         }
                         is ListItem.Events -> DayEvents(item.events, m)
@@ -242,7 +244,7 @@ private fun SwipeRow(
     var height by remember { mutableStateOf(1) }
     val slop = with(density) { 8.dp.toPx() }
     Box(
-        modifier.fillMaxWidth().padding(start = indent)
+        modifier.fillMaxWidth()
             .onSizeChanged { height = it.height.coerceAtLeast(1) }
             .zIndex(if (lift != null) 1f else 0f)
             .graphicsLayer {
@@ -307,7 +309,9 @@ private fun SwipeRow(
         val hairline = kit.color("borderSoft")
         Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
-            .drawBehind { if (divider) drawLine(hairline, Offset(48.dp.toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }) {
+            // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
+            .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .padding(start = indent)) {
             TaskRow(remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
         }
     }

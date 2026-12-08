@@ -19,7 +19,7 @@ With Native screens on, Inbox, Upcoming, a project in its List layout and a labe
 
 #### Scenario: A folded section
 - **WHEN** the person folds the section "Later" of a project in the native list
-- **THEN** its rows hide at once, the heading keeps its count, and the section is still folded the next time the project opens, on the phone or the laptop
+- **THEN** its rows hide at once, the heading keeps its count, and the section is still folded the next time the project opens on this phone, natively or in the web list
 
 #### Scenario: Move to a project
 - **WHEN** the person holds a row in the native Inbox and chooses Move to project, then picks "Home"

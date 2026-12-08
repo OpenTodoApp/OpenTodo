@@ -567,6 +567,8 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var id: String
     public var title: String?
     public var count: Int?
+    /// The heading as a screen reader reads it: its title and its count in words ("Thursday, Dec 10, 3 open tasks").
+    public var a11y: String?
     public var rows: [ShellRowView]
     public var more: Int?
     public var folded: Bool?
@@ -579,10 +581,11 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     /// Upcoming's day: the calendar's events of that day while they are shown, drawn above its rows.
     public var events: [ShellListEvent]?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil) {
         self.id = id
         self.title = title
         self.count = count
+        self.a11y = a11y
         self.rows = rows
         self.more = more
         self.folded = folded
@@ -598,6 +601,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case id
         case title
         case count
+        case a11y
         case rows
         case more
         case folded
@@ -614,6 +618,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         id = try values.decode(String.self, forKey: .id)
         title = try values.decodeIfPresent(String.self, forKey: .title)
         count = try values.decodeIfPresent(Int.self, forKey: .count)
+        a11y = try values.decodeIfPresent(String.self, forKey: .a11y)
         rows = try values.decode([ShellRowView].self, forKey: .rows)
         more = try values.decodeIfPresent(Int.self, forKey: .more)
         folded = try values.decodeIfPresent(Bool.self, forKey: .folded)
@@ -631,6 +636,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellListSection.id") }
         if let v = title {
             guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.title") }
+        }
+        if let v = a11y {
+            guard v.utf16.count <= 400 else { throw ContractError.invalid("ShellListSection.a11y") }
         }
         guard rows.count <= 200 else { throw ContractError.invalid("ShellListSection.rows") }
         for item in rows {

@@ -15,19 +15,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.opentodo.contract.ShellListEvent
 import app.opentodo.contract.ShellListStripDay
@@ -52,32 +56,39 @@ internal fun hueColor(hex: String?): Color? =
 internal fun WeekStrip(days: List<ShellListStripDay>, modifier: Modifier, onDay: (ShellListStripDay) -> Unit) {
     val kit = Kit.current
     val card = cardColor()
-    Row(modifier.fillMaxWidth().padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (d in days) {
-            val on = d.count > 0
-            Column(
-                Modifier.weight(1f)
-                    .let { if (on) it.shadow(2.dp, CARD_SHAPE).clip(CARD_SHAPE).background(card) else it.clip(CARD_SHAPE) }
-                    .let { if (on) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onDay(d) } else it }
-                    .clearAndSetSemantics {
-                        contentDescription = d.a11y
-                        role = Role.Button
-                        if (!on) disabled()
+    // Seven pills share the width: their words grow with the font to 130%, past which "Wed" no longer
+    // fits (3.2); each pill's name, the days' headings and the rows grow in full.
+    val d0 = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d0.density, d0.fontScale.coerceAtMost(STRIP_FONT_MAX))) {
+        Row(modifier.fillMaxWidth().padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (d in days) {
+                val on = d.count > 0
+                Column(
+                    Modifier.weight(1f)
+                        .let { if (on) it.shadow(2.dp, CARD_SHAPE).clip(CARD_SHAPE).background(card) else it.clip(CARD_SHAPE) }
+                        .let { if (on) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onDay(d) } else it }
+                        .clearAndSetSemantics {
+                            contentDescription = d.a11y
+                            role = Role.Button
+                            if (on) onClick { onDay(d); true } else disabled()
+                        }
+                        .heightIn(min = Tokens.Size.HIT_TARGET.dp)
+                        .padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BasicText(d.label, style = kit.text(Tokens.Type.HINT, "muted"), maxLines = 1, overflow = TextOverflow.Clip)
+                    BasicText(d.day, style = kit.text(Tokens.Type.TITLE, if (on) "textStrong" else "faint").copy(fontFeatureSettings = "tnum"), maxLines = 1)
+                    Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        repeat(d.count.coerceAtMost(3L).toInt()) { Box(Modifier.size(6.dp).clip(CircleShape).background(kit.color("accent"))) }
                     }
-                    .heightIn(min = Tokens.Size.HIT_TARGET.dp)
-                    .padding(vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                BasicText(d.label, style = kit.text(Tokens.Type.HINT, "muted"), maxLines = 1, overflow = TextOverflow.Clip)
-                BasicText(d.day, style = kit.text(Tokens.Type.TITLE, if (on) "textStrong" else "faint").copy(fontFeatureSettings = "tnum"), maxLines = 1)
-                Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    repeat(d.count.coerceAtMost(3L).toInt()) { Box(Modifier.size(6.dp).clip(CircleShape).background(kit.color("accent"))) }
                 }
             }
         }
     }
 }
+
+private const val STRIP_FONT_MAX = 1.3f
 
 /** A day's calendar events above its rows (UpcomingDayEvents): each its time, then its title. */
 @Composable

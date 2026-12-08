@@ -32,7 +32,7 @@ import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute } from './router'
 import { shellCounts, useTabCounts } from './tabCounts'
 import { useToday } from './useViews'
-import { launchOpens, launchRoute } from './startView'
+import { launchOpens, launchPending, launchRoute } from './startView'
 
 /** The `counts` view, live: null until the tasks are loaded. Re-read each minute for the next timed task. */
 export function useShellCounts(): ShellCounts | null {
@@ -260,12 +260,20 @@ export default function ShellChannelHost() {
       resend.current = painted ? { launch: opens, send: () => send(true) } : null
       channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens), ...(isList ? { list: true } : {}) })
     }
-    // After the route's own effects set the title; then again once the page has drawn it (the frame's reveal, D1).
-    const id = setTimeout(() => {
+    let live = true
+    const go = () => {
       send(false)
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => send(true)) })
+    }
+    // After the route's own effects set the title; then again once the page has drawn it (the frame's reveal, D1).
+    // At the root while the launch's start view resolves, the Inbox shown is not the launch's screen: the
+    // frame hears of it only if it stays (a cold start on the last list kept its picture, native-lists-android 3.2).
+    const id = setTimeout(() => {
+      const wait = location.pathname === '/' ? launchPending() : null
+      if (wait) void wait.then(() => { if (live && location.pathname === '/') go() }, () => { if (live) go() })
+      else go()
     }, 0)
-    return () => { clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
+    return () => { live = false; clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
   }, [channel, path, isList, layoutKnown])
 
   useEffect(() => {

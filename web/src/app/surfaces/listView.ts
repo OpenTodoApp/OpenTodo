@@ -7,7 +7,7 @@ import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { flatRow, type ListGroup } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
-import { hueHex, intent, listWords, SECTIONS_MAX, sectionOf, type SectionInput } from './listParts'
+import { hueHex, intent, listWords, SECTIONS_MAX, sectionOf, type SectionInput, headingA11y } from './listParts'
 
 /** The lists the `list` view draws (design D5). */
 export type NativeList = 'inbox' | 'upcoming' | 'project' | 'label'
@@ -50,7 +50,8 @@ export function stripOf(today: string, groups: readonly ListGroup[]): ShellListS
 function completedSection(c: NonNullable<ListInput['completed']>, input: ListInput): ShellListSection | null {
   if (c.tasks.length === 0) return null
   const s = sectionOf({ key: COMPLETED_SECTION, heading: t('Completed'), rows: c.open ? c.tasks.map((task) => flatRow(task)) : [], count: c.tasks.length }, input)
-  return { ...s, reorderable: false, ...(c.open ? {} : { folded: true }) }
+  const a11y = headingA11y(t('Completed'), c.tasks.length, t('{n, plural, one {# completed task} other {# completed tasks}}', { n: c.tasks.length }))
+  return { ...s, a11y, reorderable: false, ...(c.open ? {} : { folded: true }) }
 }
 
 /** A route the native list does not draw: its title alone, and the page shows (design D5). */

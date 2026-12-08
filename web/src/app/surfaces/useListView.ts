@@ -5,6 +5,7 @@
 import { useCallback, useMemo } from 'react'
 import type { ShellListView } from '../../generated/bridge'
 import { act } from '../actionError'
+import { briefingHead } from '../Briefing'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
 import { t } from '../../lib/i18n'
@@ -23,6 +24,7 @@ import { emptyTitle } from '../task-list/ListChrome'
 import { useCalmUpcoming } from '../task-list/ListGroups'
 import { groupFold, type FoldContext } from '../task-list/groupFold'
 import { useListModel, type ListRoute } from '../task-list/useListModel'
+import { useDayBriefing } from '../task-list/useListReady'
 import { COMPLETED_SECTION, listView, notNative, type NativeList } from './listView'
 
 export interface LiveList {
@@ -56,6 +58,8 @@ export function useListView(path: string): LiveList {
   const groups = upcomingCal.groups
   const { summarised } = useCalmUpcoming(upcoming, groups, m.rows, !!m.display?.laterInFull, collapsedGroups)
   const inboxCount = useInboxCount(list === 'inbox')
+  // Upcoming's lead line, as the phone header's brief briefing opens (phone-ease D3).
+  const briefing = useDayBriefing(route)
   const routines = useInboxRoutines(list === 'inbox')
   const project = m.currentProject
   const sectioned = (list === 'project' && !!project) || list === 'inbox'
@@ -83,9 +87,12 @@ export function useListView(path: string): LiveList {
     const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
     return listView({
       list, route: path, title,
-      subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : undefined,
+      subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : briefing ? briefingHead(briefing) : undefined,
       groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden,
       readOnly: m.projectReadOnly,
+      // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
+      showProject: list === 'upcoming',
+      ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
       // Reordering in these lists stays in the web list for now (the `reorder` intent moves Today's day order).
       reorderable: () => false,
@@ -98,7 +105,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {

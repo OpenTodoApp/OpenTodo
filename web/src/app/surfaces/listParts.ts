@@ -32,6 +32,10 @@ export interface RowInput {
   hidden?: readonly RowProperty[]
   /** The rows carry no write (a project the person only views): open is their one action. */
   readOnly?: boolean
+  /** The row names its project (not in a project's own list, a label's or the Inbox, as the phone list). */
+  showProject?: boolean
+  /** The label whose list this is: its rows leave its name out. */
+  omitLabel?: string
 }
 
 /** What a section is drawn from: rows, folds, and which groups take a reorder. */
@@ -81,7 +85,7 @@ export function rowView(r: ListRow, input: RowInput): ShellRowView {
   const labels = (task.labels ?? []).map((id) => input.labelMap.get(id)).filter((l): l is Label => !!l)
   const color = hueHex(project?.color)
   const facts: ShellRowFact[] = factsOf(task, r.implied, {
-    today: input.today, zone: input.zone, dateTime: input.dateTime, project, progress: input.progress.get(task.id), labels, hidden: input.hidden,
+    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden,
   }).map((f) => ({
     kind: f.id, text: f.text,
     ...(f.tone === 'danger' || f.tone === 'accent' ? { tone: f.tone } : {}),
@@ -108,6 +112,9 @@ function earlierActions(ids: string[], today: string): ShellRowAction[] {
 
 const noFoldWrites = { onToggleSection: () => {}, toggleCollapsed: () => {} }
 
+/** A heading as the web heading reads (ListGroupHeader): its title, then its count in words. */
+export const headingA11y = (title: string, count: number, counted = t('{n, plural, one {# open task} other {# open tasks}}', { n: count })): string => `${title}, ${counted}`
+
 export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   const rows = g.rows.slice(0, SECTION_PAGE).map((r) => rowView(r, input))
   const count = g.count ?? g.rows.filter((r) => !r.task.completed_at && !r.contextual).length
@@ -117,7 +124,7 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   const title = g.heading ?? (g.section !== undefined && input.fold.sectioned ? t('No section') : undefined)
   return {
     id: g.key, rows, reorderable: !input.readOnly && input.reorderable(g),
-    ...(title ? { title, count } : {}),
+    ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
     ...(fold.collapsed ? { folded: true } : {}),
     ...(earlier && !input.readOnly ? { tone: 'danger' as const, actionsLabel: t('Reschedule'), actions: earlierActions(g.rows.filter((r) => !r.contextual).map((r) => r.task.id), input.today) } : {}),

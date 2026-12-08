@@ -521,6 +521,10 @@ export const DEFS: Record<string, Node> = {
       "count": {
         "type": "integer"
       },
+      "a11y": {
+        "type": "string",
+        "maxLength": 400
+      },
       "rows": {
         "type": "array",
         "items": {

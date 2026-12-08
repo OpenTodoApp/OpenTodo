@@ -175,6 +175,8 @@ export interface ShellListSection {
   id: string
   title?: string
   count?: number
+  /** The heading as a screen reader reads it: its title and its count in words ("Thursday, Dec 10, 3 open tasks"). */
+  a11y?: string
   rows: ShellRowView[]
   more?: number
   folded?: boolean
