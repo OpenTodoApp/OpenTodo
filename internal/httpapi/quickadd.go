@@ -16,6 +16,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/origin"
 	"github.com/OpenTodoApp/opentodo/internal/quickadd"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
+	"github.com/OpenTodoApp/opentodo/internal/templatelib"
 )
 
 // Quick-add parse (OpenSpec change extension-v2, design D1): one read route that
@@ -145,6 +146,9 @@ type parseAccountData struct {
 	names  map[string]string // project id → name
 	lang   string
 	loc    *time.Location
+	// The Time format preference: a due chip's time on that clock ("9:00 PM" or
+	// "21:00"; "system" follows the language, as in the server's other texts).
+	timeFormat string
 }
 
 func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (parseAccountData, error) {
@@ -160,6 +164,7 @@ func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (
 	langs = append(langs, mail.AcceptLanguage(acceptLanguage)...)
 	a.ctx.Languages = quickadd.ActiveLanguages(langs)
 	a.lang = a.ctx.Languages[0]
+	a.timeFormat = idOf(prefs["time_format"])
 	switch idOf(prefs["date_format"]) {
 	case "day-month":
 		a.ctx.DayMonthOrder = "DM"
@@ -312,12 +317,12 @@ func chipsOf(line string, r quickadd.Result, marks []quickadd.Mark, a parseAccou
 			if r.Due == nil {
 				continue
 			}
-			c.Kind, c.Text = "due", dueText(r.Due, a.lang)
+			c.Kind, c.Text = "due", dueText(r.Due, a.lang, a.timeFormat)
 		case "time":
 			if r.Due == nil || hasKind(marks, "date") {
 				continue // the date chip already shows the time
 			}
-			c.Kind, c.Text = "due", dueText(r.Due, a.lang)
+			c.Kind, c.Text = "due", dueText(r.Due, a.lang, a.timeFormat)
 		case "deadline":
 			c.Text = w.deadline + " " + mail.FormatDay(r.Deadline, a.lang)
 		case "evening":
@@ -388,11 +393,11 @@ func countKind(marks []quickadd.Mark, kind string) int {
 	return n
 }
 
-func dueText(d *quickadd.Due, lang string) string {
+func dueText(d *quickadd.Due, lang, timeFormat string) string {
 	if d.Time == "" {
 		return mail.FormatDay(d.Date, lang)
 	}
-	return mail.FormatDay(d.Date, lang) + " " + d.Time
+	return mail.FormatDay(d.Date, lang) + " " + templatelib.FormatTime(d.Time, templatelib.Hour12(timeFormat, lang))
 }
 
 func minutesText(m int) string {
