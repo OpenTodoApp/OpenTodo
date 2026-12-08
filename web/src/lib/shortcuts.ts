@@ -466,6 +466,9 @@ export const SHORTCUTS: Shortcut[] = [
 
   // ---- settings
   { id: 'settings.search', keys: ['/'], description: 'Settings: focus the search field, which finds sections and single settings by name', section: 'settings', scope: 'view', views: ['settings'] },
+  { id: 'settings.search-nav', keys: ['↑', '↓'], description: 'Settings search: move through matching settings', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'in settings search' },
+  { id: 'settings.search-open', keys: ['Enter'], description: 'Settings search: open the highlighted setting', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'in settings search' },
+  { id: 'settings.search-clear', keys: ['Escape'], description: 'Settings search: clear the query, then return focus to the navigation pane', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'in settings search' },
   { id: 'settings.invite-copy', keys: ['Enter'], description: 'Settings → People → Users and invitations: copy the invite link created in this session', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'focused invitation' },
   { id: 'settings.invite-revoke', keys: ['Delete'], description: 'Settings → People → Users and invitations: revoke the focused pending invitation', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'focused invitation' },
   // The profile picture dialog's cropper (settings-refresh D11): handled by the cropper itself, only inside its dialog.

@@ -261,6 +261,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `floating-surfaces` | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | Shipped in 1.13 |
 | `inbox-row-polish` | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | Shipped |
 | `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | Shipped |
+| `settings-rethink` | Settings search generated from every copy row with ranked full-width results and palette integration, a Features page for the feature switches, and a Settings home on wide screens | In progress (30 of 34) |
 
 ## Habits area
 

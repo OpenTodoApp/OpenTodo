@@ -1,0 +1,1 @@
+- Personal feature switches (Habits, Time sectors, Objectives, Energy levels, Billing and Billing snippets, Unlinked mentions, Formatting button) moved from Account → Profile → How you work to General → Features, with legacy anchors redirecting to the new page.

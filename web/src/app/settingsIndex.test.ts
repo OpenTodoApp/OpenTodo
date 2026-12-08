@@ -1,0 +1,82 @@
+// Generated settings index & ranking tests (OpenSpec change settings-rethink).
+import { describe, expect, it } from 'vitest'
+import { SETTINGS_COPY, SETTINGS_SEARCH_SUGGESTIONS, type CardCopyEntry, type SettingsCopyId } from '../lib/settingsCopy'
+import type { User } from '../lib/types'
+import { CARD_LOCATIONS, searchSettingsRanked, visibleEntries } from './settingsIndex'
+import { SETTINGS_SECTIONS } from './settingsSections'
+
+const owner: User = { id: 'u1', email: 'owner@example.com', name: 'Owner', role: 'owner', createdAt: 1 }
+const member: User = { id: 'u2', email: 'member@example.com', name: 'Member', role: 'member', createdAt: 1 }
+
+/** Returns every copy row that has no valid section/page/anchor in the index. */
+export function indexProblems(entries = visibleEntries(owner)): string[] {
+  const problems: string[] = []
+  const bySection = new Map(SETTINGS_SECTIONS.map((s) => [s.id, s]))
+  for (const e of entries) {
+    const sec = bySection.get(e.section)
+    if (!sec) { problems.push(`${e.cardId}${e.rowKey ? `.${e.rowKey}` : ''}: unknown section ${e.section}`); continue }
+    if (!e.anchor) problems.push(`${e.cardId}${e.rowKey ? `.${e.rowKey}` : ''}: missing anchor`)
+    if (e.page && !sec.pages?.some((p) => p.id === e.page)) {
+      problems.push(`${e.cardId}${e.rowKey ? `.${e.rowKey}` : ''}: unknown page ${e.section}/${e.page}`)
+    }
+  }
+  return problems
+}
+
+describe('generated settings index', () => {
+  it('maps every SETTINGS_COPY card and has a valid section, page and anchor for every entry', () => {
+    for (const id of Object.keys(SETTINGS_COPY) as SettingsCopyId[]) {
+      expect(id in CARD_LOCATIONS, `missing CARD_LOCATIONS entry for ${id}`).toBe(true)
+    }
+    expect(indexProblems()).toEqual([])
+  })
+
+  it('fails naming the row when an entry has no anchor', () => {
+    const sample = visibleEntries(owner)[0]
+    expect(indexProblems([{ ...sample, anchor: '' }])).toEqual([
+      `${sample.cardId}${sample.rowKey ? `.${sample.rowKey}` : ''}: missing anchor`,
+    ])
+  })
+
+  it('finds every settings copy row by its label', () => {
+    for (const [id, raw] of Object.entries(SETTINGS_COPY)) {
+      const loc = CARD_LOCATIONS[id as SettingsCopyId]
+      if (!loc || loc.hosted === 'only') continue
+      const card = raw as CardCopyEntry
+      for (const [rowKey, row] of Object.entries(card.rows ?? {})) {
+        const hits = searchSettingsRanked(row.label, owner)
+        expect(
+          hits.some((h) => h.entry.cardId === id && (h.entry.rowKey === rowKey || h.entry.label === row.label)),
+          `row ${id}.${rowKey} ("${row.label}") should be found by its label`,
+        ).toBe(true)
+      }
+    }
+  })
+
+  it('matches every empty-state suggestion to at least one row', () => {
+    for (const suggestion of SETTINGS_SEARCH_SUGGESTIONS) {
+      expect(searchSettingsRanked(suggestion, owner).length, `suggestion "${suggestion}"`).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('settings search ranking', () => {
+  it('ranks "week" with "Week starts on" first', () => {
+    const hits = searchSettingsRanked('week', member)
+    expect(hits[0].entry.label).toBe('Week starts on')
+    expect(hits[0].path).toBe('Language and region › Date and time')
+  })
+
+  it('finds Outgoing email for "smtp" for owner and hides it for member', () => {
+    const ownerHits = searchSettingsRanked('smtp', owner)
+    expect(ownerHits.some((h) => h.entry.cardId === 'outgoing-email' && h.path === 'Server › Outgoing email')).toBe(true)
+    const memberHits = searchSettingsRanked('smtp', member)
+    expect(memberHits.some((h) => h.entry.cardId === 'outgoing-email')).toBe(false)
+  })
+
+  it('ranks "two factor" with two-factor rows first', () => {
+    const hits = searchSettingsRanked('two factor', owner)
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits[0].entry.cardId).toBe('mfa')
+  })
+})
