@@ -1141,6 +1141,7 @@
     "web/src/app/Sections.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/BarParts.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a webhook": [
@@ -1194,7 +1195,8 @@
   ],
   "Add details": [
     "web/src/app/quickadd/LineTools.tsx",
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Add details, or send as it is…": [
     "web/src/app/assistant/AssistantComposer.tsx"
@@ -1305,7 +1307,8 @@
   "Add task": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Add task below": [
     "web/src/app/bulk/BulkActions.tsx",
@@ -1389,7 +1392,8 @@
     "web/src/app/palette/CommandPalette.tsx"
   ],
   "Added": [
-    "web/src/app/QuickAddSheet.tsx"
+    "web/src/app/QuickAddSheet.tsx",
+    "web/src/app/surfaces/QuickAddHost.tsx"
   ],
   "Added a next action to {name}.": [
     "web/src/app/review/ReviewView.tsx"
@@ -3612,6 +3616,7 @@
     "web/src/app/routines/AddStep.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/sidePanel.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/FacetEditor.tsx",
     "web/src/app/task-detail/TaskDetail.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx",
@@ -5464,6 +5469,7 @@
     "web/src/app/RefChip.tsx",
     "web/src/app/ReminderToasts.tsx",
     "web/src/app/TokensSection.tsx",
+    "web/src/app/TriageBar.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/WebhooksPanel.tsx",
@@ -9042,7 +9048,8 @@
   "Keep “{source}” as text": [
     "web/src/app/ParseChips.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Keeps each colour's hue and moves only its lightness until the pair reads.": [
     "web/src/app/themes/ImportReport.tsx"
@@ -10375,6 +10382,7 @@
   "More options": [
     "web/src/app/IssueEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "More than 30 days ago": [
@@ -11210,6 +11218,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/planSource.ts",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/lib/facets.ts",
     "web/src/lib/views.ts"
@@ -21079,7 +21088,8 @@
     "web/src/lib/filters.ts"
   ],
   "Understood": [
-    "web/src/app/quickadd/SheetBar.tsx"
+    "web/src/app/quickadd/SheetBar.tsx",
+    "web/src/app/surfaces/quickAddView.ts"
   ],
   "Understood as you type": [
     "web/src/app/quickadd/FieldRows.tsx"
@@ -21101,6 +21111,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesInboxCard.tsx",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -22065,6 +22076,7 @@
   ],
   "When": [
     "web/src/app/AuditPanel.tsx",
+    "web/src/app/TriageBar.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/quickadd/LineDatePicker.tsx",
@@ -22091,6 +22103,7 @@
   ],
   "Where": [
     "web/src/app/IssueEditor.tsx",
+    "web/src/app/TriageBar.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-list/RowDetails.tsx",
     "web/src/page/TaskPageScreen.tsx"
@@ -22987,6 +23000,7 @@
     "web/src/app/calendar/EventEditor.tsx"
   ],
   "and {n} more": [
+    "web/src/app/TriageView.tsx",
     "web/src/app/assistant/blocks/SourcesLine.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/themes/ImportReport.tsx"
