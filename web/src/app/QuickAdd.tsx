@@ -30,6 +30,7 @@ import { NotesLine, useNotesField } from './quickadd/NotesLine'
 import { VoiceButton, VoiceNotice } from './quickadd/VoiceParts'
 import type { NextChoice } from '../lib/method/rules'
 import { usePastedFiles } from './quickadd/PendingFiles'
+import { useInitialQuickAddDraft, useSyncQuickAddDraft } from './quickadd/draft'
 
 export type { QuickAddInput }
 
@@ -206,10 +207,13 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   choices?: { items: readonly NextChoice[]; onPick: (choice: NextChoice) => void }
   /** Whether pasted files wait under the field and are attached to the new task (quick-add-files); off where the screen lists files itself. */
   pasteFiles?: boolean
-}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true }, ref) {
+  /** Device storage key for persisting the draft across unmounts and reloads. */
+  draftKey?: string
+}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey }, ref) {
   // The `q` badge is printed only while "Show shortcut hints" is on (keyboard-shortcuts).
   const hints = useShortcutHints()
-  const [value, setValue] = useState(initialValue ?? '')
+  const initialDraft = useInitialQuickAddDraft(draftKey, initialValue)
+  const [value, setValue] = useState(initialValue ?? initialDraft?.value ?? '')
   const valueRef = useRef(value)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const tints = useRef<HTMLDivElement>(null)
@@ -220,10 +224,10 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   useEffect(() => { if (tints.current && inputRef.current) tints.current.scrollTop = inputRef.current.scrollTop }, [value])
   useImperativeHandle(ref, () => inputRef.current as HTMLTextAreaElement, [])
   // The notes field under the line (quick-add-notes D2).
-  const notesField = useNotesField(inputRef)
-  const { notes } = notesField
+  const notesField = useNotesField(inputRef, initialDraft?.notes ?? null)
   const notesAllowed = notesOn && layout !== 'palette'
-  const [dismissed, setDismissed] = useState<Span[]>([])
+  const [dismissed, setDismissed] = useState<Span[]>(() => initialDraft?.dismissed ?? [])
+  useSyncQuickAddDraft(draftKey, value, notesField.notes, dismissed)
   const [highlight, setHighlight] = useState<number | null>(null)
   const [settings, setSettings] = useState(loadQuickAddSettings)
   useEffect(() => onQuickAddSettingsChange(() => setSettings(loadQuickAddSettings())), [])
@@ -297,14 +301,14 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     const line = value.trim()
     if (!line || (parsed && !parsed.title && !title)) return // only attributes typed so far; wait for a title
     const snapshot = parsed
-    const description = notes?.trim()
+    const description = notesField.notes?.trim()
     const send = pasted.take() // the pasted files go with the task (quick-add-files D1)
     // Clear first so the next entry can be typed while labels are being created.
     valueRef.current = ''
     setValue('')
     setDismissed([])
     setHighlight(null)
-    if (notes !== null) notesField.close()
+    if (notesField.notes !== null) notesField.close()
     // Unknown @names become labels first (one op each), then the task references their ids.
     const typed: QuickAddInput = snapshot ? await toTaskInput(snapshot, { labels, createLabel: createLabelByName }) : { title: line }
     const parsedInput = title ? { ...typed, title } : typed
@@ -394,10 +398,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
               return
             }
             if (e.key === 'Escape') {
-              if (highlight !== null) {
-                e.stopPropagation()
-                setHighlight(null)
-              } else e.currentTarget.blur()
+              if (highlight !== null) { e.stopPropagation(); setHighlight(null) } else e.currentTarget.blur()
               return
             }
             if (e.key === 'Backspace' && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -429,8 +430,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
       </div>
       {layout === 'line' && webCalendar && <LineDatePopover date={lineDate} field={inputRef} />}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
-      {notes !== null && (
-        <NotesLine ref={notesField.ref} value={notes} onChange={notesField.setNotes} onClose={notesField.close}
+      {notesField.notes !== null && (
+        <NotesLine ref={notesField.ref} value={notesField.notes} onChange={notesField.setNotes} onClose={notesField.close}
           className={layout === 'sheet' ? 'px-3 pb-2' : 'ps-5'} size={size} />
       )}
       {pasted.view(layout === 'sheet' ? 'px-3 pb-2' : palette ? 'px-4 py-2' : 'ps-5 pt-1.5')}
@@ -448,7 +449,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         <div id="quick-add-preview" role="status" aria-live="polite">
           {misses.length > 0 && <div className="flex flex-wrap gap-1.5 px-3 pb-2 text-meta"><ParseChips chips={[]} misses={misses} projects={projects} labels={labels} onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} /></div>}
           <SheetBar chips={chips} projects={projects} labels={labels} line={lineInfo} onDismiss={dismiss} onStart={edit} canSend={!!value.trim() && !emptyTitle} energy={energyOn && settings.enabled}
-            notes={notesAllowed ? { open: notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} />
+            notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} />
         </div>
       )}
       {layout === 'line' && <LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo}

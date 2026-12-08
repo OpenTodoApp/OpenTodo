@@ -12,8 +12,8 @@ import { t } from '../../lib/i18n'
  * The notes field's state: null while closed. Opening and closing move the caret inside
  * the key press or tap that asked for it, so a phone keeps its keyboard up.
  */
-export function useNotesField(line: RefObject<HTMLTextAreaElement | null>) {
-  const [notes, setNotes] = useState<string | null>(null)
+export function useNotesField(line: RefObject<HTMLTextAreaElement | null>, initial: string | null = null) {
+  const [notes, setNotes] = useState<string | null>(initial)
   const ref = useRef<HTMLTextAreaElement>(null)
   const open = () => {
     flushSync(() => setNotes((n) => n ?? ''))
