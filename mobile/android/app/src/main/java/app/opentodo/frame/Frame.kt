@@ -497,7 +497,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** A Back gesture starts: the page shows as its picture over the picture of the screen below. */
     fun backStarted() {
-        if (!canGoBack() || reduceMotion()) return
+        // Back closes the quick-add sheet first: the page under it stays.
+        if (!canGoBack() || reduceMotion() || quickAdd.shown) return
         val current = stack.top?.picture ?: return
         settle()
         dragging = true
@@ -567,7 +568,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
      */
     fun touch(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) capture(force = false)
-        if (!hosted) return false
+        // The quick-add sheet takes its own touches; the edge is the sheet's while it is open.
+        if (!hosted || quickAdd.shown) return false
         val density = activity.resources.displayMetrics.density
         val e = edge
         when (ev.actionMasked) {
