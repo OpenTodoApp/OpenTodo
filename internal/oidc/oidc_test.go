@@ -39,7 +39,7 @@ func opts(p *oidctest.Provider, now time.Time) oidc.VerifyOptions {
 func TestVerifyIDTokenVectors(t *testing.T) {
 	p := oidctest.New(t)
 	now := time.Now()
-	for _, alg := range []string{"RS256", "PS256", "ES256", "EdDSA"} {
+	for _, alg := range []string{"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "EdDSA"} {
 		t.Run("accept "+alg, func(t *testing.T) {
 			c, err := oidc.VerifyIDToken(p.Sign(baseClaims(p, now), alg), lookup(p), opts(p, now))
 			if err != nil {
@@ -84,7 +84,7 @@ func TestVerifyIDTokenVectors(t *testing.T) {
 	cases := map[string]string{
 		"alg none":            hdr(map[string]any{"alg": "none", "kid": "rsa1"}) + "." + payload(baseClaims(p, now)) + ".",
 		"alg HS256 confusion": confusion(),
-		"alg RS512":           p.SignWith(map[string]any{"alg": "RS512", "kid": "rsa1"}, baseClaims(p, now)),
+		"alg ES512":           p.SignWith(map[string]any{"alg": "ES512", "kid": "ec1"}, baseClaims(p, now)),
 		"missing kid":         p.SignWith(map[string]any{"alg": "RS256"}, baseClaims(p, now)),
 		"unknown kid":         p.SignWith(map[string]any{"alg": "RS256", "kid": "nope"}, baseClaims(p, now)),
 		"kid of another key":  p.SignWith(map[string]any{"alg": "RS256", "kid": "ec1"}, baseClaims(p, now)),

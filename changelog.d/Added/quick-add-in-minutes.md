@@ -1,0 +1,1 @@
+- **`in 20 minutes` in quick add.** Like `in 2 hours`, a number of minutes from now sets the due time, in every quick-add language (`in 10 Minuten`, `dans 10 minutes`).

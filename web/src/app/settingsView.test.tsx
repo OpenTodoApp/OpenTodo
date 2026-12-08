@@ -34,17 +34,14 @@ afterEach(() => { window.matchMedia = original; vi.restoreAllMocks(); vi.unstubA
 
 
 describe('from 1024 px', () => {
-  it('/settings opens Account beside the list and the address becomes /settings/account', async () => {
+  it('/settings opens the Settings home beside the list and keeps the address', async () => {
     width = 1280
-    const replace = vi.spyOn(history, 'replaceState')
     const r = await render(<SettingsView user={member} onLogout={() => {}} />)
-    await waitFor(() => r.container.querySelector('[data-settings-section]')?.getAttribute('data-settings-section') === 'account', 'Account open')
-    expect(r.container.querySelector('[data-settings-section]')?.getAttribute('data-settings-section')).toBe('account')
+    await waitFor(() => r.container.querySelector('[data-settings-section]')?.getAttribute('data-settings-section') === 'home', 'Settings home open')
+    expect(r.container.querySelector('[data-settings-home="true"]')).not.toBeNull()
     expect(r.container.querySelector('aside [data-settings-list]')).toBeTruthy()
-    expect(r.container.querySelector('aside a[aria-current="page"]')?.getAttribute('href')).toBe('/settings/account')
-    expect(replace).toHaveBeenCalledWith(null, '', '/settings/account')
-    expect(location.pathname).toBe('/settings/account')
-    expect(document.activeElement?.tagName).toBe('H1')
+    expect(r.container.querySelector('aside a[aria-current="page"]')).toBeNull()
+    expect(location.pathname).toBe('/settings')
     await r.unmount()
   })
 

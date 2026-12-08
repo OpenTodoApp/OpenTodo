@@ -73,6 +73,24 @@ async function list(view: 'project' | 'inbox' = 'project') {
   return { a, b, c, r }
 }
 
+describe('a web address in the title (inbox-row-polish D3)', () => {
+  it('Editing shows the address: the field holds it whole, and saving without a change writes nothing', async () => {
+    const full = 'Read https://example.com/a/very/long/path/segmentsegmentsegmentsegment'
+    const id = await createTask({ title: full })
+    const r = await render(<main><TaskListView route={{ view: 'inbox' }} /><PanelHost user={{ id: 'me' }} /></main>)
+    await waitFor(() => !!row(id), 'the row')
+    expect(title(id).textContent).toBe('Read example.com/…/segmentsegmentsegmentseg…')
+    const before = await db.outbox.count()
+    await click(action(id, 'edit')!)
+    await waitFor(() => editor()?.value === full, 'the editor with the full address')
+    await key('Enter', editor())
+    await waitFor(() => !editor(), 'the editor closed')
+    expect(await db.outbox.count()).toBe(before)
+    expect((await db.tasks.get(id))!.title).toBe(full)
+    await r.unmount()
+  })
+})
+
 describe('Edit in the revealed actions', () => {
   it('takes Show details\' place and opens the F2 editor on the row', async () => {
     const { b, r } = await list()

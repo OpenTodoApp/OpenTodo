@@ -17,6 +17,7 @@ import type { Route } from './router'
  */
 export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   inbox: 'inbox',
+  goals: 'goals',
   today: 'today',
   upcoming: 'upcoming',
   someday: 'someday',

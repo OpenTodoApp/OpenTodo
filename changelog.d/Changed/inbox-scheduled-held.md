@@ -1,1 +1,0 @@
-- **A task you schedule in the Inbox stays in view until you leave.** Its row stays in place, dimmed, so you can still give it a project or labels, and it no longer counts as one to sort. The toast says where it went ("Moved to Friday") with Open and Undo.

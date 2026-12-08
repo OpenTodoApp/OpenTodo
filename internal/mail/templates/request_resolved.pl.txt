@@ -1,0 +1,7 @@
+Zgłoszenie rozwiązane: {{.Title}}
+
+Zespół na {{.Origin}} oznaczył twoje zgłoszenie „{{.Title}}” jako rozwiązane. Jeśli czegoś brakuje, odpowiedz na jego stronie w ciągu 14 dni, a zostanie ponownie otwarte:
+
+{{.Link}}
+
+Link nie wygasa.

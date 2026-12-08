@@ -1,0 +1,11 @@
+Talebine yeni yanıt: {{.Title}}
+
+{{.Origin}} adresindeki ekip "{{.Title}}" talebine yanıt verdi:
+
+{{.Text}}
+
+Yanıtlamak için talebin sayfasını aç:
+
+{{.Link}}
+
+Bağlantının süresi dolmaz. Bu iletiye verilen yanıtlar okunmaz.

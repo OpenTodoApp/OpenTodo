@@ -79,6 +79,8 @@ export type Route =
   | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
   | { view: 'habits'; id?: string }
+  // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
+  | { view: 'goals'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
   // Focus (focus-mode D7): one task and a timer; /focus takes the first task of today's focus.
@@ -105,7 +107,7 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
   'confirm-email': false, forgot: false, verify: false, public: false, share: false,
-  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false,
+  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false,
 }
 
 /**
@@ -303,6 +305,8 @@ export function parseRoute(pathname: string): Route {
     case 'habits':
       // /habits/<id>: a habit's own page (habits-polish D3).
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
+    case 'goals':
+      return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'goals', id: parts[1] } : { view: 'goals' }
     case 'focus':
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
@@ -411,6 +415,8 @@ export function routePath(r: Route): string {
       return r.id ? `/focus/${encodeURIComponent(r.id)}` : '/focus'
     case 'habits':
       return r.id ? `/habits/${r.id}` : '/habits'
+    case 'goals':
+      return r.id ? `/goals/${r.id}` : '/goals'
     case 'notes': {
       const graph = r.graph ?? readString(NOTES_VIEW_KEY) === 'graph'
       if (r.day) return `/notes/day/${r.day}${graph ? '?view=graph' : ''}`
@@ -483,6 +489,15 @@ export function routeBeforeFocus(): Route {
   return parseRoute(beforeFocus)
 }
 
+// How the current route was reached (native-chrome-android D3): the native frame mirrors history with it.
+let step: 'push' | 'pop' | 'replace' = 'replace'
+resettable('routeStep', () => { step = 'replace' })
+
+/** How the current route was reached: a new history entry, a step back through history, or the entry replaced. */
+export function routeStep(): 'push' | 'pop' | 'replace' {
+  return step
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
     // The browser's Back already left the page: put its address back and ask (D4). An
@@ -495,6 +510,7 @@ if (typeof window !== 'undefined') {
     }
     const from = current
     track(addressOf(location))
+    if (from !== current) step = 'pop'
     // An overlay's marker entry shares the page's address: stepping over it changes no page.
     if (from === current) emit()
     else show(emit, from, current, true)
@@ -502,7 +518,7 @@ if (typeof window !== 'undefined') {
 }
 
 /** Go to a route; `replace` swaps the current history entry (the start view on launch, leaving the capture screen). */
-export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
+export function navigate(r: Route, opts: { replace?: boolean; resetScroll?: boolean } = {}): void {
   // A closed overlay's history.go() is still on its way: it would step back over the new entry.
   if (afterOverlayPops(() => navigate(r, opts))) return
   const path = routePath(r)
@@ -514,9 +530,19 @@ export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
   const onMarker = ((history.state as { overlay?: number } | null)?.overlay ?? 0) > 0
   if (opts.replace || onMarker) history.replaceState(null, '', path)
   else history.pushState(null, '', path)
+  step = opts.replace ? 'replace' : 'push'
   const from = current
   track(path)
-  show(emit, from, path, false)
+  show(opts.resetScroll ? () => {
+    const scroller = document.querySelector<HTMLElement>('[data-main-scroller]')
+    if (scroller) scroller.scrollTop = 0
+    emit()
+  } : emit, from, path, false)
+}
+
+/** A different sidebar destination starts at the top of the shared content scroller. */
+export function navigateFromSidebar(route: Route): void {
+  navigate(route, { resetScroll: true })
 }
 
 export function useRoute(): Route {

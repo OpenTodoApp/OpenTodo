@@ -89,13 +89,13 @@ describe('one footer row', () => {
     await r.unmount()
   })
 
-  it('the icon rail stacks the avatar, the bell and Search; the name is the tooltip', async () => {
-    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed onSearch={() => {}} />)
-    await waitFor(() => !!r.container.querySelector('[data-footer-icons] [data-palette-button]'), 'the rail footer')
+  it('the icon rail stacks the avatar and the bell, and Search is at the rail\'s top, not here (sidebar-room D3)', async () => {
+    const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed />)
+    await waitFor(() => !!r.container.querySelector('[data-footer-icons] [data-notifications]'), 'the rail footer')
     const row = r.container.querySelector('[data-footer-icons]')!
     expect(row.className).toContain('flex-col')
     expect(account(row).getAttribute('aria-label')).toBe('Account menu for Ada')
-    expect(row.querySelector('[data-palette-button]')).not.toBeNull()
+    expect(row.querySelector('[data-palette-button]')).toBeNull()
     expect(row.querySelector('[data-notifications]')).not.toBeNull()
     // Expanding is the sidebar's edge toggle (sidebar-edge-toggle D2), not a footer button.
     expect(row.querySelector('[data-sidebar-collapse]')).toBeNull()

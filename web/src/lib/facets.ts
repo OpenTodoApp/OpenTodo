@@ -1,5 +1,5 @@
 // The task panel's facet lines (OpenSpec change task-panel-facets, design D1): the
-// task's properties as four short sentences, Where, When, How and Who, each an
+// task's properties as up to five short sentences, Where, When, How, Labels and Who, each an
 // ordered list of parts. The words are the list row's (describeDue, the deadline
 // countdown, formatMinutes), expanded where the panel has room, so the row and the
 // panel tell the same story. Pure: everything the words need comes in `ctx`.
@@ -14,7 +14,7 @@ import { energyName, energyOf } from './energy'
 import { formatSpan, spanOf } from './span'
 import { sectorLabel } from './sectorNames'
 
-export type FacetId = 'where' | 'when' | 'how' | 'who'
+export type FacetId = 'where' | 'when' | 'how' | 'labels' | 'who'
 
 /** The When popover's segments a part opens on. */
 export type WhenSegmentId = 'due' | 'start' | 'sector' | 'deadline' | 'repeat' | 'reminders'
@@ -30,7 +30,7 @@ export interface FacetPart {
   segment?: WhenSegmentId
   /** A placeholder for a property revealed by the Add menu without a value yet. */
   empty?: boolean
-  /** Labels render as chips inside the How line. */
+  /** Labels render as chips on their own line (task-panel-timeline D5). */
   labels?: Label[]
   /** Read as text, never a control (an origin without a link). */
   fixed?: boolean
@@ -60,6 +60,8 @@ export interface FacetContext {
   blockerTitles: string[]
   blocks: number
   assigneeName?: string | null
+  /** The task's tracked time in words ("35m tracked"), while time tracking is on and there is time (task-panel-timeline D5). */
+  trackedText?: string | null
   /** A desk request's status in words and its requester (desk-forms D2), or null. */
   requestStatus?: string | null
   requesterName?: string | null
@@ -69,7 +71,7 @@ export interface FacetContext {
   dateTime?: ResolvedDateTime
 }
 
-export interface Facets { where: FacetPart[]; when: FacetPart[]; how: FacetPart[]; who: FacetPart[] }
+export interface Facets { where: FacetPart[]; when: FacetPart[]; how: FacetPart[]; labels: FacetPart[]; who: FacetPart[] }
 
 /** "deadline Sun, Oct 25 · 9 days", "deadline today", "deadline Oct 18 · 3 days over". */
 function deadlineText(deadline: string, ctx: FacetContext, today: string): string {
@@ -86,7 +88,7 @@ export function blockEnd(time: string, minutes: number): string {
   return hhmmOfMinutes(Math.min(h * 60 + m + minutes, 24 * 60 - 1))
 }
 
-/** Builds the four facet lines of a task. */
+/** Builds the facet lines of a task. */
 export function facetsOf(task: Task, ctx: FacetContext): Facets {
   const today = ctx.today ?? logicalToday()
   const revealed = ctx.revealed ?? new Set<string>()
@@ -136,7 +138,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   if (!due && !when.some((p) => p.id !== 'evening')) when.unshift({ id: 'due', text: t('Not scheduled'), segment: 'due', empty: true })
   else if (!due && !sector) when.unshift({ id: 'due', text: t('No date'), segment: 'due', empty: true })
 
-  // How: priority, estimate, energy (task-energy), labels.
+  // How: priority, estimate, energy (task-energy), tracked time.
   // No priority (level 4, unnamed) is the faint placeholder the other unset parts use (priority-none).
   const how: FacetPart[] = [...(ctx.requestStatus ? [{ id: 'request', text: ctx.requestStatus }] : []), isNoPriority(task.priority) ? { id: 'priority', text: t('Priority'), empty: true } : { id: 'priority', text: priorityShort(task.priority) }]
   if (task.estimate_minutes !== null) how.push({ id: 'estimate', text: formatMinutes(task.estimate_minutes) })
@@ -144,8 +146,10 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   const energy = energyOf(task)
   if (energy) how.push({ id: 'energy', text: energyName(energy) })
   else if (revealed.has('energy')) how.push({ id: 'energy', text: t('Energy'), empty: true })
-  if (ctx.labels.length) how.push({ id: 'labels', text: ctx.labels.map((l) => l.name).join(', '), labels: ctx.labels })
-  else if (revealed.has('labels')) how.push({ id: 'labels', text: t('Labels'), empty: true })
+  if (ctx.trackedText) how.push({ id: 'tracked', text: ctx.trackedText })
+  // Labels: their own line, the chips alone (task-panel-timeline D5).
+  const labels: FacetPart[] = ctx.labels.length ? [{ id: 'labels', text: ctx.labels.map((l) => l.name).join(', '), labels: ctx.labels }]
+    : revealed.has('labels') ? [{ id: 'labels', text: t('Labels'), empty: true }] : []
 
   // Who: assignee, blocked by, blocks; the line is shown only when it has a part.
   const who: FacetPart[] = []
@@ -158,5 +162,5 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   } else if (revealed.has('blocked-by')) who.push({ id: 'blocked-by', text: t('Blocked by'), empty: true })
   if (ctx.blocks > 0) who.push({ id: 'blocks', text: t('blocks {n}', { n: ctx.blocks }) })
 
-  return { where, when, how, who }
+  return { where, when, how, labels, who }
 }

@@ -9,9 +9,13 @@ import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
+import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
+import { pushOverlay } from '../ui'
+import { reportSelecting } from '../lib/surfaceRequests'
+import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
-import type { ShellChannelMessage, ShellCounts, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellListView, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
 let sent: ShellChannelMessage[] = []
@@ -62,7 +66,7 @@ describe('the channel host', () => {
     await waitFor(() => events().includes('ready'), 'ready')
     fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
     await waitFor(() => lastCounts() !== undefined, 'the first counts')
-    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: false })
+    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: false, tabs: ['inbox', 'today', 'upcoming'] })
 
     const call = await createTask({ title: 'Call the plumber', due: { date: DAY, time: '17:30' } })
     await createTask({ title: 'Buy stamps' })
@@ -101,12 +105,47 @@ describe('the channel host', () => {
     await waitFor(() => lastCounts()?.nextTimedToday !== undefined, 'the next task')
     expect(lastCounts()!.nextTimedToday!.title).toBeUndefined()
 
+    document.title = 'Secret – OpenTodo'
+    navigate({ view: 'upcoming' } as never)
+    await waitFor(() => sent.some((m) => m.name === 'navigated' && (m.data as { route: string }).route === '/upcoming'), 'navigated')
+    expect(sent.filter((m) => m.name === 'navigated').every((m) => !('title' in m.data!))).toBe(true)
+
     publishEncryption({ enabled: true, unlocked: false })
     await waitFor(() => lastCounts()?.locked === true, 'locked counts')
-    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: true })
+    expect(lastCounts()).toEqual({ inbox: 0, today: 0, locked: true, tabs: ['inbox', 'today', 'upcoming'], encrypted: true })
     expect(events()).toContain('locked')
     publishEncryption({ enabled: true, unlocked: true })
     await waitFor(() => events().includes('unlocked'), 'unlocked')
+    await r.unmount()
+  })
+
+  it('serves a list view per route, and says which routes are native lists (native-lists-android 1.2, 1.5)', async () => {
+    asShell()
+    const { createProject } = await import('../lib/ops')
+    const { saveViewMode } = await import('../lib/sections')
+    const list = await createProject({ name: 'Garden' })
+    const board = await createProject({ name: 'Move house' })
+    await saveViewMode(board, 'board')
+    await createTask({ title: 'Buy stamps' })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const views = (id: string) => sent.filter((m) => m.id === id && m.data).map((m) => m.data as unknown as ShellListView)
+    fromShell({ id: 'a', kind: 'subscribe', name: 'list', args: { route: '/' } })
+    fromShell({ id: 'b', kind: 'subscribe', name: 'list', args: { route: `/project/${list}` } })
+    await waitFor(() => views('a').length > 0 && views('b').length > 0, 'both views')
+    expect(views('a').at(-1)).toMatchObject({ title: 'Inbox', native: true })
+    expect(views('a').at(-1)!.sections.flatMap((s) => s.rows.map((x) => x.title))).toEqual(['Buy stamps'])
+    expect(views('b').at(-1)).toMatchObject({ title: 'Garden', native: true })
+    fromShell({ id: 'a', kind: 'unsubscribe' })
+    fromShell({ id: 'b', kind: 'unsubscribe' })
+
+    const { parseRoute } = await import('./router')
+    for (const [path, native] of [['/', true], ['/upcoming', true], [`/project/${list}`, true], [`/project/${board}`, false], ['/anytime', false]] as const) {
+      navigate(parseRoute(path) as never)
+      await waitFor(() => sent.some((m) => m.name === 'navigated' && (m.data as { route: string; painted?: boolean }).route === path && (m.data as { painted?: boolean }).painted), `navigated ${path}`)
+      const last = [...sent].reverse().find((m) => m.name === 'navigated' && (m.data as { route: string }).route === path)!.data as { list?: boolean }
+      expect([path, !!last.list]).toEqual([path, native])
+    }
     await r.unmount()
   })
 
@@ -128,6 +167,122 @@ describe('the channel host', () => {
     applyAppearance({ ...readAppearance(null), density: 'compact', mode: 'dark' })
     expect(themes()).toHaveLength(2)
     applyAppearance(readAppearance(null))
+    await r.unmount()
+  })
+
+  it('says ready to the native frame only once the list it opened on has drawn its rows (native-chrome-android D5)', async () => {
+    navigate({ view: 'today' } as never)
+    performance.clearMarks('ot:list-ready')
+    asShell(['surfaces', 'frame'])
+    const r = await render(<ShellChannelGate />)
+    fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+    await waitFor(() => lastCounts() !== undefined, 'the counts')
+    // The counts are in, the rows not yet: the cold start's picture stays.
+    expect(events()).not.toContain('ready')
+    performance.mark('ot:list-ready')
+    await waitFor(() => events().includes('ready'), 'ready')
+    await r.unmount()
+  })
+
+  it('hosts the page in the native frame: state, navigation steps, intents and its reports (native-chrome-android)', async () => {
+    asShell(['surfaces', 'frame'])
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    expect(frameState()).toMatchObject({ available: true, hosted: false })
+    reportChrome({ shown: true, minimised: true, add: true })
+    expect(events()).not.toContain('chrome')
+
+    fromShell({ id: 'f1', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } })
+    expect(isFramed()).toBe(true)
+    expect(frameState()).toEqual({ available: true, setting: true, hosted: true, insetBottom: 64 })
+
+    const navs = () => sent.filter((m) => m.name === 'navigated').map((m) => m.data as { route: string; title?: string; depth: number; step: string; painted: boolean })
+    navigate({ view: 'inbox' } as never)
+    await waitFor(() => navs().some((n) => n.route === '/' && n.painted), 'inbox painted')
+    const today = navs().filter((n) => n.route === '/')
+    expect(today.map((n) => n.painted)).toEqual([false, true])
+    expect(today[0]).toMatchObject({ depth: 0, step: 'push' })
+
+    // A link into a task, then the frame's Back: a push to depth 2, then a pop to the list's 0.
+    navigate({ view: 'task', id: 't-1' } as never)
+    await waitFor(() => navs().some((n) => n.route === '/task/t-1' && n.painted), 'the task painted')
+    expect(navs().find((n) => n.route === '/task/t-1')).toMatchObject({ depth: 2, step: 'push' })
+    const before = navs().length
+    fromShell({ id: 'b1', kind: 'intent', name: 'back' })
+    await waitFor(() => navs().slice(before).some((n) => n.painted), 'back painted')
+    expect(navs().slice(before)[0]).toMatchObject({ depth: 0, step: 'pop' })
+    expect(navs().every((n) => typeof n.title === 'string' || n.title === undefined)).toBe(true)
+
+    const answer = (id: string) => sent.find((m) => m.id === id && m.kind === 'answer')
+    fromShell({ id: 'n1', kind: 'intent', name: 'navigate', args: { route: '/settings' } })
+    await waitFor(() => answer('n1') !== undefined, 'navigate answered')
+    await waitFor(() => navs().some((n) => n.route.startsWith('/settings')), 'settings navigated')
+    expect(navs().find((n) => n.route.startsWith('/settings'))).toMatchObject({ step: 'push' })
+    expect(navs().find((n) => n.route.startsWith('/settings'))!.depth).toBeGreaterThan(0)
+
+    fromShell({ id: 't1', kind: 'intent', name: 'tab', args: { tab: 'today' } })
+    await waitFor(() => answer('t1') !== undefined, 'tab answered')
+    expect(answer('t1')!.error?.code).toBe('not-found')
+    const tab = vi.fn()
+    const off = setFrameActions({ tab, openDrawer: vi.fn(), openQuickAdd: vi.fn() })
+    fromShell({ id: 't2', kind: 'intent', name: 'tab', args: { tab: 'inbox', hold: true } })
+    await waitFor(() => answer('t2') !== undefined, 'tab answered')
+    expect(answer('t2')!.error).toBeUndefined()
+    expect(tab).toHaveBeenCalledWith('inbox', true)
+    off()
+
+    // addTask: the add button adds a task on this page, so the frame may open its own sheet (native-quick-add D4).
+    reportChrome({ shown: true, minimised: true, add: false, addTask: true })
+    requestFrameSetting(false)
+    expect(sent.filter((m) => m.name === 'chrome').map((m) => m.data)).toEqual([{ shown: true, minimised: true, add: false, addTask: true }])
+    expect(sent.filter((m) => m.name === 'frame-setting').map((m) => m.data)).toEqual([{ on: false }])
+
+    await r.unmount()
+    expect(frameState().hosted).toBe(false)
+  })
+
+  it('serves the today view and applies a task intent once, even sent twice (native-today-android)', async () => {
+    asShell()
+    const id = await createTask({ title: 'Call Ada', due: { date: DAY, time: '09:30' } })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'v', kind: 'subscribe', name: 'today' })
+    const lastView = () => [...sent].reverse().find((m) => m.id === 'v' && m.data)?.data as ShellListView | undefined
+    await waitFor(() => !!lastView()?.sections.some((s) => s.rows.some((x) => x.id === id)), 'the today view')
+    const row = lastView()!.sections.flatMap((s) => s.rows).find((x) => x.id === id)!
+    expect(row.title).toBe('Call Ada')
+
+    const complete = row.actions.find((a) => a.id === 'complete')!.task
+    fromShell({ id: 'c1', kind: 'intent', name: 'task', args: complete })
+    fromShell({ id: 'c1', kind: 'intent', name: 'task', args: complete })
+    const answers = () => sent.filter((m) => m.id === 'c1' && m.kind === 'answer')
+    await waitFor(() => answers().length === 2, 'both answered')
+    expect(answers()[1].data).toEqual(answers()[0].data)
+    expect(answers()[0].data).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    const completions = (await db.outbox.toArray()).filter((o) => o.entity === 'task' && o.entityId === id && o.field === 'completed_at' && o.value)
+    expect(completions).toHaveLength(1)
+    await waitFor(() => !lastView()!.sections.some((s) => s.rows.some((x) => x.id === id)), 'the row gone from the view')
+
+    fromShell({ id: 'u1', kind: 'intent', name: 'undo', args: { token: (answers()[0].data as { undo: string }).undo } })
+    await waitFor(() => !!lastView()!.sections.some((s) => s.rows.some((x) => x.id === id)), 'the row back')
+    await r.unmount()
+  })
+
+  it('says when the page covers its list: an overlay or selection (native-today-android D5)', async () => {
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const covered = () => sent.filter((m) => m.name === 'covered').map((m) => (m.data as { covered: boolean }).covered)
+    expect(covered()).toEqual([])
+    let sheet: { pop: () => void } | undefined
+    await act(async () => { sheet = pushOverlay(() => {}) })
+    await waitFor(() => covered().length === 1, 'covered')
+    await act(async () => { sheet!.pop() })
+    await waitFor(() => covered().length === 2, 'uncovered')
+    await act(async () => { reportSelecting('today') })
+    await act(async () => { reportSelecting(null) })
+    await waitFor(() => covered().length === 4, 'selection')
+    expect(covered()).toEqual([true, false, true, false])
     await r.unmount()
   })
 })

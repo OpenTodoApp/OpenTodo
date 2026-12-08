@@ -84,9 +84,10 @@ fun rememberHaptics(): (String) -> Unit {
  * title, the accent from the top start and info from the top end, fading out before the rows.
  */
 @Composable
-fun PageGlow(modifier: Modifier = Modifier) {
+fun PageGlow(modifier: Modifier = Modifier, hue: Color? = null) {
     val kit = Kit.current
-    val accent = kit.color("accent")
+    // A project's or a label's colour takes the accent's place (`.phone-glow[data-hue]`).
+    val accent = hue ?: kit.color("accent")
     val info = kit.color("info")
     Box(
         modifier.fillMaxWidth().height(Gestures.Header.GLOW_HEIGHT.dp).drawBehind {

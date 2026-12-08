@@ -1,1 +1,0 @@
-- **Plan from a list shares a phone's screen with the day.** In the Day on a phone the planning list sits above the hours (beside them in landscape) instead of covering them: tap a task and then a time, and the list stays for the next one, or hold a task and drag it onto a time. ([#2099](https://github.com/OpenTodoApp/OpenTodo/issues/2099))

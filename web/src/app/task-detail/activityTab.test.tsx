@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-// Activity tab (task-detail-redesign 7.1): grouped runs, actors never merged,
-// pending runs, compact comment lines and offline rendering from local storage.
+// Activity (task-detail-redesign 7.1): grouped runs, actors never merged, pending
+// runs, compact comment lines, and from local storage in the task timeline
+// (task-panel-timeline 2.1): the creation first, the completion, offline.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { groupRuns } from '../../lib/activityRuns'
@@ -10,7 +11,9 @@ import { createTask, resetDeviceId, updateTask } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { ActivityEvent, ActivityKind } from '../../lib/types'
 import { click, render, waitFor } from '../../ui/test-utils'
-import { ActivityTab, ActivityView, type ActivityViewProps } from './ActivityTab'
+import { RunItem, type RunProps } from './ActivityTab'
+import type { ActivityRun } from '../../lib/activityRuns'
+import { TaskTimeline } from './TaskTimeline'
 
 const MIN = 60_000
 const NOW = new Date(2026, 9, 14, 12).getTime()
@@ -18,15 +21,17 @@ let n = 0
 const ev = (kind: ActivityKind, actor: string, ts: number, changes: { field: string; from?: unknown; to?: unknown }[] = [], entityId = 't1'): ActivityEvent =>
   ({ id: `e${++n}`, kind, actor, entity: kind.startsWith('comment') ? 'comment' : 'task', entityId, taskId: 't1', ts, opIds: [`op${n}`], changes: changes.map((c) => ({ from: null, to: null, ...c })) })
 
-function props(events: ActivityEvent[], over: Partial<ActivityViewProps> = {}, pending?: Set<string>): ActivityViewProps {
+type Props = RunProps & { runs: ActivityRun[] }
+function props(events: ActivityEvent[], over: Partial<Props> = {}, pending?: Set<string>): Props {
   const names: Record<string, string> = { me: 'You', alice: 'Alice', bob: 'Bob' }
-  return {
-    runs: groupRuns(events, { pending }), name: (id) => names[id] ?? 'Someone', project: (id) => (id ? 'Work' : 'Inbox'),
-    onOpenComment: vi.fn(), canLoadOlder: false, loadState: 'idle', onLoadOlder: vi.fn(), now: NOW, ...over,
-  }
+  return { runs: groupRuns(events, { pending }), name: (id) => names[id] ?? 'Someone', project: (id) => (id ? 'Work' : 'Inbox'), onOpenComment: vi.fn(), now: NOW, ...over }
+}
+/** The runs as the timeline draws them. */
+function ActivityView({ runs, ...p }: Props) {
+  return <ol>{runs.map((r) => <li key={r.id}><RunItem run={r} {...p} /></li>)}</ol>
 }
 
-describe('ActivityView', () => {
+describe('activity runs', () => {
   it('folds a burst of edits into one run that expands to its events', async () => {
     const v = await render(<ActivityView {...props([
       ev('edited', 'me', NOW - 1 * MIN, [{ field: 'priority', from: 4, to: 1 }]),
@@ -74,39 +79,34 @@ describe('ActivityView', () => {
     expect(p.onOpenComment).toHaveBeenCalledWith('c9')
     await v.unmount()
   })
-
-  it('offers older activity only when it can be loaded', async () => {
-    const p = props([], { canLoadOlder: true })
-    const v = await render(<ActivityView {...p} />)
-    expect(v.container.textContent).toContain('No activity yet')
-    await click([...v.container.querySelectorAll('button')].find((b) => b.textContent?.includes('Load older'))!)
-    expect(p.onLoadOlder).toHaveBeenCalled()
-    await v.unmount()
-  })
 })
 
-describe('ActivityTab (local storage)', () => {
+describe('the timeline from local storage', () => {
   let k = 0
   beforeEach(async () => {
+    localStorage.clear()
     useDatabase(`acttab-${Date.now()}-${k++}`)
     resetDeviceId()
     await setCurrentUserId('me')
   })
   afterEach(() => { vi.unstubAllGlobals() })
+  const items = (c: ParentNode) => [...c.querySelectorAll('[data-timeline] ol[aria-label="Activity"] > li')]
 
-  it('starts with the task’s created and completed times', async () => {
+  it('starts with the creation and ends with the completion', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
     const id = await createTask({ title: 'Pay rent' })
-    const r = await render(<ActivityTab task={(await db.tasks.get(id))!} userId="me" onOpenComment={() => {}} />)
-    await waitFor(() => !!r.container.querySelector('[data-activity-times]')?.textContent?.includes('Created'), 'the times')
-    const times = r.container.querySelector('[data-activity-times]')!
-    expect(times.textContent).toContain('Created')
-    expect(times.textContent).not.toContain('Completed')
-    expect(r.container.querySelector('.space-y-3')!.firstElementChild).toBe(times)
+    const r = await render(<TaskTimeline task={(await db.tasks.get(id))!} userId="me" readOnly={false} />)
+    await waitFor(() => items(r.container).length === 1, 'the creation')
+    expect(items(r.container)[0].textContent).toContain('You created the task')
+    expect(r.container.querySelector('[data-activity-times]')).toBeNull()
     await r.unmount()
-    await updateTask(id, { completed_at: NOW })
-    const done = await render(<ActivityTab task={(await db.tasks.get(id))!} userId="me" onOpenComment={() => {}} />)
-    await waitFor(() => !!done.container.querySelector('[data-activity-times]')?.textContent?.includes('Completed'), 'the completed time')
-    expect(done.container.querySelector('[data-activity-times]')!.textContent).toContain('Completed')
+    vi.setSystemTime(NOW + 10 * MIN)
+    await updateTask(id, { completed_at: NOW + 10 * MIN })
+    vi.useRealTimers()
+    const done = await render(<TaskTimeline task={(await db.tasks.get(id))!} userId="me" readOnly={false} />)
+    await waitFor(() => items(done.container).some((li) => /complete/i.test(li.textContent ?? '')), 'the completion')
+    expect(items(done.container).at(-1)!.textContent).toContain('completed')
     await done.unmount()
   })
 
@@ -116,13 +116,15 @@ describe('ActivityTab (local storage)', () => {
     await updateTask(id, { priority: 1 })
     await createComment({ taskId: id, body: 'hi' })
     const task = (await db.tasks.get(id))!
-    const v = await render(<ActivityTab task={task} userId="me" onOpenComment={() => {}} />)
-    await waitFor(() => v.container.querySelectorAll('[data-run]').length >= 2, 'the activity runs')
+    const v = await render(<TaskTimeline task={task} userId="me" readOnly={false} />)
+    await waitFor(() => items(v.container).length >= 2, 'the entries')
     const runs = [...v.container.querySelectorAll('[data-run]')]
-    expect(runs.map((r) => r.getAttribute('data-run'))).toEqual(['comment', 'changes'])
-    expect(runs[1].textContent).toContain('You created the task') // creation and the quick priority edit fold into one event
-    expect(runs[1].textContent).toContain('pending')
-    expect(v.container.textContent).not.toContain('Load older')
+    // The comment is its thread, not a "commented" line; creation and the quick priority edit fold into one event.
+    expect(runs.map((r) => r.getAttribute('data-run'))).toEqual(['changes'])
+    expect(runs[0].textContent).toContain('You created the task')
+    expect(runs[0].textContent).toContain('pending')
+    expect(v.container.querySelector('[data-thread]')).not.toBeNull()
+    expect(v.container.textContent).not.toContain('Show older')
     await v.unmount()
   })
 })

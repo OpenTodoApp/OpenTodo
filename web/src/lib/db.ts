@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import type { FocusState } from './focus/timer'
 import { platform } from './platform'
 import { forgetShellData } from './shell'
-import { ENTITIES, type Attachment, type Clock, type Entity, type FieldDef, type Form, type CalendarEvent, type CalendarSubscription, type EventCommand, type ActivityEntry, type AppNotification, type Comment, type Label, type Membership, type Op, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type ProjectPrefs, type Reminder, type Review, type RowEncryption, type Note, type Section, type Slot, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View, type Workspace, type WorkspaceGroup, type WorkspaceMember } from './types'
+import { ENTITIES, type Attachment, type Clock, type Entity, type FieldDef, type Form, type CalendarEvent, type CalendarSubscription, type EventCommand, type ActivityEntry, type AppNotification, type Comment, type Goal, type GoalLink, type GoalMetricEntry, type Label, type Membership, type Op, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type ProjectPrefs, type Reminder, type Review, type RowEncryption, type Note, type Section, type Slot, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View, type Workspace, type WorkspaceGroup, type WorkspaceMember } from './types'
 import { createStore } from './store'
 
 export interface OutboxOp extends Op {
@@ -205,6 +205,10 @@ class OpenTodoDB extends Dexie {
   themes!: Table<CustomTheme, string>
   /** Quarterly and weekly objectives (OpenSpec plan-objectives): a synced entity, by period. */
   objectives!: Table<Objective, string>
+  /** Dated personal goals (OpenSpec goals): synced personal entities. */
+  goals!: Table<Goal, string>
+  goalLinks!: Table<GoalLink, string>
+  goalMetricEntries!: Table<GoalMetricEntry, string>
   /** A desk's request forms (OpenSpec desk-forms): a synced entity, by project. */
   forms!: Table<Form, string>
   /** What the assistant remembers (OpenSpec assistant-memory): a synced entity, by position. */
@@ -264,6 +268,7 @@ class OpenTodoDB extends Dexie {
     this.version(32).stores({ habitTallies: 'id, series_id' }) // v32 (habit-targets): the synced `habit_tally` entity.
     this.version(33).stores({ eventOutbox: 'key, notBefore' }) // v33 (calendar-event-edits): queued event edits, device-local.
     this.version(34).stores({ forms: 'id, project_id' }) // v34 (desk-forms): the synced `form` entity.
+    this.version(35).stores({ goals: 'id, parent_id, position', goalLinks: 'id, goal_id, target_id', goalMetricEntries: 'id, goal_id, date' }) // v35 (goals): synced goal entities.
   }
 }
 
@@ -341,7 +346,7 @@ function tableMap(d: OpenTodoDB) {
   return {
     project: d.projects, task: d.tasks, label: d.labels, view: d.views, reminder: d.reminders, section: d.sections,
     field: d.fields, comment: d.comments, project_prefs: d.prefs, user_prefs: d.userPrefs, attachment: d.attachments, review: d.review,
-    time_entry: d.timeEntries, place: d.places, rule: d.rules, frame: d.frames, slot: d.slots, note: d.notes, theme: d.themes, objective: d.objectives, memory: d.memories, habit_tally: d.habitTallies, form: d.forms,
+    time_entry: d.timeEntries, place: d.places, rule: d.rules, frame: d.frames, slot: d.slots, note: d.notes, theme: d.themes, objective: d.objectives, memory: d.memories, habit_tally: d.habitTallies, form: d.forms, goal: d.goals, goal_link: d.goalLinks, goal_metric_entry: d.goalMetricEntries,
   } satisfies Record<Entity, Table<unknown, string>>
 }
 

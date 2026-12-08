@@ -257,6 +257,9 @@ const EMPTY_COPY: Record<EmptyView, EmptyCopy> = {
   completed: { get title() { return t('Nothing completed yet.') }, action: 'today' },
 }
 
+/** What an empty list says, as its empty state's title (native-lists-android D2). */
+export const emptyTitle = (view: EmptyView): string => EMPTY_COPY[view].title
+
 // The illustration set (moments-and-onboarding D1): the views with a drawing of their own.
 const EMPTY_ILLUSTRATION: Partial<Record<EmptyView, IllustrationName>> = {
   inbox: 'inbox-zero', today: 'today-clear', upcoming: 'week-clear', project: 'project-new',

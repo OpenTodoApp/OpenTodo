@@ -8,7 +8,7 @@ import { nextWaiting, waitingTimeSensitive } from './closedList'
 import { formatDateHeading, formatTime, type ResolvedDateTime } from './dates'
 import type { Projection } from './occurrences'
 import { inboxTasks, isInboxTask, isPlaced, type InboxParentOf } from './inbox'
-import { assignedToSomeoneElse, compareDueWithParts, groupToday, partRank, groupUpcoming, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
+import { archivedIds, assignedToSomeoneElse, compareDueWithParts, groupToday, partRank, groupUpcoming, listed, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
 import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
 import { t } from './i18n'
@@ -283,10 +283,9 @@ export interface ViewPatchContext {
 export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], scope: ListScope, projects: readonly Project[], today: string, ctx: ViewPatchContext,
   userId?: string, upcomingToday = false, othersShown = false): Task[] | null {
   const me = othersShown ? undefined : userId
-  const hidden = new Set(projects.filter((p) => p.archived).map((p) => p.id))
+  const archived = archivedIds(projects)
   const keepProject = scope.view === 'project' ? scope.id : undefined
-  // withoutArchived's rule, a task at a time. inbox-rule-ok: tasks of archived projects, not the Inbox.
-  const shown = (task: Task) => task.habit_graduated_at == null && (!task.project_id || !hidden.has(task.project_id) || task.project_id === keepProject) // inbox-rule-ok: as above
+  const shown = (task: Task) => listed(task, archived, keepProject)
   const byDone = (a: Task, b: Task) => (b.completed_at ?? 0) - (a.completed_at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   switch (scope.view) {
     case 'inbox': {
@@ -1068,6 +1067,18 @@ export const completedOpenKey = (projectId: string) => `project:${projectId}:com
 /** Every completed task of a project, most recently completed first, for its Completed group (project-completed-section). */
 export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
   return [...bySection.values()].flat().sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
+}
+
+/**
+ * A project's open tasks with its completed ones added, for a list that keeps them in
+ * place (completed-in-place D1): the tree then puts each under its parent and in its
+ * section by position, as if it were open. `keep` is the view's query and duration
+ * filters. The open list itself when the project has no completed task to add.
+ */
+export function withCompletedInPlace(open: readonly Task[], allTasks: readonly Task[], projectId: string, keep: ((task: Task) => boolean) | null): readonly Task[] {
+  const done = allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
+    && task.habit_graduated_at == null && (!keep || keep(task)))
+  return done.length ? [...open, ...done] : open
 }
 
 /**

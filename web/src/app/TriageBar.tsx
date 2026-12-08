@@ -1,6 +1,7 @@
-// The decisions of Process the Inbox as a toolbar (OpenSpec changes inbox-triage and
-// phone-triage). From 768 px: every decision a button with its key, in a row that wraps
-// under the card. Below 768 px (phone-triage D1, D2): two rows pinned on the tab bar,
+// The decisions of Process the Inbox as a toolbar (OpenSpec changes inbox-triage,
+// phone-triage and triage-decision-groups). From 768 px: every decision a button with its
+// key, in four groups by the question they answer (When, Where, Done, then the walk
+// through the queue last), apart by a wider gap, wrapping by group under the card. Below 768 px (phone-triage D1, D2): two rows pinned on the tab bar,
 // always in the same place under the thumb: Today, Schedule, Move, Complete and More,
 // then Back and Skip; More holds Delegate, Labels, Someday, Open and Trash. Both shapes
 // call the same functions as the keys, so a decision is written one way.
@@ -8,8 +9,12 @@ import { useLayoutEffect, useRef } from 'react'
 import { Button, Icon, Kbd, Menu, MenuItem, MenuSeparator, type IconName } from '../ui'
 import { t } from '../lib/i18n'
 
+/** The question a decision answers (triage-decision-groups D1); `walk` moves through the queue and decides nothing. */
+export type DecisionGroup = 'when' | 'where' | 'done' | 'walk'
+
 export interface Decision {
   key: string
+  group: DecisionGroup
   hint: string
   label: string
   run: () => void
@@ -20,9 +25,13 @@ const ICONS: Record<string, IconName> = {
   today: 'sun', schedule: 'calendar-days', move: 'folder-input', complete: 'check',
   delegate: 'user-round', labels: 'tag', someday: 'archive', trash: 'trash-2',
 }
-/** The first row on a phone; the menu holds every other decision but Back and Skip. */
+/** The first row on a phone; More holds the rest but Back and Skip, which are the second row. */
 const FIRST = ['today', 'schedule', 'move', 'complete']
-const WALK = ['back', 'skip']
+/** The rest of the decisions in the phone's More menu, before Open and Trash. */
+const MORE = ['delegate', 'labels', 'someday']
+/** The wide row's groups in order, named for assistive technology only (D1). */
+const GROUPS: readonly DecisionGroup[] = ['when', 'where', 'done', 'walk']
+const GROUP_NAME: Record<Exclude<DecisionGroup, 'walk'>, () => string> = { when: () => t('When'), where: () => t('Where'), done: () => t('Done') }
 
 /** One target of the first row: 48 px, the icon over its word. */
 const TARGET = 'flex min-h-12! min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-hint press-selected focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:text-faint'
@@ -48,7 +57,7 @@ function PhoneBar({ decisions, onOpen, noDelegates, pinned }: { decisions: reado
   const bar = useRef<HTMLDivElement>(null)
   useToastAbove(bar, pinned)
   const by = new Map(decisions.map((d) => [d.key, d]))
-  const rest = decisions.filter((d) => !FIRST.includes(d.key) && !WALK.includes(d.key) && d.key !== 'trash')
+  const rest = MORE.map((k) => by.get(k)).filter((d): d is Decision => !!d)
   const [back, skip, trash] = [by.get('back'), by.get('skip'), by.get('trash')]
   return (
     <>
@@ -92,16 +101,32 @@ export function TriageBar({ decisions, onOpen, noDelegates, phone, pinned }: {
   pinned: boolean
 }) {
   if (phone) return <PhoneBar decisions={decisions} onOpen={onOpen} noDelegates={noDelegates} pinned={pinned} />
+  const button = (b: Decision) => (
+    <Button key={b.key} size="sm" variant={b.key === 'today' ? 'primary' : 'secondary'} disabled={b.disabled} onClick={b.run}
+      aria-keyshortcuts={b.hint === 'Del' ? 'Delete' : b.hint} data-decision={b.key}>
+      {b.label} <Kbd k={b.hint} only className="ms-1" />
+    </Button>
+  )
+  // Groups are told apart by a wider gap than the buttons inside them; a group wraps whole (D2).
   return (
     <>
-      <div role="toolbar" aria-label={t('Decisions')} className="mt-4 flex flex-wrap gap-2" data-triage-bar>
-        {decisions.map((b) => (
-          <Button key={b.key} size="sm" variant={b.key === 'today' ? 'primary' : 'secondary'} disabled={b.disabled} onClick={b.run}
-            aria-keyshortcuts={b.hint === 'Del' ? 'Delete' : b.hint} data-decision={b.key}>
-            {b.label} <Kbd k={b.hint} only className="ms-1" />
-          </Button>
-        ))}
-        <Button size="sm" variant="ghost" onClick={onOpen} data-decision="open">{t('Open')} <Kbd k="Enter" only className="ms-1" /></Button>
+      <div role="toolbar" aria-label={t('Decisions')} className="mt-4 flex flex-wrap gap-x-6 gap-y-2" data-triage-bar>
+        {GROUPS.map((g) => {
+          const own = decisions.filter((d) => d.group === g)
+          if (g === 'walk') {
+            return (
+              <div key={g} className="flex gap-2" data-decision-group={g}>
+                {own.map(button)}
+                <Button size="sm" variant="secondary" onClick={onOpen} data-decision="open">{t('Open')} <Kbd k="Enter" only className="ms-1" /></Button>
+              </div>
+            )
+          }
+          return own.length > 0 && (
+            <div key={g} role="group" aria-label={GROUP_NAME[g]()} className="flex gap-2" data-decision-group={g}>
+              {own.map(button)}
+            </div>
+          )
+        })}
       </div>
       {noDelegates && <p className="mt-2 text-meta text-faint">{t('Delegating needs a project you share with someone.')}</p>}
     </>

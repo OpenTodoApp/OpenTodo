@@ -56,6 +56,7 @@ import { CaptureSection } from './CaptureSettings'
 import { AttachmentSettingsPanel } from './AttachmentSettingsPanel'
 import { OutgoingEmailPanel } from './OutgoingEmailPanel'
 import { MapsServerPanel, MapsUserSection } from './locations/MapsSettings'
+import { FeaturesSettings } from './FeaturesSettings'
 import { AutomationsServerPanel } from './rules/AutomationsSettings'
 import { TaskListsServerPanel } from './TaskListsServerPanel'
 import { SpeechServerPanel } from './SpeechServerPanel'
@@ -104,6 +105,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'general/tasks': () => <TasksSection />,
   'general/notes': () => <DailyNotesSection />,
   'general/maps': () => <MapsUserSection />,
+  'general/features': () => <FeaturesSettings />,
   'language/language': () => <LanguageSection />,
   'language/date-time': () => <DateTimeSection />,
   'language/calendar': () => <CalendarSettingsSection />,

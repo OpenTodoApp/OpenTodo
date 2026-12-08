@@ -1,0 +1,1 @@
+- **`make dev` on a Mac opens the app again.** On a disk that ignores letter case, the default on macOS, the phone app showed "Something went wrong": the pull-to-sync gesture's file and its component differed only in case, and the wrong one loaded. The gesture's file is renamed, and a check keeps two module names from differing only in case.

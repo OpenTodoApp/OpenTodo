@@ -101,4 +101,22 @@
     <string name="focus_resume">Hervatten</string>
     <string name="focus_done">Sessie beëindigd</string>
     <string name="focus_break_over">Pauze voorbij</string>
+    <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_search">Zoeken</string>
+    <string name="frame_add_task">Taak toevoegen</string>
+    <string name="frame_tabs">Hoofdbestemmingen</string>
+    <plurals name="frame_tasks">
+        <item quantity="one">%d taak</item>
+        <item quantity="other">%d taken</item>
+    </plurals>
+    <string name="widget_theme_title">Widget-uiterlijk</string>
+    <string name="widget_theme_label">Thema</string>
+    <string name="widget_theme_system">Systeem</string>
+    <string name="widget_theme_light">Licht</string>
+    <string name="widget_theme_dark">Donker</string>
+    <string name="widget_menu">Widgetopties</string>
+    <string name="widget_menu_refresh">Vernieuwen</string>
+    <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
+    <string name="widget_menu_configure">Widgetinstellingen</string>
+    <string name="widget_menu_open">Openen in OpenTodo</string>
 </resources>

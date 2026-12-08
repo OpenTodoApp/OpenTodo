@@ -13,7 +13,7 @@ import type { ListRoute } from './useListModel'
  * The briefing a day page shows under its title: null on any other list and when the
  * account hid it, undefined while it (or the preference that hides it) is read.
  */
-function useDayBriefing(route: ListRoute): Briefing | null | undefined {
+export function useDayBriefing(route: ListRoute): Briefing | null | undefined {
   const prefs = useUserPrefsRow()
   const day = route.view === 'today' || route.view === 'upcoming'
   const briefing = useBriefing(day && !briefingHidden(prefs) ? route.view : null)

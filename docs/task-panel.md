@@ -19,7 +19,7 @@ The top of the page names the list you came from (click it to go back), the task
 
 ## The top of the page
 
-The **⋯** menu holds **Copy link**, **Attach** and **Delete**. Under the breadcrumb are the task's **checkbox** and its **title** (edit it in place; a long title grows), then **Notes**: one quiet line until you click it, then an editor (see [Write notes](notes-and-subtasks.md#write-notes)).
+The **⋯** menu holds **Copy link**, **Version history**, **Time entries** and **Delete**. Under the breadcrumb are the task's **checkbox** and its **title** (edit it in place; a long title grows), then **Notes**: one quiet line until you click it, then an editor (see [Write notes](notes-and-subtasks.md#write-notes)). Last comes its [activity](comments-and-activity.md): changes and comments, oldest first.
 
 ## The facts
 
@@ -29,11 +29,11 @@ Click a fact, or press <kbd>Enter</kbd> on it, to open its editor; <kbd>Esc</kbd
 
 ## Viewers
 
-If you are a viewer of a shared project, the lines read as text and can't be changed, and the checkbox and **Delete** are disabled. You can still comment.
+A viewer of a shared project reads the facts as text, with the checkbox and **Delete** disabled, and can still comment.
 
 ## Open tasks beside the list
 
-To keep tasks beside the list, choose **In a side panel** under **Settings → Appearance → Task details**. From 1024 px wide every list has a panel with the task's facts, subtasks, attachments, notes and comments:
+To keep tasks beside the list, choose **In a side panel** under **Settings → Appearance → Task details**. From 1024 px wide every list has a panel with the task's facts, subtasks, attachments, notes and activity:
 
 - It follows the selection: click a task or move to it with <kbd>j</kbd> / <kbd>k</kbd>. Editing another row keeps it. <kbd>Enter</kbd> on the task shown opens its page.
 - It never closes by itself. Its **×** or <kbd>Esc</kbd> inside it closes it; it stays closed until you click a task or press <kbd>Enter</kbd> on one.

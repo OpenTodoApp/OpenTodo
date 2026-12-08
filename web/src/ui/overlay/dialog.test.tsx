@@ -37,6 +37,16 @@ describe('DialogFooter', () => {
 })
 
 describe('Dialog placement (lean-chrome D3)', () => {
+  it('palette fills the screen below 640 px as a column that ends above the keyboard, and hugs its content from 640 px (GitHub issue: palette gap)', () => {
+    const html = renderToStaticMarkup(<Dialog title="Search" onClose={() => {}} placement="palette">x</Dialog>)
+    const card = /<div[^>]*data-overlay="dialog"[^>]*>/.exec(html)![0]
+    for (const c of ['max-sm:flex', 'max-sm:h-full', 'max-sm:flex-col', 'sm:h-fit']) expect(card).toContain(c)
+    const body = /<div[^>]*data-overlay-body[^>]*>/.exec(html)![0]
+    for (const c of ['max-sm:flex', 'max-sm:min-h-0', 'max-sm:flex-1', 'max-sm:flex-col', 'pb-[var(--safe-bottom)]']) expect(body).toContain(c)
+    const root = /<div[^>]*data-overlay-root[^>]*>/.exec(html)![0]
+    expect(root).toContain('bottom:var(--vv-bottom, 0px)')
+  })
+
   it('center is a full-screen card below 640 px that enters with the dialog motion from 640 px (motion-v2)', () => {
     const html = renderToStaticMarkup(<Dialog title="Rename" onClose={() => {}}>x</Dialog>)
     expect(html).toContain('class="h-fit min-h-full w-full bg-surface outline-none sm:surface-overlay sm:my-auto sm:min-h-0 dialog-card sm:max-w-sm"')

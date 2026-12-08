@@ -1,1 +1,0 @@
-- **A row's link is named with the address it shows.** The link at the end of a task's row read "Open link Mockup" while it showed "design.example.com"; it now reads "Open link Mockup, design.example.com", so speech input finds it by what is on screen (#2326).

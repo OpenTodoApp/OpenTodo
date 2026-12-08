@@ -141,7 +141,7 @@ func (p *Provider) discovery(w http.ResponseWriter, r *http.Request) {
 		"end_session_endpoint":                  p.Issuer() + "/logout",
 		"code_challenge_methods_supported":      []string{"S256"},
 		"token_endpoint_auth_methods_supported": []string{"client_secret_basic", "client_secret_post"},
-		"id_token_signing_alg_values_supported": []string{"RS256", "PS256", "ES256", "EdDSA"},
+		"id_token_signing_alg_values_supported": []string{"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "EdDSA"},
 	}
 	if !p.NoUserinfo {
 		doc["userinfo_endpoint"] = p.Issuer() + "/userinfo"
@@ -289,9 +289,21 @@ func pad32(b []byte) []byte {
 	return out
 }
 
+// rsaSigHash is the digest of each RSA algorithm the provider signs with.
+var rsaSigHash = map[string]crypto.Hash{
+	"RS256": crypto.SHA256, "RS384": crypto.SHA384, "RS512": crypto.SHA512,
+	"PS256": crypto.SHA256, "PS384": crypto.SHA384, "PS512": crypto.SHA512,
+}
+
 // Sign returns a compact JWS of claims with alg and the matching key id.
 func (p *Provider) Sign(claims map[string]any, alg string) string {
-	kid := map[string]string{"RS256": "rsa1", "PS256": "rsa1", "ES256": "ec1", "EdDSA": "ed1"}[alg]
+	kid := "rsa1"
+	switch alg {
+	case "ES256":
+		kid = "ec1"
+	case "EdDSA":
+		kid = "ed1"
+	}
 	return p.SignWith(map[string]any{"alg": alg, "kid": kid, "typ": "JWT"}, claims)
 }
 
@@ -304,11 +316,18 @@ func (p *Provider) SignWith(header, claims map[string]any) string {
 	input := enc(hb) + "." + enc(cb)
 	h := sha256.Sum256([]byte(input))
 	var sig []byte
-	switch header["alg"] {
-	case "RS256":
-		sig, _ = rsa.SignPKCS1v15(rand.Reader, p.RSA, crypto.SHA256, h[:])
-	case "PS256":
-		sig, _ = rsa.SignPSS(rand.Reader, p.RSA, crypto.SHA256, h[:], &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash})
+	alg, _ := header["alg"].(string)
+	if hash, ok := rsaSigHash[alg]; ok {
+		hh := hash.New()
+		hh.Write([]byte(input))
+		if strings.HasPrefix(alg, "RS") {
+			sig, _ = rsa.SignPKCS1v15(rand.Reader, p.RSA, hash, hh.Sum(nil))
+		} else {
+			sig, _ = rsa.SignPSS(rand.Reader, p.RSA, hash, hh.Sum(nil), &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash})
+		}
+		return input + "." + enc(sig)
+	}
+	switch alg {
 	case "ES256":
 		r, s, _ := ecdsa.Sign(rand.Reader, p.EC, h[:])
 		sig = append(pad32(r.Bytes()), pad32(s.Bytes())...)

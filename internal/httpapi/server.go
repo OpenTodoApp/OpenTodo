@@ -72,6 +72,9 @@ type Server struct {
 	// hold live in the sync service's ledger (opsync.QuotaHolds), which a
 	// restore through sync consults too (see checkRoom).
 	uploadsMu sync.Mutex
+	// requestMails counts the request messages being sent in the background
+	// (desk-forms D8); tests wait for it.
+	requestMails sync.WaitGroup
 	// One limiter per purpose, per client address, 10 a minute each
 	// (trusted-client-identity): limiter counts failed password sign-ins,
 	// registerLimiter registrations and sign-up links, resetLimiter password
@@ -292,7 +295,7 @@ func New(set *services.Set, web http.Handler, opts ...Option) http.Handler {
 	// Every route declares its access policy (route-authorization-policy); see
 	// policy.go and router.go.
 	mux := &routes{s: s, mux: http.NewServeMux()}
-	s.registerRoutes(mux, web)
+	s.registerRoutes(mux, s.web)
 	s.routeTable = mux.table
 	return s.securityHeaders(s.logRequests(auditContext(s.cors(s.demoGuard(s.hostGuard(mux.mux))))))
 }
@@ -370,6 +373,8 @@ func (s *Server) wireServices() {
 	if s.attachmentLimiter == nil {
 		s.attachmentLimiter = s.limit("attachment.upload", 120, time.Hour)
 	}
+	// The request emails of the team's replies and resolutions (desk-forms D8).
+	s.set.SetRequestObserver(s.observeRequests)
 }
 
 // internal answers 500 (or 503 while every password-hashing slot is busy) and

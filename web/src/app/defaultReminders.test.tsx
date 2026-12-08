@@ -9,7 +9,7 @@ import { resetDeviceId } from '../lib/ops'
 import { readDefaultReminders, USER_PREFS_ID } from '../lib/userPrefs'
 import { click, render, type, waitFor } from '../ui/test-utils'
 import { DefaultRemindersSection } from './DefaultRemindersSettings'
-import { searchSettings } from './settingsIndex'
+import { searchSettingsRanked } from './settingsIndex'
 
 beforeEach(async () => {
   await db.delete()
@@ -68,7 +68,7 @@ describe('Settings → Notifications → Default reminders', () => {
 
   it('is found by the settings search', () => {
     const user = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'member' as const, createdAt: 1 }
-    const hits = searchSettings('default reminders', user).flatMap((h) => h.entries)
+    const hits = searchSettingsRanked('default reminders', user).map((h) => h.entry)
     expect(hits.some((e) => e.anchor === 'default-reminders-heading' && e.page === 'reminders')).toBe(true)
   })
 })

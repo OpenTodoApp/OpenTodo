@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import type { Comment, ProjectMember } from '../../lib/types'
 import { CommentsView } from './CommentsTab'
 
-// Comments tab of the task panel (OpenSpec change task-detail-redesign, D5). Fixed
+// The comment threads of the task timeline (OpenSpec change task-detail-redesign, D5; task-panel-timeline D1). Fixed
 // times and a fixed "now", so the relative times never change.
 const meta: Meta = { title: 'Task/Comments' }
 export default meta

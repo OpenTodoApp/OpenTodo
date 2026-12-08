@@ -1,0 +1,11 @@
+Nieuw antwoord op je verzoek: {{.Title}}
+
+Het team op {{.Origin}} heeft op je verzoek "{{.Title}}" geantwoord:
+
+{{.Text}}
+
+Open de pagina van het verzoek om te antwoorden:
+
+{{.Link}}
+
+De link verloopt niet. Antwoorden op dit bericht worden niet gelezen.

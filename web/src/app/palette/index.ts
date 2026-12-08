@@ -87,8 +87,12 @@ export function buildEntries(src: IndexSource): Entry[] {
     // Individual settings (settings-navigation "Settings search"): the same index as the settings list's search.
     ...(src.user ? visibleEntries(src.user) : []).map((e): Entry => {
       const section = SETTINGS_SECTIONS.find((s) => s.id === e.section)!
+      const page = e.page ? section.pages?.find((p) => p.id === e.page) : undefined
+      const parts = [t('Settings'), section.label]
+      if (page && page.label !== e.label) parts.push(page.label)
+      parts.push(e.label)
       return {
-        kind: 'settings', key: `setting:${e.section}:${e.anchor}:${e.label}`, label: `${section.label} › ${e.label}`, secondary: e.description, icon: section.icon, keywords: e.keywords,
+        kind: 'settings', key: `setting:${e.section}:${e.cardId}:${e.rowKey ?? 'card'}`, label: parts.join(' › '), secondary: e.description, icon: section.icon, keywords: e.keywords,
         run: () => openSetting(src.user!, e),
       }
     }),

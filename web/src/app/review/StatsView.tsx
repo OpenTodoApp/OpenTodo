@@ -16,7 +16,7 @@ import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { HelpLink } from '../help/HelpLink'
 import { setPanelTaskId } from '../panel'
 import { currentAddress, returningTo } from '../taskTrail'
-import { openTaskOnTab } from '../task-detail/taskTab'
+import { openTaskTime } from '../task-detail/taskDialogs'
 import { entryParts } from '../task-detail/EntryLine'
 import { useToday } from '../useViews'
 import { navigate, useRoute } from '../router'
@@ -253,7 +253,7 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
                   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                   e.preventDefault()
                   opened = { id: entry.id, shown, address: currentAddress() }
-                  openTaskOnTab(entry.task_id, 'time')
+                  openTaskTime(entry.task_id)
                 }}>
                 {/* The visible text is the link's name (WCAG 2.5.3): hidden separators keep its parts apart, and
                     "running" is said in words beside the "–now" that shows it. */}

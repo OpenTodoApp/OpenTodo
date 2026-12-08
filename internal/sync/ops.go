@@ -916,12 +916,17 @@ var Schema = map[string]map[string]Field{
 		// holds an open habit), "on" or "off" (hides every habit control). An
 		// unknown value reads as not decided. REST, the CLI and MCP keep habits.
 		"habits": {Kind: kString, Default: `""`},
+		// Goals (OpenSpec change goals, design D1): "on" shows the Goals space
+		// and trackers; "" or any unknown value means off (unknown preserved).
+		"goals": {Kind: kString, Default: `""`},
 		// Full task titles (OpenSpec change full-task-titles, design D1): "on"
 		// shows every task title in list rows, on board cards and in Today in
 		// full, wrapped onto as many lines as it takes, instead of cutting it
 		// with an ellipsis; clients read an empty or unknown value as off and
 		// keep the stored value. Settings, never content.
 		"full_titles": {Kind: kString, Default: `""`},
+		// Priority circles (#2170): only "outline" opts out of the default fills.
+		"priority_circle_style": {Kind: kString, Default: `""`},
 		// Deadlines as dates (OpenSpec change deadline-dates, design D1): "on" makes
 		// task rows show a deadline as its date ("Nov 28") instead of the countdown
 		// ("5d"), in the same tone; clients read an empty or unknown value as off and
@@ -1041,6 +1046,51 @@ var Schema = map[string]map[string]Field{
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
+	// goal: a dated personal goal (OpenSpec change goals, design D1) whose
+	// progress is derived from linked habits, projects, labels, sub-goals and
+	// an optional manual metric. Personal scope, unique id on the server.
+	"goal": {
+		"title":                 {Kind: kObjectiveTitle, Default: `""`, Content: true},
+		"start_date":            {Kind: kDate, Default: `null`},
+		"target_date":           {Kind: kDate, Default: `null`},
+		"parent_id":             {Kind: kNullableString, Default: `null`},
+		"counts_towards_parent": {Kind: kBool, Default: `false`},
+		"pinned_to_today":       {Kind: kBool, Default: `false`},
+		"color":                 {Kind: kString, Default: `""`},
+		"icon":                  {Kind: kNullableString, Default: `null`},
+		"metric_kind":           {Kind: kString, Default: `""`},
+		"metric_start":          {Kind: kNullableNumber, Default: `null`},
+		"metric_target":         {Kind: kNullableNumber, Default: `null`},
+		"metric_unit":           {Kind: kString, Default: `""`, Content: true},
+		"metric_direction":      {Kind: kString, Default: `""`},
+		"metric_window_weeks":   {Kind: kNumber, Default: `0`},
+		"done_at":               {Kind: kNumber, Default: `0`},
+		"position":              {Kind: kNumber, Default: `0`},
+		"created_at":            {Kind: kNumber, Default: `0`},
+		"deleted_at":            {Kind: kNullableNumber, Default: `null`},
+	},
+	// goal_link: links a personal goal to a habit series, project or label with
+	// a weight (OpenSpec change goals, design D1).
+	"goal_link": {
+		"goal_id":     {Kind: kString, Default: `""`},
+		"target_kind": {Kind: kString, Default: `""`},
+		"target_id":   {Kind: kString, Default: `""`},
+		"weight":      {Kind: kNumber, Default: `1`},
+		"position":    {Kind: kNumber, Default: `0`},
+		"created_at":  {Kind: kNumber, Default: `0`},
+		"deleted_at":  {Kind: kNullableNumber, Default: `null`},
+	},
+	// goal_metric_entry: one dated numeric entry for a goal with a manual
+	// metric (OpenSpec change goals, design D1).
+	"goal_metric_entry": {
+		"goal_id":    {Kind: kString, Default: `""`},
+		"date":       {Kind: kDate, Default: `null`},
+		"value":      {Kind: kNumber, Default: `0`},
+		"note":       {Kind: kString, Default: `""`, Content: true},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
 	// memory: one fact the user told the in-app assistant to remember (OpenSpec
 	// change assistant-memory, design D1), such as "Does not work on Fridays".
 	// Personal like an objective, with ids unique on the server; sent with every
@@ -1095,6 +1145,3 @@ var Schema = map[string]map[string]Field{
 		"focus_slots": {Kind: kString, Default: `""`},
 	},
 }
-
-// Plural maps REST collection names to entity names.
-var Plural = map[string]string{"projects": "project", "tasks": "task", "labels": "label", "views": "view", "reminders": "reminder", "sections": "section", "fields": "field", "rules": "rule", "frames": "frame", "slots": "slot", "notes": "note", "objectives": "objective"}

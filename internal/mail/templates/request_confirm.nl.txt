@@ -1,0 +1,9 @@
+Bevestig je verzoek
+
+Dit is een bevestiging van een verzoek van OpenTodo.
+
+Iemand heeft met dit adres via een formulier op {{.Origin}} een verzoek verstuurd. Open deze link om het naar het team te sturen:
+
+{{.Link}}
+
+De link verloopt over {{.Expiry}}. Als jij het niet hebt verstuurd, kun je dit bericht negeren: er komt niets bij het team aan.

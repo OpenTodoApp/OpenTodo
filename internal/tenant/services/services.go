@@ -11,6 +11,7 @@ import (
 	"database/sql"
 	"github.com/OpenTodoApp/opentodo/internal/a2a"
 	"log/slog"
+	"sync/atomic"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/assistant"
@@ -147,7 +148,10 @@ type Set struct {
 	A2AOn         *settings.Switch // owner switch: A2A delegation, off by default
 	// Desks is "Service desks and request forms" (desk-forms D7), off by
 	// default and fixed off on a demo instance.
-	Desks         *settings.Switch
+	Desks *settings.Switch
+	// requests is the HTTP layer's observer of desk requests (desk-forms D8):
+	// it mails a request's requester about public replies and resolution.
+	requests      atomic.Pointer[opsync.Observer]
 	CalendarSync  *settings.Switch
 	MembersInvite *settings.Switch
 	// AppleRelay is "iPhone push through the OpenTodo relay" (ios-push-relay),
@@ -204,7 +208,7 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	if o.Now != nil {
 		s.CalSync.SetClock(o.Now)
 	}
-	wireObserver(s.Sync, s.Hooks, s.Rules, s.Signal, s.CalSync)
+	wireObserver(s.Sync, s.Hooks, s.Rules, s.Signal, s.CalSync, &s.requests)
 	s.DavPush = &davpush.Job{Store: davpush.NewStore(db, cfg.DataDir, o.Now), Cursor: s.Sync.Cursor, Log: log}
 	if o.Hosted != nil {
 		// A host runs a tenant's jobs one after another in one pass: a short run
@@ -273,4 +277,14 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.Compaction = compaction.New(compaction.Options{DB: db, Reader: reader, Sync: s.Sync, Settings: s.Settings, DataDir: cfg.DataDir,
 		Signal: s.Signal, Now: o.Now, Log: log})
 	return s, nil
+}
+
+// SetRequestObserver installs the observer of desk requests' changes (the
+// request emails, desk-forms D8); nil removes it.
+func (s *Set) SetRequestObserver(o opsync.Observer) {
+	if o == nil {
+		s.requests.Store(nil)
+		return
+	}
+	s.requests.Store(&o)
 }

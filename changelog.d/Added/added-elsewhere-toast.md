@@ -1,1 +1,0 @@
-- **A new task that lands in another list says where, with Open.** When quick add in a list puts the task on another day or in another project, a toast says where it went ("Added to Friday", "Added to Garden") with **Open**, so you can add subtasks or fix it straight away (#2432).

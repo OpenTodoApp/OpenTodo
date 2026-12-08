@@ -101,4 +101,22 @@
     <string name="focus_resume">Reanudar</string>
     <string name="focus_done">Sesión terminada</string>
     <string name="focus_break_over">Descanso terminado</string>
+    <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_search">Buscar</string>
+    <string name="frame_add_task">Añadir tarea</string>
+    <string name="frame_tabs">Destinos principales</string>
+    <plurals name="frame_tasks">
+        <item quantity="one">%d tarea</item>
+        <item quantity="other">%d tareas</item>
+    </plurals>
+    <string name="widget_theme_title">Apariencia del widget</string>
+    <string name="widget_theme_label">Tema</string>
+    <string name="widget_theme_system">Sistema</string>
+    <string name="widget_theme_light">Claro</string>
+    <string name="widget_theme_dark">Oscuro</string>
+    <string name="widget_menu">Opciones del widget</string>
+    <string name="widget_menu_refresh">Actualizar</string>
+    <string name="widget_menu_refreshing">Actualizando widget…</string>
+    <string name="widget_menu_configure">Ajustes del widget</string>
+    <string name="widget_menu_open">Abrir en OpenTodo</string>
 </resources>

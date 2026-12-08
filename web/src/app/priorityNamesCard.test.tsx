@@ -13,7 +13,7 @@ import type { User } from '../lib/types'
 import { click, render, waitFor } from '../ui/test-utils'
 import { DateTimePrefsProvider, useDateTimeFormat } from './DateTimePrefsProvider'
 import { PrioritiesSection, PrioritiesView } from './PrioritiesSettings'
-import { searchSettings } from './settingsIndex'
+import { searchSettingsRanked } from './settingsIndex'
 
 const member: User = { id: 'u1', email: 'sam@example.com', name: 'Sam', role: 'member', createdAt: 1 }
 
@@ -102,9 +102,8 @@ describe('the Priorities card', () => {
 
   it('Find the card: "rename" and "priority" list Priorities under General', () => {
     for (const q of ['rename', 'priority']) {
-      const hits = searchSettings(q, member)
-      const general = hits.find((h) => h.section.id === 'general')
-      expect(general?.entries.map((e) => e.anchor), q).toContain('priorities-heading')
+      const general = searchSettingsRanked(q, member).filter((h) => h.section.id === 'general')
+      expect(general.map((h) => h.entry.anchor), q).toContain('priorities-heading')
     }
   })
 })

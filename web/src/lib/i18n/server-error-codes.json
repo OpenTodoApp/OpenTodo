@@ -26,6 +26,7 @@
   "calendar_unreachable",
   "channels_disabled",
   "clock_skew",
+  "confirmation_invalid",
   "confirmation_mismatch",
   "confirmation_unavailable",
   "conflict",

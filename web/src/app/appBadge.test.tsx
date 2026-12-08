@@ -58,6 +58,8 @@ describe('the count', () => {
     const theirs = { ...tasks[0], id: 'theirs', assignee_id: 'other' }
     expect(todayCount([...tasks, theirs], TODAY, 'me')).toBe(4)
     expect(todayCount([...tasks, theirs], TODAY)).toBe(5)
+    // A graduated habit and a task of an archived project are in no Today list.
+    expect(todayCount([...tasks, task({ due: { date: TODAY }, habit_graduated_at: 1 }), task({ due: { date: TODAY }, project_id: 'p1' })], TODAY, null, 'today', new Set(['p1']))).toBe(4)
   })
 
   // Issue 1548 (badge-overdue): Earlier counts Today's Earlier group (overdueInToday) only.
@@ -84,7 +86,7 @@ describe('the Badging API', () => {
 })
 
 function Badge({ list, today }: { list: Task[]; today: string }) {
-  useAppBadge(list, true, today, 0, 'UTC')
+  useAppBadge(list, new Set(), true, today, 0, 'UTC')
   return null
 }
 
