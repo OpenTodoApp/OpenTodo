@@ -242,6 +242,8 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   // settings-features-section D3: the section's list line names features; its page says what a switch does.
   features: msg('Optional features you can turn on or off. Turning one off keeps your data.'),
   'account/profile': msg('Who you are on this server, and how much of the method the app shows.'),
+  // Two sections (the assistant and the agent accounts), so the page leads with its own line.
+  'integrations/mcp': msg('Let AI assistants read and change your tasks through MCP, and manage the agent accounts they run as.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
   'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),

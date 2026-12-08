@@ -177,6 +177,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'assistant-settings': { section: 'integrations', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
   assistants: { section: 'integrations', page: 'mcp', keywords: 'mcp claude' },
+  'agent-accounts': { section: 'integrations', page: 'mcp', keywords: 'agent agents bot a2a delegate delegation token' },
   // Data
   data: { section: 'data', keywords: 'backup download json zip todoist things ticktick linear csv offline pending', rowVisible: { backups: owner }, rowHosted: { backups: 'managed', attachments: 'managed' } },
   projects: { section: 'data', keywords: 'archive archived projects trash' },

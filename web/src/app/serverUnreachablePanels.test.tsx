@@ -20,7 +20,8 @@ import { WebhooksPanel } from './WebhooksPanel'
 
 const owner: User = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'owner', createdAt: 1 }
 const smtp: SmtpSettings = { configured: false, host: '', port: 0, security: '', username: '', passwordSet: false, from: '', managedBy: {}, lastTest: null }
-// The requests each panel sends at once; Webhooks and Assistants read two things side by side.
+// The requests each panel sends at once; Webhooks reads two things side by side, and Assistants
+// reads four: its endpoint status and access, the agent accounts list, and the A2A delegation switch.
 const panels: [string, ReactNode, string, number][] = [
   ['Members', <MembersPanel />, 'Offline: invitations live on the server', 1],
   ['InviteLinks', <InviteLinksSection projectId="p1" myRole="owner" />, 'You are offline. Invite links live on the server', 1],
@@ -29,7 +30,7 @@ const panels: [string, ReactNode, string, number][] = [
   ['OutgoingEmail', <OutgoingEmailPanel />, 'Outgoing email settings need a connection', 1],
   ['Webhooks', <WebhooksPanel isOwner />, 'Offline: changing or testing webhooks needs a connection', 2],
   ['CalendarFeeds', <CalendarFeedsPanel isOwner />, 'Changing calendar feeds needs a connection', 1],
-  ['Assistants', <AssistantsPanel isOwner />, 'Offline: these settings live on the server', 2],
+  ['Assistants', <AssistantsPanel isOwner />, 'Offline: these settings live on the server', 4],
 ]
 const hook: Webhook = {
   id: 'w1', url: 'https://n8n.example.com/x', events: ['task.completed'], projectId: null,

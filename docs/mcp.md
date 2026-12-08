@@ -451,3 +451,11 @@ The server holds no key. For an account with [end-to-end encryption](e2ee.md), e
 - **Logging**: tool calls are logged at debug level with the JSON-RPC method and duration only, never with arguments or results. Write calls of `agent` tokens are also recorded in the audit log as `agent.write`, without content.
 - **Network**: the MCP server makes no outbound requests. A reverse proxy in front of OpenTodo should not log `Authorization` headers.
 - **Disable**: turn the endpoint or assistant changes off in Settings (immediate), switch off your own **Changes to my tasks**, or revoke the assistant's token.
+
+## Agent accounts
+
+You can create dedicated, non-interactive **agent accounts** (for example, *Chore manager* or *Email assistant*) in **Settings → AI assistants** or through `/api/v1/agents`. Each agent account is owned by one human user, has no password or browser login, and authenticates only with `agent`-scoped API tokens minted by its owner (`/api/v1/agents/{id}/tokens`).
+
+- **Membership & assignment**: an agent account can be added to workspaces and shared projects as a `member` (never `admin` or `owner`), so tasks can be assigned to it and its comments and edits appear under its own name.
+- **Capability ceiling**: an agent account can only read and write tasks and comments in shared projects it belongs to (respecting the owner's and your own write switches and **Keep away from AI assistants**). It cannot create projects or workspaces, change membership, or access settings or credentials.
+- **Hosted limits**: active agent accounts count toward a hosted tenant's member limit; disabling an agent account immediately revokes its tokens and frees the seat. Self-hosted servers have no member limit.

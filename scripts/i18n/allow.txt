@@ -3,6 +3,7 @@
 # samples and key names only; everything people read goes through t().
 
 # Key names in kbd spans
+web/src/app/AgentAccountsSection.tsx: https://agent.example/.well-known/agent-card.json
 web/src/app/LabelsView.tsx: Alt+↑
 web/src/app/LabelsView.tsx: Alt+↓
 web/src/app/TriageBar.tsx: Enter
