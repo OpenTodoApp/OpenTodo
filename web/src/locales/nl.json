@@ -8005,5 +8005,8 @@
   "Remote agent token": "Token van de externe agent",
   "Save token": "Token opslaan",
   "Send tasks to this agent": "Taken naar deze agent sturen",
-  "The server owner has not enabled A2A delegation.": "De eigenaar van de server heeft A2A-delegatie niet ingeschakeld."
+  "The server owner has not enabled A2A delegation.": "De eigenaar van de server heeft A2A-delegatie niet ingeschakeld.",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Gewoonten, doelen, tijdsvakken, facturering en andere optionele functies",
+  "Planning": "Planning",
+  "Tasks and notes": "Taken en notities"
 }

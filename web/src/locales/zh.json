@@ -8005,5 +8005,8 @@
   "Remote agent token": "远程代理令牌",
   "Save token": "保存令牌",
   "Send tasks to this agent": "向此代理发送任务",
-  "The server owner has not enabled A2A delegation.": "服务器所有者尚未启用 A2A 委派。"
+  "The server owner has not enabled A2A delegation.": "服务器所有者尚未启用 A2A 委派。",
+  "Habits, Goals, Time sectors, Billing and other optional features": "习惯、目标、时间段、计费及其他可选功能",
+  "Planning": "规划",
+  "Tasks and notes": "任务与笔记"
 }

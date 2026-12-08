@@ -8005,5 +8005,8 @@
   "Remote agent token": "Uzak ajan belirteci",
   "Save token": "Belirteci kaydet",
   "Send tasks to this agent": "Bu ajana görev gönder",
-  "The server owner has not enabled A2A delegation.": "Sunucu sahibi A2A devrini etkinleştirmedi."
+  "The server owner has not enabled A2A delegation.": "Sunucu sahibi A2A devrini etkinleştirmedi.",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Alışkanlıklar, hedefler, zaman dilimleri, faturalama ve diğer isteğe bağlı özellikler",
+  "Planning": "Planlama",
+  "Tasks and notes": "Görevler ve notlar"
 }

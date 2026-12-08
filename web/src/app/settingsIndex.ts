@@ -65,7 +65,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     },
   },
   features: {
-    section: 'general', page: 'features',
+    section: 'features',
     keywords: 'features switches toggles optional',
     rowAnchors: {
       habits: 'habits',
@@ -79,6 +79,8 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       formatting: 'formatting-button',
     },
   },
+  'features-planning': { section: 'features', keywords: 'planning habits goals objectives sectors energy' },
+  'features-tasks': { section: 'features', keywords: 'billing mentions formatting' },
   invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },
   session: { section: 'account', page: 'security', keywords: 'logout log out sign out' },
   password: { section: 'account', page: 'security' },

@@ -8005,5 +8005,8 @@
   "The server owner has not enabled A2A delegation.": "サーバーの所有者は A2A 委任を有効にしていません。",
   "This server has reached its limit of members.": "このサーバーはメンバー数の上限に達しています。",
   "Tokens": "トークン",
-  "an A2A agent": "A2A エージェント"
+  "an A2A agent": "A2A エージェント",
+  "Habits, Goals, Time sectors, Billing and other optional features": "習慣、ゴール、時間セクター、請求などのオプション機能",
+  "Planning": "計画",
+  "Tasks and notes": "タスクとメモ"
 }

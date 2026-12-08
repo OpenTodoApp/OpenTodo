@@ -108,11 +108,12 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       // daily-notes: one note per day.
       page({ id: 'notes', label: msg('Notes'), icon: 'notebook-pen', help: 'settings/notes' }),
       page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
-      page({
-        id: 'features', label: msg('Features'), icon: 'sliders-horizontal', help: 'settings/general',
-        anchors: ['habits', 'time-sectors', 'objectives', 'energy-levels', 'billing', 'billing-snippets', 'unlinked-mentions', 'formatting-button'],
-      }),
     ]),
+  },
+  // settings-features-section D1: the optional features, a section of their own after General.
+  {
+    id: 'features', label: msg('Features'), group: 'app', icon: 'sliders-horizontal',
+    description: () => t('Habits, Goals, Time sectors, Billing and other optional features'),
   },
   {
     id: 'language', label: msg('Language and region'), group: 'app', icon: 'languages', description: () => t('Language, date and time formats, the first day of the week and the calendar grid'),

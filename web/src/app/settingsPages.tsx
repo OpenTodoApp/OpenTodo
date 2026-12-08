@@ -105,7 +105,6 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'general/tasks': () => <TasksSection />,
   'general/notes': () => <DailyNotesSection />,
   'general/maps': () => <MapsUserSection />,
-  'general/features': () => <FeaturesSettings />,
   'language/language': () => <LanguageSection />,
   'language/date-time': () => <DateTimeSection />,
   'language/calendar': () => <CalendarSettingsSection />,
@@ -163,6 +162,8 @@ function SectionCards({ section, user, onLogout, demo, hosted }: { section: Sett
       return <WorkspacesSettings user={user} />
     case 'about':
       return <AboutSection user={user} />
+    case 'features':
+      return <FeaturesSettings />
     case 'data':
       return <><YourDataSection demo={demo} isOwner={user.role === 'owner'} /><Anchor id="projects"><AutoArchiveSection /></Anchor></>
     default: {

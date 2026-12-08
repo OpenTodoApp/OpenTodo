@@ -3,6 +3,7 @@ title: Set up in ten minutes
 summary: Turn on Open Loops, choose how prominent it is, create your contexts, empty your head into the Inbox and walk your first review.
 audience: user
 section: Open Loops
+screens: [features/energy-levels#energy-levels]
 specs: [first-run, task-energy]
 order: 10
 ---
@@ -20,7 +21,7 @@ The start guide says what Open Loops is before you choose, and **What is Open Lo
 
 ### Energy levels
 
-Pick your next task by how much energy you have. Turn on **Energy levels** in the same section (off by default, whatever you chose above) and give a task **Deep**, **Medium** or **Low** energy: from **Add** on the task, the row's menu, or `~deep`, `~medium` or `~low` in [quick add](../quick-add.md). A row shows the word when set. The filter `energy: low & unblocked & today` is an end-of-the-day list of easy wins; save it as a [view](../filters.md). Turning the switch off hides the choice, not the values: a task that has an energy still shows it, with **Clear**.
+Pick your next task by how much energy you have. Turn on **Energy levels** in **Settings → Features** (off by default, whatever you chose above) and give a task **Deep**, **Medium** or **Low** energy: from **Add** on the task, the row's menu, or `~deep`, `~medium` or `~low` in [quick add](../quick-add.md). A row shows the word when set. The filter `energy: low & unblocked & today` is an end-of-the-day list of easy wins; save it as a [view](../filters.md). Turning the switch off hides the choice, not the values: a task that has an energy still shows it, with **Clear**.
 
 ## 2. Create your contexts
 

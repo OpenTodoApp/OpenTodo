@@ -8005,5 +8005,8 @@
   "The server owner has not enabled A2A delegation.": "Vlastník serveru nezapnul delegování A2A.",
   "This server has reached its limit of members.": "Tento server dosáhl limitu členů.",
   "Tokens": "Tokeny",
-  "an A2A agent": "agent A2A"
+  "an A2A agent": "agent A2A",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Návyky, cíle, časové úseky, fakturace a další volitelné funkce",
+  "Planning": "Plánování",
+  "Tasks and notes": "Úkoly a poznámky"
 }

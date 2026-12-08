@@ -8005,5 +8005,8 @@
   "The server owner has not enabled A2A delegation.": "لم يفعّل مالك الخادم تفويض A2A.",
   "This server has reached its limit of members.": "بلغ هذا الخادم الحد الأقصى لعدد الأعضاء.",
   "Tokens": "الرموز",
-  "an A2A agent": "وكيل A2A"
+  "an A2A agent": "وكيل A2A",
+  "Habits, Goals, Time sectors, Billing and other optional features": "العادات والأهداف وقطاعات الوقت والفوترة وميزات اختيارية أخرى",
+  "Planning": "التخطيط",
+  "Tasks and notes": "المهام والملاحظات"
 }

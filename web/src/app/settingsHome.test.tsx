@@ -71,4 +71,24 @@ describe('SettingsHome', () => {
       window.matchMedia = origMatchMedia
     }
   })
+
+  it('the breadcrumb\'s Settings opens the Settings home (settings-wide-navigation D1)', async () => {
+    const origMatchMedia = window.matchMedia
+    try {
+      window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+        matches: q.includes('min-width'), media: q,
+        addEventListener: () => {}, removeEventListener: () => {},
+        addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+      })) as unknown as typeof window.matchMedia
+      history.replaceState(null, '', '/settings/notifications')
+      const r = await render(<SettingsView user={owner} onLogout={() => {}} section="notifications" />)
+      const crumb = r.container.querySelector<HTMLAnchorElement>('[data-settings-crumb] a')!
+      expect(crumb.getAttribute('href')).toBe('/settings')
+      await click(crumb)
+      expect(location.pathname).toBe('/settings')
+      await r.unmount()
+    } finally {
+      window.matchMedia = origMatchMedia
+    }
+  })
 })

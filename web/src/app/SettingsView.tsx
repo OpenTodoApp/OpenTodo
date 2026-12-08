@@ -3,7 +3,7 @@ import { PersonAvatar } from './PersonAvatar'
 import { Badge, Icon, type IconName, Input, LearnMore, PageBody, PageHeader, SettingsPageProvider, TruncatedText, useMediaQuery, useSettingsPageLead, Kbd } from '../ui'
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '../lib/types'
-import { LEGACY_SETTINGS_IDS, navigate, routePath, type SettingsSectionId } from './router'
+import { LEGACY_SETTINGS_IDS, SETTINGS_TWO_COLUMN_QUERY, navigate, routePath, type SettingsSectionId } from './router'
 import { firstSection, groupedSections, resolvePage, resolveSection, scopeOf, soleVisiblePage, visiblePages, type SettingsPage, type SettingsScope, type SettingsSection } from './settingsSections'
 import { anchorTarget, entryRoute, openSetting, requestSettingsFocus, searchSettingsRanked, takeSettingsFocus, type RankedSettingHit } from './settingsIndex'
 import { ConfigWarningsNotice } from './ConfigWarnings'
@@ -25,13 +25,12 @@ export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', language: 'settings/language',
+  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features', language: 'settings/language',
   notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
 
-/** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
-export const SETTINGS_TWO_COLUMN_QUERY = '(min-width: 64rem)'
+export { SETTINGS_TWO_COLUMN_QUERY }
 
 /** How long a setting opened from search or a link stays highlighted (settings-subpages D3). */
 export const HIGHLIGHT_MS = 1600
@@ -181,7 +180,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const crumb = twoColumn && (
     <span className="flex min-w-0 shrink items-center gap-1 text-h3 font-normal text-muted" data-settings-crumb>
       <a href={routePath({ view: 'settings' })} className="shrink-0 rounded-control pointer-coarse:-my-3 pointer-coarse:py-3 hover:text-default focus-visible:outline-2 focus-visible:outline-focus"
-        onClick={(e) => followLink(e, { view: 'settings', section: first.id })}>{t('Settings')}</a>
+        onClick={(e) => followLink(e, { view: 'settings' })}>{t('Settings')}</a>
       <Icon name="chevron-right" size="xs" />
       {sub && (
         <>
@@ -219,7 +218,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
           ) : (
             <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
               <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
-                lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : shown.description(user)} />
+                lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : PAGE_LEADS[shown.id] ? t(PAGE_LEADS[shown.id]) : shown.description(user)} />
               <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
                 {hasOverview && !sub
                   ? <SettingsOverviewPage section={shown} user={user} />
@@ -240,6 +239,8 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
  * Kept here, in the lazy Settings chunk, not in the copy table the shell loads.
  */
 const PAGE_LEADS: Readonly<Record<string, string>> = {
+  // settings-features-section D3: the section's list line names features; its page says what a switch does.
+  features: msg('Optional features you can turn on or off. Turning one off keeps your data.'),
   'account/profile': msg('Who you are on this server, and how much of the method the app shows.'),
   // Two sections (the assistant and the agent accounts), so the page leads with its own line.
   'integrations/mcp': msg('Let AI assistants read and change your tasks through MCP, and manage the agent accounts they run as.'),

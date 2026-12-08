@@ -58,10 +58,10 @@ describe('index', () => {
     }
   })
 
-  it('"formatting" and "toolbar" list the Formatting button row on General → Features (settings-rethink)', () => {
+  it('"formatting" and "toolbar" list the Formatting button row on Features (settings-features-section)', () => {
     for (const q of ['formatting', 'toolbar']) {
       const entries = searchSettingsRanked(q, member).map((h) => h.entry)
-      expect(entries).toContainEqual(expect.objectContaining({ section: 'general', page: 'features', label: 'Formatting button', anchor: 'formatting-button' }))
+      expect(entries).toContainEqual(expect.objectContaining({ section: 'features', label: 'Formatting button', anchor: 'formatting-button' }))
     }
   })
 

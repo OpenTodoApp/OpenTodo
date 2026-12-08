@@ -1089,6 +1089,14 @@ const shots = [
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 240 }
   } },
+  // Settings → Features (settings-features-section): the Planning group, each row with its icon, line, Learn more and switch.
+  { name: 'settings-features', server: P, async run(p) {
+    await go(p, plainBase, '/settings/features', () => p.getByRole('heading', { name: 'Features', level: 1 }).waitFor())
+    const h = p.getByRole('heading', { level: 2, name: 'Planning' }); await h.waitFor()
+    await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
+    const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
+    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 400 }
+  } },
   // Default reminders (default-reminders D8): 30 minutes before a time, 1 day before a date.
   { name: 'settings-default-reminders', server: P, async run(p) {
     await go(p, plainBase, '/settings/notifications/push', () => p.getByRole('heading', { name: 'Push notifications', level: 1 }).waitFor())

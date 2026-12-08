@@ -1,0 +1,1 @@
+- **Features has its own place in Settings.** The optional features (Habits, Goals, Objectives, Time sectors, Energy levels, Billing, Unlinked mentions and the Formatting button) moved from General to **Settings → Features**, in two groups. Each shows its icon, what it does, a **Learn more** link to its guide and its switch. Old links to General → Features open the new page.

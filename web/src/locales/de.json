@@ -8005,5 +8005,8 @@
   "Remote agent token": "Token des Remote-Agents",
   "Save token": "Token speichern",
   "Send tasks to this agent": "Aufgaben an diesen Agenten senden",
-  "The server owner has not enabled A2A delegation.": "Der Server-Eigentümer hat A2A-Delegation nicht aktiviert."
+  "The server owner has not enabled A2A delegation.": "Der Server-Eigentümer hat A2A-Delegation nicht aktiviert.",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Gewohnheiten, Ziele, Zeitabschnitte, Abrechnung und weitere optionale Funktionen",
+  "Planning": "Planung",
+  "Tasks and notes": "Aufgaben und Notizen"
 }

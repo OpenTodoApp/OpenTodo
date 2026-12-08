@@ -8005,5 +8005,8 @@
   "The server owner has not enabled A2A delegation.": "Владелец сервера не включил делегирование A2A.",
   "This server has reached its limit of members.": "На этом сервере достигнут лимит участников.",
   "Tokens": "Токены",
-  "an A2A agent": "агент A2A"
+  "an A2A agent": "агент A2A",
+  "Habits, Goals, Time sectors, Billing and other optional features": "Привычки, цели, временные секторы, выставление счетов и другие дополнительные функции",
+  "Planning": "Планирование",
+  "Tasks and notes": "Задачи и заметки"
 }
