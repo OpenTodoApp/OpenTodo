@@ -3,6 +3,7 @@
 // minutes through these, and every write they produce is an ordinary `due` or
 // `estimate_minutes` edit (design D1, D5).
 import { addDaysISO, daysBetweenISO, hhmmOfMinutes, localDueOf } from './dates'
+import { archivedIds, listed } from './dayLists'
 import { formatMinutes, MAX_ESTIMATE_MINUTES } from './duration'
 import type { CalendarEvent, CalendarWhen, Due, Project, Task } from './types'
 import { spanClip, spanOf } from './span'
@@ -234,7 +235,7 @@ export function allDayEvents(events: readonly CalendarEvent[], date: string): Ca
 
 /** Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded. */
 export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], from: string, to: string, showCompleted = false): Task[] {
-  const archived = new Set(projects.filter((p) => p.archived).map((p) => p.id))
+  const archived = archivedIds(projects)
   // A span is on screen when any of its days is (multi-day-tasks D3).
   const inRange = (t: Task) => {
     if (!t.due) return false
@@ -242,8 +243,7 @@ export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Pr
     const span = spanOf(t)
     return !!span && spanClip(span, from, to) !== null
   }
-  // A graduated habit is not on the calendar (habits-home D7).
-  return tasks.filter((t) => !t.deleted_at && t.habit_graduated_at == null && (showCompleted || !t.completed_at) && inRange(t) && !(t.project_id && archived.has(t.project_id)))
+  return tasks.filter((t) => !t.deleted_at && (showCompleted || !t.completed_at) && inRange(t) && listed(t, archived))
 }
 
 /**
@@ -254,11 +254,11 @@ export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Pr
  * part of capacity: markers are not tasks of the day.
  */
 export function deadlineMarkers(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], from: string, to: string): Map<string, Task[]> {
-  const archived = new Set(projects.filter((p) => p.archived).map((p) => p.id))
+  const archived = archivedIds(projects)
   const out = new Map<string, Task[]>()
   for (const t of tasks) {
     const d = t.deadline
-    if (!d || t.deleted_at || t.completed_at || d < from || d > to || (t.project_id && archived.has(t.project_id))) continue
+    if (!d || t.deleted_at || t.completed_at || d < from || d > to || !listed(t, archived)) continue
     if (t.due?.date === d) continue
     const list = out.get(d)
     if (list) list.push(t)

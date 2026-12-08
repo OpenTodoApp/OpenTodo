@@ -99,6 +99,11 @@ describe('index (2.1)', () => {
     const [plain] = entries([task({ id: 'p', title: 'Fix the login timeout' })])
     expect(finds('eng-123', plain.label, plain.secondary)).toBe(false)
   })
+  it('Search finds the full text of a title whose row shows a short address (inbox-row-polish D3)', () => {
+    const [e] = entries([task({ id: 'u', title: 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x' })])
+    expect(finds('segmentsegment', e.label, e.secondary)).toBe(true)
+    expect(e.label).toContain('https://example.com/a/very/long/path')
+  })
   it('undecryptable rows are indexed by the shown text, never ciphertext', () => {
     const [e] = entries([task({ id: 'x', title: 'eyJjaXBoZXJ0ZXh0', description: 'eyJub3Rlcw', _e2ee: { raw: { title: 'eyJjaXBoZXJ0ZXh0' } } } as unknown as Partial<Task>)])
     expect(e.label).toBe('[Cannot decrypt]')

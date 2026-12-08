@@ -183,6 +183,19 @@ describe('Appearance → Sidebar', () => {
   })
 })
 
+describe('Appearance → Sidebar after habits-space (D6)', () => {
+  it('A promoted Habits from before: no Habits switch, Focus stays promoted, and nothing is written', async () => {
+    await db.userPrefs.put({ id: 'me', sidebar_destinations: 'focus,habits', habits: 'on' } as never)
+    const r = await render(<SidebarSection />)
+    await waitFor(() => document.querySelector('#sidebar-switch-focus')?.getAttribute('aria-checked') === 'true', 'Focus promoted')
+    expect(document.querySelector('[data-destination-row="habits"]')).toBeNull()
+    expect(document.querySelector('#sidebar-switch-habits')).toBeNull()
+    expect(await db.outbox.count()).toBe(0)
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('focus,habits')
+    await r.unmount()
+  })
+})
+
 describe('Appearance → Sidebar counts and destination order (sidebar-polish 2.1, 3.3)', () => {
   const rows = () => [...document.querySelectorAll('[data-destination-row]')].map((e) => e.getAttribute('data-destination-row'))
   const handle = (id: string) => document.querySelector<HTMLButtonElement>(`[data-destination-row="${id}"] [data-destination-handle]`)!

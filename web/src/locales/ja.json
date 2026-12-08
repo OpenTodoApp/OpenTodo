@@ -1965,7 +1965,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "フォーカスへ移動：1つのタスク、タイマー、必要なときの休憩",
   "Go to Focus: {text}": "フォーカスへ移動：{text}",
   "Go to Habits": "習慣へ移動",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "習慣へ移動：習慣、その過去7日間、チェックボタン（習慣がオンのとき）",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "習慣へ移動：習慣、その過去7日間、チェックボタン。サイドバーに習慣が表示されます（習慣がオンのとき）",
   "Go to Inbox": "インボックスへ移動",
   "Go to Labels": "ラベルへ移動",
   "Go to Locations": "場所へ移動",
@@ -2047,7 +2047,7 @@
   "Habit resumed": "習慣を再開しました",
   "Habit saved": "習慣を保存しました",
   "Habits": "習慣",
-  "Habits is in the sidebar under More.": "習慣はサイドバーの「その他」にあります。",
+  "Habits has its own space in the sidebar.": "習慣にはサイドバーに専用のスペースがあります。",
   "Habits is off": "習慣はオフです",
   "Habits is on.": "習慣はオンです。",
   "Haptic feedback": "触覚フィードバック",
@@ -6888,7 +6888,6 @@
   "{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}": "{n, plural, other {公開：有効なリンク#件。公開リンクを開く}}",
   "{n, plural, one {Saved with # contrast warning} other {Saved with # contrast warnings}}": "{n, plural, other {#件のコントラストの警告付きで保存しました}}",
   "{n, plural, one {Show # completed} other {Show # completed}}": "{n, plural, other {完了#件を表示}}",
-  "{n, plural, one {Start # minute} other {Start # minutes}}": "{n, plural, other {#分で開始}}",
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": "{n, plural, other {テスト完了：#件の項目を書き込みます。何も書き込まれていません}}",
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": "{n, plural, other {作成された#件の項目はすべての端末で削除されます。更新された項目は保持されます。}}",
   "{n, plural, one {The AI steps used # token} other {The AI steps used # tokens}}": "{n, plural, other {AI ステップは#トークンを使いました}}",
@@ -7961,5 +7960,7 @@
   "Native channel": "ネイティブチャネル",
   "Dropped messages: {list}": "破棄されたメッセージ：{list}",
   "Native screens (beta)": "ネイティブ画面（ベータ）",
-  "The app draws the tab bar and page transitions itself, on this device.": "このデバイスでは、タブバーとページの切り替えをアプリ自体が描画します。"
+  "The app draws the tab bar and page transitions itself, on this device.": "このデバイスでは、タブバーとページの切り替えをアプリ自体が描画します。",
+  "{habit}, done today": "{habit}、今日は完了",
+  "{habit}, due today": "{habit}、今日が期日"
 }

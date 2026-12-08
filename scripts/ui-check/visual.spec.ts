@@ -2,13 +2,22 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
-import { RELOAD, restyle, storyPath, visualStoryIds, visualWidths, waitForStory, watchStory } from './serve.mjs'
+import { reloadIds, restyle, storyPath, visualStoryIds, visualWidths, waitForStory, watchStory } from './serve.mjs'
 
 const root = process.env.STORYBOOK_DIR ?? join(__dirname, '../../web/storybook-static')
 const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8')) as { entries: Record<string, { id: string; type: string; tags?: string[] }> }
+// Stories tagged `reload-per-theme` (their story files say why) load fresh for each theme.
+const RELOAD = reloadIds(index.entries)
+// The largest share of differing pixels a story may show. A story tagged `tight-tolerance`
+// (a small component, where a shift of a pixel is the change) gets the tighter one.
+const MAX_DIFF_PIXEL_RATIO = 0.002
+const TIGHT_MAX_DIFF_PIXEL_RATIO = 0.0005
+const toleranceOf = (id: string) => (index.entries[id]?.tags?.includes('tight-tolerance') ? TIGHT_MAX_DIFF_PIXEL_RATIO : MAX_DIFF_PIXEL_RATIO)
+// ONLY=<story id>[,<story id>]: check just those stories (the same variable as a11y.mjs).
+const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null
 // Stories tagged `no-visual` are checked by the a11y gate only, so CI keeps one baseline
 // set: default theme, light and dark.
-const ids: string[] = visualStoryIds(index.entries)
+const ids: string[] = visualStoryIds(index.entries).filter((id) => !only || only.has(id))
 
 // One page per worker (ci-speed): a story loads once per width, and its dark capture changes
 // the theme global in place, half the loads of a load per capture. The width always gets a
@@ -59,14 +68,14 @@ for (const id of ids) {
           const page = restyled ? shared.page : await shared.fresh()
           await page.setViewportSize({ width, height: 800 })
           if (restyled) await restyle(page, theme)
-          else await load(page, storyPath(id, `theme:${theme};width:${width}`))
+          else await load(page, storyPath(id, `theme:${theme};viewport:${width === 375 ? 'phone' : 'desktop'}`))
           shared.story = `${id} ${width}`
           const story = page.locator('#storybook-root')
           // Its live queries answered, its scripted state in place, fonts loaded (serve.mjs).
           await waitForStory(page)
-          // An open menu or dialog renders in a portal outside the story root: capture the viewport.
+          // An open menu or dialog is fixed to the viewport, not laid out in the story root: capture the viewport.
           const overlay = await page.locator('[data-overlay]').count()
-          await expect(overlay ? page : story).toHaveScreenshot(`${id}--${theme}-${width}.png`)
+          await expect(overlay ? page : story).toHaveScreenshot(`${id}--${theme}-${width}.png`, { maxDiffPixelRatio: toleranceOf(id) })
         })
       }
     }

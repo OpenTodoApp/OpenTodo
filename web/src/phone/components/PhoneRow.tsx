@@ -21,6 +21,8 @@ export interface PhoneRowFact {
 export interface PhoneRowModel {
   id: string
   title: string
+  /** The full title when `title` shows a web address short (inbox-row-polish D3): the open control's description. */
+  fullTitle?: string
   done?: boolean
   /** 1 is the highest, 4 none. */
   priority: 1 | 2 | 3 | 4
@@ -111,9 +113,9 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
         </button>
       )}
       {inline ? <div className="flex min-h-(--phone-row) min-w-0 flex-1 items-center py-1 pe-2" data-phone-inline>{inline}</div> : (
-        <button type="button" onClick={() => (tickable ? onTick?.(row.id) : selecting ? undefined : onOpen(row.id))} data-phone-open data-row-open
+        <button type="button" onClick={() => (tickable ? onTick?.(row.id) : selecting ? undefined : onOpen(row.id))} data-phone-open data-row-open aria-description={row.fullTitle}
           className="press-selected flex min-h-(--phone-row)! min-w-0 flex-1 flex-col justify-center py-2 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
-          <span data-row-title className={`line-clamp-2 text-prose ${row.done ? (strike ? 'text-faint line-through' : 'text-muted') : dim ? 'text-muted' : 'text-strong'}`}>{row.title}</span>
+          <span data-row-title className={`line-clamp-2 break-words text-prose ${row.done ? (strike ? 'text-faint line-through' : 'text-muted') : dim ? 'text-muted' : 'text-strong'}`}>{row.title}</span>
           {facts.length > 0 && (
             <span className="mt-0.5 flex min-w-0 items-center gap-x-2 text-meta text-muted" data-phone-facts>
               {facts.map((f) => (

@@ -2,8 +2,10 @@
 // Inbox, Today, Assigned to me and each project's own open tasks, worked out in one pass,
 // and after a write from the rows it changed. The same numbers as the Inbox and Today
 // lists and the app badge (inbox-means-unplaced, app-icon-badge).
-import { assignedToSomeoneElse } from './dayLists'
+import { assignedToSomeoneElse, listed } from './dayLists'
 import { isInboxTask, isPlaced, type InboxParentOf } from './inbox'
+import { taskIndexOf } from './liveTasks'
+import { liveProgress } from './subtasks'
 import type { TaskChange } from './taskDelta'
 import type { Task } from './types'
 import { inToday, openCount } from './views'
@@ -17,11 +19,19 @@ export interface SidebarCounts {
   own: ReadonlyMap<string, number>
 }
 
-/** What the counts read beyond each task: its parents and whether it has subtasks (the Inbox walks parents). */
+/**
+ * What the counts read beyond each task: its parents and whether it has subtasks (the
+ * Inbox walks parents), and the archived projects, whose tasks only their own list shows.
+ */
 export interface CountLookups {
   parentOf: InboxParentOf
   hasChildren: (id: string) => boolean
+  archived: ReadonlySet<string>
 }
+
+/** The lookups over a snapshot of the visible tasks. */
+export const countLookups = (tasks: readonly Task[], archived: ReadonlySet<string>): CountLookups =>
+  ({ parentOf: (id) => taskIndexOf(tasks).get(id), hasChildren: (id) => liveProgress(tasks).has(id), archived })
 
 /** The counts over the open tasks of `live` (every visible task: the Inbox walks parents that are done too). */
 export function sidebarCounts(live: readonly Task[], today: string, userId: string, look: CountLookups): SidebarCounts {
@@ -30,7 +40,7 @@ export function sidebarCounts(live: readonly Task[], today: string, userId: stri
   let assigned = 0
   const own = new Map<string, number>()
   for (const task of live) {
-    if (task.completed_at) continue
+    if (task.completed_at || !listed(task, look.archived)) continue
     if (isInboxTask(task, look.parentOf)) inbox.add(task.id)
     if (inToday(task, today) && !assignedToSomeoneElse(task, userId)) todayN++
     if (!openCount(task, today)) continue
@@ -51,7 +61,7 @@ export function patchSidebarCounts(prev: SidebarCounts, changes: readonly TaskCh
   let assigned = prev.assigned
   const own = new Map(prev.own)
   const count = (task: Task | undefined, n: number) => {
-    if (!task || task.completed_at) return
+    if (!task || task.completed_at || !listed(task, look.archived)) return
     if (inToday(task, today) && !assignedToSomeoneElse(task, userId)) todayN += n
     if (!openCount(task, today)) return
     if (task.assignee_id === userId) assigned += n
@@ -69,7 +79,7 @@ export function patchSidebarCounts(prev: SidebarCounts, changes: readonly TaskCh
     count(a, -1)
     count(b, 1)
     inbox.delete(c.id)
-    if (b && isInboxTask(b, look.parentOf)) inbox.add(c.id)
+    if (b && listed(b, look.archived) && isInboxTask(b, look.parentOf)) inbox.add(c.id)
   }
   return { inbox, today: todayN, assigned, own }
 }

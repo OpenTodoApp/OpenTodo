@@ -25,7 +25,7 @@
 import { isSample } from '../lib/sampleTasks'
 import { hueFor, Icon, LabelChips, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
 import { slotName, useSlotOf } from '../lib/slots'
-import { memo, type ReactNode, Suspense, use, useLayoutEffect, useRef } from 'react'
+import { memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
 import { lazy } from '../lib/lazy'
 import { RowBlockContext } from './task-list/rowBlockContext'
 import { ProjectMark } from './ProjectMark'
@@ -70,6 +70,7 @@ import { sectorLabel } from '../lib/sectorNames'
 import { formatSpan, spanOf, type Span } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
+import { shortAddresses } from '../lib/shortAddress'
 
 /** The details of an expanded row (row-expand D3), loaded on the first expand. */
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
@@ -700,15 +701,20 @@ function startWords(start: string, span: Span | null, p: ResolvedDateTime): stri
  * so a change of "cut" re-renders the title only. With full titles on (full-task-titles)
  * the stylesheet lifts the clamp and nothing is cut, so the title is not measured.
  */
-function RowTitle({ title, tone, waiting, undecryptable, unencrypted, measure }: { title: string; tone: string; waiting: boolean; undecryptable: boolean; unencrypted: boolean; measure: boolean }) {
+/**
+ * The row's title. A web address in it reads short (inbox-row-polish D3): `shown` is the text
+ * drawn, and the full title is the tooltip whenever an address was shortened, not only when
+ * the line is cut. The row's open control carries the full title as its description.
+ */
+function RowTitle({ title, shown = title, tone, waiting, undecryptable, unencrypted, measure }: { title: string; shown?: string; tone: string; waiting: boolean; undecryptable: boolean; unencrypted: boolean; measure: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const full = useFullTitles()
-  const cut = useOverflowing(ref, title, measure && !undecryptable && !full)
+  const cut = useOverflowing(ref, shown, measure && !undecryptable && !full)
   return (
-    <Tooltip label={title} disabled={!cut}>
+    <Tooltip label={title} disabled={!cut && shown === title}>
       <div ref={ref} className={`user-text min-w-0 text-body line-clamp-2 break-words ${tone}`} data-row-title data-waiting={waiting ? '' : undefined}>
         {undecryptable ? <span className="italic text-faint"><ReadAs label={t('This title could not be decrypted with this device\'s key')}>{title}</ReadAs></span>
-          : title || <span className="italic text-faint">{t('Untitled')}</span>}
+          : shown || <span className="italic text-faint">{t('Untitled')}</span>}
         {unencrypted && (
           <span className="ms-2 rounded-chip bg-warning-soft px-1.5 py-0.5 align-middle text-hint text-on-warning-soft">
             <ReadAs label={t('The server still holds this text unencrypted; it is encrypted after the next sync of an unlocked device.')}>{t('not yet encrypted')}</ReadAs>
@@ -717,6 +723,11 @@ function RowTitle({ title, tone, waiting, undecryptable, unencrypted, measure }:
       </div>
     </Tooltip>
   )
+}
+
+/** A web address in the title reads short in the row only (inbox-row-polish D3); an undecryptable title is shown as it is. */
+function useShortTitle(title: string, undecryptable: boolean) {
+  return useMemo(() => undecryptable ? { text: title, shortened: false } : shortAddresses(title), [title, undecryptable])
 }
 
 /** The marks beside a list row's title in one run on its first baseline (sidebar-brand-and-row-grid D3): smaller than the title, 12 px icons. */
@@ -746,7 +757,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps | CompactRowPro
 function RowTrailing({ score, origin, revealed, forceActions }: { score?: ReactNode; origin: ReactNode; revealed: boolean; forceActions: boolean }) {
   // Revealed actions float at the row's end. The shared trailing slot keeps their position stable.
   return (
-    <span data-row-trailing="" className={`ms-auto mt-0.5 flex h-5 min-w-0 items-center justify-end gap-2 transition-opacity duration-(--duration-ui) ${revealed ? (forceActions ? 'md:pointer-fine:opacity-0' : 'md:pointer-fine:group-hover:opacity-0 md:pointer-fine:group-focus-within:opacity-0 md:pointer-fine:group-has-[[data-urgency-chip]:focus-visible]:opacity-100!') : ''}`}>
+    <span data-row-trailing="" className={`ms-auto mt-0.5 flex h-5 min-w-0 items-center justify-end gap-2 transition-opacity duration-(--duration-ui) ${revealed ? (forceActions ? 'md:pointer-fine:opacity-0' : 'md:pointer-fine:group-hover:opacity-0 md:pointer-fine:group-has-[[data-row-actions]:focus-within]:opacity-0 md:pointer-fine:group-has-[[data-row-actions]_[aria-expanded=true]]:opacity-0 md:pointer-fine:group-has-[[data-urgency-chip]:focus-visible]:opacity-100!') : ''}`}>
       {score}{origin && <span className="flex shrink-0">{origin}</span>}
     </span>
   )
@@ -804,7 +815,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // One shared membership map for every row, not a live query per row (large-list-performance).
   const shared = useSharedProject(task.project_id, enc.enabled)
   const unencrypted = notYetEncrypted(task as unknown as Record<string, unknown>, 'task', !shared)
-  const undecryptable = !!task._e2ee?.raw?.title
+  const undecryptable = !!task._e2ee?.raw?.title, shortTitle = useShortTitle(task.title, undecryptable)
   // The name controls read for the task ("Complete Buy milk"); ciphertext is never read out.
   const name = undecryptable || !task.title ? t('Untitled') : task.title
   const counts = rowCounts({ progress, notes: !!task.description, comments, attachments })
@@ -973,7 +984,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       </span>
       {column && <TimeCell time={due?.time ?? null} slot={slotInColumn} part={partInColumn} timeTone={dueDay ? ladderTone(dueDay, logicalToday()) : 'muted'} deadline={deadlineInColumn ? deadline : null} deadlineLabel={deadlineLabel} />}
       {inline ?? <button type="button" className="flex min-w-0 flex-1 flex-col text-start pointer-fine:-my-px pointer-fine:py-px" data-row-open
-        aria-description={contextual ? t('Subtask shown for context') : undefined}
+        aria-description={[contextual ? t('Subtask shown for context') : '', shortTitle.shortened ? task.title : ''].filter(Boolean).join('. ') || undefined}
         aria-expanded={canExpand ? showDetails : undefined} aria-controls={showDetails ? detailsId : undefined}
         onClick={(e) => {
           // Shift+click extends, Ctrl/⌘+click toggles the tick instead of opening (bulk-edit D3); in Select mode a tap does.
@@ -981,7 +992,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           clickRow(e, onOpen)
         }}>
         <div className={card ? '' : 'flex min-w-0 items-baseline gap-2'} data-row-head>
-        <RowTitle title={task.title} tone={checked ? (logbook ? 'text-muted' : 'text-faint line-through') : contextual || held || blockedBy > 0 || (waitsFor && !done) ? 'text-muted' : ''} waiting={!!waitsFor && !done}
+        <RowTitle title={task.title} shown={shortTitle.text} tone={checked ? (logbook ? 'text-muted' : 'text-faint line-through') : contextual || held || blockedBy > 0 || (waitsFor && !done) ? 'text-muted' : ''} waiting={!!waitsFor && !done}
           undecryptable={undecryptable} unencrypted={unencrypted} measure={!inline && !departing} />
         {!card && <RowMarks priority={detailed ? null : priority} m={m} counts={counts} />}
         </div>

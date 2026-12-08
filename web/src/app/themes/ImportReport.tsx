@@ -34,7 +34,8 @@ export function ImportReport({ report, failures, onCancel, onOpen }: ImportRepor
         {report.include && <Notice tone="warning">{t('The file includes {file}, which was not read: the importer reads one file and never fetches another.', { file: report.include })}</Notice>}
         <section aria-labelledby="vscode-mapped" className="flex flex-col gap-1">
           <h3 id="vscode-mapped" className="text-meta font-semibold text-muted">{t('Taken from the file')}</h3>
-          <ul className="flex max-h-56 flex-col overflow-y-auto rounded-card border border-default" data-vscode-mapped>
+          {/* Scrollable, so it takes keyboard focus (scrollable-region-focusable). */}
+          <ul tabIndex={0} aria-labelledby="vscode-mapped" className="flex max-h-56 flex-col overflow-y-auto rounded-card border border-default" data-vscode-mapped>
             {report.mapped.map((m) => (
               <li key={`${m.target}/${m.key}`} className="flex items-center gap-2 px-3 py-1.5 text-meta" data-vscode-target={m.target}>
                 <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-chip border border-default" style={{ backgroundColor: m.value }} />

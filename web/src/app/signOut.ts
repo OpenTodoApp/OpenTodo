@@ -11,6 +11,7 @@ import { clearOwnAvatar } from '../lib/avatars'
 import { clearLocalData, hasLocalData } from '../lib/db'
 import { forgetMemoryKeys } from '../lib/e2ee'
 import { forgetNoiseVolume } from '../lib/focus/prefs'
+import { resettable } from '../lib/moduleState'
 import { clearInbox } from '../lib/shareInbox'
 import { unsubscribeOnSignOut } from '../lib/push'
 import { currentUserId } from '../lib/sharing'
@@ -109,24 +110,41 @@ export async function wipeRevokedDevice(): Promise<void> {
   await api.logout().catch(() => undefined)
 }
 
-/** The sign-out the shell calls; `refresh` re-reads the status afterwards. */
+/**
+ * The sign-out running on this page, if any. A second request while it runs (another
+ * button, a repeated tap) joins it: a second sign-out request would find the session
+ * already gone, get no provider end-session address, and skip the provider sign-out.
+ */
+let signingOut: Promise<void> | null = null
+resettable('signOut', () => { signingOut = null })
+
+/**
+ * The sign-out the shell calls; `refresh` re-reads the status afterwards. The returned
+ * promise settles when sign-out has finished, so a button or confirmation that awaits
+ * it stays busy until then instead of looking as if nothing happened.
+ */
 export function useSignOut(refresh: () => Promise<void>): () => Promise<void> {
-  return useCallback(async () => {
-    let redirect: string | undefined
-    try {
-      // Unsynced changes are uploaded first when online (as Settings promises),
-      // for at most ten seconds; the exchange is then stopped before the clear.
-      if (navigator.onLine !== false) await Promise.race([syncNow().catch(() => undefined), new Promise((r) => setTimeout(r, 10_000))])
-      // Remove this device's push subscription first (the server also drops it with the session).
-      await unsubscribeOnSignOut()
-      redirect = (await api.logout())?.redirect
-    } finally {
-      await clearDeviceData()
-      clearVimPref()
-      // Provider sign-out (OpenSpec `oidc-login`): the local session and data are
-      // gone; the provider's end-session page sends the browser back to sign-in.
-      if (redirect && /^https:\/\//.test(redirect)) window.location.assign(redirect)
-      else await refresh()
-    }
+  return useCallback(() => {
+    signingOut ??= signOut(refresh).finally(() => { signingOut = null })
+    return signingOut
   }, [refresh])
+}
+
+async function signOut(refresh: () => Promise<void>): Promise<void> {
+  let redirect: string | undefined
+  try {
+    // Unsynced changes are uploaded first when online (as Settings promises),
+    // for at most ten seconds; the exchange is then stopped before the clear.
+    if (navigator.onLine !== false) await Promise.race([syncNow().catch(() => undefined), new Promise((r) => setTimeout(r, 10_000))])
+    // Remove this device's push subscription first (the server also drops it with the session).
+    await unsubscribeOnSignOut()
+    redirect = (await api.logout())?.redirect
+  } finally {
+    await clearDeviceData()
+    clearVimPref()
+    // Provider sign-out (OpenSpec `oidc-login`): the local session and data are
+    // gone; the provider's end-session page sends the browser back to sign-in.
+    if (redirect && /^https:\/\//.test(redirect)) window.location.assign(redirect)
+    else await refresh()
+  }
 }

@@ -1999,7 +1999,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "Zu Fokus: eine Aufgabe, ein Timer, eine Pause, wenn du sie brauchst",
   "Go to Focus: {text}": "Zu Fokus: {text}",
   "Go to Habits": "Zu Gewohnheiten",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "Zu Gewohnheiten: deine Gewohnheiten, ihre letzten sieben Tage und ein Abhak-Knopf (wenn Gewohnheiten an ist)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "Zu Gewohnheiten: deine Gewohnheiten, ihre letzten sieben Tage und ein Abhak-Knopf, und die Seitenleiste zeigt deine Gewohnheiten (wenn Gewohnheiten an ist)",
   "Go to Inbox": "Zum Eingang",
   "Go to Labels": "Zu Labels",
   "Go to Locations": "Zu den Orten",
@@ -2077,7 +2077,7 @@
   "Habit resumed": "Gewohnheit fortgesetzt",
   "Habit saved": "Gewohnheit gespeichert",
   "Habits": "Gewohnheiten",
-  "Habits is in the sidebar under More.": "Gewohnheiten findest du in der Seitenleiste unter Mehr.",
+  "Habits has its own space in the sidebar.": "Gewohnheiten hat einen eigenen Bereich in der Seitenleiste.",
   "Habits is off": "Gewohnheiten ist aus",
   "Habits is on.": "Gewohnheiten ist an.",
   "Haptic feedback": "Haptisches Feedback",
@@ -6751,7 +6751,6 @@
   "{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}": "{n, plural, one {Öffentlich: # aktiver Link. Öffentliche Links öffnen} other {Öffentlich: # aktive Links. Öffentliche Links öffnen}}",
   "{n, plural, one {Saved with # contrast warning} other {Saved with # contrast warnings}}": "{n, plural, one {Mit # Kontrastwarnung gespeichert} other {Mit # Kontrastwarnungen gespeichert}}",
   "{n, plural, one {Show # completed} other {Show # completed}}": "{n, plural, one {# erledigte zeigen} other {# erledigte zeigen}}",
-  "{n, plural, one {Start # minute} other {Start # minutes}}": "{n, plural, one {# Minute starten} other {# Minuten starten}}",
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": "{n, plural, one {Test beendet: würde # Element schreiben, nichts wurde geschrieben} other {Test beendet: würde # Elemente schreiben, nichts wurde geschrieben}}",
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": "{n, plural, one {Das # erstellte Element wird auf allen Geräten gelöscht. Aktualisierte Elemente bleiben erhalten.} other {Die # erstellten Elemente werden auf allen Geräten gelöscht. Aktualisierte Elemente bleiben erhalten.}}",
   "{n, plural, one {The AI steps used # token} other {The AI steps used # tokens}}": "{n, plural, one {Die KI-Schritte haben # Token verbraucht} other {Die KI-Schritte haben # Tokens verbraucht}}",
@@ -7961,5 +7960,7 @@
   "Native channel": "Nativer Kanal",
   "Dropped messages: {list}": "Verworfene Nachrichten: {list}",
   "Native screens (beta)": "Native Bildschirme (Beta)",
-  "The app draws the tab bar and page transitions itself, on this device.": "Die App zeichnet die Tableiste und die Seitenübergänge selbst, auf diesem Gerät."
+  "The app draws the tab bar and page transitions itself, on this device.": "Die App zeichnet die Tableiste und die Seitenübergänge selbst, auf diesem Gerät.",
+  "{habit}, done today": "{habit}, heute erledigt",
+  "{habit}, due today": "{habit}, heute fällig"
 }

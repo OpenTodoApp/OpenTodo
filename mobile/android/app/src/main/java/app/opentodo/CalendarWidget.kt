@@ -47,7 +47,10 @@ class CalendarWidget : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, ids: IntArray) {
         val prefs = Prefs(context)
-        for (id in ids) prefs.setCalendarOffset(id, 0)
+        for (id in ids) {
+            prefs.setCalendarOffset(id, 0)
+            prefs.setWidgetTheme(id, WidgetTheme.SYSTEM)
+        }
     }
 
     companion object {
@@ -80,7 +83,9 @@ class CalendarWidget : AppWidgetProvider() {
             for (id in ids) {
                 val offset = CalendarModel.clampOffset(prefs.calendarOffset(id))
                 val month = YearMonth.from(today).plusMonths(offset.toLong())
+                val theme = prefs.widgetTheme(id)
                 val v = RemoteViews(context.packageName, R.layout.widget_calendar)
+                WidgetTheme.applyCalendarHeader(v, WEEKDAY_IDS, theme)
                 v.setTextViewText(R.id.month, monthTitle(month))
                 v.setTextViewText(R.id.updated, status)
                 v.setOnClickPendingIntent(R.id.month_header, WidgetStore.open(context, model?.monthPath(month) ?: "/upcoming", 120))
@@ -93,14 +98,17 @@ class CalendarWidget : AppWidgetProvider() {
                 for (week in CalendarModel.grid(month, weekStart)) {
                     val row = RemoteViews(context.packageName, R.layout.widget_calendar_week)
                     for (date in week) {
+                        val isToday = date == today
+                        val inMonth = YearMonth.from(date) == month
                         val layout = when {
-                            date == today -> R.layout.widget_calendar_today
-                            YearMonth.from(date) == month -> R.layout.widget_calendar_day
+                            isToday -> R.layout.widget_calendar_today
+                            inMonth -> R.layout.widget_calendar_day
                             else -> R.layout.widget_calendar_other
                         }
                         val n = model?.count(date) ?: 0
                         val cell = RemoteViews(context.packageName, layout)
                         cell.setTextViewText(R.id.day_number, date.dayOfMonth.toString())
+                        WidgetTheme.applyCalendarCell(cell, isToday, inMonth, theme)
                         cell.setViewVisibility(R.id.day_dot, if (n > 0) View.VISIBLE else View.INVISIBLE)
                         val label = if (date == today) context.getString(R.string.widget_today) + ", " + spoken.format(date) else spoken.format(date)
                         cell.setContentDescription(R.id.cell, if (n > 0) context.getString(R.string.widget_calendar_day, label, n) else label)

@@ -26,9 +26,11 @@ Open changes, most of them part built.
 | [`signed-web-app`](openspec/changes/signed-web-app/) | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first |  |
 | [`external-security-review`](openspec/changes/external-security-review/) | A threat model and disclosure policy; an independent security review is optional, depending on funding |  |
 | [`caldav-verified`](openspec/changes/caldav-verified/) | CalDAV verified on real clients | [#9](https://github.com/OpenTodoApp/OpenTodo/issues/9) |
+| [`ot-package-managers`](openspec/changes/ot-package-managers/) | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts |  |
 | [`play-production`](openspec/changes/play-production/) | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | [#603](https://github.com/OpenTodoApp/OpenTodo/issues/603) |
 | [`ios-shell`](openspec/changes/ios-shell/) | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock |  |
 | [`ios-distribution`](openspec/changes/ios-distribution/) | The iPhone app in TestFlight and the App Store | [#105](https://github.com/OpenTodoApp/OpenTodo/issues/105) |
+| [`ios-push-relay`](openspec/changes/ios-push-relay/) | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | [#1377](https://github.com/OpenTodoApp/OpenTodo/issues/1377) |
 | [`apple-shortcuts`](openspec/changes/apple-shortcuts/) | Siri, Shortcuts, the Action Button and iOS widgets |  |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus as a Live Activity and in the Dynamic Island |  |
 | [`location-reminders`](openspec/changes/location-reminders/) | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows |  |
@@ -66,7 +68,6 @@ Specified or named, not started.
 | `routines-shared-notify` | A "members" recipient for Notify me in shared routines, mutable per routine | [#741](https://github.com/OpenTodoApp/OpenTodo/issues/741) |
 | [`telegram-channel`](openspec/changes/telegram-channel/) | Telegram as a notification channel (postponed by the owner on 2026-11-10) |  |
 | `desktop-shell` | Desktop app for macOS and Windows: the embedded server plus a window, a tray icon and native notifications | |
-| [`ios-push-relay`](openspec/changes/ios-push-relay/) | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | [#1377](https://github.com/OpenTodoApp/OpenTodo/issues/1377) |
 
 ### [0.17 "Calm constraints"](https://github.com/OpenTodoApp/OpenTodo/milestone/1)
 
@@ -297,6 +298,8 @@ These changes come from the owner's November review of the screens used every da
 | [`date-dialog-calendar`](openspec/changes/archive/2026-12-01-date-dialog-calendar/) | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | [#2256](https://github.com/OpenTodoApp/OpenTodo/issues/2256) |
 | [`quick-filters`](openspec/changes/archive/2026-12-01-quick-filters/) | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | [#2399](https://github.com/OpenTodoApp/OpenTodo/issues/2399) |
 | [`floating-surfaces`](openspec/changes/archive/2026-12-01-floating-surfaces/) | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | [#2402](https://github.com/OpenTodoApp/OpenTodo/issues/2402) |
+| [`inbox-row-polish`](openspec/changes/inbox-row-polish/) | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | |
+| [`sidebar-room`](openspec/changes/sidebar-room/) | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | |
 
 Each change ships on its own, in any order. Only `sidebar-brand-and-row-grid` and `quick-filters` add op fields: the additive `user_prefs.upcoming_later` and `user_prefs.quick_filters`. The others change interface only, and every value they write reads the same in 1.0 clients.
 
@@ -313,6 +316,7 @@ Habits get their own place: easy to start, forgiving on a bad day, connected to 
 | [`habits-complete`](openspec/changes/archive/2026-11-27-habits-complete/) | Habits on a phone with a day strip and thumb rings, today's progress, taking a check-in back, Skip this day, Remind me in the form, and a habit's year | |
 | [`habits-board`](openspec/changes/archive/2026-11-27-habits-board/) | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | |
 | [`today-habits-cards`](openspec/changes/archive/2026-12-01-today-habits-cards/) | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | [#2396](https://github.com/OpenTodoApp/OpenTodo/issues/2396) |
+| [`habits-space`](openspec/changes/habits-space/) | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | |
 
 They land in this order; each ships on its own. Every number stays derived from the records that already sync, and the server computes the same numbers from the same vectors.
 

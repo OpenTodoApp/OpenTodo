@@ -26,6 +26,45 @@ describe('focus routes', () => {
   })
 })
 
+describe('sidebar navigation scroll', () => {
+  function withScroller(run: (scroller: HTMLDivElement) => void): void {
+    const scroller = document.createElement('div')
+    scroller.setAttribute('data-main-scroller', '')
+    document.body.append(scroller)
+    try { run(scroller) } finally { scroller.remove(); setLeaveGuard(null) }
+  }
+
+  it('starts a different sidebar destination at the top', () => withScroller((scroller) => {
+    navigate({ view: 'today' })
+    scroller.scrollTop = 500
+    navigate({ view: 'project', id: 'one' }, { resetScroll: true })
+    expect(scroller.scrollTop).toBe(0)
+    scroller.scrollTop = 300
+    navigate({ view: 'project', id: 'two' }, { resetScroll: true })
+    expect(scroller.scrollTop).toBe(0)
+  }))
+
+  it('keeps the scroll when reselecting the same destination or opening a task', () => withScroller((scroller) => {
+    navigate({ view: 'today' })
+    scroller.scrollTop = 500
+    navigate({ view: 'today' }, { resetScroll: true })
+    expect(scroller.scrollTop).toBe(500)
+    navigate({ view: 'task', id: 'one' })
+    expect(scroller.scrollTop).toBe(500)
+  }))
+
+  it('resets only when the guarded navigation goes ahead', () => withScroller((scroller) => {
+    navigate({ view: 'rules', id: 'r1' })
+    scroller.scrollTop = 500
+    let proceed!: () => void
+    setLeaveGuard((go) => { proceed = go; return true })
+    navigate({ view: 'today' }, { resetScroll: true })
+    expect(scroller.scrollTop).toBe(500)
+    proceed()
+    expect(scroller.scrollTop).toBe(0)
+  }))
+})
+
 // The leave guard of a page with unsaved changes (routines-editor-page D4).
 describe('leave guard', () => {
   it('asks before navigating, continues on go, and is gone afterwards', () => {

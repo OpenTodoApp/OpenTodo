@@ -90,8 +90,15 @@ func momentAt(tokens []token, k int, ctx *dateCtx) (int, *string, string, bool) 
 	return t.to - k, nil, t.time, true
 }
 
-// parseReminderAt parses the reminder body (offset or moment) at token k.
+// parseReminderAt parses the reminder body (due-time phrase, offset or moment) at token k.
 func parseReminderAt(tokens []token, k int, ctx *dateCtx) (Reminder, int, bool) {
+	duePhrase := 0
+	for _, v := range ctx.vocabs {
+		duePhrase = max(duePhrase, phraseAt(tokens, k, v.DueTimeWords))
+	}
+	if duePhrase > 0 {
+		return Reminder{Kind: "offset", Minutes: 0}, k + duePhrase, true
+	}
 	on, mins, okOff := offsetAt(tokens, k, ctx)
 	mn, date, at, okMom := momentAt(tokens, k, ctx)
 	if okOff && (!okMom || on >= mn) {

@@ -32,10 +32,21 @@ function States() {
   )
 }
 
-const meta: Meta = { title: 'UI/Button' }
+const meta: Meta<typeof Button> = { title: 'UI/Button', component: Button }
 export default meta
 export const Variants: StoryObj = { render: () => <Matrix /> }
 export const StatesStory: StoryObj = { name: 'States', render: () => <States /> }
+
+/** One button for the Controls panel: change the variant, size and disabled state. The matrix above is the baseline. */
+export const Playground: StoryObj<typeof Button> = {
+  tags: ['no-visual'],
+  args: { variant: 'primary', size: 'md', children: 'Button', disabled: false },
+  argTypes: {
+    variant: { control: 'select', options: VARIANTS },
+    size: { control: 'select', options: SIZES },
+  },
+  render: (args) => <Button {...args} />,
+}
 
 /** A link drawn as a button: the same variants and sizes, and it navigates. */
 export const Links: StoryObj<LinkButtonProps> = {

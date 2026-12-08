@@ -22,12 +22,13 @@ function task(p: Partial<Task> = {}): Task {
 
 describe('deadlineMarkers (D1)', () => {
   const projects = [{ id: 'live', archived: false }, { id: 'old', archived: true }]
-  it('lists open, live tasks of non-archived projects on their deadline day within the range', () => {
+  it('lists open, live tasks of non-archived projects on their deadline day within the range, graduated habits left out', () => {
     const tasks = [
       task({ id: 'a', title: 'Report', due: { date: '2026-11-19', time: '10:00' }, deadline: '2026-11-20', project_id: 'live' }),
       task({ id: 'done', deadline: '2026-11-20', completed_at: 1 }),
       task({ id: 'gone', deadline: '2026-11-20', deleted_at: 1 }),
       task({ id: 'archived', deadline: '2026-11-20', project_id: 'old' }),
+      task({ id: 'graduated', deadline: '2026-11-20', habit_graduated_at: 1 }),
       task({ id: 'outside', deadline: '2026-12-01' }),
       task({ id: 'nodue', deadline: '2026-11-21' }),
     ]

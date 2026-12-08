@@ -2121,7 +2121,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "الانتقال إلى التركيز: مهمة واحدة، ومؤقّت، واستراحة حين تحتاجها",
   "Go to Focus: {text}": "الانتقال إلى التركيز: {text}",
   "Go to Habits": "الانتقال إلى العادات",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "الانتقال إلى العادات: عاداتك، وأيامها السبعة الأخيرة، وزر تسجيل (حين تكون العادات مفعّلة)",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "الانتقال إلى العادات: عاداتك، وأيامها السبعة الأخيرة، وزر تسجيل، ويعرض الشريط الجانبي عاداتك (حين تكون العادات مفعّلة)",
   "Go to Inbox": "الانتقال إلى الوارد",
   "Go to Labels": "الانتقال إلى الوسوم",
   "Go to Locations": "الانتقال إلى المواقع",
@@ -2221,7 +2221,7 @@
   "Habit resumed": "استُؤنفت عادة",
   "Habit saved": "حُفظت العادة",
   "Habits": "العادات",
-  "Habits is in the sidebar under More.": "العادات في الشريط الجانبي ضمن «المزيد».",
+  "Habits has its own space in the sidebar.": "للعادات مساحتها الخاصة في الشريط الجانبي.",
   "Habits is off": "العادات معطّلة",
   "Habits is on.": "العادات مفعّلة.",
   "Haptic feedback": "الاهتزاز اللمسي",
@@ -7501,7 +7501,6 @@
   "{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}": "{n, plural, one {عام: رابط نشط واحد. افتح الروابط العامة} two {عام: رابطان نشطان. افتح الروابط العامة} few {عام: # روابط نشطة. افتح الروابط العامة} other {عام: # رابط نشط. افتح الروابط العامة}}",
   "{n, plural, one {Saved with # contrast warning} other {Saved with # contrast warnings}}": "{n, plural, one {حُفظ مع تحذير تباين واحد} two {حُفظ مع تحذيري تباين} few {حُفظ مع # تحذيرات تباين} other {حُفظ مع # تحذير تباين}}",
   "{n, plural, one {Show # completed} other {Show # completed}}": "{n, plural, one {عرض المكتملة الواحدة} two {عرض المكتملتين} few {عرض المكتملة الـ #} other {عرض المكتملة الـ #}}",
-  "{n, plural, one {Start # minute} other {Start # minutes}}": "{n, plural, one {بدء دقيقة واحدة} two {بدء دقيقتين} few {بدء # دقائق} other {بدء # دقيقة}}",
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": "{n, plural, one {انتهى الاختبار: سيكتب عنصرًا واحدًا، ولم يُكتب شيء} two {انتهى الاختبار: سيكتب عنصرين، ولم يُكتب شيء} few {انتهى الاختبار: سيكتب # عناصر، ولم يُكتب شيء} many {انتهى الاختبار: سيكتب # عنصرًا، ولم يُكتب شيء} other {انتهى الاختبار: سيكتب # عنصر، ولم يُكتب شيء}}",
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": "{n, plural, one {سيُحذف العنصر الذي أنشأه على كل جهاز. تُحفظ العناصر التي حدّثها.} two {سيُحذف العنصران اللذان أنشأهما على كل جهاز. تُحفظ العناصر التي حدّثها.} few {ستُحذف العناصر الـ # التي أنشأها على كل جهاز. تُحفظ العناصر التي حدّثها.} other {ستُحذف العناصر الـ # التي أنشأها على كل جهاز. تُحفظ العناصر التي حدّثها.}}",
   "{n, plural, one {The AI steps used # token} other {The AI steps used # tokens}}": "{n, plural, one {استهلكت خطوات الذكاء الاصطناعي رمزًا واحدًا} two {استهلكت خطوات الذكاء الاصطناعي رمزين} few {استهلكت خطوات الذكاء الاصطناعي # رموز} many {استهلكت خطوات الذكاء الاصطناعي # رمزًا} other {استهلكت خطوات الذكاء الاصطناعي # رمز}}",
@@ -7961,5 +7960,7 @@
   "Native channel": "القناة الأصلية",
   "Dropped messages: {list}": "الرسائل المُسقطة: {list}",
   "Native screens (beta)": "شاشات أصلية (تجريبي)",
-  "The app draws the tab bar and page transitions itself, on this device.": "يرسم التطبيق شريط التبويبات وانتقالات الصفحات بنفسه على هذا الجهاز."
+  "The app draws the tab bar and page transitions itself, on this device.": "يرسم التطبيق شريط التبويبات وانتقالات الصفحات بنفسه على هذا الجهاز.",
+  "{habit}, done today": "{habit}، أُنجزت اليوم",
+  "{habit}, due today": "{habit}، مستحقة اليوم"
 }

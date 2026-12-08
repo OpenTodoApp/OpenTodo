@@ -109,4 +109,14 @@
         <item quantity="one">%d tarefa</item>
         <item quantity="other">%d tarefas</item>
     </plurals>
+    <string name="widget_theme_title">Aparência do widget</string>
+    <string name="widget_theme_label">Tema</string>
+    <string name="widget_theme_system">Sistema</string>
+    <string name="widget_theme_light">Claro</string>
+    <string name="widget_theme_dark">Escuro</string>
+    <string name="widget_menu">Opções do widget</string>
+    <string name="widget_menu_refresh">Atualizar</string>
+    <string name="widget_menu_refreshing">Atualizando widget…</string>
+    <string name="widget_menu_configure">Configurações do widget</string>
+    <string name="widget_menu_open">Abrir no OpenTodo</string>
 </resources>

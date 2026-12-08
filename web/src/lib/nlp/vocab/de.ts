@@ -84,4 +84,5 @@ export const de: Vocabulary = {
   remindWords: ['erinnere mich', 'erinner mich'],
   beforeWords: ['vorher', 'davor', 'früher'],
   afterWords: ['danach', 'nachher', 'später'],
+  dueTimeWords: ['zur fälligkeit', 'zur faelligkeit', 'bei fälligkeit', 'bei faelligkeit'],
 }

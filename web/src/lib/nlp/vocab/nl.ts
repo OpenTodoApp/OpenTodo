@@ -89,4 +89,5 @@ export const nl: Vocabulary = {
   remindWords: ['herinner me', 'herinner mij', 'herinnering'],
   beforeWords: ['van tevoren', 'tevoren', 'vooraf', 'ervoor', 'eerder'],
   afterWords: ['erna', 'daarna', 'later'],
+  dueTimeWords: ['op de vervaldatum', 'bij de deadline'],
 }

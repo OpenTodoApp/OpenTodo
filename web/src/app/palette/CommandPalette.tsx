@@ -250,7 +250,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   return (
     <Dialog title={t('Search and commands')} label={t('Search and commands')} onClose={onClose} testId="command-palette" motion="fade" placement="palette"
       onEscape={escape}>
-      <div data-combobox data-palette data-bar-mode-current={bar} onKeyDownCapture={onKeyDownCapture}>
+      <div data-combobox data-palette data-bar-mode-current={bar} onKeyDownCapture={onKeyDownCapture} className="max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col">
         <ModeSwitch modes={modes} mode={bar} onMode={toMode} />
         {bar === 'add' && <AddPanel initial={initialText} projectId={route.view === 'project' ? route.id : null} onAdd={(input) => addFromBar(input, route, user?.id)} onAddMany={(inputs) => addManyFromBar(inputs, route, user?.id)}
           onAddAndOpen={async (input) => { await addFromBar(input, route, user?.id, true); onClose() }}

@@ -24,6 +24,8 @@ export const SHIPPED = [
   { code: 'ja', name: '日本語', community: true },
   // A machine draft by the maintainer's decision (arabic-rtl), to be reviewed by a native speaker before it becomes maintained; right to left.
   { code: 'ar', name: 'العربية', community: true },
+  // A community translation reviewed line by line by a native Czech speaker.
+  { code: 'cs', name: 'Čeština', community: true },
 ] as const satisfies readonly ShippedLanguage[]
 
 /** One entry of SHIPPED. */
@@ -44,8 +46,11 @@ export const isShipped = (code: unknown): code is LanguageCode => SHIPPED.some((
 /** A language's name written in that language ("Deutsch"). */
 export const nativeName = (code: LanguageCode): string => SHIPPED.find((l) => l.code === code)!.name
 
-/** A shipped language's own name for any code ("nl" → "Nederlands"), or the code itself when none is shipped. */
-export const languageName = (code: string): string => SHIPPED.find((l) => l.code === code)?.name ?? code
+// Parser-only languages are selectable for quick add, not as interface languages.
+const QUICK_ADD_NAMES: Readonly<Record<string, string>> = { lv: 'Latviešu' }
+
+/** A language’s own name, including parser-only languages, or its code if unknown. */
+export const languageName = (code: string): string => SHIPPED.find((l) => l.code === code)?.name ?? QUICK_ADD_NAMES[code] ?? code
 
 /** Whether a language is a community translation rather than a maintained one. */
 export const isCommunity = (code: string, list: readonly ShippedLanguage[] = LIST): boolean =>

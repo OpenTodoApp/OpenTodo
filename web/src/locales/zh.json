@@ -1965,7 +1965,7 @@
   "Go to Focus: one task, a timer, a break when you need one": "前往“专注”：一项任务、一个计时器，需要时休息一下",
   "Go to Focus: {text}": "前往“专注”：{text}",
   "Go to Habits": "前往习惯",
-  "Go to Habits: your habits, their last seven days and a check button (while Habits is on)": "前往习惯：你的习惯、它们最近七天和打卡按钮（习惯开启时）",
+  "Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)": "前往习惯：你的习惯、它们最近七天和打卡按钮，侧边栏显示你的习惯（习惯开启时）",
   "Go to Inbox": "前往“收件箱”",
   "Go to Labels": "前往“标签”",
   "Go to Locations": "前往“地点”",
@@ -2047,7 +2047,7 @@
   "Habit resumed": "已恢复习惯",
   "Habit saved": "已保存习惯",
   "Habits": "习惯",
-  "Habits is in the sidebar under More.": "习惯在侧边栏的“更多”里。",
+  "Habits has its own space in the sidebar.": "习惯在侧边栏有自己的空间。",
   "Habits is off": "习惯已关闭",
   "Habits is on.": "习惯已开启。",
   "Haptic feedback": "触觉反馈",
@@ -6888,7 +6888,6 @@
   "{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}": "{n, plural, other {公开：# 个有效链接。打开公开链接}}",
   "{n, plural, one {Saved with # contrast warning} other {Saved with # contrast warnings}}": "{n, plural, other {已保存，但包含 # 个对比度警告}}",
   "{n, plural, one {Show # completed} other {Show # completed}}": "{n, plural, other {显示 # 项已完成}}",
-  "{n, plural, one {Start # minute} other {Start # minutes}}": "{n, plural, other {开始 # 分钟}}",
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": "{n, plural, other {测试完成：预计写入 # 个条目，实际未写入任何内容}}",
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": "{n, plural, other {它创建的 # 个条目将在所有设备上删除。它更新过的条目将保留。}}",
   "{n, plural, one {The AI steps used # token} other {The AI steps used # tokens}}": "{n, plural, other {AI 步骤使用了 # 个令牌}}",
@@ -7961,5 +7960,7 @@
   "Native channel": "原生通道",
   "Dropped messages: {list}": "已丢弃的消息：{list}",
   "Native screens (beta)": "原生界面（测试版）",
-  "The app draws the tab bar and page transitions itself, on this device.": "在此设备上，由应用自行绘制标签栏和页面切换动画。"
+  "The app draws the tab bar and page transitions itself, on this device.": "在此设备上，由应用自行绘制标签栏和页面切换动画。",
+  "{habit}, done today": "{habit}，今天已完成",
+  "{habit}, due today": "{habit}，今天待完成"
 }
