@@ -128,6 +128,20 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- android-quick-add-overlay D1: floating 1:1 in-app quick-add sheet over the Home Screen without loading MainActivity.
+             Exported so launcher-bound Quick Add preset shortcuts open the overlay directly; strictly validates opentodo-open:/?add... -->
+        <activity
+            android:name=".QuickAddOverlayActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTodo.Picker"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize"
+            tools:ignore="ExportedActivity" />
+
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".FocusEndReceiver" android:exported="false" />
         <receiver android:name=".NotificationActionReceiver" android:exported="false" />

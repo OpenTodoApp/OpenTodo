@@ -159,6 +159,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (forwardQuickAddToOverlay(intent, sendBack = false)) {
+            finish()
+            return
+        }
         // The browser may outlive this process: the sign-in it runs still comes back to it.
         savedInstanceState?.getStringArray(STATE_SSO)?.let { ssoPending = SystemSignIn.Pending(it[0], it[1], it[2]) }
         setContentView(R.layout.activity_main)
@@ -261,8 +265,25 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (forwardQuickAddToOverlay(intent, sendBack = true)) return
         // Before the web view (a link, a notification, a share at launch): it waits for it.
         if (started) handle(intent) else if (isShare(intent)) pendingShare = intent else setIntent(intent)
+    }
+
+    private fun forwardQuickAddToOverlay(i: Intent?, sendBack: Boolean): Boolean {
+        if (i == null || i.getBooleanExtra(QuickAddOverlayActivity.EXTRA_NO_OVERLAY, false)) return false
+        val path = i.data?.schemeSpecificPart
+        if (!QuickAddOverlay.accepts(i.action, i.data?.scheme, path) || Prefs(this).server == null) return false
+        startActivity(QuickAddOverlayActivity.openIntent(this, QuickAddOverlay.targetPath(path)))
+        if (sendBack) moveTaskToBack(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+        return true
     }
 
     override fun onResume() {
@@ -388,6 +409,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         web.alpha = 1f
         web.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         web.setOnTouchListener(null)
+        // Silently pre-warm the floating Quick Add overlay once MainActivity has painted.
+        mainThread.postDelayed({ if (!isDestroyed) QuickAddOverlayPool.warm(applicationContext) }, 1500L)
     }
 
     /** Sets the web view up once per server, then opens the launch intent; [replay] false skips the intent (a rebuilt web view). */
@@ -921,6 +944,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         BiometricKeyStore.forget(this)
         Push.forget(this)
         HiddenRun.cancel(this)
+        QuickAddOverlayPool.clear()
         shell?.clear()
         ShellStore.clearAll(File(filesDir, "shell-cache"))
         shell = null

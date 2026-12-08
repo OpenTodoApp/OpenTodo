@@ -1,0 +1,1 @@
+- **Floating Android Quick Add overlay.** Launching Quick Add from a widget, shortcut, or notification opens a fast floating overlay over the current screen instead of opening the full app. The overlay uses the signed-in session and carries typed text into the full app when it needs to open it.

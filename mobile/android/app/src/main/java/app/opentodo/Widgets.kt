@@ -27,6 +27,7 @@ object WidgetStore {
         val model = WidgetModel.parse(json) ?: return
         val prefs = Prefs(context)
         val before = prefs.widget
+        if (model.locked) QuickAddOverlayPool.invalidateSession()
         prefs.widget = json
         // android-widget-list D2: a completion the publication confirms (the row is gone) is done.
         val pending = WidgetPending.parse(prefs.widgetPending)
