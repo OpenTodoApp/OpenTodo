@@ -1031,3 +1031,12 @@ The Android shell SHALL let users configure 0 to 3 left-swipe actions and 0 to 3
 #### Scenario: Disabling one swipe side
 - **WHEN** the user clears all actions for a swipe direction
 - **THEN** swiping a task row in that direction performs no action
+
+### Requirement: Cancel interrupted row swipes
+
+When the platform cancels a row swipe at any distance, the shell SHALL restore the row without dispatching its action.
+
+#### Scenario: Android cancels a swipe after the commit threshold
+
+- **WHEN** the pointer is cancelled
+- **THEN** the row returns to its original position and the task is unchanged
