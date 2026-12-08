@@ -31,6 +31,7 @@ import app.opentodo.surfaces.today.TodayScreen
 import app.opentodo.surfaces.today.TodaySurface
 import org.json.JSONObject
 import kotlin.math.abs
+import java.time.LocalDate
 
 /**
  * The native frame (native-chrome-android): with Native screens on, in a window under 600 dp,
@@ -59,6 +60,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     val today = TodaySurface()
     /** The launch drew the native Today from its kept view; it stays until the page says where it is. */
     private var coldToday = false
+    /** The route the launch's picture shows, until the page's first screen says where it opened. */
+    private var coldRoute: String? = null
     /** Whether a launch opens the screen on top, as the web app last said; null when it did not say. */
     private var topLaunch: Boolean? = null
     /** The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside. */
@@ -203,8 +206,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun coldStart(server: String): Boolean {
         val widthDp = activity.resources.configuration.screenWidthDp
         if (!NavStack.framed(prefs.nativeScreens, widthDp, onServerPage = true)) return false
-        val (picture, last) = cold.load(server) ?: return false
+        val (picture, last) = cold.load(server, LocalDate.now().toString()) ?: return false
         this.server = server
+        coldRoute = cold.route
         hosted = true
         val kept = cold.loadView(server)?.let { try { JSONObject(it) } catch (e: org.json.JSONException) { null } }
         if (kept != null) {
@@ -257,7 +261,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             // A screen a launch does not open (Today, when the app starts on Inbox) would show
             // for a moment and then give way to another: no picture, and none older (3.2).
             if (topLaunch == false) { cold.forget(); return }
-            cold.keep(picture, s, counts!!)
+            val day = if (FrameUi.tabOf(top.route) == ShellTab.TODAY) LocalDate.now().toString() else null
+            cold.keep(picture, s, counts!!, top.route, day)
             keepToday()
         }
     }
@@ -311,6 +316,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun navigated(n: ShellNavigated) {
         val leaving = stack.top?.picture
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
+        // The launch opened another screen than the one pictured (a start view changed while on
+        // Settings): this launch has shown it, the next one will not (3.2).
+        coldRoute?.let { if ((n.depth ?: 0L) == 0L && n.route != it) cold.forget() }
+        coldRoute = null
         // An older web app says nothing: its screen is kept as before.
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)

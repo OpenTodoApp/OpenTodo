@@ -208,22 +208,34 @@ export default function ShellChannelHost() {
   const path = routePath(route)
   // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
   const launch = useRef<string | 'last' | null>(null)
+  // The route's last `navigated`, sent again when the answer comes after it and changes the flag
+  // (a start view just changed: the page would otherwise be kept, or not, on the old one's word).
+  const resend = useRef<{ launch: boolean | undefined; send: () => void } | null>(null)
   useEffect(() => {
     let live = true
-    void launchRoute().then((l) => { if (live) launch.current = l }, () => {})
+    void launchRoute().then((l) => {
+      if (!live) return
+      launch.current = l
+      const last = resend.current
+      if (last && last.launch !== launchOpens(path, l)) last.send()
+    }, () => {})
     return () => { live = false }
   }, [path])
   useEffect(() => {
     if (!channel) return
     const step = routeStep()
     let frame = 0
-    const send = (painted: boolean) => channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(launchOpens(path, launch.current)) })
+    const send = (painted: boolean) => {
+      const opens = launchOpens(path, launch.current)
+      resend.current = painted ? { launch: opens, send: () => send(true) } : null
+      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens) })
+    }
     // After the route's own effects set the title; then again once the page has drawn it (the frame's reveal, D1).
     const id = setTimeout(() => {
       send(false)
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => send(true)) })
     }, 0)
-    return () => { clearTimeout(id); cancelAnimationFrame(frame) }
+    return () => { clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
   }, [channel, path])
 
   useEffect(() => {

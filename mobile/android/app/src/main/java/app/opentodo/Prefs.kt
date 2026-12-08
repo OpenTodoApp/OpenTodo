@@ -83,6 +83,15 @@ class Prefs(context: Context) {
         get() = p.getString("frameColdCounts", null)
         set(v) = p.edit().apply { if (v == null) remove("frameColdCounts") else putString("frameColdCounts", v) }.apply()
 
+    /** The route of the cold-start picture, and its day when it is Today's. */
+    var frameColdRoute: String?
+        get() = p.getString("frameColdRoute", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdRoute") else putString("frameColdRoute", v) }.apply()
+
+    var frameColdDay: String?
+        get() = p.getString("frameColdDay", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdDay") else putString("frameColdDay", v) }.apply()
+
     /** The running session's Pause/Resume token (Focus.EXTRA_TOKEN); none outside a session. */
     var focusToken: String?
         get() = p.getString("focusToken", null)

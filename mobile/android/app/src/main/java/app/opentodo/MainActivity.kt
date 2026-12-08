@@ -181,6 +181,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             override var server: String? by Prefs(this@MainActivity)::frameColdServer
             override var build: String? by Prefs(this@MainActivity)::frameColdBuild
             override var counts: String? by Prefs(this@MainActivity)::frameColdCounts
+            override var route: String? by Prefs(this@MainActivity)::frameColdRoute
+            override var day: String? by Prefs(this@MainActivity)::frameColdDay
         }, "${BuildConfig.VERSION_CODE} ${BuildConfig.VERSION_NAME}", io))
         siteBar = findViewById(R.id.site_bar)
         siteHost = findViewById(R.id.site_host)

@@ -60,4 +60,23 @@ class ColdStartTest {
         cold.forget()
         assertFalse(File(dir, ColdStart.VIEW_FILE).exists())
     }
+
+    @Test
+    fun aPictureOfTodayIsForItsDayAndKnowsItsRoute() {
+        val dir = Files.createTempDirectory("cold").toFile()
+        val store = object : ColdStart.Store {
+            override var server: String? = "https://a.example"; override var build: String? = "7"; override var counts: String? = "{}"
+            override var route: String? = "/today"; override var day: String? = "2026-12-07"
+        }
+        File(dir, ColdStart.FILE).writeText("not read")
+        val cold = ColdStart(dir, store, "7") { it.run() }
+        assertEquals("/today", cold.route)
+        // Yesterday's Today is not drawn the next morning (3.2, B).
+        assertNull(cold.load("https://a.example", "2026-12-08"))
+        // A list that is not a day's has no day, and stays.
+        store.day = null
+        cold.forget()
+        assertNull(store.route)
+        assertNull(store.day)
+    }
 }

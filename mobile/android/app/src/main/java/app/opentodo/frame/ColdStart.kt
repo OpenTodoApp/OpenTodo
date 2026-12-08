@@ -20,7 +20,13 @@ class ColdStart(private val dir: File, private val store: Store, private val bui
         var server: String?
         var build: String?
         var counts: String?
+        /** The route of the screen pictured, and the day for a picture of Today (native-today-android 3.2). */
+        var route: String? get() = null; set(_) {}
+        var day: String? get() = null; set(_) {}
     }
+
+    /** The route of the screen pictured, if known. */
+    val route: String? get() = store.route
 
     private val file get() = File(dir, FILE)
     private val viewFile get() = File(dir, VIEW_FILE)
@@ -46,8 +52,11 @@ class ColdStart(private val dir: File, private val store: Store, private val bui
         return try { viewFile.readText() } catch (e: java.io.IOException) { null }
     }
 
-    /** Keeps [picture] of a list of [server] with its [counts], off the main thread. */
-    fun keep(picture: Bitmap, server: String, counts: ShellCounts) {
+    /**
+     * Keeps [picture] of the list at [route] of [server] with its [counts], off the main thread.
+     * A picture of Today carries its [day]: on another day it is not drawn.
+     */
+    fun keep(picture: Bitmap, server: String, counts: ShellCounts, route: String? = null, day: String? = null) {
         val json = counts.toJson().toString()
         io.execute {
             dir.mkdirs()
@@ -59,13 +68,16 @@ class ColdStart(private val dir: File, private val store: Store, private val bui
                 store.server = server
                 store.build = build
                 store.counts = json
+                store.route = route
+                store.day = day
             } else tmp.delete()
         }
     }
 
-    /** The picture and counts kept for [server], if any. */
-    fun load(server: String): Pair<Bitmap, ShellCounts?>? {
+    /** The picture and counts kept for [server], if any, and not a Today of a day before [today]. */
+    fun load(server: String, today: String? = null): Pair<Bitmap, ShellCounts?>? {
         if (store.server != server || store.build != build || !file.exists()) return null
+        if (today != null && store.day != null && store.day != today) return null
         val b = BitmapFactory.decodeFile(file.path) ?: return null
         val counts = try { store.counts?.let { ShellCounts.parse(it) } } catch (e: Exception) { null }
         return b to counts
@@ -76,6 +88,8 @@ class ColdStart(private val dir: File, private val store: Store, private val bui
         store.server = null
         store.build = null
         store.counts = null
+        store.route = null
+        store.day = null
         io.execute { file.delete(); File(dir, "$FILE.tmp").delete(); viewFile.delete() }
     }
 
