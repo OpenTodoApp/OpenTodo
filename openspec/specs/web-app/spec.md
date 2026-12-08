@@ -1402,7 +1402,7 @@ When the shell sends the scroll-to-top event, the page SHALL scroll its frontmos
 - **THEN** the panel scrolls to its top and the list keeps its place
 
 ### Requirement: Page changes move with a direction
-When a person opens a deeper page, the new page SHALL slide in from the end edge; going back SHALL slide it out the same way; switching between top-level destinations SHALL cross-fade. The sidebar, bottom bar and header chrome SHALL stay in place. With reduced motion, the no-motion display setting, a focused text field, a hidden tab or a change made from the keyboard, the page SHALL change at once, so keys typed straight after a shortcut reach the new page. Navigation SHALL never wait for an animation to finish before it accepts the next input. It changes no data, so offline behaviour and convergence are unaffected.
+When a person opens a deeper page, the new page SHALL slide in from the end edge; going back SHALL slide it out the same way; switching between top-level destinations SHALL cross-fade. The sidebar, bottom bar and header chrome SHALL stay in place. From 1024 px wide, a change between the Settings home, a Settings section and a Settings sub-page SHALL apply at once, without sliding, because the Settings navigation pane stays on screen beside them; opening Settings from elsewhere and leaving it SHALL still slide, and below 1024 px, where each Settings level is its own page, every level SHALL slide as a deeper page. With reduced motion, the no-motion display setting, a focused text field, a hidden tab or a change made from the keyboard, the page SHALL change at once, so keys typed straight after a shortcut reach the new page. Navigation SHALL never wait for an animation to finish before it accepts the next input. It changes no data, so offline behaviour and convergence are unaffected.
 
 #### Scenario: Into a task and back
 - **WHEN** a person on a phone opens a task page from the Inbox and then goes back
@@ -1415,6 +1415,14 @@ When a person opens a deeper page, the new page SHALL slide in from the end edge
 #### Scenario: Keys straight after a shortcut
 - **WHEN** a person closes a task page with Escape and at once presses j and c
 - **THEN** the list is back before the keys arrive, and they move to and complete a task in it
+
+#### Scenario: Between Settings sections on a wide screen
+- **WHEN** a person on a 1280 px wide screen with motion on is on `/settings/account` and chooses Appearance in the Settings pane, then a sub-page, then "Settings" in the breadcrumb
+- **THEN** each page changes at once, and neither the pane nor the page slides sideways
+
+#### Scenario: Between Settings levels on a phone
+- **WHEN** a person on a 390 px wide screen with motion on opens Notifications from the Settings list
+- **THEN** the Notifications page slides in from the end edge
 
 ### Requirement: The back swipe follows the finger
 On a touch device, a swipe from the start edge on a page with Back SHALL move the page with the finger and SHALL go back when released past a third of the width or with a flick, continuing from where the finger left it; otherwise the page SHALL return to its place. On a page without Back the swipe SHALL pull the menu open with the finger. With reduced motion the swipe SHALL act on release without following. From its first clearly sideways move to the right, the swipe SHALL hold the touch, so the browser neither scrolls nor pans the page under it nor cancels the touch, whatever is under the finger; a drift of a point or two and a move that goes up or down more than sideways before the swipe takes the touch SHALL be left to the scroll, and a move a lifted drag already holds SHALL be left to the drag. The swipe SHALL keep following when the page re-renders the element the touch started on. Once taken, a diagonal SHALL move the page sideways only, with the page's scroll position unchanged. A second finger, even one that only taps, or a touch the system cancels SHALL return the page to its place and do nothing. It changes no data, so offline behaviour and convergence are unaffected.
