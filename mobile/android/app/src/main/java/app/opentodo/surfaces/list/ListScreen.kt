@@ -1,4 +1,4 @@
-package app.opentodo.surfaces.today
+package app.opentodo.surfaces.list
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -88,16 +88,18 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
- * The native Today (native-today-android D3): the page header over the accent light, the tiles,
- * the cards, the sections and their rows in a lazy list keyed by id, the empty state, the hold
- * menu, the header's menu and the undo toast. [bottom] is the room the frame's tab bar takes.
+ * A native list (native-today-android D3, native-lists-android D6): the page header over the
+ * light (the accent, or the list's own colour), Today's tiles or Upcoming's week, the cards, the
+ * sections with their events and rows in a lazy list keyed by id, the empty state, the hold menu,
+ * the header's menu and the undo toast. [bottom] is the room the frame's tab bar takes.
  */
 @Composable
-fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier) {
+fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) {
     val kit = Kit.current
     val view = surface.view
     val list = rememberLazyListState()
     val haptic = rememberHaptics()
+    val scope = rememberCoroutineScope()
     LaunchedEffect(surface) {
         while (true) {
             delay(1_000)
@@ -108,49 +110,57 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
     // Read so a change of the overlay draws again.
     val revision = surface.revision
     val items = remember(view, revision, surface.opened, surface.closed, surface.order) {
-        view?.let { TodayModel.items(it, surface.opened, surface.closed, surface.order) { id, s -> surface.hides(id, s) } } ?: emptyList()
+        view?.let { ListModel.items(it, surface.opened, surface.closed, surface.order) { id, s -> surface.hides(id, s) } } ?: emptyList()
     }
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
-        PageGlow(Modifier.fillMaxWidth())
+        PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp)) {
                 item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle) }
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
-                        is TodayItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
-                        is TodayItem.Card -> if (item.card.kind == TodayModel.BRIEFING) {
+                        is ListItem.Strip -> WeekStrip(item.days, m) { d ->
+                            // The day's heading, after the title item; a folded day (a calm later one) opens (3.2).
+                            val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
+                            if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
+                            val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
+                            if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
+                        }
+                        is ListItem.Events -> DayEvents(item.events, m)
+                        is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
+                        is ListItem.Card -> if (item.card.kind == ListModel.BRIEFING) {
                             // On the phone the briefing is the header's line, under the date (ListHeader).
                             BasicText(item.card.title, m.padding(start = 4.dp, bottom = 16.dp), style = kit.text(Tokens.Type.PROSE, "muted"))
                         } else CardRow(item.card, m) { item.card.route?.let(surface::open) }
-                        is TodayItem.Heading -> GroupHeading(
+                        is ListItem.Heading -> GroupHeading(
                             item.section, item.open, m,
                             onToggle = { surface.toggle(item.section.id, folded = item.section.folded == true, open = item.open) },
                             onAction = { item.section.actions?.firstOrNull()?.let { surface.act(it) } },
-                            onMenu = { surface.openMenu(TodayMenu.Section(item.section)) },
+                            onMenu = { surface.openMenu(ListMenu.Section(item.section)) },
                         )
-                        is TodayItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
-                        is TodayItem.Row -> SwipeRow(
+                        is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
+                        is ListItem.Row -> SwipeRow(
                             item.row, m, rowShape(item.first, item.last), divider = !item.first,
                             onCheck = { ask ->
                                 haptic(if (ask == Check.Ask.COMPLETE) "success" else "tick")
                                 item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
                             },
                             onOpen = { surface.open(item.row.route) },
-                            onHold = { surface.openMenu(TodayMenu.Row(item.row, item.section)) },
+                            onHold = { surface.openMenu(ListMenu.Row(item.row, item.section)) },
                             onLift = { haptic("selection") },
                             onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
                             reorderable = item.reorderable,
                             onDrop = { steps ->
-                                val ids = items.filterIsInstance<TodayItem.Row>().filter { it.section == item.section }.map { it.row.id }
-                                TodayModel.moved(ids, item.row.id, steps)?.let { next ->
+                                val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
+                                ListModel.moved(ids, item.row.id, steps)?.let { next ->
                                     haptic("tick")
                                     surface.reorder(item.section, next, item.row.id)
                                 }
                             },
                         )
-                        is TodayItem.More -> KitTextButton(view!!.words.more.replace("{count}", item.count.toString()), { surface.open("/today") }, m)
-                        is TodayItem.Empty -> EmptyState(item.empty.title, m, detail = item.empty.body)
+                        is ListItem.More -> KitTextButton(view!!.words.more.replace("{count}", item.count.toString()), { surface.open(surface.route ?: "/today") }, m)
+                        is ListItem.Empty -> EmptyState(item.empty.title, m, detail = item.empty.body)
                     }
                 }
             }
@@ -158,7 +168,7 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
         PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
             view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
         }, trailing = {
-            if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(TodayMenu.Header) }
+            if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
         })
         surface.toast?.let { t ->
             UndoToast(
@@ -167,15 +177,15 @@ fun TodayScreen(surface: TodaySurface, bottom: Dp, modifier: Modifier = Modifier
             )
         }
         when (val m = surface.menu) {
-            is TodayMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
+            is ListMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
                 surface.act(a, m.section)
             }
-            is TodayMenu.Section -> ActionSheet(m.section.actionsLabel ?: m.section.title ?: "", m.section.actions.orEmpty(), onDismiss = { surface.closeMenu() }) { a ->
+            is ListMenu.Section -> ActionSheet(m.section.actionsLabel ?: m.section.title ?: "", m.section.actions.orEmpty(), onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
                 surface.act(a)
             }
-            TodayMenu.Header -> if (view != null) ActionSheet(view.title, view.menu, onDismiss = { surface.closeMenu() }) { a ->
+            ListMenu.Header -> if (view != null) ActionSheet(view.title, view.menu, onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
                 surface.act(a)
             }
@@ -234,7 +244,7 @@ private fun SwipeRow(
     var height by remember { mutableStateOf(1) }
     val slop = with(density) { 8.dp.toPx() }
     Box(
-        modifier.fillMaxWidth().padding(start = indent)
+        modifier.fillMaxWidth()
             .onSizeChanged { height = it.height.coerceAtLeast(1) }
             .zIndex(if (lift != null) 1f else 0f)
             .graphicsLayer {
@@ -299,8 +309,10 @@ private fun SwipeRow(
         val hairline = kit.color("borderSoft")
         Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
-            .drawBehind { if (divider) drawLine(hairline, Offset(48.dp.toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }) {
-            TaskRow(rowModel(row), onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
+            // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
+            .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .padding(start = indent)) {
+            TaskRow(remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
         }
     }
 }
