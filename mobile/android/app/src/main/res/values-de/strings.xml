@@ -114,4 +114,9 @@
     <string name="widget_theme_system">System</string>
     <string name="widget_theme_light">Hell</string>
     <string name="widget_theme_dark">Dunkel</string>
+    <string name="widget_menu">Widget-Optionen</string>
+    <string name="widget_menu_refresh">Aktualisieren</string>
+    <string name="widget_menu_refreshing">Widget wird aktualisiert…</string>
+    <string name="widget_menu_configure">Widget-Einstellungen</string>
+    <string name="widget_menu_open">In OpenTodo öffnen</string>
 </resources>

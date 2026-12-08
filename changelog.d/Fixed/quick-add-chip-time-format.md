@@ -1,0 +1,1 @@
+- **The quick-add preview shows times on your clock.** With the 12-hour time format, the due chip of the quick-add preview API reads "9:00 PM" instead of "21:00", so desktop companions and other apps that show it match the app.

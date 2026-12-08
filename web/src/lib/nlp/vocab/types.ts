@@ -150,4 +150,9 @@ export interface Vocabulary {
   /** "before" / "after" after a reminder offset. */
   beforeWords: string[]
   afterWords: string[]
+  /**
+   * The due-time phrase after a reminder word ("at due time", "zur
+   * fälligkeit"): one relative reminder with offset 0 (quick-add-at-due-time, D1).
+   */
+  dueTimeWords: string[]
 }

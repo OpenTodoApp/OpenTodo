@@ -528,6 +528,178 @@
    }
   },
   {
+   "name": "Call mom today at 19:00 remind me at due time",
+   "line": "Call mom today at 19:00 remind me at due time",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call mom",
+    "due": {
+     "date": "2026-10-09",
+     "time": "19:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "at due time without a due date",
+   "line": "Call mom remind me at due time",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call mom",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "due-time phrase without a reminder word stays literal",
+   "line": "Call mom at 19:00 at due time",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call mom at due time",
+    "due": {
+     "date": "2026-10-09",
+     "time": "19:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Zahnarzt morgen um 15 Uhr erinnere mich zur fälligkeit",
+   "line": "Zahnarzt morgen um 15 Uhr erinnere mich zur fälligkeit",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Zahnarzt",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Встреча завтра в 10:00 напомнить в срок",
+   "line": "Встреча завтра в 10:00 напомнить в срок",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Встреча",
+    "due": {
+     "date": "2026-10-10",
+     "time": "10:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
    "name": "Dentist tomorrow at 15:00 remind me at 9",
    "line": "Dentist tomorrow at 15:00 remind me at 9",
    "ctx": {
@@ -12352,6 +12524,136 @@
     "due": {
      "date": "2026-10-09",
      "time": "18:05"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In minutes: in 5 minutes",
+   "line": "Call in 5 minutes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In minutes: in 90 min passes the hour",
+   "line": "Call in 90 min",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-09",
+     "time": "17:35"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In minutes: past midnight is tomorrow",
+   "line": "Leave in 30 minutes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "23:50",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Leave",
+    "due": {
+     "date": "2026-10-10",
+     "time": "00:20"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In minutes: German in 10 Minuten",
+   "line": "Tee in 10 Minuten",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Tee",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "In hours: past midnight carries the minutes",
+   "line": "Call in 3 hours",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "22:45",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Call",
+    "due": {
+     "date": "2026-10-10",
+     "time": "01:45"
     },
     "projectId": null,
     "labels": [],

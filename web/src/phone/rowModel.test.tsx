@@ -12,6 +12,16 @@ const full = { ...of, project: work, progress: { done: 1, total: 3 } }
 const task = (patch: Partial<Task>) => ({ id: 't', title: 'Send the invoice', priority: 4, ...patch }) as Task
 
 describe('a phone row', () => {
+  it('a web address in the title reads short, the full title as its description (inbox-row-polish D3)', () => {
+    const long = 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x'
+    const row = rowOf(task({ title: long }), undefined, { today: '2026-12-07' })
+    expect(row.title).toBe('Read example.com/…/segmentsegmentsegmentseg…')
+    expect(row.fullTitle).toBe(long)
+    const plain = rowOf(task({ title: 'Water the plants' }), undefined, { today: '2026-12-07' })
+    expect(plain.title).toBe('Water the plants')
+    expect(plain.fullTitle).toBeUndefined()
+  })
+
   it('orders its facts: when, subtasks, repeat, project', () => {
     const facts = factsOf(task({ due: { date: '2026-10-12' }, recurrence: 'every month', project_id: work.id }), undefined, full)
     expect(facts.map((f) => f.id)).toEqual(['due', 'subtasks', 'repeat', 'project'])
