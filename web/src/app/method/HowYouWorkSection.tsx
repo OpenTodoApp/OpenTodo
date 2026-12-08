@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { useDemo } from '../../lib/demo'
 import { useFeatures } from '../../lib/features'
 import { setHabitsOn, useHabitsEnabled } from '../../lib/habitPrefs'
+import { goalsEnabled, setGoalsOn } from '../../lib/goalPrefs'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
 import { cardCopy, rowCopy } from '../../lib/settingsCopy'
@@ -89,6 +90,9 @@ export function HowYouWorkSection() {
         control={<span data-objectives-switch><Switch id="objectives-switch" checked={objectivesOn(prefs)} onChange={(on) => act(setObjectivesOn(on))} label={t('Objectives')} hideLabel /></span>} />}
       {/* Not decided by default (habits-home D1): on while the account has a habit; off hides every habit control, never a habit. */}
       {on('habits') && <HabitsRow />}
+      {/* Off by default (OpenSpec change goals): off hides the Goals space and trackers, never deletes a goal. */}
+      <SettingRow {...rowCopy('how-you-work', 'goals')} id="goals" htmlFor="goals-switch"
+        control={<span data-goals-switch><Switch id="goals-switch" checked={goalsEnabled(prefs)} onChange={(v) => act(setGoalsOn(v))} label={t('Goals')} hideLabel /></span>} />
       {/* Off by default in every mode; turning it off hides the choice, never a value (task-energy D3). */}
       <SettingRow {...rowCopy('how-you-work', 'energy')} id="energy-levels" htmlFor="energy-levels-switch"
         control={<span data-energy-levels-switch><Switch id="energy-levels-switch" checked={energyLevelsOn(prefs)} onChange={(on) => act(setEnergyLevels(on))} label={t('Energy levels')} hideLabel /></span>} />

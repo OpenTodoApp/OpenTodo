@@ -13,5 +13,8 @@ var Plural = map[string]string{
 	"frames":     "frame",
 	"slots":      "slot",
 	"notes":      "note",
-	"objectives": "objective",
+	"objectives":          "objective",
+	"goals":               "goal",
+	"goal_links":          "goal_link",
+	"goal_metric_entries": "goal_metric_entry",
 }

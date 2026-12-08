@@ -373,6 +373,8 @@ func TestUserExportExcludesAudit(t *testing.T) {
 			"habit_tallies",
 			// desks' request forms (desk-forms).
 			"forms",
+			// personal goals, their links and metric entries (goals).
+			"goals", "goal_links", "goal_metric_entries",
 			// the caller's workspaces (workspaces).
 			"workspaces":
 		default:
