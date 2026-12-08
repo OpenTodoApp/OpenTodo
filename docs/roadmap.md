@@ -46,7 +46,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
-| `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | In progress (13 of 14) |
+| `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |
 | `drag-edge-scroll` | Dragging a task or a project on a phone scrolls the list at its edge | In progress (3 of 4) |
