@@ -13,12 +13,12 @@
 
         <include layout="@layout/view_site_bar" />
 
-        <WebView
-            android:id="@+id/web"
+        <!-- The web view goes here once the first frame is drawn (native-today-android 2.7). -->
+        <FrameLayout
+            android:id="@+id/web_slot"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:overScrollMode="never" />
+            android:layout_weight="1" />
     </LinearLayout>
 
     <LinearLayout

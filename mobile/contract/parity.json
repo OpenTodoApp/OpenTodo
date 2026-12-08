@@ -1,1 +1,20 @@
-{}
+{
+  "today-android": {
+    "updated": "2026-12-07",
+    "mirrors": [
+      "phone-ui#Today at a glance",
+      "phone-ui#The look of the phone lists",
+      "phone-ui#A calm Today on a phone",
+      "phone-ui#A quieter Today and Upcoming on a phone",
+      "phone-ui#Phone details that say a thing once",
+      "app-shell#Pull down to sync on a touch device",
+      "today-agenda#Today's agenda",
+      "today-closed-list#Done today group",
+      "today-closed-list#Contextual subtasks stay outside Today's slots"
+    ],
+    "hosted": [
+      "today-closed-list#Log a win",
+      "today-closed-list#Take a slot"
+    ]
+  }
+}

@@ -158,8 +158,12 @@ class FrameTest {
         assertTrue("the picture is over the page", f.coldShowing)
         assertTrue(f.ui.shown)
         assertEquals(5L, f.ui.today)
-        lateinit var web2: WebView
-        second.onActivity { web2 = it.findViewById(R.id.web) }
+        // The headless entry (native-today-android 2.7): the first frame came before the web view.
+        waitUntil("the first frame") { var drawn: Boolean? = null; second.onActivity { drawn = it.webAtFirstFrame }; drawn != null }
+        second.onActivity { assertEquals(false, it.webAtFirstFrame) }
+        var found: WebView? = null
+        waitUntil("the web view, after the first frame") { second.onActivity { found = it.findViewById(R.id.web) }; found != null }
+        val web2 = found!!
         web2.waitForJs("typeof window.__send", "\"function\"")
         // Painted before the tasks are loaded: the picture stays, the empty list never shows.
         web2.navigated("/today", 0, "replace")
@@ -172,6 +176,18 @@ class FrameTest {
         web2.event("signed-out", "null")
         waitUntil("the picture deleted") { !coldFile.exists() && Prefs(context).frameColdServer == null }
         second.close()
+    }
+
+    /** A screen a launch does not open (Today, when the app starts on Inbox) leaves no picture (native-today-android 3.2). */
+    @Test fun aScreenTheLaunchDoesNotOpenKeepsNoPicture() {
+        val (scenario, web) = open()
+        web.js("window.__send('navigated', {route:'/today',canGoBack:false,depth:0,step:'replace',painted:true,launch:false})")
+        web.event("ready", "null")
+        Thread.sleep(1_000)
+        scenario.moveToState(Lifecycle.State.CREATED)
+        Thread.sleep(1_000)
+        assertFalse("no picture of a screen the launch does not open", coldFile.exists())
+        scenario.close()
     }
 
     /** An encrypted account may start locked: its lists leave no picture. */

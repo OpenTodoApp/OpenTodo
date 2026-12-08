@@ -3,14 +3,21 @@
 // `server-upgraded` and `signed-out` (design D7, D8), and `theme` (native-kit D2). For the
 // native frame (native-chrome-android D3): the `frame` event in, `chrome` and `frame-setting`
 // out, `navigated` with depth, step and paint, and the intents `navigate`, `back`, `tab`,
-// `open-drawer` and `open-quick-add`. Loaded lazily by ShellChannelGate, only in a shell
-// that opens the channel.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFrame, ShellNavigate, ShellTabPress } from '../generated/bridge'
+// `open-drawer` and `open-quick-add`. For the native Today (native-today-android D1, D2): the
+// `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
+// by ShellChannelGate, only in a shell that opens the channel.
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
+import { lazy } from '../lib/lazy'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
 import { useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
+import type { Task } from '../lib/types'
+import { requestSelect, useSelecting } from '../lib/surfaceRequests'
+import { useOverlayDepth } from '../ui'
+import { logWinRequest } from './signals'
+import { syncNow } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
 import { useUserPrefsRow } from '../lib/localData'
 import { shell } from '../lib/shell'
@@ -22,6 +29,7 @@ import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute } from './router'
 import { shellCounts, useTabCounts } from './tabCounts'
 import { useToday } from './useViews'
+import { launchOpens, launchRoute } from './startView'
 
 /** The `counts` view, live: null until the tasks are loaded. Re-read each minute for the next timed task. */
 export function useShellCounts(): ShellCounts | null {
@@ -80,7 +88,35 @@ function useFirstListDrawn(framed: boolean, view: string): boolean {
   return drawn
 }
 
-export default function ShellChannelHost(): null {
+const TodayViewHost = lazy(() => import('./surfaces/TodayViewHost'))
+const NO_TASKS: readonly Task[] = []
+
+/** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
+function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) {
+  if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
+  else if (sheet === 'select' && view) requestSelect(view)
+  else if (sheet === 'win') logWinRequest.request('today')
+}
+
+/**
+ * Tells the shell when the page shows something over its list (native-today-android D5): an
+ * overlay of the stack (a sheet, a dialog, a menu, the drawer) or a list in selection mode. A
+ * native screen standing in for the list steps aside meanwhile.
+ */
+function CoveredReport({ channel }: { channel: ShellChannel }) {
+  const depth = useOverlayDepth()
+  const selecting = useSelecting()
+  const covered = depth > 0 || selecting !== null
+  const sent = useRef(false)
+  useEffect(() => {
+    if (covered === sent.current) return
+    sent.current = covered
+    channel.event('covered', { covered })
+  }, [channel, covered])
+  return null
+}
+
+export default function ShellChannelHost() {
   const counts = useShellCounts()
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
@@ -89,9 +125,31 @@ export default function ShellChannelHost(): null {
   const [channel, setChannel] = useState<ShellChannel | null>(null)
   const latest = useRef<{ value: ShellCounts | null; emits: Set<(d: Record<string, unknown>) => void> }>({ value: null, emits: new Set() })
 
+  // The `today` view's feed: its subscribers, the last view and the day order (TodayViewHost).
+  const [today] = useState<{ emits: Set<(view: ShellListView) => void>; last: ShellListView | null; dayOrder: readonly Task[] }>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS }))
+  const [todayWanted, setTodayWanted] = useState(false)
+  const live = useLiveTasks()
+  const liveRef = useRef(live)
+  liveRef.current = live
+
   useEffect(() => {
     const ch = openShellChannel(shell())
     if (!ch) return
+    ch.view('today', (emit) => {
+      const send = emit as unknown as (view: ShellListView) => void
+      today.emits.add(send)
+      if (today.last) send(today.last)
+      setTodayWanted(true)
+      return () => {
+        today.emits.delete(send)
+        if (today.emits.size === 0) setTodayWanted(false)
+      }
+    })
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet }
+    ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
+    ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
+    // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
+    ch.intent('sync', async () => { await syncNow(); return { status: navigator.onLine === false ? 'queued' : 'applied' } })
     const s = latest.current
     ch.view('counts', (emit) => {
       s.emits.add(emit)
@@ -106,7 +164,7 @@ export default function ShellChannelHost(): null {
       ch.event('signed-out')
       resetShellChannel()
     }
-  }, [])
+  }, [today])
 
   useEffect(() => {
     const s = latest.current
@@ -148,24 +206,48 @@ export default function ShellChannelHost(): null {
   const secret = useRef(enc.enabled)
   useLayoutEffect(() => { secret.current = enc.enabled })
   const path = routePath(route)
+  // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
+  const launch = useRef<string | 'last' | null>(null)
+  // The route's last `navigated`, sent again when the answer comes after it and changes the flag
+  // (a start view just changed: the page would otherwise be kept, or not, on the old one's word).
+  const resend = useRef<{ launch: boolean | undefined; send: () => void } | null>(null)
+  useEffect(() => {
+    let live = true
+    void launchRoute().then((l) => {
+      if (!live) return
+      launch.current = l
+      const last = resend.current
+      if (last && last.launch !== launchOpens(path, l)) last.send()
+    }, () => {})
+    return () => { live = false }
+  }, [path])
   useEffect(() => {
     if (!channel) return
     const step = routeStep()
     let frame = 0
-    const send = (painted: boolean) => channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted })
+    const send = (painted: boolean) => {
+      const opens = launchOpens(path, launch.current)
+      resend.current = painted ? { launch: opens, send: () => send(true) } : null
+      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens) })
+    }
     // After the route's own effects set the title; then again once the page has drawn it (the frame's reveal, D1).
     const id = setTimeout(() => {
       send(false)
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => send(true)) })
     }, 0)
-    return () => { clearTimeout(id); cancelAnimationFrame(frame) }
+    return () => { clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
   }, [channel, path])
 
   useEffect(() => {
     if (channel && upgrade === 'release') channel.event('server-upgraded')
   }, [channel, upgrade])
 
-  return null
+  return (
+    <>
+      {channel && <CoveredReport channel={channel} />}
+      {todayWanted && <Suspense fallback={null}><TodayViewHost feed={today} /></Suspense>}
+    </>
+  )
 }
 
 const done = async () => ({ status: 'applied' as const })
@@ -199,4 +281,9 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
     offOut()
     setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 })
   }
+}
+
+/** The `launch` field only when known (an answer still pending leaves it out, as an older web app does). */
+function withLaunch(l: boolean | undefined): { launch?: boolean } {
+  return l === undefined ? {} : { launch: l }
 }

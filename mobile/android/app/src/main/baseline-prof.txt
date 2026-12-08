@@ -1,0 +1,20 @@
+# The app's own startup and native screens, compiled ahead of time on install
+# (native-today-android 3.1): the launch, the frame, the channel and its contract, the kit and
+# the native Today. Compose's libraries bring their own profiles; profileinstaller (from Compose)
+# installs them all on an APK from GitHub or F-Droid too. Wildcards: R8 rewrites them with the names.
+HSPLapp/opentodo/MainActivity**;->**(**)**
+HSPLapp/opentodo/Bridge**;->**(**)**
+HSPLapp/opentodo/SurfaceChannel**;->**(**)**
+HSPLapp/opentodo/Prefs**;->**(**)**
+HSPLapp/opentodo/SystemBars**;->**(**)**
+HSPLapp/opentodo/frame/**;->**(**)**
+HSPLapp/opentodo/kit/**;->**(**)**
+HSPLapp/opentodo/surfaces/**;->**(**)**
+HSPLapp/opentodo/contract/**;->**(**)**
+Lapp/opentodo/MainActivity**;
+Lapp/opentodo/Bridge**;
+Lapp/opentodo/SurfaceChannel**;
+Lapp/opentodo/frame/**;
+Lapp/opentodo/kit/**;
+Lapp/opentodo/surfaces/**;
+Lapp/opentodo/contract/**;
