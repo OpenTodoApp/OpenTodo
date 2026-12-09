@@ -380,7 +380,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     // MARK: - The bar's taps
 
-    private func tab(_ t: ShellTab, hold: Bool) {
+    /// A tap or a hold on a tab: the web app's own tab does what it does (`tab`).
+    func tab(_ t: ShellTab, hold: Bool) {
         capture(force: true)
         guard channel.connected, let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
         channel.intent("tab", args: args) { _ in }
@@ -494,16 +495,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let dx = g.translation(in: view).x
         switch g.state {
         case .began:
-            edgeBack = false
-            guard canGoBack else {
-                // At a tab's root the edge opens the menu, which is the page's.
-                intent("open-drawer")
-                return
-            }
-            backStarted()
-            edgeBack = dragging
-            // No picture to drag (none taken yet, Reduce Motion): Back at once.
-            if !dragging { back() }
+            edgeStarted()
         case .changed:
             if edgeBack { backProgress(dx / width) }
         case .ended:
@@ -517,6 +509,19 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         default:
             break
         }
+    }
+
+    /// The left-edge swipe starts: an interactive Back on a pushed screen, the menu at a tab's root.
+    func edgeStarted() {
+        edgeBack = false
+        guard canGoBack else {
+            // At a tab's root the edge opens the menu, which is the page's.
+            return intent("open-drawer")
+        }
+        backStarted()
+        edgeBack = dragging
+        // No picture to drag (none taken yet, Reduce Motion): Back at once.
+        if !dragging { back() }
     }
 
     /// A Back gesture starts: the page shows as its picture over the picture of the screen below.

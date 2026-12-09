@@ -344,6 +344,54 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual(sent.last?["name"] as? String, "back")
     }
 
+    private var lastIntent: [String: Any]? { sent.last { $0["kind"] as? String == "intent" } }
+
+    func testATapAndAHoldAreTheTabIntent() {
+        settings.nativeScreens = true
+        page("ready")
+        frame.tab(.upcoming, hold: false)
+        XCTAssertEqual(lastIntent?["name"] as? String, "tab")
+        XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["tab"] as? String, "upcoming")
+        XCTAssertNil((lastIntent?["args"] as? [String: Any])?["hold"])
+        frame.tab(.inbox, hold: true)
+        XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["hold"] as? Bool, true)
+    }
+
+    /// D4: the edge at a tab's root opens the page's menu; on a pushed screen it goes back.
+    func testTheEdgeOpensTheMenuAtARootAndGoesBackAbove() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        frame.edgeStarted()
+        XCTAssertEqual(lastIntent?["name"] as? String, "open-drawer")
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        frame.edgeStarted()
+        XCTAssertEqual(lastIntent?["name"] as? String, "back")
+    }
+
+    /// D6: the launch draws the last list's picture; it goes when the page is on another screen.
+    func testTheColdPictureGoesWhenThePageIsElsewhere() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/"
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertTrue(frame.coldShowing)
+        XCTAssertTrue(frame.ui.shown)
+        XCTAssertEqual(frame.ui.inbox, 2)
+        page("navigated", #"{"route":"/upcoming","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertFalse(frame.coldShowing)
+        // The launch opened another screen: the next one will not show this picture.
+        XCTAssertNil(store.server)
+    }
+
     func testALockForgetsTheColdStart() {
         store.server = "https://todo.example"
         store.build = "1"
