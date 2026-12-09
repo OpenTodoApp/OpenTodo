@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -41,11 +41,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -53,7 +55,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -62,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.core.view.WindowCompat
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTheme
@@ -109,9 +114,7 @@ object WidgetMenu {
         val maxY = (screenHeight - bottomInset - menuHeight - margin).coerceAtLeast(minY)
         val hasAnchor = anchorRight > anchorLeft && anchorBottom > anchorTop
         if (!hasAnchor) {
-            val cx = ((screenWidth - menuWidth) / 2).coerceIn(minX, maxX)
-            val cy = (screenHeight / 3).coerceIn(minY, maxY)
-            return cx to cy
+            return maxX to minY
         }
         val x = (anchorRight - menuWidth).coerceIn(minX, maxX)
         val belowY = anchorBottom + gap
@@ -243,7 +246,8 @@ class WidgetMenuActivity : ComponentActivity() {
                 .putExtra(EXTRA_OPEN_PATH, openPath)
                 .putExtra(EXTRA_REFRESH_PATH, refreshPath)
                 .setData(Uri.parse("opentodo-widget-menu:$widgetId")),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            // RemoteViews fills in the tapped button’s sourceBounds when the launcher sends this intent.
+            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0,
         )
     }
 }
@@ -262,6 +266,7 @@ private fun WidgetMenuPopover(
     val cardShape = RoundedCornerShape(16.dp)
     val iconColor = kit.color("text")
 
+    var screenOrigin by remember { mutableStateOf(IntOffset.Zero) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var menuSize by remember { mutableStateOf(IntSize.Zero) }
 
@@ -273,10 +278,10 @@ private fun WidgetMenuPopover(
     val measured = containerSize.width > 0 && menuSize.width > 0
     val (xPx, yPx) = if (measured) {
         WidgetMenu.popoverOrigin(
-            anchorLeft = anchor?.left ?: 0,
-            anchorTop = anchor?.top ?: 0,
-            anchorRight = anchor?.right ?: 0,
-            anchorBottom = anchor?.bottom ?: 0,
+            anchorLeft = (anchor?.left ?: 0) - screenOrigin.x,
+            anchorTop = (anchor?.top ?: 0) - screenOrigin.y,
+            anchorRight = (anchor?.right ?: 0) - screenOrigin.x,
+            anchorBottom = (anchor?.bottom ?: 0) - screenOrigin.y,
             menuWidth = menuSize.width,
             menuHeight = menuSize.height,
             screenWidth = containerSize.width,
@@ -298,17 +303,21 @@ private fun WidgetMenuPopover(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.16f * alpha))
-            .onSizeChanged { containerSize = it }
+            .onGloballyPositioned { layout ->
+                containerSize = layout.size
+                val origin = layout.positionOnScreen()
+                if (origin.isSpecified) screenOrigin = origin.round()
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onDismiss,
             ),
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         Column(
             Modifier
-                .offset { IntOffset(xPx, yPx) }
+                .absoluteOffset { IntOffset(xPx, yPx) }
                 .alpha(alpha)
                 .width(232.dp)
                 .onSizeChanged { menuSize = it }
