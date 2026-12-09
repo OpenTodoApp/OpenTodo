@@ -28,3 +28,7 @@ The Android shell SHALL open an internal translucent activity for a Quick Add wi
 - **WHEN** a launcher starts the old floating-panel component with an explicit Quick Add link
 - **THEN** a compatibility entry verifies the action and local capture path and forwards the request to the internal panel
 - **AND** other actions, routes and parameters are discarded
+
+#### Scenario: More options with an existing full editor
+- **WHEN** a capture opens More options while the full app already has Quick Add open
+- **THEN** a fresh editor displays the incoming line and its dismissed chips, and the previous capture's notes and Added announcement are cleared

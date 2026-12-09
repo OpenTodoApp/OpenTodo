@@ -6,6 +6,8 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
+import { setQuickAddPrefill } from '../lib/shellActions'
+import { requestQuickAddSheet } from './QuickAddSheet'
 import { addDaysISO, quickChoices, todayISO, weekStartOf } from '../lib/dates'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { createSection, saveViewMode } from '../lib/sections'
@@ -88,6 +90,38 @@ describe('the add button', () => {
 
     await key(field()!, 'Escape')
     await waitFor(() => !sheet())
+    await r.unmount()
+  })
+
+  it('replaces an already-open editor with the native More options draft and its dismissed chips', async () => {
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-add-button]'))
+    await click(document.querySelector('[data-add-button]')!)
+    await waitFor(() => !!field())
+    await type(field()!, 'First capture')
+    await click(document.querySelector('[data-sheet-send]')!)
+    await waitFor(() => document.querySelector('[data-sheet-added]')?.textContent === 'Added')
+    await type(field()!, 'Old draft')
+    await click(document.querySelector('[data-sheet-tool="notes"]')!)
+    const notes = () => document.querySelector<HTMLTextAreaElement>('[data-quick-add-sheet] textarea[aria-label="Notes"]')
+    await waitFor(() => !!notes())
+    await type(notes()!, 'Old notes')
+
+    await act(async () => {
+      setQuickAddPrefill('Review Friday details', [{ start: 7, end: 13, text: 'Friday' }])
+      expect(requestQuickAddSheet()).toBe(true)
+    })
+    expect(field()?.value).toBe('Review Friday details')
+    expect(notes()).toBeNull()
+    expect(document.querySelector('[data-sheet-added]')?.textContent).toBe('')
+    expect(document.querySelector('[data-sheet-chip="due"]')).toBeNull()
+    await click(document.querySelector('[data-sheet-send]')!)
+    await waitFor(async () => (await db.tasks.count()) === 2)
+    const received = (await db.tasks.toArray()).find((task) => task.title === 'Review Friday details')
+    expect(received?.title).toBe('Review Friday details')
+    expect(received?.due ?? null).toBeNull()
+    expect(received?.description ?? '').toBe('')
     await r.unmount()
   })
 

@@ -18,7 +18,7 @@ import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import type { Route } from './router'
 import { t } from '../lib/i18n'
 import { handleShellUrl, takeQuickAddDraft } from '../lib/shellActions'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
 import { isReusable } from '../lib/reusable'
 
@@ -42,25 +42,34 @@ export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest) => v
 
 /** Opens the quick-add sheet; false when no Shell is mounted to open it. */
 export function requestQuickAddSheet(request?: QuickAddSheetRequest): boolean {
-  if (!opener) return false
+  if (!opener) { takeQuickAddDraft(); return false }
   opener(request)
   return true
 }
 
 /** One capture session in the shell; context belongs to an opening, never to a later page. */
 export function useQuickAddSheet(route: Route) {
-  const [open, setOpen] = useState(false)
-  const [context, setContext] = useState<QuickAddSheetRequest>()
+  const [editor, setEditor] = useState<{
+    id: number
+    open: boolean
+    context?: QuickAddSheetRequest
+    prefill: ReturnType<typeof takeQuickAddDraft>
+  }>({ id: 0, open: false, prefill: null })
   const openedAt = useRef('')
-  const close = () => { setOpen(false); setContext(undefined) }
+  const close = useCallback(() => setEditor((current) => current.open ? { id: current.id, open: false, prefill: null } : current), [])
   // Navigation and an opening may share a render (holding Inbox opens capture there).
-  useEffect(() => { if (openedAt.current !== location.href) { setOpen(false); setContext(undefined) } }, [route])
+  useEffect(() => { if (openedAt.current !== location.href) close() }, [route, close])
   useEffect(() => {
-    const off = onQuickAddSheetRequest((request) => { openedAt.current = location.href; setContext(request); setOpen(true) })
+    const off = onQuickAddSheetRequest((context) => {
+      openedAt.current = location.href
+      // An incoming native draft starts its own editor, including when a keep-adding sheet is already open.
+      const prefill = takeQuickAddDraft()
+      setEditor((previous) => ({ id: prefill ? previous.id + 1 : previous.id, open: true, context, prefill }))
+    })
     void handleShellUrl(requestQuickAddSheet)
     return off
   }, [])
-  return { open, context, close }
+  return { ...editor, close }
 }
 
 /**
@@ -94,18 +103,17 @@ export async function addLines(inputs: QuickAddInput[], route: Route, userId?: s
   return added
 }
 
-export function QuickAddSheet({ open, onClose, anchor, route, userId, context }: {
+export function QuickAddSheet({ open, onClose, anchor, route, userId, context, prefill }: {
   open: boolean
   onClose: () => void
   anchor: RefObject<HTMLElement | null>
   route: Route
   userId?: string
   context?: QuickAddSheetRequest
+  prefill?: ReturnType<typeof takeQuickAddDraft>
 }) {
   // Live projects, archived included, as in the views' quick add: the parser and the
   // pickers leave archived ones out themselves (web-layering, one visibility rule).
-  // Text from a native shell's quick-add widget, read once (native-shells D6).
-  const prefill = useMemo(() => (open ? takeQuickAddDraft() : null), [open])
   const projects = useProjects()
   const labels = useLabels()
   // In a reusable list, its ticked items are suggested while typing, as in the list's own line (reusable-suggest-sheet).
