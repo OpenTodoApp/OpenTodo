@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Attribute tokens
-The quick-add line SHALL recognise `#<name>` as a project reference, `@<name>` as a label, `/<name>` as a section reference, `p1`–`p4` as a priority (1 highest, 4 lowest), `+<duration>` (`+30m`, `+2h`, `+1h30`) as a duration estimate in minutes, and `<spent>/<estimate>` (`30m/2h`, `1h/1h30`, `45min/2h`) as time already spent and an estimate, where both parts carry a unit. A `#` token SHALL match a non-archived, non-deleted project by case-insensitive name, exact match first and unique prefix second; a token that matches no project SHALL stay in the title unchanged. A `/` token SHALL follow "Section tokens": `/Section` or `/Project/Section`, matched against live sections and never guessed across projects when a project is known; a lone `/` SHALL stay in the title. Recognised tokens SHALL be removed from the title and surrounding whitespace collapsed. Time spent SHALL become one closed time entry ending at creation, written in the same batch as the task.
+The quick-add line SHALL recognise `#<name>` as a project reference, `@<name>` as a label, `/<name>` as a section reference, `p1`–`p4` as a priority (1 highest, 4 lowest), `+<duration>` (`+30m`, `+2h`, `+1h30`) as a duration estimate in minutes, and `<spent>/<estimate>` (`30m/2h`, `1h/1h30`, `45min/2h`) as time already spent and an estimate, where both parts carry a unit. A `#` token SHALL match a non-archived, non-deleted project by case-insensitive name, exact match first and unique prefix second; a token that matches no project SHALL stay in the title unchanged. A `/` token SHALL follow "Section tokens": `/Section`, matched against live sections and never guessed across projects when a project is known; a lone `/` SHALL stay in the title. Recognised tokens SHALL be removed from the title and surrounding whitespace collapsed. Time spent SHALL become one closed time entry ending at creation, written in the same batch as the task.
 
 #### Scenario: Full line
 - **WHEN** the user enters `Meeting with Sarah #work @call p1 +30m` and a project named "Work" exists
@@ -42,7 +42,7 @@ The quick-add line SHALL recognise `#<name>` as a project reference, `@<name>` a
 - **THEN** the title is `Plan Q3 / Q4` and no section is set
 
 ### Requirement: Multi-language vocabulary
-Date, time, recurrence and reminder vocabulary SHALL be bundled for English, German, French, Italian, Spanish, Portuguese and Dutch, available with no network. A community language (OpenSpec `localization` "Community languages") MAY have no vocabulary. The active set SHALL be the interface language (OpenSpec `localization`) when not `system`, then the browser's bundled preferred languages, with English always active, overridable in Settings on the device. Attribute tokens (`#`, `@`, `/`, `p1`–`p4`, `+`) SHALL be language-independent. The stored rule SHALL always be the canonical English form.
+Date, time, recurrence and reminder vocabulary SHALL be bundled for English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish and Russian, available with no network. A community language (OpenSpec `localization` "Community languages") MAY have no vocabulary. The active set SHALL be the interface language (OpenSpec `localization`) when not `system`, then the browser's bundled preferred languages, with English always active, overridable in Settings on the device. Attribute tokens (`#`, `@`, `/`, `p1`–`p4`, `+`) SHALL be language-independent. The stored rule SHALL always be the canonical English form.
 
 #### Scenario: German phrase
 - **WHEN** the browser language is `de` and the user enters `Zahnarzt nächsten Mittwoch um 15 Uhr`
@@ -65,7 +65,7 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** the active languages are German then English
 
 #### Scenario: Recurrence in each language
-- **WHEN** the user enters `jeden Montag`, `tous les lundis`, `ogni lunedì`, `cada lunes` or `toda segunda-feira` after a title, with that language active
+- **WHEN** the user enters `jeden Montag`, `tous les lundis`, `ogni lunedì`, `cada lunes`, `toda segunda-feira` or `каждый понедельник` after a title, with that language active
 - **THEN** the rule is `every monday` in every case
 
 #### Scenario: French interval with completion
@@ -73,7 +73,7 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** the rule is `every 3 days after completion` and the title is `Changer le filtre`
 
 #### Scenario: Reminder in each language
-- **WHEN** the user enters `rappelle-moi 30 min avant`, `ricordamelo 30 minuti prima`, `recuérdame 30 minutos antes` or `lembre-me 30 minutos antes` after a timed task, with that language active
+- **WHEN** the user enters `rappelle-moi 30 min avant`, `ricordamelo 30 minuti prima`, `recuérdame 30 minutos antes`, `lembre-me 30 minutos antes` or `напомнить 30 минут заранее` after a timed task, with that language active
 - **THEN** a relative reminder with offset −30 minutes is created in every case
 
 #### Scenario: Dutch phrase
@@ -104,12 +104,32 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **WHEN** the shared vectors' Dutch rows run through the server's quick-add parser
 - **THEN** every row produces the same title, due, recurrence and reminder as the web parser
 
+#### Scenario: Russian date and time
+- **WHEN** Russian is active, today is Friday 2026-10-09 and the user enters `Позвонить врачу в следующую среду в 15:00`
+- **THEN** the task is due `{date: "2026-10-14", time: "15:00"}` with title `Позвонить врачу`
+
+#### Scenario: Russian recurrence and reminder
+- **WHEN** Russian is active and the user enters `Заменить фильтр каждые 3 дня после выполнения`, then `Встреча завтра в 10:00 напомнить 30 минут заранее`
+- **THEN** the first rule is `every 3 days after completion` with title `Заменить фильтр`, and the second task has a relative reminder with offset −30 minutes
+
+#### Scenario: Russian deadline
+- **WHEN** Russian is active and the user enters `Отправить заявление до пятницы`
+- **THEN** the task has no due date, has a deadline on the next Friday, and has title `Отправить заявление`
+
+#### Scenario: Russian words inactive
+- **WHEN** only English is active and the user enters `Купить молоко завтра`
+- **THEN** no attribute is parsed and the title is `Купить молоко завтра`
+
+#### Scenario: Same Russian result in Go
+- **WHEN** the shared vectors' Russian rows run through the server's quick-add parser
+- **THEN** every row produces the same title, due, recurrence and reminder as the web parser
+
 #### Scenario: Section token in every language
 - **WHEN** German is active and the user enters `Rechnung ablegen /Backlog` and a project has a Backlog section
 - **THEN** the title is `Rechnung ablegen`, the project and section are set, and the token behaves exactly as with English active
 
 ### Requirement: Live preview chips
-While the user types, the client SHALL show each recognised attribute (due, project, section, label, priority, estimate, recurrence, reminder) and the title as it will be saved, and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. A section token SHALL show a section chip and, when it sets a project and the line has no project chip, an implicit project chip for that project sharing the token's span; dismissing either chip SHALL keep the token as text, and the section tint SHALL win on the shared span. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
+While the user types, the client SHALL show each recognised attribute (due, project, section, label, priority, estimate, recurrence, reminder) and the title as it will be saved, and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. A section token SHALL show one section chip reading the section's name and its project's name, such as "Backlog · Home"; dismissing it SHALL keep the token as text, and the section tint SHALL colour the token. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
 
 #### Scenario: Chips appear as tokens are typed
 - **WHEN** the user has typed `Buy milk tomorrow p2`
@@ -147,16 +167,16 @@ While the user types, the client SHALL show each recognised attribute (due, proj
 - **WHEN** the user enters `Pay rent friday p1 +15m` once in Today's quick-add line, once in the command bar's Add mode opened from Today and once in the phone's sheet in Today
 - **THEN** the three tasks have the same title, due date, priority and estimate
 
-#### Scenario: Section and project chips
+#### Scenario: One section chip
 - **WHEN** the user types `File the receipts /Backlog` in the Inbox and the unique Backlog is in Home
-- **THEN** a section chip "Backlog" and a project chip "Home" are shown, the title preview reads `File the receipts`, and `/Backlog` carries the section tint
+- **THEN** one section chip reads "Backlog · Home", the title preview reads `File the receipts`, and `/Backlog` carries the section tint
 
-#### Scenario: Dismiss either shared chip
-- **WHEN** the user dismisses the section chip or the implicit project chip of that line
-- **THEN** both chips disappear, `/Backlog` stays in the title, and no section is written
+#### Scenario: Dismiss the section chip
+- **WHEN** the user dismisses the section chip of that line
+- **THEN** the chip disappears, `/Backlog` stays in the title, and no section is written
 
 ### Requirement: Deterministic and offline parsing
-Parsing SHALL be a pure function of the line, the reference date and time, the active languages, the project list, the section list and the current project (when the field has one), with no network access or randomness, so every device gets the same result. The task, its section and project, its rule and its reminders SHALL be written as one local operation set, visible at once, synced when online and converging per field like any edit; a relative reminder in it SHALL carry the firing time computed from the due date in the same set. Creating a section from the suggestions is a section operation written before the task, through the same op log, and participates in the same offline queue.
+Parsing SHALL be a pure function of the line, the reference date and time, the active languages, the project list, the section list and the current project (when the field has one), with no network access or randomness, so every device gets the same result. The task, its section and project, its rule and its reminders SHALL be written as one local operation set, visible at once, synced when online and converging per field like any edit; a relative reminder in it SHALL carry the firing time computed from the due date in the same set.
 
 #### Scenario: Offline capture
 - **WHEN** the device is offline and the user enters `Water plants tomorrow #home`
@@ -178,12 +198,8 @@ Parsing SHALL be a pure function of the line, the reference date and time, the a
 - **WHEN** the device is offline and the user enters `File the receipts /Backlog` in the project "Home"
 - **THEN** the task is created locally in "Home" and "Backlog" at once and uploads with both fields when the device reconnects
 
-#### Scenario: A section created offline comes first
-- **WHEN** the device is offline, "Backlog" does not exist, the user picks "Create section “Backlog”" and adds the task
-- **THEN** the section operation is queued before the task, both appear at once, and the remote server receives the section before the task after reconnecting
-
 ### Requirement: Token suggestions
-In every field that parses (quick add, the task panel's title, the inline title editor), typing `#` at the start of a word SHALL open a list of projects, typing `@` at the start of a word SHALL open a list of labels, and typing `/` at the start of a word SHALL open a list of sections, under the field, filtered by the text typed after the symbol and matching any word of the name regardless of case, accents and spaces. A `/` query MAY include a project part (`/Work/Bac`), which filters the sections of that project and matches the project by the same folded name, exact first and unique prefix second. Only sections whose project is among the projects the field has (the current workspace) SHALL be listed. The current project's sections SHALL rank first, then exact, name-prefix, word and project-name matches. Nested projects SHALL show their path, and a section's project path SHALL be its secondary text. Arrow keys SHALL move through the list, Enter or Tab SHALL pick, Esc SHALL close the list and keep the text, and a pointer SHALL be able to pick. Picking SHALL replace the typed token with one that resolves to exactly that item and SHALL show its chip at once. When no item has exactly the typed name, the list SHALL end with an entry to create a project or a label with that name; a section create entry SHALL appear only when the token names a project (the current project, the line's resolved `#project`, or a qualified project) and that project has no section with exactly that name, even when another project does, and SHALL create the section in that project through the op log. A project created this way SHALL be a top-level personal project created through the op log, available offline and converging like any project creation. Inside double quotes no list SHALL open.
+In every field that parses (quick add, the task panel's title, the inline title editor), typing `#` at the start of a word SHALL open a list of projects, typing `@` at the start of a word SHALL open a list of labels, and typing `/` at the start of a word SHALL open a list of sections, under the field, filtered by the text typed after the symbol and matching any word of the name regardless of case, accents and spaces. Nested projects SHALL show their path, and a section's project name SHALL be its secondary text. Arrow keys SHALL move through the list, Enter or Tab SHALL pick the highlighted entry, Esc SHALL close the list and keep the text, and a pointer SHALL be able to pick. Picking SHALL replace the typed token with one that resolves to exactly that item and SHALL show its chip at once. When no item has exactly the typed name, the list SHALL end with an entry to create a project or a label with that name. The create entry SHALL be highlighted only when the user moves to it, with ↓ from the entry before it or with a pointer: ↑ from the first entry SHALL wrap to the last project or label, typing that changes the list SHALL highlight its first entry again, and a list that holds only the create entry SHALL have nothing highlighted, so that Enter adds the task with the token left in the title and Tab leaves the list to the field. A project created this way SHALL be a top-level personal project created through the op log, available offline and converging like any project creation. The section list SHALL offer the live sections of the project the field is in or of the line's resolved `#Project`; when neither is known it SHALL offer only sections whose name is unique in the current workspace, so a picked token resolves. Only sections whose project is among the projects the field has (the current workspace) SHALL be listed. The current project's sections SHALL rank first, then exact, name-prefix and word matches. Picking a section SHALL insert a bare `/Section` that resolves to exactly that section. No section create entry SHALL be offered in this change. Inside double quotes no list SHALL open.
 
 #### Scenario: Pick a project with spaces
 - **WHEN** a project "Home renovation" exists and the user types `Paint the hall #ren` in quick add and presses Enter on the highlighted "Home renovation"
@@ -205,28 +221,40 @@ In every field that parses (quick add, the task panel's title, the inline title 
 - **WHEN** the project list is open after `#ho` and the user presses Esc
 - **THEN** the list closes, `#ho` stays in the line, and quick add is not closed
 
+#### Scenario: Up from the first entry does not reach Create
+- **WHEN** a project "ToDo" exists and the user types `Plan week #to` in quick add, presses ↑ and then Enter
+- **THEN** "ToDo" stays highlighted, the line reads `Plan week #ToDo `, and no project is created
+
+#### Scenario: Narrowing the list
+- **WHEN** projects "Tax", "Tea" and "Tennis" exist, the user types `#t`, presses ↓ twice to "Tennis" and then types `e`
+- **THEN** the list shows "Tea", "Tennis" and "Create project “te”", and "Tea" is highlighted
+
+#### Scenario: Only Create on offer
+- **WHEN** no project matches "gardn" and the user types `Rake leaves #gardn` in quick add and presses Enter
+- **THEN** nothing in the list is highlighted, the task is added with the title `Rake leaves #gardn`, and no project is created
+
+#### Scenario: Create chosen deliberately
+- **WHEN** the list shows "ToDo" and "Create project “to”" and the user presses ↓ and then Enter
+- **THEN** a top-level project "to" is created as in "Create a project offline"
+
 #### Scenario: Sections list
 - **WHEN** the current project has "Backlog" and "Doing", another project has "Backlog", and the user types `/`
-- **THEN** the current project's sections come first, each section shows its project path, and the second project's "Backlog" is listed under its own project
+- **THEN** the current project's sections come first, each section shows its project name, and the other project's "Backlog" is listed with its own project name
 
-#### Scenario: Qualified section query
-- **WHEN** projects "Work" and "Home" both have sections and the user types `/Work/Bac`
-- **THEN** only sections of "Work" whose name starts with "Bac" are listed and picking one inserts a token that resolves to that section
+#### Scenario: Pick a section
+- **WHEN** the project "Home" has "Backlog" and the user types `/Bac` in Home's quick add and picks "Backlog"
+- **THEN** the line reads `/Backlog`, its chip reads "Backlog · Home", and adding saves the task in Home's Backlog
 
-#### Scenario: Create a section with a project
-- **WHEN** the project "Home" has no section "Garden" and the user types `/Garden` in Home's quick add and picks "Create section “Garden”"
-- **THEN** the section exists in "Home" at once, the line reads `/Garden`, and the token resolves to it offline
+#### Scenario: No project, only unique names
+- **WHEN** "Backlog" is in two projects and the user opens `/` in the Inbox
+- **THEN** neither Backlog is offered, because a bare token could not resolve to one of them
 
-#### Scenario: Create section and cancel
-- **WHEN** the user picks "Create section “Garden”" in Home's quick add and then clears the line without adding a task
-- **THEN** the section remains in Home, created through the op log, and can be renamed or deleted from its heading
-
-#### Scenario: No create section without a project
-- **WHEN** the user types `/Garden` in the Inbox quick add and no project is named by the line
+#### Scenario: No Create section
+- **WHEN** the user types `/Garden` and no section "Garden" exists
 - **THEN** no "Create section" entry is offered
 
 ### Requirement: Unmatched tokens are explained
-When the caret leaves a `#token` that resolves to no project, the preview SHALL show a muted chip that says no project matches, or how many projects match when the token is ambiguous, and that the text stays in the title. Activating that chip SHALL open the project list for the token. An `@token` with no matching label SHALL show its chip as a new label. A one-segment `/token` that resolves to no section SHALL show the same kind of muted chip for sections, saying no section matches or how many do, and activating it SHALL open the section list. A multi-segment `/token` SHALL get a section chip only when its project part resolves to a live project; otherwise it SHALL stay silently in the title, so ordinary paths such as `/usr/local` are not explained. Quoted text and a dismissed token SHALL show no chip.
+When the caret leaves a `#token` that resolves to no project, the preview SHALL show a muted chip that says no project matches, or how many projects match when the token is ambiguous, and that the text stays in the title. Activating that chip SHALL open the project list for the token. An `@token` with no matching label SHALL show its chip as a new label. A `/token` that resolves to no section SHALL show the same kind of muted chip for sections, saying no section matches or how many do, and activating it SHALL open the section list. A token whose text after `/` contains `/`, and a lone `/`, SHALL stay silently in the title, so ordinary paths are not section names. Quoted text and a dismissed token SHALL show no chip.
 
 #### Scenario: Unknown project
 - **WHEN** no project starts with "gardn" and the user types `Rake leaves #gardn ` in quick add
@@ -248,16 +276,12 @@ When the caret leaves a `#token` that resolves to no project, the preview SHALL 
 - **WHEN** the Inbox line `File /done ` is typed and "Done" exists in two projects with no current project
 - **THEN** a muted chip reads "2 sections match “done”", and activating it opens both
 
-#### Scenario: A path is not explained
-- **WHEN** the user types `Open /usr/local/bin ` and no project "usr" exists
+#### Scenario: A path or lone slash is not explained
+- **WHEN** the user types `Open /usr/local/bin ` or `Plan Q3 / Q4 `
 - **THEN** the text stays in the title with no section chip
 
-#### Scenario: A project-qualified miss is explained
-- **WHEN** the user types `/Home/gardn ` and "Home" exists with no section starting with "gardn"
-- **THEN** a muted chip reads "No section “gardn” · stays in the title"
-
 ### Requirement: Parsing while editing a title
-The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite and section overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. A time typed alone (no date phrase, no time that fixes its own date such as `in 2 hours`, no recurrence and no deadline of today) SHALL keep the date the task already has, as the viewer sees it, when that date is after the viewer's logical today and not after a deadline typed in the same edit, and set only its time; the due keeps the task's time zone when it has one, and the due chip SHALL show that date before the commit. A task due on the logical today or earlier, after a deadline typed in the same edit, or with no due date, SHALL get the date quick add gives the same line: the logical today, or the first later day on which the time is still ahead, counted with the viewer's day start. A date, a day word, a relative time or a recurrence typed in the edit SHALL set the date as in quick add. A repeating task SHALL keep its current occurrence's date and its rule. A section token SHALL move the task into its section and, when it names another project, into that project, placing it last in the target section like the task panel's Section picker; a move across sharing scopes SHALL follow the existing copy path a project token takes. A recurring task's section change SHALL carry to its open records under the panel's existing series scope, as every carried field does. A section token on a task with a parent SHALL stay in the title, because a subtask follows its parent task's section. Fields of tasks the user cannot edit SHALL not parse.
+The task panel's title field and the inline title editor SHALL parse the text the user types during the current edit with the same grammar, chips, dismissal and quoting as quick add. Text that was in the title when the edit began SHALL never be parsed. On commit, every recognised attribute SHALL be applied to the task (due, deadline, start, evening, priority, estimate, recurrence, reminders and project overwrite and section overwrite; labels are added to the task's labels) and its token SHALL be removed from the title, as one undoable change that applies locally at once and converges per field like any edit. A time typed alone (no date phrase, no time that fixes its own date such as `in 2 hours`, no recurrence and no deadline of today) SHALL keep the date the task already has, as the viewer sees it, when that date is after the viewer's logical today and not after a deadline typed in the same edit, and set only its time; the due keeps the task's time zone when it has one, and the due chip SHALL show that date before the commit. A task due on the logical today or earlier, after a deadline typed in the same edit, or with no due date, SHALL get the date quick add gives the same line: the logical today, or the first later day on which the time is still ahead, counted with the viewer's day start. A date, a day word, a relative time or a recurrence typed in the edit SHALL set the date as in quick add. A repeating task SHALL keep its current occurrence's date and its rule. A section token SHALL move the task into its section, placing it last in that section like the task panel's Section picker; a move across sharing scopes SHALL follow the existing copy path a project token takes. A section token on a task with a parent SHALL stay in the title, because a subtask follows its parent task's section. A recurring task's section change SHALL carry to its open records under the panel's existing series scope, as every carried field does. Fields of tasks the user cannot edit SHALL not parse.
 
 #### Scenario: Add a date and a priority while editing
 - **WHEN** a task is titled "Call the bank" and the user appends ` tomorrow p1` in the panel title and presses Enter
@@ -323,9 +347,9 @@ The task panel's title field and the inline title editor SHALL parse the text th
 - **WHEN** a task in project "Home" is edited by appending ` /Backlog` and committed
 - **THEN** the task is in "Home"'s "Backlog" section, last in that section, the title no longer contains `/Backlog`, and the toast offers Undo for the whole change
 
-#### Scenario: Move to another project's section
-- **WHEN** a task in "Home" is edited by appending ` /Work/Backlog` and committed
-- **THEN** the task moves to "Work"'s "Backlog" section and the title no longer contains the token
+#### Scenario: A project token and a section
+- **WHEN** a task in "Home" is edited by appending ` #Work /Backlog` and committed
+- **THEN** the task moves to "Work"'s "Backlog" section and the title no longer contains either token
 
 #### Scenario: A subtask keeps the token
 - **WHEN** a subtask's title is edited by appending ` /Backlog` and committed
@@ -335,112 +359,12 @@ The task panel's title field and the inline title editor SHALL parse the text th
 - **WHEN** a recurring task's title edit sets `/Backlog` and is committed
 - **THEN** the series and every open record still holding its previous section move to "Backlog" in one undoable step
 
-### Requirement: Quick add tools on a phone
-The phone's quick-add sheet SHALL show, under the line, a row of neutral chips for the attributes the line sets, each with a control that keeps its words as text, followed by a dashed placeholder chip for the project and for the label when the line sets none; and a tool row with buttons for a date, a priority, a label, an estimate and a project, then, when the line sets a section or the project has sections, a section tool, then a Notes tool, and a send button. A tool button or a placeholder chip SHALL start that attribute's token at the end of the line (`#` for a project, `@` for a label, `/` for a section, `p` for a priority, `+` for an estimate), keeping the keyboard up and the field focused, and opening the suggestions for `#`, `@` and `/`. The date tool SHALL instead open a date picker as a bottom sheet above the keyboard, with the field keeping focus; choosing a day, and optionally a time or no time, SHALL write the date into the line as words the parser reads back as exactly that date ("tomorrow 17:00", "Fri 28 Nov"; the ISO date only where no worded form reads back), so the date chip and the saved task come from parsing exactly as a typed date does, and SHALL replace the line's existing due date rather than add a second; clearing the picker SHALL remove that date from the line. The Notes tool SHALL open the notes field of "A wrapping line and notes in quick add" and move the caret into it with the keyboard up, and SHALL show as pressed while that field is open. The send button SHALL add the task exactly as Enter does. After a task, or a confirmed pasted list, is added from the sheet, the sheet SHALL stay open with its field empty and focused, so the next task can be typed at once, and a polite status SHALL announce that the task was added; the sheet SHALL close only when the user closes it (a tap outside, a drag down, Escape or the system Back). The sheet SHALL add tasks offline through the same local operation as every quick add.
-
-#### Scenario: Start a project from the tool row
-- **WHEN** the user has typed `Buy primer` in the phone's sheet and taps the project tool
-- **THEN** the line reads `Buy primer #`, the field keeps focus with the keyboard up, and the project suggestions are open
-
-#### Scenario: Start a section from the tool row
-- **WHEN** the user has typed `File the receipts` in the phone's sheet in project "Home", which has sections, and taps the section tool
-- **THEN** the line reads `File the receipts /`, the field keeps focus with the keyboard up, and Home's sections are open
-
-#### Scenario: No section tool without a section
-- **WHEN** the user opens the phone's sheet in the Inbox or in a project without sections and the line sets none
-- **THEN** the tool row has no section tool
-
-#### Scenario: Pick a date from the tool row
-- **WHEN** the user has typed `Call the plumber` and taps the date tool, then picks tomorrow at 5pm
-- **THEN** the line reads `Call the plumber tomorrow 17:00`, the date chip shows tomorrow at 17:00, the field keeps focus with the keyboard up, and sending adds the task due then — the same as if the date had been typed
-
-#### Scenario: The picker replaces an existing date
-- **WHEN** the line already reads `Call the plumber tomorrow` and the user opens the date tool and picks next Monday
-- **THEN** the line's `tomorrow` is replaced by next Monday's words and no second date is added
-
-#### Scenario: Clear the picked date
-- **WHEN** the line reads `Call the plumber tomorrow 17:00` and the user taps Clear in the picker
-- **THEN** the line reads `Call the plumber` and no date chip is shown
-
-#### Scenario: No dead date tool
-- **WHEN** the user opens the phone's sheet
-- **THEN** the tool row offers a date tool that opens the date picker, then the priority, label, estimate and project tools, and the section tool only when the line sets a section or the project has sections; no tool only moves the caret and opens nothing
-
-#### Scenario: Chips for what is understood
-- **WHEN** a project "Home renovation" exists and the user types `Call Mia about the tiles tomorrow 5pm #HomeRenovation`
-- **THEN** the chip row shows a date chip reading tomorrow at 17:00 and a project chip "Home renovation", and a dashed "Label" placeholder
-
-#### Scenario: Section and project chips
-- **WHEN** the user types `File the receipts /Backlog` in the sheet of project "Home", which has a Backlog section
-- **THEN** the chip row shows a section chip "Backlog" and a project chip "Home", and the project placeholder is absent
-
-#### Scenario: Send offline
-- **WHEN** the device is offline and the user taps send with `Water the plants`
-- **THEN** the task appears at once in the current view with its defaults and syncs when the connection returns
-
-#### Scenario: Keep adding
-- **WHEN** the user opens the sheet in the Inbox, sends `Buy milk`, then types `Buy bread` and presses Enter
-- **THEN** both tasks are in the Inbox in that order, the sheet is still open with an empty, focused field, and it closes only on Escape or a tap outside
-
-#### Scenario: Notes from the tool row
-- **WHEN** the user types `Read the article` in the sheet, taps the Notes tool, types `https://example.com/article` and taps send
-- **THEN** the task "Read the article" is added with those notes, and the keyboard stayed up throughout
-
-### Requirement: Field buttons in quick add in a list
-While recognition is on and the window is at least 640 px wide, quick add in a list SHALL show, beside the calendar button of "A calendar in quick add on the web", a Priority, a Project and a Label button, and a Section button when the line sets a section or the project has sections. The Priority, Project or Section button for a field the line does not set, and the Label button always, SHALL start that field's token at the end of the line (`p`, `#`, `/`, `@`, after one space), keep the field focused and open the suggestions for it (the levels `p1`–`p4`, the projects, the sections, the labels), so a second label can be added; a bare token of that field already ending the line SHALL be reused rather than doubled. The Priority, Project or Section button for a field the line sets SHALL select the words that set it. A button for a field the line sets SHALL show in the default tone. Picking a suggestion SHALL write the same token as typing it, so the chips and the saved task come from parsing exactly as typed text does. A click SHALL keep the focus in the field; each button SHALL be reachable with the keyboard after the field and named by its field. Starting a priority from the palette's Priority row or the phone sheet's priority tool SHALL open the same levels. The buttons write only the line, so they have no offline or convergence behaviour of their own.
-
-#### Scenario: Pick a project
-- **WHEN** the user types `Buy primer` in a list's quick add, clicks Project and picks Home
-- **THEN** the line reads `Buy primer #Home`, the field keeps focus, and adding saves the task in Home
-
-#### Scenario: Pick a section
-- **WHEN** the user types `File the receipts` in Home's quick add, Home has sections, and the user clicks Section and picks Backlog
-- **THEN** the line reads `File the receipts /Backlog`, the field keeps focus, and adding saves the task in Home's Backlog
-
-#### Scenario: No Section button without a section
-- **WHEN** the user types `File the receipts` in the Inbox or in a project without sections
-- **THEN** no Section button is shown beside the field
-
-#### Scenario: Pick a priority
-- **WHEN** the user types `Call the bank`, clicks Priority and picks `p1`
-- **THEN** the line reads `Call the bank p1` and adding saves the task with priority 1
-
-#### Scenario: A label
-- **WHEN** the user types `Fix the bike`, clicks Label and picks errands
-- **THEN** the line reads `Fix the bike @errands` and adding saves the task with that label
-
-#### Scenario: A set project
-- **WHEN** the line reads `Buy primer #Home` and the user clicks Project
-- **THEN** `#Home` is selected in the field
-
-#### Scenario: A set section
-- **WHEN** the line reads `File the receipts /Backlog` and the user clicks Section
-- **THEN** `/Backlog` is selected in the field
-
-#### Scenario: A second label
-- **WHEN** the line reads `Fix the bike @errands`, the user clicks Label and picks home
-- **THEN** the line reads `Fix the bike @errands @home` and adding saves the task with both labels
-
-#### Scenario: A bare token is reused
-- **WHEN** the line reads `Buy primer #` and the user clicks Project
-- **THEN** the line still reads `Buy primer #` and the projects are listed
-
-#### Scenario: A bare section token is reused
-- **WHEN** the line reads `File the receipts /` and the user clicks Section
-- **THEN** the line still reads `File the receipts /` and the sections are listed
-
-#### Scenario: Recognition off
-- **WHEN** recognition is off in the quick-add settings
-- **THEN** no field button is shown beside the field
-
-## ADDED Requirements
-
 ### Requirement: Section tokens
-The quick-add line SHALL recognise `/Section` and `/Project/Section`, where the project part follows the `#project` grammar, including a nested path (`/Home/Docs/Backlog`), and the last segment names a section. Section matching SHALL ignore case, accents, spaces, `-` and `_`, SHALL prefer an exact name and then a unique prefix, and SHALL consider only live sections whose project is among the live projects the field or parser context offers (the current workspace), so a section of another workspace or an unsynced project never matches. A section whose project is archived, deleted or not yet received SHALL not match, and neither SHALL a deleted section. Duplicate exact section names inside one project SHALL resolve deterministically by section position, then creation time, then id.
+The quick-add line SHALL recognise `/Section`, where the text after `/` is a section name. A token whose text after `/` contains `/`, and a lone `/`, SHALL stay in the title, so ordinary paths and fractions are not section names. Section matching SHALL ignore case, accents, spaces, `-` and `_`, SHALL prefer an exact name and then a unique prefix, and SHALL consider only live sections whose project is among the live projects the field or parser context offers (the current workspace), so a section of another workspace or an unsynced project never matches. A section whose project is archived, deleted or not yet received SHALL not match, and neither SHALL a deleted section. Duplicate exact section names inside one project SHALL resolve deterministically by section position, then creation time, then id.
 
-The line's project SHALL be fixed by the first resolving `#Project` token or resolving qualified `/Project/Section` token. A bare `/Section` SHALL resolve after the whole line is read: within the fixed project if there is one, else within the field's current project (a project view, a section's add row, or the task being edited), else within the current workspace only when exactly one live section matches. A bare section that resolves when no project was fixed SHALL fix the project to its section's project. A bare section SHALL NOT fall back to another project when a line or field project is known; `/Project/Section` is the way to name another project. A failed token SHALL stay in the title. A later resolving project token MAY scope an earlier bare section, so `/Backlog #Work` and `#Work /Backlog` give the same task when Work has Backlog. Only one section SHALL be set per line: once a qualified section token resolves, or a bare candidate resolves, every other section token stays in the title. A qualified section token fixes its project immediately, so a bare candidate before it resolves in that project afterwards or stays in the title; a qualified section token after a resolved section stays in the title.
+The line's project SHALL be fixed by the first resolving `#Project` token. A `/Section` SHALL resolve after the whole line is read: within the fixed project if there is one, else within the field's current project (a project view, a section's add row, or the task being edited), else within the current workspace only when exactly one live section matches. A section that resolves when no project was fixed SHALL fix the project to its section's project. A section token SHALL NOT fall back to another project when a line or field project is known. A failed token SHALL stay in the title. A later resolving project token MAY scope an earlier section, so `/Backlog #Work` and `#Work /Backlog` give the same task when Work has Backlog. Only one section SHALL be set per line; every other section token stays in the title.
 
-A section token SHALL set both `section_id` and the section's `project_id` in the created task or committed edit, in one local operation batch where the task stays in its sharing scope (a cross-scope edit follows the existing copy path), and SHALL work offline and converge per field like every edit. A deleted section or a section of another project SHALL display as "No section" without another write, as `sections-and-boards` already specifies. The preview SHALL show a section chip with the section's name. When the line has no project chip and the token sets a project (from the section, the line's project token or the field's current project), the preview SHALL also show an implicit project chip for that project, sharing the token's span; dismissing either chip SHALL keep the token as text and remove both. A section token on a subtask SHALL stay in the title, because subtasks follow their parent's section. A section name containing `/` SHALL not be addressable by a token; the task panel remains the way to assign it.
+A section token SHALL set both `section_id` and the section's `project_id` in the created task or committed edit, in one local operation batch where the task stays in its sharing scope (a cross-scope edit follows the existing copy path), and SHALL work offline and converge per field like every edit. A deleted section or a section of another project SHALL display as "No section" without another write, as `sections-and-boards` already specifies. The preview SHALL show one section chip reading the section's name and its project's name, such as "Backlog · Home"; dismissing it SHALL keep the token as text. A section token on a reusable list SHALL keep the list's reuse, and a reopened item takes the typed section as `reusable-lists` specifies. A section token on a subtask SHALL stay in the title, because subtasks follow their parent's section. A section name containing `/` SHALL not be addressable by a token; the task panel remains the way to assign it.
 
 #### Scenario: A section in the current project
 - **WHEN** the user types `File the receipts /Backlog` in project "Home"'s quick add and Home has a Backlog section
@@ -452,23 +376,11 @@ A section token SHALL set both `section_id` and the section's `project_id` in th
 
 #### Scenario: A unique section with no project
 - **WHEN** the Inbox quick add has `File the receipts /Backlog` and exactly one live section in the workspace is named Backlog
-- **THEN** the task goes to that section's project and Backlog, and the preview shows both the section and its project
+- **THEN** the task goes to that section's project and Backlog, and the preview shows one chip "Backlog · Home"
 
-#### Scenario: A qualified section
-- **WHEN** the user types `File the receipts /Home/Backlog` in any quick add
-- **THEN** the task goes to Home's Backlog even when another project is open
-
-#### Scenario: A nested project path
-- **WHEN** the project "Home › Docs" has a section "Backlog" and the user types `/Home/Docs/Backlog`
-- **THEN** the token resolves to that section
-
-#### Scenario: A project token scopes a bare section in either order
+#### Scenario: A project token scopes the section in either order
 - **WHEN** the user types either `File /Backlog #Work` or `File #Work /Backlog` and Work has Backlog
 - **THEN** both lines create the task in Work's Backlog
-
-#### Scenario: First placement wins
-- **WHEN** the user types `File /Home/Backlog #Work` and both sections/projects resolve
-- **THEN** the task goes to Home's Backlog and `#Work` stays in the title
 
 #### Scenario: Ambiguous prefix is not guessed
 - **WHEN** project "Home" has "Backlog" and "Backlog archive", and the user types `/Back`
@@ -482,13 +394,13 @@ A section token SHALL set both `section_id` and the section's `project_id` in th
 - **WHEN** one project has two live sections with exactly the same name and a token names it
 - **THEN** the first by position, then creation time, then id is chosen on every device
 
-#### Scenario: Both chips, one token
+#### Scenario: One chip names the project
 - **WHEN** the user types `File /Backlog` in the Inbox and the unique Backlog is in Home
-- **THEN** the preview shows a Project chip "Home" and a Section chip "Backlog", and dismissing either keeps `/Backlog` as text
+- **THEN** the preview shows one section chip "Backlog · Home", and dismissing it keeps `/Backlog` as text
 
-#### Scenario: A path stays text
-- **WHEN** the user types `Open /usr/local/bin` and no project "usr" exists
-- **THEN** the token is not consumed and no section chip is shown
+#### Scenario: A path or lone slash stays text
+- **WHEN** the user types `Open /usr/local/bin` or `Plan Q3 / Q4`
+- **THEN** the text stays in the title, no section chip is shown and no section is written
 
 #### Scenario: Quoted and dismissed
 - **WHEN** the user quotes `"/Backlog"` or dismisses its chip

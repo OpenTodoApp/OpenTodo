@@ -31,4 +31,4 @@
 
 #### Scenario: Suggestions are discoverable
 - **WHEN** the user opens the cheat sheet and searches for `@` or `/`
-- **THEN** a quick add row says that `#`, `@` or `/` followed by a few letters suggests projects, labels or sections, that Enter or Tab picks, that `#Home/Docs` picks a sub-project, and that `/Home/Docs/Backlog` picks a section
+- **THEN** a quick add row says that `#`, `@` or `/` followed by a few letters suggests projects, labels or sections, that Enter or Tab picks, that `#Home/Docs` picks a sub-project, and that `/` picks a section
