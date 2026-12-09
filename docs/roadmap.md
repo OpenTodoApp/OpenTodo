@@ -331,7 +331,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | Planned |
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |
-| `native-chrome-ios` | The same native set on iPhone and iPad | Planned |
+| `native-chrome-ios` | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | Planned |
+| `native-today-ios` | The same native set on iPhone and iPad | Planned |
 | `watch-companion-ios` | An Apple Watch app with complications | Planned |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-default` | Native screens on by default | Planned |
