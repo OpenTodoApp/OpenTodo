@@ -29,6 +29,10 @@ A signed-in human user SHALL be able to create, rename, disable, reactivate, and
 - **WHEN** a human user account is deleted
 - **THEN** every agent account owned by that user is deleted in the same transaction, along with its tokens and memberships
 
+#### Scenario: Deactivating a human owner disables their agent accounts
+- **WHEN** an admin deactivates a human user who owns agent accounts
+- **THEN** in the same transaction every agent account owned by that user is disabled and its API tokens are deleted, so they are refused with 401 `unauthorized`, and no A2A delegation of those agents is sent; reactivating the owner does not re-enable them
+
 ### Requirement: Non-interactive authentication only
 An agent account SHALL NOT sign in via password, passkey, OIDC, password reset, or browser session. It SHALL authenticate exclusively through `agent`-scoped API tokens minted by its human owner.
 

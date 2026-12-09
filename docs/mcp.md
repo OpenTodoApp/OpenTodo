@@ -458,4 +458,5 @@ You can create dedicated, non-interactive **agent accounts** (for example, *Chor
 
 - **Membership & assignment**: an agent account can be added to workspaces and shared projects as a `member` (never `admin` or `owner`), so tasks can be assigned to it and its comments and edits appear under its own name.
 - **Capability ceiling**: an agent account can only read and write tasks and comments in shared projects it belongs to (respecting the owner's and your own write switches and **Keep away from AI assistants**). It cannot create projects or workspaces, change membership, or access settings or credentials.
+- **When its owner is deactivated**: the agent account is disabled and its tokens are deleted with the owner's; reactivating the owner leaves it disabled until they turn it back on.
 - **Hosted limits**: active agent accounts count toward a hosted tenant's member limit; disabling an agent account immediately revokes its tokens and frees the seat. Self-hosted servers have no member limit.
