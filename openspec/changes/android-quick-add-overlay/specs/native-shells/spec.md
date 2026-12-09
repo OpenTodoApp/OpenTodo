@@ -1,0 +1,25 @@
+## ADDED Requirements
+
+### Requirement: Android quick capture over the current screen
+
+The Android shell SHALL open an internal translucent activity for a Quick Add widget or launcher shortcut, display the existing native quick-add sheet after receiving an unlocked preview, and return to the previous task on dismissal or a successful local save.
+
+#### Scenario: Capture from the launcher
+- **WHEN** a signed-in person opens the Quick Add widget or shortcut and the web engine supports native quick add
+- **THEN** the panel uses the quick-add preview and intent, and a locally accepted addition closes the panel even when offline
+
+#### Scenario: Save fails
+- **WHEN** the engine rejects a save
+- **THEN** the draft remains available for correction or retry
+
+#### Scenario: Open the full app
+- **WHEN** the person chooses More options or the preview is unavailable
+- **THEN** the full app receives the current line or the original unresolved launch link
+
+#### Scenario: Account unavailable
+- **WHEN** the engine requires unlocking or signing in
+- **THEN** the full app handles authentication and the capture activity keeps no persisted draft
+
+#### Scenario: Dismiss without saving
+- **WHEN** the person dismisses the sheet
+- **THEN** the shell returns to the previous task and releases any web engine created for the panel
