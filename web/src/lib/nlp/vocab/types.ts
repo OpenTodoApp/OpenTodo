@@ -130,6 +130,10 @@ export interface Vocabulary {
   dottedIntervalCounts?: boolean
   /** A weekday may directly follow a week interval, without an "on" word. */
   bareWeekdaysAfterWeeks?: boolean
+  /** Languages that write recurring days of the month as bare cardinals ("chaque 15", "todo dia 15"). */
+  cardinalMonthDays?: boolean
+  /** Words directly following a day-of-month number ("15-го числа", "15. datumā"). */
+  monthDayAfter?: string[]
   /**
    * Connectors directly before a recurrence phrase, removed with it ("and repeat",
    * "repeating", "and then", D4). Read only when a rule follows: "Repeat the test" keeps its words.

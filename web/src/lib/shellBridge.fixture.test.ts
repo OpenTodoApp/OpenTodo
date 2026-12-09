@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, openAlarmSettings, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
@@ -466,7 +466,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'push']
   const called: string[] = []
@@ -588,6 +588,30 @@ function scrollTop() {
     capability: 'scroll-top' satisfies ShellCapability,
     event: SCROLL_TOP_EVENT,
     script: `window.dispatchEvent(new CustomEvent('${SCROLL_TOP_EVENT}'))`,
+  }
+}
+
+/**
+ * android-back-opens-sidebar: the script the Android shell runs on Back at its first screen and
+ * what it answers, run here against the real listener: "true" when the page took Back (the shell
+ * stays), "false" when it declined or nothing listens (an older page, a shell without the
+ * capability): the shell then leaves as before, also when no answer comes within waitMs.
+ */
+function rootBack() {
+  const script = `!window.dispatchEvent(new CustomEvent('${ROOT_BACK_EVENT}', { cancelable: true }))`
+  const run = () => String((0, eval)(script) as boolean)
+  const answer = (caps: ShellCapability[], take: boolean) => {
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities: caps }
+    const stop = onRootBack(() => take)
+    try { return run() } finally { stop(); delete window.opentodoShell }
+  }
+  return {
+    description: 'Back on the first screen (android-back-opens-sidebar): a shell that lists the capability runs the script instead of leaving at once. The answer is the string evaluateJavascript returns: handled means the page took Back (it opened the drawer) and the app stays; anything else (declined, nothing listening, no answer within waitMs) means the app goes to the background as before.',
+    capability: 'root-back' satisfies ShellCapability,
+    event: ROOT_BACK_EVENT,
+    script,
+    waitMs: 500,
+    answers: { handled: answer(['root-back'], true), declined: answer(['root-back'], false), withoutCapability: answer([], true), nothingListens: run() },
   }
 }
 
@@ -825,7 +849,7 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
-    const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
+    const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })

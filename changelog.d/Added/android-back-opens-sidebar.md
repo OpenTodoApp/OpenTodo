@@ -1,0 +1,1 @@
+- **Back on the Android app's first screen opens the sidebar.** Back again, with that sidebar open, leaves the app; a sidebar opened with the menu button still closes with Back, and on a tablet Back leaves as before. Requested in GitHub issue 2146.

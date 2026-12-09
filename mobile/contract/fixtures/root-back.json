@@ -1,0 +1,13 @@
+{
+  "description": "Back on the first screen (android-back-opens-sidebar): a shell that lists the capability runs the script instead of leaving at once. The answer is the string evaluateJavascript returns: handled means the page took Back (it opened the drawer) and the app stays; anything else (declined, nothing listening, no answer within waitMs) means the app goes to the background as before.",
+  "capability": "root-back",
+  "event": "opentodo:root-back",
+  "script": "!window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))",
+  "waitMs": 500,
+  "answers": {
+    "handled": "true",
+    "declined": "false",
+    "withoutCapability": "false",
+    "nothingListens": "false"
+  }
+}
