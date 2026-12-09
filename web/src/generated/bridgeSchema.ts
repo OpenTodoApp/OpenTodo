@@ -1561,7 +1561,8 @@ export const DEFS: Record<string, Node> = {
       "quick-add-notification",
       "badge",
       "surfaces",
-      "frame"
+      "frame",
+      "root-back"
     ],
     "x-since": 0
   },

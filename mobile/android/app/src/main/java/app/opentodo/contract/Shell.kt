@@ -32,6 +32,7 @@ enum class ShellCapability(val wire: String) {
     BADGE("badge"),
     SURFACES("surfaces"),
     FRAME("frame"),
+    ROOT_BACK("root-back"),
     ;
 
     companion object {
