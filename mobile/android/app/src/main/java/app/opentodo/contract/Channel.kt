@@ -409,6 +409,7 @@ data class ShellTaskIntent(
     val after: String? = null,
     val sheet: ShellSheet? = null,
     val view: String? = null,
+    val layout: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("action", action)
@@ -422,6 +423,7 @@ data class ShellTaskIntent(
         after?.let { put("after", it) }
         sheet?.let { put("sheet", it.wire) }
         view?.let { put("view", it) }
+        layout?.let { put("layout", it) }
     }
 
     companion object {
@@ -438,6 +440,7 @@ data class ShellTaskIntent(
             after = o.opt("after")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.after", 0, 200) },
             sheet = o.opt("sheet")?.takeIf { it != JSONObject.NULL }?.let { ShellSheet.fromWire(ContractJson.str(it, "ShellTaskIntent.sheet")) },
             view = o.opt("view")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.view", 0, 40) },
+            layout = o.opt("layout")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.layout", 0, 20) },
         )
 
         fun parse(json: String): ShellTaskIntent = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellTaskIntent"))
@@ -527,6 +530,7 @@ data class ShellRowView(
     val priority: Long,
     val depth: Long? = null,
     val contextual: Boolean? = null,
+    val fold: ShellRowFold? = null,
     val facts: List<ShellRowFact>,
     val actions: List<ShellRowAction>,
     val route: String,
@@ -539,6 +543,7 @@ data class ShellRowView(
         put("priority", priority)
         depth?.let { put("depth", it) }
         contextual?.let { put("contextual", it) }
+        fold?.let { put("fold", it.toJson()) }
         put("facts", org.json.JSONArray().also { a -> facts.forEach { a.put(it.toJson()) } })
         put("actions", org.json.JSONArray().also { a -> actions.forEach { a.put(it.toJson()) } })
         put("route", route)
@@ -554,6 +559,7 @@ data class ShellRowView(
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellRowView.priority"), "ShellRowView.priority"),
             depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellRowView.depth") },
             contextual = o.opt("contextual")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.contextual") },
+            fold = o.opt("fold")?.takeIf { it != JSONObject.NULL }?.let { ShellRowFold.fromJson(ContractJson.obj(it, "ShellRowView.fold")) },
             facts = ContractJson.list(ContractJson.need(o, "facts", "ShellRowView.facts"), "ShellRowView.facts", 5) { v, a -> ShellRowFact.fromJson(ContractJson.obj(v, a)) },
             actions = ContractJson.list(ContractJson.need(o, "actions", "ShellRowView.actions"), "ShellRowView.actions", 12) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) },
             route = ContractJson.str(ContractJson.need(o, "route", "ShellRowView.route"), "ShellRowView.route", 0, 2000),
@@ -561,6 +567,27 @@ data class ShellRowView(
         )
 
         fun parse(json: String): ShellRowView = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellRowView"))
+    }
+}
+
+/** A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name; its tap sends `fold-row`. */
+data class ShellRowFold(
+    val open: Boolean,
+    val label: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("open", open)
+        put("label", label)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellRowFold = ShellRowFold(
+            open = ContractJson.bool(ContractJson.need(o, "open", "ShellRowFold.open"), "ShellRowFold.open"),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellRowFold.label"), "ShellRowFold.label", 0, 100),
+        )
+
+        fun parse(json: String): ShellRowFold = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellRowFold"))
     }
 }
 
@@ -579,6 +606,7 @@ data class ShellListSection(
     val tone: ShellListTone? = null,
     val hint: String? = null,
     val events: List<ShellListEvent>? = null,
+    val add: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -594,6 +622,7 @@ data class ShellListSection(
         tone?.let { put("tone", it.wire) }
         hint?.let { put("hint", it) }
         events?.let { put("events", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        add?.let { put("add", it) }
     }
 
     companion object {
@@ -612,6 +641,7 @@ data class ShellListSection(
             tone = o.opt("tone")?.takeIf { it != JSONObject.NULL }?.let { ShellListTone.fromWire(ContractJson.str(it, "ShellListSection.tone")) },
             hint = o.opt("hint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.hint", 0, 300) },
             events = o.opt("events")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.events", 6) { v, a -> ShellListEvent.fromJson(ContractJson.obj(v, a)) } },
+            add = o.opt("add")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.add", 0, 300) },
         )
 
         fun parse(json: String): ShellListSection = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListSection"))
@@ -780,6 +810,8 @@ data class ShellListView(
     val hue: String? = null,
     val strip: List<ShellListStripDay>? = null,
     val native: Boolean? = null,
+    val primary: ShellListButton? = null,
+    val mark: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("view", view)
@@ -795,6 +827,8 @@ data class ShellListView(
         hue?.let { put("hue", it) }
         strip?.let { put("strip", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         native?.let { put("native", it) }
+        primary?.let { put("primary", it.toJson()) }
+        mark?.let { put("mark", it) }
     }
 
     companion object {
@@ -813,9 +847,35 @@ data class ShellListView(
             hue = o.opt("hue")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListView.hue", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
             strip = o.opt("strip")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListView.strip", 7) { v, a -> ShellListStripDay.fromJson(ContractJson.obj(v, a)) } },
             native = o.opt("native")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListView.native") },
+            primary = o.opt("primary")?.takeIf { it != JSONObject.NULL }?.let { ShellListButton.fromJson(ContractJson.obj(it, "ShellListView.primary")) },
+            mark = o.opt("mark")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListView.mark", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
         )
 
         fun parse(json: String): ShellListView = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListView"))
+    }
+}
+
+/** The header's button before its menu (native-lists-polish D1, the Inbox's Process): its label, its icon and the route it opens. */
+data class ShellListButton(
+    val label: String,
+    val icon: String? = null,
+    val route: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("label", label)
+        icon?.let { put("icon", it) }
+        put("route", route)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellListButton = ShellListButton(
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellListButton.label"), "ShellListButton.label", 0, 60),
+            icon = o.opt("icon")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListButton.icon", 0, 60) },
+            route = ContractJson.str(ContractJson.need(o, "route", "ShellListButton.route"), "ShellListButton.route", 1, 2000),
+        )
+
+        fun parse(json: String): ShellListButton = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListButton"))
     }
 }
 
@@ -915,12 +975,14 @@ data class ShellQuickAddLine(
     val caret: Long? = null,
     val route: String,
     val dismissed: List<ShellQuickAddRange>? = null,
+    val section: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("text", text)
         caret?.let { put("caret", it) }
         put("route", route)
         dismissed?.let { put("dismissed", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        section?.let { put("section", it) }
     }
 
     companion object {
@@ -930,6 +992,7 @@ data class ShellQuickAddLine(
             caret = o.opt("caret")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellQuickAddLine.caret") },
             route = ContractJson.str(ContractJson.need(o, "route", "ShellQuickAddLine.route"), "ShellQuickAddLine.route", 1, 2000),
             dismissed = o.opt("dismissed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddLine.dismissed", 50) { v, a -> ShellQuickAddRange.fromJson(ContractJson.obj(v, a)) } },
+            section = o.opt("section")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddLine.section", 0, 200) },
         )
 
         fun parse(json: String): ShellQuickAddLine = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddLine"))
@@ -941,11 +1004,13 @@ data class ShellQuickAddSpan(
     val start: Long,
     val end: Long,
     val kind: String,
+    val color: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("start", start)
         put("end", end)
         put("kind", kind)
+        color?.let { put("color", it) }
     }
 
     companion object {
@@ -954,6 +1019,7 @@ data class ShellQuickAddSpan(
             start = ContractJson.long(ContractJson.need(o, "start", "ShellQuickAddSpan.start"), "ShellQuickAddSpan.start"),
             end = ContractJson.long(ContractJson.need(o, "end", "ShellQuickAddSpan.end"), "ShellQuickAddSpan.end"),
             kind = ContractJson.str(ContractJson.need(o, "kind", "ShellQuickAddSpan.kind"), "ShellQuickAddSpan.kind", 0, 20),
+            color = o.opt("color")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddSpan.color", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
         )
 
         fun parse(json: String): ShellQuickAddSpan = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddSpan"))
@@ -1133,6 +1199,27 @@ data class ShellQuickAddWords(
     }
 }
 
+/** A dashed chip under the field: the tool it opens and its words. */
+data class ShellQuickAddPlaceholder(
+    val tool: ShellQuickAddToolId,
+    val label: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("tool", tool.wire)
+        put("label", label)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddPlaceholder = ShellQuickAddPlaceholder(
+            tool = ShellQuickAddToolId.parse(ContractJson.need(o, "tool", "ShellQuickAddPlaceholder.tool"), "ShellQuickAddPlaceholder.tool"),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellQuickAddPlaceholder.label"), "ShellQuickAddPlaceholder.label", 0, 60),
+        )
+
+        fun parse(json: String): ShellQuickAddPlaceholder = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPlaceholder"))
+    }
+}
+
 /** The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead. */
 data class ShellQuickAddPreview(
     val parsing: Boolean,
@@ -1143,6 +1230,7 @@ data class ShellQuickAddPreview(
     val dates: List<ShellQuickAddOption>,
     val tools: List<ShellQuickAddTool>,
     val words: ShellQuickAddWords,
+    val placeholders: List<ShellQuickAddPlaceholder>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("parsing", parsing)
@@ -1153,6 +1241,7 @@ data class ShellQuickAddPreview(
         put("dates", org.json.JSONArray().also { a -> dates.forEach { a.put(it.toJson()) } })
         put("tools", org.json.JSONArray().also { a -> tools.forEach { a.put(it.toJson()) } })
         put("words", words.toJson())
+        placeholders?.let { put("placeholders", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
     }
 
     companion object {
@@ -1166,6 +1255,7 @@ data class ShellQuickAddPreview(
             dates = ContractJson.list(ContractJson.need(o, "dates", "ShellQuickAddPreview.dates"), "ShellQuickAddPreview.dates", 6) { v, a -> ShellQuickAddOption.fromJson(ContractJson.obj(v, a)) },
             tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 4) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
             words = ShellQuickAddWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellQuickAddPreview.words"), "ShellQuickAddPreview.words")),
+            placeholders = o.opt("placeholders")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddPreview.placeholders", 4) { v, a -> ShellQuickAddPlaceholder.fromJson(ContractJson.obj(v, a)) } },
         )
 
         fun parse(json: String): ShellQuickAddPreview = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPreview"))

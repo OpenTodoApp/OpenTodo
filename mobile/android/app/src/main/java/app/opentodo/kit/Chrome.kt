@@ -17,6 +17,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -109,10 +111,15 @@ fun PageGlow(modifier: Modifier = Modifier, hue: Color? = null) {
  * 16 dp gutter. A screen frosts [PageHeader] once it has scrolled past it (`Gestures.Header.barShown`).
  */
 @Composable
-fun PageTitle(title: String, modifier: Modifier = Modifier, lead: String? = null) {
+fun PageTitle(title: String, modifier: Modifier = Modifier, lead: String? = null, mark: Color? = null) {
     val kit = Kit.current
     Column(modifier.fillMaxWidth().padding(start = (Tokens.Space.PAGE_GUTTER + 4).dp, end = Tokens.Space.PAGE_GUTTER.dp, top = 4.dp, bottom = 16.dp)) {
-        BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.DISPLAY, "textStrong"))
+        if (mark == null) BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.DISPLAY, "textStrong"))
+        // A project's dot before its name, as the phone's header leads with its mark (native-lists-polish D3).
+        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(12.dp).background(mark, CircleShape))
+            BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.DISPLAY, "textStrong"))
+        }
         if (lead != null) BasicText(lead, Modifier.padding(top = 2.dp), style = kit.text(Tokens.Type.PROSE, "muted"))
     }
 }

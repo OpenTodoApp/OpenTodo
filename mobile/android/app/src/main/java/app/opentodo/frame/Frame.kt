@@ -152,6 +152,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // A sheet of the native list covers the tab bar, as the page's own sheets do (3.2).
         s.menuChanged = { showChrome() }
         s.pageWanted = { peek = s.route; showToday() }
+        // A section's "+": the native sheet over this list, for that section (native-lists-polish D4).
+        s.addWanted = { section -> if (channel() != null) openQuickAdd(s.route ?: "/today", section) }
     }
 
     /** The surface of the list at [route], made (and attached) on first use; the least recent beyond [LISTS] go. */
@@ -399,9 +401,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         openQuickAdd("/")
     }
 
-    private fun openQuickAdd(route: String) {
+    private fun openQuickAdd(route: String, section: String? = null) {
         current?.closeMenu()
-        quickAdd.open(route)
+        quickAdd.open(route, section)
     }
 
     private fun intent(name: String) {

@@ -10,6 +10,10 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -109,14 +113,14 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     val barShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 120 } }
     // Read so a change of the overlay draws again.
     val revision = surface.revision
-    val items = remember(view, revision, surface.opened, surface.closed, surface.order) {
-        view?.let { ListModel.items(it, surface.opened, surface.closed, surface.order) { id, s -> surface.hides(id, s) } } ?: emptyList()
+    val items = remember(view, revision, surface.opened, surface.closed, surface.order, surface.rowFolds) {
+        view?.let { ListModel.items(it, surface.opened, surface.closed, surface.order, surface.rowFolds) { id, s -> surface.hides(id, s) } } ?: emptyList()
     }
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp)) {
-                item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle) }
+                item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle, mark = hueColor(view?.mark)) }
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
@@ -138,6 +142,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             onToggle = { surface.toggle(item.section.id, folded = item.section.folded == true, open = item.open) },
                             onAction = { item.section.actions?.firstOrNull()?.let { surface.act(it) } },
                             onMenu = { surface.openMenu(ListMenu.Section(item.section)) },
+                            onAdd = item.section.add?.let { { surface.addWanted(item.section.id) } },
                         )
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
                         is ListItem.Row -> SwipeRow(
@@ -151,6 +156,8 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             onLift = { haptic("selection") },
                             onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
                             reorderable = item.reorderable,
+                            open = item.open,
+                            onFold = { surface.foldRow(item.row) },
                             onDrop = { steps ->
                                 val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
                                 ListModel.moved(ids, item.row.id, steps)?.let { next ->
@@ -168,6 +175,8 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
         PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
             view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
         }, trailing = {
+            // The header's own action before its menu: the Inbox's Process (native-lists-polish D1).
+            view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
             if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
         })
         surface.toast?.let { t ->
@@ -225,6 +234,8 @@ private fun SwipeRow(
     reorderable: Boolean,
     onDrop: (Int) -> Unit,
     onLift: () -> Unit,
+    open: Boolean? = null,
+    onFold: () -> Unit = {},
 ) {
     val kit = Kit.current
     val reduced = rememberReducedMotion()
@@ -312,7 +323,10 @@ private fun SwipeRow(
             // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(start = indent)) {
-            TaskRow(remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() })
+            TaskRow(
+                remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() },
+                trailing = if (open != null) ({ FoldButton(open, row.fold?.label ?: "", onFold) }) else null,
+            )
         }
     }
 }
@@ -382,6 +396,38 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { BasicText("•••", style = kit.text(Tokens.Type.META, "muted")) }
+}
+
+/** The header's own action (the Inbox's Process): a quiet pill with the web phone bar's icon and word. */
+@Composable
+private fun PrimaryButton(label: String, onClick: () -> Unit) {
+    val kit = Kit.current
+    Row(
+        Modifier.heightIn(min = Tokens.Size.HIT_TARGET.dp).padding(vertical = 6.dp).clip(CircleShape).background(kit.color("raised"))
+            .border(1.dp, kit.color("border"), CircleShape)
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        GlyphIcon(Glyph.INBOX, kit.color("text"), Modifier.size(16.dp))
+        BasicText(label, style = kit.text(Tokens.Type.META, "text").copy(fontWeight = FontWeight.Medium), maxLines = 1)
+    }
+}
+
+/** A parent's chevron (PhoneRow's fold): down while its subtasks show, right while folded; its name says what a tap does. */
+@Composable
+private fun FoldButton(open: Boolean, label: String, onClick: () -> Unit) {
+    val kit = Kit.current
+    Box(
+        Modifier.size(width = 44.dp, height = Tokens.Size.HIT_TARGET.dp).clip(CircleShape)
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = label
+                if (open) collapse { onClick(); true } else expand { onClick(); true }
+            },
+        contentAlignment = Alignment.Center,
+    ) { Chevron(kit.color("muted"), Modifier.size(14.dp).rotate(if (open) 90f else 0f)) }
 }
 
 /** A list of actions in a sheet: the hold menu and the header's menu. Destructive ones in the danger colour. */

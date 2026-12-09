@@ -56,13 +56,15 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
       add: async ({ line, lines, open }) => {
         if (locked) return { error: 'locked' }
         const route = parseRoute(line.route)
+        // A section's "+": the `list` view's section id (`section:<id>`, "No section" without one).
+        const section = line.section === undefined ? undefined : line.section.replace(/^section:/, '') || null
         // More options: the web sheet with the line as typed (D3).
         if (open) {
           setQuickAddPrefill(line.text, dismissedSpans(line))
           return requestQuickAddSheet() ? { status: 'applied' } : { error: 'not-found', message: 'no quick-add sheet' }
         }
         if (lines && lines.length > 0) {
-          const added = await addLines(await pastedInputs(lines, contextOf(line), labels), route, userId)
+          const added = await addLines(await pastedInputs(lines, contextOf(line), labels), route, userId, section)
           return { status: status(), ...(added?.undoId ? { undo: added.undoId } : {}), ...(added ? { message: added.label } : {}) }
         }
         const text = line.text.trim()
@@ -70,7 +72,7 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
         // Only attributes so far, or nothing: the web sheet waits for a title too.
         if (!text || (parsed && !parsed.title)) return { error: 'invalid', message: 'no title' }
         const input = parsed ? await toTaskInput(parsed, { labels, createLabel: createLabelByName }) : { title: text }
-        const undo = await addLine(input, route, userId)
+        const undo = await addLine(input, route, userId, section)
         return { status: status(), ...(undo ? { undo } : {}), message: t('Added') }
       },
     }

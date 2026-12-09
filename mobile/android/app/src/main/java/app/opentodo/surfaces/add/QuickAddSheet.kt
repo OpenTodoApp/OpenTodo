@@ -26,6 +26,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,9 +86,9 @@ import app.opentodo.kit.UndoToast
 @Composable
 fun QuickAddSheet(s: QuickAddSurface) {
     if (!s.shown) return
-    val kit = Kit.current
-    val p = s.preview
-    val words = p?.words
+    // The sheet reads only what changes it; the field, the chips and the tools each read their own
+    // part, so a keystroke redraws the field alone (native-lists-polish D8).
+    val words by remember(s) { derivedStateOf { s.preview?.words } }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) {
@@ -104,56 +106,86 @@ fun QuickAddSheet(s: QuickAddSurface) {
                     )
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
-                val prose = kit.text(Tokens.Type.PROSE, "textStrong")
-                if (s.value.text.isEmpty()) BasicText(words?.placeholder ?: "", style = kit.text(Tokens.Type.PROSE, "faint"))
-                BasicTextField(
-                    s.value, s::edit,
-                    Modifier.fillMaxWidth().focusRequester(focus).testTag(FIELD)
-                        // A hardware Enter sends, as the keyboard's Send does; Shift+Enter is a new line.
-                        .onPreviewKeyEvent { e ->
-                            val enter = e.key == Key.Enter || e.key == Key.NumPadEnter
-                            if (enter && !e.isShiftPressed) { if (e.type == KeyEventType.KeyDown) s.send(); true } else false
-                        }
-                        // The placeholder names the empty field; with text, the text speaks for itself.
-                        .semantics { if (s.value.text.isEmpty()) words?.placeholder?.let { contentDescription = it } },
-                    textStyle = prose,
-                    cursorBrush = SolidColor(kit.color("accent")),
-                    visualTransformation = Tint(s.spans, kit.color("accentSoft")),
-                    maxLines = 6,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { s.send() }),
-                )
-            }
-            if (p != null && p.parsing) Chips(s)
+            Field(s, words?.placeholder, focus)
+            Chips(s)
             Tools(s)
         }
     }
     s.tool?.let { t -> ToolSheet(t, onDismiss = s::closeTool, onPick = s::pick) }
 }
 
-/** The recognised words behind a soft accent; the text stays as typed. */
-private class Tint(private val spans: List<ShellQuickAddSpan>, private val color: Color) : VisualTransformation {
+/** The line, its recognised words tinted; the one part a keystroke redraws. */
+@Composable
+private fun Field(s: QuickAddSurface, placeholder: String?, focus: FocusRequester) {
+    val kit = Kit.current
+    val value = s.value
+    val spans = s.spans
+    val fallback = kit.color("accentSoft")
+    val strength = if (kit.dark) Tint.DARK else Tint.LIGHT
+    val tint = remember(spans, fallback, strength) { Tint(spans, fallback, strength) }
+    val prose = kit.text(Tokens.Type.PROSE, "textStrong")
+    val cursor = remember(kit) { SolidColor(kit.color("accent")) }
+    val options = remember { KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send) }
+    val actions = remember(s) { KeyboardActions(onSend = { s.send() }) }
+    val empty = value.text.isEmpty()
+    Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
+        if (empty) BasicText(placeholder ?: "", style = kit.text(Tokens.Type.PROSE, "faint"))
+        BasicTextField(
+            value, s::edit,
+            Modifier.fillMaxWidth().focusRequester(focus).testTag(FIELD)
+                // A hardware Enter sends, as the keyboard's Send does; Shift+Enter is a new line.
+                .onPreviewKeyEvent { e ->
+                    val enter = e.key == Key.Enter || e.key == Key.NumPadEnter
+                    if (enter && !e.isShiftPressed) { if (e.type == KeyEventType.KeyDown) s.send(); true } else false
+                }
+                // The placeholder names the empty field; with text, the text speaks for itself.
+                .semantics { if (empty) placeholder?.let { contentDescription = it } },
+            textStyle = prose,
+            cursorBrush = cursor,
+            visualTransformation = tint,
+            maxLines = 6,
+            keyboardOptions = options,
+            keyboardActions = actions,
+        )
+    }
+}
+
+/**
+ * The recognised words, each behind its chip's colour at the web's soft strength (QuickAddTint's
+ * `--hue-soft`; native-lists-polish D7), or the soft accent where the web app sent none. The text
+ * stays as typed.
+ */
+private class Tint(private val spans: List<ShellQuickAddSpan>, private val fallback: Color, private val strength: Float) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val tinted = AnnotatedString.Builder(text).apply {
             for (sp in spans) {
                 val a = sp.start.toInt()
                 val b = sp.end.toInt()
+                val color = sp.color?.let { hex -> parsed(hex)?.copy(alpha = strength) } ?: fallback
                 if (a in 0 until b && b <= text.length) addStyle(SpanStyle(background = color), a, b)
             }
         }.toAnnotatedString()
         return TransformedText(tinted, OffsetMapping.Identity)
     }
 
-    override fun equals(other: Any?) = other is Tint && other.spans == spans && other.color == color
-    override fun hashCode() = spans.hashCode() * 31 + color.hashCode()
+    override fun equals(other: Any?) = other is Tint && other.spans == spans && other.fallback == fallback && other.strength == strength
+    override fun hashCode() = (spans.hashCode() * 31 + fallback.hashCode()) * 31 + strength.hashCode()
+
+    companion object {
+        /** The soft step's strength over the canvas, light and dark. */
+        const val LIGHT = 0.16f
+        const val DARK = 0.30f
+        private fun parsed(hex: String): Color? = try { Color(android.graphics.Color.parseColor(hex)) } catch (e: IllegalArgumentException) { null }
+    }
 }
 
 /** The chips, the misses and, on a line without a date, the dashed dates; one row that scrolls sideways. */
 @Composable
 private fun Chips(s: QuickAddSurface) {
     val p = s.preview ?: return
-    if (p.chips.isEmpty() && p.unmatched.isEmpty() && p.dates.isEmpty()) return
+    if (!p.parsing) return
+    val placeholders = p.placeholders.orEmpty()
+    if (p.chips.isEmpty() && p.unmatched.isEmpty() && p.dates.isEmpty() && placeholders.isEmpty()) return
     val kit = Kit.current
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(bottom = 10.dp)
@@ -168,6 +200,15 @@ private fun Chips(s: QuickAddSurface) {
         }
         // The Date tool offers the same days: the dashed chips are a shortcut, not read out.
         for (d in p.dates) DashedDate(d) { s.date(d) }
+        // What the line does not name yet: each opens its tool, as SheetBar's dashed chips do (D7). The tool row says the same, so not read out.
+        for (ph in placeholders) {
+            val tool = p.tools.firstOrNull { it.id == ph.tool } ?: continue
+            val kit = Kit.current
+            Dashed(Modifier.clickable(remember { MutableInteractionSource() }, kit.ripple) { s.openTool(tool) }.clearAndSetSemantics {}) {
+                GlyphIcon(glyphOf(ph.tool), kit.color("faint"), Modifier.size(14.dp))
+                BasicText(ph.label, style = kit.text(Tokens.Type.BODY, "faint"), maxLines = 1)
+            }
+        }
     }
 }
 
@@ -267,18 +308,20 @@ private fun Tools(s: QuickAddSurface) {
 @Composable
 private fun ToolButton(t: ShellQuickAddTool, onClick: () -> Unit) {
     val kit = Kit.current
-    val glyph = when (t.id) {
-        ShellQuickAddToolId.DATE -> Glyph.CALENDAR
-        ShellQuickAddToolId.PRIORITY -> Glyph.FLAG
-        ShellQuickAddToolId.PROJECT -> Glyph.FOLDER
-        ShellQuickAddToolId.LABEL -> Glyph.TAG
-    }
+    val glyph = glyphOf(t.id)
     Box(
         Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = t.label },
         contentAlignment = Alignment.Center,
     ) { GlyphIcon(glyph, kit.color("muted"), Modifier.size(20.dp)) }
+}
+
+private fun glyphOf(id: ShellQuickAddToolId): Glyph = when (id) {
+    ShellQuickAddToolId.DATE -> Glyph.CALENDAR
+    ShellQuickAddToolId.PRIORITY -> Glyph.FLAG
+    ShellQuickAddToolId.PROJECT -> Glyph.FOLDER
+    ShellQuickAddToolId.LABEL -> Glyph.TAG
 }
 
 /** A tool's options in a sheet over the quick-add sheet: a project's or a label's colour beside it. */

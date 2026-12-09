@@ -7,6 +7,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, setMeta } from '../../lib/db'
 import { createProject, resetDeviceId } from '../../lib/ops'
+import { createSection } from '../../lib/sections'
 import { render, waitFor } from '../../ui/test-utils'
 import { ShellChannelGate } from '../ShellChannelGate'
 import { parse } from '../../lib/nlp'
@@ -84,6 +85,29 @@ describe('the quick-add view and intent', () => {
     const plain = await ask('Water the plants')
     expect(plain.dates.map((d) => d.id)).toEqual(['today', 'tomorrow', 'next-week'])
     expect(plain.dates[1].line).toBe('Water the plants tomorrow')
+    // Each span in its chip's colour; the dashed Project and Label chips while the line has neither (native-lists-polish D7).
+    const colour = (kind: string) => view.spans.find((s) => s.kind === kind)?.color
+    expect(colour('due')).toMatch(/^#[0-9a-f]{6}$/i)
+    expect(colour('priority')).toMatch(/^#[0-9a-f]{6}$/i)
+    expect(colour('due')).not.toBe(colour('priority'))
+    expect(view.placeholders?.map((p) => p.tool)).toEqual(['label'])
+    expect(plain.placeholders?.map((p) => p.tool)).toEqual(['project', 'label'])
+  })
+
+  it('adds a section’s task to that section, unless the line names another project', async () => {
+    const home = await createProject({ name: 'Home' })
+    await createProject({ name: 'Work' })
+    const errands = await createSection(home, 'Errands')
+    asShell()
+    await open()
+    const route = `/project/${home}`
+    await add({ line: { text: 'Buy stamps', caret: 10, route, section: `section:${errands}` } })
+    await add({ line: { text: 'Send the form #Work', caret: 19, route, section: `section:${errands}` } })
+    await add({ line: { text: 'Water the plants', caret: 16, route, section: 'section:' } })
+    const byTitle = async (title: string) => (await db.tasks.toArray()).find((t) => t.title === title)!
+    expect(await byTitle('Buy stamps')).toMatchObject({ project_id: home, section_id: errands })
+    expect((await byTitle('Send the form')).section_id ?? null).toBeNull()
+    expect((await byTitle('Water the plants')).section_id ?? null).toBeNull()
   })
 
   it('keeps a dismissed chip as words, adds with the list’s defaults, and refuses an empty title', async () => {

@@ -16,10 +16,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 /**
  * The few line icons the native screens draw beside the web app's words, on the web icons'
  * 24-unit grid with their 2-unit stroke: repeat, list-checks (subtasks), sun and moon, and the
- * quick-add sheet's calendar, folder, tag, flag, arrow-up, x and more (three dots). Decorative: the words beside
+ * quick-add sheet's calendar, folder, tag, flag, arrow-up, x and more (three dots), and the lists' plus
+ * (a section's add) and inbox (Process). Decorative: the words beside
  * them, or the button's own label, carry the meaning.
  */
-enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, FOLDER, TAG, FLAG, ARROW_UP, X, MORE }
+enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, FOLDER, TAG, FLAG, ARROW_UP, X, MORE, PLUS, INBOX }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, color: Color, modifier: Modifier) {
@@ -90,5 +91,14 @@ private fun path(glyph: Glyph): Path = when (glyph) {
     }
     Glyph.MORE -> Path().apply {
         addOval(Rect(4f, 11f, 6f, 13f)); addOval(Rect(11f, 11f, 13f, 13f)); addOval(Rect(18f, 11f, 20f, 13f))
+    }
+    Glyph.PLUS -> Path().apply {
+        moveTo(5f, 12f); lineTo(19f, 12f)
+        moveTo(12f, 5f); lineTo(12f, 19f)
+    }
+    Glyph.INBOX -> Path().apply {
+        moveTo(22f, 12f); lineTo(16f, 12f); lineTo(14f, 15f); lineTo(10f, 15f); lineTo(8f, 12f); lineTo(2f, 12f)
+        moveTo(5.45f, 5.11f); lineTo(2f, 12f); lineTo(2f, 18f); quadraticTo(2f, 20f, 4f, 20f); lineTo(20f, 20f); quadraticTo(22f, 20f, 22f, 18f)
+        lineTo(22f, 12f); lineTo(18.55f, 5.11f); quadraticTo(18f, 4f, 16.76f, 4f); lineTo(7.24f, 4f); quadraticTo(6f, 4f, 5.45f, 5.11f); close()
     }
 }

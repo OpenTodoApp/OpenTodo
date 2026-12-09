@@ -47,18 +47,28 @@ export function withListDefaults({ labels: typed, ...rest }: QuickAddInput, rout
   return { ...defaults, ...rest, labels: [...new Set([...viewLabels, ...(typed ?? [])])] }
 }
 
+/**
+ * A section's add (native-lists-polish D4), as SectionQuickAdd places a task: in the section
+ * while the task stays in the list's project (the Inbox: none), else in no section.
+ */
+function inSection<T extends { project_id?: string | null }>(input: T, route: Route, section: string | null | undefined): T & { section_id?: string | null } {
+  if (section === undefined) return input
+  const home = route.view === 'project' ? route.id : null
+  return { ...input, section_id: (input.project_id ?? null) === home ? section : null }
+}
+
 /** One line added as the sheet adds it, at the top or bottom of its list (add-position D3); the step's id for its Undo. */
-export async function addLine(input: QuickAddInput, route: Route, userId?: string): Promise<string | null> {
+export async function addLine(input: QuickAddInput, route: Route, userId?: string, section?: string | null): Promise<string | null> {
   const kept = { undoId: null as string | null }
-  await addToList({ ...withListDefaults(input, route, userId), placement: await preferredPlacement() }, (i) => createTaskThenSuggest(i, kept))
+  await addToList({ ...inSection(withListDefaults(input, route, userId), route, section), placement: await preferredPlacement() }, (i) => createTaskThenSuggest(i, kept))
   return kept.undoId
 }
 
 /** A pasted list (paste-to-tasks D3): one batch with the view's defaults per line, one Undo; null when a reusable list took them all. */
-export async function addLines(inputs: QuickAddInput[], route: Route, userId?: string): Promise<{ label: string; undoId: string | null } | null> {
+export async function addLines(inputs: QuickAddInput[], route: Route, userId?: string, section?: string | null): Promise<{ label: string; undoId: string | null } | null> {
   const placement = await preferredPlacement()
   let added: { label: string; undoId: string | null } | null = null
-  await addManyToList(inputs.map((i) => withListDefaults(i, route, userId)), async (fresh) => {
+  await addManyToList(inputs.map((i) => inSection(withListDefaults(i, route, userId), route, section)), async (fresh) => {
     added = await addTasksUndoable(fresh, { placement })
   })
   return added

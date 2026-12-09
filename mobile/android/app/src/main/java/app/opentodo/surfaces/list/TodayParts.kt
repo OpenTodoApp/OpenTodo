@@ -238,7 +238,7 @@ internal fun DrawerButton(label: String, onClick: () -> Unit) {
  * actions on the right, several of them as one button that opens them (Earlier's "Reschedule ▾").
  */
 @Composable
-internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit) {
+internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit, onAdd: (() -> Unit)? = null) {
     val kit = Kit.current
     val actions = section.actions.orEmpty()
     Row(
@@ -273,6 +273,13 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
             if (label != null && actions.size > 1) MenuPill(label, onMenu)
             else KitTextButton(actions.first().label, onAction)
         }
+        // A section's add (SectionHeader's plus): the quick-add sheet for this section (native-lists-polish D4).
+        if (onAdd != null) Box(
+            Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(CircleShape)
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onAdd)
+                .semantics { contentDescription = section.add ?: "" },
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(Glyph.PLUS, kit.color("muted"), Modifier.size(18.dp)) }
     }
 }
 

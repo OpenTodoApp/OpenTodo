@@ -24,6 +24,10 @@ export interface IntentContext {
   openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) => void
   /** Folds or opens a list's section where that list stores the fold (native-lists-android D3): false when the list or the section is unknown. */
   fold: (route: string | undefined, section: string, open: boolean) => boolean
+  /** Folds (false) or opens (true) a row's subtasks where every list keeps row folds (native-lists-polish D2). */
+  foldRow: (id: string, open: boolean) => void
+  /** Saves the layout of the project a route names, as the web menu does (native-lists-polish D5): false when it names none. */
+  layout: (route: string, layout: string) => boolean
 }
 
 const status = (): ShellIntentResult['status'] => (typeof navigator !== 'undefined' && navigator.onLine === false ? 'queued' : 'applied')
@@ -41,6 +45,10 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
   if (args.action === 'fold') {
     if (!args.section || args.open === undefined) return { error: 'invalid', message: 'fold needs a section and open' }
     return ctx.fold(args.route, args.section, args.open) ? { status: status() } : { error: 'not-found' }
+  }
+  if (args.action === 'layout') {
+    if (!args.route || !args.layout) return { error: 'invalid', message: 'layout needs a route and a layout' }
+    return ctx.layout(args.route, args.layout) ? { status: 'applied' } : { error: 'invalid', message: 'not a project layout' }
   }
   if (ids.length === 0 && args.action !== 'sheet') return { error: 'not-found' }
   switch (args.action) {
@@ -82,6 +90,10 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       const r = await moveInViewOrder({ entity: 'user_prefs', id: USER_PREFS_ID, page: 'today' }, order, ids[0], at)
       return answer(r?.label ?? '', r?.entry?.id)
     }
+    case 'fold-row':
+      if (args.open === undefined || ids.length !== 1) return { error: 'invalid', message: 'fold-row needs one task and open' }
+      ctx.foldRow(ids[0], args.open)
+      return { status: 'applied' }
     case 'sheet':
       if (!args.sheet) return { error: 'invalid', message: 'sheet needs its kind' }
       ctx.openSheet(args.sheet, ids, args.view)
