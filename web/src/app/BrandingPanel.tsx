@@ -95,7 +95,7 @@ export function BrandingView({ value, online, busy, error, savingName, nameError
         disabledReason={online ? undefined : noticeCopy('branding', 'offline')}
         onDiscard={name.reset} onSave={() => onSaveName(typed)} />
       {themes && (
-        <div className="space-y-3 pb-4">
+        <div className="space-y-3 py-4">
           <Button variant="ghost" size="sm" icon="palette" aria-expanded={themesOpen} aria-controls="branding-themes"
             onClick={() => setThemesOpen(!themesOpen)} data-branding-themes-toggle>{t('Customize themes…')}</Button>
           {themesOpen && <div id="branding-themes">{themes}</div>}
