@@ -30,6 +30,7 @@ import { PanelBoundary } from '../PanelBoundary'
 
 // The menu's dialogs and the Activity panel are not on the first load.
 const FieldsDialog = preloadable(() => import('../FieldsDialog').then((m) => ({ default: m.FieldsDialog })))
+const DeskDialog = preloadable(() => import('../desk/DeskDialog').then((m) => ({ default: m.DeskDialog })))
 const ProjectActivity = preloadable(() => import('../ProjectActivity').then((m) => ({ default: m.ProjectActivity })))
 const ShareDialog = preloadable(() => import('../ShareDialog').then((m) => ({ default: m.ShareDialog })))
 const DuplicateProjectDialog = preloadable(() => import('../TemplateDialogs').then((m) => ({ default: m.DuplicateProjectDialog })))
@@ -59,7 +60,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const role = membership?.role ?? 'owner'
   const editable = canEditProject(role)
   const [sharing, setSharing] = useState<false | true | 'public'>(false)
-  const [dialog, setDialog] = useState<'duplicate' | 'template' | 'fields' | null>(null)
+  const [dialog, setDialog] = useState<'duplicate' | 'template' | 'fields' | 'desk' | null>(null)
   const projects = useProjects()
   const targets = useMemo(() => (active ? moveTargets(project, projects) : []), [active, projects, project])
   const subCount = useMemo(() => projects.filter((p) => p.parent_id === project.id && !p.deleted_at).length, [projects, project.id])
@@ -98,13 +99,14 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   ] }
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.
   const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
-    { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), pin: () => setFavourite('project', project.id, !pinned), left })
+    { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), desk: () => setDialog('desk'), pin: () => setFavourite('project', project.id, !pinned), left })
   const dialogs: ReactNode = <PanelBoundary><Suspense fallback={null}>
     {sharing && <ShareDialog project={project} userId={o.userId ?? ''} cached={membership ?? undefined} section={sharing === 'public' ? 'public' : undefined}
       onPublicLinks={o.page?.onPublicLinks} onClose={() => setSharing(false)} />}
     {dialog === 'duplicate' && <DuplicateProjectDialog project={project} shared={!!membership} onClose={() => setDialog(null)} />}
     {dialog === 'template' && <SaveTemplateDialog project={project} onClose={() => setDialog(null)} />}
     {dialog === 'fields' && <FieldsDialog project={project} onClose={() => setDialog(null)} />}
+    {dialog === 'desk' && <DeskDialog project={project} role={role} onClose={() => setDialog(null)} />}
   </Suspense></PanelBoundary>
   // Share project, or Members for a role that only sees them: the header's button, as a menu item (#1905).
   const shareItem: ActionItem = { kind: 'action', id: 'share', label: canManageMembers(role) ? t('Share project…') : t('Members'), icon: 'users', onSelect: () => setSharing(true) }

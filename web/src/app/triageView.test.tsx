@@ -11,7 +11,7 @@ import { db } from '../lib/db'
 import { formatTime, localDueOf, setDateTime } from '../lib/dates'
 import { isInboxTask } from '../lib/inbox'
 import { createLabel } from '../lib/labels'
-import { createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
+import { completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { setCurrentUserId } from '../lib/sharing'
 import { click, flush, key, minWidthPx, render, type, waitFor } from '../ui/test-utils'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
@@ -205,6 +205,101 @@ describe('entering', () => {
     expect(document.querySelector('header')!.textContent).toContain('2 to sort')
     await click(document.querySelector('[data-triage-start]')!)
     expect(location.pathname).toBe('/triage')
+    await r.unmount()
+  })
+})
+
+describe('the decisions in groups and the subtasks on the card (triage-decision-groups)', () => {
+  const groups = () => [...document.querySelectorAll<HTMLElement>('[data-triage-bar] [data-decision-group]')]
+  const subtasks = () => [...document.querySelectorAll<HTMLElement>('[data-triage-subtask]')].map((li) => li.textContent)
+  const moreLine = () => document.querySelector('[data-triage-subtasks-more]')?.textContent ?? null
+
+  it('The row at 1280 px: When, Where and Done, then Back, Skip and Open at the end, each decision with its key', async () => {
+    await inbox('One', 'Two')
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'One')
+    expect(groups().map((g) => [g.getAttribute('aria-label'), [...g.querySelectorAll<HTMLElement>('button')].map((b) => b.dataset.decision)]))
+      .toEqual([['When', ['today', 'schedule', 'someday']], ['Where', ['move', 'labels', 'delegate']], ['Done', ['complete', 'trash']], [null, ['back', 'skip', 'open']]])
+    expect(groups().slice(0, 3).every((g) => g.getAttribute('role') === 'group')).toBe(true)
+    // The walk decides nothing: it is no named group, and it comes last.
+    expect(groups()[3].hasAttribute('role')).toBe(false)
+    for (const b of document.querySelectorAll('[data-triage-bar] button')) expect(b.querySelector('.ui-kbd')).not.toBeNull()
+    expect(document.querySelector<HTMLElement>('[data-decision="today"]')!.className).toContain('primary')
+    await r.unmount()
+  })
+
+  it('Screen reader: Move is in the group Where, with its key m', async () => {
+    await inbox('One')
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'One')
+    const move = document.querySelector<HTMLElement>('[data-decision="move"]')!
+    expect(move.closest('[role="group"]')!.getAttribute('aria-label')).toBe('Where')
+    expect(move.closest('[role="toolbar"]')!.getAttribute('aria-label')).toBe('Decisions')
+    expect(move.getAttribute('aria-keyshortcuts')).toBe('m')
+    await r.unmount()
+  })
+
+  it('Keys unchanged: y parks the task and the next one is shown', async () => {
+    const [a] = await inbox('Maybe', 'Next')
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'Maybe')
+    await key(document.body, 'y')
+    await waitFor(() => cardTitle() === 'Next')
+    expect((await db.tasks.get(a))!.start).toBe('someday')
+    await r.unmount()
+  })
+
+  it('Two open subtasks: listed under the notes, without a checkbox or a field', async () => {
+    const parent = await createTask({ title: 'Paint the fence', description: 'Before the rain.' })
+    await createTask({ title: 'Buy primer', parent_id: parent })
+    await createTask({ title: 'Sand the boards', parent_id: parent })
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'Paint the fence' && subtasks().length === 2, 'the subtasks')
+    expect(subtasks()).toEqual(['Buy primer', 'Sand the boards'])
+    const list = document.querySelector<HTMLElement>('[data-triage-subtasks]')!
+    expect(list.closest('[data-triage-card]')).not.toBeNull()
+    expect(list.querySelector('input, button, textarea, [role="checkbox"], [contenteditable]')).toBeNull()
+    // Under the notes.
+    const notes = [...list.parentElement!.children].findIndex((el) => el.textContent === 'Before the rain.')
+    expect([...list.parentElement!.children].indexOf(list)).toBeGreaterThan(notes)
+    expect(moreLine()).toBeNull()
+    await r.unmount()
+  })
+
+  it('Many subtasks: the first five open ones, then "and 3 more"', async () => {
+    const parent = await createTask({ title: 'Move house' })
+    const ids: string[] = []
+    for (let i = 1; i <= 10; i++) ids.push(await createTask({ title: `Step ${i}`, parent_id: parent }))
+    await completeTask(ids[0])
+    await completeTask(ids[3])
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'Move house' && subtasks().length === 5, 'the subtasks')
+    expect(subtasks()).toEqual(['Step 2', 'Step 3', 'Step 5', 'Step 6', 'Step 7'])
+    expect(moreLine()).toBe('and 3 more')
+    await r.unmount()
+  })
+
+  it('No subtasks: no empty list', async () => {
+    const parent = await createTask({ title: 'Call the plumber', description: 'About the kitchen tap.' })
+    const done = await createTask({ title: 'Find the number', parent_id: parent })
+    await completeTask(done)
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'Call the plumber')
+    await flush()
+    expect(document.querySelector('[data-triage-subtasks]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('Added elsewhere: a new subtask appears on the card and the triage stays on the task', async () => {
+    const parent = await createTask({ title: 'Plan the trip' })
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'Plan the trip')
+    const live = document.querySelector('[data-triage-live]')!.textContent
+    await act(async () => { await createTask({ title: 'Book the train', parent_id: parent }) })
+    await waitFor(() => subtasks().length === 1, 'the new subtask')
+    expect(subtasks()).toEqual(['Book the train'])
+    expect(cardTitle()).toBe('Plan the trip')
+    expect(document.querySelector('[data-triage-live]')!.textContent).toBe(live)
     await r.unmount()
   })
 })
@@ -480,7 +575,7 @@ describe('on a phone (phone-triage)', () => {
     const r = await render(<TriageView />)
     await waitFor(() => cardTitle() === 'One')
     expect([...bar().querySelectorAll<HTMLElement>('button')].map((b) => b.dataset.decision))
-      .toEqual(['today', 'schedule', 'move', 'delegate', 'labels', 'someday', 'complete', 'trash', 'skip', 'back', 'open'])
+      .toEqual(['today', 'schedule', 'someday', 'move', 'labels', 'delegate', 'complete', 'trash', 'back', 'skip', 'open'])
     expect(bar().querySelectorAll('.ui-kbd').length).toBe(11)
     expect(document.querySelector('[data-triage-more]')).toBeNull()
     expect(bar().className).not.toContain('sticky')

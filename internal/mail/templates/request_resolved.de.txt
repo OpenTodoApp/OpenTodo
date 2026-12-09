@@ -1,0 +1,7 @@
+Anfrage erledigt: {{.Title}}
+
+Das Team auf {{.Origin}} hat deine Anfrage „{{.Title}}“ als erledigt markiert. Wenn etwas fehlt, antworte innerhalb von 14 Tagen auf ihrer Seite, dann ist sie wieder offen:
+
+{{.Link}}
+
+Der Link läuft nicht ab.

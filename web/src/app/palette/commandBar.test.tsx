@@ -243,3 +243,15 @@ describe('`q` where there is no quick add (5.5)', () => {
     await r.unmount()
   })
 })
+
+describe('Shift+Q opens the bar in Add mode from any screen (#2133)', () => {
+  it('Today, which has its own add line, opens the bar too', async () => {
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!q('[data-list-page] textarea[aria-label="Add a task"]'))
+    await key(document.body, 'Q', { shiftKey: true })
+    await waitFor(() => mode() === 'add')
+    expect(document.activeElement).toBe(q('[data-bar-add] textarea'))
+    await r.unmount()
+  })
+})

@@ -5,16 +5,16 @@ import { useAssistantStatus } from '../lib/assistantStatus'
 import { readCalendarMode } from '../lib/calendarMode'
 import { formatInstant } from '../lib/dates'
 import { formatUnread } from '../lib/feed'
-import { useHabitsEnabled } from '../lib/habitPrefs'
 import { t } from '../lib/i18n'
 import { useReviewRow } from '../lib/localData'
 import { readMethodMode, type MethodMode } from '../lib/method/mode'
 import { dayClosed, monthlyDue, reviewAgo, reviewDue } from '../lib/review'
-import { keysOf, SHORTCUTS } from '../lib/shortcuts'
+import { SHORTCUTS } from '../lib/shortcuts'
 import type { FeatureId } from '../lib/features'
 import type { Review, UserPrefs } from '../lib/types'
-import { navigate, type Route } from './router'
+import { navigateFromSidebar, type Route } from './router'
 import { ROUTE_FEATURES } from './screens'
+import { COMBINED_VIEWS } from './combinedViews'
 import { taskDrop } from './taskDrop'
 import { openTasksLabel } from './useSidebarCounts'
 
@@ -30,13 +30,14 @@ const TODAY_DROP = { 'data-task-drop': taskDrop.today, className: 'data-drop-act
  * The sidebar's destinations (app-shell "Sidebar structure"): `item` draws one, `primary`
  * are the rows at the top, `rest` the More group's (or menu's) entries.
  */
-export function useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared, unreadTotal, on }: {
+export function useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared, unreadTotal, on, all = false }: {
   route: Route; collapsed: boolean; drawer: boolean; hints: boolean; prefsRow: UserPrefs | null | undefined; today: string
   counts: { inbox?: number; today?: number }; shared: boolean; unreadTotal: number; on: (id: FeatureId | null | undefined) => boolean
+  /** All workspaces: Today, Upcoming and the Calendar only (all-workspaces D8). */
+  all?: boolean
 }) {
   const review = useReviewRow()
   const assistant = useAssistantStatus()
-  const habitsOn = useHabitsEnabled()
   // Promoted destinations (appearance preferences, synced): read with the rest of the row.
   const appearance = useMemo(() => readAppearance(prefsRow), [prefsRow])
   // A `tip` on a destination (the Review entry's rhythm text, weekly-review "Rhythm markers") is its tooltip.
@@ -48,7 +49,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
     const active = calendar(r.view) ? calendar(route.view) : r.view === 'views' ? VIEWS_PAGES.has(route.view) : r.view === 'anytime' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : !route.day && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
     // With "Show shortcut hints" on, the destination prints its `g` key (keyboard-shortcuts "Hints preference").
     const go = hints && !collapsed && badge == null ? GO_KEYS[r.view] : undefined
-    const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigate(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : {})} />
+    const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigateFromSidebar(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : {})} />
     // Every destination with a `g` sequence names it in its tooltip (precision-shell D4).
     const goKey = GO_KEYS[r.view]
     return (tip || goKey) && !collapsed ? <Tooltip key={label} label={tip ?? t('Go to {page}', { page: label })} shortcut={goKey} side="right">{node}</Tooltip> : node
@@ -65,12 +66,12 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const { text: reviewText, marker: reviewDot } = reviewMarker(review, method, today)
   // Each More destination once, as data: an item in the inline group, or a menu item
   // (with its badge as the item's description) in the desktop menu.
-  const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, habits: habitsOn, on })
+  const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, on })
   const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
-  const primaryExtra = more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
-  const rest = more.filter((m) => !primaryExtra.includes(m))
+  const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
+  const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
-  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on)).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view })),
+  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view })),
     ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view }))], prefsRow?.sidebar_order ?? '', drawer)
   return { item, primary, rest }
 }
@@ -94,7 +95,7 @@ const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) =>
  * The More group's destinations, each once, as data (app-shell "Sidebar structure"),
  * without those of features the current workspace has off (`on`, all on when absent).
  */
-export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; habits: boolean; on?: (id: FeatureId | null | undefined) => boolean }): MoreEntry[] {
+export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; on?: (id: FeatureId | null | undefined) => boolean }): MoreEntry[] {
   const on = o.on ?? (() => true)
   const all: MoreEntry[] = [
     // Waiting, Someday and Assigned to me are built-in views on the Views page (fewer-destinations D2).
@@ -103,8 +104,6 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
     { id: 'stats', route: { view: 'stats' }, label: t('Statistics'), icon: 'chart-column' },
     // Focus (focus-everywhere D1): after Statistics in every mode, promotable, no count.
     { id: 'focus', route: { view: 'focus' }, label: t('Focus'), icon: 'clock' },
-    // Habits (habits-home D9): after Focus while Habits is on, promotable; nothing at all while it is not.
-    ...(o.habits ? [{ id: 'habits' as const, route: { view: 'habits' } as Route, label: t('Habits'), icon: 'leaf' as IconName }] : []),
     ...(o.shared ? [{ id: 'feed' as const, route: { view: 'feed' } as Route, label: t('Updates'), icon: 'newspaper' as IconName, badge: o.unreadBadge, note: o.unreadTotal > 0 ? `${formatUnread(o.unreadTotal)} ${t('unread updates')}` : undefined }] : []),
     // Saved locations (task-locations "Locations page"): in More in every mode, never primary.
     { id: 'places', route: { view: 'places' }, label: t('Locations'), icon: 'map-pin' },
@@ -174,21 +173,6 @@ function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: numb
   ]
 }
 
-/** The sidebar's Add task (add-task-button D1): the phone add button's accent mark, the row's quiet tone and the `q` key. The label is a node, so the item does not add a second tooltip in the rail. */
-export function AddTaskItem({ collapsed, hint, onClick }: { collapsed: boolean; hint: boolean; onClick: () => void }) {
-  const key = keysOf('list.quick-add')
-  const label = t('Add task')
-  const mark = <span className="flex size-[1.125rem] items-center justify-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={12} /></span>
-  return (
-    <div className="mb-0.5" data-add-task>
-      <Tooltip label={label} shortcut={key} side="right">
-        <SidebarItem leading={mark} label={<>{label}</>} collapsed={collapsed} onClick={onClick} aria-keyshortcuts={key}
-          badge={hint ? <Kbd k={key} only data-go-hint /> : undefined} data-add-task-button />
-      </Tooltip>
-    </div>
-  )
-}
-
 /** More as a menu (sidebar-compact-desktop): one row after the primary destinations, its badge on the row, each destination a menu item. */
 export function MoreMenu({ entries, active, collapsed, hints, extra }: {
   entries: MoreEntry[]
@@ -211,7 +195,7 @@ export function MoreMenu({ entries, active, collapsed, hints, extra }: {
         </>}>
         {entries.map((m) => (
           <MenuItem key={m.id} icon={m.icon} label={m.label} description={m.note} marker={m.badge}
-            shortcut={hints ? GO_KEYS[m.route.view] : undefined} onSelect={() => navigate(m.route)} />
+            shortcut={hints ? GO_KEYS[m.route.view] : undefined} onSelect={() => navigateFromSidebar(m.route)} />
         ))}
         {extra}
       </Menu>

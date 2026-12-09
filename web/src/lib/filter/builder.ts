@@ -69,6 +69,7 @@ export function formatLeaf(n: Node): string {
     case 'origin': return `origin: ${quoteText(n.value)}`
     case 'assigned': return `assigned: ${quoteText(n.name)}`
     case 'energy': return `energy: ${n.value}`
+    case 'request': return `request: ${n.value}`
     case 'sector': return `sector: ${/^\d/.test(n.value) ? n.value : n.value.replace('-', ' ')}`
     case 'workspace': return `workspace: ${quoteText(n.name)}`
     case 'section': return `section: ${quoteText(n.name, true)}`

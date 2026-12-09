@@ -353,7 +353,7 @@ Server-side assistants (the MCP endpoint and the in-app assistant) SHALL see an 
 - **THEN** the attachment appears with the placeholder for its name and type and its size
 
 ### Requirement: Embedded attachments
-An image attachment of a task MAY be embedded in that task's notes or in a comment of the task, and an image attachment of a standalone note MAY be embedded in that note, by reference to its id; the reference carries no bytes and does not change the attachment's quota, permissions or lifecycle. Removing an attachment that a note on this device embeds SHALL ask for confirmation naming the note; after removal, references render as "Removed image". An embed SHALL only ever name an attachment of the same task or the same standalone note; a reference to another parent's attachment or an unknown id SHALL render as "Removed image" and SHALL load nothing.
+An image attachment of a task MAY be embedded in that task's notes or in a comment of the task, and an image attachment of a standalone note MAY be embedded in that note, by reference to its id; the reference carries no bytes and does not change the attachment's quota, permissions or lifecycle. Removing an attachment that a note on this device embeds SHALL ask for confirmation naming the note; after removal, references render as "Removed image". An embed SHALL only ever name an attachment of the same task or the same standalone note; a reference to another parent's attachment or an unknown id SHALL render as "Removed image" and SHALL load nothing. An embedded image SHALL be shown at its own size, at most as wide as the text it sits in, with its height following its aspect ratio: it SHALL NOT be held to a fixed height, cropped or stretched, whether it is portrait, landscape or square.
 
 #### Scenario: Remove an embedded image
 - **WHEN** the user removes an attachment that the task's notes embed
@@ -370,6 +370,10 @@ An image attachment of a task MAY be embedded in that task's notes or in a comme
 #### Scenario: Bytes stay where they are
 - **WHEN** a 3 MB photo is embedded in a note
 - **THEN** the note's document grows by the reference only, the quota is unchanged, and the bytes are still served solely by the attachment content route
+
+#### Scenario: A phone screenshot keeps its shape
+- **WHEN** a 1170 × 2532 px screenshot is embedded in a task's notes whose text is narrower than 1170 px
+- **THEN** it shows as wide as the text and as tall as its proportions make it, not shrunk to a short box with empty space beside it
 
 ### Requirement: Attachments on standalone notes
 Anyone who may read a standalone note SHALL be able to attach to it, viewers of its project included; only the author SHALL rename; the author, the project's admins and owner, and for a personal note its author SHALL be able to remove. The server SHALL check these rules per operation at receipt. The per-file limit, the account quota, the upload rate limit, the offline queue and upload order, download, safe serving, removal and retention and the orphan sweep SHALL apply to note attachments exactly as to task attachments. Deleting a note SHALL hide its attachments; restoring it from the Trash SHALL show them again; purging it SHALL purge them. Below a standalone note's text the app SHALL show an Attachments list only while the note has attachments, with the rows and actions of the task detail's list, and SHALL offer Attach in the note's menu and accept paste and drop on the note. Everything SHALL be keyboard reachable and render from local data offline.

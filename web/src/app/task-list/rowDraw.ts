@@ -17,6 +17,12 @@ export type { TaskRowProps }
 export const RowPreviewContext = createContext<((task: Task) => ReactNode) | null>(null)
 
 /**
+ * The sheet that schedules one row from its menu (OpenSpec change phone-one-date-sheet, design
+ * D1): the phone UI gives its date sheet, the one its swipe opens; without it the list sheet.
+ */
+export const ScheduleSheetDrawContext = createContext<((task: Task, onClose: () => void) => ReactNode) | null>(null)
+
+/**
  * A task in one of the calendar's lists (Week's days, Month's chosen day, Plan's agenda;
  * OpenSpec change phone-calendar, design D1): what the list says of the task on that day.
  * The lists keep their own rows; the phone UI gives one drawing for the three.

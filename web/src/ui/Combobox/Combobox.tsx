@@ -13,6 +13,13 @@ import { t } from '../../lib/i18n'
 export const WINDOW_ABOVE = 200
 const OVERSCAN = 8
 const LIST_HEIGHT = 320
+/** The palette's list: it fills the full-screen sheet below 640 px, and is at most 26 rem (60 % of the window) from 640 px. */
+export const PALETTE_LIST = 'relative overflow-y-auto overscroll-contain py-1 max-sm:min-h-0 max-sm:flex-1 sm:max-h-[min(26rem,60vh)]'
+
+/** The index after the last row a windowed list renders for a scroll position and the list's height. */
+export function windowEnd(count: number, scrollTop: number, height: number, rh: number): number {
+  return Math.min(count, Math.ceil((scrollTop + height) / rh) + OVERSCAN)
+}
 const rowHeight = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 44 : 32)
 
 /**
@@ -55,6 +62,15 @@ export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSe
   const base = palette && rowHeight() < 44 ? 34 : rowHeight()
   const rh = twoLine ? Math.max(base, 44) : base
   const [scrollTop, setScrollTop] = useState(0)
+  // A windowed list's own height: the palette's list fills a phone's sheet, so it can be taller than LIST_HEIGHT.
+  const [listHeight, setListHeight] = useState(LIST_HEIGHT)
+  useEffect(() => {
+    const list = listRef.current
+    if (!windowed || !list || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => { if (list.clientHeight > 0) setListHeight(list.clientHeight) })
+    ro.observe(list)
+    return () => ro.disconnect()
+  }, [windowed])
   // The list element that may have scrolled since it was drawn (by the user or by the
   // effect below). One that has not is at its top, and setting its scrollTop to 0 would only
   // lay out the whole page: on a phone the Notes search paid about 75 ms for it on the
@@ -68,7 +84,7 @@ export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSe
     if (windowed) {
       const top = activeIndex * rh
       setScrollTop((st) => {
-        const next = top < st ? top : top + rh > st + LIST_HEIGHT ? top + rh - LIST_HEIGHT : st
+        const next = top < st ? top : top + rh > st + listHeight ? top + rh - listHeight : st
         if (list && !(next === 0 && atTop)) {
           list.scrollTop = next
           scrolled.current = list
@@ -84,7 +100,7 @@ export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSe
       document.getElementById(optionId(activeIndex))?.scrollIntoView?.({ block: 'nearest' })
       scrolled.current = list
     }
-  }, [activeIndex, windowed, rh, optionId])
+  }, [activeIndex, windowed, rh, optionId, listHeight])
 
   // The listbox always exists, so the field's aria-controls never points at nothing.
   if (options.length === 0) {
@@ -97,7 +113,7 @@ export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSe
   }
 
   const first = windowed ? Math.max(0, Math.floor(scrollTop / rh) - OVERSCAN) : 0
-  const last = windowed ? Math.min(options.length, Math.ceil((scrollTop + LIST_HEIGHT) / rh) + OVERSCAN) : options.length
+  const last = windowed ? windowEnd(options.length, scrollTop, listHeight, rh) : options.length
   const indices = Array.from({ length: last - first }, (_, i) => first + i)
   if (windowed && (activeIndex < first || activeIndex >= last)) indices.push(activeIndex)
 
@@ -124,7 +140,7 @@ export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSe
         scrolled.current = e.currentTarget
         if (windowed) setScrollTop(e.currentTarget.scrollTop)
       }}
-      className={palette ? 'relative max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain py-1' : 'relative max-h-80 overflow-y-auto overscroll-contain p-1'}
+      className={palette ? PALETTE_LIST : 'relative max-h-80 overflow-y-auto overscroll-contain p-1'}
       style={windowed ? { height: LIST_HEIGHT } : undefined}
     >
       {windowed && <li role="presentation" aria-hidden="true" style={{ height: options.length * rh }} />}

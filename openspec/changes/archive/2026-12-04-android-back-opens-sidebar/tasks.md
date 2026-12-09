@@ -8,7 +8,7 @@
 ## 2. Android
 
 - [x] 2.1 `Bridge.ROOT_BACK_SCRIPT`, `ROOT_BACK_WAIT_MS`, `rootBackHandled`, the capability in the visible app; `MainActivity` asks the page on its first screen and leaves on anything but `"true"` or after the wait. Verified by `BridgeFixtureTest.rootBackFollowsTheFixture` in `make android` (CI).
-- [ ] 2.2 Device check on a phone: Back on Today opens the sidebar, Back again leaves; a sidebar opened with the menu button closes with Back; on a tablet Back leaves. Left open: it needs a phone.
+- [x] 2.2 Device check on a phone: Back on Today opens the sidebar, Back again leaves; a sidebar opened with the menu button closes with Back; on a tablet Back leaves. Checked on an Android 17 emulator with gesture navigation (phone); the tablet case is covered by the page declining when the sidebar is a column.
 
 ## 3. Docs
 

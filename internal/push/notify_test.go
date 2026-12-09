@@ -47,12 +47,12 @@ func TestNotifyOnlyOptedInDevices(t *testing.T) {
 	s := e.service()
 	assigned, status, off := newFakePush(t), newFakePush(t), newFakePush(t)
 	in := assigned.input("laptop", true)
-	in.Notify = &Notify{Assigned: true}
+	in.Notify = PatchOf(Notify{Assigned: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}
 	in = status.input("phone", false)
-	in.Notify = &Notify{Status: true}
+	in.Notify = PatchOf(Notify{Status: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestNotifyNeverCarriesAnEncryptedTitle(t *testing.T) {
 	s := e.service()
 	f := newFakePush(t)
 	in := f.input("laptop", true)
-	in.Notify = &Notify{Assigned: true}
+	in.Notify = PatchOf(Notify{Assigned: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestNotifyQuietWhileAway(t *testing.T) {
 	s := e.service()
 	f := newFakePush(t)
 	in := f.input("laptop", true)
-	in.Notify = &Notify{Assigned: true}
+	in.Notify = PatchOf(Notify{Assigned: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestUpsertWithoutNotifyKeepsTheChoices(t *testing.T) {
 	s := e.service()
 	f := newFakePush(t)
 	in := f.input("laptop", false)
-	in.Notify = &Notify{Assigned: true, Status: true}
+	in.Notify = PatchOf(Notify{Assigned: true, Status: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestTurnIsNotPushed(t *testing.T) {
 	s := e.service()
 	f := newFakePush(t)
 	in := f.input("laptop", true)
-	in.Notify = &Notify{Assigned: true}
+	in.Notify = PatchOf(Notify{Assigned: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,7 @@ func TestStatusPushCooldown(t *testing.T) {
 	s := e.service()
 	f := newFakePush(t)
 	in := f.input("laptop", false)
-	in.Notify = &Notify{Status: true}
+	in.Notify = PatchOf(Notify{Status: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}
@@ -191,7 +191,7 @@ func TestActorEmailIsNotPushed(t *testing.T) {
 	s := e.service()
 	f := newFakePush(t)
 	in := f.input("laptop", false)
-	in.Notify = &Notify{Assigned: true}
+	in.Notify = PatchOf(Notify{Assigned: true})
 	if _, _, err := s.Upsert(ctx, "u1", "", in); err != nil {
 		t.Fatal(err)
 	}

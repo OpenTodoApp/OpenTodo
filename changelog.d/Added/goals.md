@@ -1,0 +1,1 @@
+- **Goals**: dated personal goals with progress derived from linked habits, projects, labels, sub-goals and optional manual metrics, a dedicated Goals sidebar space (independent of Habits), on-pace charts, period switcher, and optional trackers on Today and the Habits overview (#2605).

@@ -121,7 +121,7 @@ describe('the phone Today', () => {
     expect(row(s.plain).querySelector('[data-fact="subtasks"]')!.textContent).toBe('0/1')
     expect(row(s.daily).querySelector('[data-fact="repeat"]')!.textContent).toBe('every day')
     for (const id of rowIds()) expect(row(id).querySelectorAll('[data-phone-facts] > [data-fact]').length).toBeLessThanOrEqual(4)
-    expect(row(s.timed).querySelector('[data-phone-check]')!.className).toContain('h-14 w-12')
+    expect(row(s.timed).querySelector('[data-phone-check]')!.className).toContain('h-(--phone-row) w-12')
     await r.unmount()
   })
 

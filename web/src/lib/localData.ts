@@ -14,7 +14,9 @@
 //   statistics, which must name or exclude what is in the Trash.
 // Snapshots are shared and read-only: sort a copy, never the array itself.
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo } from 'react'
 import { CALENDAR_COMPLETED_META_KEY, GRID_PREFS_META_KEY, normalizeGridPrefs, type GridPrefs } from './calendar'
+import { archivedIds } from './dayLists'
 import { db, getMeta, localEpoch, setMeta, type AttachmentBlob } from './db'
 import { rememberFieldNames } from './fieldNames'
 import { applicableFieldsLookup, fieldPlace, type FieldPlacement } from './fieldTree'
@@ -29,7 +31,7 @@ import { ownIn, Partition, projectsIn, readWorkspaceState, tasksIn, type Workspa
 import { pinnedNoteIds } from './favourites'
 import { dropKept } from './subtasks'
 import type {
-  AppNotification, Attachment, CalendarConnection, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -153,6 +155,15 @@ export function useLabelsOfEveryWorkspace(): Label[] {
 export function useProjects(): Project[] {
   const all = projectRows.use()
   return all ? liveOf(all) : NO_PROJECTS
+}
+
+/**
+ * The ids of the archived projects, the same Set while they stay the same: the counts
+ * cache on it, so renaming or recolouring a project does not count everything again.
+ */
+export function useArchivedIds(): ReadonlySet<string> {
+  const key = [...archivedIds(useProjects())].sort().join('\n')
+  return useMemo(() => new Set(key ? key.split('\n') : []), [key])
 }
 
 /** Like useProjects, but undefined until the first read (for screens that wait for it). */
@@ -326,6 +337,27 @@ export function useProjectFieldRows(projectId: string | null | undefined): Field
 }
 
 const NO_TALLIES: HabitTally[] = []
+
+// ---- goals (OpenSpec change goals) ----
+
+const NO_GOALS: Goal[] = []
+const NO_GOAL_LINKS: GoalLink[] = []
+const NO_GOAL_ENTRIES: GoalMetricEntry[] = []
+
+/** Every goal row on the device, deleted ones too (the goal screens filter them). */
+export function useGoalRows(): Goal[] {
+  return useLiveQuery(() => db.goals.toArray(), [], NO_GOALS)
+}
+
+/** Every goal link row on the device, deleted ones too. */
+export function useGoalLinkRows(): GoalLink[] {
+  return useLiveQuery(() => db.goalLinks.toArray(), [], NO_GOAL_LINKS)
+}
+
+/** Every goal metric entry on the device, deleted ones too. */
+export function useGoalMetricEntryRows(): GoalMetricEntry[] {
+  return useLiveQuery(() => db.goalMetricEntries.toArray(), [], NO_GOAL_ENTRIES)
+}
 
 /** Every habit tally on the device (habit-targets D2): what an amount habit's days add up from. */
 export function useHabitTallies(): HabitTally[] {

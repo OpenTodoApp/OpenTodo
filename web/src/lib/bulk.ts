@@ -3,6 +3,7 @@
 // entity, written with a single mutateMany through the undo store (lib/undo.ts).
 // They reuse the single-task rules (recurring roll-forward, subtree completion and
 // trash, project moves across sharing scopes) so a batch behaves like the keys.
+import { isRequest } from './requests'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, logicalToday, weekStartOf } from './dates'
@@ -50,7 +51,8 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
 }
 
 export function planReopen(tasks: readonly Task[]): Change[] {
-  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: { completed_at: null } }))
+  // Reopening a request writes open in the same batch (desk-forms D2).
+  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: isRequest(tk) ? { completed_at: null, request_status: 'open' } : { completed_at: null } }))
 }
 
 export function planPriority(tasks: readonly Task[], p: Priority): Change[] {

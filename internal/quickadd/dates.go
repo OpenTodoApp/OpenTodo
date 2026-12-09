@@ -754,7 +754,7 @@ func matchTimeAt(tokens []token, i int, ctx *dateCtx) *timeMatch {
 		anyHourSuffix = anyHourSuffix || v.HourSuffixH
 	}
 	for _, v := range ctx.vocabs {
-		consider(inHoursAt(tokens, i, v, ctx))
+		consider(inTimeAt(tokens, i, v, ctx))
 		at := phraseAt(tokens, i, v.AtWords)
 		j := i + at
 		if n, t, ok := lookupAt(tokens, j, v.TimeWords); ok {
@@ -767,7 +767,9 @@ func matchTimeAt(tokens []token, i int, ctx *dateCtx) *timeMatch {
 	return best
 }
 
-func inHoursAt(tokens []token, i int, v *Vocab, ctx *dateCtx) *timeMatch {
+// inTimeAt reads "in N hours" and "in N minutes": that clock time from now,
+// rolling past midnight into the following days.
+func inTimeAt(tokens []token, i int, v *Vocab, ctx *dateCtx) *timeMatch {
 	if ctx.now == "" {
 		return nil
 	}
@@ -779,14 +781,19 @@ func inHoursAt(tokens []token, i int, v *Vocab, ctx *dateCtx) *timeMatch {
 	if !ok {
 		return nil
 	}
-	un, unit := unitAt(tokens, i+inN+cn, v)
+	k := i + inN + cn
+	minutes := 60
+	un, unit := unitAt(tokens, k, v)
 	if un == 0 || unit != "hour" {
-		return nil
+		if un = phraseAt(tokens, k, v.Units.Minute); un == 0 {
+			return nil
+		}
+		minutes = 1
 	}
 	var h, m int
 	fmt.Sscanf(ctx.now, "%d:%d", &h, &m)
-	total := h + count
-	return &timeMatch{time: clock(total%24, m), date: addDays(ctx.today, total/24), from: i, to: i + inN + cn + un}
+	total := h*60 + m + count*minutes
+	return &timeMatch{time: clock(total/60%24, total%60), date: addDays(ctx.today, total/(24*60)), from: i, to: k + un}
 }
 
 var (

@@ -3,7 +3,7 @@ title: The Android app
 summary: "The OpenTodo app for Android: connect it to your server, reminders without a push service, sharing, widgets and fingerprint unlock."
 audience: user
 section: Reference
-specs: []
+specs: [android-widget-theme, android-widget-menu]
 screens: [android-app]
 order: 22
 ---
@@ -159,6 +159,18 @@ Long-press the app icon for **Add task** (quick add), **Today** or [**Change ser
 
 Back closes what is open (a dialog, a sheet, a task), then goes back through the app. On the screen the app started on, Back opens the sidebar; Back again, with that sidebar still open, leaves the app. A sidebar you opened with the menu button closes with Back, as before. On a tablet, where the sidebar is always shown, Back on the first screen leaves the app.
 
+## Native screens (beta)
+
+**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
+
+It is off at first and applies to this phone only, at once. On a tablet, an open foldable or any window 600 dp wide or more, the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
+
+With Native screens on, **Today** is drawn by the app too: the same tasks, groups, details and words as the page, scrolled and animated by the phone. Tap the circle or swipe a row to the right to complete it, swipe to the left to schedule it, hold it for its menu, and hold then move it to change the day's order where Today lets you. Undo appears at the bottom, as on the page. The briefing, the habits, today's events and Close the day show as short cards that open their page. Selection, the date sheet and Log a win open the page's own sheets over Today. Changes made offline are kept and sync as usual.
+
+**Inbox**, **Upcoming**, a project shown as a list and a label are drawn by the app as well, with the same rows, swipes, menu and Undo as Today. Upcoming shows its week as a row of days (tap one to jump to it) and each day's calendar events above its tasks; a project and a label tint the light behind their title with their colour. Folding a section is kept where the page keeps it, so a project's folded section is folded on the laptop too. Hold a row and choose **Move to project** to open the page's project picker. Going back to a list you opened before shows its tasks at once, and the app reopens on the list you left. A project shown as a board, and the other lists, stay pages; reordering in these lists, selection and the display options still happen on the page.
+
+The **add button** opens the app's own quick add over any list, with the keyboard already up. It reads the line as the page's quick add does: the words it understands are tinted and shown as chips (tap a chip's × to keep its words as text), and the buttons below add a date, a priority, a project or a label. Send adds the task to the list you are on, with Undo, and the field stays open for the next one; pasting several lines adds them all. **More options** opens the page's own quick add with your line, for notes, voice and files. Holding the Inbox tab opens it over the Inbox. In Notes the add button still adds a note, and a locked account opens the page's quick add, which asks you to unlock. Tasks added offline sync as usual.
+
 ## Focus in the notifications
 
 While a [Focus](focus.md#outside-the-app) session runs or is paused, a quiet notification shows the task, the phase (**Work · 2 of 4**, **Short break**, **Paused**) and a clock that Android keeps running by itself. A tap opens the Focus screen; **Pause** and **Resume** open the app and pause or resume the session there, so its time entry stops and starts as on the screen. At the planned end the notification gives way to **Session done** or **Break over**, on time when the app may set exact alarms and up to a few minutes late otherwise. With **Start breaks automatically** on, the break starts once you next open the app. The task's name follows the task names switch in **Settings → Notifications**, and an encrypted account shows **Focus session**. Turn the notification off with the **Focus** category in Android's notification settings for OpenTodo. Signing out and **Change server** remove it.
@@ -179,7 +191,7 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Six home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized.
+Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows the number of tasks and when the list was last updated.
 
@@ -187,7 +199,9 @@ Six home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Calendar**, **Com
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace, in the order you chose for it, with the same circles; tap the header to open the Inbox.
 
-In all three, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
+**Project** lists one [project's](projects.md) open tasks in the project's order, each with its date, and the same circles. When you add it, pick the project it shows; to switch, tap the project's name at the top of the widget and pick another, without opening the app. Each Project widget keeps its own project, so you can have one per project. It shows the first 20 tasks; **+ N more** opens the project in the app.
+
+In all four, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
 **Calendar** shows a month, starting on your first day of the week (**Settings → Language and region → Date and time**), with a dot under each day that has open tasks (a repeating task on its next date) and today ringed. Tap a day to open it in [Day](calendar-views.md), or the month's name to open Month; while the current workspace has [Calendar switched off](workspace-features.md), both open Upcoming instead. The arrows move to the next five months and back; each Calendar widget keeps its own month.
 
@@ -195,7 +209,7 @@ The widgets list the tasks the app's own lists show: open subtasks you [kept](ke
 
 **Completed** shows how many tasks you completed today and a bar for each of the last 7 days (counted as in [Statistics](statistics.md), which a tap opens), and **Quick add** opens the app's quick add.
 
-The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today, Upcoming and Inbox widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
+The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today, Upcoming, Inbox and Project widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
 
 ## Quick add in the notifications
 
@@ -216,7 +230,7 @@ The phone's status and navigation bars take the colour of your [theme](themes.md
 
 ## Voice input
 
-Dictate in quick add the same way as in a browser (**Settings → Capture → Voice capture**). The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for OpenTodo in the phone's app settings and try again. The app keeps no recording.
+Dictate in quick add with your server's speech service (**Settings → Capture → Voice capture**, once the owner has connected one). Android's web view has no speech recognition of its own, so the app does not offer "This browser". The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for OpenTodo in the phone's app settings and try again. The app keeps no recording.
 
 ## Fingerprint unlock
 

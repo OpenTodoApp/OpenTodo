@@ -4,8 +4,11 @@
   "dayMonthOrder": "MD",
   "dayWords": {
    "today": 0,
+   "tod": 0,
+   "tdy": 0,
    "tonight": 0,
    "tomorrow": 1,
+   "tmr": 1,
    "tmrw": 1,
    "day after tomorrow": 2
   },
@@ -376,6 +379,9 @@
   "afterWords": [
    "after",
    "later"
+  ],
+  "dueTimeWords": [
+   "at due time"
   ]
  },
  "de": {
@@ -762,6 +768,12 @@
    "danach",
    "nachher",
    "spater"
+  ],
+  "dueTimeWords": [
+   "zur falligkeit",
+   "zur faelligkeit",
+   "bei falligkeit",
+   "bei faelligkeit"
   ]
  },
  "fr": {
@@ -1123,6 +1135,9 @@
   "afterWords": [
    "apres",
    "plus tard"
+  ],
+  "dueTimeWords": [
+   "a l'echeance"
   ]
  },
  "it": {
@@ -1496,6 +1511,9 @@
   ],
   "afterWords": [
    "dopo"
+  ],
+  "dueTimeWords": [
+   "alla scadenza"
   ]
  },
  "es": {
@@ -1861,6 +1879,9 @@
   ],
   "afterWords": [
    "despues"
+  ],
+  "dueTimeWords": [
+   "a la hora"
   ]
  },
  "pt": {
@@ -2246,6 +2267,9 @@
   "afterWords": [
    "depois",
    "apos"
+  ],
+  "dueTimeWords": [
+   "na hora"
   ]
  },
  "nl": {
@@ -2635,6 +2659,10 @@
    "erna",
    "daarna",
    "later"
+  ],
+  "dueTimeWords": [
+   "op de vervaldatum",
+   "bij de deadline"
   ]
  },
  "tr": {
@@ -2974,6 +3002,12 @@
   ],
   "afterWords": [
    "sonra"
+  ],
+  "dueTimeWords": [
+   "bitis zamanında",
+   "bitis anında",
+   "bitis zamaninda",
+   "bitis aninda"
   ]
  },
  "pl": {
@@ -3399,6 +3433,949 @@
   "afterWords": [
    "pozniej",
    "po"
+  ],
+  "dueTimeWords": [
+   "kiedy przyjdzie czas"
   ]
+ },
+ "ru": {
+  "code": "ru",
+  "dayMonthOrder": "DM",
+  "dayWords": {
+   "сегодня": 0,
+   "сегодня вечером": 0,
+   "завтра": 1,
+   "послезавтра": 2
+  },
+  "weekdays": [
+   [
+    "понедельник",
+    "пн",
+    "пн.",
+    "понедельника",
+    "понедельнику",
+    "понедельникам"
+   ],
+   [
+    "вторник",
+    "вт",
+    "вт.",
+    "вторника",
+    "вторнику",
+    "вторникам"
+   ],
+   [
+    "среда",
+    "ср",
+    "ср.",
+    "среду",
+    "среды",
+    "среде",
+    "средам"
+   ],
+   [
+    "четверг",
+    "чт",
+    "чт.",
+    "четверга",
+    "четвергу",
+    "четвергам"
+   ],
+   [
+    "пятница",
+    "пт",
+    "пт.",
+    "пятницу",
+    "пятницы",
+    "пятнице",
+    "пятницам"
+   ],
+   [
+    "суббота",
+    "сб",
+    "сб.",
+    "субботу",
+    "субботы",
+    "субботе",
+    "субботам"
+   ],
+   [
+    "воскресенье",
+    "вс",
+    "вс.",
+    "воскресенья",
+    "воскресенью",
+    "воскресеньям"
+   ]
+  ],
+  "months": [
+   {
+    "names": [
+     "январь",
+     "января",
+     "январе"
+    ],
+    "abbr": [
+     "янв",
+     "янв."
+    ]
+   },
+   {
+    "names": [
+     "февраль",
+     "февраля",
+     "феврале"
+    ],
+    "abbr": [
+     "фев",
+     "фев."
+    ]
+   },
+   {
+    "names": [
+     "март",
+     "марта",
+     "марте"
+    ],
+    "abbr": [
+     "мар",
+     "мар."
+    ]
+   },
+   {
+    "names": [
+     "апрель",
+     "апреля",
+     "апреле"
+    ],
+    "abbr": [
+     "апр",
+     "апр."
+    ]
+   },
+   {
+    "names": [
+     "маи",
+     "мая",
+     "мае"
+    ],
+    "abbr": []
+   },
+   {
+    "names": [
+     "июнь",
+     "июня",
+     "июне"
+    ],
+    "abbr": [
+     "июн",
+     "июн."
+    ]
+   },
+   {
+    "names": [
+     "июль",
+     "июля",
+     "июле"
+    ],
+    "abbr": [
+     "июл",
+     "июл."
+    ]
+   },
+   {
+    "names": [
+     "август",
+     "августа",
+     "августе"
+    ],
+    "abbr": [
+     "авг",
+     "авг."
+    ]
+   },
+   {
+    "names": [
+     "сентябрь",
+     "сентября",
+     "сентябре"
+    ],
+    "abbr": [
+     "сен",
+     "сен.",
+     "сент",
+     "сент."
+    ]
+   },
+   {
+    "names": [
+     "октябрь",
+     "октября",
+     "октябре"
+    ],
+    "abbr": [
+     "окт",
+     "окт."
+    ]
+   },
+   {
+    "names": [
+     "ноябрь",
+     "ноября",
+     "ноябре"
+    ],
+    "abbr": [
+     "ноя",
+     "ноя."
+    ]
+   },
+   {
+    "names": [
+     "декабрь",
+     "декабря",
+     "декабре"
+    ],
+    "abbr": [
+     "дек",
+     "дек."
+    ]
+   }
+  ],
+  "before": [
+   "в",
+   "во",
+   "на",
+   "до",
+   "к"
+  ],
+  "deadlineWords": [
+   "краинии срок",
+   "срок",
+   "дедлаин"
+  ],
+  "byWords": [
+   "до",
+   "к"
+  ],
+  "somedayWords": [
+   "когда-нибудь",
+   "когда нибудь",
+   "когда-либо"
+  ],
+  "sectorPhrases": {
+   "this-week": [
+    "на этои неделе",
+    "как-нибудь на этои неделе"
+   ],
+   "next-week": [
+    "как-нибудь на следующеи неделе"
+   ],
+   "this-month": [
+    "в этом месяце",
+    "как-нибудь в этом месяце"
+   ],
+   "next-month": [
+    "как-нибудь в следующем месяце"
+   ],
+   "this-quarter": [
+    "в этом квартале",
+    "как-нибудь в этом квартале"
+   ],
+   "next-quarter": [
+    "в следующем квартале",
+    "как-нибудь в следующем квартале"
+   ]
+  },
+  "eveningWords": [
+   "сегодня вечером"
+  ],
+  "morningWords": [
+   "сегодня утром"
+  ],
+  "afternoonWords": [
+   "сегодня днем",
+   "сегодня после обеда"
+  ],
+  "partWords": {
+   "morning": [
+    "утром"
+   ],
+   "afternoon": [
+    "днем",
+    "после обеда"
+   ],
+   "evening": [
+    "вечером"
+   ]
+  },
+  "nextBefore": [
+   "следующии",
+   "следующая",
+   "следующую",
+   "следующее",
+   "следующеи",
+   "следующем",
+   "следующего"
+  ],
+  "nextAfter": [],
+  "thisBefore": [
+   "этот",
+   "эта",
+   "эту",
+   "это",
+   "этои",
+   "этом",
+   "этого"
+  ],
+  "inWords": [
+   "через"
+  ],
+  "oneWords": [
+   "один",
+   "одна",
+   "одну",
+   "одно"
+  ],
+  "units": {
+   "minute": [
+    "минута",
+    "минуту",
+    "минуты",
+    "минут",
+    "минуте",
+    "мин",
+    "мин."
+   ],
+   "hour": [
+    "час",
+    "часа",
+    "часов",
+    "часу",
+    "ч",
+    "ч."
+   ],
+   "day": [
+    "день",
+    "дня",
+    "дни",
+    "днеи",
+    "дню"
+   ],
+   "week": [
+    "неделя",
+    "неделю",
+    "недели",
+    "недель",
+    "неделе"
+   ],
+   "month": [
+    "месяц",
+    "месяца",
+    "месяцы",
+    "месяцев",
+    "месяцу",
+    "месяце"
+   ],
+   "year": [
+    "год",
+    "года",
+    "годы",
+    "лет",
+    "году"
+   ]
+  },
+  "ofWords": [],
+  "atWords": [
+   "в",
+   "во"
+  ],
+  "hourWords": [
+   "час",
+   "часа",
+   "часов"
+  ],
+  "hourSuffixH": false,
+  "timeWords": {
+   "полдень": "12:00",
+   "полночь": "00:00"
+  },
+  "am": [
+   "утра"
+  ],
+  "pm": [
+   "дня",
+   "вечера"
+  ],
+  "halfWords": [],
+  "guardedAbbreviations": [],
+  "every": [
+   "каждыи",
+   "каждая",
+   "каждую",
+   "каждое",
+   "каждые",
+   "каждого",
+   "по",
+   "раз в"
+  ],
+  "everyOne": {
+   "ежедневно": "day",
+   "еженедельно": "week",
+   "ежемесячно": "month",
+   "ежегодно": "year",
+   "по будням": "weekday",
+   "в будни": "weekday"
+  },
+  "weekdayAll": [
+   "буднии день",
+   "будние дни",
+   "рабочии день",
+   "рабочие дни",
+   "будни"
+  ],
+  "ordinals": {
+   "первыи": 1,
+   "первую": 1,
+   "первое": 1,
+   "первого": 1,
+   "первои": 1,
+   "первом": 1,
+   "второи": 2,
+   "вторую": 2,
+   "второе": 2,
+   "второго": 2,
+   "втором": 2,
+   "третии": 3,
+   "третью": 3,
+   "третье": 3,
+   "третьего": 3,
+   "третьеи": 3,
+   "третьем": 3,
+   "четвертыи": 4,
+   "четвертую": 4,
+   "четвертое": 4,
+   "четвертого": 4,
+   "четвертои": 4,
+   "четвертом": 4,
+   "последнии": -1,
+   "последнюю": -1,
+   "последнее": -1,
+   "последнего": -1,
+   "последнеи": -1,
+   "последнем": -1
+  },
+  "ordinalArticles": [],
+  "ordinalOf": [
+   "в"
+  ],
+  "ofMonthWords": [
+   "месяца",
+   "каждого месяца",
+   "в месяце"
+  ],
+  "ordinalsBeforeWeekday": {},
+  "andWords": [
+   "и"
+  ],
+  "afterCompletion": [
+   "после выполнения",
+   "после завершения"
+  ],
+  "untilWords": [
+   "до"
+  ],
+  "timesWords": {
+   "before": [],
+   "after": [
+    "раз",
+    "раза"
+   ]
+  },
+  "everyOther": [
+   "каждыи второи",
+   "каждую вторую",
+   "каждое второе",
+   "каждые две",
+   "через один"
+  ],
+  "everyOtherAround": {
+   "before": [],
+   "after": []
+  },
+  "weekOnWords": [
+   "по",
+   "в"
+  ],
+  "repeatWords": [
+   "и повторять",
+   "повторять",
+   "повтор",
+   "и затем",
+   "затем",
+   "и"
+  ],
+  "startWords": [
+   "начиная с",
+   "начать с",
+   "с"
+  ],
+  "monthTextBefore": [
+   "с",
+   "из",
+   "для",
+   "про"
+  ],
+  "remindWords": [
+   "напомнить мне",
+   "напомни мне",
+   "напомнить",
+   "напомни"
+  ],
+  "beforeWords": [
+   "заранее"
+  ],
+  "afterWords": [],
+  "dueTimeWords": [
+   "в срок"
+  ]
+ },
+ "lv": {
+  "code": "lv",
+  "dayMonthOrder": "DM",
+  "dayWords": {
+   "sodien": 0,
+   "sovakar": 0,
+   "rit": 1,
+   "parit": 2,
+   "aizparit": 3
+  },
+  "weekdays": [
+   [
+    "pirmdiena",
+    "pirmdien",
+    "pirmdiena",
+    "pirmdienas",
+    "pirmdienai",
+    "pirmdienu",
+    "pirmd."
+   ],
+   [
+    "otrdiena",
+    "otrdien",
+    "otrdiena",
+    "otrdienas",
+    "otrdienai",
+    "otrdienu",
+    "otrd."
+   ],
+   [
+    "tresdiena",
+    "tresdien",
+    "tresdiena",
+    "tresdienas",
+    "tresdienai",
+    "tresdienu",
+    "tresd."
+   ],
+   [
+    "ceturtdiena",
+    "ceturtdien",
+    "ceturtdiena",
+    "ceturtdienas",
+    "ceturtdienai",
+    "ceturtdienu",
+    "ceturtd."
+   ],
+   [
+    "piektdiena",
+    "piektdien",
+    "piektdiena",
+    "piektdienas",
+    "piektdienai",
+    "piektdienu",
+    "piektd."
+   ],
+   [
+    "sestdiena",
+    "sestdien",
+    "sestdiena",
+    "sestdienas",
+    "sestdienai",
+    "sestdienu",
+    "sestd."
+   ],
+   [
+    "svetdiena",
+    "svetdien",
+    "svetdiena",
+    "svetdienas",
+    "svetdienai",
+    "svetdienu",
+    "svetd."
+   ]
+  ],
+  "months": [
+   {
+    "names": [
+     "janvaris",
+     "janvari",
+     "janvara"
+    ],
+    "abbr": [
+     "janv"
+    ]
+   },
+   {
+    "names": [
+     "februaris",
+     "februari",
+     "februara"
+    ],
+    "abbr": [
+     "febr"
+    ]
+   },
+   {
+    "names": [
+     "marts",
+     "marta",
+     "marta"
+    ],
+    "abbr": [
+     "mar"
+    ]
+   },
+   {
+    "names": [
+     "aprilis",
+     "aprili",
+     "aprila"
+    ],
+    "abbr": [
+     "apr"
+    ]
+   },
+   {
+    "names": [
+     "maijs",
+     "maija",
+     "maija"
+    ],
+    "abbr": []
+   },
+   {
+    "names": [
+     "junijs",
+     "junija",
+     "junija"
+    ],
+    "abbr": [
+     "jun"
+    ]
+   },
+   {
+    "names": [
+     "julijs",
+     "julija",
+     "julija"
+    ],
+    "abbr": [
+     "jul"
+    ]
+   },
+   {
+    "names": [
+     "augusts",
+     "augusta",
+     "augusta"
+    ],
+    "abbr": [
+     "aug"
+    ]
+   },
+   {
+    "names": [
+     "septembris",
+     "septembri",
+     "septembra"
+    ],
+    "abbr": [
+     "sept"
+    ]
+   },
+   {
+    "names": [
+     "oktobris",
+     "oktobri",
+     "oktobra"
+    ],
+    "abbr": [
+     "okt"
+    ]
+   },
+   {
+    "names": [
+     "novembris",
+     "novembri",
+     "novembra"
+    ],
+    "abbr": [
+     "nov"
+    ]
+   },
+   {
+    "names": [
+     "decembris",
+     "decembri",
+     "decembra"
+    ],
+    "abbr": [
+     "dec"
+    ]
+   }
+  ],
+  "before": [
+   "lidz"
+  ],
+  "deadlineWords": [
+   "termins"
+  ],
+  "byWords": [
+   "lidz"
+  ],
+  "somedayWords": [
+   "kadreiz",
+   "kaut kad"
+  ],
+  "sectorPhrases": {
+   "this-week": [
+    "sonedel",
+    "saja nedela"
+   ],
+   "next-week": [
+    "kadreiz nakamaja nedela"
+   ],
+   "this-month": [
+    "somenes",
+    "saja menesi"
+   ],
+   "next-month": [
+    "kadreiz nakamaja menesi"
+   ],
+   "this-quarter": [
+    "saja ceturksni"
+   ],
+   "next-quarter": [
+    "nakamaja ceturksni"
+   ]
+  },
+  "eveningWords": [
+   "sovakar"
+  ],
+  "morningWords": [
+   "sorit"
+  ],
+  "afternoonWords": [
+   "sodien pecpusdiena"
+  ],
+  "partWords": {
+   "morning": [
+    "no rita"
+   ],
+   "afternoon": [
+    "pecpusdiena"
+   ],
+   "evening": [
+    "vakara"
+   ]
+  },
+  "nextBefore": [
+   "nakamaja",
+   "nakamo",
+   "nakama",
+   "nakamais"
+  ],
+  "nextAfter": [],
+  "thisBefore": [
+   "saja",
+   "so",
+   "si",
+   "sis"
+  ],
+  "inWords": [
+   "pec"
+  ],
+  "oneWords": [
+   "vienas",
+   "viena",
+   "vienu"
+  ],
+  "units": {
+   "minute": [
+    "minute",
+    "minuti",
+    "minutes",
+    "minutem",
+    "min"
+   ],
+   "hour": [
+    "stunda",
+    "stundu",
+    "stundas",
+    "stundam"
+   ],
+   "day": [
+    "diena",
+    "dienu",
+    "dienas",
+    "dienam"
+   ],
+   "week": [
+    "nedela",
+    "nedelu",
+    "nedelas",
+    "nedelam",
+    "nedela"
+   ],
+   "month": [
+    "menesis",
+    "menesi",
+    "menesa",
+    "menesus",
+    "menesiem",
+    "menesi"
+   ],
+   "year": [
+    "gads",
+    "gadu",
+    "gada",
+    "gadus",
+    "gadiem",
+    "gada"
+   ]
+  },
+  "ofWords": [],
+  "atWords": [
+   "plkst.",
+   "plkst",
+   "pulksten"
+  ],
+  "hourWords": [],
+  "hourSuffixH": false,
+  "timeWords": {
+   "pusdienlaika": "12:00",
+   "pusnakti": "00:00"
+  },
+  "am": [],
+  "pm": [],
+  "halfWords": [],
+  "guardedAbbreviations": [],
+  "every": [
+   "katru",
+   "katra",
+   "ik pec",
+   "ik"
+  ],
+  "everyOne": {
+   "ikdiena": "day",
+   "iknedelu": "week",
+   "ikmenesi": "month",
+   "ikgadeji": "year"
+  },
+  "weekdayAll": [
+   "darbdienu",
+   "darbdiena",
+   "darba dienu",
+   "darba diena"
+  ],
+  "ordinals": {
+   "pirmais": 1,
+   "pirma": 1,
+   "pirmo": 1,
+   "pirmaja": 1,
+   "otrais": 2,
+   "otra": 2,
+   "otro": 2,
+   "otraja": 2,
+   "tresais": 3,
+   "tresa": 3,
+   "treso": 3,
+   "tresaja": 3,
+   "ceturtais": 4,
+   "ceturta": 4,
+   "ceturto": 4,
+   "ceturtaja": 4,
+   "pedejais": -1,
+   "pedeja": -1,
+   "pedejo": -1
+  },
+  "ordinalArticles": [],
+  "ordinalOf": [],
+  "ofMonthWords": [
+   "menesi",
+   "katru menesi"
+  ],
+  "ordinalsBeforeWeekday": {},
+  "andWords": [
+   "un"
+  ],
+  "afterCompletion": [
+   "pec pabeigsanas",
+   "pec izpildes"
+  ],
+  "untilWords": [
+   "lidz"
+  ],
+  "timesWords": {
+   "before": [],
+   "after": [
+    "reizes",
+    "reizi"
+   ]
+  },
+  "everyOther": [
+   "katru otro",
+   "katra otraja",
+   "ik pec 2",
+   "ik pec divam",
+   "ik pec diviem"
+  ],
+  "everyOtherAround": {
+   "before": [],
+   "after": []
+  },
+  "weekOnWords": [],
+  "dottedIntervalCounts": true,
+  "bareWeekdaysAfterWeeks": true,
+  "repeatWords": [
+   "un atkartot",
+   "atkartot",
+   "un tad",
+   "un"
+  ],
+  "startWords": [
+   "sakot no",
+   "sakot ar",
+   "no"
+  ],
+  "monthTextBefore": [
+   "no",
+   "kops",
+   "par"
+  ],
+  "remindWords": [
+   "atgadini man",
+   "atgadini",
+   "atgadinat"
+  ],
+  "beforeWords": [
+   "pirms",
+   "ieprieks"
+  ],
+  "afterWords": [
+   "pec",
+   "velak"
+  ],
+  "dueTimeWords": []
  }
 }

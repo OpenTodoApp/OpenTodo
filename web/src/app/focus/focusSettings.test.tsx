@@ -10,7 +10,7 @@ import { resetDeviceId } from '../../lib/ops'
 import { FOCUS_DEFAULTS, forgetNoiseVolume, NOISE_VOLUME_KEY, readNoiseVolume, writeNoiseVolume } from '../../lib/focus/prefs'
 import type { User } from '../../lib/types'
 import { click, render, waitFor } from '../../ui/test-utils'
-import { searchSettings } from '../settingsIndex'
+import { searchSettingsRanked } from '../settingsIndex'
 import { closeHelp, useHelpRequest } from '../../lib/helpRequest'
 import { SettingsView } from '../SettingsView'
 import { FocusSection, FocusSettingsView } from './FocusSettings'
@@ -107,8 +107,8 @@ describe('the Focus card', () => {
     await click(document.querySelector('[data-settings-page-head] [data-learn-more]')!)
     expect(document.querySelector('[data-help-probe]')?.textContent).toBe('settings/focus')
     closeHelp()
-    expect(searchSettings('pomodoro', member)[0]).toMatchObject({ section: { id: 'general' } })
-    expect(searchSettings('break reminder', member).flatMap((h) => h.entries.map((e) => e.anchor))).toContain('focus-heading')
+    expect(searchSettingsRanked('pomodoro', member)[0]).toMatchObject({ section: { id: 'general' } })
+    expect(searchSettingsRanked('break reminder', member).map((h) => h.entry.anchor)).toContain('focus-heading')
     await r.unmount()
   })
 })

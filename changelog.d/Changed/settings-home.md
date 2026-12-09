@@ -1,0 +1,1 @@
+- On wide screens (1024 px and wider), `/settings` now opens a Settings home with a "Needs attention" strip (online only, hidden when empty) and one card per group beside the navigation pane.

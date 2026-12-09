@@ -15,13 +15,13 @@ import java.util.Base64
 
 /**
  * The bridge contract with the web app (native-shells "The bridge is optional"): the
- * files in src/test/resources/bridge are the exact strings web/src/lib/shell.ts hands
+ * files in mobile/contract/fixtures (on the test classpath as fixtures/) are the exact strings web/src/lib/shell.ts hands
  * over, written by web/src/lib/shellBridge.fixture.test.ts from the web app's own
  * builders, with what this shell must read from them. Neither side builds its own JSON.
  */
 class BridgeFixtureTest {
     private fun fixture(name: String): JSONObject {
-        val url = javaClass.classLoader!!.getResource("bridge/$name")
+        val url = javaClass.classLoader!!.getResource("fixtures/$name")
         assertNotNull("missing bridge fixture $name (web: UPDATE_BRIDGE_FIXTURES=1)", url)
         return JSONObject(url!!.readText())
     }
@@ -84,6 +84,23 @@ class BridgeFixtureTest {
                     },
                     more = i.getInt("more"),
                 )
+            },
+            // android-project-widget D1: the sidebar's projects, each with its name (none while locked), count and rows.
+            projects = want.optJSONArray("projects")?.let { ps ->
+                (0 until ps.length()).map { n ->
+                    val p = ps.getJSONObject(n)
+                    val list = p.getJSONArray("rows")
+                    WidgetModel.Project(
+                        id = p.getString("id"),
+                        name = nullableString(p, "name"),
+                        count = p.getInt("count"),
+                        rows = (0 until list.length()).map { i ->
+                            val r = list.getJSONObject(i)
+                            WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), null, null, r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
+                        },
+                        more = p.getInt("more"),
+                    )
+                }
             },
             canCompleteOn = want.getBoolean("canCompleteOn"),
             today = nullableString(want, "today"),

@@ -1,0 +1,7 @@
+Richiesta risolta: {{.Title}}
+
+Il team di {{.Origin}} ha segnato la tua richiesta «{{.Title}}» come risolta. Se manca qualcosa, rispondi nella sua pagina entro 14 giorni e verrà riaperta:
+
+{{.Link}}
+
+Il link non scade.

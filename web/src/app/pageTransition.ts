@@ -8,7 +8,8 @@
 import { flushSync } from 'react-dom'
 import { resettable } from '../lib/moduleState'
 import { noMotion, prefersReducedMotion } from './motion'
-import { parseRoute, setRouteShow, type Route } from './router'
+import { isFramed } from './nativeFrame'
+import { SETTINGS_TWO_COLUMN_QUERY, parseRoute, setRouteShow, type Route } from './router'
 import { lastKeyAt } from './shortcuts/dispatch'
 
 export type NavDirection = 'forward' | 'back' | 'none'
@@ -52,6 +53,16 @@ let lastPointer = -Infinity
 const fromPointer = () => { lastPointer = performance.now() }
 const fromKeyboard = () => lastKeyAt() > lastPointer
 
+/**
+ * Whether a change stays inside Settings while its navigation pane is on screen
+ * (settings-wide-navigation D2): then the home, a section and a sub-page sit beside
+ * one pane, so the page changes in place instead of sliding as a deeper page.
+ */
+function withinSettingsPane(from: Route, to: Route): boolean {
+  return from.view === 'settings' && to.view === 'settings'
+    && typeof window.matchMedia === 'function' && window.matchMedia(SETTINGS_TWO_COLUMN_QUERY).matches
+}
+
 /** The gates list reflow uses (motion-v2 D4), and the last input not being a key. */
 export function canTransitionPage(): boolean {
   const start = (document as unknown as { startViewTransition?: StartViewTransition }).startViewTransition
@@ -66,8 +77,11 @@ export function showRouteChange(apply: () => void, from: string, to: string, pop
   // The next navigation never waits: a transition still running jumps to its end.
   running?.skipTransition()
   const root = document.documentElement
-  const dir = navDirection(parseRoute(from), parseRoute(to), popped)
-  if (dir === 'none' || !canTransitionPage()) { apply(); root.style.removeProperty(NAV_FROM); return }
+  const fromRoute = parseRoute(from)
+  const toRoute = parseRoute(to)
+  const dir = withinSettingsPane(fromRoute, toRoute) ? 'none' : navDirection(fromRoute, toRoute, popped)
+  // In the native frame the app animates the change itself (native-chrome-android D1).
+  if (dir === 'none' || isFramed() || !canTransitionPage()) { apply(); root.style.removeProperty(NAV_FROM); return }
   root.dataset.nav = dir
   const start = (document as unknown as { startViewTransition: StartViewTransition }).startViewTransition.bind(document)
   const vt = start(() => flushSync(apply))

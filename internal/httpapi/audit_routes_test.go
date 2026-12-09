@@ -371,6 +371,10 @@ func TestUserExportExcludesAudit(t *testing.T) {
 			"memory",
 			// each device's count toward a day of an amount habit (habit-targets).
 			"habit_tallies",
+			// desks' request forms (desk-forms).
+			"forms",
+			// personal goals, their links and metric entries (goals).
+			"goals", "goal_links", "goal_metric_entries",
 			// the caller's workspaces (workspaces).
 			"workspaces":
 		default:

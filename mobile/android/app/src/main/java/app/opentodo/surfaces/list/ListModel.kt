@@ -1,0 +1,152 @@
+package app.opentodo.surfaces.list
+
+import app.opentodo.contract.ShellListCard
+import app.opentodo.contract.ShellListEmpty
+import app.opentodo.contract.ShellListEvent
+import app.opentodo.contract.ShellListStripDay
+import app.opentodo.contract.ShellListSection
+import app.opentodo.contract.ShellListTile
+import app.opentodo.contract.ShellListView
+import app.opentodo.contract.ShellRowView
+import app.opentodo.contract.ShellTaskIntent
+
+/**
+ * What a native list draws, one item at a time, from the web app's `today` or `list` view
+ * (native-today-android D1, D3; native-lists-android D6): the tiles, Upcoming's week, the cards
+ * before the list, each section's heading, events and rows, the empty state and the cards after
+ * the list. Every word comes from the view; this only
+ * orders the parts and keeps their keys stable, so the lazy list animates moves, not redraws.
+ */
+sealed interface ListItem {
+    val key: String
+
+    data class Tiles(val tiles: List<ShellListTile>) : ListItem { override val key = "tiles" }
+    /** Upcoming's week (native-lists-android D2). */
+    data class Strip(val days: List<ShellListStripDay>) : ListItem { override val key = "strip" }
+    /** A day's calendar events, above its rows. */
+    data class Events(val section: String, val events: List<ShellListEvent>) : ListItem { override val key = "events:$section" }
+    data class Card(val card: ShellListCard) : ListItem { override val key = "card:${card.kind}:${card.title}" }
+    data class Heading(val section: ShellListSection, val open: Boolean) : ListItem { override val key = "head:${section.id}" }
+    /** A row; [first] and [last] in its section, where its group's card rounds its corners. */
+    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean, val first: Boolean = false, val last: Boolean = false) : ListItem { override val key = "row:${row.id}" }
+    data class More(val section: String, val count: Long) : ListItem { override val key = "more:$section" }
+    data class Hint(val section: String, val text: String) : ListItem { override val key = "hint:$section" }
+    data class Empty(val empty: ShellListEmpty) : ListItem { override val key = "empty" }
+}
+
+object ListModel {
+    /**
+     * The items of [view]. [opened] holds the folded sections the person opened on this device and
+     * [closed] the open ones they folded; [hidden] the rows the overlay keeps out until the view
+     * agrees. A locked view draws nothing but its title.
+     */
+    fun items(
+        view: ShellListView,
+        opened: Set<String> = emptySet(),
+        closed: Set<String> = emptySet(),
+        order: Map<String, List<String>> = emptyMap(),
+        hidden: (String, String) -> Boolean = { _, _ -> false },
+    ): List<ListItem> {
+        if (view.locked) return emptyList()
+        val out = ArrayList<ListItem>()
+        // The briefing is the header's line on the phone, above the tiles (ListHeader).
+        val (briefing, cards) = view.cards.filter { it.end != true }.partition { it.kind == BRIEFING }
+        briefing.forEach { out += ListItem.Card(it) }
+        if (view.tiles.isNotEmpty()) out += ListItem.Tiles(view.tiles)
+        view.strip?.takeIf { it.isNotEmpty() }?.let { out += ListItem.Strip(it) }
+        cards.forEach { out += ListItem.Card(it) }
+        for (s in view.sections) {
+            val rows = reordered(s.rows.filter { !hidden(it.id, s.id) }, order[s.id])
+            val open = if (s.folded == true) s.id in opened else s.id !in closed
+            if (s.title != null) out += ListItem.Heading(s, open)
+            if (!open) continue
+            s.hint?.let { out += ListItem.Hint(s.id, it) }
+            s.events?.takeIf { it.isNotEmpty() }?.let { out += ListItem.Events(s.id, it) }
+            rows.forEachIndexed { i, r -> out += ListItem.Row(r, s.id, s.reorderable, first = i == 0, last = i == rows.lastIndex) }
+            s.more?.takeIf { it > 0 }?.let { out += ListItem.More(s.id, it) }
+        }
+        view.empty?.let { out += ListItem.Empty(it) }
+        view.cards.filter { it.end == true }.forEach { out += ListItem.Card(it) }
+        return dedupe(out)
+    }
+
+    /** A section's rows in the order a drag left them, until the view says it (rows it does not name keep their place after). */
+    private fun reordered(rows: List<app.opentodo.contract.ShellRowView>, order: List<String>?): List<app.opentodo.contract.ShellRowView> {
+        if (order == null) return rows
+        val at = order.withIndex().associate { (i, id) -> id to i }
+        return rows.sortedBy { at[it.id] ?: Int.MAX_VALUE }
+    }
+
+    /**
+     * The order of [ids] after the row [id] moved [steps] places (down when positive), clamped
+     * to the section; null when it does not move.
+     */
+    fun moved(ids: List<String>, id: String, steps: Int): List<String>? {
+        val from = ids.indexOf(id)
+        if (from < 0) return null
+        val to = (from + steps).coerceIn(0, ids.size - 1)
+        if (to == from) return null
+        return ids.toMutableList().apply { removeAt(from); add(to, id) }
+    }
+
+    /** Keys stay unique, as the lazy list needs: a repeated card or row keeps its first place. */
+    private fun dedupe(items: List<ListItem>): List<ListItem> {
+        val seen = HashSet<String>()
+        return items.filter { seen.add(it.key) }
+    }
+
+    /** Whether sending [intent] takes its rows out of the section they are in until the view agrees. */
+    fun leaves(intent: ShellTaskIntent): Boolean = intent.action in LEAVING
+
+    private val LEAVING = setOf("complete", "delete", "reschedule", "clear-date")
+    const val BRIEFING = "briefing"
+}
+
+/**
+ * The optimistic overlay (native-today-android D3): a row a person completed, deleted or moved
+ * leaves its section at once, before the web app's view says so. The overlay drops an entry when
+ * a view no longer lists the row in that section (confirmed), when the intent failed
+ * (contradicted: the row comes back), or after [RESTORE_MS] (timed out: the view is the truth).
+ */
+class Overlay(private val now: () -> Long) {
+    private class Entry(val section: String, val at: Long, var sent: String? = null)
+    private val hidden = LinkedHashMap<String, Entry>()
+
+    /** Rows hidden now, for the list. */
+    fun hides(id: String, section: String): Boolean {
+        val e = hidden[id] ?: return false
+        return e.section == section && now() - e.at < RESTORE_MS
+    }
+
+    /** Takes [ids] out of [section] for intent [token] (an id the caller chooses per send). */
+    fun hide(ids: List<String>, section: String, token: String) {
+        val at = now()
+        for (id in ids) hidden[id] = Entry(section, at, token)
+    }
+
+    /** The web app refused intent [token]: its rows come back. */
+    fun failed(token: String) {
+        hidden.entries.removeAll { it.value.sent == token }
+    }
+
+    /** A new view: rows it no longer lists in their section are confirmed; old entries time out. */
+    fun viewed(view: ShellListView) {
+        val t = now()
+        val listed = HashMap<String, MutableSet<String>>()
+        for (s in view.sections) for (r in s.rows) listed.getOrPut(r.id) { HashSet() } += s.id
+        hidden.entries.removeAll { (id, e) -> t - e.at >= RESTORE_MS || listed[id]?.contains(e.section) != true }
+    }
+
+    /** Drops what timed out; true when a row came back (the list draws again). */
+    fun expire(): Boolean {
+        val t = now()
+        return hidden.entries.removeAll { t - it.value.at >= RESTORE_MS }
+    }
+
+    val size: Int get() = hidden.size
+
+    companion object {
+        /** A row the view still lists after this long comes back (design, "the 10-second restore"). */
+        const val RESTORE_MS = 10_000L
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "The counts view (bridge-contract D8): no tasks: zero, no next task; the shell shows no badge.",
+  "view": "counts",
+  "data": "{\"inbox\":0,\"today\":0,\"locked\":false}",
+  "expect": {
+    "inbox": 0,
+    "today": 0,
+    "locked": false,
+    "encrypted": false,
+    "tabs": null,
+    "next": null
+  }
+}

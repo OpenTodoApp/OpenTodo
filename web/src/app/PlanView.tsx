@@ -15,7 +15,8 @@ import { addDaysISO, daysBetweenISO, dueFromView, formatShort, viewedTask, forma
 import { beginDrag } from '../lib/dnd'
 import { getTask, saveGridPrefs, useMembershipMap } from '../lib/localData'
 import { useCalendarShowCompleted, useGridPrefs, useLiveProjects } from '../lib/liveData'
-import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
+import { NO_TASKS } from '../lib/liveTasks'
+import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { slotCapacity, slotsByDate, useSlots } from '../lib/slots'
 import { useOnline } from '../lib/online'
 import { calendarEditUndoable } from '../lib/undoActions'
@@ -51,7 +52,7 @@ const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 
 function usePlanDays(dates: string[], today: string, dayLength: number, showCompleted: boolean) {
   const zone = useViewerZone()
   const projects = useLiveProjects()
-  const live = useLiveTasks()
+  const live = useCalendarLiveTasks()
   const rawTasks = live ?? NO_TASKS
   const from = dates[0], to = dates[dates.length - 1]
   const feeds = useCalendarFeeds(from, to)

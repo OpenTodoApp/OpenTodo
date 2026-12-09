@@ -6,6 +6,7 @@ import { Select } from '../Field'
 import { StatusIndicator } from '../StatusIndicator'
 import { Button, IconButton } from '../Button'
 import { Icon } from '../Icon'
+import { LearnMore as LearnMoreLink } from '../LearnMore'
 import { Switch } from '../Switch'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ListRow } from './ListRow'
@@ -39,6 +40,23 @@ function Section({ learnMore }: { learnMore?: string }) {
   )
 }
 
+/** Rows with an icon before the label and a Learn more at the end of the line (settings-features-section D2). */
+function IconRows() {
+  const F = SETTINGS_COPY.features.rows
+  const [habits, setHabits] = useState(true)
+  const [billing, setBilling] = useState(false)
+  return (
+    <div className="max-w-[45rem]">
+      <SettingsSection title="Planning">
+        <SettingRow icon="leaf" label={F.habits.label} description={<>{F.habits.description} <LearnMoreLink screen="features/habits" topic={F.habits.label} /></>}
+          control={<Switch checked={habits} onChange={setHabits} label={F.habits.label} hideLabel />} />
+        <SettingRow icon="wallet" label={F.billing.label} description={F.billing.description}
+          control={<Switch checked={billing} onChange={setBilling} label={F.billing.label} hideLabel />} />
+      </SettingsSection>
+    </div>
+  )
+}
+
 function Confirm() {
   const [open, setOpen] = useState(true)
   return (
@@ -54,6 +72,7 @@ export default meta
 export const SectionAndRows: StoryObj = { render: () => <Section /> }
 /** The card's one line ending with Learn more, which opens the card's guide section beside the page. */
 export const LearnMore: StoryObj = { render: () => <Section learnMore={MFA.learnMore} /> }
+export const RowsWithIcons: StoryObj = { render: () => <IconRows /> }
 export const ConfirmDanger: StoryObj = { render: () => <Confirm /> }
 export const Notices: StoryObj = {
   render: () => (

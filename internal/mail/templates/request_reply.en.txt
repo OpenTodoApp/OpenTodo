@@ -1,0 +1,11 @@
+New reply to your request: {{.Title}}
+
+The team at {{.Origin}} replied to your request "{{.Title}}":
+
+{{.Text}}
+
+To answer, open the request's page:
+
+{{.Link}}
+
+The link does not expire. Replies to this message are not read.

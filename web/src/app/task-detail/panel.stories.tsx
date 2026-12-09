@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useState } from 'react'
-import { Badge, Icon, IconButton, Tabs } from '../../ui'
+import { Badge, Dialog, Icon, IconButton, SegmentedControl } from '../../ui'
 import type { FacetPart } from '../../lib/facets'
 import { useLabels, useProjects, useTask } from '../../lib/localData'
 import { setDayParts } from '../../lib/dayParts'
@@ -11,8 +11,8 @@ import { FacetLine } from './FacetLine'
 import { TimeTab } from './TimeTab'
 
 // The task panel's anatomy (OpenSpec change task-panel-facets, web-app "Task panel
-// layout"): sticky header, the four facet lines with Add, the subtasks checklist, the
-// attachments, then the notes in full (task-panel-notes-below, GitHub issue 444) and the tabs. Static fixtures keep the stories independent of
+// layout"): sticky header, the facet lines with Add, the subtasks checklist, the
+// attachments, then the notes in full (task-panel-notes-below, GitHub issue 444) and the timeline (task-panel-timeline). Static fixtures keep the stories independent of
 // local data and of today's date; the workbench captures each in light and dark at
 // 375 and 1280.
 const meta: Meta = { title: 'Task/Panel' }
@@ -79,12 +79,23 @@ function Panel({ children, readOnly = false }: { children: React.ReactNode; read
   )
 }
 
+/** The timeline's pinned bar and its first entry (task-panel-timeline D1, D3): "Activity", All and Comments with the count. */
 function TabsArea({ count = 0 }: { count?: number }) {
   return (
-    <section className="mt-auto border-t border-default px-4 pb-4 pt-1" aria-label="Comments, activity, history and time">
-      <Tabs label="Task conversation" value="comments" onChange={noop} tabs={[{ id: 'comments', label: 'Comments', count }, { id: 'activity', label: 'Activity' }, { id: 'history', label: 'History' }]}>
-        <p className="text-meta text-faint">No comments yet.</p>
-      </Tabs>
+    <section className="mt-auto border-t border-default px-4 pb-4 pt-1" aria-labelledby="story-timeline" data-timeline>
+      <div className="sticky top-0 z-5 -mx-4 flex min-h-11 items-center gap-3 bg-surface px-4 py-1.5" data-timeline-bar>
+        <h2 id="story-timeline" className="text-body font-semibold text-strong">Activity</h2>
+        <SegmentedControl label="Show" value="all" onChange={noop} className="ms-auto"
+          options={[{ id: 'all', label: 'All' }, { id: 'comments', label: 'Comments', count: count || undefined, name: count ? `Comments, ${count} comments` : 'Comments' }]} />
+      </div>
+      <ol className="space-y-4 pt-3" aria-label="Activity">
+        <li className="flex items-start gap-3 text-meta" data-run="changes">
+          <span className="size-6 shrink-0 rounded-full bg-sunken" aria-hidden="true" />
+          <Icon name="plus" size="sm" className="mt-0.5 shrink-0 text-faint" />
+          <span className="min-w-0 flex-1 text-default">You created the task</span>
+          <span className="shrink-0 text-faint">2 days ago</span>
+        </li>
+      </ol>
     </section>
   )
 }
@@ -253,10 +264,10 @@ export const WhenPopoverWithTime: StoryObj = {
   render: () => <SeededWhen />,
 }
 
-/** The Time tab (time-tracking D5) of a task with two past entries, from the local data a seed writes. */
+/** Time entries (time-tracking D5, a dialog since task-panel-timeline D4) of a task with two past entries, from the local data a seed writes. */
 function SeededTimeTab() {
   const task = useTask(seeded.inboxTask)
-  return task ? <Panel><div className="px-4 pb-4">{<TimeTab task={task} readOnly={false} />}</div></Panel> : null
+  return task ? <Dialog title="Time entries" onClose={noop} placement="sheet" size="lg" data-task-dialog="time"><TimeTab task={task} readOnly={false} /></Dialog> : null
 }
 
 export const Time: StoryObj = {

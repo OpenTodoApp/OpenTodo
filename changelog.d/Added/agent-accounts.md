@@ -1,0 +1,1 @@
+- **Agent accounts for AI assistants.** Create a dedicated account for an AI agent (for example "Chore manager") in **Settings → AI assistants**, with its own tokens that you can revoke at any time. An agent account can be assigned tasks and comment in shared projects, and it counts toward the member limit of a hosted server.

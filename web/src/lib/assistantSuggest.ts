@@ -60,8 +60,8 @@ export async function suggestAfterAdd(taskId: string): Promise<void> {
 }
 
 /** `createTask` for a line the person typed, as one undo step (undo-task-create): the same task, then a suggestion about it when the device asks for one. */
-export async function createTaskThenSuggest(input: NewTaskInput): Promise<string> {
-  const id = await addTaskUndoable(input)
+export async function createTaskThenSuggest(input: NewTaskInput, kept?: { undoId: string | null }): Promise<string> {
+  const id = await addTaskUndoable(input, kept)
   void suggestAfterAdd(id)
   return id
 }

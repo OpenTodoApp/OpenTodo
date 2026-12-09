@@ -1,0 +1,34 @@
+{
+  "description": "The quick-add view (native-quick-add D1): the date chip of a line dismissed: its words stay in the title.",
+  "view": "quick-add",
+  "line": "{\"text\":\"Read Friday notes\",\"caret\":17,\"route\":\"/\",\"dismissed\":[{\"start\":5,\"end\":11}]}",
+  "data": "{\"parsing\":true,\"locked\":false,\"spans\":[],\"chips\":[],\"unmatched\":[],\"dates\":[{\"id\":\"today\",\"label\":\"Today\",\"line\":\"Read Friday notes today\",\"caret\":23},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"line\":\"Read Friday notes tomorrow\",\"caret\":26},{\"id\":\"next-week\",\"label\":\"Next week\",\"line\":\"Read Friday notes Mon 26 Oct\",\"caret\":28}],\"tools\":[{\"id\":\"date\",\"label\":\"When\",\"options\":[{\"id\":\"today\",\"label\":\"Today\",\"line\":\"Read Friday notes today\",\"caret\":23},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"line\":\"Read Friday notes tomorrow\",\"caret\":26},{\"id\":\"weekend\",\"label\":\"This weekend\",\"line\":\"Read Friday notes Sat 24 Oct\",\"caret\":28},{\"id\":\"next-week\",\"label\":\"Next week\",\"line\":\"Read Friday notes Mon 26 Oct\",\"caret\":28}]},{\"id\":\"priority\",\"label\":\"Priority\",\"range\":{\"start\":17,\"end\":17},\"options\":[{\"id\":\"p1\",\"label\":\"Priority 1\",\"insert\":\" p1\"},{\"id\":\"p2\",\"label\":\"Priority 2\",\"insert\":\" p2\"},{\"id\":\"p3\",\"label\":\"Priority 3\",\"insert\":\" p3\"},{\"id\":\"p4\",\"label\":\"No priority\",\"insert\":\" p4\"}]},{\"id\":\"project\",\"label\":\"Project\",\"range\":{\"start\":17,\"end\":17},\"options\":[{\"id\":\"home\",\"label\":\"Home\",\"insert\":\" #Home\",\"color\":\"#2563eb\"},{\"id\":\"work\",\"label\":\"Work\",\"insert\":\" #Work\"}]},{\"id\":\"label\",\"label\":\"Label\",\"range\":{\"start\":17,\"end\":17},\"options\":[{\"id\":\"l1\",\"label\":\"errand\",\"insert\":\" @errand\",\"color\":\"#16a34a\"}]}],\"words\":{\"placeholder\":\"Add a task…\",\"send\":\"Add task\",\"more\":\"More options\",\"understood\":\"Understood\",\"tools\":\"Add details\",\"close\":\"Close\",\"undo\":\"Undo\"}}",
+  "expect": {
+    "parsing": true,
+    "chips": [],
+    "spans": 0,
+    "dates": [
+      "today",
+      "tomorrow",
+      "next-week"
+    ],
+    "tools": [
+      {
+        "id": "date",
+        "options": 4
+      },
+      {
+        "id": "priority",
+        "options": 4
+      },
+      {
+        "id": "project",
+        "options": 2
+      },
+      {
+        "id": "label",
+        "options": 1
+      }
+    ]
+  }
+}

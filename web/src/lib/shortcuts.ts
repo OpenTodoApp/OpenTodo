@@ -131,6 +131,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'global.palette', keys: ['Ctrl+K', '⌘+K'], description: 'Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes)', section: 'everywhere', scope: 'global', typing: true, dialog: true },
   // Global since moments-and-onboarding D11: a list's own quick add where there is one, else the command bar in Add mode.
   { id: 'list.quick-add', keys: ['q'], description: 'Quick add a task (the command bar in Add mode on screens without a quick add)', section: 'everywhere', scope: 'global' },
+  { id: 'list.quick-add-bar', keys: ['Shift+Q'], description: 'Quick add a task in the command bar from any screen, with the screen\'s defaults', section: 'everywhere', scope: 'global' },
   // The command bar's prefixes (moments-and-onboarding D7): characters typed into the bar, not shortcuts.
   { id: 'note.bar-prefixes', keys: ['+ · > · ? (first character in the command bar)'], description: 'Add a task, run a command, ask the assistant; the same character again returns to Search', section: 'everywhere', scope: 'global', note: true },
   { id: 'palette.add-task', keys: ['Ctrl+Enter', '⌘+Enter'], description: 'In the command bar: add what you typed as a task', section: 'everywhere', scope: 'global', local: true },
@@ -183,7 +184,7 @@ export const SHORTCUTS: Shortcut[] = [
   // Close the day (close-the-day D6): `g d` is the Day calendar and `Shift+D` alone duplicates in a list; a `g` sequence meets neither.
   { id: 'go.close', keys: ['g Shift+D'], label: 'Close the day', description: 'Close the day: how it went, carry over what is left, a line for tomorrow', section: 'go', scope: 'global' },
   // Habits (habits-home D9): `g h` is Updates, so the screen takes the shifted H; it does nothing while Habits is off.
-  { id: 'go.habits', keys: ['g Shift+H'], label: 'Habits', description: 'Go to Habits: your habits, their last seven days and a check button (while Habits is on)', section: 'go', scope: 'global' },
+  { id: 'go.habits', keys: ['g Shift+H'], label: 'Habits', description: 'Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)', section: 'go', scope: 'global' },
   { id: 'go.focus', keys: ['g Shift+F'], label: 'Focus', description: 'Go to Focus: one task, a timer, a break when you need one', section: 'go', scope: 'global' },
   // Daily notes (daily-notes D5): `j` for journal; it does nothing while Daily notes is off.
   { id: 'go.dailyNote', keys: ['g j'], label: 'Today\'s note', description: 'Open today\'s note (while Daily notes is on)', section: 'go', scope: 'global' },
@@ -390,7 +391,7 @@ export const SHORTCUTS: Shortcut[] = [
   // daily-notes D5: in an open daily note, outside text fields; registered only while one is open.
   { id: 'notes.day-prev', keys: ['['], description: 'In a daily note: the previous day', section: 'notes', scope: 'view', views: ['notes'], overrides: ['global.sidebar'] },
   { id: 'notes.day-next', keys: [']'], description: 'In a daily note: the next day', section: 'notes', scope: 'view', views: ['notes'] },
-  { id: 'notes.from-template', keys: ['Shift+Q'], description: 'On the Notes page: start a new note from a template', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'notes.from-template', keys: ['Shift+Q'], description: 'On the Notes page: start a new note from a template', section: 'notes', scope: 'view', views: ['notes'], overrides: ['list.quick-add-bar'] },
   { id: 'notes.pin', keys: ['p'], description: 'On the Notes page: pin or unpin the focused note, or the ticked notes', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused note' },
   // notes-bulk-actions D2, D3: the task lists' ticking keys on standalone notes, handled by the list itself; `m` moves the ticked notes.
   { id: 'notes.tick', keys: ['x', 'Space'], description: 'On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused standalone note' },
@@ -465,6 +466,9 @@ export const SHORTCUTS: Shortcut[] = [
 
   // ---- settings
   { id: 'settings.search', keys: ['/'], description: 'Settings: focus the search field, which finds sections and single settings by name', section: 'settings', scope: 'view', views: ['settings'] },
+  { id: 'settings.search-nav', keys: ['↑', '↓'], description: 'Settings search: move through matching settings', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'in settings search' },
+  { id: 'settings.search-open', keys: ['Enter'], description: 'Settings search: open the highlighted setting', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'in settings search' },
+  { id: 'settings.search-clear', keys: ['Escape'], description: 'Settings search: clear the query, then return focus to the navigation pane', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'in settings search' },
   { id: 'settings.invite-copy', keys: ['Enter'], description: 'Settings → People → Users and invitations: copy the invite link created in this session', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'focused invitation' },
   { id: 'settings.invite-revoke', keys: ['Delete'], description: 'Settings → People → Users and invitations: revoke the focused pending invitation', section: 'settings', scope: 'view', views: ['settings'], local: true, when: 'focused invitation' },
   // The profile picture dialog's cropper (settings-refresh D11): handled by the cropper itself, only inside its dialog.
@@ -480,10 +484,10 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'themes.save', keys: ['Ctrl+S', '⌘+S'], description: 'Theme editor: save the theme', section: 'settings', scope: 'view', views: ['theme-editor'], typing: true },
 
   // ---- comments and notes
-  { id: 'panel.comment', keys: ['Shift+C'], description: 'Comment on the open task: switch to the Comments tab and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)', section: 'comments', scope: 'panel' },
+  { id: 'panel.comment', keys: ['Shift+C'], description: 'Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)', section: 'comments', scope: 'panel', dialog: true },
   { id: 'editor.send', keys: ['Ctrl+Enter', '⌘+Enter'], description: 'Post the comment, reply or edit; Esc cancels or leaves the field', section: 'comments', scope: 'editor', local: true, typing: true, when: 'in a comment' },
-  { id: 'panel.thread', keys: ['Tab', 'Enter'], description: 'In the Comments tab: reach Reply, Edit and Delete; in the Activity tab: expand a group or load older activity', section: 'comments', scope: 'panel', local: true, when: 'in the thread' },
-  { id: 'panel.tabs', keys: ['←', '→'], description: 'Switch between Comments, Activity and History in the task panel', section: 'comments', scope: 'panel', local: true, when: 'on the task tabs' },
+  { id: 'panel.thread', keys: ['Tab', 'Enter'], description: 'In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries', section: 'comments', scope: 'panel', local: true, when: 'in the timeline' },
+  { id: 'panel.tabs', keys: ['←', '→'], description: 'Show All or Comments in the task’s timeline', section: 'comments', scope: 'panel', local: true, when: 'on the timeline filter' },
   { id: 'project.activity', keys: ['Shift+H'], description: 'Show or hide the project activity; Tab reaches the person and kind filters', section: 'comments', scope: 'view', views: ['project'] },
   { id: 'editor.inline', keys: ['Ctrl+B', 'Ctrl+I', 'Ctrl+Shift+X', 'Ctrl+E', 'Ctrl+K'], description: 'In the notes and comments: bold, italic, strikethrough, inline code, link (⌘ on a Mac)', section: 'comments', scope: 'editor', local: true, typing: true },
   { id: 'editor.heading', keys: ['Ctrl+Alt+1', 'Ctrl+Alt+2', 'Ctrl+Alt+3', 'Ctrl+Alt+0'], description: 'In the notes and comments: heading 1–3 / normal text', section: 'comments', scope: 'editor', local: true, typing: true },

@@ -59,6 +59,8 @@ export const PAIRS: Pair[] = [
   // The softer divider (tokens-v2 D6) stays visible on every surface too.
   ...['canvas', 'surface', 'sunken', 'raised'].map((bg): Pair => ({ fg: 'border-soft', bg, min: 1.1, kind: 'ui' })),
   ...ui('focus', ['canvas', 'surface', 'raised']),
+  // A task row's keyboard ring is drawn on the row itself (inbox-row-polish D2): on the selected row's fill.
+  ...ui('focus', ['selected-row']),
   ...['p1', 'p2', 'p3', 'p4'].flatMap((p) => ui(p, ['canvas', 'surface'])),
   ...HUE_NAMES.flatMap((h): Pair[] => [
     ...ui(`hue-${h}-solid`, ['surface']),

@@ -10,7 +10,8 @@ import { CALENDAR_COLOR_BY_KEY } from '../../lib/colorBy'
 import { formatTime as formatWallTime, viewedTask } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useLiveProjects } from '../../lib/liveData'
-import { NO_TASKS, useLiveTasks } from '../../lib/liveTasks'
+import { NO_TASKS } from '../../lib/liveTasks'
+import { useCalendarLiveTasks } from '../../lib/allWorkspaces'
 import { readString, writeString } from '../../lib/deviceStorage'
 import type { CalendarEvent, Task } from '../../lib/types'
 import { Icon, SIDEBAR_HEADING, type HueName } from '../../ui'
@@ -64,7 +65,7 @@ function ScheduleBody() {
   const zone = useViewerZone()
   const now = useNowMinutes()
   const projects = useLiveProjects()
-  const rawTasks = useLiveTasks() ?? NO_TASKS
+  const rawTasks = useCalendarLiveTasks() ?? NO_TASKS
   const cal = useTodayCalendar(true, false, today, zone)
   const { hueOf } = useColorBy(CALENDAR_COLOR_BY_KEY)
   const items = useMemo(() => {

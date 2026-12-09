@@ -182,7 +182,7 @@ export function useLabelDrag() {
   return { drop, start }
 }
 
-export function LabelRow({ label, labels, count, duplicate, route, drop, onDragStart, findActive = false, quiet = false, swap = false }: {
+export function LabelRow({ label, labels, count, duplicate, route, drop, onDragStart, findActive = false, quiet = false, swap = false, onOpen }: {
   label: Label
   labels: Label[]
   count?: number
@@ -190,6 +190,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
   route: Route
   drop?: LabelDrop
   onDragStart?: (e: ReactPointerEvent, label: Label) => void
+  onOpen?: () => void
   /** The active match of the sidebar's find field (sidebar-groups). */
   findActive?: boolean
   /** The sidebar's row: the count is in the accessible name only (quiet-sidebar D2); the overview shows it. */
@@ -249,7 +250,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
           <input className="ui-input my-0.5 ms-1 py-0.5" autoFocus aria-label={t('Label name')} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()}
             onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Enter') void save(); if (e.key === 'Escape') { e.stopPropagation(); setName(label.name); setEditing(false) } }} />
         ) : (
-          <button data-label-open onClick={() => navigate({ view: 'label', id: label.id })} onDoubleClick={startRename} onKeyDown={onKeyDown}
+          <button data-label-open onClick={onOpen ?? (() => navigate({ view: 'label', id: label.id }))} onDoubleClick={startRename} onKeyDown={onKeyDown}
             className={`flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-start text-body ${active ? 'font-medium text-strong' : 'text-muted'}`}>
             <span data-hue={hueFor(label.color)} className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-hue-solid" />
             <span className="flex-1 truncate">{label.name}</span>

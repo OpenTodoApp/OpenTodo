@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import css from '../index.css?raw'
 import { canTransitionPage, installPageTransitions, navDirection, routeDepth, showRouteChange } from './pageTransition'
+import { setFrameState } from './nativeFrame'
 import { navigate, setRouteShow, type Route } from './router'
 import { installShortcutDispatcher } from './shortcuts/dispatch'
 
@@ -65,6 +66,25 @@ describe('showing a route change', () => {
     await vi.waitFor(() => expect(document.documentElement.dataset.nav).toBeUndefined())
   })
 
+  it('from 1024 px a change inside Settings applies at once; entering and leaving still slide (settings-wide-navigation D2)', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(min-width: 64rem)', media: q }))
+    const apply = vi.fn()
+    showRouteChange(apply, '/settings', '/settings/account', false)
+    showRouteChange(apply, '/settings/account', '/settings/account/security', false)
+    showRouteChange(apply, '/settings/account/security', '/settings', false)
+    showRouteChange(apply, '/settings/appearance', '/settings/account', true)
+    expect(apply).toHaveBeenCalledTimes(4)
+    expect(calls).toEqual([])
+    showRouteChange(apply, '/today', '/settings/account', false)
+    expect(calls).toEqual(['forward'])
+  })
+
+  it('below 1024 px each Settings level slides as a deeper page', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q }))
+    showRouteChange(() => {}, '/settings', '/settings/notifications', false)
+    expect(calls).toEqual(['forward'])
+  })
+
   it('a change between list views applies at once, with no view transition', () => {
     const apply = vi.fn()
     showRouteChange(apply, '/inbox', '/today', false)
@@ -118,6 +138,18 @@ describe('showing a route change', () => {
     expect(canTransitionPage()).toBe(false)
     input.blur()
     expect(canTransitionPage()).toBe(true)
+    expect(apply).toHaveBeenCalledTimes(1)
+    expect(calls).toEqual([])
+  })
+
+  it('the page changes at once inside the native frame, which animates the move itself (native-chrome-android)', () => {
+    const apply = vi.fn()
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 })
+    try {
+      showRouteChange(apply, '/inbox', '/task/t', false)
+    } finally {
+      setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 })
+    }
     expect(apply).toHaveBeenCalledTimes(1)
     expect(calls).toEqual([])
   })

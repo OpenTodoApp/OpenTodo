@@ -9,7 +9,9 @@ import { db } from '../lib/db'
 import { addDaysISO, logicalToday } from '../lib/dates'
 import { createLabel } from '../lib/labels'
 import { createPlace, locationFromPlace, getPlace } from '../lib/locations'
-import { createProject, createSubtask, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { createProject, createSubtask, createTask, parkTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { createSlot } from '../lib/slots'
+import { undoBatch } from '../lib/undo'
 import { createSection, saveViewMode } from '../lib/sections'
 import type { User } from '../lib/types'
 import { click, minWidthPx, render, type, waitFor } from '../ui/test-utils'
@@ -136,6 +138,28 @@ describe('rows of the phone list', () => {
     await r.unmount()
   })
 
+  it('shows the labels on a row, not on their own label page, and follows Show on rows (phone-row-labels)', async () => {
+    const s = await seed()
+    const milk = await createTask({ title: 'Buy milk', labels: [s.errand] })
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(milk), 'the Inbox')
+    expect(row(milk).querySelector('[data-fact="labels"]')!.textContent).toBe('errand')
+    expect(row(s.loose).querySelector('[data-fact="labels"]')).toBeNull()
+    // Labels off in the Inbox's Display options, on the phone.
+    await click(document.querySelector<HTMLElement>('[data-phone-header] [data-phone-overflow], [data-phone-header] button[aria-haspopup="menu"]')!)
+    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((el) => el.textContent === 'Display options'), 'Display options in the menu')
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === 'Display options')!)
+    const prop = () => document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Display options"] [data-prop="labels"]')
+    await waitFor(() => !!prop(), 'Show on rows in the panel')
+    await click(prop()!)
+    await waitFor(() => !row(milk).querySelector('[data-fact="labels"]'), 'the row without its labels')
+    navigate({ view: 'label', id: s.errand })
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'label' && !!row(milk), 'the label page')
+    expect(row(milk).querySelector('[data-fact="labels"]')).toBeNull()
+    await r.unmount()
+  })
+
   it('completing the last open subtask offers the parent', async () => {
     const s = await seed()
     navigate({ view: 'project', id: s.work })
@@ -235,6 +259,70 @@ describe('the row\'s menu in the phone list', () => {
     await waitFor(() => !!row(s.late).querySelector('[data-phone-inline] textarea, [data-phone-inline] input, [data-phone-inline] [contenteditable]'), 'the title field in the row')
     await r.unmount()
   })
+
+  // One date sheet for scheduling on a phone (OpenSpec change phone-one-date-sheet).
+  const sheet = () => document.querySelector('[data-testid="phone-date-sheet"]')
+  async function scheduleFromMenu(id: string) {
+    openMenu(id)
+    await waitFor(() => !!item('Schedule…'), 'Schedule… in the row menu')
+    await click(item('Schedule…')!)
+    await waitFor(() => !!sheet(), 'the date sheet')
+  }
+
+  it('Schedule… opens the date sheet the swipe opens; a day is one tap and one Rescheduled step', async () => {
+    const s = await seed()
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(s.now), 'Today')
+    await scheduleFromMenu(s.now)
+    expect(document.querySelector('[data-testid="row-schedule-sheet"]')).toBeNull()
+    expect(document.body.textContent).not.toContain('Pick a day…')
+    expect(sheet()!.querySelector('[data-date-choice="someday"]')).not.toBeNull()
+    const day = `${today.slice(0, 8)}${today.slice(8) === '20' ? '21' : '20'}`
+    await click(sheet()!.querySelector<HTMLElement>(`[data-date-day="${day}"]`)!)
+    await waitFor(() => !sheet(), 'the sheet closed')
+    await waitFor(async () => (await db.tasks.get(s.now))!.due?.date === day, 'the new date')
+    expect((await db.tasks.get(s.now))!.due).toEqual({ date: day, time: '09:30' })
+    await waitFor(async () => (await db.assistantUndo.count()) > 0, 'the step')
+    const steps = await db.assistantUndo.toArray()
+    expect(steps.map((x) => x.label)).toEqual(['Rescheduled'])
+    await r.unmount()
+  })
+
+  it('a day picked for a parked task brings it back from Someday in the same step', async () => {
+    const id = await createTask({ title: 'Paint the shed' })
+    await parkTask(id)
+    navigate({ view: 'someday' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(id), 'Someday')
+    await scheduleFromMenu(id)
+    await click(sheet()!.querySelector<HTMLElement>('[data-date-choice="tomorrow"]')!)
+    await waitFor(async () => (await db.tasks.get(id))!.due?.date === addDaysISO(today, 1), 'the new date')
+    expect((await db.tasks.get(id))!.start ?? null).toBeNull()
+    await waitFor(async () => (await db.assistantUndo.count()) > 0, 'the step')
+    const steps = await db.assistantUndo.toArray()
+    expect(steps.map((x) => x.label)).toEqual(['Rescheduled'])
+    await undoBatch(steps[0].id)
+    const back = (await db.tasks.get(id))!
+    expect(back.start).toBe('someday')
+    expect(back.due ?? null).toBeNull()
+    await r.unmount()
+  })
+
+  it('offers today\'s slots under the month and adds the task to one', async () => {
+    const s = await seed()
+    const { id: slot } = await createSlot({ date: today, start: '16:00', minutes: 120, title: 'Admin' })
+    navigate({ view: 'upcoming' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(s.soon), 'Upcoming')
+    await scheduleFromMenu(s.soon)
+    const choice = () => sheet()?.querySelector<HTMLElement>(`[data-schedule-choice="slot:${slot}"]`)
+    await waitFor(() => !!choice(), 'the slot choice')
+    expect(choice()!.textContent).toBe('Add to Admin 16:00')
+    await click(choice()!)
+    await waitFor(async () => !!(await db.slots.get(slot))?.task_ids?.includes(s.soon), 'the task in the slot')
+    await r.unmount()
+  })
 })
 
 describe('the page menu of the phone list', () => {
@@ -260,7 +348,7 @@ describe('the page menu of the phone list', () => {
     // Where Filter… is offered the quick filters are its own first choices (menus-one-order).
     Upcoming: ['Show on a display', 'Display options', 'Filter…', 'Help', 'Hide briefing', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow'],
     'a label': ['Appearance…', 'Delete label…', 'Display options', 'Help', 'Pin to sidebar', 'Print…', 'Rename', 'Select tasks'],
-    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Delete project…', 'Show on a display', 'Display options', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks'],
+    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Delete project…', 'Desk…', 'Show on a display', 'Display options', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks'],
   }
   for (const [name, route] of ROUTES.filter(([n]) => n in MENUS)) {
     it(`${name} offers every item of its menu`, async () => {

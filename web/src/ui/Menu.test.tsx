@@ -1,26 +1,17 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest'
 import { Menu } from './overlay/Menu'
-import { MenuGroup, MenuItem, MenuSeparator, nextIndex } from './Menu'
+import { nextIndex } from './Menu'
+import * as stories from './Menu.stories'
+import { storiesOf } from './storyTest'
 import { click, key, render, waitFor } from './test-utils'
 
-function ViewMenu({ calls }: { calls: string[] }) {
-  return (
-    <Menu label="View actions" trigger="More" kind="menu">
-      <MenuGroup>
-        <MenuItem label="Rename" icon="pencil" shortcut="R" onSelect={() => calls.push('rename')} />
-        <MenuItem label="Move up" icon="arrow-up" onSelect={() => calls.push('up')} disabled description="Already first" />
-        <MenuItem label="Move down" icon="arrow-down" onSelect={() => calls.push('down')} />
-        <MenuItem label="Pin to sidebar" checked={false} onSelect={() => calls.push('pin')} />
-      </MenuGroup>
-      <MenuSeparator />
-      <MenuItem label="Delete view" icon="trash-2" danger onSelect={() => calls.push('delete')} />
-    </Menu>
-  )
-}
+// The fixture is the workbench's UI/Menu story, left uncontrolled so it opens from its trigger;
+// `calls` records the id of each chosen item (rename, up, down, pin, start, delete).
+const { Open: ViewMenu } = storiesOf(stories)
 
 async function open(calls: string[]) {
-  const r = await render(<ViewMenu calls={calls} />)
+  const r = await render(<ViewMenu open={undefined} onSelect={(id) => calls.push(id)} />)
   const trigger = r.container.querySelector('button')!
   trigger.focus()
   await click(trigger)

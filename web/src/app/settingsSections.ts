@@ -110,6 +110,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
     ]),
   },
+  // settings-features-section D1: the optional features, a section of their own after General.
+  {
+    id: 'features', label: msg('Features'), group: 'app', icon: 'sliders-horizontal',
+    description: () => t('Habits, Goals, Time sectors, Billing and other optional features'),
+  },
   {
     id: 'language', label: msg('Language and region'), group: 'app', icon: 'languages', description: () => t('Language, date and time formats, the first day of the week and the calendar grid'),
     pages: pages([

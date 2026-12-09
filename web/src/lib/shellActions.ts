@@ -20,6 +20,7 @@ import { lineageRows } from './lineageRows'
 import { pauseSession, resumeSession } from './focus/session'
 import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
+import type { Span } from './nlp'
 import { has } from './shell'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
@@ -95,7 +96,9 @@ export async function applyReminderAction(id: string, action: ReminderAction, no
     if (!r || !task) return false
     if (task.deleted_at || task.completed_at) return true
     if (seriesRule(task) && (movedOn(r, task, now) || (at !== undefined && await answeredSince(task.id, at)))) return true
-    await completeTask(task.id, { now })
+    // A habit's Done is its check-in: one step of a daily amount, or the day done (GitHub issue #2459).
+    if (task.habit) await (await import('./habitActions')).checkIn(task.id, false, { now })
+    else await completeTask(task.id, { now })
   }
   return true
 }
@@ -176,7 +179,7 @@ export async function applyFocusAction(action: FocusAction, now?: number): Promi
   else await resumeSession(now)
 }
 
-let pendingAdd: string | null = null
+let pendingAdd: { text: string; dismissed: readonly Span[] } | null = null
 let applied = 0
 let failed = 0
 let stopped = false
@@ -212,11 +215,16 @@ export function notificationAddsSaved(): readonly string[] {
   return added
 }
 
-/** Text the quick-add widget asked to prefill; read once by the quick-add sheet. */
-export function takeQuickAddPrefill(): string | null {
-  const text = pendingAdd
+/** Text for the next quick-add sheet: a native sheet's More options (native-quick-add D3). */
+export function setQuickAddPrefill(text: string, dismissed: readonly Span[] = []): void {
+  pendingAdd = { text, dismissed }
+}
+
+/** The line, and the parts of it kept as words, for the next quick-add sheet; read once. */
+export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] } | null {
+  const draft = pendingAdd
   pendingAdd = null
-  return text
+  return draft
 }
 
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
@@ -259,7 +267,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
     }
   }
   else {
-    pendingAdd = action.text
+    pendingAdd = { text: action.text, dismissed: [] }
     if (!openQuickAdd()) pendingAdd = null
   }
   return action

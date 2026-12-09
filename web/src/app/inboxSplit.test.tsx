@@ -115,6 +115,20 @@ describe('Inbox split', () => {
     await r.unmount()
   })
 
+  it('The cursor beside the docked task: focus on the row does not reveal its actions over the title (inbox-row-polish D1)', async () => {
+    const { b, r } = await inbox()
+    await click(row('Re: offer for the attic').querySelector('[data-row-open]')!)
+    await waitFor(() => docked() === b, 'the clicked task docked')
+    const li = row('Re: offer for the attic')
+    expect(li.contains(document.activeElement)).toBe(true)
+    const cluster = li.querySelector<HTMLElement>('[data-row-actions]')
+    if (cluster) {
+      expect(cluster.contains(document.activeElement)).toBe(false)
+      expect(cluster.className).not.toMatch(/group-focus-within/)
+    }
+    await r.unmount()
+  })
+
   it('says how much is left to sort, and Process is the primary action with P', async () => {
     const { r } = await inbox()
     expect(document.querySelector('header')!.textContent).toContain('2 to sort')

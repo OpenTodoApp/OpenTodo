@@ -5,10 +5,12 @@
 // Dialog/Sheet, which has its own (lean-chrome D8).
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useRef, useState } from 'react'
+import { expect, within } from 'storybook/test'
 import { Button } from '../Button'
 import { Field, Input } from '../Field'
 import { Icon } from '../Icon'
 import { MenuItem } from '../Menu'
+import { Tooltip } from '../Tooltip'
 import { Dialog, DialogFooter } from './Dialog'
 import { FloatingPanel } from './FloatingPanel'
 import { Menu } from './Menu'
@@ -154,16 +156,99 @@ function FloatingPanelDemo() {
 
 const meta: Meta = { title: 'UI/Overlay', parameters: { layout: 'padded' }, tags: ['no-visual'] }
 export default meta
-export const DialogOpen: StoryObj = { render: () => <DialogDemo /> }
-export const DialogWithFooter: StoryObj = { name: 'Dialog/Footer', render: () => <FooterDemo tone="primary" /> }
-export const DialogDangerFooter: StoryObj = { name: 'Dialog/Footer, danger', render: () => <FooterDemo tone="danger" /> }
+// The play functions assert the state the story shows, in the portal (document.body), so the
+// unit test that composes this story checks the same thing as the workbench.
+export const DialogOpen: StoryObj = {
+  render: () => <DialogDemo />,
+  play: async () => {
+    expect(await within(document.body).findByRole('dialog')).toBeTruthy()
+  },
+}
+export const DialogWithFooter: StoryObj = {
+  name: 'Dialog/Footer',
+  render: () => <FooterDemo tone="primary" />,
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Rename project' })
+    await expect(within(dialog).getByRole('button', { name: 'Save' })).toBeEnabled()
+    await expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+  },
+}
+export const DialogDangerFooter: StoryObj = {
+  name: 'Dialog/Footer, danger',
+  render: () => <FooterDemo tone="danger" />,
+  play: async () => {
+    const dialog = await within(document.body).findByRole('alertdialog', { name: 'Delete Groceries?' })
+    await expect(within(dialog).getByRole('button', { name: 'Delete project' })).toBeEnabled()
+  },
+}
 // Recorded at 375 and 1280 px like the patterns, so the sheet has its own baselines.
-export const DialogSheet: StoryObj = { name: 'Dialog/Sheet', tags: ['!no-visual'], render: () => <SheetDemo /> }
-export const DialogBottom: StoryObj = { name: 'Dialog/Bottom', tags: ['!no-visual'], render: () => <BottomDemo /> }
-export const DialogSide: StoryObj = { name: 'Dialog/Side', render: () => <SideDemo /> }
-export const PopoverOpen: StoryObj = { render: () => <PopoverDemo /> }
+export const DialogSheet: StoryObj = {
+  name: 'Dialog/Sheet',
+  tags: ['!no-visual'],
+  render: () => <SheetDemo />,
+  play: async () => {
+    await expect(await within(document.body).findByRole('dialog', { name: 'Add your first task' })).toHaveAttribute('data-placement', 'sheet')
+  },
+}
+export const DialogBottom: StoryObj = {
+  name: 'Dialog/Bottom',
+  tags: ['!no-visual'],
+  render: () => <BottomDemo />,
+  play: async () => {
+    await expect(await within(document.body).findByRole('dialog', { name: 'Condition' })).toHaveAttribute('data-placement', 'bottom')
+  },
+}
+export const DialogSide: StoryObj = {
+  name: 'Dialog/Side',
+  render: () => <SideDemo />,
+  play: async () => {
+    await expect(await within(document.body).findByRole('dialog', { name: 'Assistant' })).toHaveAttribute('data-placement', 'side')
+  },
+}
+export const PopoverOpen: StoryObj = {
+  render: () => <PopoverDemo />,
+  play: async () => {
+    expect(await within(document.body).findByText(/Placed next to its trigger/)).toBeTruthy()
+  },
+}
+
+/** Side by side: a dialog, a popover and a tooltip open in each frame, so each takes its frame's theme (design-workbench-hardening D2). */
+export const OverlaysSideBySide: StoryObj = {
+  name: 'Overlays, side by side',
+  // Two frames at once: the document has no single data-theme to restyle in place, so the
+  // visual gate reloads it for each theme (reload-per-theme).
+  tags: ['reload-per-theme'],
+  globals: { theme: 'side-by-side' },
+  render: () => (
+    <div className="space-y-3">
+      <Tooltip label="Save" open><Button>Save</Button></Tooltip>
+      <PopoverDemo />
+      <DialogDemo />
+    </div>
+  ),
+  // A modal dialog covers the viewport, so two cannot be seen at once and the story carries no
+  // baseline (the meta's no-visual). It asserts the placement instead: each frame holds its own
+  // dialog, popover and tooltip, so each takes the tokens of that frame's data-theme.
+  play: async ({ canvasElement }) => {
+    const frames = [...canvasElement.querySelectorAll<HTMLElement>('[data-theme]')]
+    await expect(frames.map((f) => f.dataset.theme)).toEqual(['light', 'dark'])
+    for (const frame of frames) {
+      // hidden: a modal dialog marks everything outside itself, the other frame's too, as inert.
+      const inFrame = within(frame)
+      // Two: the dialog and the popover, which is a dialog role too.
+      await expect(await inFrame.findAllByRole('dialog', { hidden: true })).toHaveLength(2)
+      await expect(inFrame.getByRole('tooltip', { hidden: true })).toBeInTheDocument()
+      await expect(inFrame.getByText(/Placed next to its trigger/)).toBeInTheDocument()
+    }
+  },
+}
 export const FloatingPanelOpen: StoryObj = { name: 'Floating panel', tags: ['!no-visual'], render: () => <FloatingPanelDemo /> }
-export const MenuOpen: StoryObj = { render: () => <MenuDemo /> }
+export const MenuOpen: StoryObj = {
+  render: () => <MenuDemo />,
+  play: async () => {
+    expect(await within(document.body).findAllByRole('menuitem')).toHaveLength(2)
+  },
+}
 export const Toasts: StoryObj = {
   render: () => (
     <ToastRegion label="Notifications">

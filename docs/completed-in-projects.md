@@ -25,6 +25,12 @@ The project's completed tasks now stay at the end of the list in a **Completed**
 
 A section whose tasks are all done no longer offers its own "n completed" while the Completed group is on, because the group already holds those tasks.
 
+## Keep them in place
+
+With **Show completed tasks** on, the list's **Project** menu also has **Keep completed tasks in place**. Completed tasks then stay where they were instead of moving to the Completed group: under their parent task, in their section and in their order, ticked and struck through. A completed task with completed subtasks keeps them under it, so a finished task and its steps still read as one piece. Sub-projects you open in the list show theirs in place too.
+
+Untick one and it simply turns open again where it is. The board keeps its Completed column either way.
+
 ## On a board
 
 The board's **Project** menu has the same choice. The board then ends with a folded **Completed** column. Drop a card on it, or press <kbd>Shift</kbd>+<kbd>→</kbd> into it, to complete the task; drag a completed card onto a section to reopen it there.
@@ -33,6 +39,6 @@ The board's **Project** menu has the same choice. The board then ends with a fol
 
 - A [reusable list](reusable-lists.md) always keeps its ticked items, in its **Completed** group on every device, so it has no **Show completed tasks** choice.
 
-- The setting is per project and per device, for both layouts, and is not synced.
+- The settings are per project and per device, and are not synced.
 - The timeline keeps showing open tasks only.
 - Every completed task, from every project, is still in **Completed** in the sidebar. See [Built-in views](built-in-views.md).

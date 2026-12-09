@@ -13,7 +13,17 @@ import { has } from './shell'
 const META_ENABLED = 'push:enabled'
 const META_INCLUDE = 'push:includeContent'
 const META_NOTIFY = 'push:notify'
-const NOTIFY_OFF: PushNotify = { assigned: false, status: false }
+/** A device's push categories before it chose any (push-categories D2): reminders only. */
+export const NOTIFY_DEFAULT: PushNotify = { reminder: true, assigned: false, mentioned: false, unblocked: false, page: false, status: false, routine: false }
+
+/** Every category, the defaults filling in what an older store or server leaves out. */
+function notifyOf(n: Partial<PushNotify> | null | undefined): PushNotify {
+  return { ...NOTIFY_DEFAULT, ...n }
+}
+
+async function storedNotify(): Promise<PushNotify> {
+  return notifyOf(await getMeta<Partial<PushNotify>>(META_NOTIFY, NOTIFY_DEFAULT))
+}
 
 export interface PushState {
   /** The browser can do web push at all (service worker, PushManager, Notification). */
@@ -24,7 +34,7 @@ export interface PushState {
   /** This device asked for notifications and the server holds its subscription. */
   enabled: boolean
   includeContent: boolean
-  /** Assignment and status pushes on this device (assignee-notifications D2). */
+  /** The push categories this device receives (push-categories D1). */
   notify: PushNotify
   subscription: PushSubscriptionStatus | null
   /** Enabled here but the server dropped the subscription (gone) or it keeps failing: offer to re-enable. */
@@ -63,7 +73,7 @@ function urlBase64ToBytes(s: string): Uint8Array<ArrayBuffer> {
 export async function loadPushState(): Promise<PushState> {
   const enabledHere = await getMeta<boolean>(META_ENABLED, false)
   const includeContent = await getMeta<boolean>(META_INCLUDE, false)
-  const notify = await getMeta<PushNotify>(META_NOTIFY, NOTIFY_OFF)
+  const notify = await storedNotify()
   const base: PushState = {
     supported: pushSupported(), available: true, permission: permission(), enabled: false, includeContent, notify,
     subscription: null, needsRenewal: false, serviceWorker: !!(await swRegistration(1500)), serverUnreachable: false,
@@ -74,7 +84,7 @@ export async function loadPushState(): Promise<PushState> {
     return {
       ...base, subscription: sub, enabled: enabledHere && !!sub,
       includeContent: sub ? sub.includeContent : includeContent,
-      notify: sub?.notify ?? notify,
+      notify: sub?.notify ? notifyOf(sub.notify) : notify,
       needsRenewal: enabledHere && (!sub || sub.needsRenewal),
     }
   } catch (err) {
@@ -96,7 +106,7 @@ export class PushPermissionError extends Error {}
  * server's key and register the subscription. Re-running it renews a dropped one.
  */
 export async function enablePush(includeContent: boolean, notify?: PushNotify): Promise<PushState> {
-  notify ??= await getMeta<PushNotify>(META_NOTIFY, NOTIFY_OFF)
+  notify ??= await storedNotify()
   if (!pushSupported()) throw new Error(t('This browser does not support push notifications.'))
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new PushPermissionError(t('Notifications are blocked for this site.'))
@@ -155,7 +165,7 @@ export async function setIncludeContent(include: boolean): Promise<PushState> {
 }
 
 /**
- * Change this device's assignment and status pushes (assignee-notifications D2):
+ * Change this device's push categories (assignee-notifications D2, push-categories):
  * re-registers the subscription with them, keeping "include task titles".
  */
 export async function setPushNotify(notify: PushNotify): Promise<PushState> {

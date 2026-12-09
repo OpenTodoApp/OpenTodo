@@ -9,7 +9,7 @@ order: 32
 ---
 # Translating OpenTodo
 
-The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese and Arabic as community translations. People pick the language in **Settings → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
+The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic and Czech as community translations. People pick the language in **Settings → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
 
 ## How text is written
 
@@ -103,6 +103,7 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | Русский | `ru` | community, machine draft | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
 | 日本語 | `ja` | community, machine draft | wanted: a native speaker, see [issue #884](https://github.com/OpenTodoApp/OpenTodo/issues/884) |
 | العربية | `ar` | community, machine draft, right to left | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
+| Čeština | `cs` | community, reviewed by a native speaker | hlinaCZ |
 
 ## Writing a quick-add vocabulary
 
@@ -119,7 +120,7 @@ Arabic is laid out right to left: the app mirrors itself, so a translation never
 
 ## Glossary
 
-Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
+Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Czech *ty*, Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
 
 | English | Deutsch | Français | Español | Italiano | Português | 简体中文 | Nederlands | Русский | Polski | Türkçe | 日本語 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -128,7 +129,7 @@ Use these terms consistently; they match the quick-add vocabulary and the server
 | Project | Projekt | projet | proyecto | progetto | projeto | 项目 | Project | проект | projekt | Proje | プロジェクト |
 | Section | Abschnitt | section | sección | sezione | seção | 分组 | Sectie | раздел | sekcja | Bölüm | セクション |
 | Label | Label | étiquette | etiqueta | etichetta | etiqueta | 标签 | Label | метка | etykieta | Etiket | ラベル |
-| Inbox | Eingang | Boîte de réception | Bandeja de entrada | In arrivo | Caixa de entrada | 收件箱 | Inbox | Входящие | Skrzynka | Gelen Kutusu | インボックス |
+| Inbox | Eingang | Boîte de réception | Bandeja de entrada | In arrivo | Entrada | 收件箱 | Inbox | Входящие | Skrzynka | Gelen Kutusu | インボックス |
 | Today | Heute | Aujourd’hui | Hoy | Oggi | Hoje | 今天 | Vandaag | Сегодня | Dziś | Bugün | 今日 |
 | Upcoming | Demnächst | À venir | Próximo | In programma | Em breve | 即将到来 | Binnenkort | Предстоящие | Nadchodzące | Yaklaşan | 近日予定 |
 | Anytime | Jederzeit | N’importe quand | En cualquier momento | In qualsiasi momento | A qualquer hora | 随时 | Altijd | В любое время | W dowolnym momencie | Her Zaman | いつでも |

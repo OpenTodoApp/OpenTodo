@@ -82,9 +82,10 @@ export function NextActions() {
     // Once listed, the first project's field opens and takes the focus.
     requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-next-without-group] [data-add-next-open]')?.click())
   }
+  // Underlined, not only on hover: in a wrapped header line it reads as a link in text (axe link-in-text-block, GitHub issue #2326).
   const summary = () => without > 0 && !showWithout ? (
     <button type="button" data-next-without onClick={toWithout}
-      className="rounded-chip text-accent underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
+      className="rounded-chip text-accent underline underline-offset-2 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
       {t('{n, plural, one {# project without a next action} other {# projects without a next action}}', { n: without })}
     </button>
   ) : null

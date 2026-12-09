@@ -21,7 +21,8 @@
   "fields": [
     {"id": "f_cost", "name": "Cost", "type": "number", "project_id": "p_work", "deleted_at": null},
     {"id": "f_account", "name": "Account", "type": "text", "project_id": "", "workspace_id": null, "deleted_at": null},
-    {"id": "f_team", "name": "Team", "type": "text", "project_id": "", "workspace_id": "w_team", "deleted_at": null}
+    {"id": "f_team", "name": "Team", "type": "text", "project_id": "", "workspace_id": "w_team", "deleted_at": null},
+    {"id": "f_hours", "name": "Hours", "type": "number", "project_id": "", "workspace_id": "*", "deleted_at": null}
   ],
   "field_place": {"default": "w_home", "known": ["w_home", "w_team"], "owned": ["w_home"], "foreign": ["p_sub"]},
   "tracked": {"t8": 40},
@@ -34,12 +35,12 @@
   ],
   "tasks": [
     {"id": "t1", "billable": true, "title": "Buy oat milk", "description": "at the market", "labels": ["l_err"], "project_id": "p_home", "section_id": "s_back", "priority": 1, "due": {"date": "2026-11-04"}, "created_at": 1793779200000, "assignee_id": "u_me", "fields.f_account": "Acme", "fields.f_team": "Blue"},
-    {"id": "t2", "title": "Call plumber", "labels": ["l_call"], "project_id": "p_work", "section_id": "s_rev_work", "priority": 2, "due": {"date": "2026-11-03"}, "deadline": "2026-11-10", "assignee_id": "u_sam1"},
-    {"id": "t3", "title": "Write report", "project_id": "p_sub", "section_id": "s_back", "due": {"date": "2026-11-05", "time": "09:00"}, "start": "2026-11-10", "energy": "deep"},
+    {"id": "t2", "title": "Call plumber", "labels": ["l_call"], "project_id": "p_work", "section_id": "s_rev_work", "priority": 2, "due": {"date": "2026-11-03"}, "deadline": "2026-11-10", "assignee_id": "u_sam1", "fields.f_hours": 3, "requester": {"name": "Mia", "email": "mia@example.com"}, "request_status": "waiting"},
+    {"id": "t3", "title": "Write report", "project_id": "p_sub", "section_id": "s_back", "due": {"date": "2026-11-05", "time": "09:00"}, "start": "2026-11-10", "energy": "deep", "fields.f_hours": 3},
     {"id": "t4", "billable": true, "title": "Old task", "project_id": "p_home", "completed_at": 1793613600000},
     {"id": "t5", "title": "Someday idea", "labels": ["l_star"], "start": "someday", "origin": {"kind": "url", "url": "https://example.com/a"}, "fields.f_account": "Acme"},
-    {"id": "t6", "title": "Evening walk", "labels": ["l_dash"], "evening": true, "habit": true},
-    {"id": "t7", "title": "Blocked thing", "project_id": "p_work", "section_id": "s_rev_work", "blocked_by": ["t2"], "fields.f_cost": 150, "sector": "2026-W45", "assignee_id": "u_sam2"},
+    {"id": "t6", "title": "Evening walk", "labels": ["l_dash"], "evening": true, "habit": true, "request_status": "new"},
+    {"id": "t7", "title": "Blocked thing", "project_id": "p_work", "section_id": "s_rev_work", "blocked_by": ["t2"], "fields.f_cost": 150, "sector": "2026-W45", "assignee_id": "u_sam2", "requester": {"name": "Leo", "email": "leo@example.com"}, "request_status": "later"},
     {"id": "t8", "title": "Morning run", "recurrence": "every day", "project_id": "p_work", "section_id": "s_gone", "day_part": "morning", "energy": "low", "fields.f_cost": 50, "sector": "2026-W43"},
     {"id": "t9", "title": "Pick brand", "project_id": "p_home", "section_id": "s_rev_home", "parent_id": "t1", "origin": {"kind": "issue", "provider": "github", "url": "https://github.com/o/r/issues/1"}, "sector": "2026-11"},
     {"id": "t10", "title": "Gone", "deleted_at": 5}
@@ -161,8 +162,15 @@
     {"query": "account = acme", "ids": ["t1"]},
     {"query": "no account", "ids": ["t2", "t7", "t8", "t9"]},
     {"query": "team = blue", "ids": []},
+    {"query": "hours = 3", "ids": ["t2"]},
     {"query": "billable", "ids": ["t1", "t3"]},
     {"query": "!billable", "ids": ["t2", "t5", "t6", "t7", "t8", "t9"]},
-    {"query": "billable & completed", "ids": ["t4"]}
+    {"query": "billable & completed", "ids": ["t4"]},
+    {"query": "request", "ids": ["t2", "t7"]},
+    {"query": "!request", "ids": ["t1", "t3", "t5", "t6", "t8", "t9"]},
+    {"query": "request: waiting", "ids": ["t2"]},
+    {"query": "REQUEST: Open", "ids": ["t7"]},
+    {"query": "request: new | request: open", "ids": ["t7"]},
+    {"query": "request: closed", "ids": []}
   ]
 }

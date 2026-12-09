@@ -41,7 +41,7 @@ Create an OpenID Connect client ("application", "relying party"):
 | Redirect URI | `https://todo.example.com/api/v1/auth/oidc/callback` |
 | Post-logout redirect URI | `https://todo.example.com/` (only for provider sign-out) |
 | Scopes | `openid email profile` |
-| Signing algorithm | RS256, PS256, ES256 or EdDSA (RS256 is the usual default) |
+| Signing algorithm | RS256, RS384, RS512, PS256, PS384, PS512, ES256 or EdDSA (RS256 is the usual default) |
 | Client authentication | `client_secret_basic` or `client_secret_post` |
 
 Make sure the provider sends `email` and `email_verified` in the identity token. Without a verified email an identity cannot be linked to an existing account or create one. For a provider that sends no `email_verified` at all, see [Providers without email_verified](#providers-without-email_verified).
@@ -50,7 +50,7 @@ Provider notes:
 
 - **Authentik**: Applications → Providers → OAuth2/OpenID Provider. The issuer is `https://auth.example.com/application/o/<application-slug>/`.
 - **Keycloak**: create a client with *Client authentication* on and *Standard flow* on. The issuer is `https://sso.example.com/realms/<realm>`. Users need *Email verified* set for linking.
-- **Authelia**: add a client under `identity_providers.oidc.clients` with `redirect_uris`, `scopes: [openid, email, profile]` and `require_pkce: true`. The issuer is your Authelia URL.
+- **Authelia**: add a client under `identity_providers.oidc.clients` with `redirect_uris`, `scopes: [openid, email, profile]` and `require_pkce: true`. The issuer is your Authelia URL. From 4.39 Authelia sends the email and name only from its UserInfo endpoint; OpenTodo reads them from there when the identity token has none, so no claims policy is needed.
 - **Zitadel / hosted services**: use a Web application with PKCE and the code flow; the issuer is shown on the application page.
 - **Synology SSO Server** (DSM 7.4): add an application under **Application List** with the redirect URI above. The issuer is the **Well-known URL** without `/.well-known/openid-configuration`. It sends no `email_verified`, so a first sign-in is refused until you choose one of the two ways in [Providers without email_verified](#providers-without-email_verified).
 
@@ -150,5 +150,5 @@ An installed app that signed in through the provider opens offline from its cach
 ## Security notes
 
 - The flow uses PKCE (S256), a single-use `state` and a `nonce`, kept in a signed, `HttpOnly`, `SameSite=Lax`, 10-minute cookie. The signing key is random per process.
-- Identity tokens are verified with the provider's published keys (refreshed when an unknown key id appears, at most every 10 seconds). Only RS256, PS256, ES256 and EdDSA are accepted; `none` and HMAC are refused; issuer, audience, expiry, issued-at and nonce are checked with 60 seconds of leeway.
+- Identity tokens are verified with the provider's published keys (refreshed when an unknown key id appears, at most every 10 seconds). Only RS256, RS384, RS512, PS256, PS384, PS512, ES256 and EdDSA are accepted; `none` and HMAC are refused; issuer, audience, expiry, issued-at and nonce are checked with 60 seconds of leeway.
 - The client secret is stored in `<data>/secrets/oidc.json` (mode 0600), not in the database, so database backups do not contain it. Backups exclude the secrets directory: after restoring onto a new host, enter the secret again (or set `OPENTODO_OIDC_CLIENT_SECRET`).

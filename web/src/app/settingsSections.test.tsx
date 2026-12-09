@@ -36,16 +36,22 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'workspaces', 'appearance', 'general', 'language', 'notifications', 'capture', 'about', 'integrations', 'data', 'people', 'server'] as const
+const TEN = ['account', 'workspaces', 'appearance', 'general', 'features', 'language', 'notifications', 'capture', 'about', 'integrations', 'data', 'people', 'server'] as const
 
 describe('routes', () => {
-  it('parses and builds /settings/<section> for the twelve sections', () => {
+  it('parses and builds /settings/<section> for the thirteen sections', () => {
     expect(SETTINGS_SECTION_IDS).toEqual(TEN)
     for (const id of SETTINGS_SECTION_IDS) {
       expect(parseRoute(`/settings/${id}`)).toEqual({ view: 'settings', section: id })
       expect(routePath({ view: 'settings', section: id })).toBe(`/settings/${id}`)
       expect(routePath(parseRoute(`/settings/${id}`))).toBe(`/settings/${id}`)
     }
+  })
+
+  it('opens General → Features as the Features section, replacing the address (settings-features-section D4)', () => {
+    expect(parseRoute('/settings/general/features')).toEqual({ view: 'settings', section: 'features' })
+    expect(canonicalPath('/settings/general/features')).toBe('/settings/features')
+    expect(canonicalPath('/settings/general/maps')).toBeNull()
   })
 
   it('opens every legacy id as the section or sub-page that holds its content, replacing the address', () => {
@@ -97,7 +103,7 @@ describe('section table', () => {
     const shape = (u: User) => groupedSections(u).map((g) => [g.group.label, g.sections.map((s) => s.id)])
     expect(shape(owner)).toEqual([
       ['You', ['account', 'workspaces', 'appearance']],
-      ['App', ['general', 'language', 'notifications', 'capture', 'about']],
+      ['App', ['general', 'features', 'language', 'notifications', 'capture', 'about']],
       ['Data', ['integrations', 'data']],
       ['Server', ['people', 'server']],
     ])
@@ -173,14 +179,12 @@ describe('the list', () => {
     for (const id of ['people', 'server']) expect(render(owner)).toContain(`href="/settings/${id}"`)
   })
 
-  it('on a wide screen the list is the column beside the first section, which is open', () => {
+  it('on a wide screen the list is the column beside the Settings home', () => {
     // Static markup takes the server snapshot of the media query: the two-column layout.
     const html = render(member)
-    expect(html).toContain('data-settings-section="account"')
-    expect(html).toMatch(/<a href="\/settings\/account" data-settings-link="account" aria-current="page"/)
-    expect(html).toMatch(/<h1[^>]*>Account<\/h1>/)
-    // Account is an overview of its sub-pages (settings-subpages).
-    for (const p of ['profile', 'security', 'activity', 'encryption']) expect(html).toContain(`href="/settings/account/${p}" data-settings-subpage="${p}"`)
+    expect(html).toContain('data-settings-section="home"')
+    expect(html).toContain('data-settings-home="true"')
+    expect(html).toMatch(/<h1[^>]*>Settings<\/h1>/)
     expect(html).not.toContain('data-settings-overview=')
   })
 })

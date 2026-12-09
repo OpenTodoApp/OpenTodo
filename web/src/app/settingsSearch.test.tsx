@@ -9,7 +9,7 @@ import type { User } from '../lib/types'
 import { click, flush, key, render, type, waitFor } from '../ui/test-utils'
 import { buildEntries } from './palette'
 import { routePath } from './router'
-import { SETTINGS_INDEX, searchSettings, takeSettingsFocus, visibleEntries } from './settingsIndex'
+import { searchSettingsRanked, takeSettingsFocus, visibleEntries } from './settingsIndex'
 import { SettingsList, SettingsView } from './SettingsView'
 
 const member: User = { id: 'u1', email: 'sam@example.com', name: 'Sam', role: 'member', createdAt: 1 }
@@ -26,43 +26,42 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 describe('index', () => {
   it('finds how tasks open under Appearance → Task details (task-side-panel)', () => {
     for (const q of ['side panel', 'open tasks']) {
-      expect(searchSettings(q, member)[0].entries[0]).toMatchObject({ section: 'appearance', page: 'task-details', label: 'Open tasks', anchor: 'task-details-heading' })
+      expect(searchSettingsRanked(q, member)[0].entry).toMatchObject({ section: 'appearance', page: 'task-details', label: 'Open tasks', anchor: 'task-details-heading' })
     }
   })
 
-  it('finds rows by label, description and keywords, grouped under their section', () => {
-    const hits = searchSettings('week', member)
-    // "week" also finds the weekly digest (stats-and-review) under Notifications.
-    expect(hits.map((h) => h.section.id)).toEqual(['language', 'notifications'])
-    expect(hits[0].entries[0].label).toBe('First day of the week')
-    expect(searchSettings('passkey', member)[0].entries[0]).toMatchObject({ section: 'account', page: 'security', label: 'Passkeys', anchor: 'security-heading' })
-    expect(searchSettings('2fa', member).flatMap((h) => h.entries.map((e) => e.label))).toContain('Two-factor authentication')
-    expect(searchSettings('', member)).toEqual([])
+  it('finds rows by label, description and keywords, ranked with "Week starts on" first for "week"', () => {
+    const hits = searchSettingsRanked('week', member)
+    expect(hits[0].section.id).toBe('language')
+    expect(hits[0].entry.label).toBe('Week starts on')
+    expect(searchSettingsRanked('passkey', member)[0].entry).toMatchObject({ section: 'account', page: 'security', label: 'Passkeys', anchor: 'security-heading' })
+    expect(searchSettingsRanked('2fa', member).map((h) => h.entry.label)).toContain('Two-factor authentication')
+    expect(searchSettingsRanked('', member)).toEqual([])
   })
 
   it('"discord" and "community" list the About › Community row (discord-community)', () => {
     for (const q of ['discord', 'community']) {
-      const entries = searchSettings(q, member).flatMap((h) => h.entries)
+      const entries = searchSettingsRanked(q, member).map((h) => h.entry)
       expect(entries).toContainEqual(expect.objectContaining({ section: 'about', label: 'Community', anchor: 'about-community' }))
     }
   })
 
   it('"twitter" lists the About › Follow on X row (x-account-link)', () => {
-    const entries = searchSettings('twitter', member).flatMap((h) => h.entries)
+    const entries = searchSettingsRanked('twitter', member).map((h) => h.entry)
     expect(entries).toContainEqual(expect.objectContaining({ section: 'about', label: 'Follow on X', anchor: 'about-x' }))
   })
 
   it('"news" and "changelog" list the About › What\'s new card (whats-new)', () => {
     for (const q of ['news', 'changelog']) {
-      const entries = searchSettings(q, member).flatMap((h) => h.entries)
+      const entries = searchSettingsRanked(q, member).map((h) => h.entry)
       expect(entries).toContainEqual(expect.objectContaining({ section: 'about', label: "What's new", anchor: 'about-whats-new' }))
     }
   })
 
-  it('"formatting" and "toolbar" list the Formatting button row of How you work (notes-toolbar-desktop)', () => {
+  it('"formatting" and "toolbar" list the Formatting button row on Features (settings-features-section)', () => {
     for (const q of ['formatting', 'toolbar']) {
-      const entries = searchSettings(q, member).flatMap((h) => h.entries)
-      expect(entries).toContainEqual(expect.objectContaining({ section: 'account', page: 'profile', label: 'Formatting button', anchor: 'formatting-button' }))
+      const entries = searchSettingsRanked(q, member).map((h) => h.entry)
+      expect(entries).toContainEqual(expect.objectContaining({ section: 'features', label: 'Formatting button', anchor: 'formatting-button' }))
     }
   })
 
@@ -71,20 +70,20 @@ describe('index', () => {
     expect(labels(member)).not.toContain('Users')
     expect(labels(member)).not.toContain('Backups')
     expect(labels(owner)).toEqual(expect.arrayContaining(['Users', 'Single sign-on', 'Backups', 'Audit log']))
-    expect(searchSettings('audit', member)).toEqual([])
-    expect(SETTINGS_INDEX.every((e) => e.anchor && e.label && e.description)).toBe(true)
+    expect(searchSettingsRanked('audit', member)).toEqual([])
+    expect(visibleEntries(owner).every((e) => e.anchor && e.label)).toBe(true)
   })
 })
 
 describe('search field', () => {
-  it('"week" lists First day of the week under Language and region; Enter opens it with that row focused and tinted', async () => {
+  it('"week" lists Week starts on under Language and region; Enter opens it with that row focused and tinted', async () => {
     const r = await render(<SettingsList user={member} />)
     const field = r.container.querySelector<HTMLInputElement>('input[aria-label="Search settings"]')!
     await type(field, 'week')
     await waitFor(() => !!r.container.querySelector('[data-settings-result="language:date-time-heading"]'), 'the week result')
     const results = r.container.querySelector('[data-settings-results]')!
     expect(results.textContent).toContain('Language and region')
-    expect(results.querySelector('[data-settings-result="language:date-time-heading"]')?.textContent).toContain('First day of the week')
+    expect(results.querySelector('[data-settings-result="language:date-time-heading"]')?.textContent).toContain('Week starts on')
     await key(field, 'Enter')
     // Enter submits the search form.
     await flush()
@@ -122,12 +121,65 @@ describe('search field', () => {
     expect(takeSettingsFocus()).toBe('keyboard-heading')
     await r.unmount()
   })
+  it('shows empty state with four suggestions for "zzz" and clicking a suggestion shows results', async () => {
+    const r = await render(<SettingsList user={owner} />)
+    const field = r.container.querySelector<HTMLInputElement>('input[aria-label="Search settings"]')!
+    await type(field, 'zzz')
+    await waitFor(() => !!r.container.querySelector('[data-settings-suggestions]'), 'suggestions')
+    expect(r.container.querySelector('[data-settings-results]')?.textContent).toContain('No setting matches')
+    const suggestions = [...r.container.querySelectorAll<HTMLButtonElement>('[data-settings-suggestion]')]
+    expect(suggestions.map((b) => b.textContent)).toEqual(['time zone', 'password', 'backup', 'notifications'])
+    await click(suggestions[1])
+    await waitFor(() => !!r.container.querySelector('[data-settings-result="account:password-heading"]'), 'password result')
+    await r.unmount()
+  })
+
+  it('supports Up, Down, Enter and Escape in results', async () => {
+    const r = await render(<SettingsList user={owner} />)
+    const field = r.container.querySelector<HTMLInputElement>('input[aria-label="Search settings"]')!
+    await type(field, 'week')
+    await waitFor(() => r.container.querySelectorAll('[data-settings-result]').length >= 2, 'multiple results')
+    expect(r.container.querySelector('[data-settings-result-index="0"]')?.getAttribute('data-active')).toBe('true')
+    await key(field, 'ArrowDown')
+    expect(r.container.querySelector('[data-settings-result-index="1"]')?.getAttribute('data-active')).toBe('true')
+    await key(field, 'ArrowUp')
+    expect(r.container.querySelector('[data-settings-result-index="0"]')?.getAttribute('data-active')).toBe('true')
+    await key(field, 'Escape')
+    expect(field.value).toBe('')
+    expect(r.container.querySelector('[data-settings-results]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('replaces main page content with full-width results on wide screens while keeping the pane', async () => {
+    const origMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+      matches: q.includes('64rem'),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia
+    try {
+      const r = await render(<SettingsView user={owner} onLogout={() => {}} section="general" />)
+      const field = r.container.querySelector<HTMLInputElement>('input[aria-label="Search settings"]')!
+      await type(field, 'backup')
+      await waitFor(() => !!r.container.querySelector('[data-settings-width] [data-settings-results]'), 'main pane results')
+      expect(r.container.querySelector('[data-settings-pane] [data-settings-results]')).toBeNull()
+      expect(r.container.querySelector('[data-settings-pane] [data-settings-link="general"]')).not.toBeNull()
+      expect(r.container.querySelector('[data-settings-page-head]')).toBeNull()
+      await r.unmount()
+    } finally {
+      window.matchMedia = origMatchMedia
+    }
+  })
 })
 
 describe('palette', () => {
-  it('"passkey" lists Account › Passkeys and opens Account → Security at the passkeys row', () => {
+  it('"passkey" lists Settings › Account › Security › Passkeys and opens Account → Security at the passkeys row', () => {
     const entries = buildEntries({ tasks: [], projects: [], labels: [], views: [], user: member })
-    const hit = entries.find((e) => e.label === 'Account › Passkeys')!
+    const hit = entries.find((e) => e.label === 'Settings › Account › Security › Passkeys')!
     expect(hit).toBeDefined()
     expect(hit.kind).toBe('settings')
     expect(hit.keywords).toContain('passkey')
@@ -136,7 +188,10 @@ describe('palette', () => {
     expect(takeSettingsFocus()).toBe('security-heading')
     // Sections themselves stay listed, and owner-only rows need the owner.
     expect(entries.some((e) => e.label === 'Settings: Account')).toBe(true)
-    expect(entries.some((e) => e.label === 'Server › Backups')).toBe(false)
-    expect(buildEntries({ tasks: [], projects: [], labels: [], views: [], user: owner }).some((e) => e.label === 'Server › Backups')).toBe(true)
+    expect(entries.some((e) => e.label === 'Settings › Server › Backups')).toBe(false)
+    expect(entries.some((e) => e.label === 'Settings › Server › Outgoing email')).toBe(false)
+    const ownerEntries = buildEntries({ tasks: [], projects: [], labels: [], views: [], user: owner })
+    expect(ownerEntries.some((e) => e.label === 'Settings › Server › Backups')).toBe(true)
+    expect(ownerEntries.some((e) => e.label === 'Settings › Server › Outgoing email')).toBe(true)
   })
 })

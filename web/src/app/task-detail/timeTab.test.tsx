@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// The task panel's Time tab (OpenSpec change time-tracking, task 4.1; web-app
-// "Task panel tabs"; time-tracking "Time tab and manual entries").
+// The task's Time entries (OpenSpec change time-tracking, task 4.1; a dialog since
+// task-panel-timeline D4; time-tracking "Time tab and manual entries").
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { completeTask, createProject, createTask, resetDeviceId, applyOps } from '../../lib/ops'
@@ -9,8 +9,10 @@ import { setDateTime } from '../../lib/dates'
 import { setCurrentUserId } from '../../lib/sharing'
 import { logTime, useTaskTracked, useTrackedTotals } from '../../lib/timeEntries'
 import type { HistoryPage, Task } from '../../lib/types'
-import { click, key, render, type, visibleText, waitFor } from '../../ui/test-utils'
-import { ConversationTabs } from './ConversationTabs'
+import { click, render, type, visibleText, waitFor } from '../../ui/test-utils'
+import { act } from 'react'
+import { TaskTimeline } from './TaskTimeline'
+import { showTaskDialog } from './taskDialogs'
 import { TimeTab } from './TimeTab'
 
 vi.mock('../../lib/history', async (orig) => ({ ...(await orig<typeof import('../../lib/history')>()), fetchHistory: async (): Promise<HistoryPage> => ({ entity: 'task', id: 'x', changeSets: [], more: false }) }))
@@ -48,24 +50,19 @@ const rows = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('[data-time
 const at = (h: number, m: number) => new Date(2026, 9, 14, h, m).getTime()
 
 describe('Time tab', () => {
-  it('Time tab by keyboard: the arrows reach "Time · 35m", Tab reaches Start tracking first, Enter starts an entry at the top', async () => {
+  it('Time entries by keyboard: the dialog totals 35m, its first control is Start tracking, Enter starts an entry at the top', async () => {
     await logTime(task.id, at(9, 0), at(9, 35))
-    const v = await render(<ConversationTabs task={task} userId="me" readOnly={false} />)
-    await waitFor(() => !!v.container.querySelector('[role="tab"][aria-selected="true"]'), 'the tabs')
-    let current = v.container.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!
-    for (let i = 0; i < 3; i++) {
-      current.focus()
-      await key(current, 'ArrowRight')
-      current = document.activeElement as HTMLElement
-    }
-    await waitFor(() => current.textContent === 'Time · 35m' && !!v.container.querySelector('[data-time-tab]'), 'the Time tab with its total')
-    expect(current.textContent).toBe('Time · 35m')
-    const panel = v.container.querySelector('[data-time-tab]')!
+    const v = await render(<TaskTimeline task={task} userId="me" readOnly={false} />)
+    await waitFor(() => !!v.container.querySelector('[data-timeline-bar]'), 'the timeline')
+    await act(async () => { showTaskDialog(task.id, 'time') })
+    const dialog = () => document.querySelector<HTMLElement>('[data-task-dialog="time"]')!
+    await waitFor(() => !!dialog()?.querySelector('[data-time-total]')?.textContent?.includes('35m'), 'Time entries with the total')
+    const panel = dialog().querySelector('[data-time-tab]')!
     const firstFocusable = panel.querySelector<HTMLElement>('button, input, [tabindex="0"]')!
     expect(firstFocusable.textContent).toBe('Start tracking')
     await click(firstFocusable)
-    await waitFor(() => !!rows(v.container)[0]?.hasAttribute('data-running'), 'the running entry')
-    expect(rows(v.container)[0].hasAttribute('data-running')).toBe(true)
+    await waitFor(() => !!rows(dialog())[0]?.hasAttribute('data-running'), 'the running entry')
+    expect(rows(dialog())[0].hasAttribute('data-running')).toBe(true)
     expect(visibleText(panel.querySelector('[data-time-toggle]')!)).toBe('Stop tracking')
     await v.unmount()
   })

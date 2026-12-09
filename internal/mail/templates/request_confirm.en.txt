@@ -1,0 +1,9 @@
+Confirm your request
+
+This is a request confirmation from OpenTodo.
+
+Someone sent a request with this address through a form on {{.Origin}}. To send it to the team, open this link:
+
+{{.Link}}
+
+The link expires in {{.Expiry}}. If you did not send it, you can ignore this message: nothing reaches the team.
