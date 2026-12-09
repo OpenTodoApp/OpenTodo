@@ -23,3 +23,8 @@ The Android shell SHALL open an internal translucent activity for a Quick Add wi
 #### Scenario: Dismiss without saving
 - **WHEN** the person dismisses the sheet
 - **THEN** the shell returns to the previous task and releases any web engine created for the panel
+
+#### Scenario: An existing third-party launcher gesture opens capture
+- **WHEN** a launcher starts the old floating-panel component with an explicit Quick Add link
+- **THEN** a compatibility entry verifies the action and local capture path and forwards the request to the internal panel
+- **AND** other actions, routes and parameters are discarded

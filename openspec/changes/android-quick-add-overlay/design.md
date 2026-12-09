@@ -2,6 +2,8 @@
 
 An explicit pending intent or the app's shortcut trampoline opens a non-exported, translucent activity outside Recents. This is a regular activity above the current task. Android's draw-over-other-apps permission is unnecessary. The first unlocked preview reveals the backdrop, native sheet and editor together. Back and dismissal finish the activity.
 
+Some launchers store the target component directly. The old component name is an alias of a small shortcut trampoline. It accepts explicit view intents with the previous local Quick Add path and preset parameters only. It constructs a fresh intent to the private panel and drops all caller-supplied extras.
+
 The activity borrows the configured main app's connected bridge when available. Otherwise it starts the configured site's web app in a temporary WebView with normal WebView cookies, origin-scoped bridge injection and the same on-device shell assets as the main window. The activity destroys its temporary engine on exit. The bridge advertises surfaces for quick add and leaves screen-only capabilities to the main app.
 
 ## Authentication and editing

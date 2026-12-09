@@ -408,9 +408,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** Third-party gesture launchers can only start the exported main activity. */
     private fun forwardCapture(intent: Intent?): Boolean {
         if (intent?.action != Intent.ACTION_VIEW || intent.data?.scheme != "opentodo-open" ||
-            intent.getBooleanExtra(QuickAddOverlayActivity.EXTRA_NO_OVERLAY, false)) return false
+            intent.getBooleanExtra(QuickAddPanelActivity.EXTRA_NO_OVERLAY, false)) return false
         val path = intent.data?.schemeSpecificPart.orEmpty()
-        if (!QuickAddOverlayActivity.accepts(path) || Prefs(this).server == null) return false
+        if (!QuickAddPanelActivity.accepts(path) || Prefs(this).server == null) return false
         startActivity(WidgetStore.openIntent(this, path).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return true
     }
@@ -627,9 +627,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     return
                 }
                 val route = if (path.startsWith("/") && !path.startsWith("//")) path else "/"
-                val editor = intent.getStringExtra(QuickAddOverlayActivity.EDITOR_LINE)
-                intent.removeExtra(QuickAddOverlayActivity.EDITOR_LINE)
-                val line = if (editor != null && QuickAddOverlayActivity.accepts(route)) {
+                val editor = intent.getStringExtra(QuickAddPanelActivity.EDITOR_LINE)
+                intent.removeExtra(QuickAddPanelActivity.EDITOR_LINE)
+                val line = if (editor != null && QuickAddPanelActivity.accepts(route)) {
                     try { ShellQuickAddLine.parse(editor) } catch (_: ContractException) { null }
                 } else null
                 // A panel draft must reach the editor. Plain Add task still uses the native sheet (#3596).

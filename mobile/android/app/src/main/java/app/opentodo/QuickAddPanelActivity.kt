@@ -22,7 +22,7 @@ import app.opentodo.surfaces.add.QuickAddSurface
 import java.io.File
 
 /** A launcher capture draws the same sheet as the app and returns to the previous task on save. */
-class QuickAddOverlayActivity : ComponentActivity(), QuickAddSurface.Capture {
+class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
     private val sheet = QuickAddSurface()
     private val main = Handler(Looper.getMainLooper())
     private val removeListeners = mutableListOf<() -> Unit>()

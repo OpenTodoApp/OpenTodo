@@ -2,6 +2,7 @@ package app.opentodo
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 
 /** What a quick action on the app icon (res/xml/shortcuts.xml) may hand to MainActivity. */
@@ -28,5 +29,29 @@ class ShortcutActivity : Activity() {
             startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         finish()
+    }
+}
+
+/** The exported name saved by older gesture launchers accepts only their capture intents. */
+class LegacyQuickAddShortcutActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        capturePath(intent)?.let { path ->
+            startActivity(WidgetStore.openIntent(this, path).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+        finish()
+    }
+
+    companion object {
+        private val presetParameters = setOf("add", "workspace", "project", "label", "priority", "due")
+
+        internal fun capturePath(intent: Intent?): String? {
+            val data = intent?.data ?: return null
+            if (intent.action != Intent.ACTION_VIEW || data.scheme != "opentodo-open" || data.fragment != null) return null
+            val path = data.schemeSpecificPart ?: return null
+            if (!QuickAddPanelActivity.accepts(path)) return null
+            val link = Uri.parse(path)
+            return path.takeIf { link.fragment == null && presetParameters.containsAll(link.queryParameterNames) }
+        }
     }
 }
