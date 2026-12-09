@@ -395,8 +395,16 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         askToUnlock()
         if (started) {
             val status = org.json.JSONObject.quote(NotificationActions.statusSummary(this))
-            web.evaluateJavascript("window.__opentodoNotifActionsUpdate && window.__opentodoNotifActionsUpdate($status)", null)
+            updateServerPage("window.__opentodoNotifActionsUpdate && window.__opentodoNotifActionsUpdate($status)")
         }
+    }
+
+    /** A sign-in provider can be showing, or navigation can occur before the script executes. */
+    private fun updateServerPage(script: String) {
+        val server = origin ?: return
+        if (SignInFlow.originOf(web.url.orEmpty()) != server) return
+        val expected = org.json.JSONObject.quote(server)
+        web.evaluateJavascript("if (window.location.origin === $expected) { $script }", null)
     }
 
     override fun onStop() {
