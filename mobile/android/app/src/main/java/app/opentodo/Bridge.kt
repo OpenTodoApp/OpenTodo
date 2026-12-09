@@ -242,12 +242,15 @@ class Bridge(
         }
 
         /**
-         * android-back-opens-sidebar: run on Back at the first screen (capability `root-back`). It
+         * Run on a left-edge gesture inside the app (capability `root-back`). It
          * dispatches a cancelable event and answers whether the page cancelled it, as `"true"`.
          */
-        const val ROOT_BACK_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))"
+        const val ROOT_LEFT_SWIPE_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:root-left-swipe', { cancelable: true }))"
 
-        /** How long Back at the first screen waits for the page before the app leaves anyway. */
+        /** Ordinary Back asks whether the page dismissed an open phone drawer. */
+        const val CLOSE_PHONE_DRAWER_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:close-phone-drawer', { cancelable: true }))"
+
+        /** How long Back waits for the page before using ordinary navigation. */
         const val ROOT_BACK_WAIT_MS = 500L
 
         /** The page took Back only on a clear yes; an older page, an error page or no answer leaves the app as before. */

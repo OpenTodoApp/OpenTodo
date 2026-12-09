@@ -263,14 +263,19 @@ class BridgeFixtureTest {
      */
     @Test fun rootBackFollowsTheFixture() {
         val f = fixture("root-back.json")
-        assertEquals(f.getString("script"), Bridge.ROOT_BACK_SCRIPT)
+        assertEquals(f.getString("leftSwipeScript"), Bridge.ROOT_LEFT_SWIPE_SCRIPT)
+        assertEquals(f.getString("closeDrawerScript"), Bridge.CLOSE_PHONE_DRAWER_SCRIPT)
         assertEquals(f.getLong("waitMs"), Bridge.ROOT_BACK_WAIT_MS)
         val visible = Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 36, biometric = false)
         assertTrue(visible.toString(), visible.contains(f.getString("capability")))
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 36, biometric = false).contains(f.getString("capability")))
-        val answers = f.getJSONObject("answers")
-        assertTrue(Bridge.rootBackHandled(answers.getString("handled")))
-        for (k in listOf("declined", "withoutCapability", "nothingListens")) assertFalse(k, Bridge.rootBackHandled(answers.getString(k)))
+        for (kind in listOf("leftSwipeAnswers", "closeDrawerAnswers")) {
+            val answers = f.getJSONObject(kind)
+            assertTrue(Bridge.rootBackHandled(answers.getString("handled")))
+            for (k in listOf("declined", "withoutCapability", "nothingListens")) {
+                assertFalse(k, Bridge.rootBackHandled(answers.getString(k)))
+            }
+        }
         // No answer (a page that never replied) and an empty one leave the app as before.
         assertFalse(Bridge.rootBackHandled(null))
         assertFalse(Bridge.rootBackHandled("null"))

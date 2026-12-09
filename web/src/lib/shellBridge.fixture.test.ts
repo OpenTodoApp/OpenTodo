@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, CLOSE_PHONE_DRAWER_EVENT, ROOT_BACK_EVENT, ROOT_LEFT_SWIPE_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
@@ -599,19 +599,27 @@ function scrollTop() {
  */
 function rootBack() {
   const script = `!window.dispatchEvent(new CustomEvent('${ROOT_BACK_EVENT}', { cancelable: true }))`
-  const run = () => String((0, eval)(script) as boolean)
-  const answer = (caps: ShellCapability[], take: boolean) => {
+  const leftSwipeScript = `!window.dispatchEvent(new CustomEvent('${ROOT_LEFT_SWIPE_EVENT}', { cancelable: true }))`
+  const closeDrawerScript = `!window.dispatchEvent(new CustomEvent('${CLOSE_PHONE_DRAWER_EVENT}', { cancelable: true }))`
+  const run = (source = script) => String((0, eval)(source) as boolean)
+  const answer = (caps: ShellCapability[], take: boolean, source = script) => {
     window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities: caps }
-    const stop = onRootBack(() => take)
-    try { return run() } finally { stop(); delete window.opentodoShell }
+    const stop = onRootBack((leftSwipe) => take && leftSwipe === (source === leftSwipeScript), () => take && source === closeDrawerScript)
+    try { return run(source) } finally { stop(); delete window.opentodoShell }
   }
   return {
     description: 'Back on the first screen (android-back-opens-sidebar): a shell that lists the capability runs the script instead of leaving at once. The answer is the string evaluateJavascript returns: handled means the page took Back (it opened the drawer) and the app stays; anything else (declined, nothing listening, no answer within waitMs) means the app goes to the background as before.',
     capability: 'root-back' satisfies ShellCapability,
     event: ROOT_BACK_EVENT,
+    leftSwipeEvent: ROOT_LEFT_SWIPE_EVENT,
+    leftSwipeScript,
+    closeDrawerEvent: CLOSE_PHONE_DRAWER_EVENT,
+    closeDrawerScript,
     script,
     waitMs: 500,
     answers: { handled: answer(['root-back'], true), declined: answer(['root-back'], false), withoutCapability: answer([], true), nothingListens: run() },
+    leftSwipeAnswers: { handled: answer(['root-back'], true, leftSwipeScript), declined: answer(['root-back'], false, leftSwipeScript), withoutCapability: answer([], true, leftSwipeScript), nothingListens: run(leftSwipeScript) },
+    closeDrawerAnswers: { handled: answer(['root-back'], true, closeDrawerScript), declined: answer(['root-back'], false, closeDrawerScript), withoutCapability: answer([], true, closeDrawerScript), nothingListens: run(closeDrawerScript) },
   }
 }
 
