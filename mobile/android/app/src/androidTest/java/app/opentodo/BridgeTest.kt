@@ -302,12 +302,18 @@ class BridgeTest {
         val other = FakeServer().also { others += it }
         val (_, web) = open()
         web.waitForJs("typeof window.opentodoShell", "\"object\"")
+        val mark = "document.documentElement.dataset.fromServer = 'yes'"
+        fun deliver() = InstrumentationRegistry.getInstrumentation().runOnMainSync { web.evaluateForServer(server.origin, mark) }
+        deliver()
+        web.waitForJs("document.documentElement.dataset.fromServer", "\"yes\"")
         InstrumentationRegistry.getInstrumentation().runOnMainSync { web.loadUrl(other.origin + "/elsewhere") }
         other.waitForPath("/elsewhere")
         web.waitForJs("location.pathname", "\"/elsewhere\"")
         web.waitForJs("document.readyState", "\"complete\"")
         assertEquals("\"undefined\"", web.js("typeof window.opentodoShell"))
         assertEquals("\"undefined\"", web.js("typeof window.opentodoNative"))
+        deliver()
+        assertEquals("null", web.js("document.documentElement.getAttribute('data-from-server')"))
     }
 
     @Test fun linksToOtherSitesOpenTheSystemBrowser() {

@@ -144,7 +144,7 @@ class Bridge(
                 val raw = args.optString(0, "")
                 val wv = attachedWebView
                 if (wv != null && WidgetMetaCompat.needsEnrich(raw)) {
-                    main.post { wv.evaluateJavascript(WidgetMetaCompat.enrichScript(raw), null) }
+                    main.post { wv.evaluateForServer(origin, WidgetMetaCompat.enrichScript(raw)) }
                 } else {
                     WidgetStore.publish(context, raw)
                 }
