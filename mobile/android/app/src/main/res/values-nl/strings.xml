@@ -119,4 +119,17 @@
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
     <string name="widget_menu_open">Openen in OpenTodo</string>
+    <string name="quick_add_preset_title">Voorinstelling snel toevoegen</string>
+    <string name="quick_add_preset_workspace">Werkruimte</string>
+    <string name="quick_add_preset_project">Project</string>
+    <string name="quick_add_preset_labels">Labels</string>
+    <string name="quick_add_preset_priority">Prioriteit</string>
+    <string name="quick_add_preset_due">Vervaldatum</string>
+    <string name="quick_add_preset_text">Vooringevulde tekst</string>
+    <string name="quick_add_preset_label">Knoplabel</string>
+    <string name="quick_add_preset_current">Huidige werkruimte</string>
+    <string name="quick_add_preset_none">Geen</string>
+    <string name="quick_add_preset_default">Standaard</string>
+    <string name="quick_add_preset_save">Opslaan</string>
+    <string name="quick_add_preset_unlock">Ontgrendel OpenTodo om werkruimtes, projecten of labels te kiezen.</string>
 </resources>

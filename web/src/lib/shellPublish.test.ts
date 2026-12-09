@@ -3,9 +3,9 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellLabels, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWorkspaces, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
-import type { Reminder, Task, Workspace } from './types'
+import type { Label, Reminder, Task, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -431,6 +431,41 @@ describe('the Calendar widget (android-upcoming-calendar-widgets D1)', () => {
 
   it('locked: how to draw and open the days, no days', () => {
     expect(shellCalendar(tasks, projects, today, true, 0, false)).toEqual({ weekStart: 0, dayView: false })
+  })
+})
+
+describe('workspaces and labels for Quick add presets (android-quick-add-presets D1)', () => {
+  const wsPersonal = { id: 'w-def', name: 'Personal', default: true } as Workspace
+  const wsWork = { id: 'w-work', name: 'Work', default: false } as Workspace
+  const wsState: WorkspaceState = { current: 'w-def', defaultId: 'w-def', list: [wsPersonal, wsWork] }
+
+  it('publishes workspaces default-first and labels with workspaceId, omitting names while locked', () => {
+    expect(shellWorkspaces([wsWork, wsPersonal], false)).toEqual([
+      { id: 'w-def', name: 'Personal', default: true },
+      { id: 'w-work', name: 'Work' },
+    ])
+    expect(shellWorkspaces([wsWork, wsPersonal], true)).toEqual([{ id: 'w-def' }, { id: 'w-work' }])
+
+    const labels: Label[] = [
+      { id: 'l2', name: 'urgent', workspace_id: 'w-work', deleted_at: null } as Label,
+      { id: 'l1', name: 'errands', workspace_id: null, deleted_at: null } as Label,
+      { id: 'l3', name: 'gone', workspace_id: null, deleted_at: NOW } as Label,
+    ]
+    expect(shellLabels(labels, false, wsState)).toEqual([
+      { id: 'l1', name: 'errands', workspaceId: 'w-def' },
+      { id: 'l2', name: 'urgent', workspaceId: 'w-work' },
+    ])
+    expect(shellLabels(labels, true, wsState)).toEqual([{ id: 'l1' }, { id: 'l2' }])
+
+    const projects = [
+      { id: 'p1', name: 'Home', parent_id: null, position: 1, archived: false, deleted_at: null, workspace_id: null },
+      { id: 'p2', name: 'Backend', parent_id: null, position: 2, archived: false, deleted_at: null, workspace_id: 'w-work' },
+    ]
+    const pub = shellProjects([], projects, false, new Map(), wsState)
+    expect(pub.map((p) => ({ id: p.id, workspaceId: p.workspaceId }))).toEqual([
+      { id: 'p1', workspaceId: 'w-def' },
+      { id: 'p2', workspaceId: 'w-work' },
+    ])
   })
 })
 

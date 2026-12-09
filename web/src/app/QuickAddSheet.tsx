@@ -17,6 +17,8 @@ import { showBulkToast } from './bulk/toastStore'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import type { Route } from './router'
 import { t } from '../lib/i18n'
+import { useEncryption } from '../lib/e2ee'
+import { act } from './actionError'
 import { handleShellUrl, takeQuickAddDraft } from '../lib/shellActions'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
@@ -49,6 +51,8 @@ export function requestQuickAddSheet(request?: QuickAddSheetRequest): boolean {
 
 /** One capture session in the shell; context belongs to an opening, never to a later page. */
 export function useQuickAddSheet(route: Route) {
+  const enc = useEncryption()
+  const locked = enc.enabled && !enc.unlocked
   const [open, setOpen] = useState(false)
   const [context, setContext] = useState<QuickAddSheetRequest>()
   const openedAt = useRef('')
@@ -57,9 +61,9 @@ export function useQuickAddSheet(route: Route) {
   useEffect(() => { if (openedAt.current !== location.href) { setOpen(false); setContext(undefined) } }, [route])
   useEffect(() => {
     const off = onQuickAddSheetRequest((request) => { openedAt.current = location.href; setContext(request); setOpen(true) })
-    void handleShellUrl(requestQuickAddSheet)
+    if (!locked || !new URLSearchParams(location.search).has('add')) act(handleShellUrl(requestQuickAddSheet))
     return off
-  }, [])
+  }, [locked])
   return { open, context, close }
 }
 

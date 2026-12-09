@@ -119,4 +119,17 @@
     <string name="widget_menu_refreshing">Widget wird aktualisiert…</string>
     <string name="widget_menu_configure">Widget-Einstellungen</string>
     <string name="widget_menu_open">In OpenTodo öffnen</string>
+    <string name="quick_add_preset_title">Schnelleingabe-Vorlage</string>
+    <string name="quick_add_preset_workspace">Arbeitsbereich</string>
+    <string name="quick_add_preset_project">Projekt</string>
+    <string name="quick_add_preset_labels">Labels</string>
+    <string name="quick_add_preset_priority">Priorität</string>
+    <string name="quick_add_preset_due">Fälligkeitsdatum</string>
+    <string name="quick_add_preset_text">Vorausgefüllter Text</string>
+    <string name="quick_add_preset_label">Beschriftung</string>
+    <string name="quick_add_preset_current">Aktueller Arbeitsbereich</string>
+    <string name="quick_add_preset_none">Keine</string>
+    <string name="quick_add_preset_default">Standard</string>
+    <string name="quick_add_preset_save">Speichern</string>
+    <string name="quick_add_preset_unlock">Entsperre OpenTodo, um Arbeitsbereiche, Projekte oder Labels auszuwählen.</string>
 </resources>

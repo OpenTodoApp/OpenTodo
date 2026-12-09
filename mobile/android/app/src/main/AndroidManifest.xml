@@ -253,6 +253,26 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_add" />
         </receiver>
+        <!-- android-quick-add-presets: configures a Quick add widget or creates a launcher-bindable
+             Add task shortcut (e.g. swipe-up gesture). Exported so launchers reach it. -->
+        <activity
+            android:name=".QuickAddConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@drawable/ic_shortcut_add"
+            android:label="@string/widget_quick_add_label"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTodo.Picker"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".CompletedWidget" android:exported="false" android:label="@string/widget_completed">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

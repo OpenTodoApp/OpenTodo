@@ -24,15 +24,14 @@ import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
-import type { Membership } from './types'
-import type { Project, Reminder, Task } from './types'
+import type { Label, Membership, Project, Reminder, Task, Workspace } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { compareTasks } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { readWorkspaceState, type WorkspaceState } from './workspaces'
+import { Partition, readWorkspaceState, sortWorkspaces, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -206,16 +205,20 @@ export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked:
 /** The Project widget's projects and rows per project (android-project-widget D1). */
 const PROJECT_MAX = 50
 const PROJECT_ROWS = 20
+const WORKSPACE_MAX = 50
+const LABEL_MAX = 200
 
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
  * archived nor trashed), of every workspace, in its order, at most 50; each with its count of
  * open tasks and its first 20, ordered by position as the project's task tree, each subtask after
  * its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while readable;
- * locked, the counts alone.
+ * locked, the counts alone. When `workspaces` is given and readable, each project carries its
+ * `workspaceId` for Quick add presets (android-quick-add-presets D1).
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly (Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'> & { workspace_id?: string | null })[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, workspaces?: WorkspaceState): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id), projects) : null
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
     if (!task.project_id) continue
@@ -226,9 +229,11 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
   return shown.map((p) => {
     const list = flattenTree(buildTaskTree(byProject.get(p.id) ?? []).roots).map((n) => n.item)
     if (locked) return { id: p.id, count: list.length, tasks: [] }
+    const workspaceId = partition ? partition.project(p.id) : undefined
     return {
       id: p.id,
       name: p.name,
+      ...(workspaceId ? { workspaceId } : {}),
       count: list.length,
       tasks: list.slice(0, PROJECT_ROWS).map((task) => {
         const due = localDueOf(task.due)
@@ -243,6 +248,35 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
       }),
     }
   })
+}
+
+/**
+ * The account's workspaces for Quick add presets (android-quick-add-presets D1): sorted
+ * as the workspace switcher lists them (default first, then by name), at most 50.
+ * Locked: ids only, no names.
+ */
+export function shellWorkspaces(workspaces: readonly Workspace[], locked: boolean): NonNullable<ShellWidgetData['workspaces']> {
+  return sortWorkspaces(workspaces).slice(0, WORKSPACE_MAX).map((w) => (
+    locked ? { id: w.id } : { id: w.id, name: w.name, ...(w.default ? { default: true } : {}) }
+  ))
+}
+
+/**
+ * Live labels across workspaces for Quick add presets (android-quick-add-presets D1):
+ * sorted by name, at most 200. Locked: ids only, no names.
+ */
+export function shellLabels(labels: readonly Label[], locked: boolean, workspaces?: WorkspaceState): NonNullable<ShellWidgetData['labels']> {
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id)) : null
+  return labels
+    .filter((l) => !l.deleted_at)
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .slice(0, LABEL_MAX)
+    .map((l) => {
+      if (locked) return { id: l.id }
+      const workspaceId = partition ? partition.own(l.workspace_id) : undefined
+      return { id: l.id, name: l.name, ...(workspaceId ? { workspaceId } : {}) }
+    })
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -399,7 +433,7 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
-  const [tasks, memberships, me, projects, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
+  const [tasks, memberships, me, projects, labels, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), db.labels.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
@@ -423,7 +457,10 @@ async function publishToday(now = Date.now()): Promise<void> {
       scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
-    projects: shellProjects(open, projects, locked, progress),
+    projects: shellProjects(open, projects, locked, progress, workspaces),
+    // Quick add presets (android-quick-add-presets D1): workspaces and labels across workspaces.
+    workspaces: shellWorkspaces(workspaces.list, locked),
+    labels: shellLabels(labels, locked, workspaces),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
@@ -456,8 +493,8 @@ export function startShellPublishers(): () => void {
       syncQuickAddReply()
     }, DEBOUNCE_MS)
   }
-  // Any change to tasks, reminders, projects (trashed or archived), places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
-  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray()])).subscribe({ next: run, error: () => undefined })
+  // Any change to tasks, reminders, projects (trashed or archived), labels, places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
+  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.labels.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray()])).subscribe({ next: run, error: () => undefined })
   const offEnc = onEncryptionChange(run)
   // The icon badge's Count is kept in this device's storage, which liveQuery does not see.
   const offBadge = has('badge') ? onBadgeModeChange(run) : () => {}

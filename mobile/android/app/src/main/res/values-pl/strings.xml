@@ -121,4 +121,17 @@
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
     <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="quick_add_preset_title">Szablon szybkiego dodawania</string>
+    <string name="quick_add_preset_workspace">Przestrzeń robocza</string>
+    <string name="quick_add_preset_project">Projekt</string>
+    <string name="quick_add_preset_labels">Etykiety</string>
+    <string name="quick_add_preset_priority">Priorytet</string>
+    <string name="quick_add_preset_due">Termin</string>
+    <string name="quick_add_preset_text">Wstępny tekst</string>
+    <string name="quick_add_preset_label">Etykieta przycisku</string>
+    <string name="quick_add_preset_current">Bieżąca przestrzeń</string>
+    <string name="quick_add_preset_none">Brak</string>
+    <string name="quick_add_preset_default">Domyślny</string>
+    <string name="quick_add_preset_save">Zapisz</string>
+    <string name="quick_add_preset_unlock">Odblokuj OpenTodo, aby wybrać przestrzenie, projekty lub etykiety.</string>
 </resources>

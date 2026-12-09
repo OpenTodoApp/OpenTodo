@@ -119,4 +119,17 @@
     <string name="widget_menu_refreshing">Actualizando widget…</string>
     <string name="widget_menu_configure">Ajustes del widget</string>
     <string name="widget_menu_open">Abrir en OpenTodo</string>
+    <string name="quick_add_preset_title">Preajuste de añadido rápido</string>
+    <string name="quick_add_preset_workspace">Espacio de trabajo</string>
+    <string name="quick_add_preset_project">Proyecto</string>
+    <string name="quick_add_preset_labels">Etiquetas</string>
+    <string name="quick_add_preset_priority">Prioridad</string>
+    <string name="quick_add_preset_due">Fecha de vencimiento</string>
+    <string name="quick_add_preset_text">Texto predefinido</string>
+    <string name="quick_add_preset_label">Etiqueta del botón</string>
+    <string name="quick_add_preset_current">Espacio actual</string>
+    <string name="quick_add_preset_none">Ninguno</string>
+    <string name="quick_add_preset_default">Predeterminado</string>
+    <string name="quick_add_preset_save">Guardar</string>
+    <string name="quick_add_preset_unlock">Desbloquea OpenTodo para elegir espacios, proyectos o etiquetas.</string>
 </resources>
