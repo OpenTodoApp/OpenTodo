@@ -27,21 +27,21 @@
 
 - Archive the change with `openspec archive settings-calm` after review and verify `openspec validate --all --strict`.
 
-## 4. Feedback round (2026-12-09)
+## 5. Feedback round (2026-12-09)
 
 Done in this round:
 
-- [x] 4.1 About: Buy me a coffee and Sponsor on GitHub are equal buttons with icons, and a thank-you line (`web/src/app/AboutSection.tsx`).
-- [x] 4.2 Delivery channel, issue connection and webhook forms open as a side drawer (`Dialog` `placement="side"`) in `web/src/app/NotificationChannelEditor.tsx`, `web/src/app/IssueEditor.tsx` and `web/src/app/WebhooksPanel.tsx`.
-- [x] 4.3 Security holds end-to-end encryption, the sessions and recent activity; `account/activity` and `account/encryption` redirect to `account/security` (`web/src/app/settingsPages.tsx`, `web/src/app/router.ts`).
-- [x] 4.4 The AI section is split out of Integrations (see `openspec/changes/settings-ai`).
-- [x] 4.5 The Data, People and Server options are written up for a decision (see `openspec/changes/settings-explorations`).
+- [x] 5.1 About: Buy me a coffee and Sponsor on GitHub are equal buttons with icons, and a thank-you line (`web/src/app/AboutSection.tsx`).
+- [x] 5.2 Delivery channel, issue connection and webhook forms open as a side drawer (`Dialog` `placement="side"`) in `web/src/app/NotificationChannelEditor.tsx`, `web/src/app/IssueEditor.tsx` and `web/src/app/WebhooksPanel.tsx`.
+- [x] 5.3 Security holds end-to-end encryption, the sessions and recent activity; `account/activity` and `account/encryption` redirect to `account/security` (`web/src/app/settingsPages.tsx`, `web/src/app/router.ts`).
+- [x] 5.4 The AI section is split out of Integrations (see `openspec/changes/settings-ai`).
+- [x] 5.5 The Data, People and Server options are written up for a decision (see `openspec/changes/settings-explorations`).
 
 Not done in this round:
 
-- [ ] 4.6 Profile: a compact identity row with inline edit.
-- [ ] 4.7 How you work: its own Profile block with corrected spacing, icons on the three methods, and "Open loops" as a link; Daily focus, Features and Start guide after it.
-- [ ] 4.8 Workspaces: an inline form instead of a dialog, and features as a grid of toggle tiles.
-- [ ] 4.9 Layout: flatten the nested elements.
-- [ ] 4.10 Maps, Weekly digest and Email to task: spacing.
-- [ ] 4.11 The Serviceworker test: fixed by building into a clean `dist` (`web/package.json` build step); the full `make check` was not re-run after this round.
+- [ ] 5.6 Profile: a compact identity row with inline edit.
+- [ ] 5.7 How you work: its own Profile block with corrected spacing, icons on the three methods, and "Open loops" as a link; Daily focus, Features and Start guide after it.
+- [ ] 5.8 Workspaces: an inline form instead of a dialog, and features as a grid of toggle tiles.
+- [ ] 5.9 Layout: flatten the nested elements.
+- [ ] 5.10 Maps, Weekly digest and Email to task: spacing.
+- [ ] 5.11 The Serviceworker test: fixed by building into a clean `dist` (`web/package.json` build step); the full `make check` was not re-run after this round.
