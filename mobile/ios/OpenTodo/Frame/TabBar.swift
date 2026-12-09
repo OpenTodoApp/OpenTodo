@@ -52,7 +52,7 @@ final class FrameUi: ObservableObject {
 enum FrameBar {
     static let room: CGFloat = 72
     static let maxLabelScale: CGFloat = 1.5
-    static let labelInset: CGFloat = 6
+    static let labelInset: CGFloat = 2
     static let gap: CGFloat = 2
 }
 
