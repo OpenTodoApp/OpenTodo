@@ -8,4 +8,5 @@
 
 - [x] 2.1 Test capture acknowledgement, failed saves and full-app editing alongside the existing in-app sheet.
 - [x] 2.2 Cover the legacy shortcut alias and its accepted paths.
-- [ ] 2.3 Verify the launcher capture flow on a physical Android device before publishing.
+- [x] 2.3 Verify that More options replaces an already-open web editor and preserves dismissed chips.
+- [ ] 2.4 Verify the launcher capture flow on a physical Android device before publishing.

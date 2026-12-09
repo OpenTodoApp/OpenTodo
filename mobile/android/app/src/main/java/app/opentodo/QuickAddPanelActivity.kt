@@ -35,8 +35,10 @@ class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
         if (!accepts(requested)) { finish(); return }
         path = requested
         val link = Uri.parse(path)
-        val server = Prefs(this).server
-        if (server == null || link.queryParameterNames != setOf("add")) { fullApp(path); return }
+        val prefs = Prefs(this)
+        val server = prefs.server
+        // Only the main activity can cover the page and prompt for the phone's app lock.
+        if (server == null || (prefs.appLock && AppLock.secure(this)) || link.queryParameterNames != setOf("add")) { fullApp(path); return }
         val bridge = MainActivity.captureBridge(server) ?: startEngine(server) ?: return
         val channel = requireNotNull(bridge.channel)
         removeListeners += channel.on("locked") { fallback() }
@@ -83,7 +85,7 @@ class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
                 return true
             }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                if (offline && Bridge.originOf(request.url) == server) store.response(request) else null
+                if (offline && Bridge.originOf(request.url) == server) ShellCopy.answer(store, request) else null
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (!request.isForMainFrame || isFinishing) return
