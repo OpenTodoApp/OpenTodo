@@ -4,19 +4,29 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../lib/api'
 import { connectionSnippet, describeAssistantsError } from '../lib/assistants'
-import { AssistantsView, type AssistantsViewProps, clientSnippet } from './AssistantsPanel'
+import { AssistantsView, type AssistantsViewProps, clientSnippet, ConnectSteps } from './AssistantsPanel'
 import { OAuthClients } from './OAuthClients'
 
 const noop = () => {}
 const endpoint = 'https://todo.example.com/mcp'
 
-function render(over: Partial<AssistantsViewProps> = {}) {
-  const props: AssistantsViewProps = {
+function props(over: Partial<AssistantsViewProps> = {}): AssistantsViewProps {
+  return {
     isOwner: true, connected: true, status: { enabled: false, endpoint }, access: { allow_writes: false, owner_allows_writes: false },
     busy: false, error: null, secret: null, copied: null,
     onToggle: noop, onToggleWrites: noop, onToggleAccess: noop, onCreateToken: noop, onCopy: noop, onDismissSecret: noop, ...over,
   }
-  return renderToStaticMarkup(<AssistantsView {...props} />)
+}
+
+/** The page: the switches, the Connect row and the apps that sign in. */
+function render(over: Partial<AssistantsViewProps> = {}) {
+  return renderToStaticMarkup(<AssistantsView {...props(over)} />)
+}
+
+/** The connect dialog's three steps (settings-calm D4): open from the Connect row, so tested alone. */
+function renderSteps(over: Partial<AssistantsViewProps> = {}) {
+  const p = props(over)
+  return renderToStaticMarkup(<ConnectSteps p={p} disabled={!p.connected} />)
 }
 
 const buttons = (html: string) => [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)].map((m) => ({ attrs: m[1], label: m[2].replace(/<[^>]+>/g, '').trim() }))
@@ -42,7 +52,7 @@ describe('AssistantsView', () => {
   })
 
   it('Three steps: Endpoint with Copy, Token with Read only preselected and Create token, then the client tabs', () => {
-    const html = render({ status: { enabled: true, endpoint } })
+    const html = renderSteps({ status: { enabled: true, endpoint } })
     expect(steps(html)).toEqual(['1 Endpoint', '2 Token', '3 Add it to your assistant'])
     expect(html).toContain(endpoint)
     expect(button(html, 'Copy URL')).toBeTruthy()
@@ -59,10 +69,9 @@ describe('AssistantsView', () => {
     const oauthClients = (disabled: boolean) => <OAuthClients disabled={disabled} />
     const html = render({ status: { enabled: true, endpoint }, oauthClients })
     expect(html).toContain('data-mcp-oauth')
-    expect(html).toContain('Apps that sign in with OAuth')
-    expect(html).toContain('data-oauth-client-name')
-    expect(html).toContain('data-oauth-client-scope')
-    expect(html).toContain('Create client')
+    expect(html).toContain('OAuth apps')
+    expect(html).toContain('data-mcp-oauth-open')
+    expect(html).toContain('Add OAuth app…')
     // A member sees the endpoint and the steps, never the client list.
     expect(render({ isOwner: false, status: { enabled: true, endpoint }, oauthClients })).not.toContain('data-mcp-oauth')
     // Nothing to manage while the endpoint is off.
@@ -86,7 +95,7 @@ describe('AssistantsView', () => {
     expect(html).not.toContain('data-mcp-steps')
     const member = render({ isOwner: false, status: { enabled: true, endpoint } })
     expect(member).toContain('has enabled AI assistant access')
-    expect(button(member, 'Create token')).toBeTruthy()
+    expect(button(renderSteps({ isOwner: false, status: { enabled: true, endpoint } }), 'Create token')).toBeTruthy()
   })
 
   it('shows the last fetched state offline with actions disabled', () => {
@@ -94,25 +103,25 @@ describe('AssistantsView', () => {
     expect(html).toContain('Offline: these settings live on the server')
     expect(html).toContain(endpoint)
     expect(switches(html).every((b) => b.includes('disabled=""'))).toBe(true)
-    expect(button(html, 'Create token')?.attrs).toContain('disabled')
+    expect(button(renderSteps({ connected: false, status: { enabled: true, endpoint } }), 'Create token')?.attrs).toContain('disabled')
     expect(render({ connected: false, status: null })).toContain('Nothing fetched yet.')
     // A request in flight keeps the controls focusable (keyboard focus is not lost).
-    const busy = button(render({ busy: true, status: { enabled: true, endpoint } }), 'Create token')
+    const busy = button(renderSteps({ busy: true, status: { enabled: true, endpoint } }), 'Create token')
     expect(busy?.attrs).not.toContain('disabled')
     expect(busy?.attrs).toContain('aria-busy="true"')
   })
 
   it('shows a created token once with copy actions and puts it in the snippet', () => {
-    const html = render({ secret: 'ot_assistant123', status: { enabled: true, endpoint } })
+    const html = renderSteps({ secret: 'ot_assistant123', status: { enabled: true, endpoint } })
     expect(html).toContain('ot_assistant123')
     expect(html).toContain('will not be shown again')
     expect(button(html, 'Copy')).toBeTruthy()
     expect(button(html, 'Done')).toBeTruthy()
     expect(html).toContain('Bearer ot_assistant123')
-    const plain = render({ status: { enabled: true, endpoint } })
+    const plain = renderSteps({ status: { enabled: true, endpoint } })
     expect(plain).not.toContain('ot_')
     expect(plain).toContain('Bearer &lt;your token&gt;')
-    expect(render({ copied: 'endpoint', status: { enabled: true, endpoint } })).toContain('Copied')
+    expect(renderSteps({ copied: 'endpoint', status: { enabled: true, endpoint } })).toContain('Copied')
   })
 })
 
@@ -140,12 +149,12 @@ describe('AssistantsView: assistant writes (mcp-write-tools)', () => {
   })
 
   it('offers "Can make changes" only when both switches are on; read-only stays the default', () => {
-    expect(radios(render({ status: on })).map((r) => r.scope)).toEqual(['read'])
-    expect(radios(render({ status: { enabled: true, endpoint }, access: { allow_writes: true, owner_allows_writes: false } })).map((r) => r.scope)).toEqual(['read'])
-    const both = radios(render({ status: on, access: { allow_writes: true, owner_allows_writes: true } }))
+    expect(radios(renderSteps({ status: on })).map((r) => r.scope)).toEqual(['read'])
+    expect(radios(renderSteps({ status: { enabled: true, endpoint }, access: { allow_writes: true, owner_allows_writes: false } })).map((r) => r.scope)).toEqual(['read'])
+    const both = radios(renderSteps({ status: on, access: { allow_writes: true, owner_allows_writes: true } }))
     expect(both.map((r) => r.scope)).toEqual(['read', 'agent'])
     expect(both[0].attrs).toContain('checked=""')
-    expect(render({ status: on, secret: 'ot_a', secretScope: 'agent' })).toContain('assistant that can make changes now')
+    expect(renderSteps({ status: on, secret: 'ot_a', secretScope: 'agent' })).toContain('assistant that can make changes now')
   })
 
   it('disables every switch and action offline, keeping the last state', () => {
@@ -154,7 +163,7 @@ describe('AssistantsView: assistant writes (mcp-write-tools)', () => {
     expect(boxes).toHaveLength(3)
     for (const b of boxes) expect(b).toContain('disabled=""')
     expect(boxes.every((b) => b.includes('aria-checked="true"'))).toBe(true)
-    expect(button(html, 'Create token')?.attrs).toContain('disabled')
+    expect(button(renderSteps({ connected: false, status: on, access: { allow_writes: true, owner_allows_writes: true } }), 'Create token')?.attrs).toContain('disabled')
     expect(html).toContain('this is the last state fetched')
   })
 

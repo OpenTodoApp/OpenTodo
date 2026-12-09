@@ -30,10 +30,11 @@ async function open(path: string) {
 describe('legacy settings address', () => {
   it('replaces /settings/preferences with /settings/general without adding a history entry', async () => {
     const { r, replace, push } = await open('/settings/preferences')
-    expect(r.container.querySelector('h1')?.textContent).toBe('General')
-    expect(replace).toHaveBeenCalledWith(null, '', '/settings/general')
+    // From 1024 px a section opens on its first sub-page, and the address follows (settings-calm D1).
+    expect(r.container.querySelector('h1')?.textContent).toBe('Start view and briefing')
+    expect(replace).toHaveBeenCalledWith(null, '', '/settings/general/start')
     expect(push).not.toHaveBeenCalled()
-    expect(location.pathname).toBe('/settings/general')
+    expect(location.pathname).toBe('/settings/general/start')
     await r.unmount()
   })
 
@@ -57,10 +58,10 @@ describe('legacy settings address', () => {
 
   it('opens a card anchor of the old General page in Language and region, focused: /settings/general#date-time-heading', async () => {
     const { r, replace } = await open('/settings/general#date-time-heading')
-    expect(replace).toHaveBeenCalledWith(null, '', '/settings/language/date-time')
+    expect(replace).toHaveBeenCalledWith(null, '', '/settings/language')
     await r.unmount()
     // The page that now opens focuses the card the anchor named.
-    const page = await render(<SettingsView user={member} onLogout={() => {}} section="language" page="date-time" />)
+    const page = await render(<SettingsView user={member} onLogout={() => {}} section="language" page="language" />)
     await waitFor(() => document.activeElement?.id === 'date-time-heading', 'focus on the card the anchor named')
     expect(document.activeElement?.id).toBe('date-time-heading')
     await page.unmount()
@@ -68,11 +69,12 @@ describe('legacy settings address', () => {
 
   it('sends an unknown or hidden id to the first section, replacing the address', async () => {
     const { r, replace } = await open('/settings/nonsense')
-    expect(r.container.querySelector('h1')?.textContent).toBe('Account')
+    // An unknown id goes to its section; the section opens on its first page (settings-calm D1).
+    expect(r.container.querySelector('h1')?.textContent).toBe('Profile')
     expect(replace).toHaveBeenCalledWith(null, '', '/settings/account')
     await r.unmount()
     const hidden = await open('/settings/people')
-    expect(hidden.r.container.querySelector('h1')?.textContent).toBe('Account')
+    expect(hidden.r.container.querySelector('h1')?.textContent).toBe('Profile')
     expect(location.pathname).toBe('/settings/account')
     await hidden.r.unmount()
   })

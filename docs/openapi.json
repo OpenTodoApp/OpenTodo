@@ -56908,7 +56908,7 @@
       "name": "Calendar sync"
     },
     {
-      "description": "The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Task lists**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `\"\"` to follow the server) and always wins. `GET /api/v1/auth/status` carries `\"rowClick\": {\"default\": \"select\"}` for a signed-in caller.",
+      "description": "The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Defaults**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `\"\"` to follow the server) and always wins. `GET /api/v1/auth/status` carries `\"rowClick\": {\"default\": \"select\"}` for a signed-in caller.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#click-a-task-to"
       },

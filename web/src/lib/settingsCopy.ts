@@ -72,6 +72,8 @@ export const SETTINGS_COPY = {
       unconfirmed: msg('This address is not confirmed yet.'),
     },
   },
+  // The day-to-day settings of How you work, in their own card under the method choice.
+  'your-day': { title: msg('Your day'), icon: 'sun' },
   'how-you-work': {
     title: msg('How you work'),
     icon: 'compass',
@@ -222,6 +224,7 @@ export const SETTINGS_COPY = {
     rows: {
       mode: { label: msg('Mode'), description: msg("System follows your device's light or dark setting.") },
       themes: { label: msg('Theme') },
+      customThemes: { label: msg('Your themes'), description: msg('Make your own theme, or import a theme file.') },
       theme: { label: msg('Accent') },
       textSize: { label: msg('Text size') },
       priorityCircles: { label: msg('Priority circles'), description: msg('Choose how P1 and P2 look in task lists and details.') },
@@ -802,11 +805,27 @@ export const SETTINGS_COPY = {
       kept: msg('Your own provider ({provider_label}) is kept but unused: own keys are not allowed now.'),
     },
   },
+  'assistant-routines': {
+    title: msg('Routines with AI steps'),
+    icon: 'rotate-ccw',
+    description: msg('Let routines run Ask AI and Summarise steps with your assistant, on schedule or on events.'),
+    rows: {
+      consent: { label: msg('Consent for routines'), description: msg('Required before routines can run Ask AI or Summarise steps.') },
+    },
+  },
+  'assistant-memory': {
+    title: msg('Memory'),
+    icon: 'notebook-pen',
+    description: msg('Short facts the assistant keeps in mind across conversations, synced across your devices.'),
+  },
   'agent-accounts': {
     title: msg('Agent accounts'),
     icon: 'bot',
     description: msg('Dedicated identities for AI agents you can assign tasks to in shared projects.'),
     learnMore: 'settings/assistants',
+    rows: {
+      a2aSwitch: { label: msg('Allow A2A delegation'), description: msg('Let agent accounts forward assigned tasks to remote A2A agents.') },
+    },
   },
   assistants: {
     title: msg('AI assistants'),
@@ -849,6 +868,7 @@ export const SETTINGS_COPY = {
       relayRecent: { label: msg('Recent requests'), description: msg('What this device answered, without the text.') },
       // OAuth clients (mcp-oauth): the one row that shows a new client's credentials.
       oauthClient: { label: msg('Client ID'), description: msg('The secret is shown only now, next to the client ID.') },
+      oauthApps: { label: msg('OAuth apps'), description: msg('For apps like Gemini, ChatGPT or Claude that sign in with OAuth.') },
     },
     notices: { offline: msg('Offline: these settings live on the server; this is the last state fetched.') },
   },

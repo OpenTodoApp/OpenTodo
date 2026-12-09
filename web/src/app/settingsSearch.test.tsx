@@ -26,7 +26,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 describe('index', () => {
   it('finds how tasks open under Appearance → Task details (task-side-panel)', () => {
     for (const q of ['side panel', 'open tasks']) {
-      expect(searchSettingsRanked(q, member)[0].entry).toMatchObject({ section: 'appearance', page: 'task-details', label: 'Open tasks', anchor: 'task-details-heading' })
+      expect(searchSettingsRanked(q, member)[0].entry).toMatchObject({ section: 'appearance', page: 'layout', label: 'Open tasks', anchor: 'task-details-heading' })
     }
   })
 
@@ -88,8 +88,8 @@ describe('search field', () => {
     // Enter submits the search form.
     await flush()
     field.form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    await waitFor(() => location.pathname === '/settings/language/date-time', 'the result opened')
-    expect(location.pathname).toBe('/settings/language/date-time')
+    await waitFor(() => location.pathname === '/settings/language', 'the result opened')
+    expect(location.pathname).toBe('/settings/language')
     await r.unmount()
 
     // The section page focuses the row the search asked for and tints its card.

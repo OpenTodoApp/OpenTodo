@@ -54,6 +54,7 @@ const owner = (u: User) => u.role === 'owner'
 export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null>> = {
   // Account
   profile: { section: 'account', page: 'profile', keywords: 'avatar photo picture rename name email address' },
+  'your-day': { section: 'account', page: 'profile', keywords: 'daily focus bento frog summit features start guide' },
   'how-you-work': {
     section: 'account', page: 'profile',
     keywords: 'open loops gtd method mode loop home simple lists companion hints daily focus bento frog summit',
@@ -87,8 +88,8 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   mfa: { section: 'account', page: 'security', keywords: '2fa totp mfa two factor' },
   security: { section: 'account', page: 'security', keywords: 'webauthn passkey' },
   linked: { section: 'account', page: 'security', keywords: 'sso oidc' },
-  e2ee: { section: 'account', page: 'encryption', keywords: 'e2ee passphrase recovery key' },
-  activity: { section: 'account', page: 'activity', keywords: 'sessions sign-ins' },
+  e2ee: { section: 'account', page: 'security', keywords: 'e2ee passphrase recovery key' },
+  activity: { section: 'account', page: 'security', keywords: 'sessions sign-ins' },
   // Workspaces
   'workspaces-list': { section: 'workspaces', keywords: 'workspace team' },
   'workspace-identity': { section: 'workspaces', keywords: 'workspace name colour color' },
@@ -111,11 +112,11 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     },
   },
   sidebar: {
-    section: 'appearance', page: 'sidebar',
+    section: 'appearance', page: 'layout',
     keywords: 'promote more group order reorder move count badge',
     rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
   },
-  'task-details': { section: 'appearance', page: 'task-details', keywords: 'task details' },
+  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details' },
   // General
   'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
   briefing: { section: 'general', page: 'start', keywords: 'briefing summary sentence today upcoming hide' },
@@ -133,8 +134,8 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'maps-user': { section: 'general', page: 'maps', keywords: 'map location address places' },
   // Language and region
   language: { section: 'language', page: 'language', keywords: 'language locale translation sprache langue idioma lingua' },
-  'date-time': { section: 'language', page: 'date-time', keywords: 'time zone timezone clock week start monday sunday day start night owl midnight' },
-  calendar: { section: 'language', page: 'calendar', keywords: 'capacity hours working hours' },
+  'date-time': { section: 'language', page: 'language', keywords: 'time zone timezone clock week start monday sunday day start night owl midnight' },
+  calendar: { section: 'language', page: 'language', keywords: 'capacity hours working hours' },
   // Notifications
   'default-reminders': { section: 'notifications', page: 'reminders', keywords: 'reminder default automatic alarm due time all-day before' },
   notifications: { section: 'notifications', page: 'push', keywords: 'reminders push' },
@@ -168,16 +169,18 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'about-news': { section: 'about', anchor: 'about-whats-new', keywords: "news changelog what's new release notes version updates" },
   'about-support': { section: 'about', keywords: 'donate sponsor sponsors github sponsors support coffee' },
   // Integrations
-  caldav: { section: 'integrations', page: 'caldav', keywords: 'caldav app password' },
-  'calendar-feeds': { section: 'integrations', page: 'calendar-feeds', keywords: 'ics subscribe google outlook apple calendar' },
-  'calendar-sync': { section: 'integrations', page: 'calendar-sync', keywords: 'google icloud fastmail nextcloud caldav outlook microsoft 365 two-way calendar events' },
+  caldav: { section: 'integrations', page: 'calendars', keywords: 'caldav app password' },
+  'calendar-feeds': { section: 'integrations', page: 'calendars', keywords: 'ics subscribe google outlook apple calendar' },
+  'calendar-sync': { section: 'integrations', page: 'calendars', keywords: 'google icloud fastmail nextcloud caldav outlook microsoft 365 two-way calendar events' },
   issues: { section: 'integrations', page: 'issues', keywords: 'github gitlab issue import' },
   webhooks: { section: 'integrations', page: 'webhooks' },
-  tokens: { section: 'integrations', page: 'tokens', keywords: 'api key cli' },
-  'assistant-settings': { section: 'integrations', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini' },
+  tokens: { section: 'ai', page: 'tokens', keywords: 'api key cli' },
+  'assistant-settings': { section: 'ai', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini' },
+  'assistant-routines': { section: 'ai', page: 'routines', keywords: 'routines ai steps ask summarise consent scheduled' },
+  'assistant-memory': { section: 'ai', page: 'routines', keywords: 'memory remember facts' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
-  assistants: { section: 'integrations', page: 'mcp', keywords: 'mcp claude' },
-  'agent-accounts': { section: 'integrations', page: 'mcp', keywords: 'agent agents bot a2a delegate delegation token' },
+  assistants: { section: 'ai', page: 'mcp', keywords: 'mcp claude connected apps' },
+  'agent-accounts': { section: 'ai', page: 'agents', keywords: 'agent agents bot a2a delegate delegation token' },
   // Data
   data: { section: 'data', keywords: 'backup download json zip todoist things ticktick linear csv offline pending', rowVisible: { backups: owner }, rowHosted: { backups: 'managed', attachments: 'managed' } },
   projects: { section: 'data', keywords: 'archive archived projects trash' },
@@ -194,9 +197,9 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'outgoing-email': { section: 'server', page: 'outgoing-email', hosted: 'managed', keywords: 'smtp mail sender send test email forgot password' },
   'server-archive': { section: 'server', page: 'download', hosted: 'only', keywords: 'archive export backup leave move self-host' },
   branding: { section: 'server', page: 'branding', keywords: 'logo favicon icon name white label personal brand' },
-  'maps-server': { section: 'server', page: 'maps', keywords: 'map tiles geocoder openstreetmap photon address' },
+  'maps-server': { section: 'server', page: 'defaults', keywords: 'map tiles geocoder openstreetmap photon address' },
   'automations-server': { section: 'server', page: 'automations', keywords: 'rules automation trigger' },
-  'task-lists-server': { section: 'server', page: 'task-lists', keywords: 'click task default' },
+  'task-lists-server': { section: 'server', page: 'defaults', keywords: 'click task default' },
   'speech-server': { section: 'server', page: 'speech', hosted: 'managed', keywords: 'voice dictation whisper speaches stt transcription microphone' },
   'audit-settings': { section: 'server', page: 'audit', keywords: 'retention ip address' },
   audit: { section: 'server', page: 'audit', keywords: 'audit' },

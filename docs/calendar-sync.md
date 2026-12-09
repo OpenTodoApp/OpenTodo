@@ -13,7 +13,7 @@ Connect the calendar account you already use and OpenTodo writes your dated task
 
 It works with every calendar service that speaks CalDAV with an app password (iCloud, Fastmail, Nextcloud, Synology Calendar, Radicale, Baïkal, mailbox.org and others) with Google Calendar, and with Outlook.com and Microsoft 365 (work or school) calendars: see [Connect Microsoft Outlook](#connect-microsoft-outlook).
 
-The server owner turns calendar sync on under **Settings → Integrations → Calendar sync**. Until then the panel says so and nothing is contacted.
+The server owner turns calendar sync on under **Settings → Integrations → Calendars → Sync**. Until then the panel says so and nothing is contacted.
 
 ## What syncs
 
@@ -51,7 +51,7 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
    - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with access to calendars (CalDAV). Server `caldav.fastmail.com`, username your full Fastmail address.
    - **Nextcloud**: **Settings → Security → Devices & sessions** → **Create new app password**. Server `https://cloud.example.com/remote.php/dav`, username your Nextcloud user name.
    - **Synology, Radicale, Baïkal, mailbox.org and others**: the CalDAV address your server documents, or just its host name.
-2. Open **Settings → Integrations → Calendar sync** and choose **Connect CalDAV**.
+2. Open **Settings → Integrations → Calendars → Sync** and choose **Connect CalDAV**.
 3. Enter the server (an address, a host name, or your email address: OpenTodo then asks the domain's `/.well-known/caldav`), the username and the app password, and choose **Find calendars**. The password is stored on your server, outside the database and its backups, and is never shown again.
 4. Choose the calendar to **write tasks into** and, if you like, other calendars to **also show in Day and Week**. Calendars that only hold to-dos are not offered; read-only calendars (holidays, shared calendars you cannot edit) can be shown but not written into.
 
@@ -91,9 +91,9 @@ Google only lets a server use its calendar API with an OAuth client that belongs
 4. **Add the calendar scope.** Open **Data Access → Add or remove scopes**. Under **Manually add scopes**, paste `https://www.googleapis.com/auth/calendar`, choose **Add to table**, tick it, then **Update** and **Save**. Google lists it under **Your sensitive scopes**.
 5. **Add test users.** A new External app is in the **Testing** status. Open **Audience** and, under **Test users**, choose **Add users** and enter the Google address of everyone who will connect, yourself included, then **Save**. Only these people can connect while the app is in Testing.
 6. **Publish for lasting access.** In Testing, Google ends each person's access after 7 days and they have to reconnect. For access that lasts, open **Audience** and, under **Publishing status**, choose **Publish app** and confirm. A published app that has not been verified by Google shows "Google hasn't verified this app" when people connect (they choose **Advanced**, then **Go to** the app) and is limited to 100 people; Google's verification removes both, and is optional for a server that only you and people you know use.
-7. **Create the OAuth client.** Open **Clients → Create client**. **Application type**: **Web application**; **Name**: anything (only you see it). Under **Authorized redirect URIs**, choose **Add URI** and paste the address shown in **Settings → Integrations → Calendar sync → Google client**, which is `https://<your server>/api/v1/calendar-sync/google/callback`. It must match exactly: the same `https` or `http`, the same host name and port, no slash at the end. Leave **Authorized JavaScript origins** empty. Choose **Create**.
+7. **Create the OAuth client.** Open **Clients → Create client**. **Application type**: **Web application**; **Name**: anything (only you see it). Under **Authorized redirect URIs**, choose **Add URI** and paste the address shown in **Settings → Integrations → Calendars → Sync → Google client**, which is `https://<your server>/api/v1/calendar-sync/google/callback`. It must match exactly: the same `https` or `http`, the same host name and port, no slash at the end. Leave **Authorized JavaScript origins** empty. Choose **Create**.
 8. **Copy the client ID and secret.** Google shows the **Client ID** and the **Client secret** once, in the dialog that follows **Create**; copy both, or choose **Download JSON**. Google does not show the secret again: if you lose it, open the client, add a new secret and delete the old one.
-9. **Paste them into OpenTodo.** In **Settings → Integrations → Calendar sync**, choose **Set up** next to **Google client** and paste the client ID and the client secret. The secret is stored in `<data>/secrets/calendar-sync.json`, never in the database, and is never shown again. **Connect Google** now appears for everyone on the server.
+9. **Paste them into OpenTodo.** In **Settings → Integrations → Calendars → Sync**, choose **Set up** next to **Google client** and paste the client ID and the client secret. The secret is stored in `<data>/secrets/calendar-sync.json`, never in the database, and is never shown again. **Connect Google** now appears for everyone on the server.
 
 Instead of the panel, you can set `OPENTODO_GOOGLE_CLIENT_ID` and `OPENTODO_GOOGLE_CLIENT_SECRET` (or `OPENTODO_GOOGLE_CLIENT_SECRET_FILE`, a file that holds it). Both are optional; when set, they replace the panel's values, which then cannot be changed there.
 
@@ -101,7 +101,7 @@ Instead of the panel, you can set `OPENTODO_GOOGLE_CLIENT_ID` and `OPENTODO_GOOG
 
 #### Error 400: redirect_uri_mismatch
 
-Google shows this on its own page when the address OpenTodo sends it back to is not in the client's **Authorized redirect URIs**. Copy the address from **Settings → Integrations → Calendar sync → Google client** and add it to the client exactly as shown (**Google Auth Platform → Clients**, the client, **Authorized redirect URIs**), then **Save**. Google can take a few minutes to apply it. If the address shown starts with `http://` or names an internal host while people open OpenTodo at an `https://` address, see [Wrong address behind a proxy](#wrong-address-behind-a-proxy).
+Google shows this on its own page when the address OpenTodo sends it back to is not in the client's **Authorized redirect URIs**. Copy the address from **Settings → Integrations → Calendars → Sync → Google client** and add it to the client exactly as shown (**Google Auth Platform → Clients**, the client, **Authorized redirect URIs**), then **Save**. Google can take a few minutes to apply it. If the address shown starts with `http://` or names an internal host while people open OpenTodo at an `https://` address, see [Wrong address behind a proxy](#wrong-address-behind-a-proxy).
 
 #### Wrong address behind a proxy
 
@@ -148,7 +148,7 @@ Microsoft only lets a server use Microsoft Graph with an app registration that b
    - **Personal Microsoft accounts only**: set the tenant to `consumers`.
    - **Accounts in any organizational directory**: set the tenant to `organizations`.
    - **Accounts in this organizational directory only**: set the tenant to your directory's tenant ID (a GUID) or its domain, such as `contoso.onmicrosoft.com`.
-3. Under **Redirect URI**, choose the platform **Web** and enter the address shown in **Settings → Integrations → Calendar sync → Microsoft client**, which is `https://<your server>/api/v1/calendar-sync/microsoft/callback`. It must be the address people open OpenTodo at; set `OPENTODO_BASE_URL` when the server runs behind a proxy.
+3. Under **Redirect URI**, choose the platform **Web** and enter the address shown in **Settings → Integrations → Calendars → Sync → Microsoft client**, which is `https://<your server>/api/v1/calendar-sync/microsoft/callback`. It must be the address people open OpenTodo at; set `OPENTODO_BASE_URL` when the server runs behind a proxy.
 4. **API permissions → Add a permission → Microsoft Graph → Delegated permissions**: add `offline_access`, `User.Read`, `Calendars.ReadWrite` and `MailboxSettings.Read`. In an organisation that does not let people consent to apps themselves, an administrator chooses **Grant admin consent**.
 5. **Certificates & secrets → Client secrets → New client secret**. Note its **expiry date**: Microsoft ends a client secret after at most 24 months.
 6. Copy the **Application (client) ID** from **Overview** and the secret's **Value** (not its ID) into **Microsoft client** in the panel, with the tenant from step 2. The secret is stored in `<data>/secrets/calendar-sync.json`, never in the database, and is never shown again.

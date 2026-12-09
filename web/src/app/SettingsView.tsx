@@ -26,7 +26,7 @@ export { followLink }
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
   account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features', language: 'settings/language',
-  notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', integrations: 'settings/integrations', data: 'settings/data',
+  notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', ai: 'settings/assistant', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
 
@@ -86,9 +86,12 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   // The page shown: the section, or the first one for an unknown section; on wide screens `/settings` shows the Settings home.
   const isHome = twoColumn && !section && (!requested || requested === 'import')
   const shown: SettingsSection | null = current ?? (!isHome && (twoColumn || (requested && requested !== 'import')) ? first : null)
-  const sub: SettingsPage | null = shown && current ? resolvePage(user, shown, pageId) : null
+  const pages = shown ? visiblePages(user, shown) : []
+  const hasOverview = pages.length > 0
+  const resolvedSub: SettingsPage | null = shown && current ? resolvePage(user, shown, pageId) : null
+  // settings-calm D1: from 1024 px, opening a section with sub-pages opens its first sub-page directly instead of a duplicate overview.
+  const sub: SettingsPage | null = resolvedSub ?? (twoColumn && hasOverview ? pages[0] : null)
   const sole = shown ? soleVisiblePage(user, shown) : null
-  const hasOverview = !!shown && visiblePages(user, shown).length > 0
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
@@ -135,8 +138,8 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
       return
     }
     const canonical = { view: 'settings' as const, section: current.id, ...(sub ? { page: sub.id } : {}) }
-    if (requested in LEGACY_SETTINGS_IDS || (requestedPage && !sub)) navigate(canonical, { replace: true })
-  }, [requested, requestedPage, section, pageId, current, sub, twoColumn, first.id, hash, user])
+    if (requested in LEGACY_SETTINGS_IDS || (requestedPage && !resolvedSub) || (twoColumn && hasOverview && !resolvedSub)) navigate(canonical, { replace: true })
+  }, [requested, requestedPage, section, pageId, current, sub, resolvedSub, hasOverview, twoColumn, first.id, hash, user])
 
   if (!shown && !isHome) {
     return (
@@ -201,9 +204,9 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
         <PageHeader title={title} leading={crumb} titleRef={headingRef} titleTabIndex={-1} help={sub?.help ?? PAGE_HELP_SCREENS[shown.id]} sticky={false}
           back={twoColumn && sub ? undefined : back} />
       </div>
-      <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         {twoColumn && (
-          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
+          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-4 lg:py-5" aria-label={t('Settings')} data-settings-pane>
             <SettingsList user={user} current={shown.id} page={sub?.id} inPage={!!sub} compact
               query={searchQuery} onQueryChange={onSearchChange} hits={rankedHits}
               activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}
@@ -211,7 +214,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
           </aside>
         )}
         {/* workspaces-settings-v2 D2: the Workspaces page's two panes need 56 rem; every other section keeps 45 (precision-settings D3). */}
-        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-10 ${wide ? 'lg:max-w-[59rem]' : 'lg:max-w-[48rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
+        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-16 lg:ps-8 ${wide ? 'lg:max-w-[60rem]' : 'lg:max-w-[49rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
           {twoColumn && searchQuery.trim() ? (
             <SettingsSearchResults user={user} query={searchQuery} hits={rankedHits} activeIndex={activeIndex}
               onActiveIndexChange={setActiveIndex} onOpen={openRanked} onSuggest={onSearchChange} />
@@ -243,15 +246,21 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   features: msg('Optional features you can turn on or off. Turning one off keeps your data.'),
   'account/profile': msg('Who you are on this server, and how much of the method the app shows.'),
   // Two sections (the assistant and the agent accounts), so the page leads with its own line.
-  'integrations/mcp': msg('Let AI assistants read and change your tasks through MCP, and manage the agent accounts they run as.'),
+  'ai/mcp': msg('Apps such as Claude that read and change your tasks through MCP, and what the server lets them do.'),
+  'ai/routines': msg('Routines that use an AI step, and what the assistant keeps about you to answer better.'),
+  'ai/device': msg('How the assistant behaves on this device, and clearing its conversations here.'),
+  'ai/agents': msg('Identities for AI agents you can assign tasks to in shared projects.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
   'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),
   'capture/quick-add': msg('How quick add reads what you type, and where new tasks go.'),
   'people/users': msg('Accounts and pending invitations.'),
   'people/access-policies': msg('Rules for signing in and inviting people that apply to every account.'),
-  'integrations/assistant': msg('The assistant inside OpenTodo: its provider, your consent and what it may do.'),
+  'ai/assistant': msg('The assistant inside OpenTodo: its provider, your consent and what it may do.'),
+  'ai/tokens': msg('Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.'),
   'server/backups': msg('Copies of the whole server, where they go, and how to restore one.'),
+  'appearance/layout': msg('The sidebar you navigate with, and how a task opens.'),
+  'server/defaults': msg('What every account starts with: the map provider and what a click on a task does.'),
 }
 
 /**
@@ -273,7 +282,7 @@ function SettingsPageHead({ title, showTitle, lead, scope }: { title: string; sh
         </p>
       )}
       {scope && (
-        <p className="mt-2 flex items-center gap-1.5 text-meta text-muted" data-settings-scope={scope}>
+        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-soft bg-surface px-2.5 py-0.5 text-meta text-muted" data-settings-scope={scope}>
           <Icon name={scope === 'server' ? 'users' : 'monitor'} size="xs" />
           {scope === 'server' ? t('Applies to everyone on this server') : t('This device only')}
         </p>
@@ -398,7 +407,7 @@ function PanePages({ user, section, page }: { user: User; section: SettingsSecti
   const pages = visiblePages(user, section)
   if (pages.length === 0) return null
   return (
-    <ul className="mt-0.5 mb-1 space-y-0.5 ps-6" aria-label={section.label} data-settings-pane-pages={section.id}>
+    <ul className="mt-1 mb-1.5 ms-3.5 space-y-0.5 border-s border-soft ps-2.5" aria-label={section.label} data-settings-pane-pages={section.id}>
       {pages.map((p) => {
         const on = p.id === page
         return (

@@ -22,7 +22,7 @@ Calendars of an account connected through [calendar sync](calendar-sync.md) refr
    - **Outlook**: Settings → Calendar → Shared calendars → *Publish a calendar* → the **ICS** link.
    - **Apple iCloud**: Calendar → the calendar's share button → **Public Calendar**, then copy the `webcal://` link.
    - **Fastmail and Nextcloud**: the calendar's *Share* or *Export* menu offers an iCal or `.ics` address.
-2. In OpenTodo open **Settings → Integrations → Calendar feeds** and choose **Add calendar**.
+2. Open **Settings → Integrations → Calendars → Feeds** and choose **Add calendar**.
 3. Paste the address (`webcal://` works too), with a name and a colour if you like.
 
 The server fetches the calendar straight away and then on its own schedule: as often as the calendar asks (between every 30 minutes and once a day), and every hour by default. **Refresh now** in a calendar's menu fetches it at once.

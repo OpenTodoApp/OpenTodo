@@ -14,6 +14,7 @@ import type { ThemeDocument } from '../../lib/theme/format'
 import { undoBatch } from '../../lib/undo'
 import { click, render, waitFor } from '../../ui/test-utils'
 import { AppearanceSection } from '../AppearanceSection'
+import { openYourThemes, showSide } from '../../test/themeTabs'
 import { undoEntry } from '../../test/undoEntry'
 const currentPath = () => location.pathname
 
@@ -39,6 +40,8 @@ describe('Your themes', () => {
     await saveCustomTheme('th-1', DOC())
     await db.outbox.clear()
     const r = await render(<AppearanceSection author="Ada" />)
+    await showSide('dark')
+    await openYourThemes()
     await waitFor(() => !!q('[data-custom-theme="th-1"]') && !!q('[data-theme-side="dark"] [data-theme-card="user:th-1"]'), 'the custom theme')
     expect(q('[data-your-themes-count]')!.textContent).toBe('1 of 20')
     await click(q('[data-theme-side="dark"] [data-theme-card="user:th-1"]')!)
@@ -51,6 +54,7 @@ describe('Your themes', () => {
     // Text barely darker than the surface: many pairs fail, and the theme is still kept.
     await saveCustomTheme('th-low', DOC({ tokens: { text: '#3a3f47', muted: '#30343a' } }))
     const r = await render(<AppearanceSection />)
+    await openYourThemes()
     await waitFor(() => !!q('[data-theme-low-contrast]'), 'the low-contrast mark', 20_000)
     expect(q('[data-theme-low-contrast]')!.textContent).toMatch(/^Low contrast · \d+$/)
     await r.unmount()
@@ -59,6 +63,7 @@ describe('Your themes', () => {
   it('at 20 themes New, Import and Customise are unavailable and say why', async () => {
     for (let i = 0; i < MAX_CUSTOM_THEMES; i++) await saveCustomTheme(`th-${i}`, DOC({ name: `Theme ${i}` }))
     const r = await render(<AppearanceSection />)
+    await openYourThemes()
     await waitFor(() => !!q('[data-theme-limit]'), 'the limit note')
     expect(q('[data-theme-limit]')!.textContent).toBe('You have 20 themes; delete one to add another.')
     expect(q<HTMLButtonElement>('[data-theme-new]')!.disabled).toBe(true)
@@ -70,6 +75,7 @@ describe('Your themes', () => {
 
   it('with no themes yet, New theme, Import, Paste theme, Download a template and Browse themes are one group of actions', async () => {
     const r = await render(<AppearanceSection />)
+    await openYourThemes()
     await waitFor(() => !!q('[data-your-themes-empty]'), 'the empty state')
     const group = q('[data-your-themes-actions]')!
     for (const sel of ['[data-theme-new]', '[data-theme-import]', '[data-theme-paste]', '[data-theme-template]', '[data-theme-browse]']) expect(group.querySelector(sel)).not.toBeNull()
@@ -79,6 +85,7 @@ describe('Your themes', () => {
 
   it('Browse themes opens the library with this instance\'s origin in the fragment, and nothing else', async () => {
     const r = await render(<AppearanceSection />)
+    await openYourThemes()
     await waitFor(() => !!q('[data-theme-browse]'), 'the link')
     const a = q<HTMLAnchorElement>('[data-theme-browse]')!
     expect(a.getAttribute('href')).toBe(`https://open-todo.app/themes/#from=${encodeURIComponent(location.origin)}`)
@@ -98,6 +105,7 @@ describe('Your themes', () => {
     HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) { if (last) files.push({ name: this.download, blob: last }) }
     try {
       const r = await render(<AppearanceSection author="Ada" />)
+      await openYourThemes()
       await waitFor(() => !!q('[data-theme-template]'), 'the button')
       await click(q('[data-theme-template]')!)
       await waitFor(() => files.length === 1, 'the file', 20_000)
@@ -116,6 +124,7 @@ describe('Your themes', () => {
 
   it('Customise on a built-in card opens the editor on an unsaved copy that credits it', async () => {
     const r = await render(<AppearanceSection author="Ada" />)
+    await showSide('dark')
     await waitFor(() => !!q('[data-theme-menu="opentodo-dark"]'), 'the card menu')
     await click(q('[data-theme-menu="opentodo-dark"]')!)
     await waitFor(() => !!q('[data-theme-customise="opentodo-dark"]'), 'the menu')
@@ -134,6 +143,7 @@ describe('Your themes', () => {
     await mutate('user_prefs', 'me', { theme_dark: 'user:th-d' })
     await db.outbox.clear()
     const r = await render(<AppearanceSection />)
+    await openYourThemes()
     await waitFor(() => !!q('[data-custom-theme="th-d"] [data-theme-menu="th-d"]'), 'the card menu')
     await click(q('[data-custom-theme="th-d"] [data-theme-menu="th-d"]')!)
     await waitFor(() => !!q('[data-theme-delete="th-d"]'), 'the menu')

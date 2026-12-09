@@ -7,7 +7,7 @@
     "predev": "npm run --silent help",
     "dev": "vite",
     "prebuild": "npm run --silent help",
-    "build": "node -e \"require('node:fs').rmSync('../internal/web/dist/assets', { recursive: true, force: true })\" && tsc --noEmit && tsc --noEmit -p tsconfig.sw.json && vite build && node scripts/app-manifest.mjs && node scripts/compress-dist.mjs",
+    "build": "node -e \"const fs = require('node:fs'); const d = '../internal/web/dist'; fs.mkdirSync(d, { recursive: true }); for (const n of fs.readdirSync(d)) if (n !== '.gitkeep') fs.rmSync(d + '/' + n, { recursive: true, force: true })\" && tsc --noEmit && tsc --noEmit -p tsconfig.sw.json && vite build && node scripts/app-manifest.mjs && node scripts/compress-dist.mjs",
     "preview": "vite preview",
     "pretest": "npm run --silent help",
     "test": "vitest run",

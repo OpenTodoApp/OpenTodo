@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useState } from 'react'
-import { Skeleton, Dialog as OverlayDialog, DialogFooter, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
+import { Skeleton, Dialog as OverlayDialog, DialogFooter, Menu, SegmentedControl, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
 import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
 import { useLoaded } from '../lib/useLoaded'
@@ -203,14 +203,29 @@ export function confirmCopy(a: NonNullable<PendingAction>, name: string): { titl
   }
 }
 
-/** The Users and Members sections for the owner and admins (Settings → People). */
+/** The Users and Invitations sections for the owner and admins (Settings → People, settings-calm D4). */
+/**
+ * Settings → People → Users and invitations (settings-calm D3): one segmented view and one
+ * `Invite someone` action at the top, which opens the invitations part with the form.
+ */
 export function AdministrationSections({ user }: { user: User }) {
+  const [tab, setTab] = useState<'users' | 'invitations'>('users')
+  const [inviteSignal, setInviteSignal] = useState(0)
   if (!isAdministrator(user)) return null
   return (
-    <>
-      <UsersPanel user={user} />
-      <MembersPanel />
-    </>
+    <div className="space-y-6" data-people-tabs>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl<'users' | 'invitations'>
+          label={t('People')}
+          value={tab}
+          onChange={setTab}
+          options={[{ id: 'users', label: t('Users') }, { id: 'invitations', label: t('Invitations') }]}
+        />
+        <Button variant="primary" size="sm" icon="plus" className="whitespace-nowrap" data-invite-someone
+          onClick={() => { setTab('invitations'); setInviteSignal((n) => n + 1) }}>{t('Invite someone')}</Button>
+      </div>
+      {tab === 'users' ? <UsersPanel user={user} /> : <MembersPanel inviteSignal={inviteSignal} />}
+    </div>
   )
 }
 
@@ -313,7 +328,7 @@ export function UsersView(p: UsersViewProps) {
           )
         })}
       </ul>
-      {p.users && p.users.length === 0 && <EmptyState icon="users" title={t('No accounts')} body={t('Invite someone below to give them an account on this server.')} />}
+      {p.users && p.users.length === 0 && <EmptyState icon="users" title={t('No accounts')} body={t('Use Invite someone to give them an account on this server.')} />}
       {p.users === null && !p.offline && <Skeleton shape="row" count={3} label={t('Loading users')} />}
       <p className="pt-2 text-meta text-faint" data-kbd-hint>
         {t.rich('Keyboard, with a row focused: deactivate or reactivate with {kbd}, create a reset link with {kbd2}, delete with {kbd3}; each asks for confirmation.', { kbd: <Kbd hint k="d" />, kbd2: <Kbd hint k="r" />, kbd3: <Kbd hint k="Delete" /> })}

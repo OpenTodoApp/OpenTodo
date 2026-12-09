@@ -157,7 +157,7 @@ export function WebhooksView(p: WebhooksViewProps) {
       </div>
 
       {(draft || p.secret) && (
-        <Dialog title={p.secret ? t('Webhook created') : draft?.id ? t('Edit webhook') : t('New webhook')} onClose={close} size="lg">
+        <Dialog title={p.secret ? t('Webhook created') : draft?.id ? t('Edit webhook') : t('New webhook')} onClose={close} size="lg" placement="side">
           {p.secret ? (
             <div className="space-y-4">
               <SecretReveal what={t('signing secret')} secret={p.secret.value} testId="webhook-secret" />

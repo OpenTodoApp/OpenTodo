@@ -69,7 +69,7 @@ export function EmailInboxView(p: EmailInboxViewProps) {
           {p.copied && <Notice tone="success">{noticeCopy('email-inbox', 'copied')}</Notice>}
           <SettingRow {...rowCopy('email-inbox', 'create')}
             control={<Switch checked={inbox.enabled} onChange={(on) => { if (!p.busy) p.onToggle(on) }} label={t('Create tasks from email sent to this address')} hideLabel />} />
-          <div className="space-y-2 py-3">
+          <div className="space-y-3 py-4">
             <label className="block text-body font-medium text-default" htmlFor="email-inbox-allowlist">{t('Only accept mail from (optional)')}</label>
             <textarea id="email-inbox-allowlist" className="ui-input font-mono text-meta" rows={3} value={p.draft}
               placeholder={t('you@example.com')} onChange={(e) => p.onDraftChange(e.target.value)} />
