@@ -32,6 +32,15 @@ final class Prefs {
         }
     }
 
+    /// Native screens (native-chrome-ios D1): the frame draws the tab bar and Back. Off by default.
+    var nativeScreens: Bool {
+        get { defaults.bool(forKey: "frame.nativeScreens") }
+        set { defaults.set(newValue, forKey: "frame.nativeScreens") }
+    }
+
+    /// The cold start's record (native-chrome-ios D6): its picture is a file, this says whose it is.
+    let frameCold: ColdStartStore = DefaultsColdStore(defaults: .standard)
+
     /// True when the server is plain http on this device or the local network (accepted with a warning).
     var insecureLocalServer: Bool {
         get { defaults.bool(forKey: "server.insecure") }
@@ -47,4 +56,23 @@ final class Prefs {
         return nil
         #endif
     }
+}
+
+/// The cold start's record in `UserDefaults`, under `frame.cold.*`.
+final class DefaultsColdStore: ColdStartStore {
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults) { self.defaults = defaults }
+
+    private func get(_ key: String) -> String? { defaults.string(forKey: "frame.cold.\(key)") }
+
+    private func set(_ key: String, _ value: String?) {
+        if let value { defaults.set(value, forKey: "frame.cold.\(key)") } else { defaults.removeObject(forKey: "frame.cold.\(key)") }
+    }
+
+    var server: String? { get { get("server") } set { set("server", newValue) } }
+    var build: String? { get { get("build") } set { set("build", newValue) } }
+    var counts: String? { get { get("counts") } set { set("counts", newValue) } }
+    var route: String? { get { get("route") } set { set("route", newValue) } }
+    var day: String? { get { get("day") } set { set("day", newValue) } }
 }
