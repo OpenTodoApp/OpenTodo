@@ -276,9 +276,17 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         if (started) {
             val payload = org.json.JSONObject.quote(SwipeActions.runtimePayloadJson(this))
             val status = org.json.JSONObject.quote(SwipeActions.statusSummary(this))
-            web.evaluateJavascript("window.__opentodoSwipeUpdate && window.__opentodoSwipeUpdate($payload, $status)", null)
+            updateServerPage("window.__opentodoSwipeUpdate && window.__opentodoSwipeUpdate($payload, $status)")
             frame?.update()
         }
+    }
+
+    /** Navigation may replace the document between checking the URL and running its update. */
+    private fun updateServerPage(script: String) {
+        val server = origin ?: return
+        if (SignInFlow.originOf(web.url.orEmpty()) != server) return
+        val expected = org.json.JSONObject.quote(server)
+        web.evaluateJavascript("if (window.location.origin === $expected) { $script }", null)
     }
 
     override fun onStop() {
