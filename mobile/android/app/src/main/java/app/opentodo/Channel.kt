@@ -95,8 +95,10 @@ class SurfaceChannel(private val newId: () -> String = { UUID.randomUUID().toStr
     }
 
     /** Listens for one of the page's events. */
-    fun on(name: String, fn: (JSONObject?) -> Unit) {
-        listeners.getOrPut(name) { mutableListOf() } += fn
+    fun on(name: String, fn: (JSONObject?) -> Unit): () -> Unit {
+        val entries = listeners.getOrPut(name) { mutableListOf() }
+        entries += fn
+        return { entries.remove(fn) }
     }
 
     /** A message from the page. */

@@ -29,6 +29,7 @@ class Bridge(
     private val context: Context,
     private val origin: String,
     private val host: Host?,
+    val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null,
     private val backgroundDone: ((String?) -> Unit)? = null,
 ) {
     interface Host {
@@ -76,11 +77,6 @@ class Bridge(
     }
 
     private val main = Handler(Looper.getMainLooper())
-
-    /**
-     * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
-     */
-    val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null
 
     /** native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events. */
     val theme: KitTheme = KitTheme(object : ThemeStore {
@@ -224,14 +220,14 @@ class Bridge(
          * The capability list, by what the bridge has: geofences never in the Play build,
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
-        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true): List<String> {
+        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = hasScreen): List<String> {
             val caps = mutableListOf("reminders", "widgets")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
             if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "root-back")
             // bridge-contract D4: the version 2 channel, with `schema` in the page script.
-            if (surfaces && hasScreen) caps += "surfaces"
+            if (surfaces && !background) caps += "surfaces"
             // native-chrome-android: the native frame, over the same channel.
             if (surfaces && hasScreen) caps += "frame"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.

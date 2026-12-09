@@ -102,6 +102,12 @@ class ChannelTest {
         assertEquals("/today", route)
     }
 
+    @Test fun transientCaptureHasTheChannelWithoutScreenOrBackgroundCapabilities() {
+        val caps = Bridge.capabilityList(play = true, hasScreen = false, background = false, sdkInt = 34, biometric = false, surfaces = true)
+        assertTrue("surfaces" in caps)
+        assertTrue(listOf("frame", "background", "biometric", "microphone").none { it in caps })
+    }
+
     @Test fun onlyTheVisibleAppListsSurfacesWithItsSchema() {
         val caps = Bridge.capabilityList(play = false, hasScreen = true, background = false, sdkInt = 34, biometric = false, surfaces = true)
         assertTrue("surfaces" in caps)

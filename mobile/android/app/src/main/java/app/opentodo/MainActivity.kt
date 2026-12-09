@@ -54,9 +54,11 @@ import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellQuickAdd
+import app.opentodo.contract.ShellQuickAddLine
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -159,6 +161,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (forwardCapture(intent)) { finish(); return }
         // The browser may outlive this process: the sign-in it runs still comes back to it.
         savedInstanceState?.getStringArray(STATE_SSO)?.let { ssoPending = SystemSignIn.Pending(it[0], it[1], it[2]) }
         setContentView(R.layout.activity_main)
@@ -263,8 +266,20 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Launchers opening an existing app task to deliver a legacy shortcut should remain underneath the panel.
+        if (forwardCapture(intent)) { moveTaskToBack(true); return }
         // Before the web view (a link, a notification, a share at launch): it waits for it.
         if (started) handle(intent) else if (isShare(intent)) pendingShare = intent else setIntent(intent)
+    }
+
+    /** Third-party gesture launchers can only start the exported main activity. */
+    private fun forwardCapture(intent: Intent?): Boolean {
+        if (intent?.action != Intent.ACTION_VIEW || intent.data?.scheme != "opentodo-open" ||
+            intent.getBooleanExtra(QuickAddOverlayActivity.EXTRA_NO_OVERLAY, false)) return false
+        val path = intent.data?.schemeSpecificPart.orEmpty()
+        if (!QuickAddOverlayActivity.accepts(path) || Prefs(this).server == null) return false
+        startActivity(WidgetStore.openIntent(this, path).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return true
     }
 
     override fun onResume() {
@@ -328,6 +343,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         mainThread.removeCallbacksAndMessages(null)
         io.shutdown()
         saver.close()
+        if (running?.get() === this) running = null
         if (::web.isInitialized) web.destroy()
         super.onDestroy()
     }
@@ -431,6 +447,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 saver.download(url, origin, userAgent, disposition, mimeType) { if (Bridge.safeExternal(it)) openExternal(it) }
             }
             bridge = Bridge(this, server, this).also { it.install(web) }
+            running = java.lang.ref.WeakReference(this)
             bridge?.let { b -> frame?.attach(b, server) { web } }
             HiddenRun.schedulePeriodic(this)
             QuickAddNotification.restore(this)
@@ -451,7 +468,22 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             intent?.action == Intent.ACTION_VIEW && intent.data?.scheme == "opentodo-open" -> {
                 // Pause and Resume only with the token of the Focus notification (any app can open this).
                 val path = Focus.authorize(this, intent.data?.schemeSpecificPart.orEmpty(), intent)
-                load(base + if (path.startsWith("/") && !path.startsWith("//")) path else "/")
+                val route = if (path.startsWith("/") && !path.startsWith("//")) path else "/"
+                val editor = intent.getStringExtra(QuickAddOverlayActivity.EDITOR_LINE)
+                intent.removeExtra(QuickAddOverlayActivity.EDITOR_LINE)
+                val line = if (editor != null && QuickAddOverlayActivity.accepts(route)) {
+                    try { ShellQuickAddLine.parse(editor) } catch (_: ContractException) { null }
+                } else null
+                val ch = bridge?.channel
+                if (line != null && ch != null) {
+                    if (SignInFlow.originOf(web.url.orEmpty()) != base) {
+                        ch.disconnect()
+                        load("$base/")
+                    }
+                    ch.intent("quick-add", ShellQuickAdd(line = line, open = true).toJson()) { answer ->
+                        if (answer is SurfaceChannel.Answer.Failed && origin == base && !isDestroyed) load(base + route)
+                    }
+                } else load(base + route)
             }
             web.url == null -> load("$base/")
         }
@@ -829,13 +861,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The copy's answer to a request of the server while the copy is served, or null for the network. */
     private fun fromCopy(request: WebResourceRequest): WebResourceResponse? {
         if (!serveOffline) return null
-        val store = shell ?: return null
-        val path = request.url.path ?: return null
-        return when (ShellCache.serve(request.method, path, store.paths())) {
-            ShellCache.Serve.PASS -> null
-            ShellCache.Serve.SHELL -> cachedResponse("index.html", document = true)
-            ShellCache.Serve.FILE -> ShellCache.relative(path)?.let { cachedResponse(it, document = false) }
-        }
+        return shell?.response(request)
     }
 
     /**
@@ -874,16 +900,6 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 showError(getString(R.string.error_offline))
             }
         }
-    }
-
-    /** A saved copy of one file. A document (the app shell) also gets the page's content security policy. */
-    private fun cachedResponse(path: String, document: Boolean): WebResourceResponse? {
-        val store = shell ?: return null
-        val bytes = store.read(path) ?: return null
-        val headers = HashMap<String, String>()
-        headers["Cache-Control"] = "no-store"
-        if (document) store.csp()?.replace("\n", " ")?.let { headers["Content-Security-Policy"] = it }
-        return WebResourceResponse(ShellCache.mime(path), ShellCache.charset(path), 200, "OK", headers, ByteArrayInputStream(bytes))
     }
 
     /** After a real page from the server: refresh the phone's copy, once, off the main thread. */
@@ -1107,6 +1123,15 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     companion object {
+        private var running: java.lang.ref.WeakReference<MainActivity>? = null
+
+        /** Only borrow the connected engine of the current configured server document. */
+        internal fun captureBridge(server: String): Bridge? = running?.get()?.let { app ->
+            app.bridge?.takeIf {
+                app.origin == server && SignInFlow.originOf(app.web.url.orEmpty()) == server && it.channel?.connected == true
+            }
+        }
+
         const val ACTION_CHANGE_SERVER = "app.opentodo.CHANGE_SERVER"
         private const val STATE_SSO = "sso_pending"
     }

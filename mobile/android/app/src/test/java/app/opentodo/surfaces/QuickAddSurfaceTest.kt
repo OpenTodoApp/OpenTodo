@@ -3,6 +3,7 @@ package app.opentodo.surfaces
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import app.opentodo.SurfaceChannel
+import app.opentodo.contract.ShellQuickAddLine
 import app.opentodo.contract.ShellQuickAddRange
 import app.opentodo.contract.ShellQuickAddToolId
 import app.opentodo.surfaces.add.QuickAddSurface
@@ -138,6 +139,49 @@ class QuickAddSurfaceTest {
         assertEquals("Plan the trip", args.getJSONObject("line").getString("text"))
         assertFalse(s.shown)
         assertEquals("", s.value.text)
+    }
+
+    @Test fun launcherCaptureWaitsForLocalAckAndKeepsTheDraftOnFailure() {
+        var saves = 0
+        s.capture = object : QuickAddSurface.Capture {
+            override fun saved() { saves++ }
+            override fun openApp(line: ShellQuickAddLine) = error("Unexpected handoff")
+        }
+        s.open("/", prefill = "Buy milk")
+        s.send()
+        s.send()
+        s.close()
+        assertTrue(s.shown)
+        assertFalse(s.canSend)
+        assertEquals(1, intents().size)
+        assertEquals("Buy milk", s.value.text)
+        assertEquals(0, saves)
+        ch.receive("""{"v":2,"id":"${intents().last().getString("id")}","kind":"answer","error":{"code":"invalid"}}""")
+        assertTrue(s.canSend)
+        assertEquals("Buy milk", s.value.text)
+        s.send()
+        answer(intents().last().getString("id"), JSONObject().put("message", "unrecognized response"))
+        assertEquals(0, saves)
+        assertTrue(s.canSend)
+        assertEquals("Buy milk", s.value.text)
+        s.send()
+        answer(intents().last().getString("id"), JSONObject().put("status", "queued"))
+        assertEquals(1, saves)
+    }
+
+    @Test fun launcherMoreOptionsHandsOffTheEditedLineAndDismissedSpans() {
+        var editor: ShellQuickAddLine? = null
+        s.capture = object : QuickAddSurface.Capture {
+            override fun saved() = error("Unexpected save")
+            override fun openApp(line: ShellQuickAddLine) { editor = line }
+        }
+        s.open("/", prefill = "Call Sam tomorrow 9 p1 #Home")
+        answer(queries().last().getString("id"), data("quick-add-en.json"))
+        s.dismiss(s.preview!!.chips.first { it.kind == "due" })
+        s.more()
+        assertEquals(s.value.text, editor?.text)
+        assertEquals(listOf(ShellQuickAddRange(9, 17)), editor?.dismissed)
+        assertTrue(intents().isEmpty())
     }
 
     @Test fun anEncryptedAccountsLineGoesWithTheSheet() {

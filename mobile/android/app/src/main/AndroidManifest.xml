@@ -96,6 +96,15 @@
         </activity>
 
         <activity
+            android:name=".QuickAddOverlayActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="app.opentodo.quickadd"
+            android:theme="@style/Theme.OpenTodo.Capture"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".SetupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
