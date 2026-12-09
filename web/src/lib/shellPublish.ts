@@ -34,8 +34,7 @@ import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
-import type { Membership } from './types'
-import type { Label, Project, Reminder, Task, UserPrefs, View } from './types'
+import type { Label, Membership, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { pickedForToday } from './todayViewPref'
@@ -43,7 +42,7 @@ import { activeViews, compareTasks, isDashboard, neverLate, runView } from './vi
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { readWorkspaceState, type WorkspaceState } from './workspaces'
+import { Partition, readWorkspaceState, sortWorkspaces, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -338,6 +337,8 @@ export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked:
 /** The Project widget's projects and rows per project (android-project-widget D1). */
 const PROJECT_MAX = 50
 const PROJECT_ROWS = 20
+const WORKSPACE_MAX = 50
+const LABEL_MAX = 200
 
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
@@ -345,10 +346,11 @@ const PROJECT_ROWS = 20
  * open tasks and its first 20, in the order the project's Display options choose (`displays`, by
  * project id; Position by default, the task tree's own order; GitHub issue #3230), each subtask
  * after its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while
- * readable; locked, the counts alone.
+ * readable; locked, the counts alone. Quick add presets use the workspace ID when readable.
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map()): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly (Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'> & { workspace_id?: string | null })[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map(), workspaces?: WorkspaceState): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id), projects) : null
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
     if (!task.project_id) continue
@@ -363,9 +365,11 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
     const order = display && !(display.sortBy === 'position' && display.sortDir === 'asc') ? compareTasks(display.sortBy, display.sortDir) : null
     const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
     if (locked) return { id: p.id, count: list.length, tasks: [] }
+    const workspaceId = partition ? partition.project(p.id) : undefined
     return {
       id: p.id,
       name: p.name,
+      ...(workspaceId ? { workspaceId } : {}),
       count: list.length,
       tasks: list.slice(0, PROJECT_ROWS).map((task) => {
         const due = localDueOf(task.due)
@@ -407,6 +411,35 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
     if (out.length === PROJECT_MAX) break
   }
   return out
+}
+
+/**
+ * The account's workspaces for Quick add presets (android-quick-add-presets D1): sorted
+ * as the workspace switcher lists them (default first, then by name), at most 50.
+ * Locked: ids only, no names.
+ */
+export function shellWorkspaces(workspaces: readonly Workspace[], locked: boolean): NonNullable<ShellWidgetData['workspaces']> {
+  return sortWorkspaces(workspaces).slice(0, WORKSPACE_MAX).map((w) => (
+    locked ? { id: w.id } : { id: w.id, name: w.name, ...(w.default ? { default: true } : {}) }
+  ))
+}
+
+/**
+ * Live labels across workspaces for Quick add presets (android-quick-add-presets D1):
+ * sorted by name, at most 200. Locked: ids only, no names.
+ */
+export function shellLabels(labels: readonly Label[], locked: boolean, workspaces?: WorkspaceState): NonNullable<ShellWidgetData['labels']> {
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id)) : null
+  return labels
+    .filter((l) => !l.deleted_at)
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .slice(0, LABEL_MAX)
+    .map((l) => {
+      if (locked) return { id: l.id }
+      const workspaceId = partition ? partition.own(l.workspace_id) : undefined
+      return { id: l.id, name: l.name, ...(workspaceId ? { workspaceId } : {}) }
+    })
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -672,9 +705,12 @@ async function publishToday(now = Date.now()): Promise<void> {
     }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
     // Each in its project's own order (Display options, project_prefs sort_by and sort_dir).
-    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)]))),
+    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)])), workspaces),
     // Saved views the Project widget may show instead (widget-saved-view).
     views: shellViews(open, views, { today, labels: liveLabels, projects: liveProjects, me }, locked, progress),
+    // Quick add presets (android-quick-add-presets D1): workspaces and labels across workspaces.
+    workspaces: shellWorkspaces(workspaces.list, locked),
+    labels: shellLabels(labels, locked, workspaces),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
