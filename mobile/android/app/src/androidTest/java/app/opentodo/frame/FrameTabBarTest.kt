@@ -93,6 +93,9 @@ class FrameTabBarTest {
         }
         val h = compose.onNodeWithTag("frame-tab-upcoming").fetchSemanticsNode().size.height / compose.density.density
         org.junit.Assert.assertTrue("at least 56 dp at font scale 2: $h", h >= 56f)
+        // One size for every name (native-lists-polish D6): "Upcoming" is not smaller than "Inbox".
+        val sizes = listOf("inbox", "today", "upcoming", "search").map { compose.onNodeWithTag("frame-tab-$it").fetchSemanticsNode().config[TabLabelSize] }
+        assertEquals("one size: $sizes", 1, sizes.distinct().size)
     }
 
     @Test

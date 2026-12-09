@@ -1,0 +1,33 @@
+{
+  "description": "The list view (native-lists-android D1): the Inbox with a task and a folded parent: Process in the header.",
+  "view": "list",
+  "data": "{\"view\":\"list\",\"title\":\"Inbox\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\"},\"native\":true,\"primary\":{\"label\":\"Process\",\"icon\":\"inbox\",\"route\":\"/triage\"},\"menu\":[{\"id\":\"select\",\"label\":\"Select\",\"icon\":\"check-square\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"select\",\"view\":\"inbox\"}},{\"id\":\"display\",\"label\":\"Display options\",\"icon\":\"sliders-horizontal\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"display\",\"view\":\"inbox\"}}],\"tiles\":[],\"cards\":[],\"sections\":[{\"id\":\"all\",\"rows\":[{\"id\":\"plain\",\"title\":\"Water the plants\",\"done\":false,\"priority\":4,\"facts\":[{\"kind\":\"due\",\"text\":\"Today\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"plain\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"date\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":1}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":3}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"plain\"]}}],\"route\":\"/task/plain\",\"a11y\":\"Water the plants, Today\",\"fold\":{\"open\":false,\"collapse\":\"Collapse subtasks\",\"expand\":\"Expand subtasks\"}}],\"reorderable\":false}],\"locked\":false}",
+  "expect": {
+    "native": true,
+    "hue": null,
+    "strip": [],
+    "cards": [],
+    "sections": [
+      {
+        "id": "all",
+        "title": null,
+        "rows": 1,
+        "folded": false,
+        "events": 0,
+        "add": null
+      }
+    ],
+    "primary": "Process",
+    "mark": null,
+    "menu": [
+      "select",
+      "display"
+    ],
+    "folds": [
+      {
+        "id": "plain",
+        "open": false
+      }
+    ]
+  }
+}

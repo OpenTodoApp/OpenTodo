@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -18,7 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
@@ -88,6 +90,9 @@ class FrameUi {
 }
 
 private const val MAX_LABEL_SCALE = 1.5f
+
+/** The size the bar chose for the names, in sp, on each tab's node: a test reads that all four share it. */
+internal val TabLabelSize = androidx.compose.ui.semantics.SemanticsPropertyKey<Float>("TabLabelSize")
 private val LABEL_INSET = 6.dp
 
 /** The bar's height (a 56 dp tab and its 4 dp padding each side) and the 8 dp it floats above the bottom: the page keeps this room. */
@@ -96,8 +101,8 @@ const val TAB_BAR_ROOM_DP = 72
 /**
  * The native tab bar (app-shell "Phone navigation", as `web/src/app/TabBar.tsx` draws it):
  * a capsule 12 dp in from the sides and 8 dp above the bottom, the current tab on a pill,
- * one accent dot where a list has open tasks, and the add button where the page offers it.
- * Icons and labels stay visible during scroll.
+ * one accent dot where a list has open tasks, names at a shared size, and the add button
+ * beside it where the page offers quick add. The bar stays full while scrolling.
  */
 @Composable
 fun FrameTabBar(
@@ -110,6 +115,10 @@ fun FrameTabBar(
     if (!ui.shown) return
     val kit = Kit.current
     val barName = stringResource(R.string.frame_tabs)
+    val tabs = FrameUi.order(ui.tabs)
+    // Every name at one size: the largest at which each fits its tab (native-lists-polish D6).
+    var room by remember { mutableIntStateOf(0) }
+    val labelSize = sharedLabelSize(tabs.map { stringResource(labelOf(it)) }, room)
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
         Row(
             Modifier.weight(1f)
@@ -118,15 +127,16 @@ fun FrameTabBar(
                 .background(kit.color(if (kit.dark) "raised" else "surface").copy(alpha = 0.9f))
                 .border(1.dp, kit.color("borderSoft"), CircleShape)
                 .padding(4.dp)
+                .onSizeChanged { room = it.width }
                 .semantics { paneTitle = barName; isTraversalGroup = true }
                 .testTag("frame-tab-bar"),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            for (tab in FrameUi.order(ui.tabs)) {
+            for (tab in tabs) {
                 val active = tab == ui.current
                 // The current tab's screen lists its tasks: no count there.
                 val count = if (active) 0L else when (tab) { ShellTab.INBOX -> ui.inbox; ShellTab.TODAY -> ui.today; else -> 0L }
-                Tab(tab, active, count, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
+                Tab(tab, active, count, labelSize, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
             }
         }
         if (ui.add) {
@@ -137,7 +147,7 @@ fun FrameTabBar(
 }
 
 @Composable
-private fun Tab(tab: ShellTab, active: Boolean, count: Long, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
+private fun Tab(tab: ShellTab, active: Boolean, count: Long, labelSize: TextUnit, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
     val kit = Kit.current
     val haptic = LocalHapticFeedback.current
     val label = stringResource(labelOf(tab))
@@ -157,7 +167,7 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, onTap: () -> Unit, 
             // Room above and below inside the pill: its round ends never cut the name (200% font on a OnePlus 6).
             .padding(vertical = 6.dp)
             .testTag("frame-tab-${tab.wire}")
-            .clearAndSetSemantics { contentDescription = name; role = Role.Tab; selected = active },
+            .clearAndSetSemantics { contentDescription = name; role = Role.Tab; selected = active; this[TabLabelSize] = labelSize.value },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
@@ -166,19 +176,44 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, onTap: () -> Unit, 
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
         }
-        // The names grow with the font up to 1.5× as far as the tab's width lets them, and never
-        // below their size at 100%, so "Upcoming" stays whole (200% font on a OnePlus 6);
-        // TalkBack reads the whole name whatever the scale.
+        // The names grow with the font up to 1.5×, all at the size the bar chose. TalkBack reads
+        // the whole name whatever the scale.
         val d = LocalDensity.current
-        val scale = d.fontScale.coerceAtMost(MAX_LABEL_SCALE)
-        val style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center)
-        CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
+        val style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center, fontSize = labelSize)
+        CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(MAX_LABEL_SCALE))) {
             // Inside the pill's round ends, which would cut the first and last letters and the descenders.
-            BasicText(
-                label, Modifier.padding(horizontal = LABEL_INSET), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize / scale, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-            )
+            BasicText(label, Modifier.padding(horizontal = LABEL_INSET), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+/**
+ * The names' one size, in the tabs' scaled density (font scale capped at [MAX_LABEL_SCALE]): the
+ * largest step from the type's size down to its size at 100% at which every name fits a tab of
+ * the bar's inner width [room] (px); at least the 100% size, so a name never shrinks below it.
+ */
+@Composable
+private fun sharedLabelSize(labels: List<String>, room: Int): TextUnit {
+    val kit = Kit.current
+    val d = LocalDensity.current
+    val scale = d.fontScale.coerceAtMost(MAX_LABEL_SCALE)
+    val style = kit.text(Tokens.Type.HINT, "muted")
+    val measurer = rememberTextMeasurer()
+    return remember(labels, room, scale, style, d.density) {
+        val max = style.fontSize
+        val min = max / scale
+        if (room <= 0 || labels.isEmpty()) return@remember min
+        val gap = with(d) { 2.dp.toPx() }
+        val inset = with(d) { (LABEL_INSET * 2).toPx() }
+        val fits = (room - gap * (labels.size - 1)) / labels.size - inset
+        val tabs = Density(d.density, scale)
+        var size = max.value
+        while (size > min.value) {
+            val s = style.copy(fontSize = size.sp)
+            if (labels.all { measurer.measure(it, s, maxLines = 1, softWrap = false, density = tabs).size.width <= fits }) break
+            size -= 0.5f
+        }
+        size.coerceAtLeast(min.value).sp
     }
 }
 

@@ -54,6 +54,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var counts: ShellCounts? = null
     /** The last screen's picture is drawn over the page until the page has painted (D5). */
     private var coldShown = false
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val coldMax = Runnable { endColdStart() }
     /** The web app said `ready`: its tasks are loaded, so its lists show them (not their empty state). */
     private var loaded = false
     private val stack = NavStack<Bitmap>(PICTURES)
@@ -152,6 +154,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // A sheet of the native list covers the tab bar, as the page's own sheets do (3.2).
         s.menuChanged = { showChrome() }
         s.pageWanted = { peek = s.route; showToday() }
+        // A section's "+": the native sheet over this list, for that section (native-lists-polish D4).
+        s.addWanted = { section -> if (channel() != null) openQuickAdd(s.route ?: "/today", section) }
     }
 
     /** The surface of the list at [route], made (and attached) on first use; the least recent beyond [LISTS] go. */
@@ -291,7 +295,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         over.isClickable = true
         over.visibility = View.VISIBLE
         coldShown = true
-        page.postDelayed({ endColdStart() }, COLD_MAX_MS)
+        // On the main looper, not the page: nothing about the page can keep the picture up longer.
+        main.postDelayed(coldMax, COLD_MAX_MS)
         chrome = ShellChrome(shown = true, minimised = false, add = true)
         last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
         showChrome()
@@ -302,6 +307,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun endColdStart() {
         if (!coldShown) return
         coldShown = false
+        main.removeCallbacks(coldMax)
         over.isClickable = false
         over.animate().alpha(0f).setDuration(Tokens.Duration.UI.toLong()).withEndAction {
             if (!coldShown && !dragging && animator == null) { over.visibility = View.GONE; over.setImageDrawable(null); over.alpha = 1f }
@@ -398,9 +404,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         openQuickAdd("/")
     }
 
-    private fun openQuickAdd(route: String) {
+    private fun openQuickAdd(route: String, section: String? = null) {
         current?.closeMenu()
-        quickAdd.open(route)
+        quickAdd.open(route, section)
     }
 
     private fun intent(name: String) {
@@ -418,6 +424,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // The launch opened another screen than the one pictured (a start view changed while on
         // Settings): this launch has shown it, the next one will not (3.2).
         coldRoute?.let { if ((n.depth ?: 0L) == 0L && n.route != it) cold.forget() }
+        // The page is on another screen than the launch's picture: the picture would show the wrong one.
+        if (coldShown && n.route != (coldRoute ?: stack.top?.route)) endColdStart()
         coldRoute = null
         // An older web app says nothing: its screen is kept as before.
         topLaunch = n.launch
@@ -445,12 +453,18 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
     }
 
-    /** Runs [block] once the web view has drawn what its page shows now. */
+    /**
+     * Runs [block] once the web view has drawn what its page shows now, or after [WEB_DRAW_MAX_MS]
+     * if it does not say so (a web view that is not drawing never answers: the picture over it stayed).
+     */
     private fun afterWebDraw(block: () -> Unit) {
         val web = webPage() as? android.webkit.WebView ?: return block()
+        var done = false
+        val once = Runnable { if (!done) { done = true; block() } }
+        main.postDelayed(once, WEB_DRAW_MAX_MS)
         web.postVisualStateCallback(0, object : android.webkit.WebView.VisualStateCallback() {
             // One frame more: the web view's drawn frame reaches the screen with the next one.
-            override fun onComplete(requestId: Long) { page.postOnAnimation { page.postOnAnimation { block() } } }
+            override fun onComplete(requestId: Long) { page.postOnAnimation { page.postOnAnimation { main.removeCallbacks(once); once.run() } } }
         })
     }
 
@@ -485,7 +499,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         settle()
         over.setImageBitmap(leaving)
         over.translationX = 0f
-        over.visibility = View.VISIBLE
+        showOver()
         animate(Tokens.Duration.EMPHASIS.toLong(), from = 0f, to = 1f, onStep = { f -> over.translationX = f * width() }) { settle() }
     }
 
@@ -503,7 +517,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         dragging = true
         over.setImageBitmap(current)
         over.translationX = 0f
-        over.visibility = View.VISIBLE
+        showOver()
         under.setImageBitmap(stack.below?.picture)
         under.translationX = -width() * PARALLAX
         under.alpha = 1 - DIM
@@ -551,7 +565,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         settle()
         over.setImageBitmap(picture)
         over.translationX = 0f
-        over.visibility = View.VISIBLE
+        showOver()
         coverDue = Runnable { coverDue = null; settle() }.also { page.postDelayed(it, COVER_WAIT_MS) }
     }
 
@@ -634,6 +648,13 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
     }
 
+    /** The picture over the page shows at full strength (a cold start's fade may have left it clear). */
+    private fun showOver() {
+        over.animate().cancel()
+        over.alpha = 1f
+        over.visibility = View.VISIBLE
+    }
+
     /** Everything back in place: the page shown, the pictures hidden. */
     private fun settle() {
         if (coldShown) return
@@ -686,6 +707,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         const val CAPTURE_RETRY_MS = 100L
         /** The cold start's picture goes after this, whatever the page says. */
         const val COLD_MAX_MS = 6_000L
+        /** How long the frame waits for the web view to say it has drawn. */
+        const val WEB_DRAW_MAX_MS = 1_000L
         const val CAPTURE_EVERY_MS = 300L
         /** How long Back's cover waits for the web app's `navigated`. */
         const val COVER_WAIT_MS = 600L

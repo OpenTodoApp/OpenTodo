@@ -11,7 +11,8 @@ import { parse, type Chip, type LabelRef, type ParseContext, type Span } from '.
 import type { ParseResult } from '../../lib/nlp/parse'
 import { duePhrase, withDue } from '../../lib/nlp/lineDue'
 import { priorityName } from '../../lib/priority'
-import { missText } from '../ParseChips'
+import { CHIP_HUE, missText } from '../ParseChips'
+import { HUES } from '../../ui'
 import { FIELD_NAME } from '../quickadd/FieldRows'
 import { fieldOf, type QuickAddProject } from '../quickadd/fields'
 import { chipWords } from '../quickadd/SheetBar'
@@ -36,6 +37,12 @@ export interface QuickAddInput {
 export const quickAddWords = () => ({
   placeholder: t('Add a task…'), send: t('Add task'), more: t('More options'), understood: t('Understood'), tools: t('Add details'), close: t('Close'), undo: t('Undo'),
 })
+
+const HUE_HEX = new Map(HUES.map((h) => [h.name, h.hex]))
+const hueOf = (kind: Chip['kind']): { color?: string } => {
+  const hex = HUE_HEX.get(CHIP_HUE[kind])
+  return hex ? { color: hex } : {}
+}
 
 /** The dismissed parts of the line as the parser takes them: with their text, so an edit there lets them go. */
 export function dismissedSpans(line: ShellQuickAddLine): Span[] {
@@ -108,10 +115,13 @@ export function quickAddPreview(input: QuickAddInput): ShellQuickAddPreview {
   ]
   return {
     parsing: true, locked: false,
-    spans: r.chips.flatMap((c) => c.spans.map((s) => ({ ...range(s), kind: c.kind }))).slice(0, 60),
+    // Each in its chip's hue, as the web field tints it (QuickAddTint; native-lists-polish D7).
+    spans: r.chips.flatMap((c) => c.spans.map((s) => ({ ...range(s), kind: c.kind, ...hueOf(c.kind) }))).slice(0, 60),
     chips: chips.slice(0, 30),
     unmatched: r.unmatched.slice(0, 20).map((m) => ({ ...range(m.span), text: missText(m) })),
     dates, tools, words,
+    // SheetBar's dashed chips while the line names no project or no label: each opens its tool (D7).
+    placeholders: (['project', 'label'] as const).filter((k) => !r.chips.some((c) => fieldOf(c.kind) === k)).map((k) => ({ tool: k, label: FIELD_NAME[k] })),
   }
 }
 
