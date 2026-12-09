@@ -55,7 +55,7 @@ export function useTaskFacts(props: PropertiesProps) {
   const all = useMemo(() => new Set(OPTIONAL), [])
   const { facets, shownLocation } = useFacetParts(props, m, all)
   const parts = new Map<string, FacetPart>()
-  for (const p of [...facets.where, ...facets.when, ...facets.how, ...facets.who]) if (!p.empty) parts.set(p.id, p)
+  for (const p of [...facets.where, ...facets.when, ...facets.how, ...facets.labels, ...facets.who]) if (!p.empty) parts.set(p.id, p)
   const text = (id: string) => parts.get(id)?.text ?? null
   const tone = (id: string) => TONE[parts.get(id)?.tone ?? ''] ?? undefined
 

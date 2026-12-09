@@ -24,6 +24,7 @@ const (
 	Compaction   = "compaction"   // superseded note history and freed pages (op-log-compaction)
 	Digest       = "digest"       // weekly digest emails
 	Issues       = "issues"       // issue connections to poll
+	A2A          = "a2a"          // A2A delegations: sends and status polls (a2a-dispatch)
 	Rules        = "rules"        // automation rules: queued events and time triggers
 	Email        = "email"        // the operator's mailbox (email to task; self-hosted only)
 	Demo         = "demo"         // sandbox cleanup and the nightly reset (demo instances only)

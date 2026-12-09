@@ -239,7 +239,7 @@ function isSyncResponse(v: unknown): v is SyncResponse {
  * device's own and is not reserved.
  */
 export function reservedDevice(device: string): boolean {
-  return device === 'server' || device.startsWith('server:') || /^(agent|caldav|public|issues|page|rule|calsync):/.test(device)
+  return device === 'server' || device.startsWith('server:') || /^(agent|caldav|public|issues|page|rule|calsync|a2a):/.test(device)
 }
 
 /** Releases the live data a long pull holds (holdLiveSnapshots). */

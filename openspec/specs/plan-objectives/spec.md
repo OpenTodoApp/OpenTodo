@@ -79,7 +79,7 @@ Objectives of a past period SHALL never be moved, completed or deleted without t
 - **THEN** the objective is not in the strip, its period is still `2026-W44`, and no operation was written
 
 ### Requirement: Objectives switch
-Each user SHALL have the preference `objectives`, an additive user_prefs field. Empty or any unknown value means off, `on` means on, and a client SHALL keep an unknown value unchanged. It SHALL be written as an operation, synced to that user's devices only, editable offline, and converging by last-writer-wins. Settings → Account → How you work SHALL show it as a switch below the three choices, off by default whichever choice is made. While it is off, the Plan SHALL show no strip and the weekly review no Objectives section. Objectives SHALL be kept and stay available through the export, REST, the CLI and MCP.
+Each user SHALL have the preference `objectives`, an additive user_prefs field. Empty or any unknown value means off, `on` means on, and a client SHALL keep an unknown value unchanged. It SHALL be written as an operation, synced to that user's devices only, editable offline, and converging by last-writer-wins. Settings → General → Features SHALL show it as a switch, off by default whichever How you work choice is made. While it is off, the Plan SHALL show no strip and the weekly review no Objectives section. Objectives SHALL be kept and stay available through the export, REST, the CLI and MCP.
 
 #### Scenario: Simple lists see nothing new
 - **WHEN** a user who never turned the switch on opens the Plan and the weekly review

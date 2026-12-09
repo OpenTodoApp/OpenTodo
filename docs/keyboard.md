@@ -375,10 +375,10 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 
 | Keys | What it does |
 | --- | --- |
-| <kbd>Shift+C</kbd> | Comment on the open task: switch to the Comments tab and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick) |
+| <kbd>Shift+C</kbd> | Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick) |
 | <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In a comment: post the comment, reply or edit; Esc cancels or leaves the field |
-| <kbd>Tab</kbd> / <kbd>Enter</kbd> | In the thread: in the Comments tab: reach Reply, Edit and Delete; in the Activity tab: expand a group or load older activity |
-| <kbd>←</kbd> / <kbd>→</kbd> | On the task tabs: switch between Comments, Activity and History in the task panel |
+| <kbd>Tab</kbd> / <kbd>Enter</kbd> | In the timeline: in the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries |
+| <kbd>←</kbd> / <kbd>→</kbd> | On the timeline filter: show All or Comments in the task’s timeline |
 | <kbd>Shift+H</kbd> | Show or hide the project activity; Tab reaches the person and kind filters |
 | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> / <kbd>Ctrl+Shift+X</kbd> / <kbd>Ctrl+E</kbd> / <kbd>Ctrl+K</kbd> | In the notes and comments: bold, italic, strikethrough, inline code, link (⌘ on a Mac) |
 | <kbd>Ctrl+Alt+1</kbd> / <kbd>Ctrl+Alt+2</kbd> / <kbd>Ctrl+Alt+3</kbd> / <kbd>Ctrl+Alt+0</kbd> | In the notes and comments: heading 1–3 / normal text |
@@ -395,6 +395,9 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | Keys | What it does |
 | --- | --- |
 | <kbd>/</kbd> | Settings: focus the search field, which finds sections and single settings by name |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | In settings search: Settings search: move through matching settings |
+| <kbd>Enter</kbd> | In settings search: Settings search: open the highlighted setting |
+| <kbd>Escape</kbd> | In settings search: Settings search: clear the query, then return focus to the navigation pane |
 | <kbd>Enter</kbd> | Focused invitation: Settings → People → Users and invitations: copy the invite link created in this session |
 | <kbd>Delete</kbd> | Focused invitation: Settings → People → Users and invitations: revoke the focused pending invitation |
 | <kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> | In the picture dialog: Settings → Account → Profile, picture dialog: move the picture inside the circle |

@@ -39,7 +39,7 @@ const (
 var tsEntity = map[string]string{
 	"project": "Project", "task": "Task", "label": "Label", "view": "View", "reminder": "Reminder", "section": "Section",
 	"comment": "Comment", "project_prefs": "ProjectPrefs", "user_prefs": "UserPrefs", "attachment": "Attachment",
-	"field": "FieldDef", "review": "Review", "time_entry": "TimeEntry", "place": "Place", "rule": "Rule", "frame": "Frame", "slot": "Slot", "note": "Note", "theme": "CustomTheme", "objective": "Objective", "memory": "MemoryItem", "habit_tally": "HabitTally", "form": "Form",
+	"field": "FieldDef", "review": "Review", "time_entry": "TimeEntry", "place": "Place", "rule": "Rule", "frame": "Frame", "slot": "Slot", "note": "Note", "theme": "CustomTheme", "objective": "Objective", "memory": "MemoryItem", "habit_tally": "HabitTally", "form": "Form", "goal": "Goal", "goal_link": "GoalLink", "goal_metric_entry": "GoalMetricEntry",
 }
 
 // tsKind is the web type of a field of each kind. A hand-written entity type

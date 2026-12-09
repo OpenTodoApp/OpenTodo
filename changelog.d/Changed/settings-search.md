@@ -1,0 +1,1 @@
+- Settings search now indexes every settings row from the copy table, ranks results across label, keywords, description, section and page, shows full-width results in the main pane with keyboard navigation and empty-state suggestions, and feeds the command palette with full setting paths.

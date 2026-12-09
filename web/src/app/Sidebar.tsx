@@ -37,6 +37,7 @@ import { type GroupId, useSidebarGroups } from './useSidebarGroups'
 const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ default: m.NotesSidebar })))
 /** The Habits space's groups (habits-space D5), loaded when the space is first shown. */
 const HabitsSidebar = lazy(() => import('./habits/HabitsSidebar').then((m) => ({ default: m.HabitsSidebar })))
+const GoalsSidebar = lazy(() => import('./goals/GoalsSidebar').then((m) => ({ default: m.GoalsSidebar })))
 
 /**
  * From 768 px with a fine pointer, More is a menu row after the primary destinations
@@ -145,6 +146,10 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
           <nav className="space-y-0.5" aria-label={t('Habits')} data-sidebar-primary>
             {item({ view: 'habits' }, t('Habits'), 'leaf')}
           </nav>
+        ) : space === 'goals' ? (
+          <nav className="space-y-0.5" aria-label={t('Goals')} data-sidebar-primary>
+            {item({ view: 'goals' }, t('Goals'), 'flag')}
+          </nav>
         ) : <nav className="space-y-0.5" aria-label={t('Primary')} data-sidebar-primary>
           {primary.map((d) => <Fragment key={d.id}>{d.node}</Fragment>)}
           {moreAsMenu && rest.length > 0 && (
@@ -154,7 +159,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
         </nav>}
       </div>
       {all ? null : space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense>
-        : space === 'habits' ? <Suspense fallback={null}><HabitsSidebar route={route} collapsed={collapsed} /></Suspense> : <>
+        : space === 'habits' ? <Suspense fallback={null}><HabitsSidebar route={route} collapsed={collapsed} /></Suspense>
+        : space === 'goals' ? <Suspense fallback={null}><GoalsSidebar route={route} collapsed={collapsed} /></Suspense> : <>
       {finding && !collapsed && (
         <div className="pt-3" data-sidebar-find>
           <input ref={findInput} className="ui-input py-1.5 text-body" type="search" placeholder={t('Find a project, label or view…')} aria-label={t('Find in the sidebar')}

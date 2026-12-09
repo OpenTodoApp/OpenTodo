@@ -1682,6 +1682,9 @@
     }
   },
   "errors": {
+    "a2a_disabled": [
+      "listed"
+    ],
     "account_active": [
       "409",
       "listed"
@@ -2059,6 +2062,10 @@
     ],
     "mcp_disabled": [
       "409",
+      "listed"
+    ],
+    "member_limit": [
+      "403",
       "listed"
     ],
     "method_not_allowed": [
@@ -2451,6 +2458,47 @@
         "until_date": "date",
         "weekdays": "weekdays"
       },
+      "goal_links": {
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "position": "number",
+        "target_id": "string",
+        "target_kind": "string",
+        "weight": "number"
+      },
+      "goal_metric_entries": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "note": "string",
+        "position": "number",
+        "value": "number"
+      },
+      "goals": {
+        "color": "string",
+        "counts_towards_parent": "bool",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "done_at": "number",
+        "icon": "nullable_string",
+        "id": "string",
+        "metric_direction": "string",
+        "metric_kind": "string",
+        "metric_start": "nullable_number",
+        "metric_target": "nullable_number",
+        "metric_unit": "string",
+        "metric_window_weeks": "number",
+        "parent_id": "nullable_string",
+        "pinned_to_today": "bool",
+        "position": "number",
+        "start_date": "date",
+        "target_date": "date",
+        "title": "objective_title"
+      },
       "labels": {
         "color": "string",
         "created_at": "number",
@@ -2714,6 +2762,7 @@
         "focus_work_minutes": "number",
         "formatting_toggle": "string",
         "full_titles": "string",
+        "goals": "string",
         "habits": "string",
         "haptics": "string",
         "id": "string",
@@ -2810,6 +2859,9 @@
       "format": "string",
       "forms": "array",
       "frames": "array",
+      "goal_links": "array",
+      "goal_metric_entries": "array",
+      "goals": "array",
       "habit_tallies": "array",
       "labels": "array",
       "memory": "array",
@@ -3682,6 +3734,44 @@
       "until_date": "date",
       "weekdays": "weekdays"
     },
+    "goal": {
+      "color": "string",
+      "counts_towards_parent": "bool",
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "done_at": "number",
+      "icon": "nullable_string",
+      "metric_direction": "string",
+      "metric_kind": "string",
+      "metric_start": "nullable_number",
+      "metric_target": "nullable_number",
+      "metric_unit": "string",
+      "metric_window_weeks": "number",
+      "parent_id": "nullable_string",
+      "pinned_to_today": "bool",
+      "position": "number",
+      "start_date": "date",
+      "target_date": "date",
+      "title": "objective_title"
+    },
+    "goal_link": {
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "goal_id": "string",
+      "position": "number",
+      "target_id": "string",
+      "target_kind": "string",
+      "weight": "number"
+    },
+    "goal_metric_entry": {
+      "created_at": "number",
+      "date": "date",
+      "deleted_at": "nullable_number",
+      "goal_id": "string",
+      "note": "string",
+      "position": "number",
+      "value": "number"
+    },
     "habit_tally": {
       "count": "number",
       "created_at": "number",
@@ -3945,6 +4035,7 @@
       "focus_work_minutes": "number",
       "formatting_toggle": "string",
       "full_titles": "string",
+      "goals": "string",
       "habits": "string",
       "haptics": "string",
       "inbox_group_by": "string",
@@ -4030,6 +4121,15 @@
     }
   },
   "routes": {
+    "DELETE /api/v1/agents/{id}": {
+      "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/agents/{id}/a2a": {
+      "policy": "signed-in.full-tokens.recent"
+    },
+    "DELETE /api/v1/agents/{id}/tokens/{tokenId}": {
+      "policy": "signed-in.full-tokens"
+    },
     "DELETE /api/v1/app-passwords/{id}": {
       "policy": "signed-in"
     },
@@ -4087,6 +4187,15 @@
       "statuses": [
         "204"
       ]
+    },
+    "DELETE /api/v1/goal_links/{id}": {
+      "policy": "signed-in"
+    },
+    "DELETE /api/v1/goal_metric_entries/{id}": {
+      "policy": "signed-in"
+    },
+    "DELETE /api/v1/goals/{id}": {
+      "policy": "signed-in"
     },
     "DELETE /api/v1/invitations/{id}": {
       "policy": "admins-only.credential"
@@ -4203,6 +4312,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4239,6 +4349,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4425,6 +4536,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4447,6 +4559,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4469,6 +4582,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4497,6 +4611,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -4536,6 +4651,53 @@
         "events[].taskTitle": "string",
         "events[].ts": "number",
         "more": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "agents": "array",
+        "agents[].createdAt": "number",
+        "agents[].disabledAt": "number|null",
+        "agents[].id": "string",
+        "agents[].kind": "string",
+        "agents[].name": "string",
+        "agents[].ownerId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents/{id}/a2a": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "card_url": "string",
+        "connected": "boolean",
+        "credential_set": "boolean",
+        "enabled": "boolean",
+        "endpoint_url": "string",
+        "last_error": "string",
+        "last_ok_at": "number",
+        "open_delegations": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents/{id}/tokens": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "tokens": "array",
+        "tokens[].createdAt": "number",
+        "tokens[].expiresAt": "number|null",
+        "tokens[].id": "string",
+        "tokens[].lastUsedAt": "number|null",
+        "tokens[].name": "string",
+        "tokens[].scope": "string",
+        "tokens[].workspaces": "array"
       },
       "statuses": [
         "200"
@@ -5136,6 +5298,109 @@
       "statuses": [
         "200"
       ]
+    },
+    "GET /api/v1/goal_links": {
+      "policy": "signed-in",
+      "response": {
+        "goal_links": "array",
+        "goal_links[].created_at": "number",
+        "goal_links[].deleted_at": "nullable_number",
+        "goal_links[].goal_id": "string",
+        "goal_links[].id": "string",
+        "goal_links[].position": "number",
+        "goal_links[].target_id": "string",
+        "goal_links[].target_kind": "string",
+        "goal_links[].weight": "number"
+      }
+    },
+    "GET /api/v1/goal_links/{id}": {
+      "policy": "signed-in",
+      "response": {
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "position": "number",
+        "target_id": "string",
+        "target_kind": "string",
+        "weight": "number"
+      }
+    },
+    "GET /api/v1/goal_metric_entries": {
+      "policy": "signed-in",
+      "response": {
+        "goal_metric_entries": "array",
+        "goal_metric_entries[].created_at": "number",
+        "goal_metric_entries[].date": "date",
+        "goal_metric_entries[].deleted_at": "nullable_number",
+        "goal_metric_entries[].goal_id": "string",
+        "goal_metric_entries[].id": "string",
+        "goal_metric_entries[].note": "string",
+        "goal_metric_entries[].position": "number",
+        "goal_metric_entries[].value": "number"
+      }
+    },
+    "GET /api/v1/goal_metric_entries/{id}": {
+      "policy": "signed-in",
+      "response": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "note": "string",
+        "position": "number",
+        "value": "number"
+      }
+    },
+    "GET /api/v1/goals": {
+      "policy": "signed-in",
+      "response": {
+        "goals": "array",
+        "goals[].color": "string",
+        "goals[].counts_towards_parent": "bool",
+        "goals[].created_at": "number",
+        "goals[].deleted_at": "nullable_number",
+        "goals[].done_at": "number",
+        "goals[].icon": "nullable_string",
+        "goals[].id": "string",
+        "goals[].metric_direction": "string",
+        "goals[].metric_kind": "string",
+        "goals[].metric_start": "nullable_number",
+        "goals[].metric_target": "nullable_number",
+        "goals[].metric_unit": "string",
+        "goals[].metric_window_weeks": "number",
+        "goals[].parent_id": "nullable_string",
+        "goals[].pinned_to_today": "bool",
+        "goals[].position": "number",
+        "goals[].start_date": "date",
+        "goals[].target_date": "date",
+        "goals[].title": "objective_title"
+      }
+    },
+    "GET /api/v1/goals/{id}": {
+      "policy": "signed-in",
+      "response": {
+        "color": "string",
+        "counts_towards_parent": "bool",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "done_at": "number",
+        "icon": "nullable_string",
+        "id": "string",
+        "metric_direction": "string",
+        "metric_kind": "string",
+        "metric_start": "nullable_number",
+        "metric_target": "nullable_number",
+        "metric_unit": "string",
+        "metric_window_weeks": "number",
+        "parent_id": "nullable_string",
+        "pinned_to_today": "bool",
+        "position": "number",
+        "start_date": "date",
+        "target_date": "date",
+        "title": "objective_title"
+      }
     },
     "GET /api/v1/habits": {
       "policy": "signed-in",
@@ -6384,6 +6649,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -6826,6 +7092,15 @@
         "position": "number",
         "project_id": "id"
       }
+    },
+    "GET /api/v1/settings/a2a": {
+      "policy": "signed-in",
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/settings/assistant": {
       "policy": "signed-in",
@@ -7716,6 +7991,7 @@
         "workspaces[].icon": "string",
         "workspaces[].id": "string",
         "workspaces[].members": "array",
+        "workspaces[].members[].kind": "string",
         "workspaces[].members[].name": "string",
         "workspaces[].members[].role": "string",
         "workspaces[].members[].userId": "string",
@@ -7740,6 +8016,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -7814,6 +8091,7 @@
       "policy": "signed-in",
       "response": {
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -7831,6 +8109,23 @@
     },
     "GET /api/v1/{collection}/{id}": {
       "policy": "signed-in",
+      "statuses": [
+        "200"
+      ]
+    },
+    "PATCH /api/v1/agents/{id}": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "name": "string"
+      },
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
       "statuses": [
         "200"
       ]
@@ -8092,6 +8387,94 @@
       "statuses": [
         "200"
       ]
+    },
+    "PATCH /api/v1/goal_links/{id}": {
+      "policy": "signed-in",
+      "request": {
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "goal_id": "string?",
+        "position": "number?",
+        "target_id": "string?",
+        "target_kind": "string?",
+        "weight": "number?"
+      },
+      "response": {
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "position": "number",
+        "target_id": "string",
+        "target_kind": "string",
+        "weight": "number"
+      }
+    },
+    "PATCH /api/v1/goal_metric_entries/{id}": {
+      "policy": "signed-in",
+      "request": {
+        "created_at": "number?",
+        "date": "date?",
+        "deleted_at": "nullable_number?",
+        "goal_id": "string?",
+        "note": "string?",
+        "position": "number?",
+        "value": "number?"
+      },
+      "response": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "note": "string",
+        "position": "number",
+        "value": "number"
+      }
+    },
+    "PATCH /api/v1/goals/{id}": {
+      "policy": "signed-in",
+      "request": {
+        "color": "string?",
+        "counts_towards_parent": "bool?",
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "done_at": "number?",
+        "icon": "nullable_string?",
+        "metric_direction": "string?",
+        "metric_kind": "string?",
+        "metric_start": "nullable_number?",
+        "metric_target": "nullable_number?",
+        "metric_unit": "string?",
+        "metric_window_weeks": "number?",
+        "parent_id": "nullable_string?",
+        "pinned_to_today": "bool?",
+        "position": "number?",
+        "start_date": "date?",
+        "target_date": "date?",
+        "title": "objective_title?"
+      },
+      "response": {
+        "color": "string",
+        "counts_towards_parent": "bool",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "done_at": "number",
+        "icon": "nullable_string",
+        "id": "string",
+        "metric_direction": "string",
+        "metric_kind": "string",
+        "metric_start": "nullable_number",
+        "metric_target": "nullable_number",
+        "metric_unit": "string",
+        "metric_window_weeks": "number",
+        "parent_id": "nullable_string",
+        "pinned_to_today": "bool",
+        "position": "number",
+        "start_date": "date",
+        "target_date": "date",
+        "title": "objective_title"
+      }
     },
     "PATCH /api/v1/issues/connections/{id}": {
       "policy": "signed-in",
@@ -8372,6 +8755,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8402,6 +8786,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8742,6 +9127,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8767,6 +9153,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8792,6 +9179,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -8805,6 +9193,73 @@
       "policy": "signed-in",
       "statuses": [
         "200"
+      ]
+    },
+    "POST /api/v1/agents": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "name": "string"
+      },
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
+    "POST /api/v1/agents/{id}/disable": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/agents/{id}/reactivate": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "createdAt": "number",
+        "disabledAt": "number|null",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "ownerId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/agents/{id}/tokens": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "name": "string",
+        "scope": "string",
+        "workspaces": "array"
+      },
+      "response": {
+        "secret": "string",
+        "token": "object|null",
+        "token.createdAt": "number",
+        "token.expiresAt": "number|null",
+        "token.id": "string",
+        "token.lastUsedAt": "number|null",
+        "token.name": "string",
+        "token.scope": "string",
+        "token.workspaces": "array"
+      },
+      "statuses": [
+        "201"
       ]
     },
     "POST /api/v1/app-passwords": {
@@ -9572,6 +10027,94 @@
       "statuses": [
         "201"
       ]
+    },
+    "POST /api/v1/goal_links": {
+      "policy": "signed-in",
+      "request": {
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "goal_id": "string?",
+        "position": "number?",
+        "target_id": "string?",
+        "target_kind": "string?",
+        "weight": "number?"
+      },
+      "response": {
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "position": "number",
+        "target_id": "string",
+        "target_kind": "string",
+        "weight": "number"
+      }
+    },
+    "POST /api/v1/goal_metric_entries": {
+      "policy": "signed-in",
+      "request": {
+        "created_at": "number?",
+        "date": "date?",
+        "deleted_at": "nullable_number?",
+        "goal_id": "string?",
+        "note": "string?",
+        "position": "number?",
+        "value": "number?"
+      },
+      "response": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "goal_id": "string",
+        "id": "string",
+        "note": "string",
+        "position": "number",
+        "value": "number"
+      }
+    },
+    "POST /api/v1/goals": {
+      "policy": "signed-in",
+      "request": {
+        "color": "string?",
+        "counts_towards_parent": "bool?",
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "done_at": "number?",
+        "icon": "nullable_string?",
+        "metric_direction": "string?",
+        "metric_kind": "string?",
+        "metric_start": "nullable_number?",
+        "metric_target": "nullable_number?",
+        "metric_unit": "string?",
+        "metric_window_weeks": "number?",
+        "parent_id": "nullable_string?",
+        "pinned_to_today": "bool?",
+        "position": "number?",
+        "start_date": "date?",
+        "target_date": "date?",
+        "title": "objective_title?"
+      },
+      "response": {
+        "color": "string",
+        "counts_towards_parent": "bool",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "done_at": "number",
+        "icon": "nullable_string",
+        "id": "string",
+        "metric_direction": "string",
+        "metric_kind": "string",
+        "metric_start": "nullable_number",
+        "metric_target": "nullable_number",
+        "metric_unit": "string",
+        "metric_window_weeks": "number",
+        "parent_id": "nullable_string",
+        "pinned_to_today": "bool",
+        "position": "number",
+        "start_date": "date",
+        "target_date": "date",
+        "title": "objective_title"
+      }
     },
     "POST /api/v1/habits/{id}/log": {
       "policy": "signed-in",
@@ -10802,6 +11345,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -10861,6 +11405,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -10921,6 +11466,7 @@
         "members": "array",
         "members[].avatarVersion": "number",
         "members[].email": "string",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -11657,6 +12203,7 @@
         "memberships[].members": "array",
         "memberships[].members[].avatarVersion": "number",
         "memberships[].members[].email": "string",
+        "memberships[].members[].kind": "string",
         "memberships[].members[].name": "string",
         "memberships[].members[].role": "string",
         "memberships[].members[].userId": "string",
@@ -11696,6 +12243,7 @@
         "workspaces[].icon": "string",
         "workspaces[].id": "string",
         "workspaces[].members": "array",
+        "workspaces[].members[].kind": "string",
         "workspaces[].members[].name": "string",
         "workspaces[].members[].role": "string",
         "workspaces[].members[].userId": "string",
@@ -12218,6 +12766,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12282,6 +12831,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12308,6 +12858,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12336,6 +12887,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",
@@ -12353,6 +12905,27 @@
       "statuses": [
         "200",
         "201"
+      ]
+    },
+    "PUT /api/v1/agents/{id}/a2a": {
+      "policy": "signed-in.full-tokens.recent",
+      "request": {
+        "card_url": "string",
+        "enabled": "boolean|null?",
+        "token": "string|null?"
+      },
+      "response": {
+        "card_url": "string",
+        "connected": "boolean",
+        "credential_set": "boolean",
+        "enabled": "boolean",
+        "endpoint_url": "string",
+        "last_error": "string",
+        "last_ok_at": "number",
+        "open_delegations": "number"
+      },
+      "statuses": [
+        "200"
       ]
     },
     "PUT /api/v1/attachments/{id}/content": {
@@ -12605,6 +13178,18 @@
       "request": {
         "label": "string"
       }
+    },
+    "PUT /api/v1/settings/a2a": {
+      "policy": "owner-only",
+      "request": {
+        "enabled": "boolean"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/assistant": {
       "policy": "owner-only.credential",
@@ -13086,6 +13671,7 @@
         "icon": "string",
         "id": "string",
         "members": "array",
+        "members[].kind": "string",
         "members[].name": "string",
         "members[].role": "string",
         "members[].userId": "string",

@@ -4,7 +4,7 @@ summary: Bold, italic, links and lists from a row of buttons above a note or a c
 audience: user
 section: Guides
 specs: [rich-text-editing, comments]
-screens: []
+screens: [features/formatting-button]
 order: 15
 ---
 # The formatting row
@@ -33,4 +33,4 @@ There is no shortcut for the button itself: every command has its own key or is 
 
 ## Turn the button off
 
-If you never want it, turn off **Formatting button** in **Settings → Account → Profile → [How you work](settings-you.md#how-you-work)**. It applies to all your devices. The shortcuts, the formatting you type and the `/` menu keep working, and phones keep their row. Turned on again, the button comes back as you left it.
+If you never want it, turn off **Formatting button** in **Settings → [Features](settings-features.md)**. It applies to all your devices. The shortcuts, the formatting you type and the `/` menu keep working, and phones keep their row. Turned on again, the button comes back as you left it.

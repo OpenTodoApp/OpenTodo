@@ -4,7 +4,7 @@ summary: Mark tasks or whole projects billable, write the text for the invoice f
 audience: user
 section: Guides
 specs: [billable-tasks, filter-queries]
-screens: []
+screens: [features/billing]
 order: 36
 ---
 # Billable tasks
@@ -15,7 +15,7 @@ When you bill some of your work to clients, mark those tasks **billable** and wr
 
 ## Turn it on
 
-Open **Settings → Account → Profile → How you work** and turn on **Billing**. It is off by default and personal: each person on a team turns it on for themselves. Turning it off hides the controls, never a value.
+Open **Settings → Features** and turn on **Billing**. It is off by default and personal: each person on a team turns it on for themselves. Turning it off hides the controls, never a value.
 
 ## Mark tasks billable
 
@@ -31,7 +31,7 @@ A billable task shows **Billing text**, a field of several lines. It is saved wh
 
 ## Snippets
 
-While Billing is on, **Billing snippets** in How you work holds your reusable lines, one per line, for example:
+While Billing is on, **Billing snippets**, under Billing in Settings → Features, holds your reusable lines, one per line, for example:
 
 ```
 Analyse scanner problem

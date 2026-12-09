@@ -75,7 +75,9 @@ test('each format parses', (t) => {
   }
 })
 
-test('the AUR package installs ot and its completion from the release binary', () => {
+// Skipped on macOS: `source PKGBUILD` finds /usr/bin/PKGBUILD on the PATH there, before the
+// recipe in the temporary directory. Linux CI runs it.
+test('the AUR package installs ot and its completion from the release binary', { skip: process.platform === 'darwin' && 'source PKGBUILD resolves /usr/bin/PKGBUILD on macOS' }, () => {
   const pkgbuild = manifests('1.16.0', sumsText, ['aur'])['aur/PKGBUILD']
   const dir = mkdtempSync(path.join(tmpdir(), 'aur-'))
   try {

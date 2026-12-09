@@ -13,11 +13,11 @@ card: settings
 
 <picture><source srcset="images/settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-light.webp" alt="Settings on a wide screen: the list of sections with the profile card and the search field on the left, the Account section open on the right."></picture>
 
-Open **Settings** from the menu of your name at the bottom of the sidebar, or press <kbd>g</kbd> then <kbd>s</kbd>. On a wide screen the sections are listed on the left with **Account** open beside it; on a phone each level is its own page with a back link. The list starts with your profile card and **Search settings**, then the sections grouped under **You**, **App**, **Data** and, for the people who run the server, **Server**.
+Open **Settings** from the menu of your name at the bottom of the sidebar, or press <kbd>g</kbd> then <kbd>s</kbd>. On a wide screen `/settings` opens a home with a **Needs attention** strip and one card per group beside the navigation pane; on a phone each level is its own page with a back link.
 
 Longer sections open as a short list of their pages, each row with its state in a word ("Webhooks · 2", "Calendar feeds · Off"). A row opens its page, such as **Integrations › Webhooks**.
 
-**Search settings** finds a setting by name or by what it does; matches are listed under their section, and Enter opens the page that holds the first one, scrolled to it and briefly highlighted. The command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) searches the same index: "passkey" lists **Account › Passkeys**.
+**Search settings** (<kbd>/</kbd>) searches every row by name, keyword, description or page with ranked results (<kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd>, suggestions on no match). The command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) searches the same index: "passkey" lists **Settings › Account › Security › Passkeys**.
 
 Every section and page has its own address, such as `/settings/integrations/webhooks`, to bookmark or share. Older links still work.
 
@@ -49,7 +49,11 @@ How the app behaves: [Settings: App](settings-app.md).
 
 ### General
 
-[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities** and **Maps**.
+[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities**, **Tasks**, **Notes** and **Maps**.
+
+### Features
+
+[Features](settings-features.md): the optional features, each with its switch and a link to its guide.
 
 ### Language and region
 
