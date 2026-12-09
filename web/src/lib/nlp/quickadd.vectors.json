@@ -14423,6 +14423,892 @@
     "reminders": [],
     "someday": false
    }
+  },
+  {
+   "name": "Day of month: Pay rent every month on the 15th",
+   "line": "Pay rent every month on the 15th",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month: Pay rent monthly on the 15th",
+   "line": "Pay rent monthly on the 15th",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month: Pay rent on the 15th of every month",
+   "line": "Pay rent on the 15th of every month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month: Pay rent on the 15th of the month stays literal",
+   "line": "Pay rent on the 15th of the month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent on the 15th of the month",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month: Invoice every month on 3 Nov keeps due date",
+   "line": "Invoice every month on 3 Nov",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Invoice",
+    "due": {
+     "date": "2026-11-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every month",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (de): Miete jeden Monat am 15.",
+   "line": "Miete jeden Monat am 15.",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Miete",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (de): Miete am 15. jeden Monats",
+   "line": "Miete am 15. jeden Monats",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Miete",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (fr): Loyer chaque 15",
+   "line": "Loyer chaque 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Loyer",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (fr): Loyer tous les 15 du mois",
+   "line": "Loyer tous les 15 du mois",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Loyer",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (fr): Loyer le 15 de chaque mois",
+   "line": "Loyer le 15 de chaque mois",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Loyer",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (it): Affitto ogni 15 del mese",
+   "line": "Affitto ogni 15 del mese",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "it"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Affitto",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (it): Affitto il 15 di ogni mese",
+   "line": "Affitto il 15 di ogni mese",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "it"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Affitto",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (es): Alquiler cada día 15",
+   "line": "Alquiler cada día 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Alquiler",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (es): Alquiler el 15 de cada mes",
+   "line": "Alquiler el 15 de cada mes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Alquiler",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (es): Pagar cada día 3 veces keeps count",
+   "line": "Pagar cada día 3 veces",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pagar",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day for 3 times",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (pt): Aluguel todo dia 15",
+   "line": "Aluguel todo dia 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Aluguel",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (pt): Aluguel dia 15 de cada mês",
+   "line": "Aluguel dia 15 de cada mês",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Aluguel",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (pt): Reunião todo mês às 15 keeps time",
+   "line": "Reunião todo mês às 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Reunião",
+    "due": {
+     "date": "2026-10-09",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every month",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (nl): Huur elke 15e van de maand",
+   "line": "Huur elke 15e van de maand",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "nl"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Huur",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (nl): Huur elke maand op de 15de",
+   "line": "Huur elke maand op de 15de",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "nl"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Huur",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (tr): Kira her ayın 15'inde",
+   "line": "Kira her ayın 15'inde",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "tr"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Kira",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (pl): Czynsz 15. każdego miesiąca",
+   "line": "Czynsz 15. każdego miesiąca",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pl"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Czynsz",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (ru): Аренда каждого 15-го числа",
+   "line": "Аренда каждого 15-го числа",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Аренда",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (ru): Аренда 15-го числа каждого месяца",
+   "line": "Аренда 15-го числа каждого месяца",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Аренда",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (ru): Аренда ежемесячно в 15 keeps time",
+   "line": "Аренда ежемесячно в 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ru"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Аренда",
+    "due": {
+     "date": "2026-10-09",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every month",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (lv): Īre katra mēneša 15. datumā",
+   "line": "Īre katra mēneša 15. datumā",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Īre",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Day of month (lv): Īre 15. datumā katru mēnesi",
+   "line": "Īre 15. datumā katru mēnesi",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "lv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Īre",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "cada día 15 flexiones (es)",
+   "line": "cada día 15 flexiones",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "15 flexiones",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "chaque jour 15 pompes (fr)",
+   "line": "chaque jour 15 pompes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "15 pompes",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "ogni giorno 10 flessioni (it)",
+   "line": "ogni giorno 10 flessioni",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "it"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "10 flessioni",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Pagar alquiler cada día 15 (es)",
+   "line": "Pagar alquiler cada día 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Pagar alquiler",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Pagar todo dia 15 às 9h (pt)",
+   "line": "Pagar todo dia 15 às 9h",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Pagar",
+    "due": {
+     "date": "2026-10-15",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Pagar cada día 15 #Home (es)",
+   "line": "Pagar cada día 15 #Home",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Pagar",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": "p-home",
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Payer chaque jour 15 du mois (fr)",
+   "line": "Payer chaque jour 15 du mois",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Payer",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 15th",
+    "reminders": []
+   }
   }
  ]
 }

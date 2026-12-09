@@ -15,7 +15,7 @@ describe('quick add by route', () => {
     expect(offersQuickAdd(r), `${path} → ${routePath(r)}`).toBe(false)
   })
 
-  it.each(['/help', '/help/import', '/updates', '/stats', '/trash', '/routines', '/share', '/focus', '/review/close', '/review', '/review/sweep', '/routines/new', '/triage'])('has no add button on %s', (path) => {
+  it.each(['/help', '/help/import', '/updates', '/stats', '/trash', '/routines', '/share', '/focus', '/review/close', '/review', '/review/sweep', '/routines/new', '/triage', '/notes/note-id', '/notes/day/2026-12-08'])('has no add button on %s', (path) => {
     expect(offersQuickAdd(parseRoute(path))).toBe(false)
   })
 

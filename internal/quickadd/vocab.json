@@ -1099,6 +1099,7 @@
   "weekOnWords": [
    "le"
   ],
+  "cardinalMonthDays": true,
   "repeatWords": [
    "et repeter",
    "et repete",
@@ -1476,6 +1477,7 @@
    "il",
    "di"
   ],
+  "cardinalMonthDays": true,
   "repeatWords": [
    "e ripeti",
    "e ripetere",
@@ -1845,6 +1847,7 @@
    "el",
    "los"
   ],
+  "cardinalMonthDays": true,
   "repeatWords": [
    "y repetir",
    "y repite",
@@ -2230,6 +2233,7 @@
    "as",
    "aos"
   ],
+  "cardinalMonthDays": true,
   "repeatWords": [
    "e repetir",
    "e repete",
@@ -2917,7 +2921,9 @@
   "halfWords": [],
   "guardedAbbreviations": [],
   "every": [
-   "her"
+   "her",
+   "her ayın",
+   "her ayin"
   ],
   "everyOne": {
    "gunluk": "day",
@@ -3906,6 +3912,10 @@
    "по",
    "в"
   ],
+  "monthDayAfter": [
+   "числа",
+   "число"
+  ],
   "repeatWords": [
    "и повторять",
    "повторять",
@@ -4347,6 +4357,10 @@
   "weekOnWords": [],
   "dottedIntervalCounts": true,
   "bareWeekdaysAfterWeeks": true,
+  "monthDayAfter": [
+   "datuma",
+   "datumu"
+  ],
   "repeatWords": [
    "un atkartot",
    "atkartot",
