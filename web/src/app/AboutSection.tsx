@@ -7,14 +7,14 @@
 // runs (signed-web-app).
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Badge, Button, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
+import { Badge, Button, Icon, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
 import { DOCS_URL, WEBSITE_URL } from '../lib/website'
 import { t } from '../lib/i18n'
 import type { User } from '../lib/types'
 import { navigate } from './router'
-import { CoffeeButton, DISCORD_URL, REPO_URL, SponsorLink, WelcomeNote, X_URL } from './WelcomeDialog'
+import { CoffeeButton, DISCORD_URL, REPO_URL, SPONSORS_URL, WelcomeNote, X_URL } from './WelcomeDialog'
 import { openFeedback } from '../lib/feedbackRequest'
-import { cardCopy, rowCopy } from '../lib/settingsCopy'
+import { cardCopy } from '../lib/settingsCopy'
 import { shell, shellOutdated, type OpenTodoShell } from '../lib/shell'
 import { useServerVersion } from '../lib/serverVersion'
 import { AppCodeRow } from './AppCodeRow'
@@ -65,30 +65,32 @@ export function AboutSection({ user }: { user: User }) {
         <ShellAppRow app={app} />
         <ChannelRow state={channelOffered() ? channel : null} />
         <AppCodeRow serverVersion={version} />
-        <SettingRow id="about-help" {...rowCopy('about', 'help')}
-          control={<Button size="sm" onClick={() => navigate({ view: 'help' })} data-about-help>{t('Open Help')}</Button>} />
-        <SettingRow id="about-docs" {...rowCopy('about', 'docs')}
-          control={<ExternalLink href={DOCS_URL} label={t('Read the docs')} testId="docs" />} />
-        <SettingRow id="about-website" {...rowCopy('about', 'website')}
-          control={<ExternalLink href={WEBSITE_URL} label="open-todo.app" testId="website" />} />
-        <SettingRow id="about-feedback" {...rowCopy('about', 'feedback')}
-          control={<Button size="sm" onClick={openFeedback} data-about-feedback>{t("Something isn't working")}</Button>} />
-        <SettingRow id="about-community" {...rowCopy('about', 'community')}
-          control={<ExternalLink href={DISCORD_URL} label={t('Join on Discord')} testId="discord" />} />
-        <SettingRow id="about-x" {...rowCopy('about', 'x')}
-          control={<ExternalLink href={X_URL} label={t('Follow on X')} testId="x" />} />
-        <SettingRow id="about-source" {...rowCopy('about', 'source')}
-          control={<ExternalLink href={REPO_URL} label="GitHub" testId="source" />} />
-        {user.role === 'owner' && (
-          <SettingRow id="about-welcome" {...rowCopy('about', 'welcome')}
-            control={<Button size="sm" onClick={() => setNote(true)} data-about-welcome>{t('Show it again')}</Button>} />
-        )}
+        <div className="flex flex-wrap gap-2 py-3.5" data-about-links>
+          <Button size="sm" onClick={() => navigate({ view: 'help' })} data-about-help>{t('Open Help')}</Button>
+          <ExternalLink href={DOCS_URL} label={t('Read the docs')} testId="docs" />
+          <ExternalLink href={WEBSITE_URL} label="open-todo.app" testId="website" />
+          <Button size="sm" onClick={openFeedback} data-about-feedback>{t("Something isn't working")}</Button>
+          <ExternalLink href={DISCORD_URL} label={t('Join on Discord')} testId="discord" />
+          <ExternalLink href={X_URL} label={t('Follow on X')} testId="x" />
+          <ExternalLink href={REPO_URL} label="GitHub" testId="source" />
+          {user.role === 'owner' && (
+            <Button size="sm" onClick={() => setNote(true)} data-about-welcome>{t('Show welcome note')}</Button>
+          )}
+        </div>
       </SettingsSection>
       <Suspense fallback={null}>
         <WhatsNew serverVersion={version} />
       </Suspense>
       <SettingsSection {...cardCopy('about-support')}>
-        <div className="space-y-2 pt-1 sm:w-64"><CoffeeButton /><SponsorLink /></div>
+        <div className="grid gap-2 pt-1 sm:grid-cols-2" data-about-support>
+          <CoffeeButton />
+          <a href={SPONSORS_URL} target="_blank" rel="noopener noreferrer" data-welcome-sponsors
+            className="flex items-center justify-center gap-2 rounded-control border border-default bg-surface px-4 py-2.5 text-body font-semibold text-default shadow-1 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            <Icon name="heart" />
+            {t('Sponsor on GitHub')}
+          </a>
+        </div>
+        <p className="pt-3 text-meta text-muted" data-about-thanks>{t('Thank you for keeping OpenTodo running.')}</p>
       </SettingsSection>
       {note && <WelcomeNote onClose={() => setNote(false)} />}
     </>

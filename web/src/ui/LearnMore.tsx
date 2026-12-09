@@ -22,7 +22,7 @@ export function LearnMore({ screen, topic, className = '', quiet, dataAttrs }: L
   return (
     <button type="button" data-help-screen={screen} data-learn-more aria-haspopup="dialog"
       aria-label={topic ? t('Learn more: {topic}', { topic }) : undefined}
-      className={`ot-learn-more ${quiet ? 'text-muted hover:text-default' : 'text-accent'} underline underline-offset-2 hover:decoration-2 pointer-coarse:-my-3 pointer-coarse:py-3 ${className}`}
+      className={`ot-learn-more ${quiet ? 'text-muted hover:text-default' : 'text-accent'} underline underline-offset-2 hover:decoration-2 pointer-coarse:-my-3 pointer-coarse:py-3.5 ${className}`}
       onClick={(e) => openHelp(screen, e.currentTarget)} {...dataAttrs}>
       {t('Learn more')}
     </button>

@@ -60,7 +60,7 @@ describe('EventEditor', () => {
     const r = await render(<EventEditor ev={ev({ access: { update: false, delete: false, reason } })} />)
     expect(r.container.querySelector('[data-event-edit]')).toBeNull()
     expect(r.container.querySelector(`[data-event-locked="${reason}"]`)!.textContent).toContain(text)
-    if (reason === 'edits_off') expect(r.container.querySelector('a')!.getAttribute('href')).toBe('/settings/integrations/calendar-sync')
+    if (reason === 'edits_off') expect(r.container.querySelector('a')!.getAttribute('href')).toBe('/settings/integrations/calendars')
     await r.unmount()
   })
 

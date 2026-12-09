@@ -22,7 +22,7 @@ A row names the client version, the platform and the date of the run, for exampl
 
 ## Before you start
 
-1. Run a server you can throw away: `make build` and `./bin/opentodo`, on a fresh data directory. Create the owner account, turn on CalDAV in **Settings → Integrations → Calendar apps (CalDAV)** and create an app password for the client.
+1. Run a server you can throw away: `make build` and `./bin/opentodo`, on a fresh data directory. Create the owner account, turn on CalDAV in **Settings → Integrations → Calendars → CalDAV apps (CalDAV)** and create an app password for the client.
 2. Create two projects, **Home** and **Work**, and in the app these tasks:
    - **A** in Home, due tomorrow, no time;
    - **B** in Home, due tomorrow at 09:00 in your time zone, estimate 45 minutes, a reminder 30 minutes before;
@@ -110,7 +110,7 @@ It writes `01.ics`, `02.ics`, … and prints the request of each. Rename each fi
 
 ## Calendar sync
 
-The calendar sync table has five columns. Connect the server in **Settings → Integrations → Calendar sync** with tasks A to D above, then:
+The calendar sync table has five columns. Connect the server in **Settings → Integrations → Calendars → Sync** with tasks A to D above, then:
 
 1. **Connect**: the connection finds the calendars (discovery) and shows them.
 2. **Task to event**: B appears as an event from 09:00 to 09:45, A as an all-day event only with **Include tasks without a time** on.

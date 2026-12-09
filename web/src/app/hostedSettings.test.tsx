@@ -37,20 +37,18 @@ describe('hosted settings', () => {
 
   it('shows the archive download instead of the operator panels', async () => {
     setHosted(true)
+    // From 1024 px the section opens on its first page, Download your data (settings-calm D1).
     const r = await render(<SettingsView user={owner} onLogout={() => {}} section="server" />)
-    await waitFor(() => r.container.querySelectorAll('[data-settings-subpage]').length > 0, 'the overview')
-    // The overview lists Download your data and none of the operator's pages.
-    expect([...r.container.querySelectorAll('[data-settings-subpage]')].map((a) => a.getAttribute('data-settings-subpage')))
-      .toEqual(['download', 'branding', 'maps', 'task-lists', 'automations', 'audit'])
+    await waitFor(() => !!r.container.querySelector('[data-testid="server-archive"]'), 'the archive download')
+    // The side list names Download your data and none of the operator's pages.
+    expect([...r.container.querySelectorAll('[data-settings-pane-pages="server"] [data-settings-pane-page]')].map((a) => a.getAttribute('data-settings-pane-page')))
+      .toEqual(['download', 'branding', 'defaults', 'automations', 'audit'])
     await r.unmount()
-    const download = await render(<SettingsView user={owner} onLogout={() => {}} section="server" page="download" />)
-    await waitFor(() => !!download.container.querySelector('[data-testid="server-archive"]'), 'the archive download')
-    await download.unmount()
     for (const page of ['backups', 'outgoing-email', 'attachments']) {
       const p = await render(<SettingsView user={owner} onLogout={() => {}} section="server" page={page} />)
-      // Either the operator's page (wrong) or the overview in its place.
-      await waitFor(() => !!p.container.querySelector('[data-settings-subpage], [data-settings-page]'), 'a page or the overview')
-      expect(p.container.querySelector('[data-settings-page]')).toBeNull()
+      await waitFor(() => !!p.container.querySelector('[data-settings-section]'), 'a page or the overview')
+      // A page the server does not offer resolves to the first one it does (download), not to the operator's page.
+      expect(p.container.querySelector('[data-settings-page]')?.getAttribute('data-settings-page')).toBe('download')
       await p.unmount()
     }
   })

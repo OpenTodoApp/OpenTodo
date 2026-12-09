@@ -18,7 +18,7 @@ Google Calendar and Outlook show events, not to-dos, so they never show what thi
 
 CalDAV is **off by default**: until the owner enables it, every path under `/dav/` and `/.well-known/caldav` answers 404 without asking for credentials.
 
-1. As the owner, open **Settings → Integrations → Calendar apps (CalDAV)** and switch on *Allow calendar apps to sync with this server*. The section shows **On** or **Off** beside it; members see the same status without the switch. It takes effect immediately, no restart.
+1. As the owner, open **Settings → Integrations → Calendars → CalDAV apps (CalDAV)** and switch on *Allow calendar apps to sync with this server*. The section shows **On** or **Off** beside it; members see the same status without the switch. It takes effect immediately, no restart.
 2. Deployments managed as code can set `OPENTODO_CALDAV=true` instead: it presets the toggle on the **first start only**; afterwards the Settings toggle decides.
 
 Use HTTPS. Calendar apps send the app password with every request (HTTP Basic); on plain `http://` it travels unencrypted. Settings warns when the server address is not https. Set `OPENTODO_BASE_URL` to your public https URL so Settings shows the right address.
@@ -27,7 +27,7 @@ Use HTTPS. Calendar apps send the app password with every request (HTTP Basic); 
 
 Calendar apps sign in with **your account email and an app password**, never your account password, an API token or a single sign-on login (all of those are refused at `/dav/`). App passwords work only for CalDAV: they cannot call the REST API or change the account.
 
-In **Settings → Integrations → Calendar apps** choose **New app password**, enter a name (for example "iPhone") and choose **Create app password**. The password (`otap_…`) is shown **once** in the same dialog; use **Copy** and paste it into the calendar app. Create one per device so you can revoke a lost phone without touching the others. The list shows when each was created and last used. To revoke one, open its **⋯** menu and choose **Revoke**, then confirm. Revoking takes effect on the next request. Deactivating an account revokes its app passwords; deleting it removes them.
+In **Settings → Integrations → Calendars → CalDAV apps** choose **New app password**, enter a name (for example "iPhone") and choose **Create app password**. The password (`otap_…`) is shown **once** in the same dialog; use **Copy** and paste it into the calendar app. Create one per device so you can revoke a lost phone without touching the others. The list shows when each was created and last used. To revoke one, open its **⋯** menu and choose **Revoke**, then confirm. Revoking takes effect on the next request. Deactivating an account revokes its app passwords; deleting it removes them.
 
 ### Choose which lists an app password syncs
 
@@ -178,7 +178,7 @@ Upgrading from a server without this mapping: alarms set earlier in a calendar a
 
 ## Push to calendar apps
 
-Calendar apps normally learn about a change only when they poll. With **Push to calendar apps** on (Settings → Integrations → Calendar apps, owner only, off by default; `OPENTODO_CALDAV_PUSH=true` presets it on first start), apps that speak [WebDAV-Push](https://github.com/bitfireAT/webdav-push) sync within about a minute of a change made on any device. DAVx⁵ (4.4.10 and later) does, through a [UnifiedPush](https://unifiedpush.org/) distributor or Google's push service; turn on push in its account settings.
+Calendar apps normally learn about a change only when they poll. With **Push to calendar apps** on (Settings → Integrations → Calendars → CalDAV apps, owner only, off by default; `OPENTODO_CALDAV_PUSH=true` presets it on first start), apps that speak [WebDAV-Push](https://github.com/bitfireAT/webdav-push) sync within about a minute of a change made on any device. DAVx⁵ (4.4.10 and later) does, through a [UnifiedPush](https://unifiedpush.org/) distributor or Google's push service; turn on push in its account settings.
 
 - **What the push service sees.** The app chooses the push service. It receives one encrypted message per change, at most one per subscription every 30 seconds, holding only the list's topic (a random-looking id) and its new sync token: never a task, a list name or a person. It does learn *when* your lists change, which is why the switch is off by default.
 - **Subscriptions.** The app subscribes with its app password, to the lists that password syncs. A subscription lasts 3 to 7 days and the app renews it; at most 20 per user. Revoking the app password ends its subscriptions, and so do signing out everywhere, a deactivated or deleted account, and the push service saying the subscription is gone.

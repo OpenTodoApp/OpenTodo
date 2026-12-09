@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { Button, Input, Notice, SettingsSection, Switch } from '../ui'
+import { type FormEvent, useCallback, useState } from 'react'
+import { Badge, Button, Dialog, Field, Icon, Input, Notice, SettingRow, SettingsSection, StatusIndicator, Switch, toneForHue } from '../ui'
 import { SecretReveal } from './TokensSection'
 import { api, ApiError } from '../lib/api'
 import { useLoaded } from '../lib/useLoaded'
@@ -7,8 +7,161 @@ import { useAction } from '../lib/useAction'
 import type { A2AConnection, AgentAccount } from '../lib/types'
 import type { ApiToken } from '../lib/assistants'
 import { t } from '../lib/i18n'
-import { cardCopy } from '../lib/settingsCopy'
+import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { formatInstant } from '../lib/dates'
+import { useOnline } from '../lib/online'
+import { StepGuide } from './StepGuide'
+
+type A2AEditorProps = {
+  agentId: string
+  connected: boolean
+  busy: boolean
+  switchOn: boolean
+  a2a: A2AConnection | null
+  a2aCardUrl: string
+  setA2ACardUrl: (v: string) => void
+  a2aToken: string
+  setA2AToken: (v: string) => void
+  onSetA2AEnabled: (agentId: string, enabled: boolean) => void
+  onSaveA2AToken: (agentId: string) => void
+  onDisconnectA2A: (agentId: string) => void
+  onConnectA2A: (agentId: string) => void
+}
+
+/** The A2A block of an open agent: the remote card address, token and delegation switch. */
+function A2AEditor({ agentId, connected, busy, switchOn, a2a, a2aCardUrl, setA2ACardUrl, a2aToken, setA2AToken, onSetA2AEnabled, onSaveA2AToken, onDisconnectA2A, onConnectA2A }: A2AEditorProps) {
+  const off = !connected || busy
+  return (
+    <div className="space-y-3 border-t border-soft pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 className="text-meta font-semibold text-strong">{t('A2A delegation')}</h4>
+          <p className="text-meta text-muted">{t('Forward assigned tasks to a remote A2A agent.')}</p>
+        </div>
+        {a2a?.connected ? (
+          <StatusIndicator tone={toneForHue(a2a.enabled && switchOn ? 'green' : 'slate')}>{a2a.enabled && switchOn ? t('Connected') : t('Paused')}</StatusIndicator>
+        ) : (
+          <StatusIndicator tone={toneForHue('slate')}>{t('Not connected')}</StatusIndicator>
+        )}
+      </div>
+      {!switchOn && <Notice tone="info">{t('The server owner has not enabled A2A delegation.')}</Notice>}
+      {a2a?.connected ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-control border border-soft bg-surface px-3 py-2 text-meta text-muted">
+            <code className="min-w-0 flex-1 truncate font-mono text-default">{a2a.card_url}</code>
+            <span>
+              {t('Open tasks')}: <strong className="font-medium text-default">{a2a.open_delegations}</strong>
+            </span>
+            {a2a.last_ok_at ? (
+              <span>
+                {t('Last reply')}: {formatInstant(a2a.last_ok_at, 'datetime')}
+              </span>
+            ) : null}
+          </div>
+          {a2a.last_error && <Notice tone="danger">{a2a.last_error}</Notice>}
+          <Switch checked={a2a.enabled} disabled={off || !switchOn} onChange={(v) => onSetA2AEnabled(agentId, v)} label={t('Send tasks to this agent')} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="password"
+              value={a2aToken}
+              onChange={(e) => setA2AToken(e.target.value)}
+              placeholder={t('Replace remote agent token')}
+              aria-label={t('Remote agent token')}
+              disabled={off}
+              className="min-w-44 flex-1"
+            />
+            <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" disabled={off || !a2aToken.trim()} onClick={() => onSaveA2AToken(agentId)}>
+              {t('Save token')}
+            </Button>
+            <Button variant="ghost" size="sm" className="shrink-0 whitespace-nowrap" disabled={off} onClick={() => onDisconnectA2A(agentId)}>
+              {t('Disconnect')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t('Agent card address')}>
+              <Input
+                value={a2aCardUrl}
+                onChange={(e) => setA2ACardUrl(e.target.value)}
+                placeholder="https://agent.example/.well-known/agent-card.json"
+                aria-label={t('Agent card address')}
+                disabled={off || !switchOn}
+                className="font-mono text-meta"
+              />
+            </Field>
+            <Field label={t('Remote agent token')}>
+              <Input
+                type="password"
+                value={a2aToken}
+                onChange={(e) => setA2AToken(e.target.value)}
+                placeholder={t('Remote agent token')}
+                aria-label={t('Remote agent token')}
+                disabled={off || !switchOn}
+              />
+            </Field>
+          </div>
+          <div className="flex justify-end">
+            <Button variant="secondary" size="sm" className="whitespace-nowrap" disabled={off || !switchOn || !a2aCardUrl.trim() || !a2aToken.trim()} onClick={() => onConnectA2A(agentId)}>
+              {t('Connect')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+type AgentTokensProps = {
+  agentId: string
+  connected: boolean
+  busy: boolean
+  tokens: ApiToken[]
+  tokenName: string
+  setTokenName: (v: string) => void
+  onMintToken: (agentId: string) => void
+  onRevokeToken: (agentId: string, tokenId: string) => void
+}
+
+/** The API tokens of an open agent: mint a scoped token, or revoke one. */
+function AgentTokens({ agentId, connected, busy, tokens, tokenName, setTokenName, onMintToken, onRevokeToken }: AgentTokensProps) {
+  return (
+    <div className="space-y-3">
+      <div>
+        <h4 className="text-meta font-semibold text-strong">{t('API tokens')}</h4>
+        <p className="text-meta text-muted">{t('Scoped tokens this agent uses to authenticate over MCP or the API.')}</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <Input
+          value={tokenName}
+          onChange={(e) => setTokenName(e.target.value)}
+          placeholder={t('Token name (e.g. Laptop)')}
+          disabled={!connected || busy}
+          aria-label={t('Token name')}
+          className="min-w-0 flex-1"
+        />
+        <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" disabled={!connected || busy} onClick={() => onMintToken(agentId)}>
+          {t('New token')}
+        </Button>
+      </div>
+      {tokens.length === 0 ? (
+        <p className="text-meta text-faint">{t('No tokens yet.')}</p>
+      ) : (
+        <ul className="divide-y divide-soft rounded-control border border-soft bg-surface px-3 text-meta">
+          {tokens.map((tok) => (
+            <li key={tok.id} className="flex items-center justify-between gap-2 py-2">
+              <span className="truncate font-medium text-default">{tok.name}</span>
+              <Button variant="ghost" size="sm" className="shrink-0 whitespace-nowrap" disabled={!connected || busy} onClick={() => onRevokeToken(agentId, tok.id)}>
+                {t('Revoke')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 /**
  * Settings → AI assistants → Agent accounts (OpenSpec changes `agent-accounts` and
@@ -16,6 +169,37 @@ import { formatInstant } from '../lib/dates'
  * accounts, mint and revoke their `agent`-scoped API tokens, and connect an account to
  * a remote A2A agent. The owner also switches A2A delegation on or off for the server.
  */
+function AgentAccountsGuide() {
+  return (
+    <StepGuide
+      testId="agents-guide"
+      title={t('How agent accounts work')}
+      summary={t('An agent account is a separate identity for an AI bot — like a teammate you can invite to a shared project and assign tasks to. It only sees projects it is invited to, and every change carries its name.')}
+      steps={[
+        { title: t('Create & get a token'), detail: t('Create an agent below, then open Manage to mint an API token or link an A2A agent.') },
+        { title: t('Invite to a project'), detail: t('Add the agent from a shared project’s sharing settings, just like a person.') },
+        { title: t('Assign tasks'), detail: t('Your bot reads and updates assigned tasks with its token, or receives them over A2A.') },
+      ]}
+    />
+  )
+}
+
+function AgentsEmpty() {
+  return (
+    <div className="flex items-start gap-3.5 py-5" data-agents-empty>
+      <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sunken text-muted">
+        <Icon name="sparkles" size="sm" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-body font-medium text-strong">{t('No agent accounts yet')}</p>
+        <p className="mt-0.5 text-meta leading-relaxed text-muted">
+          {t('Create a dedicated identity for an AI agent so you can assign tasks to it in shared projects, mint scoped tokens, or delegate work via A2A.')}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export function AgentAccountsSection({ connected, isOwner }: { connected: boolean; isOwner: boolean }) {
   const [name, setName] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -40,7 +224,8 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
     setTokens(res.tokens)
   }, [])
 
-  const onCreate = () => {
+  const onCreate = (e?: FormEvent) => {
+    e?.preventDefault()
     const trimmed = name.trim()
     if (!trimmed) return
     void run(async () => {
@@ -50,20 +235,22 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
     })
   }
 
-  const onToggleDisable = (a: AgentAccount) => void run(async () => {
-    const updated = a.disabledAt ? await api.reactivateAgent(a.id) : await api.disableAgent(a.id)
-    agentsRead.setData((prev) => prev.map((x) => (x.id === a.id ? updated : x)))
-  })
+  const onToggleDisable = (a: AgentAccount) =>
+    void run(async () => {
+      const updated = a.disabledAt ? await api.reactivateAgent(a.id) : await api.disableAgent(a.id)
+      agentsRead.setData((prev) => prev.map((x) => (x.id === a.id ? updated : x)))
+    })
 
-  const onDelete = (a: AgentAccount) => void run(async () => {
-    await api.deleteAgent(a.id)
-    agentsRead.setData((prev) => prev.filter((x) => x.id !== a.id))
-    if (selectedId === a.id) {
-      setSelectedId(null)
-      setTokens([])
-      setA2A(null)
-    }
-  })
+  const onDelete = (a: AgentAccount) =>
+    void run(async () => {
+      await api.deleteAgent(a.id)
+      agentsRead.setData((prev) => prev.filter((x) => x.id !== a.id))
+      if (selectedId === a.id) {
+        setSelectedId(null)
+        setTokens([])
+        setA2A(null)
+      }
+    })
 
   const onSelect = (id: string) => {
     if (selectedId === id) {
@@ -81,183 +268,182 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
     })
   }
 
-  const onMintToken = (agentId: string) => void run(async () => {
-    const res = await api.createAgentToken(agentId, tokenName.trim() || t('Agent token'))
-    setSecret(res.secret)
-    setTokenName('')
-    setTokens((prev) => [res.token, ...prev])
-  })
+  const onMintToken = (agentId: string) =>
+    void run(async () => {
+      const res = await api.createAgentToken(agentId, tokenName.trim() || t('Agent token'))
+      setSecret(res.secret)
+      setTokenName('')
+      setTokens((prev) => [res.token, ...prev])
+    })
 
-  const onRevokeToken = (agentId: string, tokenId: string) => void run(async () => {
-    await api.deleteAgentToken(agentId, tokenId)
-    setTokens((prev) => prev.filter((tok) => tok.id !== tokenId))
-  })
+  const onRevokeToken = (agentId: string, tokenId: string) =>
+    void run(async () => {
+      await api.deleteAgentToken(agentId, tokenId)
+      setTokens((prev) => prev.filter((tok) => tok.id !== tokenId))
+    })
 
-  const onSetSwitch = (on: boolean) => void run(async () => {
-    const res = await api.setA2ASetting(on)
-    a2aSwitchRead.setData(res.enabled)
-  })
+  const onSetSwitch = (on: boolean) =>
+    void run(async () => {
+      const res = await api.setA2ASetting(on)
+      a2aSwitchRead.setData(res.enabled)
+    })
 
-  const onConnectA2A = (agentId: string) => void run(async () => {
-    const c = await api.putAgentA2A(agentId, { card_url: a2aCardUrl.trim(), token: a2aToken })
-    setA2A(c)
-    setA2AToken('')
-  })
+  // Connecting and re-saving the token both PUT the card address with the typed token.
+  const saveA2A = (agentId: string, cardUrl: string) =>
+    void run(async () => {
+      const c = await api.putAgentA2A(agentId, { card_url: cardUrl, token: a2aToken })
+      setA2A(c)
+      setA2AToken('')
+    })
+  const onConnectA2A = (agentId: string) => saveA2A(agentId, a2aCardUrl.trim())
+  const onSaveA2AToken = (agentId: string) => a2a?.card_url && saveA2A(agentId, a2a.card_url)
 
-  const onSaveA2AToken = (agentId: string) => void run(async () => {
-    if (!a2a?.card_url) return
-    const c = await api.putAgentA2A(agentId, { card_url: a2a.card_url, token: a2aToken })
-    setA2A(c)
-    setA2AToken('')
-  })
+  const onSetA2AEnabled = (agentId: string, enabled: boolean) =>
+    void run(async () => {
+      setA2A(await api.putAgentA2A(agentId, { enabled }))
+    })
 
-  const onSetA2AEnabled = (agentId: string, enabled: boolean) => void run(async () => {
-    setA2A(await api.putAgentA2A(agentId, { enabled }))
-  })
-
-  const onDisconnectA2A = (agentId: string) => void run(async () => {
-    await api.deleteAgentA2A(agentId)
-    setA2A({ connected: false, enabled: false, credential_set: false, open_delegations: 0 })
-    setA2AToken('')
-  })
-
-  const a2aEditor = (agentId: string) => {
-    const off = !connected || busy
-    return (
-      <div className="space-y-2">
-        <span className="font-medium text-default">{t('A2A connection')}</span>
-        {!switchOn && <Notice tone="info">{t('The server owner has not enabled A2A delegation.')}</Notice>}
-        {isOwner && (
-          <Switch checked={switchOn} disabled={!connected || busy} onChange={onSetSwitch} label={t('Allow A2A delegation on this server')} />
-        )}
-        {a2a?.connected ? (
-          <>
-            <div className="space-y-0.5 text-meta text-muted">
-              <div className="truncate">{a2a.card_url}</div>
-              <div>{t('Open tasks')}: {a2a.open_delegations}</div>
-              {a2a.last_ok_at ? <div>{t('Last reply')}: {formatInstant(a2a.last_ok_at, 'datetime')}</div> : null}
-            </div>
-            {a2a.last_error && <Notice tone="danger">{a2a.last_error}</Notice>}
-            <Switch checked={a2a.enabled} disabled={off || !switchOn} onChange={(v) => onSetA2AEnabled(agentId, v)} label={t('Send tasks to this agent')} />
-            <div className="flex gap-2">
-              <Input
-                type="password"
-                value={a2aToken}
-                onChange={(e) => setA2AToken(e.target.value)}
-                placeholder={t('Remote agent token')}
-                aria-label={t('Remote agent token')}
-                disabled={off}
-              />
-              <Button variant="secondary" size="sm" disabled={off || !a2aToken.trim()} onClick={() => onSaveA2AToken(agentId)}>
-                {t('Save token')}
-              </Button>
-              <Button variant="ghost" size="sm" disabled={off} onClick={() => onDisconnectA2A(agentId)}>
-                {t('Disconnect')}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Input
-              value={a2aCardUrl}
-              onChange={(e) => setA2ACardUrl(e.target.value)}
-              placeholder="https://agent.example/.well-known/agent-card.json"
-              aria-label={t('Agent card address')}
-              disabled={off || !switchOn}
-            />
-            <Input
-              type="password"
-              value={a2aToken}
-              onChange={(e) => setA2AToken(e.target.value)}
-              placeholder={t('Remote agent token')}
-              aria-label={t('Remote agent token')}
-              disabled={off || !switchOn}
-            />
-            <Button variant="secondary" size="sm" disabled={off || !switchOn || !a2aCardUrl.trim() || !a2aToken.trim()} onClick={() => onConnectA2A(agentId)}>
-              {t('Connect')}
-            </Button>
-          </div>
-        )}
-      </div>
-    )
-  }
+  const onDisconnectA2A = (agentId: string) =>
+    void run(async () => {
+      await api.deleteAgentA2A(agentId)
+      setA2A({
+        connected: false,
+        enabled: false,
+        credential_set: false,
+        open_delegations: 0,
+      })
+      setA2AToken('')
+    })
 
   return (
     <SettingsSection {...cardCopy('agent-accounts')}>
       {!connected && (
-        <Notice tone="info">{t('Agent accounts need a connection to your server.')}</Notice>
+        <div className="py-3">
+          <Notice tone="info">{t('Agent accounts need a connection to your server.')}</Notice>
+        </div>
       )}
-      {error && <Notice tone="danger">{error}</Notice>}
+
+      {isOwner && (
+        <SettingRow
+          {...rowCopy('agent-accounts', 'a2aSwitch')}
+          scope="server"
+          control={<Switch checked={switchOn} disabled={!connected || busy} onChange={onSetSwitch} label={t('Allow A2A delegation on this server')} hideLabel />}
+        />
+      )}
+
+      {error && (
+        <div className="py-3">
+          <Notice tone="danger">{error}</Notice>
+        </div>
+      )}
+
       {secret && (
-        <SecretReveal what={t('Agent token')} secret={secret} />
+        <div className="space-y-2 py-3">
+          <SecretReveal what={t('Agent token')} secret={secret} />
+          <div className="flex justify-end">
+            <Button size="sm" variant="ghost" onClick={() => setSecret(null)}>
+              {t('Done')}
+            </Button>
+          </div>
+        </div>
       )}
-      <div className="flex gap-2">
+
+      <AgentAccountsGuide />
+
+      <form onSubmit={onCreate} className="flex items-center gap-2.5 py-4" data-agent-create>
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={t('Agent name (e.g. Chore manager)')}
+          placeholder={t('New agent name (e.g. Chore manager)')}
           disabled={!connected || busy}
           aria-label={t('Agent name')}
+          className="min-w-0 flex-1"
         />
-        <Button variant="primary" disabled={!connected || busy || !name.trim()} onClick={onCreate}>
+        <Button type="submit" variant="primary" size="sm" className="shrink-0 whitespace-nowrap" disabled={!connected || busy || !name.trim()}>
           {t('Create agent')}
         </Button>
-      </div>
-      {agents.length > 0 && (
-        <ul className="divide-y divide-subtle rounded-control border border-default">
-          {agents.map((a) => (
-            <li key={a.id} className="space-y-2 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="font-medium text-default">{a.name}</span>
-                  <span className="ms-2 rounded-control bg-subtle px-1.5 py-0.5 text-meta text-muted">{t('Agent')}</span>
-                  {a.disabledAt && <span className="ms-2 text-meta text-muted">{t('Disabled')}</span>}
+      </form>
+
+      {agents.length === 0 ? (
+        <AgentsEmpty />
+      ) : (
+        agents.map((a) => {
+          const isOpen = selectedId === a.id
+          const initial = (a.name.trim()[0] || 'A').toUpperCase()
+          return (
+            <div key={a.id} className="py-4" data-agent-row={a.id}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-meta font-semibold ${a.disabledAt ? 'bg-sunken text-faint' : 'bg-accent-soft text-on-accent-soft'}`}
+                  >
+                    {initial}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`truncate text-body font-medium ${a.disabledAt ? 'text-muted line-through' : 'text-strong'}`}>{a.name}</span>
+                      <Badge hue="slate">{t('Agent')}</Badge>
+                      {a.disabledAt && <Badge hue="orange">{t('Disabled')}</Badge>}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="sm" disabled={!connected || busy} onClick={() => onSelect(a.id)}>
-                    {selectedId === a.id ? t('Hide tokens') : t('Tokens')}
-                  </Button>
-                  <Button variant="ghost" size="sm" disabled={!connected || busy} onClick={() => onToggleDisable(a)}>
-                    {a.disabledAt ? t('Reactivate') : t('Disable')}
-                  </Button>
-                  <Button variant="ghost" size="sm" disabled={!connected || busy} onClick={() => onDelete(a)}>
-                    {t('Delete')}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <Button variant={isOpen ? 'secondary' : 'ghost'} size="sm" className="whitespace-nowrap" disabled={!connected || busy} onClick={() => onSelect(a.id)}>
+                    {isOpen ? t('Close') : t('Manage')}
                   </Button>
                 </div>
               </div>
-              {selectedId === a.id && (
-                <div className="space-y-2 border-t border-subtle pt-2">
-                  <div className="flex gap-2">
-                    <Input
-                      value={tokenName}
-                      onChange={(e) => setTokenName(e.target.value)}
-                      placeholder={t('Token name')}
-                      disabled={!connected || busy}
-                      aria-label={t('Token name')}
-                    />
-                    <Button variant="secondary" size="sm" disabled={!connected || busy} onClick={() => onMintToken(a.id)}>
-                      {t('New token')}
+
+              {isOpen && (
+                <Dialog title={a.name} onClose={() => onSelect(a.id)} size="lg" placement="side" testId={`agent-detail-${a.id}`}>
+                <div className="space-y-6" data-agent-detail={a.id}>
+                  <AgentTokens
+                    agentId={a.id}
+                    connected={connected}
+                    busy={busy}
+                    tokens={tokens}
+                    tokenName={tokenName}
+                    setTokenName={setTokenName}
+                    onMintToken={onMintToken}
+                    onRevokeToken={onRevokeToken}
+                  />
+                  <A2AEditor
+                    agentId={a.id}
+                    connected={connected}
+                    busy={busy}
+                    switchOn={switchOn}
+                    a2a={a2a}
+                    a2aCardUrl={a2aCardUrl}
+                    setA2ACardUrl={setA2ACardUrl}
+                    a2aToken={a2aToken}
+                    setA2AToken={setA2AToken}
+                    onSetA2AEnabled={onSetA2AEnabled}
+                    onSaveA2AToken={onSaveA2AToken}
+                    onDisconnectA2A={onDisconnectA2A}
+                    onConnectA2A={onConnectA2A}
+                  />
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-soft pt-4">
+                    <Button variant="secondary" size="sm" disabled={!connected || busy} onClick={() => onToggleDisable(a)}>
+                      {a.disabledAt ? t('Reactivate') : t('Disable')}
+                    </Button>
+                    <Button variant="danger" size="sm" disabled={!connected || busy} onClick={() => onDelete(a)}>
+                      {t('Delete')}
                     </Button>
                   </div>
-                  {tokens.length > 0 && (
-                    <ul className="space-y-1 text-meta">
-                      {tokens.map((tok) => (
-                        <li key={tok.id} className="flex items-center justify-between">
-                          <span className="text-default">{tok.name}</span>
-                          <Button variant="ghost" size="sm" disabled={!connected || busy} onClick={() => onRevokeToken(a.id, tok.id)}>
-                            {t('Revoke')}
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {a2aEditor(a.id)}
                 </div>
+                </Dialog>
               )}
-            </li>
-          ))}
-        </ul>
+            </div>
+          )
+        })
       )}
     </SettingsSection>
   )
+}
+
+/** Settings → AI → Agent accounts: its own page, so the connected apps page stays short. */
+export function AgentAccountsPage({ isOwner }: { isOwner: boolean }) {
+  const connected = useOnline()
+  return <AgentAccountsSection connected={connected} isOwner={isOwner} />
 }

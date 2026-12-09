@@ -115,9 +115,10 @@ const actions: MemoryListActions = {
 }
 
 /** The card's Memory group with this device's items, live: shown while the assistant is available, or while items are kept. */
-export function MemorySettings({ available }: { available: boolean }) {
+export function MemorySettings({ available, bare = false }: { available: boolean; bare?: boolean }) {
   const items = useMemoryItems()
   if (!items || (!available && !items.length)) return null
+  if (bare) return <div className="py-2"><MemoryListView items={items} actions={actions} /></div>
   return (
     <section className="pt-3" aria-labelledby="assistant-memory" data-assistant-card-group="assistant-memory">
       <h3 id="assistant-memory" className="text-meta font-medium uppercase text-muted">{t('Memory')}</h3>

@@ -39,13 +39,13 @@ describe('agent accounts: A2A connection', () => {
     stubServer(false)
     const r = await render(<AgentAccountsSection connected isOwner />)
     await waitFor(() => r.container.textContent?.includes('Chore manager') ?? false, 'the agent')
-    const tokens = Array.from(r.container.querySelectorAll('button')).find((b) => b.textContent === 'Tokens')
-    if (!tokens) throw new Error('no Tokens button')
-    await click(tokens)
+    const manage = Array.from(r.container.querySelectorAll('button')).find((b) => b.textContent === 'Manage')
+    if (!manage) throw new Error('no Manage button')
+    await click(manage)
     await flush()
-    await waitFor(() => r.container.textContent?.includes('The server owner has not enabled A2A delegation.') ?? false, 'the switch notice')
-    expect(r.container.textContent).toContain('Allow A2A delegation on this server')
-    const card = r.container.querySelector('input[aria-label="Agent card address"]') as HTMLInputElement | null
+    await waitFor(() => document.body.textContent?.includes('The server owner has not enabled A2A delegation.') ?? false, 'the switch notice')
+    expect(document.body.textContent).toContain('Allow A2A delegation on this server')
+    const card = document.body.querySelector('input[aria-label="Agent card address"]') as HTMLInputElement | null
     expect(card?.disabled).toBe(true)
     await r.unmount()
   })
@@ -54,12 +54,12 @@ describe('agent accounts: A2A connection', () => {
     const fetch = stubServer(true)
     const r = await render(<AgentAccountsSection connected isOwner />)
     await waitFor(() => r.container.textContent?.includes('Chore manager') ?? false, 'the agent')
-    const tokens = Array.from(r.container.querySelectorAll('button')).find((b) => b.textContent === 'Tokens')
-    if (tokens) await click(tokens)
-    await waitFor(() => r.container.querySelector('input[aria-label="Agent card address"]') !== null, 'the connection form')
-    const card = r.container.querySelector('input[aria-label="Agent card address"]') as HTMLInputElement
+    const manage = Array.from(r.container.querySelectorAll('button')).find((b) => b.textContent === 'Manage')
+    if (manage) await click(manage)
+    await waitFor(() => document.body.querySelector('input[aria-label="Agent card address"]') !== null, 'the connection form')
+    const card = document.body.querySelector('input[aria-label="Agent card address"]') as HTMLInputElement
     expect(card.disabled).toBe(false)
-    const secretInputs = Array.from(r.container.querySelectorAll('input[type="password"]')) as HTMLInputElement[]
+    const secretInputs = Array.from(document.body.querySelectorAll('input[type="password"]')) as HTMLInputElement[]
     expect(secretInputs.every((i) => i.value === '')).toBe(true)
     expect(fetch.mock.calls.some(([u]) => String(u).endsWith('/api/v1/agents/a1/a2a'))).toBe(true)
     await r.unmount()

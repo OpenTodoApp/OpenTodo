@@ -11,7 +11,7 @@ order: 62
 
 <picture><source srcset="images/sidebar-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/sidebar-light.webp" alt="The sidebar with Inbox, Today, Upcoming and Calendar at the top, counts only next to Inbox and Today, then the Projects, Labels and Filters groups and one footer row with your name."></picture>
 
-Both choices are in **Settings → Appearance → Sidebar**. They follow your account to every device, also offline.
+Both choices are in **Settings → Appearance → Layout**. They follow your account to every device, also offline.
 
 ## Counts on every list
 
