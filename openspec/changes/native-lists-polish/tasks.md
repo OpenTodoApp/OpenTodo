@@ -29,4 +29,4 @@
 
   Verified by each row's result.
 - [x] 3.2 `docs/android-app.md` and changelog fragment `changelog.d/Changed/native-lists-polish.md`. Verified by `make docs-check`.
-- [ ] 3.3 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
+- [x] 3.3 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
