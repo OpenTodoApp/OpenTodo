@@ -160,7 +160,7 @@ fun PageHeader(title: String, shown: Boolean, modifier: Modifier = Modifier, lea
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Box { trailing() }
+        Row(verticalAlignment = Alignment.CenterVertically) { trailing() }
     }
 }
 

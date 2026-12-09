@@ -402,16 +402,19 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
 @Composable
 private fun PrimaryButton(label: String, onClick: () -> Unit) {
     val kit = Kit.current
+    // A large text size keeps the icon alone, so the title and the menu keep their room (as the web bar's `@max-[21rem]`).
+    val iconOnly = LocalDensity.current.fontScale > 1.3f
     Row(
         Modifier.heightIn(min = Tokens.Size.HIT_TARGET.dp).padding(vertical = 6.dp).clip(CircleShape).background(kit.color("raised"))
             .border(1.dp, kit.color("border"), CircleShape)
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .then(if (iconOnly) Modifier.semantics { contentDescription = label } else Modifier)
+            .padding(horizontal = if (iconOnly) 10.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         GlyphIcon(Glyph.INBOX, kit.color("text"), Modifier.size(16.dp))
-        BasicText(label, style = kit.text(Tokens.Type.META, "text").copy(fontWeight = FontWeight.Medium), maxLines = 1)
+        if (!iconOnly) BasicText(label, style = kit.text(Tokens.Type.META, "text").copy(fontWeight = FontWeight.Medium), maxLines = 1)
     }
 }
 
