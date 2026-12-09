@@ -5,12 +5,15 @@ import { api, ApiError } from '../lib/api'
 import { useLoaded } from '../lib/useLoaded'
 import { useAction } from '../lib/useAction'
 import type { A2AConnection, AgentAccount } from '../lib/types'
-import type { ApiToken } from '../lib/assistants'
+import { type ApiToken, writesAllowed } from '../lib/assistants'
+import { useMemberships, useProjects } from '../lib/localData'
+import type { ProjectRole } from '../lib/types'
 import { t } from '../lib/i18n'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { formatInstant } from '../lib/dates'
 import { useOnline } from '../lib/online'
 import { StepGuide } from './StepGuide'
+import { navigate } from './router'
 
 type A2AEditorProps = {
   agentId: string
@@ -113,6 +116,57 @@ function A2AEditor({ agentId, connected, busy, switchOn, a2a, a2aCardUrl, setA2A
   )
 }
 
+/** The projects an agent works in: each of yours it may join, with a switch (agent-accounts). */
+function AgentProjects({ agentId, agentName, connected }: { agentId: string; agentName: string; connected: boolean }) {
+  const projects = useProjects()
+  const memberships = useMemberships()
+  const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('Could not reach the server.')) })
+  const joined = useLoaded(async () => new Map((await api.listAgentProjects(agentId)).projects.map((p) => [p.id, p.role])), [agentId],
+    { initial: new Map<string, ProjectRole>(), when: connected })
+  const access = useLoaded(async () => writesAllowed(await api.getMcpSettings(), await api.getAgentAccess()), [], { initial: true, when: connected })
+  const roles = new Map(memberships.map((m) => [m.projectId, m.role]))
+  // Projects you may share: your own, and shared ones where you are an admin.
+  const mine = projects.filter((p) => !p.archived && ['owner', 'admin'].includes(roles.get(p.id) ?? 'owner'))
+  const toggle = (projectId: string, on: boolean) =>
+    void run(async () => {
+      if (on) await api.addMemberById(projectId, agentId, 'editor')
+      else await api.removeMember(projectId, agentId)
+      joined.setData((prev) => {
+        const next = new Map(prev)
+        if (on) next.set(projectId, 'editor')
+        else next.delete(projectId)
+        return next
+      })
+    })
+  return (
+    <div className="space-y-3" data-agent-projects>
+      <div>
+        <h4 className="text-meta font-semibold text-strong">{t('Projects')}</h4>
+        <p className="text-meta text-muted">{t('Where the agent works. Its tasks can be assigned to it there.')}</p>
+      </div>
+      {!access.data && (
+        <Notice tone="info">
+          {t.rich('It can read these projects but not change them until AI apps may make changes in <a>Connected apps</a>.', { a: (chunks) => <a className="underline" href="/settings/ai/mcp" onClick={(e) => { e.preventDefault(); navigate({ view: 'settings', section: 'ai', page: 'mcp' }) }}>{chunks}</a> })}
+        </Notice>
+      )}
+      {error && <Notice tone="danger">{error}</Notice>}
+      {mine.length === 0 ? (
+        <p className="text-meta text-faint">{t('No projects yet.')}</p>
+      ) : (
+        <ul className="divide-y divide-soft rounded-control border border-soft bg-surface px-3 text-meta">
+          {mine.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-2 py-2">
+              <span className="truncate font-medium text-default">{p.name}</span>
+              <Switch checked={joined.data.has(p.id)} disabled={!connected || busy} onChange={(on) => toggle(p.id, on)}
+                label={t('{agent} works in {project}', { agent: agentName, project: p.name })} hideLabel />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 type AgentTokensProps = {
   agentId: string
   connected: boolean
@@ -122,16 +176,26 @@ type AgentTokensProps = {
   setTokenName: (v: string) => void
   onMintToken: (agentId: string) => void
   onRevokeToken: (agentId: string, tokenId: string) => void
+  secret: string | null
+  onSecretDone: () => void
 }
 
 /** The API tokens of an open agent: mint a scoped token, or revoke one. */
-function AgentTokens({ agentId, connected, busy, tokens, tokenName, setTokenName, onMintToken, onRevokeToken }: AgentTokensProps) {
+function AgentTokens({ agentId, connected, busy, tokens, tokenName, setTokenName, onMintToken, onRevokeToken, secret, onSecretDone }: AgentTokensProps) {
   return (
     <div className="space-y-3">
       <div>
         <h4 className="text-meta font-semibold text-strong">{t('API tokens')}</h4>
-        <p className="text-meta text-muted">{t('Scoped tokens this agent uses to authenticate over MCP or the API.')}</p>
+        <p className="text-meta text-muted">{t('The agent signs in to the API or MCP with a token. It sees only the projects below.')}</p>
       </div>
+      {secret && (
+        <div className="space-y-2" data-agent-secret>
+          <SecretReveal what={t('token')} secret={secret} />
+          <div className="flex justify-end">
+            <Button size="sm" variant="ghost" onClick={onSecretDone}>{t('Done')}</Button>
+          </div>
+        </div>
+      )}
       <div className="flex items-center gap-2">
         <Input
           value={tokenName}
@@ -176,8 +240,8 @@ function AgentAccountsGuide() {
       title={t('How agent accounts work')}
       summary={t('An agent account is a separate identity for an AI bot — like a teammate you can invite to a shared project and assign tasks to. It only sees projects it is invited to, and every change carries its name.')}
       steps={[
-        { title: t('Create & get a token'), detail: t('Create an agent below, then open Manage to mint an API token or link an A2A agent.') },
-        { title: t('Invite to a project'), detail: t('Add the agent from a shared project’s sharing settings, just like a person.') },
+        { title: t('Create & get a token'), detail: t('Create an agent below, then open Manage to make a token or link an A2A agent.') },
+        { title: t('Add it to a project'), detail: t('Open Manage and switch on the projects it works in.') },
         { title: t('Assign tasks'), detail: t('Your bot reads and updates assigned tasks with its token, or receives them over A2A.') },
       ]}
     />
@@ -253,6 +317,7 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
     })
 
   const onSelect = (id: string) => {
+    setSecret(null)
     if (selectedId === id) {
       setSelectedId(null)
       setTokens([])
@@ -337,17 +402,6 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
         </div>
       )}
 
-      {secret && (
-        <div className="space-y-2 py-3">
-          <SecretReveal what={t('Agent token')} secret={secret} />
-          <div className="flex justify-end">
-            <Button size="sm" variant="ghost" onClick={() => setSecret(null)}>
-              {t('Done')}
-            </Button>
-          </div>
-        </div>
-      )}
-
       <AgentAccountsGuide />
 
       <form onSubmit={onCreate} className="flex items-center gap-2.5 py-4" data-agent-create>
@@ -407,7 +461,10 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
                     setTokenName={setTokenName}
                     onMintToken={onMintToken}
                     onRevokeToken={onRevokeToken}
+                    secret={secret}
+                    onSecretDone={() => setSecret(null)}
                   />
+                  <AgentProjects agentId={a.id} agentName={a.name} connected={connected} />
                   <A2AEditor
                     agentId={a.id}
                     connected={connected}
