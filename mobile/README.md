@@ -212,6 +212,14 @@ With **Native screens** on (`Prefs.nativeScreens`, set from the web app's Settin
 - **Cold start.** On stop, the list on screen is kept as a picture with its counts (`frame/ColdStart.kt`); the next launch draws it with the bar in place of the launch screen and fades it into the page on `painted`. Never for an encrypted account (`counts.encrypted`), deleted on a lock, a sign-out and a server change.
 - The frame's rules are plain functions (`NavStack.framed`, `NavStack.move`) with JVM tests; the bar has Compose UI tests (`FrameTabBarTest`) and the gallery state `frame-tab-bar`.
 
+## The native frame (iPhone)
+
+The same frame on an iPhone with iOS 17 or later (native-chrome-ios): the app lists `frame` only there, and an iPad keeps the web chrome. `Frame/FrameController.swift` puts its layers around the one `WKWebView` (`FrameHostView`: the picture below, the page, the picture leaving, the SwiftUI tab bar of `Frame/TabBar.swift`) and follows the same events and intents as on Android. `insetBottom` is the bar's 72 pt and the home indicator's area. Over a sign-in page of another origin the frame steps aside.
+
+- **Screens.** `Frame/NavStack.swift` is the Android stack's port. Pictures come from `WKWebView.takeSnapshot` at half width, at most eight, dropped on `memory-low`, a lock and a sign-out. A push waits for `painted` and two display frames (400 ms at most). The left-edge swipe (`UIScreenEdgePanGestureRecognizer`) drags the page's picture over the one below and sends `back` past half the width or on a flick; at a root it sends `open-drawer`. Under Reduce Motion nothing slides.
+- **Cold start.** `Frame/ColdStart.swift`: the JPEG in Application Support, its server, build, route, day and counts in `UserDefaults` (`frame.cold.*`), with the Android rules.
+- Tests: `OpenTodoTests/FrameTests.swift` (the stack, the bar's order and names, the cold start, the controller driven over the channel); the gallery state `tab-bar`.
+
 **Parity.** `mobile/contract/parity.json` lists, per native surface, the web requirements it mirrors and the date it was last brought in line; `make repo-check` fails on an unknown requirement and warns when a mirrored one changed since (`scripts/native-parity.mjs`).
 
 ## Testing
