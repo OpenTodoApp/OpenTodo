@@ -96,6 +96,7 @@ final class NavStackTests: XCTestCase {
     }
 }
 
+@MainActor
 final class FrameBarTests: XCTestCase {
     func testTheTabOfARoute() {
         XCTAssertEqual(FrameUi.tabOf("/"), .inbox)
