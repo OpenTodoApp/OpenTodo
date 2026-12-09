@@ -236,12 +236,14 @@ public struct ShellWidgetInbox: Codable, Equatable, Sendable, ContractValidating
 public struct ShellWidgetProject: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var name: String?
+    public var workspaceId: String?
     public var count: Int
     public var tasks: [ShellWidgetProjectRow]
 
-    public init(id: String, name: String? = nil, count: Int, tasks: [ShellWidgetProjectRow]) {
+    public init(id: String, name: String? = nil, workspaceId: String? = nil, count: Int, tasks: [ShellWidgetProjectRow]) {
         self.id = id
         self.name = name
+        self.workspaceId = workspaceId
         self.count = count
         self.tasks = tasks
     }
@@ -249,9 +251,51 @@ public struct ShellWidgetProject: Codable, Equatable, Sendable, ContractValidati
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetProject.id") }
+        if let v = workspaceId {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetProject.workspaceId") }
+        }
         guard tasks.count <= 20 else { throw ContractError.invalid("ShellWidgetProject.tasks") }
         for item in tasks {
             try item.validate()
+        }
+    }
+}
+
+/// One workspace for Quick add presets (android-quick-add-presets D1). Locked: id only, no name.
+public struct ShellWidgetWorkspace: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var name: String?
+    public var `default`: Bool?
+
+    public init(id: String, name: String? = nil, `default`: Bool? = nil) {
+        self.id = id
+        self.name = name
+        self.`default` = `default`
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetWorkspace.id") }
+    }
+}
+
+/// One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name.
+public struct ShellWidgetLabel: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var name: String?
+    public var workspaceId: String?
+
+    public init(id: String, name: String? = nil, workspaceId: String? = nil) {
+        self.id = id
+        self.name = name
+        self.workspaceId = workspaceId
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetLabel.id") }
+        if let v = workspaceId {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetLabel.workspaceId") }
         }
     }
 }
@@ -292,11 +336,13 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
     public var calendar: ShellWidgetCalendar?
     public var inbox: ShellWidgetInbox?
     public var projects: [ShellWidgetProject]?
+    public var workspaces: [ShellWidgetWorkspace]?
+    public var labels: [ShellWidgetLabel]?
     /// The account shows deadlines as dates (deadline-dates D1); absent when off.
     public var deadlineDates: Bool?
     public var badge: ShellWidgetBadge?
 
-    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
+    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, workspaces: [ShellWidgetWorkspace]? = nil, labels: [ShellWidgetLabel]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
         self.updatedAt = updatedAt
         self.locked = locked
         self.count = count
@@ -310,6 +356,8 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         self.calendar = calendar
         self.inbox = inbox
         self.projects = projects
+        self.workspaces = workspaces
+        self.labels = labels
         self.deadlineDates = deadlineDates
         self.badge = badge
     }
@@ -328,6 +376,8 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         case calendar
         case inbox
         case projects
+        case workspaces
+        case labels
         case deadlineDates
         case badge
     }
@@ -347,6 +397,8 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         calendar = try values.decodeIfPresent(ShellWidgetCalendar.self, forKey: .calendar)
         inbox = try values.decodeIfPresent(ShellWidgetInbox.self, forKey: .inbox)
         projects = try values.decodeIfPresent([ShellWidgetProject].self, forKey: .projects)
+        workspaces = try values.decodeIfPresent([ShellWidgetWorkspace].self, forKey: .workspaces)
+        labels = try values.decodeIfPresent([ShellWidgetLabel].self, forKey: .labels)
         deadlineDates = (try? values.decodeIfPresent(Bool.self, forKey: .deadlineDates)) == true ? true : nil
         badge = try values.decodeIfPresent(ShellWidgetBadge.self, forKey: .badge)
     }
@@ -377,6 +429,18 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         }
         if let v = projects {
             guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetData.projects") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = workspaces {
+            guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetData.workspaces") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = labels {
+            guard v.count <= 200 else { throw ContractError.invalid("ShellWidgetData.labels") }
             for item in v {
                 try item.validate()
             }

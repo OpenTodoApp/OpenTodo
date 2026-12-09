@@ -54,6 +54,7 @@ object WidgetStore {
         prefs.clearCalendarOffsets()
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()
+        prefs.clearWidgetQuickAdds()
         redraw(context)
     }
 
@@ -682,22 +683,47 @@ class WidgetActionActivity : Activity() {
     }
 }
 
-/** Android widgets hold no text field: the button opens quick add (`/?add=`). */
+/**
+ * Android widgets hold no text field: the button opens quick add (`/?add=`), optionally prefilled
+ * with a per-widget preset (workspace, project, labels, priority, due date, text; android-quick-add-presets).
+ */
 class QuickAddWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = draw(context, manager, ids)
 
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        draw(context, manager, intArrayOf(appWidgetId))
+    }
+
     override fun onDeleted(context: Context, ids: IntArray) {
         val prefs = Prefs(context)
+        for (id in ids) prefs.setWidgetQuickAdd(id, null)
         for (id in ids) prefs.setWidgetTheme(id, WidgetTheme.SYSTEM)
     }
 
     companion object {
         fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = Prefs(context)
+            val model = WidgetModel.parse(prefs.widget)
+            val defaultTitle = context.getString(R.string.widget_quick_add_label)
+            val todayText = context.getString(R.string.widget_today)
+            val tomorrowText = context.getString(R.string.widget_tomorrow)
             for (id in ids) {
-                val v = RemoteViews(context.packageName, R.layout.widget_quick_add)
-                WidgetTheme.applyQuickAdd(v, R.id.quick_add, R.id.quick_add_icon, R.id.quick_add_label, null, prefs.widgetTheme(id))
-                v.setOnClickPendingIntent(R.id.quick_add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
+                val preset = QuickAddPreset.parse(prefs.widgetQuickAdd(id))
+                val options = manager.getAppWidgetOptions(id)
+                val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
+                val compact = minW in 1 until 100
+                val v = RemoteViews(context.packageName, if (compact) R.layout.widget_quick_add_compact else R.layout.widget_quick_add)
+                val title = preset?.displayTitle(model, defaultTitle) ?: defaultTitle
+                val path = preset?.path() ?: ReminderSchedule.QUICK_ADD_PATH
+                v.setTextViewText(R.id.quick_add_title, title)
+                WidgetTheme.applyQuickAdd(v, R.id.quick_add, R.id.quick_add_icon, R.id.quick_add_title, if (compact) null else R.id.quick_add_summary, prefs.widgetTheme(id))
+                v.setContentDescription(R.id.quick_add, title)
+                if (!compact) {
+                    val summary = preset?.displaySummary(model, todayText, tomorrowText)
+                    v.setTextViewText(R.id.quick_add_summary, summary ?: "")
+                    v.setViewVisibility(R.id.quick_add_summary, if (summary == null) View.GONE else View.VISIBLE)
+                }
+                v.setOnClickPendingIntent(R.id.quick_add, WidgetStore.open(context, path, 2000 + id))
                 manager.updateAppWidget(id, v)
             }
         }

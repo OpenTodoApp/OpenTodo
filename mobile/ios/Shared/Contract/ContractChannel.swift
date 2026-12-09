@@ -960,6 +960,37 @@ public struct ShellListRef: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
+/// A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs.
+public struct ShellQuickAddPresetRequest: Codable, Equatable, Sendable, ContractValidating {
+    public var path: String
+
+    public init(path: String) {
+        self.path = path
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard path.utf16.count >= 1 else { throw ContractError.invalid("ShellQuickAddPresetRequest.path") }
+        guard path.utf16.count <= 16000 else { throw ContractError.invalid("ShellQuickAddPresetRequest.path") }
+    }
+}
+
+/// The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task.
+public struct ShellQuickAddPresetDraft: Codable, Equatable, Sendable, ContractValidating {
+    public var status: ShellIntentStatus
+    public var text: String
+
+    public init(status: ShellIntentStatus, text: String) {
+        self.status = status
+        self.text = text
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard text.utf16.count <= 4000 else { throw ContractError.invalid("ShellQuickAddPresetDraft.text") }
+    }
+}
+
 /// A part of a quick-add line, by character offsets (UTF-16, as the field counts them).
 public struct ShellQuickAddRange: Codable, Equatable, Sendable, ContractValidating {
     public var start: Int

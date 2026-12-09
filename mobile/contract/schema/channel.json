@@ -511,6 +511,25 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellQuickAddPresetRequest": {
+      "description": "A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs.",
+      "type": "object",
+      "properties": { "path": { "type": "string", "minLength": 1, "maxLength": 16000 } },
+      "required": ["path"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellQuickAddPresetDraft": {
+      "description": "The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task.",
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/$defs/ShellIntentStatus" },
+        "text": { "type": "string", "maxLength": 4000 }
+      },
+      "required": ["status", "text"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
     "ShellQuickAddRange": {
       "description": "A part of a quick-add line, by character offsets (UTF-16, as the field counts them).",
       "type": "object",
@@ -681,6 +700,7 @@
       "sync": { "since": 1, "data": "ShellIntentResult" },
       "task": { "since": 1, "args": "ShellTaskIntent", "data": "ShellIntentResult" },
       "undo": { "since": 1, "args": "ShellUndo", "data": "ShellIntentResult" },
+      "quick-add-preset": { "since": 1, "args": "ShellQuickAddPresetRequest", "data": "ShellQuickAddPresetDraft" },
       "quick-add": { "since": 1, "args": "ShellQuickAdd", "data": "ShellIntentResult" }
     },
     "events": {

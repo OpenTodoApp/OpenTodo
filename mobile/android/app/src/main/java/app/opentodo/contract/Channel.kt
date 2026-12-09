@@ -888,6 +888,45 @@ data class ShellListRef(
     }
 }
 
+/** A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs. */
+data class ShellQuickAddPresetRequest(
+    val path: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("path", path)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddPresetRequest = ShellQuickAddPresetRequest(
+            path = ContractJson.str(ContractJson.need(o, "path", "ShellQuickAddPresetRequest.path"), "ShellQuickAddPresetRequest.path", 1, 16000),
+        )
+
+        fun parse(json: String): ShellQuickAddPresetRequest = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPresetRequest"))
+    }
+}
+
+/** The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task. */
+data class ShellQuickAddPresetDraft(
+    val status: ShellIntentStatus,
+    val text: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("status", status.wire)
+        put("text", text)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddPresetDraft = ShellQuickAddPresetDraft(
+            status = ShellIntentStatus.parse(ContractJson.need(o, "status", "ShellQuickAddPresetDraft.status"), "ShellQuickAddPresetDraft.status"),
+            text = ContractJson.str(ContractJson.need(o, "text", "ShellQuickAddPresetDraft.text"), "ShellQuickAddPresetDraft.text", 0, 4000),
+        )
+
+        fun parse(json: String): ShellQuickAddPresetDraft = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPresetDraft"))
+    }
+}
+
 /** A part of a quick-add line, by character offsets (UTF-16, as the field counts them). */
 data class ShellQuickAddRange(
     val start: Long,

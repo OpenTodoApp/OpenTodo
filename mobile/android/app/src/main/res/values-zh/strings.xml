@@ -118,4 +118,17 @@
     <string name="widget_menu_refreshing">正在刷新小组件…</string>
     <string name="widget_menu_configure">小组件设置</string>
     <string name="widget_menu_open">在 OpenTodo 中打开</string>
+    <string name="quick_add_preset_title">快速添加预设</string>
+    <string name="quick_add_preset_workspace">工作区</string>
+    <string name="quick_add_preset_project">项目</string>
+    <string name="quick_add_preset_labels">标签</string>
+    <string name="quick_add_preset_priority">优先级</string>
+    <string name="quick_add_preset_due">截止日期</string>
+    <string name="quick_add_preset_text">预填文本</string>
+    <string name="quick_add_preset_label">按钮名称</string>
+    <string name="quick_add_preset_current">当前工作区</string>
+    <string name="quick_add_preset_none">无</string>
+    <string name="quick_add_preset_default">默认</string>
+    <string name="quick_add_preset_save">保存</string>
+    <string name="quick_add_preset_unlock">解锁 OpenTodo 以选择工作区、项目或标签。</string>
 </resources>

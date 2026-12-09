@@ -299,10 +299,10 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     // `?task=<id>` (a notification click, an older shared link, a link in a note):
     // the task opens as its page over the page in the address, so Esc returns there
     // (task-full-page D4). Old and alias addresses (/activity, /calendar, earlier
-    // settings ids) are replaced in place.
+    // settings ids) are replaced in place. Quick add consumes its own project parameter.
     const canonical = canonicalPath(location.pathname)
     if (canonical && canonical !== location.pathname) history.replaceState(null, '', `${canonical}${location.search}`)
-    if (openAddressItem()) return
+    if (new URLSearchParams(location.search).has('add') || openAddressItem()) return
     if (location.pathname !== '/') return
     let cancelled = false
     launching.current = true; void openStartView({ replace: true, still: () => !cancelled && location.pathname === '/' }).finally(() => { launching.current = false })
