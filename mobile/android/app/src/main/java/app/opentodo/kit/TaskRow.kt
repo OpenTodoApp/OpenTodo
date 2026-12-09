@@ -110,6 +110,8 @@ fun TaskRow(
     pending: Boolean = false,
     /** A hold on the row: its menu (native-today-android D3). */
     onHold: (() -> Unit)? = null,
+    /** Drawn after the text: a parent's fold chevron (native-lists-polish D2). */
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val kit = Kit.current
     val interaction = remember { MutableInteractionSource() }
@@ -156,5 +158,6 @@ fun TaskRow(
                 }
             }
         }
+        trailing?.invoke()
     }
 }

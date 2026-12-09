@@ -14,6 +14,8 @@ import { useUpdateReason } from '../lib/appUpdate'
 import { useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
 import type { Task } from '../lib/types'
+import type { ProjectViewMode } from '../lib/sections'
+import { toggleCollapsed } from './task-list/collapsedRows'
 import { useProjectLayoutRead } from '../lib/liveData'
 import { requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
@@ -97,6 +99,14 @@ const ListViewHost = lazy(() => import('./surfaces/ListViewHost'))
 const QuickAddHost = lazy(() => import('./surfaces/QuickAddHost'))
 const NO_TASKS: readonly Task[] = []
 
+/** A project's layout from a native list's menu (native-lists-polish D5), saved as the web menu saves it. */
+function saveLayout(path: string, layout: string): boolean {
+  const r = parseRoute(path)
+  if (r.view !== 'project' || !['list', 'board', 'timeline', 'calendar'].includes(layout)) return false
+  void import('../lib/sections').then((m) => m.saveViewMode(r.id, layout as ProjectViewMode))
+  return true
+}
+
 /** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
 function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) {
   if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
@@ -104,6 +114,8 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
   else if (sheet === 'win') logWinRequest.request('today')
   // The row's project picker, over the list (native-lists-android D4).
   else if (sheet === 'move' && ids.length === 1) requestRowPicker(ids[0], 'move')
+  // The web list's display panel, as its phone menu opens it (native-lists-polish D5).
+  else if (sheet === 'display') void import('./views/DisplayPanel').then((m) => m.requestDisplayOptions())
 }
 
 /**
@@ -190,7 +202,7 @@ export default function ShellChannelHost() {
       return quickAdd.engine!.add(args as unknown as ShellQuickAdd)
     })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : lists.get(route))?.fold(section, open) ?? false
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet, fold }
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.

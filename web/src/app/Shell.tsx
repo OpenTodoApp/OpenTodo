@@ -40,7 +40,7 @@ import { useFrameState } from './nativeFrame'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
-import { onQuickAddSheetRequest, QuickAddSheet, requestQuickAddSheet } from './QuickAddSheet'
+import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAddSheet'
 import { PanelHost } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
 import { TaskPage } from './TaskPage'
@@ -61,7 +61,7 @@ import { closeHelp, useHelpRequest } from '../lib/helpRequest'
 import { closeConnections, useConnectionsRequest } from './signals'
 import { assistantStatus, openAssistant, refreshAssistantStatus, showLauncher, useAssistantOpen, useAssistantStatus } from '../lib/assistantStatus'
 import { t } from '../lib/i18n'
-import { handleShellUrl } from '../lib/shellActions'
+import { onRootBack } from '../lib/shell'
 import { useRunningRepair } from '../lib/timeEntries'
 import { TrackingPill } from './TrackingIndicator'
 import { BreakReminder } from './focus/BreakReminder'
@@ -210,6 +210,26 @@ function usePhoneDrawer(sidebarOpen: boolean) {
   return { drawer, open, closed, aside }
 }
 
+/**
+ * Android's Back on the app's first screen (android-back-opens-sidebar): a closed phone drawer opens,
+ * with no history entry, so the shell still has nowhere to go back to and the next Back asks again;
+ * with the drawer open (or a dialog, or the sidebar a column) the page declines and the app leaves,
+ * closing the drawer behind it. True while the open drawer is the one Back opened.
+ */
+function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen: (open: boolean) => void): boolean {
+  const [byBack, setByBack] = useState(false)
+  const now = useRef(drawer)
+  now.current = drawer
+  useEffect(() => { if (!drawer.open) setByBack(false) }, [drawer.open])
+  useEffect(() => onRootBack(() => {
+    if (document.querySelector('[aria-modal="true"]')) return false
+    if (now.current.closed) { setByBack(true); setSidebarOpen(true); return true }
+    if (now.current.open) setSidebarOpen(false)
+    return false
+  }), [setSidebarOpen])
+  return byBack && drawer.open
+}
+
 /** The command bar when open, and its search index prepared before (list-rendering-at-scale D6). */
 function CommandBar({ palette, user, showShortcuts }: { palette: ReturnType<typeof useCommandBar>; user: User; showShortcuts: () => void }) {
   return (
@@ -247,6 +267,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const route = useRoute()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const drawer = usePhoneDrawer(sidebarOpen)
+  const drawerByBack = useRootBack(drawer, setSidebarOpen)
   useSidebarRequests(setSidebarOpen)
   useIdleLoad(preloadScreens)
   // A right swipe from the left edge opens the closed phone menu, unless a dialog is open (edge-swipe-menu).
@@ -316,8 +337,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const [showHelp, setShowHelp] = useState(false)
   const consentPending = useConsentPending()
   // Phone navigation (app-shell): the tab bar and the add button hide while a sheet or the panel is open, and on the task page (its own bar).
-  const [addOpen, setAddOpen] = useState(false)
-  useEffect(() => { const off = onQuickAddSheetRequest(() => setAddOpen(true)); void handleShellUrl(requestQuickAddSheet); return off }, []) // and a native shell's address actions (native-shells)
+  const { open: addOpen, context: addRequest, close: closeAdd } = useQuickAddSheet(route)
   const addButton = useRef<HTMLButtonElement>(null)
   const sheetOpen = useOverlayDepth() > 0
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
@@ -378,7 +398,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     <div className="flex h-full bg-canvas px-safe">
       <SkipLink frame={frame} content={content} />
       {/* The sidebar column: a drawer below 768 px, a column from there, resizable and collapsible from 1024 px (app-shell); its colour, shared by the sticky group headers, is --sidebar-bg: the surface in the drawer, the canvas as a column (precision-tokens D1), where it sits beside the inset content surface without an edge (precision-shell D1). */}
-      {drawer.open && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} />}
+      {drawer.open && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
       <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
         style={{ '--sidebar-w': `${sidebar.collapsed ? SIDEBAR_COLLAPSED_REM : sidebar.width}rem` } as React.CSSProperties}
         className={`fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] max-md:[&_[data-sidebar-item]]:min-h-12 transform max-md:border-e max-md:border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] max-md:ps-safe transition-transform md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full max-md:rtl:translate-x-full'}`}
@@ -463,11 +483,11 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         )}
       </main>
       <PanelBoundary><PanelHost user={user} /></PanelBoundary>
-      {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (route.view === 'notes' ? navigate({ view: 'notes', create: true }) : setAddOpen(true))} chrome={{ shown: phoneChrome, minimised: phoneChrome && minimised, add: addRoom, addTask: addRoom && route.view !== 'notes' }} insetBottom={framed.insetBottom} />}
+      {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (route.view === 'notes' ? navigate({ view: 'notes', create: true }) : requestQuickAddSheet())} chrome={{ shown: phoneChrome, minimised: phoneChrome && minimised, add: addRoom, addTask: addRoom && route.view !== 'notes' }} insetBottom={framed.insetBottom} />}
       {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} minimised={minimised} withAdd={addRoom || addOpen} />}
       {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} away={minimised && !addOpen} note={route.view === 'notes' && !addOpen}
-        onClick={() => (route.view === 'notes' && !addOpen ? navigate({ view: 'notes', create: true }) : setAddOpen((v) => !v))} />}
-      <QuickAddSheet open={addOpen} onClose={() => setAddOpen(false)} anchor={addButton} route={route} userId={user.id} />
+        onClick={() => (route.view === 'notes' && !addOpen ? navigate({ view: 'notes', create: true }) : addOpen ? closeAdd() : requestQuickAddSheet())} />}
+      <QuickAddSheet open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={route} userId={user.id} context={addRequest} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}
         context={{ view: route.view, board: hasScope('board') || hasScope('timeline'), panelOpen: hasScope('panel') || !!panelTaskId() }} /></Suspense></PanelBoundary>}
       {helpRequest && <PanelBoundary><Suspense fallback={null}><HelpPanel key={helpRequest.screen} screen={helpRequest.screen} trigger={helpRequest.trigger} onClose={closeHelp} /></Suspense></PanelBoundary>}
@@ -493,8 +513,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 }
 
 /** The open phone drawer as an overlay: its scrim (a swipe on it does not scroll the page behind, sidebar-drawer-scroll), Escape and Back through the stack, focus moved in and back to the menu button on close, and the tab bar and add button out of the page (they hide while an overlay is open). */
-function DrawerOverlay({ panel, onClose }: { panel: React.RefObject<HTMLElement | null>; onClose: () => void }) {
-  useOverlay({ panel, onClose })
+function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject<HTMLElement | null>; onClose: () => void; backToClose: boolean }) {
+  useOverlay({ panel, onClose, backToClose })
   return <div className="fixed inset-0 z-drawer touch-none bg-scrim md:hidden" onClick={onClose} />
 }
 

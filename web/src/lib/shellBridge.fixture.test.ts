@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, openAlarmSettings, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
@@ -466,7 +466,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'push']
   const called: string[] = []
@@ -592,6 +592,30 @@ function scrollTop() {
 }
 
 /**
+ * android-back-opens-sidebar: the script the Android shell runs on Back at its first screen and
+ * what it answers, run here against the real listener: "true" when the page took Back (the shell
+ * stays), "false" when it declined or nothing listens (an older page, a shell without the
+ * capability): the shell then leaves as before, also when no answer comes within waitMs.
+ */
+function rootBack() {
+  const script = `!window.dispatchEvent(new CustomEvent('${ROOT_BACK_EVENT}', { cancelable: true }))`
+  const run = () => String((0, eval)(script) as boolean)
+  const answer = (caps: ShellCapability[], take: boolean) => {
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities: caps }
+    const stop = onRootBack(() => take)
+    try { return run() } finally { stop(); delete window.opentodoShell }
+  }
+  return {
+    description: 'Back on the first screen (android-back-opens-sidebar): a shell that lists the capability runs the script instead of leaving at once. The answer is the string evaluateJavascript returns: handled means the page took Back (it opened the drawer) and the app stays; anything else (declined, nothing listening, no answer within waitMs) means the app goes to the background as before.',
+    capability: 'root-back' satisfies ShellCapability,
+    event: ROOT_BACK_EVENT,
+    script,
+    waitMs: 500,
+    answers: { handled: answer(['root-back'], true), declined: answer(['root-back'], false), withoutCapability: answer([], true), nothingListens: run() },
+  }
+}
+
+/**
  * bridge-contract D8: the `counts` view from the real builder over the fixture's tasks, at noon
  * local time: signed in with titles, signed in to an encrypted account (no titles), locked, and
  * an account with no tasks. `expect` is what a shell shows.
@@ -673,7 +697,10 @@ function listFixtures(): Record<string, unknown> {
     data: JSON.stringify(v),
     expect: {
       native: v.native ?? true, hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
-      sections: v.sections.map((s) => ({ id: s.id, title: s.title ?? null, rows: s.rows.length, folded: s.folded ?? false, events: s.events?.length ?? 0 })),
+      sections: v.sections.map((s) => ({ id: s.id, title: s.title ?? null, rows: s.rows.length, folded: s.folded ?? false, events: s.events?.length ?? 0, add: s.add ?? null })),
+      // native-lists-polish: the header's button, the project's dot, the menu and the rows' folds.
+      primary: v.primary?.label ?? null, mark: v.mark ?? null, menu: v.menu.map((a) => a.id),
+      folds: v.sections.flatMap((s) => s.rows.filter((r) => r.fold).map((r) => ({ id: r.id, open: r.fold!.open }))),
     },
   })
   const section = (id: string, name: string) => ({ id, name, project_id: 'home' }) as unknown as NonNullable<ListGroup['section']>
@@ -682,10 +709,16 @@ function listFixtures(): Record<string, unknown> {
       { key: '2026-10-23', heading: 'Tomorrow', rows: [row(byId('call')), row(byId('plain'))] },
       { key: '2026-10-25', heading: 'Sunday 25 October', rows: [row(byId('late'))] },
     ], { eventsFor: (key) => (key === '2026-10-23' ? [{ title: 'Dentist', when: '09:00–10:00' }] : undefined) }))),
-    'list-project.json': view('a project: its colour, a plain group, a folded section, its completed tasks folded and its note.', listView(base('project', '/project/home', 'Zuhause', [
-      { key: 'none', heading: null, section: null, rows: [row(byId('call'))] },
-      { key: 's-later', heading: 'Later', section: section('s-later', 'Later'), sectionCollapsed: true, rows: [row(byId('plain'))] },
-    ], { color: 'blue', completed: { tasks: [task('was', { title: 'Paid the rent', completed_at: 1 })], open: false }, note: { title: 'Moving checklist', route: '/project/home' } }))),
+    'list-project.json': view('a project: its colour and dot, a plain group with a parent and its subtask, a folded section, both taking an add, its completed tasks folded, its note, and its layouts in the menu.', listView(base('project', '/project/home', 'Zuhause', [
+      { key: 'section:', heading: 'No section', section: null, rows: [{ ...row(byId('call')), hasChildren: true }, { ...row(byId('late')), depth: 1, parent: 'call' }] },
+      { key: 'section:s-later', heading: 'Later', section: section('s-later', 'Later'), sectionCollapsed: true, rows: [row(byId('plain'))] },
+    ], {
+      color: 'blue', mark: 'blue', subtitle: '50% done', folds: true, sectionAdd: true, displayOptions: true, layouts: true,
+      completed: { tasks: [task('was', { title: 'Paid the rent', completed_at: 1 })], open: false }, note: { title: 'Moving checklist', route: '/project/home' },
+    }))),
+    'list-inbox.json': view('the Inbox with a task and a folded parent: Process in the header.', listView(base('inbox', '/inbox', 'Inbox', [
+      { key: 'all', heading: null, rows: [{ ...row(byId('plain')), hasChildren: true, collapsed: true }] },
+    ], { folds: true, displayOptions: true, primary: { label: 'Process', icon: 'inbox', route: '/triage' } }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
   }
 }
@@ -816,7 +849,7 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
-    const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'quick-add-notification.json': text(quickAdd()) }
+    const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })

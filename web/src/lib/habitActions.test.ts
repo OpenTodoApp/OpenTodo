@@ -6,6 +6,8 @@ import { db, useDatabase } from './db'
 import { runFilter } from './filter/evaluate'
 import { checkIn, createHabit, graduate, makeHabit, planGraduate, planMakeHabit, resume, setPastDay, type HabitInput } from './habitActions'
 import { planPastDay } from './habitLog'
+import { checkStateOf } from '../app/habits/HabitRow'
+import { targetThread } from './habitTargets'
 import { habitsChoice, habitsEnabled, habitStats, isGraduated, keptDays, monthGrid } from './habits'
 import { occurrenceId } from './ids'
 import { lineageRows } from './lineageRows'
@@ -247,5 +249,58 @@ describe('creating habits (task 6.1)', () => {
     const tk = (await db.tasks.get(id))!
     expect(planMakeHabit(tk, input({ rule: tk.recurrence! }), '2026-10-14')).toBeNull()
     expect(planMakeHabit(tk, input({ rule: 'every 3 days' }), '2026-10-14')).not.toBeNull()
+  })
+})
+
+describe('a target habit whose series stands past today (#2648)', () => {
+  const TODAY = '2026-10-14' // a Wednesday; the week starts on Monday
+
+  async function target(due: string): Promise<string> {
+    const id = await habit('Run', 'every day', '2026-10-01')
+    await updateTask(id, { habit_target: 4, habit_period: 'week', due: { date: due } })
+    return id
+  }
+
+  it.each([['tomorrow', '2026-10-15'], ['next week', '2026-10-21']])('checking in with the series due %s records today, counts it and leaves the series', async (_, due) => {
+    const id = await target(due)
+    const before = (await db.tasks.get(id))!
+    expect(checkStateOf(before, await lineageRows(id), TODAY)).toBe('due')
+    const r = await checkIn(id, false, { today: TODAY })
+    const rec = (await db.tasks.get(occurrenceId(id, TODAY)))!
+    expect(rec.completed_at).not.toBeNull()
+    expect(rec.skipped).toBe(false)
+    expect(r?.recordId).toBe(rec.id)
+    const series = (await db.tasks.get(id))!
+    expect(series.due?.date).toBe(due)
+    const rows = await lineageRows(id)
+    expect(checkStateOf(series, rows, TODAY)).toBe('kept')
+    expect(targetThread(series, rows, TODAY)?.count).toBe(1)
+    await undoBatch(r!.entry!.id)
+    const gone = await db.tasks.get(occurrenceId(id, TODAY))
+    expect(!gone || !!gone.deleted_at).toBe(true)
+    expect((await db.tasks.get(id))!.due?.date).toBe(due)
+    expect(targetThread((await db.tasks.get(id))!, await lineageRows(id), TODAY)?.count).toBe(0)
+  })
+
+  it('the tiny version records today as tiny', async () => {
+    const id = await target('2026-10-15')
+    await checkIn(id, true, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))).toMatchObject({ tiny: true, skipped: false })
+  })
+
+  it('with the series overdue, today is recorded, not the oldest open day', async () => {
+    const id = await target('2026-10-05')
+    await checkIn(id, false, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))?.completed_at).not.toBeNull()
+    expect((await db.tasks.get(occurrenceId(id, '2026-10-05')))).toBeUndefined()
+    expect(targetThread((await db.tasks.get(id))!, await lineageRows(id), TODAY)?.count).toBe(1)
+  })
+
+  it('a habit without a target still checks in its current occurrence early', async () => {
+    const id = await habit('Read', 'every day', '2026-10-15')
+    expect(checkStateOf((await db.tasks.get(id))!, await lineageRows(id), TODAY)).toBe('later')
+    await checkIn(id, false, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, '2026-10-15')))?.completed_at).not.toBeNull()
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))).toBeUndefined()
   })
 })

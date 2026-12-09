@@ -635,6 +635,7 @@
     "web/src/lib/editorTables.ts"
   ],
   "A task can wait for at most {max} tasks": [
+    "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/lib/dependencies.ts"
   ],
   "A task cannot wait for itself": [

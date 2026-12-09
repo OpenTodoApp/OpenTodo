@@ -368,6 +368,10 @@ export const DEFS: Record<string, Node> = {
       "view": {
         "type": "string",
         "maxLength": 40
+      },
+      "layout": {
+        "type": "string",
+        "maxLength": 20
       }
     },
     "required": [
@@ -473,6 +477,9 @@ export const DEFS: Record<string, Node> = {
       "contextual": {
         "type": "boolean"
       },
+      "fold": {
+        "$ref": "#/$defs/ShellRowFold"
+      },
       "facts": {
         "type": "array",
         "items": {
@@ -505,6 +512,29 @@ export const DEFS: Record<string, Node> = {
       "actions",
       "route",
       "a11y"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellRowFold": {
+    "type": "object",
+    "properties": {
+      "open": {
+        "type": "boolean"
+      },
+      "collapse": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "expand": {
+        "type": "string",
+        "maxLength": 100
+      }
+    },
+    "required": [
+      "open",
+      "collapse",
+      "expand"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -568,6 +598,10 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellListEvent"
         },
         "maxItems": 6
+      },
+      "add": {
+        "type": "string",
+        "maxLength": 300
       }
     },
     "required": [
@@ -791,6 +825,13 @@ export const DEFS: Record<string, Node> = {
       },
       "native": {
         "type": "boolean"
+      },
+      "primary": {
+        "$ref": "#/$defs/ShellListButton"
+      },
+      "mark": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
       }
     },
     "required": [
@@ -802,6 +843,30 @@ export const DEFS: Record<string, Node> = {
       "sections",
       "words",
       "locked"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellListButton": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "label",
+      "route"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -912,6 +977,10 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellQuickAddRange"
         },
         "maxItems": 50
+      },
+      "section": {
+        "type": "string",
+        "maxLength": 200
       }
     },
     "required": [
@@ -933,6 +1002,10 @@ export const DEFS: Record<string, Node> = {
       "kind": {
         "type": "string",
         "maxLength": 20
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
       }
     },
     "required": [
@@ -1130,6 +1203,24 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellQuickAddPlaceholder": {
+    "type": "object",
+    "properties": {
+      "tool": {
+        "$ref": "#/$defs/ShellQuickAddToolId"
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 60
+      }
+    },
+    "required": [
+      "tool",
+      "label"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
   "ShellQuickAddPreview": {
     "type": "object",
     "properties": {
@@ -1176,6 +1267,13 @@ export const DEFS: Record<string, Node> = {
       },
       "words": {
         "$ref": "#/$defs/ShellQuickAddWords"
+      },
+      "placeholders": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddPlaceholder"
+        },
+        "maxItems": 4
       }
     },
     "required": [
@@ -1561,7 +1659,8 @@ export const DEFS: Record<string, Node> = {
       "quick-add-notification",
       "badge",
       "surfaces",
-      "frame"
+      "frame",
+      "root-back"
     ],
     "x-since": 0
   },

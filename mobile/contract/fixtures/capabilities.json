@@ -16,7 +16,8 @@
     "focus",
     "quick-add-notification",
     "surfaces",
-    "frame"
+    "frame",
+    "root-back"
   ],
   "backgroundOnly": [
     "background"

@@ -27,8 +27,11 @@ sealed interface ListItem {
     data class Events(val section: String, val events: List<ShellListEvent>) : ListItem { override val key = "events:$section" }
     data class Card(val card: ShellListCard) : ListItem { override val key = "card:${card.kind}:${card.title}" }
     data class Heading(val section: ShellListSection, val open: Boolean) : ListItem { override val key = "head:${section.id}" }
-    /** A row; [first] and [last] in its section, where its group's card rounds its corners. */
-    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean, val first: Boolean = false, val last: Boolean = false) : ListItem { override val key = "row:${row.id}" }
+    /**
+     * A row; [first] and [last] in its section, where its group's card rounds its corners; [open]
+     * whether a parent's subtasks show (null: it has none to fold).
+     */
+    data class Row(val row: ShellRowView, val section: String, val reorderable: Boolean, val first: Boolean = false, val last: Boolean = false, val open: Boolean? = null) : ListItem { override val key = "row:${row.id}" }
     data class More(val section: String, val count: Long) : ListItem { override val key = "more:$section" }
     data class Hint(val section: String, val text: String) : ListItem { override val key = "hint:$section" }
     data class Empty(val empty: ShellListEmpty) : ListItem { override val key = "empty" }
@@ -38,13 +41,15 @@ object ListModel {
     /**
      * The items of [view]. [opened] holds the folded sections the person opened on this device and
      * [closed] the open ones they folded; [hidden] the rows the overlay keeps out until the view
-     * agrees. A locked view draws nothing but its title.
+     * agrees; [rowFolds] the parents folded (false) or opened (true) here until the view agrees, a
+     * folded one's subtasks left out (native-lists-polish D2). A locked view draws nothing but its title.
      */
     fun items(
         view: ShellListView,
         opened: Set<String> = emptySet(),
         closed: Set<String> = emptySet(),
         order: Map<String, List<String>> = emptyMap(),
+        rowFolds: Map<String, Boolean> = emptyMap(),
         hidden: (String, String) -> Boolean = { _, _ -> false },
     ): List<ListItem> {
         if (view.locked) return emptyList()
@@ -56,18 +61,32 @@ object ListModel {
         view.strip?.takeIf { it.isNotEmpty() }?.let { out += ListItem.Strip(it) }
         cards.forEach { out += ListItem.Card(it) }
         for (s in view.sections) {
-            val rows = reordered(s.rows.filter { !hidden(it.id, s.id) }, order[s.id])
+            val rows = unfolded(reordered(s.rows.filter { !hidden(it.id, s.id) }, order[s.id]), rowFolds)
             val open = if (s.folded == true) s.id in opened else s.id !in closed
             if (s.title != null) out += ListItem.Heading(s, open)
             if (!open) continue
             s.hint?.let { out += ListItem.Hint(s.id, it) }
             s.events?.takeIf { it.isNotEmpty() }?.let { out += ListItem.Events(s.id, it) }
-            rows.forEachIndexed { i, r -> out += ListItem.Row(r, s.id, s.reorderable, first = i == 0, last = i == rows.lastIndex) }
+            rows.forEachIndexed { i, r ->
+                out += ListItem.Row(r, s.id, s.reorderable, first = i == 0, last = i == rows.lastIndex, open = r.fold?.let { f -> rowFolds[r.id] ?: f.open })
+            }
             s.more?.takeIf { it > 0 }?.let { out += ListItem.More(s.id, it) }
         }
         view.empty?.let { out += ListItem.Empty(it) }
         view.cards.filter { it.end == true }.forEach { out += ListItem.Card(it) }
         return dedupe(out)
+    }
+
+    /** The rows without the subtasks of a parent folded here: the rows after it that are deeper. */
+    private fun unfolded(rows: List<ShellRowView>, rowFolds: Map<String, Boolean>): List<ShellRowView> {
+        if (rowFolds.none { !it.value }) return rows
+        var under: Long? = null
+        return rows.filter { r ->
+            val depth = r.depth ?: 0L
+            val inside = under?.let { depth > it } == true
+            if (!inside) under = if (rowFolds[r.id] == false) depth else null
+            !inside
+        }
     }
 
     /** A section's rows in the order a drag left them, until the view says it (rows it does not name keep their place after). */

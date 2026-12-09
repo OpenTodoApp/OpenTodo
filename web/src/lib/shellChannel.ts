@@ -125,7 +125,7 @@ export function createShellChannel(o: ChannelOptions): ShellChannel {
       sub.scheduled = false
       const data = sub.pending
       sub.pending = null
-      if (!data || (!once && !subs.has(id))) return
+      if (!data || (!once && subs.get(id) !== sub)) return
       const pruned = prune(def!, data, o.schema) as Data
       const text = JSON.stringify(pruned)
       if (text === sub.last) return
@@ -190,7 +190,10 @@ export function createShellChannel(o: ChannelOptions): ShellChannel {
         const problem = e.args ? fits(e.args, m.args) : null
         if (problem) return post(fail(m.id, 'invalid', problem))
         if (m.kind === 'subscribe') {
-          if (subs.has(m.id)) return post(fail(m.id, 'invalid', 'subscription id in use'))
+          // The same id again is the shell sending its subscription again (it does on every `ready`,
+          // which a page can say more than once): the subscription starts over, as on a new page.
+          const again = subs.get(m.id)
+          if (again) { subs.delete(m.id); again.stop() }
           if (subs.size >= MAX_SUBSCRIPTIONS) return post(fail(m.id, 'limit', `more than ${MAX_SUBSCRIPTIONS} subscriptions`))
         }
         return subscribe(m.id, m.name!, m.kind === 'query', m.args)

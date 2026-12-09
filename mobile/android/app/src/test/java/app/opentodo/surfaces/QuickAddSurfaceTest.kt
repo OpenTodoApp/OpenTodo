@@ -153,4 +153,32 @@ class QuickAddSurfaceTest {
         s.open("/")
         assertEquals("Kept", s.value.text)
     }
+
+    @Test fun aSectionsSheetSendsItsSectionAndTheAddButtonsDoesNot() {
+        s.open("/project/home", "section:s-later")
+        assertEquals("section:s-later", queries().last().getJSONObject("args").getString("section"))
+        type("Buy stamps")
+        s.send()
+        assertEquals("section:s-later", intents().last().getJSONObject("args").getJSONObject("line").getString("section"))
+        s.close()
+        s.open("/project/home")
+        type("Water")
+        s.send()
+        assertFalse(intents().last().getJSONObject("args").getJSONObject("line").has("section"))
+    }
+
+    @Test fun thePreviewsColoursAndPlaceholdersAndTheSameAnswerDrawsNothingNew() {
+        s.open("/")
+        type("Call Sam tomorrow 9 p1 #Home")
+        advance(30)
+        answer(queries().last().getString("id"), data("quick-add-en.json"))
+        val p = s.preview!!
+        assertTrue("each span has its colour", p.spans.all { it.color != null })
+        assertEquals(listOf(ShellQuickAddToolId.LABEL), p.placeholders.orEmpty().map { it.tool })
+        val spans = s.spans
+        // The same answer again: the state keeps its values, so nothing redraws.
+        answer(queries().last().getString("id"), data("quick-add-en.json"))
+        assertTrue(p === s.preview)
+        assertTrue(spans === s.spans)
+    }
 }

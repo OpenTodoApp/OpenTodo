@@ -98,14 +98,19 @@ type Vocab struct {
 	// "and repeat every Monday", "every day starting tomorrow".
 	WeekOnWords []string `json:"weekOnWords"`
 	// Latvian ordinal intervals and weekdays directly after a week interval.
-	DottedIntervalCounts   bool     `json:"dottedIntervalCounts"`
-	BareWeekdaysAfterWeeks bool     `json:"bareWeekdaysAfterWeeks"`
-	RepeatWords            []string `json:"repeatWords"`
-	StartWords             []string `json:"startWords"`
-	RemindWords            []string `json:"remindWords"`
-	BeforeWords            []string `json:"beforeWords"`
-	AfterWords             []string `json:"afterWords"`
-	DueTimeWords           []string `json:"dueTimeWords"`
+	DottedIntervalCounts   bool `json:"dottedIntervalCounts"`
+	BareWeekdaysAfterWeeks bool `json:"bareWeekdaysAfterWeeks"`
+	// CardinalMonthDays marks languages where recurring day-of-month rules use bare cardinals
+	// ("chaque 15", "todo dia 15"); MonthDayAfter lists trailing day words ("15-го числа", "15. datumā").
+	CardinalMonthDays bool     `json:"cardinalMonthDays"`
+	MonthDayAfter     []string `json:"monthDayAfter"`
+	recurringOfMonth  []string
+	RepeatWords       []string `json:"repeatWords"`
+	StartWords        []string `json:"startWords"`
+	RemindWords       []string `json:"remindWords"`
+	BeforeWords       []string `json:"beforeWords"`
+	AfterWords        []string `json:"afterWords"`
+	DueTimeWords      []string `json:"dueTimeWords"`
 }
 
 // MonthVocab holds a month's full names and abbreviations.
@@ -130,8 +135,43 @@ var Vocabularies = func() map[string]*Vocab {
 	if err := json.Unmarshal(vocabJSON, &m); err != nil {
 		panic("quickadd: vocab.json: " + err.Error())
 	}
+	for _, v := range m {
+		initRecurringOfMonth(v)
+	}
 	return m
 }()
+
+// initRecurringOfMonth populates v.recurringOfMonth with entries of OfMonthWords
+// that contain one of v.Every as whole words ("of every month", "de chaque mois").
+func initRecurringOfMonth(v *Vocab) {
+	everyWords := make([][]string, 0, len(v.Every))
+	for _, p := range v.Every {
+		if w := strings.Fields(p); len(w) > 0 {
+			everyWords = append(everyWords, w)
+		}
+	}
+	for _, p := range v.OfMonthWords {
+		words := strings.Fields(p)
+		for _, ew := range everyWords {
+			if containsWords(words, ew) {
+				v.recurringOfMonth = append(v.recurringOfMonth, p)
+				break
+			}
+		}
+	}
+}
+
+func containsWords(haystack, needle []string) bool {
+	if len(needle) == 0 || len(needle) > len(haystack) {
+		return false
+	}
+	for i := 0; i+len(needle) <= len(haystack); i++ {
+		if slices.Equal(haystack[i:i+len(needle)], needle) {
+			return true
+		}
+	}
+	return false
+}
 
 // Bundled lists the bundled language codes in the web app's order.
 var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv"}

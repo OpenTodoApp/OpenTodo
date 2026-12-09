@@ -114,7 +114,7 @@ export type ShellSheet = "date" | "move" | "display" | "select" | "win"
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
   ids: string[]
   /** `reschedule`: the day, YYYY-MM-DD. */
@@ -134,6 +134,8 @@ export interface ShellTaskIntent {
   sheet?: ShellSheet
   /** `sheet`: the list the sheet is for (`display`, `select`). */
   view?: string
+  /** `layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names. */
+  layout?: string
 }
 
 /** The `undo` intent: the token an intent's answer gave. */
@@ -166,10 +168,18 @@ export interface ShellRowView {
   priority: number
   depth?: number
   contextual?: boolean
+  fold?: ShellRowFold
   facts: ShellRowFact[]
   actions: ShellRowAction[]
   route: string
   a11y: string
+}
+
+/** A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name while they are (`collapse`) and while they are not (`expand`); its tap sends `fold-row`. */
+export interface ShellRowFold {
+  open: boolean
+  collapse: string
+  expand: string
 }
 
 /** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone. */
@@ -190,6 +200,8 @@ export interface ShellListSection {
   hint?: string
   /** Upcoming's day: the calendar's events of that day while they are shown, drawn above its rows. */
   events?: ShellListEvent[]
+  /** The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`. */
+  add?: string
 }
 
 /** A tile under the list's title (Today at a glance): its kind (`next`, `done`, `late`), label, figure and words; `done` of `total` draws the ring; it opens a route or scrolls to a section. */
@@ -257,6 +269,16 @@ export interface ShellListView {
   strip?: ShellListStripDay[]
   /** false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows. */
   native?: boolean
+  primary?: ShellListButton
+  /** A project's colour, for the dot before its title (native-lists-polish D3). */
+  mark?: string
+}
+
+/** The header's button before its menu (native-lists-polish D1, the Inbox's Process): its label, its icon and the route it opens. */
+export interface ShellListButton {
+  label: string
+  icon?: string
+  route: string
 }
 
 /** A day of Upcoming's week: the section it scrolls to, its short weekday and date, its number of tasks (none: drawn, not offered) and its name for assistive technology. */
@@ -291,6 +313,8 @@ export interface ShellQuickAddLine {
   caret?: number
   route: string
   dismissed?: ShellQuickAddRange[]
+  /** The section the sheet was opened for (native-lists-polish D4): the task goes in it unless the line names another project. */
+  section?: string
 }
 
 /** Words of the line the parse understood, tinted in the field; `kind` is the attribute (due, project, label, priority…). */
@@ -298,6 +322,8 @@ export interface ShellQuickAddSpan {
   start: number
   end: number
   kind: string
+  /** The colour of the span's chip (native-lists-polish D7), which the field tints softly. */
+  color?: string
 }
 
 /** One understood attribute under the field, in the web sheet's order: its words, its field's name for a screen reader, the parts of the line it came from (dismissing adds them to the line's `dismissed`) and the dismiss button's name. */
@@ -350,6 +376,12 @@ export interface ShellQuickAddWords {
   undo: string
 }
 
+/** A dashed chip under the field: the tool it opens and its words. */
+export interface ShellQuickAddPlaceholder {
+  tool: ShellQuickAddToolId
+  label: string
+}
+
 /** The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead. */
 export interface ShellQuickAddPreview {
   parsing: boolean
@@ -360,6 +392,8 @@ export interface ShellQuickAddPreview {
   dates: ShellQuickAddOption[]
   tools: ShellQuickAddTool[]
   words: ShellQuickAddWords
+  /** Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool. */
+  placeholders?: ShellQuickAddPlaceholder[]
 }
 
 /** The `quick-add` intent (native-quick-add D2): adds the line, or each of `lines` (pasted), as the web sheet adds it. With `open`, adds nothing and opens the web sheet with the line instead (More options). */
@@ -492,7 +526,7 @@ export type ShellReminderSchedule = ShellReminder[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -755,6 +789,7 @@ export const SINCE = {
   ShellRowAction: 1,
   ShellRowFact: 1,
   ShellRowView: 1,
+  ShellRowFold: 1,
   ShellListSection: 1,
   ShellListTile: 1,
   ShellListCard: 1,
@@ -762,6 +797,7 @@ export const SINCE = {
   ShellCovered: 1,
   ShellListWords: 1,
   ShellListView: 1,
+  ShellListButton: 1,
   ShellListStripDay: 1,
   ShellListEvent: 1,
   ShellListRef: 1,
@@ -774,6 +810,7 @@ export const SINCE = {
   ShellQuickAddToolId: 1,
   ShellQuickAddTool: 1,
   ShellQuickAddWords: 1,
+  ShellQuickAddPlaceholder: 1,
   ShellQuickAddPreview: 1,
   ShellQuickAdd: 1,
   ShellFrameSetting: 1,
