@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 )
@@ -263,7 +265,7 @@ func patternAt(tokens []token, k int, v *Vocab, ctx *dateCtx) *recPattern {
 	}
 	if un, unit := recUnitAt(tokens, k+skip, v); un > 0 {
 		if count == 0 && unit == "day" && v.CardinalMonthDays {
-			if mn, day, ok := monthDayNumberAt(tokens, k+un, v, ctx, true); ok {
+			if mn, day, ok := monthDayNumberAt(tokens, k+un, v, ctx, true); ok && monthDayEndsAt(tokens, k+un+mn, v, ctx) {
 				return &recPattern{un + mn, dayPattern(day), true}
 			}
 		}
@@ -597,4 +599,18 @@ func ofAMonth(tokens []token, k int, v *Vocab, p *recPattern) *recPattern {
 		return p
 	}
 	return &recPattern{p.n + of + 1, p.text + " of " + monthEN[month], false}
+}
+
+// monthDayEndsAt reports whether "every day <N>" ("cada día 15", "todo dia 15") can end
+// at token k, so that N is a day of the month: the end of the text, a non-word token, a
+// clock "at", "of the month" or "until". "cada día 15 flexiones" stays "every day".
+func monthDayEndsAt(tokens []token, k int, v *Vocab, ctx *dateCtx) bool {
+	if k >= len(tokens) || tokens[k].quoted {
+		return true
+	}
+	if r, _ := utf8.DecodeRuneInString(tokens[k].norm); !unicode.IsLetter(r) {
+		return true
+	}
+	return phraseAt(tokens, k, v.AtWords) > 0 || phraseAt(tokens, k, v.OfMonthWords) > 0 ||
+		anyPhraseAt(tokens, k, ctx, func(w *Vocab) []string { return w.UntilWords }) > 0
 }

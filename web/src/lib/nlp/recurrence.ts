@@ -154,6 +154,19 @@ function monthDayOnAt(tokens: readonly Token[], j: number, v: Vocabulary): numbe
   return phraseAt(tokens, j, v.weekOnWords, `${v.code}:weekon`)
 }
 
+/**
+ * After "every day <N>" ("cada día 15", "todo dia 15"), N is a day of the month only where the
+ * rule can end: the end of the text, a non-word token, a clock "at", "of the month" or "until".
+ * "cada día 15 flexiones" stays "every day" with 15 in the title.
+ */
+function monthDayEndsAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): boolean {
+  const t = tokens[k]
+  if (!t || t.quoted || !/^\p{L}/u.test(t.norm)) return true
+  return phraseAt(tokens, k, v.atWords, `${v.code}:at`) > 0 ||
+    phraseAt(tokens, k, v.ofMonthWords, `${v.code}:ofmonth`) > 0 ||
+    anyPhraseAt(tokens, k, ctx, 'untilWords') > 0
+}
+
 /** Day-of-month tail after a monthly head ("every month on the 15th", "mensuellement le 15", "todo mês no dia 15"). */
 function monthDayTailAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): { n: number; day: number } | null {
   let j = k
@@ -203,7 +216,7 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: Date
   if (unit) {
     if (!count && unit.unit === 'day' && v.cardinalMonthDays) {
       const md = monthDayNumberAt(tokens, k + unit.n, v, ctx, true)
-      if (md) return { n: unit.n + md.n, pattern: dayPattern(md.day), monthly: true }
+      if (md && monthDayEndsAt(tokens, k + unit.n + md.n, v, ctx)) return { n: unit.n + md.n, pattern: dayPattern(md.day), monthly: true }
     }
     const n = (count ? 1 : 0) + unit.n
     const pattern = count && count !== 1 ? `${count} ${unit.unit}s` : unit.unit
