@@ -9,6 +9,7 @@ import { lineageOf } from './lineage'
 import { lineageRows } from './lineageRows'
 import { fromISO, isValidDate } from './nlp/dates'
 import { getDeviceId, mutateMany, mutationTables, setTaskCompleted, updateTask } from './ops'
+import { canEditTask, membershipMap } from './sharing'
 import { has, shell, type ShellWearResult } from './shell'
 import type { Task } from './types'
 
@@ -105,6 +106,8 @@ async function apply(a: Record<string, unknown>, now: number): Promise<boolean> 
   if (typeof a.id !== 'string' || !a.id || a.id.length > 200) return false
   const task = await db.tasks.get(a.id)
   if (!task || task.deleted_at) return false
+  const memberships = await membershipMap()
+  if (!canEditTask(task, memberships)) return false
   if (a.kind === 'habit' || a.kind === 'legacyHabit') return applyHabit(task, a, now)
   if (a.kind === 'uncomplete' || (a.kind === 'legacyEdit' && object(a.patch)?.completed_at === null)) {
     if (task.completed_at != null) await setTaskCompleted(task.id, false)
@@ -120,7 +123,7 @@ async function apply(a: Record<string, unknown>, now: number): Promise<boolean> 
   if (!edit) return false
   if (edit.project_id) {
     const project = await db.projects.get(edit.project_id)
-    if (!project || project.deleted_at || project.archived) return false
+    if (!project || project.deleted_at || project.archived || !canEditTask({ project_id: project.id }, memberships)) return false
   }
   if (edit.workspace_id && !(await db.workspaces.get(edit.workspace_id))) return false
   if (Object.keys(edit).length) await updateTask(task.id, edit)

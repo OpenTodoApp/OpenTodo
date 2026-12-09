@@ -121,3 +121,14 @@ it('changes a project through the same subtree move as a phone edit', async () =
   expect((await db.tasks.get(child))?.project_id).toBe(project)
   expect((await db.outbox.toArray()).filter((op) => op.field === 'project_id').map((op) => op.entityId).sort()).toEqual([id, child].sort())
 })
+
+it('rejects edits from a watch snapshot after the project becomes read-only', async () => {
+  const projectId = await createProject({ name: 'Shared' })
+  const id = await createTask({ title: 'Read only', project_id: projectId })
+  await db.memberships.put({ projectId, role: 'viewer', ownerId: 'owner', members: [] })
+  await db.outbox.clear()
+  phone({ kind: 'edit', id, title: 'Changed', fields: ['title'] })
+  expect(await applyPendingWearAction(() => false)).toEqual({ id: request, status: 'rejected' })
+  expect((await db.tasks.get(id))?.title).toBe('Read only')
+  expect(await db.outbox.count()).toBe(0)
+})

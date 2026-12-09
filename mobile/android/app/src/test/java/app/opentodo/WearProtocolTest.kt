@@ -56,7 +56,7 @@ class WearProtocolTest {
 
     @Test fun preUpgradeRequestsAreForwardedToTheEngine() {
         val patch = """{"completed_at":null}"""
-        val action = org.json.JSONObject(legacyWearAction("t1", patch, false))
+        val action = org.json.JSONObject(requireNotNull(legacyWearAction("t1", patch, false)))
         assertEquals("legacyEdit", action.getString("kind"))
         assertEquals("t1", action.getString("id"))
         assertTrue(action.getJSONObject("patch").isNull("completed_at"))
