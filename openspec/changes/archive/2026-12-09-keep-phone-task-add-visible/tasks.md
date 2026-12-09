@@ -6,4 +6,4 @@
 
 ## 2. Review
 
-- [ ] Review the revised local demo before updating the pull request.
+- [x] Review the revised local demo before updating the pull request.

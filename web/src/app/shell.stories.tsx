@@ -73,7 +73,7 @@ export const LargestText: StoryObj = {
   render: () => <Viewport><Shell user={storyUser} onLogout={noop} /></Viewport>,
 }
 
-/** Below 768 px while the list scrolls down (phone-v2 D6): the tab bar as 40 px of icons, the add button slid out. */
+/** Below 768 px while the list scrolls down (phone-v2 D6): the tab bar as 40 px of icons, with Add task beside it. */
 const minimisedSeed = withSeed(async () => { await seedInbox(); forceMinimisedForStory(true) })
 export const PhoneScrolling: StoryObj = {
   ...minimisedSeed,
