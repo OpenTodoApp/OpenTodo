@@ -13,7 +13,7 @@ The OpenTodo app for Android opens your own OpenTodo server, like the [installed
 
 ## Wear OS companion
 
-Install the matching phone and watch builds. The watch reads the phone’s snapshot and queues task and habit changes while disconnected. After reconnection the phone acknowledges each request once it is in its persistent background queue.
+Install the matching phone and watch builds. The watch reads the phone’s snapshot and queues task and habit changes while disconnected. After reconnection the phone acknowledges each request once it is in its persistent background queue. Task edits, reopens, and habit changes need a server that serves the matching web app. The signed-in phone engine saves them locally, and ordinary sync sends them to the server.
 
 The Wear-enabled builds use the Google Play services Wearable client under the [Android SDK licence](https://developer.android.com/studio/terms). The standard GitHub and F-Droid phone releases exclude it. Public distribution of the Wear-enabled binaries requires a project licensing decision.
 

@@ -36,37 +36,30 @@ class WearProtocolTest {
         assertEquals("09:30", edit.dueTime)
         assertEquals("p1", edit.projectId)
         assertEquals(listOf("l1", "l2"), edit.labelIds)
-        val patch = org.json.JSONObject(WearProtocol.editPatchJson(edit))
-        assertEquals("Buy oat milk", patch.getString("title"))
-        assertEquals(2, patch.getInt("priority"))
-        assertEquals("2026-12-07", patch.getJSONObject("due").getString("date"))
-        assertEquals("09:30", patch.getJSONObject("due").getString("time"))
-        assertEquals("p1", patch.getString("project_id"))
-        assertEquals(2, patch.getJSONArray("labels").length())
-
-        val inboxEdit = WearProtocol.Action.Edit(
-            taskId = "t2",
-            title = "Inbox item",
-            priority = 4,
-            dueDate = null,
-            projectId = null,
-            workspaceId = "w1",
-            labelIds = emptyList(),
-        )
-        val inboxPatch = org.json.JSONObject(WearProtocol.editPatchJson(inboxEdit))
-        assertTrue(inboxPatch.isNull("due"))
-        assertTrue(inboxPatch.isNull("project_id"))
-        assertEquals("w1", inboxPatch.getString("workspace_id"))
-        assertTrue(org.json.JSONObject(WearProtocol.uncompletePatchJson()).isNull("completed_at"))
         assertEquals(WearProtocol.Action.Refresh, WearProtocol.parseAction("""{"kind":"refresh"}"""))
     }
 
     @Test fun renameFromPartialSnapshotPreservesUnseenFields() {
         val raw = """{"kind":"edit","id":"t1","title":"New title","dueDate":null,"projectId":null,"labels":[],"priority":4,"fields":["title"]}"""
         val edit = WearProtocol.parseAction(raw) as WearProtocol.Action.Edit
-        val patch = org.json.JSONObject(WearProtocol.editPatchJson(edit))
-        assertEquals(setOf("title"), patch.keys().asSequence().toSet())
-        assertEquals("New title", patch.getString("title"))
+        assertEquals(setOf("title"), edit.changedFields)
+        assertEquals("New title", edit.title)
+    }
+
+    @Test fun theWorkerRequiresAReceiptForItsOwnRequest() {
+        val id = java.util.UUID.fromString("07767ca5-c252-4b79-862c-fce47c317850")
+        assertNull(wearActionResult(null, id))
+        assertNull(wearActionResult("""{"added":[]}""", id))
+        assertNull(wearActionResult("""{"wear":{"id":"other","status":"applied"}}""", id))
+        assertEquals("applied", wearActionResult("""{"wear":{"id":"$id","status":"applied"}}""", id))
+    }
+
+    @Test fun preUpgradeRequestsAreForwardedToTheEngine() {
+        val patch = """{"completed_at":null}"""
+        val action = org.json.JSONObject(legacyWearAction("t1", patch, false))
+        assertEquals("legacyEdit", action.getString("kind"))
+        assertEquals("t1", action.getString("id"))
+        assertTrue(action.getJSONObject("patch").isNull("completed_at"))
     }
 
     @Test fun rejectsInvalidOrEmptyPayloads() {

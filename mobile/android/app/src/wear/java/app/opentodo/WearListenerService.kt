@@ -12,8 +12,9 @@ class WearListenerService : WearableListenerService() {
     override fun onRequest(nodeId: String, path: String, data: ByteArray): Task<ByteArray> = Tasks.call(requests) {
         val prefix = WearProtocol.PATH_ACTION + "/"
         val id = if (path.startsWith(prefix)) runCatching { java.util.UUID.fromString(path.removePrefix(prefix)) }.getOrNull() else null
-        val action = WearProtocol.parseAction(data.toString(Charsets.UTF_8))
-        if (id != null && action != null && HiddenRun.receiveWearAction(this, id, action)) byteArrayOf(1) else byteArrayOf(0)
+        val raw = data.toString(Charsets.UTF_8)
+        val action = WearProtocol.parseAction(raw)
+        if (id != null && action != null && HiddenRun.receiveWearAction(this, id, action, raw)) byteArrayOf(1) else byteArrayOf(0)
     }
 
     override fun onDestroy() {

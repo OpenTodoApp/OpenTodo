@@ -21,7 +21,7 @@ import { pauseSession, resumeSession } from './focus/session'
 import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
 import type { Span } from './nlp'
-import { has } from './shell'
+import { has, type ShellWearResult } from './shell'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
@@ -35,11 +35,13 @@ export type ShellUrlAction =
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
   | { kind: 'add'; text: string; id?: string; workspace?: string; project?: string }
   | { kind: 'focus'; action: FocusAction }
+  | { kind: 'wear' }
   | null
 
 /** Reads the action a shell put in the address, or null. */
 export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   const p = new URLSearchParams(search)
+  if (p.get('wearAction') === '1') return { kind: 'wear' }
   const id = p.get('reminder')
   const action = p.get('action')
   if (id && (action === 'snooze' || action === 'dismiss' || action === 'done')) {
@@ -188,7 +190,12 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+let wear: ShellWearResult | undefined
+resettable('shellActions', () => { added = []; wear = undefined; stopped = false })
+
+export function wearActionSaved(): ShellWearResult | undefined {
+  return wear
+}
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -236,7 +243,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   const action = shellUrlAction(loc.search, loc.pathname)
   if (!action) return null
   const p = new URLSearchParams(loc.search)
-  for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
+  for (const k of ['reminder', 'action', 'add', 'complete', 'wearAction']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
   if (action.kind === 'add') for (const key of ['id', 'workspace', 'project']) p.delete(key)
   const query = p.toString()
@@ -257,6 +264,14 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
         return ok
+      })
+    }
+  }
+  else if (action.kind === 'wear') {
+    if (has('background') && has('wear-action')) {
+      await counted(async () => {
+        wear = await (await import('./shellWearAction')).applyPendingWearAction(() => stopped).catch(() => undefined)
+        return wear !== undefined
       })
     }
   }

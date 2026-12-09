@@ -4,7 +4,7 @@
     "ShellCapability": {
       "description": "A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called.",
       "type": "string",
-      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back"],
+      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back", "wear-action"],
       "x-since": 0
     },
     "ShellPermission": {
