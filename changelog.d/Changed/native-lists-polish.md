@@ -5,3 +5,4 @@
   - **The ••• menu:** Display options and a project's other layouts.
   - **Quick add:** each understood word is tinted in its chip's colour, and the dashed Project and Label chips are there.
   - **Tab bar:** at large text sizes all tab names share one size.
+  - **Fixes:** the Inbox no longer stays the web list after a restart or a text-size change, and the quick-add sheet opens together with the keyboard.

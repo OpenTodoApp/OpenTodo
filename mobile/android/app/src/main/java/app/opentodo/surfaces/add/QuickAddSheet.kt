@@ -28,6 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,11 +97,18 @@ fun QuickAddSheet(s: QuickAddSurface) {
     val words by remember(s) { derivedStateOf { s.preview?.words } }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    // The sheet shows with the keyboard, not two frames before it (OnePlus 6: it sat at the bottom,
+    // then jumped); without a keyboard (a hardware one) it shows after [KEYBOARD_WAIT_MS].
+    val imeUp = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    var waited by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         focus.requestFocus()
         keyboard?.show()
+        kotlinx.coroutines.delay(KEYBOARD_WAIT_MS)
+        waited = true
     }
-    Sheet(onDismiss = { s.close() }) {
+    val shows = imeUp || waited
+    Sheet(onDismiss = { s.close() }, Modifier.graphicsLayer { alpha = if (shows) 1f else 0f }) {
         Column(Modifier.fillMaxWidth()) {
             s.toast?.let { t ->
                 // Each add's toast has its own time: the same "Added" twice is two toasts.
@@ -355,5 +368,7 @@ private val CHIP_GLYPHS = mapOf(
 )
 
 /** Test tags of the sheet's field and send button. */
+/** How long the sheet waits for the keyboard before it shows without one. */
+const val KEYBOARD_WAIT_MS = 250L
 const val FIELD = "quick-add-field"
 const val SEND = "quick-add-send"

@@ -266,6 +266,24 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, Gboard 18.6, gesture navig
 | Encrypted, locked account | Not run: the test account is not encrypted. `FrameTest` covers a locked answer opening the web sheet. |
 | + right after the web sheet closed | Once, a + about 1.5 s after closing the web sheet opened the web sheet again; not reproduced in two more tries. Watched in the owner's use. OnePlus 6 |
 
+### `native-lists-polish` 3.1: the lists' and the sheet's polish (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from the same commit, on 2026-12-09. The account is the seeded one, plus an Inbox of 217 tasks and the projects "Prova nativa", "Altro" and "Casa". Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+
+| Row | Result · device |
+| --- | --- |
+| Inbox's Process | Pass: Process beside •••, the triage opens. After the activity was recreated (a text-size change, sometimes a cold start) the Inbox stayed the web list, on every tab switch (fixed: the shell sends its subscriptions again on each `ready`, which the page also says once its tasks load; the web app answered the Inbox's "subscription id in use" and the list took the failure for an older server. A subscription sent again now starts over, on both shells. This was also the "Upgrade over an older build" row of `native-lists-android`). The icon-only Process at 200% and an empty Inbox were not reached. OnePlus 6 |
+| Subtask fold | Pass: folds and opens at once; the web list in the app shows the same fold. The laptop's browser keeps its own, as for sections: a fold is this device's state on the web too. OnePlus 6 |
+| Project's dot and line | Pass: the dot in the project's colour and "17% done". Members not reached (one user). OnePlus 6 |
+| Section's "+" | Pass: the task lands in the section; `#Altro` lands in Altro with no section; the green + adds with no section. OnePlus 6 |
+| Display options and layouts | Pass: Display options changes the native list; Board, Timeline and Calendar change the layout in the app. The laptop keeps its own layout, as the web does (`saveViewMode`, this device's). OnePlus 6 |
+| Tab bar at 200% | Pass: four labels of one size, none cut. OnePlus 6 |
+| Tint and placeholders | Pass with "tomorrow": date violet, priority orange, project slate, in light and dark; dashed Project and Label open their tools. "domani" stays plain: the account's quick-add languages are English only. OnePlus 6 |
+| Frames per keystroke | 91 frames for 21 keys typed by `adb shell input` (about 4.3, as before), 64 janky with High input latency on all 91. `gfxinfo` counts the window's frames, the cursor's blink and adb's input included, not the field's redraws, so it does not measure D8; `QuickAddSurfaceTest` checks that an unchanged answer writes nothing. OnePlus 6 |
+| Opening and sending | Pass: the green button sends (on the server). The sheet sat at the bottom for two frames before the keyboard came, then jumped (fixed: the sheet shows with the keyboard, or after 250 ms without one). OnePlus 6 |
+| The launch's picture | Once, after an ignored "Reload to update" and a forced restart, the launch's picture of the Inbox stayed over the page for minutes while the app moved underneath (the bar worked, the page took no touch); back from the background it was gone. Not reproduced on a second cold start (fixed as far as the frame can tell: the picture's 6 s limit no longer runs on the page's view, waiting for the web view to draw gives up after 1 s, and a page on another screen than the picture ends it). OnePlus 6 |
+| First tap | Twice, the first tap after a project opened did nothing (the chevron, a section's "+"). Not yet reproduced; watched in the next round. OnePlus 6 |
+
 ### Both phones (the apps and the installed web app)
 
 | Change · task | What to do | Needs | Time | Result · device |

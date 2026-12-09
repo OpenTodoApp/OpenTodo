@@ -23,10 +23,10 @@
 
 ## 3. Measure and check
 
-- [ ] 3.1 Device check rows in `mobile/AUDIT.md`:
+- [x] 3.1 Device check rows in `mobile/AUDIT.md`:
   - each item of the proposal on the OnePlus 6;
   - frames per keystroke in the sheet (`gfxinfo`).
 
-  Verified by each row's result.
+  Verified by each row's result. The round's fixes: a subscription the shell sends again starts over in the web channel (`shellChannel.test.ts`); the launch's picture cannot outlive a page on another screen (`FrameTest`); the sheet shows with the keyboard.
 - [x] 3.2 `docs/android-app.md` and changelog fragment `changelog.d/Changed/native-lists-polish.md`. Verified by `make docs-check`.
 - [x] 3.3 `npm test`, `npm run build`, `make android`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
