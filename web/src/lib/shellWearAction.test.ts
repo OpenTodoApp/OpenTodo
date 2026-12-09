@@ -132,3 +132,17 @@ it('rejects edits from a watch snapshot after the project becomes read-only', as
   expect((await db.tasks.get(id))?.title).toBe('Read only')
   expect(await db.outbox.count()).toBe(0)
 })
+
+it('uses the receipt day for a legacy habit tap that carried no date', async () => {
+  const date = addDaysISO(logicalToday(), -1)
+  const habit = await createHabit({ title: 'Walk yesterday', rule: 'every day', tiny: '', anchor: '', part: null })
+  await updateTask(habit!.id, { due: { date }, created_at: Date.now() - 3 * 86_400_000 })
+  phone({ kind: 'habit', id: habit!.id, checked: true })
+  window.opentodoShell!.wearAction = async () => JSON.stringify({
+    id: request, action: JSON.stringify({ kind: 'habit', id: habit!.id, checked: true }),
+    receivedAt: new Date(`${date}T12:00:00`).getTime(),
+  })
+  expect(await applyPendingWearAction(() => false)).toEqual({ id: request, status: 'applied' })
+  const record = (await db.tasks.toArray()).find((task) => task.series_id === habit!.id && task.completed_at != null)
+  expect(record?.due?.date).toBe(date)
+})

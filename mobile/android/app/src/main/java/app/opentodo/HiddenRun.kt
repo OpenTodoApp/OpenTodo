@@ -55,7 +55,10 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val wearAction = inputData.getString(WEAR_ACTION) ?: legacyWearAction(
             inputData.getString("wearPatchId"), inputData.getString("wearPatchJson"), inputData.getBoolean("wearHabit", false),
         )
-        val wearRequest = wearAction?.let { JSONObject().put("id", id.toString()).put("action", it).toString() }
+        val wearRequest = wearAction?.let {
+            JSONObject().put("id", id.toString()).put("action", it)
+                .put("receivedAt", inputData.getLong(WEAR_RECEIVED_AT, 0)).toString()
+        }
         // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
         // chain that finds the queue empty has nothing to do.
         val path = if (wearRequest != null) WEAR_PATH
@@ -153,6 +156,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
         const val WEAR_ACTION = "wearAction"
+        const val WEAR_RECEIVED_AT = "wearReceivedAt"
         private const val WEAR_PATH = "/?wearAction=1"
         private const val SYNC_CHANNEL = "sync"
         private const val SYNC_NOTIFICATION = 7301
@@ -214,7 +218,7 @@ object HiddenRun {
                 "wearWorkspace" to action.workspaceId, "wearProject" to action.projectId,
             )
             is WearProtocol.Action.Edit, is WearProtocol.Action.Uncomplete, is WearProtocol.Action.Habit ->
-                workDataOf(HiddenRunWorker.WEAR_ACTION to raw)
+                workDataOf(HiddenRunWorker.WEAR_ACTION to raw, HiddenRunWorker.WEAR_RECEIVED_AT to System.currentTimeMillis())
             is WearProtocol.Action.Complete -> {
                 val entry = action.date?.let { "${action.taskId}@$it" } ?: action.taskId
                 workDataOf("path" to "/?complete=" + URLEncoder.encode(entry, "UTF-8"))

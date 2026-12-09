@@ -72,12 +72,12 @@ function taskEdit(a: Record<string, unknown>): TaskEdit | null {
   return edit
 }
 
-async function applyHabit(task: Task, a: Record<string, unknown>, now: number): Promise<boolean> {
+async function applyHabit(task: Task, a: Record<string, unknown>, now: number, receivedAt: number): Promise<boolean> {
   if (!isOpenHabit(task)) return false
   const old = a.kind === 'legacyHabit' ? object(a.patch) : null
   if (a.kind === 'legacyHabit' && !old) return false
   const today = logicalToday(undefined, now)
-  const date = (old ? old.date : a.date) ?? today
+  const date = (old ? old.date : a.date) ?? logicalToday(undefined, receivedAt)
   if (!day(date) || date > today) return false
   const amount = old ? old.set_amount : a.amount
   if (amount != null && (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0)) return false
@@ -102,13 +102,13 @@ async function applyHabit(task: Task, a: Record<string, unknown>, now: number): 
   return true
 }
 
-async function apply(a: Record<string, unknown>, now: number): Promise<boolean> {
+async function apply(a: Record<string, unknown>, now: number, receivedAt: number): Promise<boolean> {
   if (typeof a.id !== 'string' || !a.id || a.id.length > 200) return false
   const task = await db.tasks.get(a.id)
   if (!task || task.deleted_at) return false
   const memberships = await membershipMap()
   if (!canEditTask(task, memberships)) return false
-  if (a.kind === 'habit' || a.kind === 'legacyHabit') return applyHabit(task, a, now)
+  if (a.kind === 'habit' || a.kind === 'legacyHabit') return applyHabit(task, a, now, receivedAt)
   if (a.kind === 'uncomplete' || (a.kind === 'legacyEdit' && object(a.patch)?.completed_at === null)) {
     if (task.completed_at != null) await setTaskCompleted(task.id, false)
     return true
@@ -152,7 +152,10 @@ export async function applyPendingWearAction(stopped: () => boolean): Promise<Sh
     if (stopped() || localEpoch() !== epoch || locked()) return undefined
     const receipts = await getMeta<string[]>(receiptsKey, [])
     if (receipts.includes(id)) return 'applied'
-    if (!(await apply(action, Date.now()))) return 'rejected'
+    const now = Date.now()
+    const received = pending?.receivedAt
+    const receivedAt = typeof received === 'number' && received > 0 && received <= now ? received : now
+    if (!(await apply(action, now, receivedAt))) return 'rejected'
     await setMeta(receiptsKey, [...receipts.slice(1 - receiptLimit), id])
     return 'applied'
   })
