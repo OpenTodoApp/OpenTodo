@@ -53,6 +53,9 @@ type commentInput struct {
 	Body     *string         `json:"body"`
 	ParentID json.RawMessage `json:"parent_id"`
 	Mentions *[]string       `json:"mentions"`
+	// Visibility is "" (an internal note on a desk request) or "public" (a
+	// reply its requester sees), written once at creation (desk-forms D6).
+	Visibility *string `json:"visibility"`
 }
 
 func readCommentInput(r *http.Request, allowParent bool) (commentInput, string) {
@@ -72,6 +75,11 @@ func readCommentInput(r *http.Request, allowParent bool) (commentInput, string) 
 			err = json.Unmarshal(v, in.Mentions)
 		case k == "parent_id" && allowParent:
 			in.ParentID = v
+		case k == "visibility" && allowParent:
+			in.Visibility = new(string)
+			if err = json.Unmarshal(v, in.Visibility); err == nil && *in.Visibility != "" && *in.Visibility != opsync.CommentPublic {
+				return in, `comment.visibility must be "" or "public"`
+			}
 		default:
 			return in, fmt.Sprintf("comment.%s cannot be set here", k)
 		}
@@ -131,6 +139,9 @@ func (s *Server) handleCreateComment(w http.ResponseWriter, r *http.Request) {
 		"task_id": json.RawMessage(opsync.QuoteJSON(taskID)), "author_id": json.RawMessage(opsync.QuoteJSON(uid)),
 		"body": b, "parent_id": parent, "mentions": m, "created_at": json.RawMessage(strconv.FormatInt(now, 10)),
 		"edited_at": json.RawMessage("null"), "deleted_at": json.RawMessage("null"),
+	}
+	if in.Visibility != nil {
+		body["visibility"] = mustJSON(*in.Visibility)
 	}
 	s.writeComment(w, r, id, body, http.StatusCreated)
 }

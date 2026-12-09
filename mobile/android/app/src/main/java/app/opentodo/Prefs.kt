@@ -83,6 +83,15 @@ class Prefs(context: Context) {
         get() = p.getString("frameColdCounts", null)
         set(v) = p.edit().apply { if (v == null) remove("frameColdCounts") else putString("frameColdCounts", v) }.apply()
 
+    /** The route of the cold-start picture, and its day when it is Today's. */
+    var frameColdRoute: String?
+        get() = p.getString("frameColdRoute", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdRoute") else putString("frameColdRoute", v) }.apply()
+
+    var frameColdDay: String?
+        get() = p.getString("frameColdDay", null)
+        set(v) = p.edit().apply { if (v == null) remove("frameColdDay") else putString("frameColdDay", v) }.apply()
+
     /** The running session's Pause/Resume token (Focus.EXTRA_TOKEN); none outside a session. */
     var focusToken: String?
         get() = p.getString("focusToken", null)
@@ -111,6 +120,17 @@ class Prefs(context: Context) {
 
     /** Every Project widget's choice (WidgetStore.clear: signing out). */
     fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()
+
+    /** Per-widget theme override (android-widget-theme): system (default), light, or dark. */
+    fun widgetTheme(widgetId: Int): WidgetTheme = WidgetTheme.parse(p.getString("widgetTheme:$widgetId", null))
+
+    fun setWidgetTheme(widgetId: Int, theme: WidgetTheme) =
+        p.edit().apply {
+            if (theme == WidgetTheme.SYSTEM) remove("widgetTheme:$widgetId") else putString("widgetTheme:$widgetId", theme.wire)
+        }.apply()
+
+    /** Every widget's theme override (WidgetStore.clear). */
+    fun clearWidgetThemes() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetTheme:") }.forEach { remove(it) } }.apply()
 
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()

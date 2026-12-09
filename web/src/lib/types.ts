@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry']
 
 export interface Op {
   id: string
@@ -363,6 +363,56 @@ export interface Objective extends ObjectiveFields {
   _e2ee?: RowEncryption
 }
 
+export interface Goal extends GoalFields {
+  id: string
+  title: string
+  start_date: string | null
+  target_date: string | null
+  parent_id: string | null
+  counts_towards_parent: boolean
+  pinned_to_today: boolean
+  color: string
+  icon: string | null
+  metric_kind: string
+  metric_start: number | null
+  metric_target: number | null
+  metric_unit: string
+  metric_direction: string
+  metric_window_weeks: number
+  done_at: number
+  position: number
+  created_at: number
+  deleted_at: number | null
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+export interface GoalLink extends GoalLinkFields {
+  id: string
+  goal_id: string
+  target_kind: string
+  target_id: string
+  weight: number
+  position: number
+  created_at: number
+  deleted_at: number | null
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+export interface GoalMetricEntry extends GoalMetricEntryFields {
+  id: string
+  goal_id: string
+  date: string | null
+  value: number
+  note: string
+  position: number
+  created_at: number
+  deleted_at: number | null
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
 /**
  * One fact the user asked the assistant to remember (OpenSpec change
  * `assistant-memory`): personal, at most 20 live, sent with every assistant
@@ -541,8 +591,8 @@ export const SORT_DIR_OPTIONS: readonly SortDir[] = ['asc', 'desc']
 export type ViewLayout = 'list' | 'board'
 export const VIEW_LAYOUTS: readonly ViewLayout[] = ['list', 'board']
 /** What a row can show beside its title (views-and-display D3), in the display panel's order. */
-export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy'
-export const ROW_PROPERTIES: readonly RowProperty[] = ['date', 'project', 'labels', 'estimate', 'assignee', 'deadline', 'start', 'origin', 'energy']
+export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes'
+export const ROW_PROPERTIES: readonly RowProperty[] = ['date', 'project', 'labels', 'estimate', 'assignee', 'deadline', 'start', 'origin', 'energy', 'notes']
 
 /**
  * A saved view (OpenSpec `custom-views`): a filter query plus presentation options.
@@ -2104,6 +2154,7 @@ export const AUDIT_EVENT_NAMES = [
   'calendar_feed.created', 'calendar_feed.rotated', 'calendar_feed.revoked',
   'email_inbox.created', 'email_inbox.rotated', 'email_inbox.updated',
   'issue_connection.created', 'issue_connection.updated', 'issue_connection.deleted',
+  'agent_connection.created', 'agent_connection.updated', 'agent_connection.deleted', 'agent_delegation.closed',
   'notification_channel.created', 'notification_channel.updated', 'notification_channel.deleted',
   'invitation.created', 'invitation.accepted', 'invitation.revoked',
   'project_invite.created', 'project_invite.revoked', 'project_invite.accepted',
@@ -2131,6 +2182,7 @@ export const AUDIT_EVENT_NAMES = [
   'project.member_added', 'project.grant_added', 'project.grant_changed', 'project.grant_removed',
   'workspace_invite.created', 'workspace_invite.accepted', 'workspace_invite.revoked',
   'member_invitation.created', 'member_invitation.accepted', 'member_invitation.declined', 'member_invitation.cancelled',
+  'agent.created', 'agent.renamed', 'agent.disabled', 'agent.reactivated', 'agent.deleted',
   'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
@@ -2320,8 +2372,32 @@ export interface ProjectMember {
   role: ProjectRole
   /** Profile picture version, absent or 0 without one (settings-refresh D10). */
   avatarVersion?: number
+  /** Present and equal to 'agent' for dedicated agent accounts (agent-accounts). */
+  kind?: 'agent'
   /** The groups the role comes from (workspaces); empty or absent for a direct grant alone. */
   via?: { id: string; name?: string }[]
+}
+
+/** A human-owned, non-interactive agent account (OpenSpec change agent-accounts). */
+export interface AgentAccount {
+  id: string
+  name: string
+  kind: 'agent'
+  ownerId: string
+  createdAt: number
+  disabledAt?: number
+}
+
+/** An agent account's A2A connection as the API shows it: whether a credential is set, never the credential. */
+export interface A2AConnection {
+  connected: boolean
+  card_url?: string
+  endpoint_url?: string
+  enabled: boolean
+  credential_set: boolean
+  last_ok_at?: number
+  last_error?: string
+  open_delegations: number
 }
 
 /**

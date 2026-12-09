@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Phone navigation
-Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcoming in the user's primary destination order (`appearance-preferences` "Primary destination order"), then Search. With no stored order that is Inbox, Today, Upcoming and Search. Search is not a destination and SHALL stay last, and the bar SHALL NOT gain further destinations. The phone drawer opens from the shell bar's menu button (see "Phone drawer"). The bar SHALL float as a rounded capsule inset from the sides and above the bottom safe area, with the content scrolling on under it. The bar SHALL mark the current tab in the strong text tone on a pill rather than in the accent, and a round add button beside the bar's end, at its height, SHALL open quick add as a bottom sheet with the keyboard up; where the button is not offered the bar SHALL take its place. The bar and the button SHALL hide while a sheet is open and on the task page, which has its own bar with Back and the task's menu; the next and previous task are items of that menu. Tabs SHALL be at least 48 px tall and SHALL respect the bottom safe area. Every list SHALL reserve the bar's and the button's footprint under its last row, so neither covers a row or its metadata at the end of the list. On task screens that offer Add task, the bar SHALL keep its full size and visible labels while the content scrolls, and Add task SHALL stay visible and operable beside it. On other screens, scrolling down by more than 24 px SHALL minimise the bar to its icons. On Notes, New note SHALL slide out and the bar SHALL take up its space. On any scroll up, at the end of the content, or 600 ms after scrolling stops, the bar SHALL return to its full size and New note SHALL return where offered. When the system requests reduced motion the bar and the button SHALL stay in place at all times. The Inbox and Today tabs SHALL show their open counts, the numbers the drawer shows, on the tab's icon, hidden at zero and on the current tab, whose screen already shows its tasks, and the count SHALL be part of the tab's accessible name while it shows. The content scrolling under the bar SHALL fade into the page's background behind it, so a row's text does not show through the bar. A hold on the Today tab SHALL open the first open task due today at a time still ahead (Today itself when there is none), and a hold on the Inbox tab SHALL open the Inbox with quick add open; a tap keeps its meaning. This is presentation only; every action behind the bar and the button is the same local operation offline.
+Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcoming in the user's primary destination order (`appearance-preferences` "Primary destination order"), then Search. With no stored order that is Inbox, Today, Upcoming and Search. Search is not a destination and SHALL stay last, and the bar SHALL NOT gain further destinations. The phone drawer opens from the shell bar's menu button (see "Phone drawer"). The bar SHALL float as a rounded capsule inset from the sides and above the bottom safe area, with the content scrolling on under it. The bar SHALL mark the current tab in the strong text tone on a pill rather than in the accent, and a round add button beside the bar's end, at its height, SHALL open quick add as a bottom sheet with the keyboard up; where the button is not offered the bar SHALL take its place. The bar and the button SHALL hide while a sheet is open and on the task page, which has its own bar with Back and the task's menu; the next and previous task are items of that menu. Tabs SHALL be at least 48 px tall and SHALL respect the bottom safe area. Every list SHALL reserve the bar's and the button's footprint under its last row, so neither covers a row or its metadata at the end of the list. While the content scrolls down by more than 24 px the bar SHALL minimise to its icons; on any scroll up, at the end of the content, or 600 ms after scrolling stops, the bar SHALL return to full size. Wherever the add button is offered, the bar SHALL reserve its place and the button SHALL stay in the same position, visible and operable throughout the scroll. In Notes the button starts a note. When the system requests reduced motion the bar and the button SHALL stay in place at all times. The Inbox and Today tabs SHALL show their open counts, the numbers the drawer shows, on the tab's icon, hidden at zero and on the current tab, whose screen already shows its tasks, and the count SHALL be part of the tab's accessible name while it shows. The content scrolling under the bar SHALL fade into the page's background behind it, so a row's text does not show through the bar. A hold on the Today tab SHALL open the first open task due today at a time still ahead (Today itself when there is none), and a hold on the Inbox tab SHALL open the Inbox with quick add open; a tap keeps its meaning. This is presentation only; every action behind the bar and the button is the same local operation offline.
 
 #### Scenario: Two taps to any primary view
 - **WHEN** the user is in a project on a phone and taps Today in the bar
@@ -24,9 +24,8 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 - **THEN** the last row's title and metadata are fully visible above the tab bar and the add button, and nothing is under either
 
 #### Scenario: The bar minimises while reading
-
-- **WHEN** the user scrolls a long Notes list down by 100 px on a phone without reduced motion
-- **THEN** the bar shows only its icons, New note slides off screen, and a scroll up restores the bar and New note
+- **WHEN** the user scrolls a long list down by 100 px on a phone without reduced motion
+- **THEN** the tab bar shows only its icons at a smaller height and the add button stays visible and operable where offered, and a scroll up of any distance restores the full tab bar
 
 #### Scenario: Reduced motion keeps the bar
 - **WHEN** reduced motion is requested and the user scrolls a long list down
@@ -48,11 +47,6 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 - **WHEN** Today is open on a phone with five open tasks in the Inbox and three for today
 - **THEN** the Inbox tab shows 5 and the Today tab shows no count
 
-#### Scenario: The task bar stays constant while reading
-- **WHEN** the user scrolls a long task list that offers Add task down by 100 px on a phone without reduced motion
-- **THEN** the tab bar keeps its height, its width and its labels, and Add task stays visible in the same corner
-
-#### Scenario: Tap Add task after scrolling
-
-- **WHEN** the user taps Add task beside the full bar after scrolling down a task list
-- **THEN** the Quick Add sheet opens with its field focused and the list defaults
+#### Scenario: Add during scroll on task and Notes screens
+- **WHEN** the person taps the add button beside the compact bar
+- **THEN** it opens Quick Add with the list defaults on a task screen, or starts a note on Notes

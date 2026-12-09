@@ -1,0 +1,1 @@
+- **Latvian quick add.** Parse Latvian dates, times, repeats, reminders and deadlines while keeping your existing interface language. Select Latviešu under Settings → Capture → Quick add, or use Latvian in your browser’s language preferences.

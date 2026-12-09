@@ -1,11 +1,9 @@
 ## Why
 
-Phone task lists hide their tab labels as the user scrolls down (#2215). The floating Add task button disappears with the labels. Keeping the full bar visible gives the user stable targets for navigation and capture.
+The floating add button disappears while a phone list scrolls (#2215). Keeping it beside the compact tab bar leaves quick capture one tap away.
 
 ## What changes
 
-- Keep the full tab bar and Add task in place while scrolling on phone task screens that already offer Add task.
-- Keep the tab labels visible and use the existing Quick Add sheet.
-- Preserve the current collapse behaviour on Notes and screens without Add task.
-
-This follows up the shipped `phone-modern-look` change. No new roadmap entry, dependency, or preference is needed.
+- Keep the tab bar's existing scroll compaction on all phone screens.
+- Wherever the shell offers an add button, keep it visible and operable beside the compact bar. It opens Quick Add on task screens and starts a note in Notes.
+- Apply the same rule to the Android native bar and the web-rendered bar.

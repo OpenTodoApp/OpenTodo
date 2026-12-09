@@ -17,6 +17,7 @@ beforeEach(async () => {
   resetDeviceId()
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.removeAttribute('data-accent')
+  document.documentElement.removeAttribute('data-priority-circles-outline')
   document.documentElement.removeAttribute('style')
   localStorage.clear()
 })
@@ -25,6 +26,27 @@ const root = () => document.documentElement
 const tile = (id: string) => document.querySelector<HTMLButtonElement>(`[data-theme-tile="${id}"]`)!
 
 describe('Appearance panel', () => {
+  it('defaults to Filled and switches the synced priority circles by keyboard', async () => {
+    const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
+    const group = r.container.querySelector('[data-testid="appearance-priority-circles"]')!
+    const [filled, outline] = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+    expect(filled.getAttribute('aria-checked')).toBe('true')
+    expect(root().hasAttribute('data-priority-circles-outline')).toBe(false)
+
+    filled.focus()
+    await key(filled, 'ArrowRight')
+    await waitFor(() => outline.getAttribute('aria-checked') === 'true', 'outline selected')
+    expect(document.activeElement).toBe(outline)
+    expect(root().hasAttribute('data-priority-circles-outline')).toBe(true)
+    const ops = await db.outbox.toArray()
+    expect(ops.map(({ entity, field, value }) => [entity, field, value]))
+      .toEqual([['user_prefs', 'priority_circle_style', 'outline']])
+
+    await click(filled)
+    await waitFor(() => !root().hasAttribute('data-priority-circles-outline'), 'filled restored')
+    await r.unmount()
+  })
+
   it('arrow keys move through the themes and select; the root follows at once, through one op each', async () => {
     let renders = 0
     function Probe() { renders++; return null }
@@ -179,6 +201,19 @@ describe('Appearance → Sidebar', () => {
     await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!)
     await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash', 'completed removed')
     expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('trash')
+    await r.unmount()
+  })
+})
+
+describe('Appearance → Sidebar after habits-space (D6)', () => {
+  it('A promoted Habits from before: no Habits switch, Focus stays promoted, and nothing is written', async () => {
+    await db.userPrefs.put({ id: 'me', sidebar_destinations: 'focus,habits', habits: 'on' } as never)
+    const r = await render(<SidebarSection />)
+    await waitFor(() => document.querySelector('#sidebar-switch-focus')?.getAttribute('aria-checked') === 'true', 'Focus promoted')
+    expect(document.querySelector('[data-destination-row="habits"]')).toBeNull()
+    expect(document.querySelector('#sidebar-switch-habits')).toBeNull()
+    expect(await db.outbox.count()).toBe(0)
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('focus,habits')
     await r.unmount()
   })
 })

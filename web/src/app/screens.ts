@@ -17,6 +17,7 @@ import type { Route } from './router'
  */
 export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   inbox: 'inbox',
+  goals: 'goals',
   today: 'today',
   upcoming: 'upcoming',
   someday: 'someday',
@@ -89,7 +90,7 @@ export const SETTINGS_SCREENS: readonly string[] = [
   'settings/about', 'settings/access', 'settings/account', 'settings/activity', 'settings/app-links', 'settings/appearance',
   'settings/assistant', 'settings/assistants', 'settings/attachments', 'settings/backups', 'settings/branding',
   'settings/caldav', 'settings/calendar', 'settings/calendar-feeds', 'settings/calendar-sync', 'settings/capture',
-  'settings/data', 'settings/date-time', 'settings/default-reminders', 'settings/digest', 'settings/email', 'settings/encryption', 'settings/focus',
+  'settings/data', 'settings/date-time', 'settings/default-reminders', 'settings/digest', 'settings/email', 'settings/encryption', 'settings/features', 'settings/focus',
   'settings/general', 'settings/integrations', 'settings/invitations', 'settings/issues', 'settings/keyboard',
   'settings/language', 'settings/notification-channels', 'settings/notifications', 'settings/outgoing-email',
   'settings/notes', 'settings/people', 'settings/priorities', 'settings/quick-add', 'settings/security', 'settings/server', 'settings/sso',

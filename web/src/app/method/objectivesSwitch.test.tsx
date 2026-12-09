@@ -6,7 +6,7 @@ import { db, useDatabase } from '../../lib/db'
 import { applyOps, resetDeviceId } from '../../lib/ops'
 import { objectivesOn } from '../../lib/objectivePrefs'
 import { click, render, waitFor } from '../../ui/test-utils'
-import { HowYouWorkSection } from './HowYouWorkSection'
+import { FeaturesSettings } from '../FeaturesSettings'
 
 let n = 0
 beforeEach(() => {
@@ -21,7 +21,7 @@ describe('Objectives switch', () => {
   it('is off by default, writes one op when turned on and never touches an objective', async () => {
     await applyOps([{ id: 'o1', entity: 'objective', entityId: 'ob1', field: 'title', value: 'Ship 1.0', ts: 1, device: 'other' },
       { id: 'o2', entity: 'objective', entityId: 'ob1', field: 'period', value: '2026-Q4', ts: 1, device: 'other' }])
-    const r = await render(<HowYouWorkSection />)
+    const r = await render(<FeaturesSettings />)
     await waitFor(() => !!control())
     expect(shown()).toBe('false')
     await click(control()!)
@@ -39,7 +39,7 @@ describe('Objectives switch', () => {
 
   it('reads an unknown value as off and keeps it', async () => {
     await applyOps([{ id: 'p1', entity: 'user_prefs', entityId: 'me', field: 'objectives', value: 'weekly', ts: 1, device: 'other' }])
-    const r = await render(<HowYouWorkSection />)
+    const r = await render(<FeaturesSettings />)
     await waitFor(() => !!control())
     expect(objectivesOn(await db.userPrefs.get('me'))).toBe(false)
     expect((await db.userPrefs.get('me'))?.objectives).toBe('weekly')

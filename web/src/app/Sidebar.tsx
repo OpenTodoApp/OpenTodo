@@ -18,7 +18,7 @@ import { ViewMark, ViewMenu } from './ViewsView'
 import { FavouritesGroup } from './FavouritesGroup'
 import { useFavourites } from './useFavourites'
 import { useViews } from './useViews'
-import { navigate, type Route } from './router'
+import { navigateFromSidebar, type Route } from './router'
 import { contextForRowMenu, holdForRowMenu } from './rowMenuHold'
 import { useUnreadCounts } from '../lib/feed'
 import { t } from '../lib/i18n'
@@ -27,7 +27,7 @@ import { SidebarSchedule } from './calendar/SidebarSchedule'
 import { useShownSpace } from '../lib/sidebarSpace'
 import { SpaceSwitch } from './SpaceSwitch'
 import { useFeatures } from '../lib/features'
-import { AddTaskItem, MoreMenu, useDestinations } from './sidebarDestinations'
+import { MoreMenu, useDestinations } from './sidebarDestinations'
 import { ProjectsGroup, useProjectEdits, useRevealProject } from './SidebarProjects'
 import { openTasksLabel, useSidebarCounts } from './useSidebarCounts'
 import { useSidebarFind } from './useSidebarFind'
@@ -35,6 +35,9 @@ import { type GroupId, useSidebarGroups } from './useSidebarGroups'
 
 /** The Notes space's groups (notes-space D1), loaded when the space is first shown. */
 const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ default: m.NotesSidebar })))
+/** The Habits space's groups (habits-space D5), loaded when the space is first shown. */
+const HabitsSidebar = lazy(() => import('./habits/HabitsSidebar').then((m) => ({ default: m.HabitsSidebar })))
+const GoalsSidebar = lazy(() => import('./goals/GoalsSidebar').then((m) => ({ default: m.GoalsSidebar })))
 
 /**
  * From 768 px with a fine pointer, More is a menu row after the primary destinations
@@ -63,11 +66,10 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const workspace = useCurrentWorkspace()
   // What the current workspace switched off leaves the sidebar (workspace-feature-switches D4).
   const on = useFeatures()
-  // The space follows the screen where it belongs to one, else stays as chosen (notes-space D3); without Notes it is Tasks.
-  const shownSpace = useShownSpace(route.view)
+  // The space follows the screen where it belongs to one, else stays as chosen (notes-space D3); a space that is off, or All workspaces, is Tasks (habits-space D3).
+  const space = useShownSpace(route.view)
   // All workspaces shows its three destinations and nothing else (all-workspaces D8).
   const all = workspace.all
-  const space = on('notes') && !all ? shownSpace : 'tasks'
   const hints = useShortcutHints()
   const moreAsMenu = useMediaQuery(MORE_MENU_QUERY)
   // Below 768 px the sidebar is the phone drawer, under a tab bar with Today, Inbox and Upcoming (phone-v2 D7).
@@ -125,20 +127,28 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
     // leave the projects without room (sidebar-small-screens, GitHub issue 2193).
     <div className="flex h-full flex-col" data-sidebar-collapsed={collapsed || undefined}>
       <div className={`shrink-0 pt-[max(0.75rem,var(--safe-top))] ${collapsed ? 'px-1.5' : 'px-3'}`}>
-        {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6); search beside it, in the rail's footer when collapsed. */}
+        {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6), then Add task in the Tasks space and search (sidebar-room D1);
+            the rail stacks the same three at its top (D3). The phone drawer leaves adding to the add button. */}
         <SidebarHeader left={<WorkspaceControl route={route} />} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
-          collapsed={collapsed} onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
+          collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addSlot={!drawer}
+          onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
       </div>
       <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
       {/* The block above the groups: its top padding, not the scroller's, keeps a focus ring's room at the top edge while the group headers stick at 0. */}
       <div className="pt-1">
-        {on('notes') && !all && <SpaceSwitch space={space} collapsed={collapsed} />}
-        {/* Add task (add-task-button D1): above the destinations in the Tasks space; the phone drawer leaves it to the add button. */}
-        {space === 'tasks' && !drawer && onAddTask && <AddTaskItem collapsed={collapsed} hint={hints} onClick={onAddTask} />}
+        <SpaceSwitch space={space} collapsed={collapsed} />
         {space === 'notes' ? (
           <nav className="space-y-0.5" aria-label={t('Notes')} data-sidebar-primary>
             {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}
             {item({ view: 'notes', graph: true }, t('Graph'), 'waypoints') /* notes-graph-page D1: the page's Graph mode */}
+          </nav>
+        ) : space === 'habits' ? (
+          <nav className="space-y-0.5" aria-label={t('Habits')} data-sidebar-primary>
+            {item({ view: 'habits' }, t('Habits'), 'leaf')}
+          </nav>
+        ) : space === 'goals' ? (
+          <nav className="space-y-0.5" aria-label={t('Goals')} data-sidebar-primary>
+            {item({ view: 'goals' }, t('Goals'), 'flag')}
           </nav>
         ) : <nav className="space-y-0.5" aria-label={t('Primary')} data-sidebar-primary>
           {primary.map((d) => <Fragment key={d.id}>{d.node}</Fragment>)}
@@ -148,7 +158,9 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
           )}
         </nav>}
       </div>
-      {all ? null : space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense> : <>
+      {all ? null : space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense>
+        : space === 'habits' ? <Suspense fallback={null}><HabitsSidebar route={route} collapsed={collapsed} /></Suspense>
+        : space === 'goals' ? <Suspense fallback={null}><GoalsSidebar route={route} collapsed={collapsed} /></Suspense> : <>
       {finding && !collapsed && (
         <div className="pt-3" data-sidebar-find>
           <input ref={findInput} className="ui-input py-1.5 text-body" type="search" placeholder={t('Find a project, label or view…')} aria-label={t('Find in the sidebar')}
@@ -172,20 +184,20 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
         open={isOpen('projects')} onToggle={() => toggleGroup('projects')} onOpen={() => setGroupOpen('projects', true)} countsAll={countsAll} countMode={projectCountMode} />}
       {groupsReady && labelsShown && <SidebarGroup title={t('Labels')} collapsible open={isOpen('labels')} onToggle={() => toggleGroup('labels')} count={labels.length} collapsed={collapsed}
         actions={<>
-          <SidebarGroupAction active={route.view === 'labels'} onClick={() => navigate({ view: 'labels' })} aria-label={t('All labels')}>{t('All')}</SidebarGroupAction>
+          <SidebarGroupAction active={route.view === 'labels'} onClick={() => navigateFromSidebar({ view: 'labels' })} aria-label={t('All labels')}>{t('All')}</SidebarGroupAction>
           <SidebarGroupAction onClick={() => { setGroupOpen('labels', true); setAddingLabel(true) }} aria-label={t('New label')}><Icon name="plus" size="xs" /></SidebarGroupAction>
         </>}>
-        {!collapsed && shownLabels.map((l) => <LabelRow key={l.id} quiet={!countsAll} swap={countsAll} label={l} labels={labels} count={labelCounts.get(l.id)} duplicate={duplicates.has(l.id)} route={route} drop={labelDrag.drop} onDragStart={labelDrag.start} findActive={isActiveMatch('label', l.id)} />)}
+        {!collapsed && shownLabels.map((l) => <LabelRow key={l.id} quiet={!countsAll} swap={countsAll} label={l} labels={labels} count={labelCounts.get(l.id)} duplicate={duplicates.has(l.id)} route={route} drop={labelDrag.drop} onDragStart={labelDrag.start} findActive={isActiveMatch('label', l.id)} onOpen={() => navigateFromSidebar({ view: 'label', id: l.id })} />)}
         {addingLabel && !collapsed && <NewLabelForm onDone={() => setAddingLabel(false)} appearance className="px-1 pt-1" />}
       </SidebarGroup>}
       {groupsReady && filtersShown && <SidebarGroup title={t('Views')} collapsible open={isOpen('filters')} onToggle={() => toggleGroup('filters')} count={views.length} collapsed={collapsed}
-        actions={<SidebarGroupAction active={route.view === 'views'} onClick={() => navigate({ view: 'views' })} aria-label={t('All views')}>{t('All')}</SidebarGroupAction>}>
+        actions={<SidebarGroupAction active={route.view === 'views'} onClick={() => navigateFromSidebar({ view: 'views' })} aria-label={t('All views')}>{t('All')}</SidebarGroupAction>}>
         {shownViews.map((v) => {
           const active = route.view === 'view' && route.id === v.id
           const c = viewCounts.get(v.id)
           return (
             <div key={v.id} data-menu-row className={`group flex items-center${countsAll ? ' ui-swap-row' : ''}`}>
-              <SidebarItem data-view-id={v.id} active={active} collapsed={collapsed} onClick={() => navigate({ view: 'view', id: v.id })} label={v.name}
+              <SidebarItem data-view-id={v.id} active={active} collapsed={collapsed} onClick={() => navigateFromSidebar({ view: 'view', id: v.id })} label={v.name}
                 data-find-active={isActiveMatch('view', v.id) || undefined} className={isActiveMatch('view', v.id) ? 'ring-2 ring-focus' : undefined}
                 leading={<span data-hue={v.color ? hueFor(v.color) : undefined} className={v.color ? 'text-hue-solid' : undefined}><ViewMark view={v} /></span>}
                 count={!isDashboard(v) && c && c.ok ? c.count : undefined} countMode={countsAll ? 'swap' : 'hidden'} countLabel={openTasksLabel(c && c.ok ? c.count : undefined)}
@@ -199,7 +211,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
       </div>
       {/* The day's schedule (sidebar-schedule, issue 536): pinned above the footer, outside the scroller; not in the rail or the phone drawer. */}
       {!collapsed && !drawer && on('calendar') && <SidebarSchedule />}
-      <SidebarFooter route={route} user={user} collapsed={collapsed} onSearch={onSearch} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onSignOut={onSignOut} />
+      <SidebarFooter route={route} user={user} collapsed={collapsed} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onSignOut={onSignOut} />
     </div>
   )
 }

@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { groupRuns } from '../../lib/activityRuns'
 import type { ActivityEvent, ActivityKind } from '../../lib/types'
-import { ActivityView } from './ActivityTab'
+import type { ActivityRun } from '../../lib/activityRuns'
+import { RunItem } from './ActivityTab'
 
-// Activity tab of the task panel (OpenSpec change task-detail-redesign, D6): a
-// single event, a grouped run, a pending run and a compact comment line.
+// The task's activity runs, as the timeline draws them among the comments (OpenSpec change task-detail-redesign, D6; task-panel-timeline D1): a
+// single event, a grouped run, a pending run and a compact comment line (a comment the timeline does not show as a thread).
 const meta: Meta = { title: 'Task/Activity' }
 export default meta
 
@@ -25,19 +26,15 @@ const events = [
 ]
 const names: Record<string, string> = { 'u-ada': 'You', 'u-bob': 'Bob Okafor' }
 
-export const Runs: StoryObj = {
-  render: () => (
-    <div className="max-w-md">
-      <ActivityView runs={groupRuns(events, { pending: new Set(pendingRun.opIds) })} name={(id) => names[id] ?? 'Someone'} project={(id) => (id ? 'Work' : 'Inbox')}
-        onOpenComment={() => {}} canLoadOlder loadState="idle" onLoadOlder={() => {}} now={NOW} />
-    </div>
-  ),
+/** Runs as the timeline lists them, oldest first. */
+function RunList({ runs }: { runs: ActivityRun[] }) {
+  return (
+    <ol className="max-w-md space-y-4" aria-label="Activity">
+      {[...runs].reverse().map((r) => <li key={r.id}><RunItem run={r} name={(id) => names[id] ?? 'Someone'} project={(id) => (id ? 'Work' : 'Inbox')} onOpenComment={() => {}} now={NOW} /></li>)}
+    </ol>
+  )
 }
 
-export const Empty: StoryObj = {
-  render: () => (
-    <div className="max-w-md">
-      <ActivityView runs={[]} name={() => 'You'} project={() => 'Inbox'} onOpenComment={() => {}} canLoadOlder={false} loadState="idle" onLoadOlder={() => {}} now={NOW} />
-    </div>
-  ),
+export const Runs: StoryObj = {
+  render: () => <RunList runs={groupRuns(events, { pending: new Set(pendingRun.opIds) })} />,
 }

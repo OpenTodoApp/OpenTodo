@@ -202,6 +202,6 @@ describe('counts', () => {
     const all = await db.tasks.toArray()
     const open = all.filter((x) => !x.completed_at)
     expect(todayCount(open, TODAY)).toBe(2)
-    expect(sidebarCounts(all, TODAY, 'me', { parentOf: () => undefined, hasChildren: () => false }).today).toBe(2)
+    expect(sidebarCounts(all, TODAY, 'me', { parentOf: () => undefined, hasChildren: () => false, archived: new Set() }).today).toBe(2)
   })
 })

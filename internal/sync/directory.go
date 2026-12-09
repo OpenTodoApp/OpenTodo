@@ -76,6 +76,13 @@ func (s *Service) addWorkspaceMember(ctx context.Context, tx *sql.Tx, ws wsRow, 
 	if ws.kind == "default" {
 		return ErrDefaultWorkspace
 	}
+	if role != WorkspaceMember {
+		if isAgent, err := isAgentAccount(ctx, tx, targetID); err != nil {
+			return err
+		} else if isAgent {
+			return fmt.Errorf("%w: agent accounts can only have the member role", ErrInvalidInput)
+		}
+	}
 	if existing, err := workspaceRole(ctx, tx, ws.id, targetID); err != nil {
 		return err
 	} else if existing != "" {
@@ -136,6 +143,13 @@ func (s *Service) SetWorkspaceMemberRole(ctx context.Context, actorID, wsID, tar
 		}
 		if current == WorkspaceOwner || (actorRole == WorkspaceAdmin && (current == WorkspaceAdmin || role == WorkspaceAdmin)) {
 			return DirectoryChange{}, ErrForbidden
+		}
+		if role != WorkspaceMember {
+			if isAgent, err := isAgentAccount(ctx, tx, targetID); err != nil {
+				return DirectoryChange{}, err
+			} else if isAgent {
+				return DirectoryChange{}, fmt.Errorf("%w: agent accounts can only have the member role", ErrInvalidInput)
+			}
 		}
 		_, err = tx.ExecContext(ctx, `UPDATE workspace_members SET role = ? WHERE workspace_id = ? AND user_id = ?`, role, ws.id, targetID)
 		return DirectoryChange{}, err

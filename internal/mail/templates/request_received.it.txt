@@ -1,0 +1,9 @@
+Richiesta ricevuta
+
+Questa è una conferma da OpenTodo.
+
+Il team di {{.Origin}} ha ricevuto la tua richiesta «{{.Title}}». Seguila e rispondi al team nella sua pagina:
+
+{{.Link}}
+
+Il link non scade. Tienilo per te: chiunque lo abbia può leggere la richiesta e rispondere.

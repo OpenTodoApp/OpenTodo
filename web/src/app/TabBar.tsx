@@ -3,10 +3,10 @@
 // destination order, then Search, and a floating add button that opens quick add as a
 // bottom sheet; the drawer opens from the top bar's menu button (precision-phone D3).
 // Both hide while a sheet is open and on the task page; tabs are 56 px tall (`TAB_HEIGHT`)
-// and sit above the bottom safe area. On screens that compact while scrolling,
-// the labels shrink to icons and the floating button slides out.
-// The current tab uses the strong text tone, like the current page in the sidebar
-// (precision-phone D3). The room the shell keeps under the content follows the
+// and sit above the bottom safe area. While the list scrolls down the bar drops its
+// labels to 40 px of icons, with the add button still beside it (phone-v2 D6). The current tab
+// is marked in the strong text tone, not the accent, as the sidebar marks its current
+// page (precision-phone D3). The room the shell keeps under the content follows the
 // bar's real height as it minimises and returns (`--tab-bar-h`, issue #1908).
 import { Icon, type IconName } from '../ui'
 import { forwardRef, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
@@ -150,11 +150,10 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
 
 /** The floating add button beside the tab bar; the sheet it opens is anchored to it. */
 /** On the Notes page it starts a note (`note`, notes-home): the one add of that phone screen. */
-export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; away?: boolean; note?: boolean }>(function AddButton({ onClick, open, away = false, note = false }, ref) {
+export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; note?: boolean }>(function AddButton({ onClick, open, note = false }, ref) {
   return (
     <button ref={ref} type="button" onClick={onClick} aria-label={note ? t('New note') : t('Add task')} aria-haspopup={note ? undefined : 'dialog'} aria-expanded={note ? undefined : open} data-add-button data-focus-key="add-button"
-      data-away={away || undefined} tabIndex={away ? -1 : undefined} aria-hidden={away || undefined}
-      className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover transition-transform duration-(--duration-ui) md:hidden ${away ? 'pointer-events-none translate-y-[calc(100%+6rem)]' : ''}`}
+      className="fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover md:hidden"
       style={{ bottom: `calc(${TAB_BAR_LIFT_REM}rem + var(--safe-bottom))` }}>
       <Icon name="plus" size="lg" />
     </button>
@@ -175,8 +174,8 @@ export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBott
     openDrawer: () => latest.current.onDrawer(),
     openQuickAdd: () => latest.current.onQuickAdd(),
   }), [])
-  const { shown, minimised, add } = chrome
-  useLayoutEffect(() => { reportChrome({ shown, minimised, add }) }, [shown, minimised, add])
+  const { shown, minimised, add, addTask = false } = chrome
+  useLayoutEffect(() => { reportChrome({ shown, minimised, add, addTask }) }, [shown, minimised, add, addTask])
   // The room under the last row: the native bar's, where it is shown.
   useLayoutEffect(() => {
     const root = document.documentElement.style

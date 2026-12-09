@@ -39,7 +39,7 @@ The release build is reproducible (OpenSpec change `play-production`): the same 
 | Tool | Version | Pinned in |
 | --- | --- | --- |
 | JDK | Temurin 21.0.13+9 (F-Droid: its build server's default, Debian's OpenJDK 21) | `java-version` in `.github/workflows/ci.yml` and `android-repro.yml` |
-| Gradle | 9.9.2 | `distributionUrl` and `distributionSha256Sum` in `android/gradle/wrapper/gradle-wrapper.properties` |
+| Gradle | 9.9.3 | `distributionUrl` and `distributionSha256Sum` in `android/gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.5.3 (Kotlin 2.4.21) | `android/build.gradle.kts` |
 | Build tools | 36.0.0 | `buildToolsVersion` in `android/app/build.gradle.kts`; the SDK step in CI |
 
@@ -57,6 +57,8 @@ make android          # unit tests, lint, the checks below, debug APK and the in
 cd mobile/android && ./gradlew :app:assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Debug builds use `applicationIdSuffix = ".debug"` (`app.opentodo.debug`, launcher label **OpenTodo Debug**) so they can be installed side by side with the signed release app (`app.opentodo`). Release builds remain `app.opentodo`.
 
 Without a local SDK, the image CI's tooling is closest to works too:
 

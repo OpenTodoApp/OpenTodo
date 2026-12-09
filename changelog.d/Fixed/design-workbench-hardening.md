@@ -1,0 +1,1 @@
+- **Four screens name their controls for screen readers and voice control.** The Away dialog's From and To dates have labels, a node in the Connections graph is named by the text it shows, the Countdown presets are named by the "10 min" they show, and the theme import report's list scrolls with the keyboard.

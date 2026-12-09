@@ -60,3 +60,104 @@ The Android app, and the iOS app once it has the frame, SHALL offer **Native scr
 #### Scenario: Not offered
 - **WHEN** the app runs against a server whose web app does not support the frame
 - **THEN** Settings → Appearance shows no Native screens setting
+
+### Requirement: Native Today on Android
+With Native screens on, Today in the Android app SHALL be a native surface that shows what the phone Today shows (`phone-ui` "Today at a glance", "A calm Today on a phone", "A quieter Today and Upcoming on a phone" and "Phone details that say a thing once"): the tiles, the Earlier group with its Reschedule action, the day's groups, today's events, Done today when it is shown, and the empty state, in the same order and with the same words. A row SHALL complete with a tap on its circle or a swipe to the right, SHALL offer scheduling with a swipe to the left, SHALL show its actions in a menu on a hold, SHALL be reordered by a drag where the phone allows it, and SHALL open the task's page on a tap. Every change SHALL be an intent the web app applies through its own operations with Undo, as the phone's actions are. Offline, the changes are stored as operations and synced with the next sync, and they converge through the op log like the phone's.
+
+#### Scenario: Complete by swipe
+- **WHEN** the person swipes "Water the plants" to the right in the native Today
+- **THEN** the circle fills, the row leaves, a message offers Undo, and the laptop shows the task completed after the next sync
+
+#### Scenario: Reschedule the late tasks
+- **WHEN** the person taps Reschedule on the Earlier group and chooses Tomorrow
+- **THEN** every task of the group moves to tomorrow through the web app, the group leaves, and Undo puts them back
+
+#### Scenario: Undo
+- **WHEN** the person completes a task and taps Undo in the message
+- **THEN** the task is open again, in its place, as Undo does on the phone screen
+
+#### Scenario: A repeating task
+- **WHEN** the person completes a task that repeats every Monday
+- **THEN** it moves to next Monday, as on the phone screen
+
+#### Scenario: Open a task
+- **WHEN** the person taps a row
+- **THEN** the task's page opens as a page of the app, and Back returns to the native Today at the same scroll position
+
+### Requirement: Parts of Today that open the web page
+The native Today SHALL show the briefing, the habits, the away notice, Close the day, Log a win and the planned and tracked totals as compact cards with the summary the web app gives, exactly when the phone Today shows them, and a tap on a card SHALL open the matching page or sheet of the app. Choosing Select in Today's menu SHALL show the web Today in selection mode until selection ends. Nothing of the phone Today SHALL be out of reach. This is presentation only.
+
+#### Scenario: Habits
+- **WHEN** two of four habits are done today
+- **THEN** the habits card says so, and a tap opens the habits strip's page, where a check-in works as before
+
+#### Scenario: Select
+- **WHEN** the person chooses Select in the native Today's menu
+- **THEN** the web Today shows in selection mode, and ending the selection returns to the native Today
+
+### Requirement: Today opens at once
+The native Today SHALL keep its last content on the device under the same rules and protection as the widget publication, and SHALL draw it on a cold start before the web app is ready, then replace it with the live content without a jump. Changes made before the web app is ready SHALL be applied once it is, in order, once. For an encrypted account, no content SHALL be kept or drawn while the account is locked.
+
+#### Scenario: Cold start
+- **WHEN** the person opens the app after a night, with Native screens on
+- **THEN** yesterday's last Today shows at once, and today's content replaces it as soon as the web app has computed it
+
+#### Scenario: Complete during the start
+- **WHEN** the person completes a task in the first second after opening the app
+- **THEN** the row leaves at once, and the task is completed once, when the web app is ready
+
+### Requirement: Native lists on Android
+With Native screens on, Inbox, Upcoming, a project in its List layout and a label in the Android app SHALL be native surfaces that show what the phone lists show, in the same order and with the same words: the groups and sections with their headings and counts, the rows with their details, the empty state, Upcoming's week of days under its title, each Upcoming day's events, a project's colour, sections, folds and completed tasks, and a label's colour. Rows SHALL behave as in the native Today: complete with a tap on the circle or a swipe right, schedule with a swipe left, the row's actions on a hold (Move to project among them), the task's page on a tap, and Undo; reordering these lists stays in the web list. Folding a section SHALL be stored where the web list stores it. Every change SHALL be an intent the web app applies through its own operations, offline included. Lists in other layouts and the other lists stay web pages inside the native frame.
+
+#### Scenario: Complete in the Inbox
+- **WHEN** the person swipes a task to the right in the native Inbox
+- **THEN** the row leaves, a message offers Undo, and the laptop shows the task completed after the next sync
+
+#### Scenario: Upcoming's week
+- **WHEN** Upcoming lists five tasks tomorrow and one on the third day, and the person taps the third day's pill
+- **THEN** tomorrow's pill shows three dots, the third day's one, the other days none and cannot be chosen, and the list scrolls to the third day
+
+#### Scenario: A folded section
+- **WHEN** the person folds the section "Later" of a project in the native list
+- **THEN** its rows hide at once, the heading keeps its count, and the section is still folded the next time the project opens on this phone, natively or in the web list
+
+#### Scenario: Move to a project
+- **WHEN** the person holds a row in the native Inbox and chooses Move to project, then picks "Home"
+- **THEN** the project picker of the web app opens over the list, the task moves to Home with Undo, and the row leaves the Inbox
+
+#### Scenario: A board
+- **WHEN** a project is shown as a board
+- **THEN** its web board shows inside the native frame, and switching it back to List shows the native list
+
+### Requirement: Moving between native lists is instant
+Moving between native lists by the tab bar or the drawer SHALL draw the list's last content at once when the app has shown it before in this run, and replace it with the live content without a jump. A cold start SHALL draw the last native list left, under the rules of "Today opens at once": kept under the widget rules, drawn only for the same server and app build, never for an encrypted account, and Today only on the day it was kept.
+
+#### Scenario: Back to the Inbox
+- **WHEN** the person goes from the native Inbox to Today and back to the Inbox
+- **THEN** the Inbox's rows show in the first frame, and a task added meanwhile on the laptop appears once the live list arrives
+
+#### Scenario: Cold start on a project
+- **WHEN** the person leaves the app on the native list of the project "Home", with "Last used" as the start view, and opens it again
+- **THEN** the project's rows are the first thing drawn
+
+### Requirement: Native quick add on Android
+With Native screens on, the frame's add button and the Inbox hold SHALL open a native quick-add sheet on Android. The sheet SHALL:
+- rise with the keyboard;
+- tint the recognised words and show the chips as the person types;
+- offer date, priority, project and label menus that insert the web app's tokens;
+- add the task through the web app;
+- stay open and empty for the next task.
+
+The words, chips and tokens SHALL come from the web app. The add button in Notes and the parts the native sheet does not offer (notes, voice, files, Log a win) SHALL keep the web sheet, which "More options" opens with the line as typed.
+
+#### Scenario: Add from a native list
+- **WHEN** the person taps the add button over the native Today and types "Water the plants"
+- **THEN** the sheet is up with the keyboard, send adds the task for today, the toast offers Undo, and the field is empty and focused
+
+#### Scenario: A tool inserts a token
+- **WHEN** the person opens Project in the tool row and picks "Home"
+- **THEN** the project's token goes in the line, in place of the project the line named if any, and the Home chip appears
+
+#### Scenario: More options
+- **WHEN** the person types "Plan the trip" and chooses More options
+- **THEN** the web sheet opens with "Plan the trip" in its field

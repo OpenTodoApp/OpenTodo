@@ -56,6 +56,7 @@ import { CaptureSection } from './CaptureSettings'
 import { AttachmentSettingsPanel } from './AttachmentSettingsPanel'
 import { OutgoingEmailPanel } from './OutgoingEmailPanel'
 import { MapsServerPanel, MapsUserSection } from './locations/MapsSettings'
+import { FeaturesSettings } from './FeaturesSettings'
 import { AutomationsServerPanel } from './rules/AutomationsSettings'
 import { TaskListsServerPanel } from './TaskListsServerPanel'
 import { SpeechServerPanel } from './SpeechServerPanel'
@@ -161,6 +162,8 @@ function SectionCards({ section, user, onLogout, demo, hosted }: { section: Sett
       return <WorkspacesSettings user={user} />
     case 'about':
       return <AboutSection user={user} />
+    case 'features':
+      return <FeaturesSettings />
     case 'data':
       return <><YourDataSection demo={demo} isOwner={user.role === 'owner'} /><Anchor id="projects"><AutoArchiveSection /></Anchor></>
     default: {

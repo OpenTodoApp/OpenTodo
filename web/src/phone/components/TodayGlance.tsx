@@ -60,7 +60,7 @@ export function Ring({ value, total, small = false }: { value: number; total: nu
 }
 
 /** Minutes from `now` to `hhmm` today, or null once it has passed. */
-function minutesUntil(hhmm: string, now: number): number | null {
+export function minutesUntil(hhmm: string, now: number): number | null {
   const [h, m] = hhmm.split(':').map(Number)
   const d = new Date(now)
   const mins = h * 60 + m - (d.getHours() * 60 + d.getMinutes())

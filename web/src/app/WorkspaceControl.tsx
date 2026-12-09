@@ -9,7 +9,7 @@ import { useMemo } from 'react'
 import { Icon, Menu, MenuItem, MenuSeparator, StatusDot } from '../ui'
 import { WorkspaceMark } from './WorkspaceMark'
 import { t } from '../lib/i18n'
-import { assignedToSomeoneElse } from '../lib/dayLists'
+import { archivedIds, assignedToSomeoneElse, listed } from '../lib/dayLists'
 import { inboxParents, isInboxTask } from '../lib/inbox'
 import { useTasksOfEveryWorkspace } from '../lib/liveTasks'
 import { useMe } from '../lib/sharing'
@@ -43,8 +43,9 @@ function useWorkspaceCounts(): Counts {
     if (!tasks || state.list.length === 0) return out
     const p = new Partition(state.defaultId, state.list.map((w) => w.id), projects, tasks)
     const parents = inboxParents(tasks)
+    const archived = archivedIds(projects)
     for (const task of tasks) {
-      if (task.completed_at) continue
+      if (task.completed_at || !listed(task, archived)) continue
       const c = out.get(p.taskRow(task))
       if (!c) continue
       if (isInboxTask(task, parents)) c.inbox++

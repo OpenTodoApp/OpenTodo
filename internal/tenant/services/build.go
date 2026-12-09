@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"sync/atomic"
 
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/backup"
@@ -59,9 +60,10 @@ func wireWebhooks(ctx context.Context, cfg config.Config, o Options, db *sql.DB,
 
 // wireObserver installs the post-commit observer: webhooks first, then the
 // automation rules (automation-rules D5), then calendar sync's debounced
-// trigger (calendar-two-way D9), then the jobs signal: any job may be due
-// earlier now (a new reminder, a trashed item).
-func wireObserver(syncSvc *opsync.Service, hooks *webhook.Service, engine *rules.Engine, sig *jobs.Signal, cal *calsync.Worker) {
+// trigger (calendar-two-way D9), then the request emails (desk-forms D8), then
+// the jobs signal: any job may be due earlier now (a new reminder, a trashed
+// item).
+func wireObserver(syncSvc *opsync.Service, hooks *webhook.Service, engine *rules.Engine, sig *jobs.Signal, cal *calsync.Worker, requests *atomic.Pointer[opsync.Observer]) {
 	syncSvc.SetObserver(func(ctx context.Context, changes []opsync.Change) {
 		hooks.Observe(ctx, changes)
 		if engine != nil {
@@ -69,6 +71,9 @@ func wireObserver(syncSvc *opsync.Service, hooks *webhook.Service, engine *rules
 		}
 		if cal != nil {
 			cal.Observe(ctx, changes)
+		}
+		if o := requests.Load(); o != nil {
+			(*o)(ctx, changes)
 		}
 		sig.Changed()
 	})

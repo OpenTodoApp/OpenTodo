@@ -45,6 +45,7 @@
    a field's `:focus` ring; its border still shows the focus. */
 @custom-variant focus-visible (&:where(:not([data-tap])):focus-visible);
 @custom-variant focus-ring (&:where(:not([data-tap])):focus);
+@custom-variant filled-priority (&:where(:root:not([data-priority-circles-outline]) *));
 
 /* The page rhythm (OpenSpec change page-rhythm-tokens): one set of spacing tokens for
    every page, so each title, first row and section sits at the same place. `page-gutter`
@@ -1368,6 +1369,15 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
 .row-selected { background-color: var(--ot-selected-row); }
 .row-selected::before { content: ''; position: absolute; inset-block: 0.375rem; inset-inline-start: 0; width: 2px; border-radius: 9999px; background-color: var(--text-color-accent); }
 @media (hover: hover) { .row-hover:hover { background-color: var(--ot-hover); } }
+/* Keyboard focus on a row marks the row, not its title column (inbox-row-polish D2): the open
+   control draws no ring, and the row draws the token ring inside its edge and corners, around the
+   bar and the fill. A click gives no :focus-visible, so no ring. A parent row with a focused
+   subtask inside it draws none: the subtask's row does. */
+li[data-task-id] [data-row-open]:focus-visible, html:root[data-contrast="high"] li[data-task-id] [data-row-open]:focus-visible { outline: none; }
+li[data-task-id]:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible)) { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+html:root[data-contrast="high"] li[data-task-id]:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible)) { outline-width: 3px; outline-offset: -3px; }
+/* The selected bar stays visible inside the ring. */
+li[data-task-id].row-selected:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible))::before { inset-inline-start: 3px; }
 @media screen and (min-width: 768px) {
   [data-task-group-separator] > [data-leading-slot]::after {
     position: absolute;
@@ -1888,6 +1898,27 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A note's Formatting toggle (notes-toolbar-desktop D2): with the note, and always while pressed. */
   .notes-frame:is(:hover, :focus-within) > .notes-corner > .ui-reveal, .ui-reveal[aria-pressed="true"] { opacity: 1; }
 }
+/* The row's end over the name (sidebar-room D4): with a mouse a project row's menu, hover
+   count and shared mark take no width at rest, so the name has the whole row. On hover,
+   focus, an open menu and the current row they show over the end of the name, on the
+   row's own background with a short fade, and the name never moves. Touch keeps them in
+   the row (and the touch rule below places the menu). */
+@media (hover: hover) and (pointer: fine) {
+  .ui-room-row { position: relative; }
+  .ui-room-row [data-sidebar-item] { position: relative; --room-bg: var(--color-hover); }
+  .ui-room-row [data-sidebar-item][aria-current="page"] { --room-bg: var(--color-selected); }
+  /* Laid over the row's own button, so the menu is a full 24 px target of its own (WCAG 2.5.8):
+     its 20 px glyph box would leave no room between the two. */
+  .ui-room-menu { position: absolute; inset-inline-end: 0.25rem; top: 50%; translate: 0 -50%; min-block-size: 1.5rem; min-inline-size: 1.5rem; opacity: 0; }
+  .ui-room-row:is(:hover, :focus-within) .ui-room-menu, .ui-room-menu[aria-expanded="true"] { opacity: 1; }
+  .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) [data-sidebar-item][data-tone="quiet"] { background-color: var(--color-hover); }
+  /* 2 px in from the row's edges: the sidebar's focus ring is drawn inside the row, and the
+     trail would paint over it. */
+  .ui-room-trail { position: absolute; inset-block: 2px; inset-inline-end: 2px; display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.25rem calc(2.25rem - 2px); border-start-end-radius: inherit; border-end-end-radius: inherit; background-color: var(--room-bg); opacity: 0; pointer-events: none; }
+  .ui-room-trail::before { content: ""; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 1.5rem; background: linear-gradient(to right, transparent, var(--room-bg)); }
+  .ui-room-trail:dir(rtl)::before { background: linear-gradient(to left, transparent, var(--room-bg)); }
+  .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail, [aria-current="page"] > .ui-room-trail:not([data-empty]) { opacity: 1; }
+}
 /* Every count on (sidebar-polish D2): the count sits in a slot as wide as the row's
    menu button; with a fine pointer the button takes the slot while the row is hovered
    or focused, so the row never grows. Touch keeps the count and the button side by side. */
@@ -2031,6 +2062,12 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* Except the sidebar's edge toggle (sidebar-edge-toggle D3): its circle stays 24 px and its 44 px tall
      target is a pseudo-element beside it, so it covers neither Search nor the rail's picture. */
   [data-sidebar-edge] { min-height: 0; min-width: 0; }
+  /* And Learn more inside a line of text (settings-features-section D2): 44 px of height would open the line
+     under it; its 44 px target comes from padding cancelled by a negative margin (LearnMore.tsx). */
+  .ot-learn-more { min-height: 0; min-width: 0; }
+  /* And time-grid blocks on the calendar (issue #2669): their height encodes duration and their width
+     encodes overlap lanes; clamping them to 44 px makes a 15–45 minute block look nearly an hour tall. */
+  [data-drop-day] > :is([data-block], [data-event], [data-projected]) { min-height: 0; min-width: 0; }
   /* A hold on a group's or a board column's name is the start of a drag or nothing: not a text selection with Android's Copy and Share bar. */
   [data-group-label], [data-timeline-group], [data-timeline-name] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]), textarea) { min-height: 44px; }

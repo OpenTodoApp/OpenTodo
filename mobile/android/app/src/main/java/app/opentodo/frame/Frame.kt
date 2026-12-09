@@ -24,10 +24,20 @@ import app.opentodo.contract.ShellFrame
 import app.opentodo.contract.ShellNavigated
 import app.opentodo.contract.ShellTab
 import app.opentodo.contract.ShellTabPress
+import androidx.compose.ui.unit.dp
 import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.Tokens
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.opentodo.surfaces.add.QuickAddSheet
+import app.opentodo.surfaces.add.QuickAddSurface
+import app.opentodo.surfaces.list.ListScreen
+import app.opentodo.surfaces.list.ListSurface
 import org.json.JSONObject
 import kotlin.math.abs
+import java.time.LocalDate
 
 /**
  * The native frame (native-chrome-android): with Native screens on, in a window under 600 dp,
@@ -52,6 +62,41 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** The picture over the page (the screen leaving, while it slides off). */
     private val over = layer()
     private val bar = ComposeView(activity).apply { setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow) }
+    /** The native quick-add sheet (native-quick-add D3, D4): over every screen while it is open. */
+    val quickAdd = QuickAddSurface()
+    private val addLayer = ComposeView(activity).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        visibility = View.GONE
+    }
+    /** The native Today (native-today-android): over the page while the frame shows Today. */
+    val today = ListSurface()
+    /** The other native lists by route, the most recent last (native-lists-android D6): their last views draw at once on return. */
+    private val lists = LinkedHashMap<String, ListSurface>()
+    /** The native list on screen now, if any; the layer draws it. */
+    private var current by mutableStateOf<ListSurface?>(null)
+    /** The page says its route is a list the `list` view draws (D5). */
+    private var topList = false
+    /** The route whose own page the person asked for over its native list (its note): the page shows until the route changes. */
+    private var peek: String? = null
+    /** The launch drew a native list from its kept view; it stays until the page says where it is. */
+    private var coldList: ListSurface? = null
+    /** The route the launch's picture shows, until the page's first screen says where it opened. */
+    private var coldRoute: String? = null
+    /** Whether a launch opens the screen on top, as the web app last said; null when it did not say. */
+    private var topLaunch: Boolean? = null
+    /** The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside. */
+    private var covered = false
+    /** The kept theme, for a launch that draws before the page's bridge exists. */
+    private val coldTheme by lazy { app.opentodo.kit.KitTheme(object : app.opentodo.kit.ThemeStore {
+        override fun load() = prefs.theme
+        override fun save(json: String) { prefs.theme = json }
+    }) }
+    private val todayLayer = ComposeView(activity).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        // A touch the screen does not use stays here, never reaching the page under it.
+        isClickable = true
+        visibility = View.GONE
+    }
     private var bridge: Bridge? = null
     private var onServerPage = true
     private var webPage: () -> View? = { null }
@@ -71,17 +116,56 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** The cold start's picture is still over the page (for the instrumented tests). */
     internal val coldShowing: Boolean get() = coldShown
 
+    /** The native list on screen, by its route ("today" for Today), and whether it has a view to draw (for the instrumented tests). */
+    internal val shownList: String? get() = if (todayLayer.visibility == View.VISIBLE) current?.let { it.route ?: "today" } else null
+
     /** The frame draws the chrome now. */
     var hosted = false
         private set
 
     init {
         root.addView(under, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(todayLayer, root.indexOfChild(page) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        wire(today)
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        root.addView(addLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        quickAdd.changed = {
+            addLayer.visibility = if (quickAdd.shown) View.VISIBLE else View.GONE
+            showChrome()
+        }
+        // A locked account or an older web app: the web sheet, as before (D4, D5).
+        quickAdd.fallback = { intent("open-quick-add") }
         // The layers sit inside the root's padding (the system bars), as the page does.
         under.visibility = View.GONE
         over.visibility = View.GONE
+    }
+
+    /** A list's callbacks into the frame. */
+    private fun wire(s: ListSurface) {
+        s.changed = {
+            showToday()
+            // Every tenth view is kept too, so a crash does not lose the day (2.4).
+            if (s === current && s.received % KEEP_EVERY == 0 && todayLayer.visibility == View.VISIBLE) keepToday()
+        }
+        s.leaving = { capture(force = true) }
+        // A sheet of the native list covers the tab bar, as the page's own sheets do (3.2).
+        s.menuChanged = { showChrome() }
+        s.pageWanted = { peek = s.route; showToday() }
+    }
+
+    /** The surface of the list at [route], made (and attached) on first use; the least recent beyond [LISTS] go. */
+    private fun listFor(route: String): ListSurface {
+        lists.remove(route)?.let { lists[route] = it; return it }
+        val s = ListSurface(route)
+        wire(s)
+        s.attach(bridge?.channel)
+        lists[route] = s
+        while (lists.size > LISTS) {
+            val (_, gone) = lists.entries.first { it.value !== current }.also { lists.remove(it.key) }
+            gone.stop()
+        }
+        return s
     }
 
     private fun layer() = ImageView(activity).apply { scaleType = ImageView.ScaleType.FIT_XY; isClickable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
@@ -99,19 +183,30 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ch.on("ready") {
             loaded = true
             update(force = true)
+            // The sheet's words and dates are there before the first tap.
+            if (hosted) quickAdd.warm()
             // The cold start's picture stays until the lists are drawn with their tasks.
             if (coldShown) afterWebDraw { endColdStart() }
         }
+        covered = false
+        ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
-        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart() }
-        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart() }
+        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
+        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
         countsSub = null
+        today.attach(ch)
+        for (s in lists.values) s.attach(ch)
+        quickAdd.attach(ch)
+        addLayer.setContent { ProvideKit(b.theme) { QuickAddSheet(quickAdd) } }
+        todayLayer.setContent {
+            ProvideKit(b.theme) { current?.let { s -> key(s) { ListScreen(s, TAB_BAR_ROOM_DP.dp) } } }
+        }
         bar.setContent {
             ProvideKit(b.theme) {
-                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { tab(it, hold = true) }, onAdd = { intent("open-quick-add") })
+                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() })
             }
         }
     }
@@ -133,6 +228,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         if (changed && now) page.postDelayed({ captureSoon() }, Tokens.Duration.EMPHASIS.toLong())
         follow(now)
         showChrome()
+        showToday()
         if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
     }
 
@@ -144,6 +240,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                 read(d) { ShellCounts.fromJson(it) }?.let { c ->
                     counts = c
                     if (c.encrypted == true) cold.forget()
+                    // An encrypted account's line is not kept beyond the open sheet (D5).
+                    quickAdd.keepDraft = c.encrypted != true
                     ui.inbox = c.inbox
                     ui.today = c.today
                     ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
@@ -165,9 +263,27 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun coldStart(server: String): Boolean {
         val widthDp = activity.resources.configuration.screenWidthDp
         if (!NavStack.framed(prefs.nativeScreens, widthDp, onServerPage = true)) return false
-        val (picture, last) = cold.load(server) ?: return false
+        val (picture, last) = cold.load(server, LocalDate.now().toString()) ?: return false
         this.server = server
+        coldRoute = cold.route
         hosted = true
+        val kept = cold.loadView(server)?.let { try { JSONObject(it) } catch (e: org.json.JSONException) { null } }
+        if (kept != null) {
+            // The native list itself, from its kept view: it takes touches at once, and the
+            // intents wait in the channel for the page (2.4); a list's view is kept with its route.
+            val s = if (kept.optString("view") == ListSurface.LIST) coldRoute?.let(::listFor) else today
+            s?.restore(kept)
+            if (s?.view != null) {
+                coldList = s
+                current = s
+                todayLayer.setContent { ProvideKit(coldTheme) { current?.let { c -> key(c) { ListScreen(c, TAB_BAR_ROOM_DP.dp) } } } }
+                todayLayer.visibility = View.VISIBLE
+                chrome = ShellChrome(shown = true, minimised = false, add = true)
+                last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
+                showChrome()
+                return true
+            }
+        }
         over.setImageBitmap(picture)
         over.translationX = 0f
         over.alpha = 1f
@@ -200,11 +316,68 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val s = server ?: return
         val top = stack.top ?: return
         val picture = top.picture ?: return
-        if (ColdStart.mayKeep(hosted, top.depth, counts)) cold.keep(picture, s, counts!!)
+        if (ColdStart.mayKeep(hosted, top.depth, counts)) {
+            // A screen a launch does not open (Today, when the app starts on Inbox) would show
+            // for a moment and then give way to another: no picture, and none older (3.2).
+            if (topLaunch == false) { cold.forget(); return }
+            val day = if (FrameUi.tabOf(top.route) == ShellTab.TODAY) LocalDate.now().toString() else null
+            cold.keep(picture, s, counts!!, top.route, day)
+            keepToday()
+        }
+    }
+
+    /** The native list's view, kept with the picture while it is the screen shown; else none (2.4). */
+    private fun keepToday() {
+        val top = stack.top
+        val shown = todayLayer.visibility == View.VISIBLE && top != null && topLaunch != false && ColdStart.mayKeep(hosted, top.depth, counts)
+        cold.keepView(if (shown) current?.view?.toJson()?.toString() else null)
+    }
+
+    /** The native list for the screen on top: Today on Today, a list's own for a route the page says is a list (D5). */
+    private fun wantedList(): ListSurface? {
+        coldList?.let { return it }
+        val top = stack.top ?: return null
+        if (!hosted || !onServerPage || top.depth != 0L || peek == top.route) return null
+        return when {
+            FrameUi.tabOf(top.route) == ShellTab.TODAY -> today
+            topList -> listFor(top.route)
+            else -> null
+        }
+    }
+
+    /**
+     * A native list stands in for the web list while the frame is hosted, the page is on the
+     * list with nothing above it, and the web app sends its view (not locked, drawn natively).
+     * It steps aside while the page covers its list (a sheet, a dialog, selection), which it then
+     * shows. The web view under it is hidden from screen readers meanwhile. Only the list shown
+     * follows its view; the others keep their last one for a return.
+     */
+    private fun showToday() {
+        val wanted = wantedList()
+        if (wanted !== today) today.stop()
+        for (s in lists.values) if (s !== wanted) s.stop()
+        wanted?.start()
+        if (wanted != null) current = wanted
+        val waiting = wanted != null && wanted.waiting
+        val shown = wanted != null && (wanted.drawable || waiting) && !covered
+        // A list still waiting for its first view: the page shows if none comes in time.
+        if (waiting) page.postDelayed({ showToday() }, ListSurface.WAIT_MS)
+        todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
+        webPage()?.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        if (wanted?.menu != null) showChrome()
+    }
+
+    /** Back closes the quick-add sheet (its tool's options first), then a sheet of the native list. */
+    fun closeSheet(): Boolean {
+        if (quickAdd.shown) {
+            if (quickAdd.tool != null) quickAdd.closeTool() else quickAdd.close()
+            return true
+        }
+        return todayLayer.visibility == View.VISIBLE && current?.closeMenu() == true
     }
 
     private fun showChrome() {
-        ui.shown = hosted && chrome.shown
+        ui.shown = hosted && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
     }
@@ -212,6 +385,23 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun tab(t: ShellTab, hold: Boolean) {
         capture(force = true)
         channel()?.intent("tab", ShellTabPress(tab = t, hold = if (hold) true else null).toJson()) {}
+    }
+
+    /** The add button: the native sheet over the list on screen where it adds a task, else the web app's own (D4). */
+    internal fun add() {
+        if (chrome.addTask == true && channel() != null) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
+    }
+
+    /** The Inbox hold: to the Inbox, with the native sheet over it, on a web app that has the sheet's view (D4). */
+    internal fun hold(t: ShellTab) {
+        if (t != ShellTab.INBOX || chrome.addTask == null || channel() == null) return tab(t, hold = true)
+        tab(t, hold = false)
+        openQuickAdd("/")
+    }
+
+    private fun openQuickAdd(route: String) {
+        current?.closeMenu()
+        quickAdd.open(route)
     }
 
     private fun intent(name: String) {
@@ -226,7 +416,17 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun navigated(n: ShellNavigated) {
         val leaving = stack.top?.picture
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
+        // The launch opened another screen than the one pictured (a start view changed while on
+        // Settings): this launch has shown it, the next one will not (3.2).
+        coldRoute?.let { if ((n.depth ?: 0L) == 0L && n.route != it) cold.forget() }
+        coldRoute = null
+        // An older web app says nothing: its screen is kept as before.
+        topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        coldList = null
+        topList = n.list == true
+        if (peek != n.route) peek = null
+        showToday()
         if (n.painted == true) {
             // The page has drawn in the web app; the web view shows it a few frames later (the
             // push's ghost on a OnePlus 6): reveal once the web view itself has drawn it.
@@ -297,7 +497,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** A Back gesture starts: the page shows as its picture over the picture of the screen below. */
     fun backStarted() {
-        if (!canGoBack() || reduceMotion()) return
+        // Back closes the quick-add sheet first: the page under it stays.
+        if (!canGoBack() || reduceMotion() || quickAdd.shown) return
         val current = stack.top?.picture ?: return
         settle()
         dragging = true
@@ -367,7 +568,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
      */
     fun touch(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) capture(force = false)
-        if (!hosted) return false
+        // The quick-add sheet takes its own touches; the edge is the sheet's while it is open.
+        if (!hosted || quickAdd.shown) return false
         val density = activity.resources.displayMetrics.density
         val e = edge
         when (ev.actionMasked) {
@@ -475,6 +677,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private inline fun <T> read(d: JSONObject?, parse: (JSONObject) -> T): T? = try { d?.let(parse) } catch (e: ContractException) { null }
 
     companion object {
+        /** Every this many views, the native list's view is kept (2.4). */
+        const val KEEP_EVERY = 10
+        /** Native lists kept besides Today, with their last views (native-lists-android D6). */
+        const val LISTS = 4
         const val PICTURES = 8
         /** How long a push waits for the new page's paint before it slides in anyway (D1). */
         const val REVEAL_WAIT_MS = 400L

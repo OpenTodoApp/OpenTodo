@@ -1,0 +1,7 @@
+Verzoek opgelost: {{.Title}}
+
+Het team op {{.Origin}} heeft je verzoek "{{.Title}}" als opgelost gemarkeerd. Ontbreekt er iets, antwoord dan binnen 14 dagen op de pagina ervan en het gaat weer open:
+
+{{.Link}}
+
+De link verloopt niet.

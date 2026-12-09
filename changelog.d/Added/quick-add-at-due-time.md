@@ -1,0 +1,1 @@
+- **Quick add can type the reminder at the due time.** `Call mom today at 19:00 remind me at due time` now gets a reminder at 19:00 that moves with the task. It works in every quick add language and in the CLI. Without a due date the chip says it needs one and you are reminded at the due time once the task has one.

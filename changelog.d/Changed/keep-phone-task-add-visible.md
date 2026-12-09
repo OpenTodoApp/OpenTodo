@@ -1,1 +1,1 @@
-Keep the full phone tab bar and Add task visible while scrolling task screens (#2215).
+Keep the phone add button visible beside the compact tab bar while you scroll (#2215).

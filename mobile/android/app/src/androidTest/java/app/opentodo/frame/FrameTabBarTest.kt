@@ -74,11 +74,12 @@ class FrameTabBarTest {
     }
 
     @Test
-    fun minimisedTheTabsShrinkAndTheAddButtonGoes() {
+    fun minimisedTheTabsShrinkAndTheAddButtonStaysUsable() {
         val ui = bar().apply { minimised = true }
         show(ui)
         compose.onNodeWithTag("frame-tab-upcoming").assertHeightIsEqualTo(40.dp)
-        compose.onNodeWithTag("frame-add").assertDoesNotExist()
+        compose.onNodeWithTag("frame-add").performClick()
+        assertEquals(listOf("add"), taps)
         // The name stays for TalkBack.
         assertEquals("Upcoming", description("frame-tab-upcoming"))
     }

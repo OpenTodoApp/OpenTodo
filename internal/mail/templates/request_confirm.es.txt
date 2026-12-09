@@ -1,0 +1,9 @@
+Confirma tu solicitud
+
+Esta es una confirmación de solicitud de OpenTodo.
+
+Alguien envió una solicitud con esta dirección mediante un formulario en {{.Origin}}. Para enviarla al equipo, abre este enlace:
+
+{{.Link}}
+
+El enlace caduca en {{.Expiry}}. Si no la enviaste, puedes ignorar este mensaje: al equipo no le llega nada.

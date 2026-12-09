@@ -214,6 +214,7 @@ var demoRules = []demoRule{
 	// Request forms take anyone's submissions and publish request pages
 	// (desk-forms D7): every method; the desks switch is fixed off too.
 	{"Request forms", false, prefix("/api/v1/forms")},
+	{"Request forms", false, prefix("/f")},
 	// The instance's default theme and themes (theme-instance-default D2): changes are refused.
 	{"Server themes", true, prefix("/api/v1/settings/themes")},
 	{"Server settings", true, prefix("/api/v1/settings")},
@@ -251,6 +252,9 @@ var demoRules = []demoRule{
 	{"AI assistants (MCP)", false, prefix("/oauth")},
 	{"AI assistants (MCP)", false, exact("/api/v1/me/mcp-consent")},
 	{"AI assistants (MCP)", true, exact("/api/v1/me/agent-access")},
+	{"Agent accounts", true, prefix("/api/v1/agents")},
+	// A2A delegation would send a visitor's task text to an agent the visitor configured: every method.
+	{"A2A delegation", false, exact("/api/v1/settings/a2a")},
 	// Disconnecting a connected AI app (connected-apps-list); the list stays readable.
 	{"AI assistants (MCP)", true, prefix("/api/v1/me/oauth-grants")},
 	// Keeping a project away from assistants (agent-planning-fields D9).

@@ -6,11 +6,19 @@ import { HUES, type HueName } from './tokens/palette'
 // "Metadata language"): three styles only, in the metadata size with tabular
 // figures. A date or deadline is ToneText, a label is LabelChip, a count or a
 // name is NeutralChip.
-const meta: Meta = { title: 'UI/Chips' }
+const meta: Meta<typeof ToneText> = { title: 'UI/Chips', component: ToneText }
 export default meta
 
 const TONES: Tone[] = ['muted', 'faint', 'accent', 'danger', 'warning', 'success', 'violet', 'indigo']
 const paletteColour = (name: HueName) => HUES.find((hue) => hue.name === name)!.hex
+
+/** One piece of date text for the Controls panel: change its tone. The Tones story below is the baseline. */
+export const Playground: StoryObj<typeof ToneText> = {
+  tags: ['no-visual'],
+  args: { tone: 'muted', children: 'Tomorrow 15:00' },
+  argTypes: { tone: { control: 'select', options: [...TONES, 'default'] } },
+  render: (args) => <ToneText {...args} />,
+}
 
 export const Tones: StoryObj = {
   render: () => (

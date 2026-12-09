@@ -135,7 +135,7 @@ fun FrameTabBar(
                 Tab(tab, active, count, minimised, reduceMotion, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
             }
         }
-        if (ui.add && !minimised) {
+        if (ui.add) {
             Spacer(Modifier.width(8.dp))
             AddButton(onAdd)
         }

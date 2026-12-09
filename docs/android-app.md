@@ -3,7 +3,7 @@ title: The Android app
 summary: "The OpenTodo app for Android: connect it to your server, reminders without a push service, sharing, widgets and fingerprint unlock."
 audience: user
 section: Reference
-specs: []
+specs: [android-widget-theme, android-widget-menu]
 screens: [android-app]
 order: 22
 ---
@@ -161,9 +161,15 @@ Back closes what is open (a dialog, a sheet, a task), then goes back through the
 
 ## Native screens (beta)
 
-**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The pages themselves, their sheets and their menus stay the same.
+**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
 
 It is off at first and applies to this phone only, at once. On a tablet, an open foldable or any window 600 dp wide or more, the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
+
+With Native screens on, **Today** is drawn by the app too: the same tasks, groups, details and words as the page, scrolled and animated by the phone. Tap the circle or swipe a row to the right to complete it, swipe to the left to schedule it, hold it for its menu, and hold then move it to change the day's order where Today lets you. Undo appears at the bottom, as on the page. The briefing, the habits, today's events and Close the day show as short cards that open their page. Selection, the date sheet and Log a win open the page's own sheets over Today. Changes made offline are kept and sync as usual.
+
+**Inbox**, **Upcoming**, a project shown as a list and a label are drawn by the app as well, with the same rows, swipes, menu and Undo as Today. Upcoming shows its week as a row of days (tap one to jump to it) and each day's calendar events above its tasks; a project and a label tint the light behind their title with their colour. Folding a section is kept where the page keeps it, so a project's folded section is folded on the laptop too. Hold a row and choose **Move to project** to open the page's project picker. Going back to a list you opened before shows its tasks at once, and the app reopens on the list you left. A project shown as a board, and the other lists, stay pages; reordering in these lists, selection and the display options still happen on the page.
+
+The **add button** opens the app's own quick add over any list, with the keyboard already up. It reads the line as the page's quick add does: the words it understands are tinted and shown as chips (tap a chip's × to keep its words as text), and the buttons below add a date, a priority, a project or a label. Send adds the task to the list you are on, with Undo, and the field stays open for the next one; pasting several lines adds them all. **More options** opens the page's own quick add with your line, for notes, voice and files. Holding the Inbox tab opens it over the Inbox. In Notes the add button still adds a note, and a locked account opens the page's quick add, which asks you to unlock. Tasks added offline sync as usual.
 
 ## Focus in the notifications
 
@@ -185,7 +191,7 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized.
+Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows the number of tasks and when the list was last updated.
 

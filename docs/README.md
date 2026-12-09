@@ -179,6 +179,7 @@ The full list of environment variables is in the [configuration reference](self-
 | [Issue import](issue-import.md) | GitHub and GitLab issues assigned to you as tasks that follow the issue: tokens, filters, what follows, limits |
 | [AI assistants (MCP)](mcp.md) | Enabling the MCP endpoint, read-only and assistant tokens, read and write tools, limits, prompt-injection safety |
 | [OAuth clients for AI assistants](mcp-oauth.md) | Connecting an app that requires OAuth instead of a token (Google Gemini), scopes, refresh and revocation |
+| [Delegate tasks to an A2A agent](a2a.md) | Connecting a remote agent to an agent account, what is sent and not sent (encrypted projects never), results as comments, stopping a delegation, limits and audit |
 
 ## Internals
 

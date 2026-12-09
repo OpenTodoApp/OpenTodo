@@ -26,6 +26,10 @@ The desk's owner and admins SHALL create a form link through `POST /api/v1/forms
 - **WHEN** a visitor opens `/f/<token>?device=PR-204`
 - **THEN** the field "Device" reads PR-204 and stays editable
 
+#### Scenario: Embedding refused
+- **WHEN** a form's allowed origins hold "https://evil.example; script-src *" or a path, a wildcard or a keyword
+- **THEN** that entry is left out of `frame-ancestors`, and a form with no usable origin can't be framed at all
+
 #### Scenario: Revoked
 - **WHEN** an admin revokes the link and a visitor reloads the form
 - **THEN** the page says the form is no longer available
@@ -39,18 +43,34 @@ The desk's owner and admins SHALL create a form link through `POST /api/v1/forms
 - **THEN** the answer is 403 and no link exists
 
 ### Requirement: Submitting a request
-`POST /api/v1/forms/{token}/submit` SHALL need no authentication. It SHALL validate the fields against the form, and the requester's name as 1 to 40 characters on one line (what a reply on the request page carries), and answer 400 naming a missing or invalid field. It SHALL accept at most 3 attachments of at most 10 MB each (PDF, images other than SVG, office documents). On success it SHALL create the task in the desk through the same path as an API write, as operations authored by the form's creator with device `form:<form-id>`, server time, `origin` `{kind: "form"}`, the `requester`, `request_status` `new`, the form's presets and the attachments, and SHALL publish its request page. Members' devices receive it on their next sync. `form:` device ids SHALL be reserved like `public:` ones.
+`POST /api/v1/forms/{token}/submit` SHALL need no authentication. It SHALL validate the fields against the form, and the requester's name as 1 to 40 characters on one line (what a reply on the request page carries), and answer 400 naming a missing or invalid field. It SHALL accept at most 3 attachments of at most 10 MB each (PDF, images other than SVG, office documents). On success it SHALL create the task in the desk through the same path as an API write, as operations authored by the form's creator with device `form:<form-id>`, server time, `origin` `{kind: "form"}`, the `requester`, `request_status` `new`, the form's presets and the attachments, and SHALL publish its request page. Without email confirmation nobody proved the typed address, so the page's link SHALL be shown to the visitor once and nothing SHALL ever be mailed to that address; with it, the request's emails SHALL go to the confirmed address. A multipart submission SHALL carry at most the form's fields, its files and 10 more parts, its values before its files. A stored file name SHALL keep no control, format or bidirectional characters. Members' devices receive it on their next sync. `form:` device ids SHALL be reserved like `public:` ones.
 
 #### Scenario: Submitted
 - **WHEN** a visitor submits "Printer shows error E04" with their name and email
 - **THEN** the desk holds a new request with that title, requester and status `new`, and the visitor sees the confirmation text
 
+#### Scenario: Without confirmation nothing is mailed
+- **WHEN** a visitor submits a form without email confirmation on a server with outgoing email
+- **THEN** the visitor sees the request page's link once, and no message goes to the address they typed, then or when the team replies
+
 #### Scenario: Missing title
 - **WHEN** a submission has no title
 - **THEN** the answer is 400 naming the title and nothing is created
 
+#### Scenario: Files
+- **WHEN** a visitor attaches a photo and a PDF to a form that takes files
+- **THEN** the request carries both as attachments of the types the allow-list names, counted to the link creator's quota
+
+#### Scenario: Disguised file
+- **WHEN** a visitor attaches an SVG, a fourth file, a file over 10 MB, or an HTML page named photo.png
+- **THEN** the answer is 400 (413 for the size) naming the attachments, and no request and no file are left
+
 ### Requirement: Abuse protection
-Submissions SHALL be limited to 10 per hour per IP address and form, and to the form's daily cap (default 200), which SHALL count only the requests the form created, never refused, expired or bot submissions, and SHALL hold when submissions arrive at the same time: each SHALL reserve its place under the cap before it is checked and give it back when it creates nothing. The limit per link SHALL be far above the limit per address, so one address can't make a form unavailable to others. A submission with the honeypot field filled, or sent less than 3 seconds after the page was served (a signed load time), SHALL be answered like a success and create nothing. With email confirmation on, a submission SHALL be kept for 24 hours and create the request only when the link mailed to the requester is opened; nothing SHALL be created for a confirmation that never comes. No third-party service SHALL be called.
+Submissions SHALL be limited to 10 per hour per IP address and form, and to the form's daily cap (default 200), which SHALL count only the requests the form created, never refused, expired or bot submissions, and SHALL hold when submissions arrive at the same time: each SHALL reserve its place under the cap before it is checked and give it back when it creates nothing. The limit per link SHALL be far above the limit per address, so one address can't make a form unavailable to others. A submission with the honeypot field filled, or sent less than 3 seconds after the page was served (a signed load time), SHALL be answered like a success and create nothing. With email confirmation on, a submission SHALL be kept for 24 hours and create the request only when the link mailed to the requester is opened; nothing SHALL be created for a confirmation that never comes. The files of unconfirmed submissions SHALL count against their own budget of 60 MB per form and 200 MB across the link creator's forms, never the creator's attachment quota, and join that quota when confirmed; over the budget a submission with files SHALL be refused while one without files still goes through. One client address SHALL cause at most 5 confirmation messages an hour across all forms. A submission's files SHALL NOT be read before its stamp, honeypot and minimum fill time are checked and the form's daily cap has room, and at most 8 submissions SHALL stream files at once on a server. An address that used up its sign-in attempts SHALL NOT have a confirmation secret tried, so a right guess teaches it nothing. No third-party service SHALL be called.
+
+#### Scenario: Strangers can't fill the owner's quota
+- **WHEN** strangers submit files to a form with email confirmation and never confirm
+- **THEN** the desk owner's own uploads and confirmed requests keep their whole quota, and once the form's budget for unconfirmed files is full, further submissions with files are refused until the unconfirmed ones expire
 
 #### Scenario: Bot
 - **WHEN** a script submits the form with the hidden field filled
@@ -59,6 +79,10 @@ Submissions SHALL be limited to 10 per hour per IP address and form, and to the 
 #### Scenario: Confirmation required
 - **WHEN** a form needs email confirmation and a visitor submits it
 - **THEN** no request exists until the visitor opens the link in the email, and then exactly one exists
+
+#### Scenario: Confirmation replayed or late
+- **WHEN** a confirmation link is opened a second time, or after 24 hours
+- **THEN** nothing is created and the page says the link expired or was already used
 
 #### Scenario: One address floods the form
 - **WHEN** one address loads a form until it is rate limited
@@ -71,3 +95,26 @@ Submissions SHALL be limited to 10 per hour per IP address and form, and to the 
 #### Scenario: Sent at once near the cap
 - **WHEN** 100 submissions arrive at the same moment and the form has 20 requests left for the day
 - **THEN** exactly 20 requests are created and the other 80 are refused as rate limited
+
+#### Scenario: A few addresses send confirmations
+- **WHEN** one address submits six forms with email confirmation within an hour, each with another address
+- **THEN** five confirmations are sent and the sixth submission is refused as rate limited, while visitors from other addresses still get theirs
+
+#### Scenario: Files of a stale form
+- **WHEN** a visitor sends a submission with a large file and a stamp from yesterday
+- **THEN** the answer says the form is out of date, and the file is not read or stored
+
+#### Scenario: A disguised file name
+- **WHEN** a visitor attaches a PDF named with a right-to-left override so that it reads as an image
+- **THEN** the stored name has no override and reads as what it is
+
+### Requirement: Confirming a submission
+`POST /api/v1/forms/confirm` `{secret}` SHALL need no authentication and SHALL find the form from the confirmation's secret: the confirmation names its form link by id, and that link SHALL still be active and usable (the use-time checks of a form link), or the answer SHALL be 404 `form_invalid`. The mailed link SHALL be `/f/confirm#<secret>` and carry nothing the visitor sent. The confirmation page SHALL post the secret only when the visitor presses its confirm button, never when the page loads, so a mail client's link scanner, one that runs scripts included, confirms nothing. Unknown secrets SHALL count against the address's sign-in limit, checked before any secret is tried.
+
+#### Scenario: A link scanner opens the confirmation
+- **WHEN** a mail provider's scanner opens the confirmation link and runs the page's script
+- **THEN** no request is created and no `request_received` message is sent until a person presses the confirm button
+
+#### Scenario: Link revoked before the confirmation
+- **WHEN** the desk revokes a form's link and a visitor then confirms a submission made through it
+- **THEN** the answer is 404 `form_invalid` and no request is created

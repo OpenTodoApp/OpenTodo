@@ -21,16 +21,17 @@ export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
 
 /**
  * Destinations the user may promote from the sidebar's More group to its primary items (app-shell "Sidebar structure").
- * `notes` left with notes-space (D4): Notes is a sidebar space now; a stored `notes` is ignored on read and kept in the row.
+ * `notes` left with notes-space (D4) and `habits` with habits-space (D6): each is a sidebar space now; a stored `notes`
+ * or `habits` is ignored on read and kept in the row.
  * fewer-destinations (D2, D4, D7): Anytime is primary; Loop home and Next are gone; Waiting, Someday and Assigned to me
  * are built-in views, pinned like any view. A stored `loop`, `next`, `anytime`, `waiting`, `someday` or `assigned` is
  * ignored here and kept in the row (lib/favourites shows a promoted built-in view as a favourite).
  */
-export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus', 'habits'] as const
+export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus'] as const
 export type Promotable = (typeof PROMOTABLE)[number]
 
 /** The workspace feature of a destination that has one (workspace-feature-switches D4); the others are always on. */
-const DESTINATION_FEATURES: Partial<Record<string, FeatureId>> = { calendar: 'calendar', focus: 'focus', habits: 'habits' }
+const DESTINATION_FEATURES: Partial<Record<string, FeatureId>> = { calendar: 'calendar', focus: 'focus' }
 
 /** The destinations among `ids` whose feature the current workspace allows (`on`); stored promotions are not touched. */
 export function destinationsIn<T extends string>(ids: readonly T[], on: (id: FeatureId | null | undefined) => boolean): T[] {

@@ -169,32 +169,37 @@ function tomorrowSentence(tomorrow: BriefingTomorrow): ReactNode {
 const lead = (text: string) => <b className="font-semibold text-strong" data-briefing-lead>{text}</b>
 
 /** The briefing as one paragraph's content: the bold lead, then the rest; `brief` keeps Upcoming's to its lead and facts. */
+/** The briefing's first sentence, as words (the native Today's card, native-today-android D4). */
+export function briefingHead(briefing: Briefing): string {
+  switch (briefing.mode) {
+    case 'today': return briefing.facts.length
+      ? t('{n, plural, one {One thing matters today.} =2 {Two things matter today.} =3 {Three things matter today.} other {# things matter today.}}', { n: briefing.facts.length })
+      : t('Nothing stands out today.')
+    case 'done': return t('All done for today.')
+    case 'clear': return t('Nothing is planned for today.')
+    case 'upcoming': return t('{n, plural, =0 {Nothing is planned for the next seven days.} one {One task in the next seven days.} other {# tasks in the next seven days.}}', { n: briefing.count })
+  }
+}
+
 export function BriefingText({ briefing, brief = false }: { briefing: Briefing; brief?: boolean }) {
   useLanguageVersion()
-  let head: string
+  const head = briefingHead(briefing)
   let rest: ReactNode
   switch (briefing.mode) {
     case 'today':
       if (briefing.facts.length) {
-        head = t('{n, plural, one {One thing matters today.} =2 {Two things matter today.} =3 {Three things matter today.} other {# things matter today.}}', { n: briefing.facts.length })
         rest = factsSentence(briefing.facts)
       } else {
-        head = t('Nothing stands out today.')
         rest = briefing.planned > 0
           ? t('{n, plural, one {One task is} other {# tasks are}} planned, about {time} in all.', { n: briefing.open, time: formatMinutes(briefing.planned) })
           : t('{n, plural, one {One task is} other {# tasks are}} planned.', { n: briefing.open })
       }
       break
     case 'done':
-      head = t('All done for today.')
-      rest = tomorrowSentence(briefing.tomorrow)
-      break
     case 'clear':
-      head = t('Nothing is planned for today.')
       rest = tomorrowSentence(briefing.tomorrow)
       break
     case 'upcoming':
-      head = t('{n, plural, =0 {Nothing is planned for the next seven days.} one {One task in the next seven days.} other {# tasks in the next seven days.}}', { n: briefing.count })
       // Brief (the phone, phone-ease D3): the week strip and the first day's group already say the rest.
       if (brief) rest = briefing.count === 0 || !briefing.facts.length ? null : factsSentence(briefing.facts)
       else rest = briefing.count === 0 ? null : <>{briefing.facts.length ? factsSentence(briefing.facts) : t('Every day still has room.')} {tomorrowSentence(briefing.tomorrow)}</>

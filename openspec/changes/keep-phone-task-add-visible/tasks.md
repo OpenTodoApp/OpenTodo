@@ -1,10 +1,9 @@
-## 1. Prototype
+## 1. Keep capture available during scroll
 
-- [x] Keep the full tab bar, labels and Add task visible on eligible task screens. Verify task and Notes behaviour in `tabBar.test.tsx`.
-- [x] Verify steady positions, touch access, and last-row clearance in Chromium. Capture before-and-after screenshots.
-- [x] Run `make docs docs-check`, strict OpenSpec validation, the web build, and `make bundle-budget`.
+- [x] Keep the existing compaction and show the offered add button in both states on the web and Android native bars.
+- [x] Check the compact bar, add action, and content clearance on phone layouts, including Tasks and Notes.
+- [x] Run the related tests, strict OpenSpec validation, docs checks and bundle budget.
 
-## 2. Demo review
+## 2. Review
 
-- [x] Review the revised local prototype and screenshots before opening a pull request.
-- [ ] Confirm with the maintainer whether the full bar should stay visible on task screens before archiving the change.
+- [ ] Review the revised local demo before updating the pull request.

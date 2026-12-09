@@ -1,5 +1,5 @@
 ## Decision
 
-The shell already knows which routes offer Add task or New note. Use that to disable scroll-driven compaction on task screens with Add task. The shared scroll hook retains its existing restore rules for the other screens. The full height and width of the task bar stay constant during a scroll.
+Bar compaction follows the existing scroll state. Add button visibility follows whether the screen offers it, so the compact tab bar still reserves its space. The web shell keeps the existing safe-area inset and end-of-list clearance for the button. The Android native frame renders its add button alongside the icons and keeps the existing `addTask` routing to the native sheet or the page.
 
-The existing safe-area insets and content padding protect the last row. The add button still uses the same Quick Add sheet. This keeps the same chrome, shortcuts, scroll regions, task properties, and destinations, with no changes to data, APIs, storage, runtime dependencies, or native code.
+This uses the current button, scroll hook and bridge fields. The bar still restores its labels on upward scroll, at the end of the content or after the usual pause.

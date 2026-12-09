@@ -4,14 +4,24 @@
 // and the row reaches 44 px on touch screens with `touch-target`. The options are
 // equal columns as wide as the longest label (a grid, not flex-1 items, which split
 // the room evenly and cut the longer label even with room to spare); they truncate
-// only when the row itself has no more room.
+// only when the row itself has no more room. With `labels="selected"` (habits-space D1)
+// every option has an icon: the unselected ones are squares named in their tooltip,
+// the selected one takes the rest of the row with its icon and name.
 import { useRef, type KeyboardEvent } from 'react'
 import { selectionHaptic, useTouchPress } from './touchPress'
 import { inlineKey } from '../lib/direction'
+import { Icon, type IconName } from './Icon'
+import { Tooltip } from './Tooltip'
 
 export interface SegmentOption<T extends string> {
   id: T
   label: string
+  /** Shown before the label; required with `labels="selected"`. */
+  icon?: IconName
+  /** A quiet count after the label (the timeline filter's comments, task-panel-timeline D3). */
+  count?: number
+  /** The accessible name when it says more than the label ("Comments, 4 comments"). */
+  name?: string
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -28,12 +38,17 @@ export interface SegmentedControlProps<T extends string> {
    * rest (five short words in the When popover, when-picker D1), instead of equal columns.
    */
   fill?: boolean
+  /**
+   * `selected`: the unselected options are icon squares named by `aria-label` and a
+   * tooltip, the selected one fills the rest of the row with icon and name (habits-space D1).
+   */
+  labels?: 'all' | 'selected'
   className?: string
   /** Test and script hooks. */
   [hook: `data-${string}`]: string | boolean | undefined
 }
 
-export function SegmentedControl<T extends string>({ options, value, onChange, label, disabled = false, wrap = false, fill = false, className = '', ...hooks }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ options, value, onChange, label, disabled = false, wrap = false, fill = false, labels = 'all', className = '', ...hooks }: SegmentedControlProps<T>) {
   const press = useTouchPress()
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   // With no option chosen (a value outside the options), the first one takes Tab.
@@ -48,18 +63,41 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     onChange(options[next].id)
     refs.current[options[next].id]?.focus()
   }
+  if (labels === 'selected') {
+    return (
+      <div {...hooks} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} onKeyDown={disabled ? undefined : move} data-labels="selected"
+        className={`flex max-w-full rounded-control border border-default bg-sunken p-0.5 ${className}`}>
+        {options.map((o, i) => {
+          const on = o.id === value
+          return (
+            <Tooltip key={o.id} label={o.label}>
+              <button ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.label} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
+                data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
+                className={`touch-target flex min-h-6 min-w-7 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
+                  transition-[flex-grow,background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
+                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
+                {o.icon && <Icon name={o.icon} />}
+                {on && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
+              </button>
+            </Tooltip>
+          )
+        })}
+      </div>
+    )
+  }
   return (
     <div {...hooks} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} onKeyDown={disabled ? undefined : move}
       className={`${fill ? 'grid w-full auto-cols-auto' : 'inline-grid max-w-full auto-cols-[minmax(0,1fr)]'} grid-flow-col rounded-control border border-default bg-sunken p-0.5 ${className}`}>
       {options.map((o, i) => {
         const on = o.id === value
         return (
-          <button key={o.id} ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
+          <button key={o.id} ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.name} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
             data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
             className={`touch-target min-h-6 min-w-0 ${wrap ? 'whitespace-normal leading-tight text-balance' : 'truncate'} rounded-chip ${fill ? 'px-2' : 'px-2.5'} py-0.5 text-meta font-medium outline-none transition duration-(--duration-ui)
               focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
               ${on ? 'bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'text-muted pointer-fine:hover:text-default'}`}>
             {o.label}
+            {o.count != null && <span className="ms-1.5 tabular-nums text-faint" aria-hidden={o.name ? true : undefined}>{o.count}</span>}
           </button>
         )
       })}

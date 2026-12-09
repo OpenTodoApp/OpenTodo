@@ -12,7 +12,6 @@
 // for a fixed mode, a Light and a Dark list under System, one op per choice. While
 // the side shown has a theme other than OpenTodo's, the accent comes from that theme
 // and the tiles are not offered (D7).
-import { useHabitsEnabled } from '../lib/habitPrefs'
 import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
@@ -39,6 +38,7 @@ import { useLoaded } from '../lib/useLoaded'
 import { readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
+import { PRIORITY_CIRCLE_STYLES, readPriorityCircleStyle, setPriorityCircleStyle, type PriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { readThemeChoices } from '../lib/theme/choice'
 import { useInstanceThemes } from '../lib/theme/choice'
 import { knownThemes, useCatalogue, type ThemeSettingsProps } from './themeCatalogue'
@@ -50,12 +50,13 @@ import { inlineKey } from '../lib/direction'
 const MODE_LABEL = translatedMap<ThemeModePref>({ system: msg('System'), light: msg('Light'), dark: msg('Dark') })
 const DENSITY_LABEL = translatedMap<Density>({ comfortable: msg('Comfortable'), compact: msg('Compact') })
 const TEXT_SIZE_LABEL = translatedMap<TextSize>({ default: msg('Default'), large: msg('Large'), larger: msg('Larger'), largest: msg('Largest') })
+const PRIORITY_CIRCLE_LABEL = translatedMap<PriorityCircleStyle>({ filled: msg('Filled'), outline: msg('Outline only') })
 const TASK_OPEN: readonly TaskOpenPref[] = ['page', 'panel']
 const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), panel: msg('In a side panel') })
 
 /** The destinations of the sidebar's More group, as the switches name them (app-shell "Sidebar structure"). */
 export const PROMOTABLE_LABEL = translatedMap<Promotable>({
-  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'), habits: msg('Habits'),
+  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'),
 })
 
 export interface AppearanceViewProps {
@@ -68,6 +69,7 @@ export interface AppearanceViewProps {
   onDensity?: (d: Density) => void
   /** The account's task row layout (row-layouts D4): every list without its own choice. */
   rows?: { value: RowLayout; onChange: (r: RowLayout) => void }
+  priorityCircles?: { value: PriorityCircleStyle; onChange: (style: PriorityCircleStyle) => void }
   /** Full task titles (full-task-titles D1): wrap titles instead of cutting them. */
   titles?: { on: boolean; onChange: (on: boolean) => void }
   /** Deadlines as dates (deadline-dates D1): the date in rows instead of the countdown. */
@@ -135,7 +137,7 @@ function TilePreview() {
 
 const TILE = 'flex min-w-0 flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
 
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
+export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -208,6 +210,10 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       {rows && (
         <SettingRow id="appearance-rows" {...rowCopy('appearance', 'rows')}
           control={<Segmented label={t('Task rows')} items={ROW_LAYOUTS} labels={ROW_LAYOUT_LABEL} value={rows.value} onChange={rows.onChange} testId="appearance-rows" />} />
+      )}
+      {priorityCircles && (
+        <SettingRow id="appearance-priority-circles" {...rowCopy('appearance', 'priorityCircles')}
+          control={<Segmented label={t('Priority circles')} items={PRIORITY_CIRCLE_STYLES} labels={PRIORITY_CIRCLE_LABEL} value={priorityCircles.value} onChange={priorityCircles.onChange} testId="appearance-priority-circles" />} />
       )}
       {titles && (
         <SettingRow id="appearance-titles" {...rowCopy('appearance', 'titles')} htmlFor="appearance-titles-switch"
@@ -369,6 +375,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
     custom={{ values, onPick: (hex) => act(setCustomAccent(hex)) }} themes={themes}
     onDensity={(d) => act(setAppearance('density', d))}
     rows={{ value: accountRowLayout(row), onChange: (r) => act(setAccountRowLayout(r)) }}
+    priorityCircles={{ value: readPriorityCircleStyle(row), onChange: (style) => act(setPriorityCircleStyle(style)) }}
     titles={{ on: fullTitlesOn(row), onChange: (on) => act(setFullTitles(on)) }}
     deadlineDates={{ on: deadlineDatesOn(row), onChange: (on) => act(setDeadlineDates(on)) }}
     haptics={canVibrate() ? { on: hapticsPrefOn(row), onChange: (on) => act(setHapticsPref(on)) } : undefined}
@@ -383,13 +390,11 @@ export function SidebarSection() {
   const loaded = useUserPrefsRow() !== undefined
   const row = usePrefsRow()
   const value = readAppearance(row)
-  // Off means off (habits-home D2): no Habits destination to arrange while Habits is not on.
-  const habits = useHabitsEnabled()
-  // Nor a destination of a feature the current workspace has off (workspace-feature-switches D4).
+  // No destination of a feature the current workspace has off (workspace-feature-switches D4).
   const on = useFeatures()
   return <SidebarView promoted={value.sidebar ?? []} onPromote={(id, on) => act(setPromoted(row, id, on))}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
-    order={destinationsIn(destinationOrder(row), on).filter((id) => habits || id !== 'habits')} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
+    order={destinationsIn(destinationOrder(row), on)} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }
 
 /** Settings → Appearance → Task details (task-side-panel D1): the synced choice, written through ops. */

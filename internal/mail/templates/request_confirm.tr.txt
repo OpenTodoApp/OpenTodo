@@ -1,0 +1,9 @@
+Talebini onayla
+
+Bu, OpenTodo'dan bir talep onayıdır.
+
+Birisi {{.Origin}} üzerindeki bir form aracılığıyla bu adresle bir talep gönderdi. Ekibe göndermek için bu bağlantıyı aç:
+
+{{.Link}}
+
+Bağlantının süresi {{.Expiry}} içinde dolar. Talebi sen göndermediysen bu iletiyi yok sayabilirsin: ekibe hiçbir şey ulaşmaz.
