@@ -252,6 +252,9 @@ var demoRules = []demoRule{
 	{"AI assistants (MCP)", false, prefix("/oauth")},
 	{"AI assistants (MCP)", false, exact("/api/v1/me/mcp-consent")},
 	{"AI assistants (MCP)", true, exact("/api/v1/me/agent-access")},
+	{"Agent accounts", true, prefix("/api/v1/agents")},
+	// A2A delegation would send a visitor's task text to an agent the visitor configured: every method.
+	{"A2A delegation", false, exact("/api/v1/settings/a2a")},
 	// Disconnecting a connected AI app (connected-apps-list); the list stays readable.
 	{"AI assistants (MCP)", true, prefix("/api/v1/me/oauth-grants")},
 	// Keeping a project away from assistants (agent-planning-fields D9).

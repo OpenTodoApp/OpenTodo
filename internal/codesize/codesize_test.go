@@ -29,7 +29,9 @@ const (
 var allowFunc = map[string]string{}
 
 // allowFile lists files that may stay longer than maxFileLines, with the reason.
-var allowFile = map[string]string{}
+var allowFile = map[string]string{
+	"sync/ops.go": "the op schema: the generated opschema test parses Schema from this one file, so each entity's fields and the entity list stay in one place; goals adds its three entities here",
+}
 
 func TestFunctionAndFileLength(t *testing.T) {
 	root := ".."

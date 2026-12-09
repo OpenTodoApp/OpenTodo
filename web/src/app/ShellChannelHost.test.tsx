@@ -119,6 +119,36 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('serves a list view per route, and says which routes are native lists (native-lists-android 1.2, 1.5)', async () => {
+    asShell()
+    const { createProject } = await import('../lib/ops')
+    const { saveViewMode } = await import('../lib/sections')
+    const list = await createProject({ name: 'Garden' })
+    const board = await createProject({ name: 'Move house' })
+    await saveViewMode(board, 'board')
+    await createTask({ title: 'Buy stamps' })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const views = (id: string) => sent.filter((m) => m.id === id && m.data).map((m) => m.data as unknown as ShellListView)
+    fromShell({ id: 'a', kind: 'subscribe', name: 'list', args: { route: '/' } })
+    fromShell({ id: 'b', kind: 'subscribe', name: 'list', args: { route: `/project/${list}` } })
+    await waitFor(() => views('a').length > 0 && views('b').length > 0, 'both views')
+    expect(views('a').at(-1)).toMatchObject({ title: 'Inbox', native: true })
+    expect(views('a').at(-1)!.sections.flatMap((s) => s.rows.map((x) => x.title))).toEqual(['Buy stamps'])
+    expect(views('b').at(-1)).toMatchObject({ title: 'Garden', native: true })
+    fromShell({ id: 'a', kind: 'unsubscribe' })
+    fromShell({ id: 'b', kind: 'unsubscribe' })
+
+    const { parseRoute } = await import('./router')
+    for (const [path, native] of [['/', true], ['/upcoming', true], [`/project/${list}`, true], [`/project/${board}`, false], ['/anytime', false]] as const) {
+      navigate(parseRoute(path) as never)
+      await waitFor(() => sent.some((m) => m.name === 'navigated' && (m.data as { route: string; painted?: boolean }).route === path && (m.data as { painted?: boolean }).painted), `navigated ${path}`)
+      const last = [...sent].reverse().find((m) => m.name === 'navigated' && (m.data as { route: string }).route === path)!.data as { list?: boolean }
+      expect([path, !!last.list]).toEqual([path, native])
+    }
+    await r.unmount()
+  })
+
   it('sends the theme after ready, and again only when the appearance changes it (native-kit D2)', async () => {
     applyAppearance(readAppearance(null))
     asShell()
@@ -201,9 +231,10 @@ describe('the channel host', () => {
     expect(tab).toHaveBeenCalledWith('inbox', true)
     off()
 
-    reportChrome({ shown: true, minimised: true, add: false })
+    // addTask: the add button adds a task on this page, so the frame may open its own sheet (native-quick-add D4).
+    reportChrome({ shown: true, minimised: true, add: false, addTask: true })
     requestFrameSetting(false)
-    expect(sent.filter((m) => m.name === 'chrome').map((m) => m.data)).toEqual([{ shown: true, minimised: true, add: false }])
+    expect(sent.filter((m) => m.name === 'chrome').map((m) => m.data)).toEqual([{ shown: true, minimised: true, add: false, addTask: true }])
     expect(sent.filter((m) => m.name === 'frame-setting').map((m) => m.data)).toEqual([{ on: false }])
 
     await r.unmount()

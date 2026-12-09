@@ -89,6 +89,7 @@
               "code": {
                 "description": "A stable error code. New codes may be added in 1.x; treat an unknown one by its HTTP status.",
                 "examples": [
+                  "a2a_disabled",
                   "account_active",
                   "account_deactivated",
                   "account_locked",
@@ -183,6 +184,7 @@
                   "maps_disabled",
                   "maps_unavailable",
                   "mcp_disabled",
+                  "member_limit",
                   "method_not_allowed",
                   "mfa_already_enrolled",
                   "mfa_challenge_invalid",
@@ -324,6 +326,177 @@
               "string",
               "null"
             ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "Goal": {
+        "description": "goal: a dated personal goal (OpenSpec change goals, design D1) whose progress is derived from linked habits, projects, labels, sub-goals and an optional manual metric. Personal scope, unique id on the server.",
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "counts_towards_parent": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "done_at": {
+            "type": "number"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The goal's id.",
+            "type": "string"
+          },
+          "metric_direction": {
+            "type": "string"
+          },
+          "metric_kind": {
+            "type": "string"
+          },
+          "metric_start": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metric_target": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metric_unit": {
+            "type": "string"
+          },
+          "metric_window_weeks": {
+            "type": "number"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pinned_to_today": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "number"
+          },
+          "start_date": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_date": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "GoalLink": {
+        "description": "goal_link: links a personal goal to a habit series, project or label with a weight (OpenSpec change goals, design D1).",
+        "properties": {
+          "created_at": {
+            "type": "number"
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "goal_id": {
+            "type": "string"
+          },
+          "id": {
+            "description": "The goal link's id.",
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "target_id": {
+            "type": "string"
+          },
+          "target_kind": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "GoalMetricEntry": {
+        "description": "goal_metric_entry: one dated numeric entry for a goal with a manual metric (OpenSpec change goals, design D1).",
+        "properties": {
+          "created_at": {
+            "type": "number"
+          },
+          "date": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "goal_id": {
+            "type": "string"
+          },
+          "id": {
+            "description": "The goal metric entry's id.",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
           }
         },
         "required": [
@@ -1396,6 +1569,1002 @@
           "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/agents": {
+      "get": {
+        "description": "`{agents: [{id, name, kind, ownerId, createdAt, disabledAt?}]}`: your human-owned agent accounts (`read` and `agent` tokens → 403 `insufficient_scope`)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getAgents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "agents": [
+                    {
+                      "createdAt": 1794906000000,
+                      "disabledAt": 1794906000000,
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "kind": "example",
+                      "name": "Ada",
+                      "ownerId": "00000000-0000-4000-8000-000000000001"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "agents": {
+                      "items": {
+                        "properties": {
+                          "createdAt": {
+                            "type": "number"
+                          },
+                          "disabledAt": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "ownerId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "createdAt",
+                          "id",
+                          "kind",
+                          "name",
+                          "ownerId"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "agents"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List agents",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "post": {
+        "description": "`{name}` → 201 agent account; empty or \u003e60 chars → 400 `invalid_input`; hosted member limit → 403 `member_limit`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "postAgents",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Ada"
+              },
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "createdAt": 1794906000000,
+                  "disabledAt": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "kind": "example",
+                  "name": "Ada",
+                  "ownerId": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "disabledAt": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "ownerId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "id",
+                    "kind",
+                    "name",
+                    "ownerId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a agent",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/agents/{id}": {
+      "delete": {
+        "description": "Permanently deletes the owned agent account, its tokens and memberships, and unassigns its tasks (204); demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "deleteAgentsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a agent",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "patch": {
+        "description": "`{name}` → updated agent account; unknown or not owned → 404 `not_found`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "patchAgentsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Ada"
+              },
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "createdAt": 1794906000000,
+                  "disabledAt": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "kind": "example",
+                  "name": "Ada",
+                  "ownerId": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "disabledAt": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "ownerId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "id",
+                    "kind",
+                    "name",
+                    "ownerId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a agent",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/agents/{id}/a2a": {
+      "delete": {
+        "description": "204: cancels the account's open delegations, then removes the connection and its credential; no connection → 404 `not_found`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "deleteAgentsByIdA2a",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete agent a2a",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
+      },
+      "get": {
+        "description": "`{connected, card_url?, endpoint_url?, enabled, credential_set, last_ok_at?, last_error?, open_delegations}` for an owned agent account; the credential is never returned; unknown or not owned → 404 `not_found`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getAgentsByIdA2a",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "card_url": "https://todo.example.com/",
+                  "connected": false,
+                  "credential_set": false,
+                  "enabled": false,
+                  "endpoint_url": "https://todo.example.com/",
+                  "last_error": "example",
+                  "last_ok_at": 1794906000000,
+                  "open_delegations": 1
+                },
+                "schema": {
+                  "properties": {
+                    "card_url": {
+                      "type": "string"
+                    },
+                    "connected": {
+                      "type": "boolean"
+                    },
+                    "credential_set": {
+                      "type": "boolean"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "endpoint_url": {
+                      "type": "string"
+                    },
+                    "last_error": {
+                      "type": "string"
+                    },
+                    "last_ok_at": {
+                      "type": "number"
+                    },
+                    "open_delegations": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "connected",
+                    "credential_set",
+                    "enabled",
+                    "open_delegations"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get agent a2a",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "put": {
+        "description": "`{card_url, token?}` → the same shape. `card_url` must serve an Agent Card that offers HTTP+JSON at A2A 1.0; a bad card or address → 400 `invalid_input`; `token` is write-only (omitted keeps the stored credential, `\"\"` is refused); while the owner switch is off → 404 `a2a_disabled`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "putAgentsByIdA2a",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "card_url": "https://todo.example.com/",
+                "enabled": false,
+                "token": "ot_example_token"
+              },
+              "schema": {
+                "properties": {
+                  "card_url": {
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "token": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "card_url"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "card_url": "https://todo.example.com/",
+                  "connected": false,
+                  "credential_set": false,
+                  "enabled": false,
+                  "endpoint_url": "https://todo.example.com/",
+                  "last_error": "example",
+                  "last_ok_at": 1794906000000,
+                  "open_delegations": 1
+                },
+                "schema": {
+                  "properties": {
+                    "card_url": {
+                      "type": "string"
+                    },
+                    "connected": {
+                      "type": "boolean"
+                    },
+                    "credential_set": {
+                      "type": "boolean"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "endpoint_url": {
+                      "type": "string"
+                    },
+                    "last_error": {
+                      "type": "string"
+                    },
+                    "last_ok_at": {
+                      "type": "number"
+                    },
+                    "open_delegations": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "connected",
+                    "credential_set",
+                    "enabled",
+                    "open_delegations"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update agent a2a",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
+      }
+    },
+    "/api/v1/agents/{id}/disable": {
+      "post": {
+        "description": "Disables the owned agent account and immediately revokes its active token access; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "postAgentsByIdDisable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "createdAt": 1794906000000,
+                  "disabledAt": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "kind": "example",
+                  "name": "Ada",
+                  "ownerId": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "disabledAt": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "ownerId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "id",
+                    "kind",
+                    "name",
+                    "ownerId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Agent disable",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/agents/{id}/reactivate": {
+      "post": {
+        "description": "Reactivates a disabled owned agent account (re-checks hosted member limit → 403 `member_limit`); demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "postAgentsByIdReactivate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "createdAt": 1794906000000,
+                  "disabledAt": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "kind": "example",
+                  "name": "Ada",
+                  "ownerId": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "disabledAt": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "ownerId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "id",
+                    "kind",
+                    "name",
+                    "ownerId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Agent reactivate",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/agents/{id}/tokens": {
+      "get": {
+        "description": "`{tokens: [...]}`: API tokens belonging to the owned agent account\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getAgentsByIdTokens",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "tokens": [
+                    {
+                      "createdAt": 1794906000000,
+                      "expiresAt": 1794906000000,
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "lastUsedAt": 1794906000000,
+                      "name": "Ada",
+                      "scope": "full",
+                      "workspaces": [
+                        "example"
+                      ]
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "tokens": {
+                      "items": {
+                        "properties": {
+                          "createdAt": {
+                            "type": "number"
+                          },
+                          "expiresAt": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "lastUsedAt": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "scope": {
+                            "type": "string"
+                          },
+                          "workspaces": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "createdAt",
+                          "id",
+                          "lastUsedAt",
+                          "name",
+                          "scope"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "tokens"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List agent tokens",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "post": {
+        "description": "`{name, scope?, workspaces?}` → 201 `{token, secret}` (`scope` must be `\"agent\"` or omitted); demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "postAgentsByIdTokens",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Ada",
+                "scope": "full",
+                "workspaces": [
+                  "example"
+                ]
+              },
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "name",
+                  "scope",
+                  "workspaces"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "secret": "example-secret",
+                  "token": {
+                    "createdAt": 1794906000000,
+                    "expiresAt": 1794906000000,
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "lastUsedAt": 1794906000000,
+                    "name": "Ada",
+                    "scope": "full",
+                    "workspaces": [
+                      "example"
+                    ]
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "secret": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "properties": {
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "expiresAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "lastUsedAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": "string"
+                        },
+                        "workspaces": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "createdAt",
+                        "id",
+                        "lastUsedAt",
+                        "name",
+                        "scope"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "secret",
+                    "token"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a agent token",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/agents/{id}/tokens/{tokenId}": {
+      "delete": {
+        "description": "Revokes a token belonging to the owned agent account (204); demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "deleteAgentsByIdTokensByTokenId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tokenId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a agent token",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
     "/api/v1/app-passwords": {
@@ -12188,6 +13357,1098 @@
         "summary": "Update a frame",
         "tags": [
           "Calendar frames"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_links": {
+      "get": {
+        "operationId": "getGoalLinks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "goal_links": [
+                    {
+                      "created_at": 1794906000000,
+                      "deleted_at": 1794906000000,
+                      "goal_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "position": 1,
+                      "target_id": "00000000-0000-4000-8000-000000000001",
+                      "target_kind": "example",
+                      "weight": 1
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "goal_links": {
+                      "items": {
+                        "$ref": "#/components/schemas/GoalLink"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "goal_links"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List goal links",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postGoalLinks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "position": 1,
+                "target_id": "00000000-0000-4000-8000-000000000001",
+                "target_kind": "example",
+                "weight": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "target_id": {
+                    "type": "string"
+                  },
+                  "target_kind": {
+                    "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "position": 1,
+                  "target_id": "00000000-0000-4000-8000-000000000001",
+                  "target_kind": "example",
+                  "weight": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalLink"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_links/{id}": {
+      "delete": {
+        "operationId": "deleteGoalLinksById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getGoalLinksById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "position": 1,
+                  "target_id": "00000000-0000-4000-8000-000000000001",
+                  "target_kind": "example",
+                  "weight": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalLink"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchGoalLinksById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "position": 1,
+                "target_id": "00000000-0000-4000-8000-000000000001",
+                "target_kind": "example",
+                "weight": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "target_id": {
+                    "type": "string"
+                  },
+                  "target_kind": {
+                    "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "position": 1,
+                  "target_id": "00000000-0000-4000-8000-000000000001",
+                  "target_kind": "example",
+                  "weight": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalLink"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a goal link",
+        "tags": [
+          "Goal links"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_metric_entries": {
+      "get": {
+        "operationId": "getGoalMetricEntries",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "goal_metric_entries": [
+                    {
+                      "created_at": 1794906000000,
+                      "date": "2026-11-20",
+                      "deleted_at": 1794906000000,
+                      "goal_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "note": "example",
+                      "position": 1,
+                      "value": 1
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "goal_metric_entries": {
+                      "items": {
+                        "$ref": "#/components/schemas/GoalMetricEntry"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "goal_metric_entries"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List goal metric entries",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postGoalMetricEntries",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "date": "2026-11-20",
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "note": "example",
+                "position": 1,
+                "value": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "note": "example",
+                  "position": 1,
+                  "value": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalMetricEntry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goal_metric_entries/{id}": {
+      "delete": {
+        "operationId": "deleteGoalMetricEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getGoalMetricEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "note": "example",
+                  "position": 1,
+                  "value": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalMetricEntry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchGoalMetricEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "date": "2026-11-20",
+                "deleted_at": 1794906000000,
+                "goal_id": "00000000-0000-4000-8000-000000000001",
+                "note": "example",
+                "position": 1,
+                "value": 1
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "goal_id": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "goal_id": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "note": "example",
+                  "position": 1,
+                  "value": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GoalMetricEntry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a goal metric entry",
+        "tags": [
+          "Goal metric entries"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goals": {
+      "get": {
+        "operationId": "getGoals",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "goals": [
+                    {
+                      "color": "#3b82f6",
+                      "counts_towards_parent": false,
+                      "created_at": 1794906000000,
+                      "deleted_at": 1794906000000,
+                      "done_at": 1794906000000,
+                      "icon": "example",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "metric_direction": "example",
+                      "metric_kind": "example",
+                      "metric_start": 1,
+                      "metric_target": 1,
+                      "metric_unit": "example",
+                      "metric_window_weeks": 1,
+                      "parent_id": "00000000-0000-4000-8000-000000000001",
+                      "pinned_to_today": false,
+                      "position": 1,
+                      "start_date": "2026-11-20",
+                      "target_date": "2026-11-20",
+                      "title": "Buy paint for the fence"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "goals": {
+                      "items": {
+                        "$ref": "#/components/schemas/Goal"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "goals"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List goals",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postGoals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "color": "#3b82f6",
+                "counts_towards_parent": false,
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "done_at": 1794906000000,
+                "icon": "example",
+                "metric_direction": "example",
+                "metric_kind": "example",
+                "metric_start": 1,
+                "metric_target": 1,
+                "metric_unit": "example",
+                "metric_window_weeks": 1,
+                "parent_id": "00000000-0000-4000-8000-000000000001",
+                "pinned_to_today": false,
+                "position": 1,
+                "start_date": "2026-11-20",
+                "target_date": "2026-11-20",
+                "title": "Buy paint for the fence"
+              },
+              "schema": {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "counts_towards_parent": {
+                    "type": "boolean"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "done_at": {
+                    "type": "number"
+                  },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "metric_direction": {
+                    "type": "string"
+                  },
+                  "metric_kind": {
+                    "type": "string"
+                  },
+                  "metric_start": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_target": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_unit": {
+                    "type": "string"
+                  },
+                  "metric_window_weeks": {
+                    "type": "number"
+                  },
+                  "parent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pinned_to_today": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "start_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "target_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "counts_towards_parent": false,
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "done_at": 1794906000000,
+                  "icon": "example",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "metric_direction": "example",
+                  "metric_kind": "example",
+                  "metric_start": 1,
+                  "metric_target": 1,
+                  "metric_unit": "example",
+                  "metric_window_weeks": 1,
+                  "parent_id": "00000000-0000-4000-8000-000000000001",
+                  "pinned_to_today": false,
+                  "position": 1,
+                  "start_date": "2026-11-20",
+                  "target_date": "2026-11-20",
+                  "title": "Buy paint for the fence"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a goal",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/goals/{id}": {
+      "delete": {
+        "operationId": "deleteGoalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a goal",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getGoalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "counts_towards_parent": false,
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "done_at": 1794906000000,
+                  "icon": "example",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "metric_direction": "example",
+                  "metric_kind": "example",
+                  "metric_start": 1,
+                  "metric_target": 1,
+                  "metric_unit": "example",
+                  "metric_window_weeks": 1,
+                  "parent_id": "00000000-0000-4000-8000-000000000001",
+                  "pinned_to_today": false,
+                  "position": 1,
+                  "start_date": "2026-11-20",
+                  "target_date": "2026-11-20",
+                  "title": "Buy paint for the fence"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a goal",
+        "tags": [
+          "Goals"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchGoalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "color": "#3b82f6",
+                "counts_towards_parent": false,
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "done_at": 1794906000000,
+                "icon": "example",
+                "metric_direction": "example",
+                "metric_kind": "example",
+                "metric_start": 1,
+                "metric_target": 1,
+                "metric_unit": "example",
+                "metric_window_weeks": 1,
+                "parent_id": "00000000-0000-4000-8000-000000000001",
+                "pinned_to_today": false,
+                "position": 1,
+                "start_date": "2026-11-20",
+                "target_date": "2026-11-20",
+                "title": "Buy paint for the fence"
+              },
+              "schema": {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "counts_towards_parent": {
+                    "type": "boolean"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "done_at": {
+                    "type": "number"
+                  },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "metric_direction": {
+                    "type": "string"
+                  },
+                  "metric_kind": {
+                    "type": "string"
+                  },
+                  "metric_start": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_target": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "metric_unit": {
+                    "type": "string"
+                  },
+                  "metric_window_weeks": {
+                    "type": "number"
+                  },
+                  "parent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pinned_to_today": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "start_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "target_date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "counts_towards_parent": false,
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "done_at": 1794906000000,
+                  "icon": "example",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "metric_direction": "example",
+                  "metric_kind": "example",
+                  "metric_start": 1,
+                  "metric_target": 1,
+                  "metric_unit": "example",
+                  "metric_window_weeks": 1,
+                  "parent_id": "00000000-0000-4000-8000-000000000001",
+                  "pinned_to_today": false,
+                  "position": 1,
+                  "start_date": "2026-11-20",
+                  "target_date": "2026-11-20",
+                  "title": "Buy paint for the fence"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a goal",
+        "tags": [
+          "Goals"
         ],
         "x-opentodo-policy": "signed-in"
       }
@@ -29061,6 +31322,7 @@
                     {
                       "avatarVersion": 1,
                       "email": "ada@example.com",
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001",
@@ -29120,6 +31382,9 @@
                             "type": "number"
                           },
                           "email": {
+                            "type": "string"
+                          },
+                          "kind": {
                             "type": "string"
                           },
                           "name": {
@@ -29423,6 +31688,7 @@
                     {
                       "avatarVersion": 1,
                       "email": "ada@example.com",
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001",
@@ -29482,6 +31748,9 @@
                             "type": "number"
                           },
                           "email": {
+                            "type": "string"
+                          },
+                          "kind": {
                             "type": "string"
                           },
                           "name": {
@@ -30121,6 +32390,7 @@
                     {
                       "avatarVersion": 1,
                       "email": "ada@example.com",
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001",
@@ -30190,6 +32460,9 @@
                             "type": "number"
                           },
                           "email": {
+                            "type": "string"
+                          },
+                          "kind": {
                             "type": "string"
                           },
                           "name": {
@@ -30404,6 +32677,7 @@
                     {
                       "avatarVersion": 1,
                       "email": "ada@example.com",
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001",
@@ -30473,6 +32747,9 @@
                             "type": "number"
                           },
                           "email": {
+                            "type": "string"
+                          },
+                          "kind": {
                             "type": "string"
                           },
                           "name": {
@@ -30622,6 +32899,7 @@
                     {
                       "avatarVersion": 1,
                       "email": "ada@example.com",
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001",
@@ -30691,6 +32969,9 @@
                             "type": "number"
                           },
                           "email": {
+                            "type": "string"
+                          },
+                          "kind": {
                             "type": "string"
                           },
                           "name": {
@@ -31022,6 +33303,7 @@
                     {
                       "avatarVersion": 1,
                       "email": "ada@example.com",
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001",
@@ -31091,6 +33373,9 @@
                             "type": "number"
                           },
                           "email": {
+                            "type": "string"
+                          },
+                          "kind": {
                             "type": "string"
                           },
                           "name": {
@@ -31711,6 +33996,7 @@
                     {
                       "avatarVersion": 1,
                       "email": "ada@example.com",
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001",
@@ -31780,6 +34066,9 @@
                             "type": "number"
                           },
                           "email": {
+                            "type": "string"
+                          },
+                          "kind": {
                             "type": "string"
                           },
                           "name": {
@@ -38289,6 +40578,111 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/settings/a2a": {
+      "get": {
+        "description": "`{enabled}`: the owner switch for A2A delegation (`integrations.a2a`), off by default",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getSettingsA2a",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "enabled": false
+                },
+                "schema": {
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get settings a2a",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "put": {
+        "description": "`{enabled}` → the same shape, recorded as `settings.changed`; demo → 403 `demo_restricted`\n\nOnly the server's owner.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "putSettingsA2a",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "enabled": false
+              },
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "enabled": false
+                },
+                "schema": {
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update settings a2a",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "owner-only"
+      }
+    },
     "/api/v1/settings/assistant": {
       "get": {
         "externalDocs": {
@@ -43497,6 +45891,9 @@
                                 "email": {
                                   "type": "string"
                                 },
+                                "kind": {
+                                  "type": "string"
+                                },
                                 "name": {
                                   "type": "string"
                                 },
@@ -43687,6 +46084,9 @@
                           "members": {
                             "items": {
                               "properties": {
+                                "kind": {
+                                  "type": "string"
+                                },
                                 "name": {
                                   "type": "string"
                                 },
@@ -50711,6 +53111,7 @@
                       "id": "00000000-0000-4000-8000-000000000001",
                       "members": [
                         {
+                          "kind": "example",
                           "name": "Ada",
                           "role": "member",
                           "userId": "00000000-0000-4000-8000-000000000001"
@@ -50773,6 +53174,9 @@
                           "members": {
                             "items": {
                               "properties": {
+                                "kind": {
+                                  "type": "string"
+                                },
                                 "name": {
                                   "type": "string"
                                 },
@@ -50917,6 +53321,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -50974,6 +53379,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -51075,6 +53483,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -51142,6 +53551,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -51268,6 +53680,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -51335,6 +53748,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -51508,6 +53924,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -51575,6 +53992,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -52054,6 +54474,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -52121,6 +54542,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -52276,6 +54700,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -52343,6 +54768,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -52487,6 +54915,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -52554,6 +54983,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -52696,6 +55128,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -52763,6 +55196,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -53194,6 +55630,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -53261,6 +55698,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -53416,6 +55856,7 @@
                 "example": {
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -53437,6 +55878,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -53571,6 +56015,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -53638,6 +56083,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -53769,6 +56217,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -53836,6 +56285,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -53991,6 +56443,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -54058,6 +56511,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -54207,6 +56663,7 @@
                   "id": "00000000-0000-4000-8000-000000000001",
                   "members": [
                     {
+                      "kind": "example",
                       "name": "Ada",
                       "role": "member",
                       "userId": "00000000-0000-4000-8000-000000000001"
@@ -54274,6 +56731,9 @@
                     "members": {
                       "items": {
                         "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -54460,6 +56920,27 @@
         "url": "https://open-todo.app/docs/api/#device-relay"
       },
       "name": "Device relay"
+    },
+    {
+      "description": "The Goal links routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#goal-links"
+      },
+      "name": "Goal links"
+    },
+    {
+      "description": "The Goal metric entries routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#goal-metric-entries"
+      },
+      "name": "Goal metric entries"
+    },
+    {
+      "description": "The Goals routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#goals"
+      },
+      "name": "Goals"
     },
     {
       "description": "The Health and authentication routes.",

@@ -165,6 +165,20 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/me/activity` | yes | `{events:[…]}`: your own access events, last 90 days, at most 100 |
 | GET | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes, owner_allows_writes, mcp_enabled}`: your "Allow AI assistants to make changes" switch; `read` and `agent` tokens → 403 `insufficient_scope` |
 | PUT | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes: boolean}` → same shape; recorded as `settings.changed` (`agent.writes`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted` |
+| GET | `/api/v1/agents` | session or `full` token | `{agents: [{id, name, kind, ownerId, createdAt, disabledAt?}]}`: your human-owned agent accounts (`read` and `agent` tokens → 403 `insufficient_scope`) |
+| POST | `/api/v1/agents` | session or `full` token | `{name}` → 201 agent account; empty or >60 chars → 400 `invalid_input`; hosted member limit → 403 `member_limit`; demo → 403 `demo_restricted` |
+| PATCH | `/api/v1/agents/{id}` | session or `full` token | `{name}` → updated agent account; unknown or not owned → 404 `not_found`; demo → 403 `demo_restricted` |
+| POST | `/api/v1/agents/{id}/disable` | session or `full` token | Disables the owned agent account and immediately revokes its active token access; demo → 403 `demo_restricted` |
+| POST | `/api/v1/agents/{id}/reactivate` | session or `full` token | Reactivates a disabled owned agent account (re-checks hosted member limit → 403 `member_limit`); demo → 403 `demo_restricted` |
+| DELETE | `/api/v1/agents/{id}` | session or `full` token | Permanently deletes the owned agent account, its tokens and memberships, and unassigns its tasks (204); demo → 403 `demo_restricted` |
+| GET | `/api/v1/agents/{id}/tokens` | session or `full` token | `{tokens: [...]}`: API tokens belonging to the owned agent account |
+| POST | `/api/v1/agents/{id}/tokens` | session or `full` token | `{name, scope?, workspaces?}` → 201 `{token, secret}` (`scope` must be `"agent"` or omitted); demo → 403 `demo_restricted` |
+| DELETE | `/api/v1/agents/{id}/tokens/{tokenId}` | session or `full` token | Revokes a token belonging to the owned agent account (204); demo → 403 `demo_restricted` |
+| GET | `/api/v1/settings/a2a` | session | `{enabled}`: the owner switch for A2A delegation (`integrations.a2a`), off by default |
+| PUT | `/api/v1/settings/a2a` | owner | `{enabled}` → the same shape, recorded as `settings.changed`; demo → 403 `demo_restricted` |
+| GET | `/api/v1/agents/{id}/a2a` | session or `full` token | `{connected, card_url?, endpoint_url?, enabled, credential_set, last_ok_at?, last_error?, open_delegations}` for an owned agent account; the credential is never returned; unknown or not owned → 404 `not_found` |
+| PUT | `/api/v1/agents/{id}/a2a` | session or `full` token | `{card_url, token?}` → the same shape. `card_url` must serve an Agent Card that offers HTTP+JSON at A2A 1.0; a bad card or address → 400 `invalid_input`; `token` is write-only (omitted keeps the stored credential, `""` is refused); while the owner switch is off → 404 `a2a_disabled`; demo → 403 `demo_restricted` |
+| DELETE | `/api/v1/agents/{id}/a2a` | session or `full` token | 204: cancels the account's open delegations, then removes the connection and its credential; no connection → 404 `not_found`; demo → 403 `demo_restricted` |
 | GET | `/api/v1/me/email-digest` | session or `full` token | your weekly email digest settings, see [Weekly digest](#weekly-digest); `read` and `agent` tokens → 403 `insufficient_scope` |
 | PUT | `/api/v1/me/email-digest` | session or `full` token | any of `{enabled, weekday, hour, timeZone, language}` → the same shape; demo instances → 403 `demo_restricted` |
 | GET | `/api/v1/me/identities` | yes | `{identities:[…], provider}` |
@@ -1386,6 +1400,8 @@ The server records security-relevant events in its own database (never synced to
 | `email_inbox.created`, `email_inbox.rotated` | success | actor = user | (never the secret) |
 | `email_inbox.updated` | success | actor = user | `setting` (`enabled` or `allowlist`), `from`, `to` (true/false, or the number of allowlist entries; never the addresses) |
 | `issue_connection.created`, `issue_connection.deleted` | success | actor = user | `connection_id`, `provider` (`github` or `gitlab`); never the host, token, filter or issue content |
+| `agent_connection.created`, `agent_connection.updated`, `agent_connection.deleted` | success | actor = owner | `connection_id` (the agent account), `setting` (`card`, `token` or `enabled`); never the card address, endpoint, credential or any task text |
+| `agent_delegation.closed` | success | actor = agent account | `delegation_id` (the A2A message id), `state` (the end state, `stopped` or `not_sent`); never the task's title, description or any comment |
 | `issue_connection.updated` | success | actor = user | `connection_id`, `provider`, `setting`: the changed settings by name, comma-separated (`host`, `filter`, `project`, `labels`, `interval`, `name`, `enabled`, `token`), never a value. Polls and the tasks they write are not recorded |
 | `calendar_connection.created`, `calendar_connection.deleted` | success | actor = user | `connection_id`, `provider` (`caldav` or `google`); never the server address, username, password, token or a calendar's name |
 | `calendar_connection.updated` | success | actor = user | `connection_id`, `provider`, `setting`: the changed settings by name, comma-separated (`name`, `calendars`, `options`, `enabled`, `password`, `reconnected`, `edit_events`, `assistant_edits`), never a value. Sync cycles and the task changes they make are not recorded |
@@ -1406,6 +1422,7 @@ The server records security-relevant events in its own database (never synced to
 | `workspace.group_member_added`, `workspace.group_member_removed` | success | actor = owner or admin, target = member | `workspace`, `group` |
 | `project.member_added` | success | actor = project owner or admin (the inviter for an accepted invitation), target = the added account | `shared_project_id`, `project_role` |
 | `member_invitation.created`, `member_invitation.cancelled` | success | actor = project or workspace owner or admin, target = the invited account (none for an address without an account; `created` is recorded again, naming the account, when the address is added again after it gained one) | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
+| `agent.created`, `agent.renamed`, `agent.disabled`, `agent.reactivated`, `agent.deleted` | success | actor = human owner, target = agent account | *(none)* |
 | `member_invitation.accepted`, `member_invitation.declined` | success | actor = the invited account, target = the inviter | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
 | `project.grant_added`, `project.grant_changed`, `project.grant_removed` | success | actor = project owner or admin | `shared_project_id`, `group`, `project_role` or `from`, `to` |
 | `workspace_invite.created`, `workspace_invite.revoked` | success | actor = workspace owner or admin | `workspace_invite_id`, `workspace`, `workspace_role`, `invited_email` (bound email, if any) |
@@ -2972,6 +2989,8 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `not_acceptable` | 406 | `/mcp` with an `Accept` header that admits only `text/event-stream` |
 | `unsupported_protocol_version` | 400 | `/mcp` with an `MCP-Protocol-Version` header naming an unsupported version |
 | `issues_disabled` | 404 | any `/api/v1/issues` route while the owner has not enabled [issue connections](#issue-connections) |
+| `a2a_disabled` | 404 | `PUT /api/v1/agents/{id}/a2a` while the owner has not enabled A2A delegation (`integrations.a2a`) |
+| `member_limit` | 403 | creating or reactivating an agent account at the hosted member limit (agent accounts count as members) |
 | `mcp_disabled` | 409 | opting a device in to the [device relay](#device-relay) while the owner has AI assistants (MCP) off |
 | `invalid_redirect_uri` | 400 | registering an OAuth client without a redirect address, or with one this server does not register automatically |
 | `invalid_scope` | 400 | an OAuth client or token request for a scope other than `read` or `agent` |

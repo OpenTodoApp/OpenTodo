@@ -79,6 +79,8 @@ export type Route =
   | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
   | { view: 'habits'; id?: string }
+  // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
+  | { view: 'goals'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
   // Focus (focus-mode D7): one task and a timer; /focus takes the first task of today's focus.
@@ -105,7 +107,7 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
   'confirm-email': false, forgot: false, verify: false, public: false, share: false,
-  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false,
+  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false,
 }
 
 /**
@@ -117,16 +119,21 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
  */
 export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'review') return r.step === 'monthly'
+  if (r.view === 'notes') return !r.id && !r.day
   return VIEW_QUICK_ADD[r.view]
 }
 
-/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region). */
+/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region, settings-features-section Features). */
 export const SETTINGS_SECTION_IDS = [
   'account', 'workspaces', 'appearance',
-  'general', 'language', 'notifications', 'capture', 'about',
+  'general', 'features', 'language', 'notifications', 'capture', 'about',
   'integrations', 'data',
   'people', 'server',
 ] as const
+
+/** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
+export const SETTINGS_TWO_COLUMN_QUERY = '(min-width: 64rem)'
+
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
 
 /**
@@ -194,6 +201,8 @@ export function parseRoute(pathname: string): Route {
       if (parts[1] === 'import') return { view: 'import' }
       if (parts[1] && parts[1] in LEGACY_SETTINGS_IDS) { const l = LEGACY_SETTINGS_IDS[parts[1]]; return { view: 'settings', section: l.section, ...(l.page ? { page: l.page } : {}), ...(l.anchor ? { anchor: l.anchor } : {}) } }
       // A sub-page id is checked against the section table by the Settings screen (settings-subpages).
+      // General → Features became its own section (settings-features-section D4).
+      if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features' }
       if (!isSettingsSection(parts[1])) return { view: 'settings' }
       if (parts[1] === 'appearance' && parts[2] === 'themes' && parts[3] && /^[a-z0-9-]{1,64}$/.test(parts[3])) return { view: 'theme-editor', id: parts[3] }
       return parts[2] && /^[a-z][a-z-]*$/.test(parts[2]) ? { view: 'settings', section: parts[1], page: parts[2] } : { view: 'settings', section: parts[1] }
@@ -303,6 +312,8 @@ export function parseRoute(pathname: string): Route {
     case 'habits':
       // /habits/<id>: a habit's own page (habits-polish D3).
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
+    case 'goals':
+      return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'goals', id: parts[1] } : { view: 'goals' }
     case 'focus':
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
@@ -330,6 +341,7 @@ export function canonicalPath(pathname: string): string | null {
   if (parts[0] === 'filter') return '/views/new'
   if (parts[0] === 'view') return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] && parts[1] in LEGACY_SETTINGS_IDS) return routePath(parseRoute(path))
+  if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features'
   return null
 }
 
@@ -411,6 +423,8 @@ export function routePath(r: Route): string {
       return r.id ? `/focus/${encodeURIComponent(r.id)}` : '/focus'
     case 'habits':
       return r.id ? `/habits/${r.id}` : '/habits'
+    case 'goals':
+      return r.id ? `/goals/${r.id}` : '/goals'
     case 'notes': {
       const graph = r.graph ?? readString(NOTES_VIEW_KEY) === 'graph'
       if (r.day) return `/notes/day/${r.day}${graph ? '?view=graph' : ''}`

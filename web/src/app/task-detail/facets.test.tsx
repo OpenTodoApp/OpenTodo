@@ -9,8 +9,18 @@ import { describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { undoBatch } from '../../lib/undo'
 import { createProject, createTask } from '../../lib/ops'
+import { addLabel, createLabel } from '../../lib/labels'
+import { logTime } from '../../lib/timeEntries'
+import { onTaskDialog } from './taskDialogs'
 import { click, key, type, visibleText } from '../../ui/test-utils'
 import { open, setupTaskDetailTests, waitFor } from './taskDetail.testkit'
+
+// Features switched off for one test (workspace-feature-switches): the rest read the real switch.
+const off = vi.hoisted(() => new Set<string>())
+vi.mock('../../lib/features', async (orig) => {
+  const m = await orig<typeof import('../../lib/features')>()
+  return { ...m, useFeature: (id: Parameters<typeof m.useFeature>[0]) => (off.has(id) ? false : m.useFeature(id)) }
+})
 
 setupTaskDetailTests()
 
@@ -60,6 +70,116 @@ describe('facet lines', () => {
     view = await open(fixed)
     expect(lineText(view.container, 'when')).toContain('New York')
     await view.unmount()
+  })
+})
+
+// Labels and tracked time (OpenSpec change task-panel-timeline, design D5).
+describe('labels and tracked time', () => {
+  const at = (h: number, m: number) => new Date(2026, 9, 14, h, m).getTime()
+
+  it('Labels on their own line: after How, the chip alone, only with a label', async () => {
+    const id = await createTask({ title: 'Deck', priority: 2 })
+    let view = await open(id)
+    expect(view.container.querySelector('[data-facet="labels"]')).toBeNull()
+    await view.unmount()
+    await addLabel(id, await createLabel({ name: 'finance' }))
+    view = await open(id)
+    await waitFor(() => !!view.container.querySelector('[data-facet="labels"]'), 'the Labels line')
+    const lines = [...view.container.querySelectorAll('[data-facets] [data-facet]')].map((l) => l.getAttribute('data-facet'))
+    expect(lines.indexOf('labels')).toBe(lines.indexOf('how') + 1)
+    expect(lineText(view.container, 'labels')).toBe('finance')
+    expect(lineText(view.container, 'how')).not.toContain('finance')
+    expect(view.container.querySelector('[data-facet="labels"] [data-part="labels"]')?.getAttribute('aria-haspopup')).toBe('dialog')
+    await view.unmount()
+  })
+
+  it('Tracked time on the How line: "P2 · 2h · 35m tracked", and it opens Time entries', async () => {
+    const id = await createTask({ title: 'Report', priority: 2, estimate_minutes: 120 })
+    await logTime(id, at(9, 0), at(9, 35))
+    const { container, valueButton, unmount } = await open(id)
+    await waitFor(() => lineText(container, 'how').includes('tracked'), 'the tracked part')
+    expect(lineText(container, 'how')).toMatch(/P2\s*·\s*2h\s*·\s*35m tracked/)
+    const asked: string[] = []
+    const stop = onTaskDialog((task, dialog) => asked.push(`${task}:${dialog}`))
+    await click(valueButton('tracked'))
+    stop()
+    expect(asked).toEqual([`${id}:time`])
+    expect(document.querySelector('[data-facet-editor]')).toBeNull()
+    await unmount()
+  })
+
+  it('Time tracking off: no tracked part', async () => {
+    const id = await createTask({ title: 'Report', priority: 2 })
+    await logTime(id, at(9, 0), at(9, 35))
+    off.add('time-tracking')
+    try {
+      const { container, row, unmount } = await open(id)
+      expect(lineText(container, 'how')).toContain('P2')
+      expect(row('tracked')).toBeNull()
+      await unmount()
+    } finally { off.delete('time-tracking') }
+  })
+})
+
+// Version history and Time entries from the task (task-panel-timeline D4).
+describe('the task dialogs', () => {
+  const at = (h: number, m: number) => new Date(2026, 9, 14, h, m).getTime()
+  const menuItem = async (container: HTMLElement, label: string) => {
+    await click(container.querySelector('button[aria-label="Task actions"]')!)
+    await waitFor(() => document.querySelectorAll('[role="menu"] [role="menuitem"]').length > 0, 'the menu')
+    return [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]')].find((i) => i.textContent?.includes(label)) ?? null
+  }
+
+  it('Time entries without tracked time: 45m from the menu, and How reads "45m tracked"', async () => {
+    const id = await createTask({ title: 'Report' })
+    const { container, unmount } = await open(id)
+    expect(lineText(container, 'how')).not.toContain('tracked')
+    await click((await menuItem(container, 'Time entries'))!)
+    const dialog = () => document.querySelector<HTMLElement>('[data-task-dialog="time"]')
+    await waitFor(() => !!dialog()?.querySelector('[data-time-add-open]'), 'Time entries')
+    await click(dialog()!.querySelector<HTMLElement>('[data-time-add-open]')!)
+    await type(dialog()!.querySelector<HTMLInputElement>('[data-time-duration]')!, '45m')
+    await click([...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Save')!)
+    await waitFor(() => lineText(container, 'how').includes('45m tracked'), 'the How line')
+    await unmount()
+  })
+
+  it('Version history from the menu, for a viewer too; Escape closes it with focus back on the menu button', async () => {
+    const id = await createTask({ title: 'Report' })
+    const { container, unmount } = await open(id, { readOnly: true })
+    await click((await menuItem(container, 'Version history'))!)
+    await waitFor(() => !!document.querySelector('[data-task-dialog="history"]'), 'Version history')
+    await key(document.activeElement!, 'Escape')
+    await waitFor(() => !document.querySelector('[data-task-dialog="history"]'), 'closed')
+    await waitFor(() => document.activeElement === container.querySelector('button[aria-label="Task actions"]'), 'focus on the menu button')
+    await unmount()
+  })
+
+  it('Time tracking off: no Time entries in the menu', async () => {
+    off.add('time-tracking')
+    try {
+      const id = await createTask({ title: 'Report' })
+      const { container, unmount } = await open(id)
+      expect(await menuItem(container, 'Version history')).not.toBeNull()
+      expect([...document.querySelectorAll('[role="menu"] [role="menuitem"]')].some((i) => i.textContent?.includes('Time entries'))).toBe(false)
+      await key(document.activeElement!, 'Escape')
+      await unmount()
+    } finally { off.delete('time-tracking') }
+  })
+
+  it('Escape: Time entries opened from "35m tracked" closes with focus back on it', async () => {
+    const id = await createTask({ title: 'Report' })
+    await logTime(id, at(9, 0), at(9, 35))
+    const { container, valueButton, unmount } = await open(id)
+    await waitFor(() => !!valueButton('tracked'), 'the tracked part')
+    const part = valueButton('tracked')
+    part.focus()
+    await click(part)
+    await waitFor(() => !!document.querySelector('[data-task-dialog="time"]'), 'Time entries')
+    await key(document.activeElement!, 'Escape')
+    await waitFor(() => !document.querySelector('[data-task-dialog="time"]'), 'closed')
+    await waitFor(() => document.activeElement === container.querySelector('[data-part="tracked"]'), 'focus on the tracked part')
+    await unmount()
   })
 })
 
@@ -213,6 +333,48 @@ describe('origin', () => {
     expect(row('origin')).toBeNull()
     const items = await addItems()
     expect(items.some((i) => (i.textContent ?? '').includes('Origin'))).toBe(false)
+    await unmount()
+  })
+})
+
+describe('blocked by', () => {
+  it('Add then Blocked by lets the user create a new blocker task in the same project and assigns it', async () => {
+    const p = await createProject({ name: 'Home' })
+    const id = await createTask({ title: 'Hang shelves', project_id: p })
+    const { container, row, add, editor, unmount } = await open(id)
+    await add('Blocked by')
+    await waitFor(() => !!editor()?.querySelector('input'), 'the blocked-by combobox')
+    const input = editor()!.querySelector('input') as HTMLInputElement
+    await type(input, 'Order brackets')
+    await waitFor(() => [...editor()!.querySelectorAll('[role="option"]')].some((o) => o.textContent?.includes('Create') && o.textContent?.includes('Order brackets')), 'the create option')
+    await key(input, 'Enter')
+    await waitFor(async () => ((await db.tasks.get(id))?.blocked_by?.length ?? 0) === 1, 'the blocker assigned')
+    const updated = (await db.tasks.get(id))!
+    const blockerId = updated.blocked_by![0]
+    const blocker = (await db.tasks.get(blockerId))!
+    expect(blocker.title).toBe('Order brackets')
+    expect(blocker.project_id).toBe(p)
+    // Picker stays open (multiple) with the new blocker selected, and the Who line shows it.
+    await waitFor(() => !!editor() && [...editor()!.querySelectorAll('[role="option"][aria-selected="true"]')].some((o) => o.textContent?.includes('Order brackets')), 'blocker selected in picker')
+    expect(lineText(container, 'who')).toContain('waits for Order brackets')
+    expect(row('blocked-by')).toBeTruthy()
+    await unmount()
+  })
+
+  it('creates a new blocker in the Inbox when the blocked task has no project', async () => {
+    const id = await createTask({ title: 'Call dentist' })
+    const { add, editor, unmount } = await open(id)
+    await add('Blocked by')
+    await waitFor(() => !!editor()?.querySelector('input'), 'the blocked-by combobox')
+    const input = editor()!.querySelector('input') as HTMLInputElement
+    await type(input, 'Find phone number')
+    await waitFor(() => [...editor()!.querySelectorAll('[role="option"]')].some((o) => o.textContent?.includes('Create') && o.textContent?.includes('Find phone number')), 'the create option')
+    await key(input, 'Enter')
+    await waitFor(async () => ((await db.tasks.get(id))?.blocked_by?.length ?? 0) === 1, 'the blocker assigned')
+    const blockerId = (await db.tasks.get(id))!.blocked_by![0]
+    const blocker = (await db.tasks.get(blockerId))!
+    expect(blocker.title).toBe('Find phone number')
+    expect(blocker.project_id).toBeNull()
     await unmount()
   })
 })

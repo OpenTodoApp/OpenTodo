@@ -1,0 +1,316 @@
+package app.opentodo.surfaces.add
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.opentodo.contract.ShellQuickAddChip
+import app.opentodo.contract.ShellQuickAddOption
+import app.opentodo.contract.ShellQuickAddSpan
+import app.opentodo.contract.ShellQuickAddTool
+import app.opentodo.contract.ShellQuickAddToolId
+import app.opentodo.kit.Glyph
+import app.opentodo.kit.GlyphIcon
+import app.opentodo.kit.Kit
+import app.opentodo.kit.Sheet
+import app.opentodo.kit.Tokens
+import app.opentodo.kit.UndoToast
+
+/**
+ * The native quick-add sheet (native-quick-add D3), the web phone sheet's core: the line with
+ * its recognised words tinted, the chips with their ×, the misses, the dashed dates, the tool
+ * row and send. Every word, chip and option comes from the web app's preview.
+ */
+@Composable
+fun QuickAddSheet(s: QuickAddSurface) {
+    if (!s.shown) return
+    val kit = Kit.current
+    val p = s.preview
+    val words = p?.words
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        focus.requestFocus()
+        keyboard?.show()
+    }
+    Sheet(onDismiss = { s.close() }) {
+        Column(Modifier.fillMaxWidth()) {
+            s.toast?.let { t ->
+                // Each add's toast has its own time: the same "Added" twice is two toasts.
+                androidx.compose.runtime.key(t.serial) {
+                    UndoToast(
+                        t.message, words?.undo ?: "", onUndo = { s.undo(t) }, onGone = { s.toastGone(t) },
+                        Modifier.padding(horizontal = 12.dp, vertical = 4.dp).widthIn(max = 480.dp),
+                    )
+                }
+            }
+            Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
+                val prose = kit.text(Tokens.Type.PROSE, "textStrong")
+                if (s.value.text.isEmpty()) BasicText(words?.placeholder ?: "", style = kit.text(Tokens.Type.PROSE, "faint"))
+                BasicTextField(
+                    s.value, s::edit,
+                    Modifier.fillMaxWidth().focusRequester(focus).testTag(FIELD)
+                        // A hardware Enter sends, as the keyboard's Send does; Shift+Enter is a new line.
+                        .onPreviewKeyEvent { e ->
+                            val enter = e.key == Key.Enter || e.key == Key.NumPadEnter
+                            if (enter && !e.isShiftPressed) { if (e.type == KeyEventType.KeyDown) s.send(); true } else false
+                        }
+                        // The placeholder names the empty field; with text, the text speaks for itself.
+                        .semantics { if (s.value.text.isEmpty()) words?.placeholder?.let { contentDescription = it } },
+                    textStyle = prose,
+                    cursorBrush = SolidColor(kit.color("accent")),
+                    visualTransformation = Tint(s.spans, kit.color("accentSoft")),
+                    maxLines = 6,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { s.send() }),
+                )
+            }
+            if (p != null && p.parsing) Chips(s)
+            Tools(s)
+        }
+    }
+    s.tool?.let { t -> ToolSheet(t, onDismiss = s::closeTool, onPick = s::pick) }
+}
+
+/** The recognised words behind a soft accent; the text stays as typed. */
+private class Tint(private val spans: List<ShellQuickAddSpan>, private val color: Color) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val tinted = AnnotatedString.Builder(text).apply {
+            for (sp in spans) {
+                val a = sp.start.toInt()
+                val b = sp.end.toInt()
+                if (a in 0 until b && b <= text.length) addStyle(SpanStyle(background = color), a, b)
+            }
+        }.toAnnotatedString()
+        return TransformedText(tinted, OffsetMapping.Identity)
+    }
+
+    override fun equals(other: Any?) = other is Tint && other.spans == spans && other.color == color
+    override fun hashCode() = spans.hashCode() * 31 + color.hashCode()
+}
+
+/** The chips, the misses and, on a line without a date, the dashed dates; one row that scrolls sideways. */
+@Composable
+private fun Chips(s: QuickAddSurface) {
+    val p = s.preview ?: return
+    if (p.chips.isEmpty() && p.unmatched.isEmpty() && p.dates.isEmpty()) return
+    val kit = Kit.current
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(bottom = 10.dp)
+            .semantics { contentDescription = p.words.understood },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (c in p.chips) Chip(c, onDismiss = { s.dismiss(c) })
+        // A miss as the web sheet shows it: a neutral dashed chip with its words, read out.
+        for (m in p.unmatched) Dashed(Modifier.semantics(mergeDescendants = true) {}) {
+            BasicText(m.text, style = kit.text(Tokens.Type.BODY, "muted"), maxLines = 1)
+        }
+        // The Date tool offers the same days: the dashed chips are a shortcut, not read out.
+        for (d in p.dates) DashedDate(d) { s.date(d) }
+    }
+}
+
+@Composable
+private fun Chip(c: ShellQuickAddChip, onDismiss: () -> Unit) {
+    val kit = Kit.current
+    Row(
+        Modifier.heightIn(min = 30.dp).clip(CircleShape).background(kit.color("raised")).border(1.dp, kit.color("border"), CircleShape)
+            .padding(start = 10.dp, end = 2.dp, top = 1.dp, bottom = 1.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            Modifier.semantics(mergeDescendants = true) {
+                contentDescription = "${c.field}: ${c.text}"
+                customActions = listOf(CustomAccessibilityAction(c.dismiss) { onDismiss(); true })
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val color = c.color
+            val glyph = CHIP_GLYPHS[c.kind]
+            if (color != null) Box(Modifier.size(8.dp).background(Color(android.graphics.Color.parseColor(color)), CircleShape))
+            else if (glyph != null) GlyphIcon(glyph, kit.color("muted"), Modifier.size(14.dp))
+            BasicText(c.text, style = kit.text(Tokens.Type.BODY, "textStrong"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Box(
+            Modifier.size(28.dp).clip(CircleShape)
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onDismiss)
+                .semantics { contentDescription = c.dismiss },
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(Glyph.X, kit.color("faint"), Modifier.size(12.dp)) }
+    }
+}
+
+@Composable
+private fun DashedDate(d: ShellQuickAddOption, onPick: () -> Unit) {
+    val kit = Kit.current
+    Dashed(Modifier.clickable(remember { MutableInteractionSource() }, kit.ripple, onClick = onPick).clearAndSetSemantics {}) {
+        GlyphIcon(Glyph.CALENDAR, kit.color("faint"), Modifier.size(14.dp))
+        BasicText(d.label, style = kit.text(Tokens.Type.BODY, "faint"), maxLines = 1)
+    }
+}
+
+/** A pill with a dashed edge: a date to tap, or words the sheet did not understand. */
+@Composable
+private fun Dashed(modifier: Modifier, content: @Composable () -> Unit) {
+    val line = Kit.current.color("borderInput")
+    Row(
+        Modifier.heightIn(min = 30.dp).clip(CircleShape)
+            .drawBehind {
+                drawRoundRect(line, cornerRadius = CornerRadius(size.height / 2), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
+            }
+            .then(modifier)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) { content() }
+}
+
+/** The tool row: Date, Priority, Project and Label, More options, and send. */
+@Composable
+private fun Tools(s: QuickAddSurface) {
+    val kit = Kit.current
+    val p = s.preview
+    val hairline = kit.color("border")
+    Row(
+        Modifier.fillMaxWidth()
+            .drawBehind { drawLine(hairline, androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 1.dp.toPx()) }
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .semantics { p?.words?.tools?.let { contentDescription = it } },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        for (t in p?.tools.orEmpty()) ToolButton(t) { s.openTool(t) }
+        Spacer(Modifier.weight(1f))
+        // An icon, as the tools: at 200% font a word pushed send off the edge (3.2).
+        p?.words?.more?.let { more ->
+            Box(
+                Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                    .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = s::more)
+                    .semantics { contentDescription = more },
+                contentAlignment = Alignment.Center,
+            ) { GlyphIcon(Glyph.MORE, kit.color("muted"), Modifier.size(20.dp)) }
+        }
+        val on = s.canSend
+        Box(
+            Modifier.size(36.dp).alpha(if (on) 1f else 0.4f).clip(CircleShape).background(kit.color("accent"))
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, enabled = on, role = Role.Button, onClick = s::send)
+                .semantics { p?.words?.send?.let { contentDescription = it } }
+                .testTag(SEND),
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(Glyph.ARROW_UP, kit.color("onAccent"), Modifier.size(18.dp)) }
+    }
+}
+
+@Composable
+private fun ToolButton(t: ShellQuickAddTool, onClick: () -> Unit) {
+    val kit = Kit.current
+    val glyph = when (t.id) {
+        ShellQuickAddToolId.DATE -> Glyph.CALENDAR
+        ShellQuickAddToolId.PRIORITY -> Glyph.FLAG
+        ShellQuickAddToolId.PROJECT -> Glyph.FOLDER
+        ShellQuickAddToolId.LABEL -> Glyph.TAG
+    }
+    Box(
+        Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = t.label },
+        contentAlignment = Alignment.Center,
+    ) { GlyphIcon(glyph, kit.color("muted"), Modifier.size(20.dp)) }
+}
+
+/** A tool's options in a sheet over the quick-add sheet: a project's or a label's colour beside it. */
+@Composable
+private fun ToolSheet(t: ShellQuickAddTool, onDismiss: () -> Unit, onPick: (ShellQuickAddOption) -> Unit) {
+    val kit = Kit.current
+    Sheet(onDismiss, header = {
+        BasicText(t.label, Modifier.padding(horizontal = 4.dp, vertical = 8.dp).semantics { heading() }, style = kit.text(Tokens.Type.TITLE, "textStrong"))
+    }) {
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(bottom = 12.dp)) {
+            items(t.options, key = { it.id }) { o ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = Tokens.Size.HIT_TARGET.dp)
+                        .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onPick(o) }
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    o.color?.let { hex -> Box(Modifier.size(10.dp).background(Color(android.graphics.Color.parseColor(hex)), CircleShape)) }
+                    BasicText(o.label, style = kit.text(Tokens.Type.PROSE, "text").copy(fontWeight = FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/** The web sheet's icon for a chip's field (FIELD_ICON), by the chip's kind; a project's colour comes first. */
+private val CHIP_GLYPHS = mapOf(
+    "due" to Glyph.CALENDAR, "someday" to Glyph.CALENDAR, "evening" to Glyph.CALENDAR, "daypart" to Glyph.CALENDAR, "sector" to Glyph.CALENDAR,
+    "priority" to Glyph.FLAG, "project" to Glyph.FOLDER, "label" to Glyph.TAG, "recurrence" to Glyph.REPEAT,
+)
+
+/** Test tags of the sheet's field and send button. */
+const val FIELD = "quick-add-field"
+const val SEND = "quick-add-send"

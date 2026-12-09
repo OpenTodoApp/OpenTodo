@@ -1,0 +1,1 @@
+- **No extra blank note while editing on a phone.** The floating plus is hidden on open notes; Back keeps your edits and returns to Notes. Starting a blank note focuses its title for typing.

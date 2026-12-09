@@ -19,7 +19,7 @@ export function BillingSnippetsRow({ stored }: { stored: string }) {
     if (next !== stored) act(setSnippets(next))
   }
   return (
-    <SettingRow {...rowCopy('how-you-work', 'snippets')} id="billing-snippets" htmlFor="billing-snippets-field" stack
+    <SettingRow {...rowCopy('features', 'snippets')} id="billing-snippets" htmlFor="billing-snippets-field" stack
       control={(
         <Textarea id="billing-snippets-field" data-billing-snippets value={draft} rows={Math.min(8, Math.max(3, draft.split('\n').length))}
           maxLength={MAX_SNIPPETS * (MAX_SNIPPET_CHARS + 1)} className="w-full sm:w-80"

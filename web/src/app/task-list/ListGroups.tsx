@@ -4,20 +4,22 @@
 import { type CSSProperties, Fragment, isValidElement, Suspense, type ReactElement, type ReactNode, use, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { t, useLanguageVersion } from '../../lib/i18n'
-import { BLOCKED_OPEN_KEY, earlierCollapsed, flatRow, SUB_PROJECTS, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
+import { BLOCKED_OPEN_KEY, flatRow, SUB_PROJECTS, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
 import type { DropAt } from '../listDrop'
 import { memberName } from '../../lib/sharing'
 import type { Progress } from '../../lib/subtasks'
 import type { HabitStats } from '../../lib/habits'
 import type { RowLayout } from '../../lib/rowLayout'
 import type { FieldDef, Label, Membership, Project, RowProperty, Task } from '../../lib/types'
-import { Button, GroupBarContext, ListGroupHeader, type HueName } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, GroupBarContext, ListGroupHeader, useMediaQuery, type HueName } from '../../ui'
 
 // Upcoming's projected rows load with their switch (series-occurrences D4).
 const ProjectedGroupRows = lazy(() => import('./ProjectedGroupRows'))
 import { logWinRequest } from '../signals'
 import { sectionTarget, type BoardColumn } from '../BoardView'
-import { groupKey, setGroupCollapsed } from '../collapsedGroups'
+import { requestQuickAddSheet } from '../QuickAddSheet'
+import { groupKey } from '../collapsedGroups'
+import { groupFold, summaryOpenKey } from './groupFold'
 import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
 import { SectionHeader, SectionQuickAdd } from '../Sections'
 import { SubProjectsGroup, subProjectLead } from '../SubProjects'
@@ -660,6 +662,7 @@ function RowList({ children, extra }: { children: ReactNode[]; extra?: Record<st
 /** Project list grouped by section (board-view). */
 function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<GroupedListProps, 'project'> & { g: ListGroup; later?: ListGroup; first: boolean; last: boolean; rowList: RowList; project: Project | null }) {
   const key = g.section?.id ?? ''
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   return (
     <section role={p.fieldColumns ? 'rowgroup' : undefined} className="mb-3 rounded-control data-drop-active:ring-2 data-drop-active:ring-accent" data-drop-target={sectionTarget(key)}>
       <SectionHeader
@@ -671,7 +674,10 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
         last={last}
         collapsed={g.sectionCollapsed}
         onToggleCollapse={() => p.onToggleSection(key)}
-        onAdd={() => p.setAddingTo(key)}
+        onAdd={(e) => {
+          if (!desktop && project && requestQuickAddSheet({ projectId: project.id, sectionId: g.section?.id ?? null, sectionName: g.heading ?? t('No section'), trigger: e.currentTarget })) return
+          p.setAddingTo(key)
+        }}
         completed={p.doneBySection.get(key)?.length ?? 0}
         revealed={p.revealed.has(g.key)}
         onReveal={() => p.onReveal(g.key)}
@@ -724,14 +730,10 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
   const earlier = (view === 'today' || view === 'upcoming') && g.key === 'earlier'
   // A summarised later day (sidebar-brand-and-row-grid D8) is closed until this device opens it.
   const summary = !earlier && !!summarised?.has(g.key)
-  const collapsed = earlier ? earlierCollapsed(collapsedGroups, g.rows.length)
-    : summary ? !collapsedGroups.has(groupKey(view, summaryOpenKey(g.key))) : collapsedGroups.has(groupKey(view, g.key))
-  const toggle = () => {
-    if (summary) return setGroupCollapsed(view, summaryOpenKey(g.key), collapsed)
-    if (!earlier) return setGroupCollapsed(view, g.key, !collapsed)
-    setGroupCollapsed('today', 'earlier', !collapsed)
-    setGroupCollapsed('today', 'earlier:open', collapsed)
-  }
+  // The heading's fold, as a native list folds it too (groupFold).
+  const fold = groupFold({ ...g, folded: undefined }, { view, collapsedGroups, summarised, sectioned: false, onToggleSection: () => {}, toggleCollapsed: () => {} })
+  const collapsed = fold.collapsed
+  const toggle = () => fold.setOpen(collapsed)
   // Every closed day of Upcoming that holds tasks reads as a summarised bar, however it was closed (#2203):
   // a date, Today and its parts, or Today grouped by None (`day:all`). Other lists keep the count only.
   const closedDay = collapsed && liveRows(g.rows) > 0 && (summary || (view === 'upcoming' && (!!g.dropDay || g.key === 'day:all')))
@@ -767,7 +769,6 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
 }
 
 /** The device key that records a summarised day as opened (the collapsed-groups store keeps the exceptions). */
-export const summaryOpenKey = (key: string): string => `${key}:open`
 
 /** How many days with tasks Upcoming lists in full before it summarises (sidebar-brand-and-row-grid D8). */
 export const FULL_DAYS = 3

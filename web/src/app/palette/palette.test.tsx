@@ -183,7 +183,8 @@ describe('registry (4.1, 4.2)', () => {
     const id = await createTask({ title: 'Report' })
     const t = (await db.tasks.get(id))!
     const ro = commands(ctxFor({ task: t, list: listFor(t, true) })).filter((c) => c.id.startsWith('task:')).map((c) => c.id)
-    expect(ro).toEqual(['task:open'])
+    // Reading commands only: open it, and its Version history (task-panel-timeline D4).
+    expect(ro).toEqual(['task:open', 'task:history'])
     await db.outbox.clear()
     await commands(ctxFor({ task: t, list: listFor(t) })).find((c) => c.id === 'task:p1')!.run()
     expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['priority', 1]])

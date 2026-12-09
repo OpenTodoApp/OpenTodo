@@ -7,14 +7,18 @@
 // `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
 // by ShellChannelGate, only in a shell that opens the channel.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
+import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
 import { useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
 import type { Task } from '../lib/types'
-import { requestSelect, useSelecting } from '../lib/surfaceRequests'
+import { useProjectLayoutRead } from '../lib/liveData'
+import { requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
+import type { TodayFeed } from './surfaces/TodayViewHost'
+import type { ListFeed } from './surfaces/ListViewHost'
+import type { QuickAddFeed } from './surfaces/QuickAddHost'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow } from '../lib/sync'
@@ -29,7 +33,7 @@ import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute } from './router'
 import { shellCounts, useTabCounts } from './tabCounts'
 import { useToday } from './useViews'
-import { launchOpens, launchRoute } from './startView'
+import { launchOpens, launchPending, launchRoute } from './startView'
 
 /** The `counts` view, live: null until the tasks are loaded. Re-read each minute for the next timed task. */
 export function useShellCounts(): ShellCounts | null {
@@ -89,6 +93,8 @@ function useFirstListDrawn(framed: boolean, view: string): boolean {
 }
 
 const TodayViewHost = lazy(() => import('./surfaces/TodayViewHost'))
+const ListViewHost = lazy(() => import('./surfaces/ListViewHost'))
+const QuickAddHost = lazy(() => import('./surfaces/QuickAddHost'))
 const NO_TASKS: readonly Task[] = []
 
 /** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
@@ -96,6 +102,8 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
   if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
   else if (sheet === 'select' && view) requestSelect(view)
   else if (sheet === 'win') logWinRequest.request('today')
+  // The row's project picker, over the list (native-lists-android D4).
+  else if (sheet === 'move' && ids.length === 1) requestRowPicker(ids[0], 'move')
 }
 
 /**
@@ -126,8 +134,14 @@ export default function ShellChannelHost() {
   const latest = useRef<{ value: ShellCounts | null; emits: Set<(d: Record<string, unknown>) => void> }>({ value: null, emits: new Set() })
 
   // The `today` view's feed: its subscribers, the last view and the day order (TodayViewHost).
-  const [today] = useState<{ emits: Set<(view: ShellListView) => void>; last: ShellListView | null; dayOrder: readonly Task[] }>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS }))
+  const [today] = useState<TodayFeed>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS, fold: () => false }))
   const [todayWanted, setTodayWanted] = useState(false)
+  // The `list` view's feeds, one per route (native-lists-android D1): a ListViewHost per route while it has subscribers.
+  const [lists] = useState(() => new Map<string, ListFeed>())
+  const [listRoutes, setListRoutes] = useState<readonly string[]>([])
+  // The native quick-add sheet's engine (native-quick-add D1): mounted at its first question and kept.
+  const [quickAdd] = useState<QuickAddFeed>(() => ({ engine: null, waiting: [] }))
+  const [quickAddWanted, setQuickAddWanted] = useState(false)
   const live = useLiveTasks()
   const liveRef = useRef(live)
   liveRef.current = live
@@ -145,7 +159,38 @@ export default function ShellChannelHost() {
         if (today.emits.size === 0) setTodayWanted(false)
       }
     })
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet }
+    ch.view('list', (emit, args) => {
+      const route = typeof args?.route === 'string' ? args.route : ''
+      const send = emit as unknown as (view: ShellListView) => void
+      let feed = lists.get(route)
+      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false }; lists.set(route, feed) }
+      const f = feed
+      f.emits.add(send)
+      if (f.last) send(f.last)
+      setListRoutes([...lists.keys()])
+      return () => {
+        f.emits.delete(send)
+        if (f.emits.size === 0 && lists.get(route) === f) { lists.delete(route); setListRoutes([...lists.keys()]) }
+      }
+    })
+    // One answer per line, at once when the engine is there (a query: no subscription is kept).
+    ch.view('quick-add', (emit, args) => {
+      let live = true
+      const line = args as unknown as ShellQuickAddLine
+      const answer = () => { if (live && quickAdd.engine) emit(quickAdd.engine.preview(line) as unknown as Record<string, unknown>) }
+      if (quickAdd.engine) answer()
+      else { quickAdd.waiting.push(answer); setQuickAddWanted(true) }
+      return () => { live = false }
+    })
+    ch.intent('quick-add', async (args) => {
+      if (!quickAdd.engine) {
+        setQuickAddWanted(true)
+        await new Promise<void>((resolve) => quickAdd.waiting.push(resolve))
+      }
+      return quickAdd.engine!.add(args as unknown as ShellQuickAdd)
+    })
+    const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : lists.get(route))?.fold(section, open) ?? false
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet, fold }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
@@ -164,7 +209,7 @@ export default function ShellChannelHost() {
       ch.event('signed-out')
       resetShellChannel()
     }
-  }, [today])
+  }, [today, lists, quickAdd])
 
   useEffect(() => {
     const s = latest.current
@@ -206,6 +251,12 @@ export default function ShellChannelHost() {
   const secret = useRef(enc.enabled)
   useLayoutEffect(() => { secret.current = enc.enabled })
   const path = routePath(route)
+  // The route is a list the `list` view draws (native-lists-android D5): a project only in its List layout.
+  // A project's `navigated` waits for its layout, so a board never says it is a list for a moment.
+  const projectId = route.view === 'project' ? route.id : null
+  const layout = useProjectLayoutRead(projectId)
+  const layoutKnown = !projectId || layout?.projectId === projectId
+  const isList = route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && layout?.mode === 'list')
   // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
   const launch = useRef<string | 'last' | null>(null)
   // The route's last `navigated`, sent again when the answer comes after it and changes the flag
@@ -222,21 +273,29 @@ export default function ShellChannelHost() {
     return () => { live = false }
   }, [path])
   useEffect(() => {
-    if (!channel) return
+    if (!channel || !layoutKnown) return
     const step = routeStep()
     let frame = 0
     const send = (painted: boolean) => {
       const opens = launchOpens(path, launch.current)
       resend.current = painted ? { launch: opens, send: () => send(true) } : null
-      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens) })
+      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens), ...(isList ? { list: true } : {}) })
     }
-    // After the route's own effects set the title; then again once the page has drawn it (the frame's reveal, D1).
-    const id = setTimeout(() => {
+    let live = true
+    const go = () => {
       send(false)
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => send(true)) })
+    }
+    // After the route's own effects set the title; then again once the page has drawn it (the frame's reveal, D1).
+    // At the root while the launch's start view resolves, the Inbox shown is not the launch's screen: the
+    // frame hears of it only if it stays (a cold start on the last list kept its picture, native-lists-android 3.2).
+    const id = setTimeout(() => {
+      const wait = location.pathname === '/' ? launchPending() : null
+      if (wait) void wait.then(() => { if (live && location.pathname === '/') go() }, () => { if (live) go() })
+      else go()
     }, 0)
-    return () => { clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
-  }, [channel, path])
+    return () => { live = false; clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
+  }, [channel, path, isList, layoutKnown])
 
   useEffect(() => {
     if (channel && upgrade === 'release') channel.event('server-upgraded')
@@ -246,6 +305,8 @@ export default function ShellChannelHost() {
     <>
       {channel && <CoveredReport channel={channel} />}
       {todayWanted && <Suspense fallback={null}><TodayViewHost feed={today} /></Suspense>}
+      {quickAddWanted && <Suspense fallback={null}><QuickAddHost feed={quickAdd} /></Suspense>}
+      {listRoutes.map((r) => { const feed = lists.get(r); return feed && <Suspense key={r} fallback={null}><ListViewHost route={r} feed={feed} /></Suspense> })}
     </>
   )
 }

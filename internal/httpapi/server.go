@@ -4,6 +4,7 @@ package httpapi
 
 import (
 	"context"
+	"github.com/OpenTodoApp/opentodo/internal/a2a"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -192,6 +193,9 @@ type Server struct {
 	// Issue import (issue-import): the switch, the poller and the
 	// shared limit of hand-triggered checks and syncs.
 	issuesOn *settings.Switch
+	// a2aWorker and a2aOn are A2A delegation (a2a-dispatch) and its owner switch.
+	a2aWorker *a2a.Worker
+	a2aOn     *settings.Switch
 	// Service desks (desk-forms): the owner switch, the public form limits and
 	// the key that signs a form page's load time; see forms.go.
 	desksOn     *settings.Switch
@@ -304,7 +308,7 @@ func newServer(set *services.Set, web http.Handler) *Server {
 		mcpSettings: set.MCP, mcpOAuth: set.MCPOAuth, push: set.Push, channels: set.Channels, email: set.Email, calWorker: set.Calendar,
 		issueWorker: set.Issues, calsync: set.CalSync, mail: set.Mail, demo: set.Demo, rules: set.Rules,
 		ruleSwitch: set.RuleSwitch, oidc: set.OIDC, blobs: set.Blobs, maps: set.Maps, stt: set.STT, hosted: set.Hosted != nil,
-		caldavOn: set.CalDAV, caldavPushOn: set.CalDAVPush, calFeedsOn: set.CalendarFeeds, issuesOn: set.IssuesOn, desksOn: set.Desks, calsyncOn: set.CalendarSync,
+		caldavOn: set.CalDAV, caldavPushOn: set.CalDAVPush, calFeedsOn: set.CalendarFeeds, issuesOn: set.IssuesOn, a2aWorker: set.A2A, a2aOn: set.A2AOn, desksOn: set.Desks, calsyncOn: set.CalendarSync,
 		membersInviteOn: set.MembersInvite}
 	// An away period's today is the user's own, the same for reminders, digests
 	// and POST /api/v1/away (away-periods D4).

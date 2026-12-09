@@ -41,6 +41,7 @@ export function deviceLabel(set: Pick<ChangeSet, 'device' | 'userId' | 'device_l
     : set.device.startsWith('caldav:') ? t('a calendar app (CalDAV)')
     : set.device.startsWith('issues:') ? t('issue import')
     : set.device.startsWith('calsync:') ? t('calendar sync')
+    : set.device.startsWith('a2a:') ? t('an A2A agent')
     : set.device.startsWith('public:') ? t('a public link')
     : set.device.startsWith('vault:') ? t('a Markdown vault')
     : t('another device ({id})', { id: set.device.slice(0, 4) })

@@ -6,7 +6,7 @@
 // phone row, the selection bar and the prompts. No add line: the add button adds.
 import { useEffect, useMemo } from 'react'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
-import { takeSelectRequest, reportSelecting, useSelectRequest } from '../../lib/surfaceRequests'
+import { takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
 import { withoutLate } from '../../lib/briefing'
 import { completedOpenKey, DONE_OPEN_KEY } from '../../lib/listGroups'
 import { LOGBOOK_PAGE } from '../../lib/logbook'
@@ -53,6 +53,15 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   // The native Today's Select (native-today-android D5): this list starts selection mode.
   const selectAsk = useSelectRequest()
   useEffect(() => { if (selectAsk?.view === route.view) { setSelectMode(true); takeSelectRequest() } }, [selectAsk, route.view, setSelectMode])
+  // A native list's Move to project (native-lists-android D4): the row's actions, opened into the picker.
+  const pickerAsk = useRowPickerRequest()
+  const { setSelectedId, ui: listUi } = s
+  useEffect(() => {
+    if (!pickerAsk) return
+    takeRowPickerRequest()
+    setSelectedId(pickerAsk.id)
+    listUi.openActions(pickerAsk.picker)
+  }, [pickerAsk, setSelectedId, listUi])
   // A native list over this one steps aside while it selects (native-today-android D5).
   useEffect(() => { reportSelecting(selectMode ? route.view : null); return () => reportSelecting(null) }, [selectMode, route.view])
   const renderRow = useRowRenderer({

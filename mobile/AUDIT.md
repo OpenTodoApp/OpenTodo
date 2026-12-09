@@ -224,6 +224,48 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, WebView 158. Two ro
 | Reduced motion | Pass: the row doesn't follow the finger and a full swipe acts on release. The setting is read at start. OnePlus 6 |
 | Offline, TalkBack, locked account, predictive back, second phone | Not run here: in the owner's table below |
 
+### `native-lists-android` 3.1 and 3.2: the native lists (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, release APK (minified, baseline profile, compiled `speed-profile`) at `f56fc13`, on 2026-12-08 (OpenTodoApp/OpenTodo#2695 comment 7518098387). The account is the seeded one, plus: an Inbox of 203 tasks; a List-layout project of 200 tasks in two sections, with 5 completed tasks and a note; a label on 28 tasks. Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+
+| Row | Result · device |
+| --- | --- |
+| Side by side with the web | Pass: same tasks, order and headings in all four lists. The rows of a project and a label named their own project and label (fixed: left out, as the web leaves them out). Upcoming's briefing line was missing (fixed: the header's lead line). The web's Inbox Process button, the subtasks' fold chevron, a project's colour dot, "% done" and its sections' "+" are web-only for now (design, Open questions). OnePlus 6 |
+| Complete and schedule | Pass: swipe right completes, Undo reopens it on the server; swipe left opens the date sheet. OnePlus 6 |
+| Move to project | Pass: the hold menu has Move to project, the web picker opens over the list, and the move is reviewed first (bulk-edit D6, as on the web) and then applied with an Undo toast. Undo itself was not reached in time. OnePlus 6 |
+| Fold a project section | Pass on the phone, natively and in the web list. A fold is this device's state in the web list too (`setSectionCollapsed`), so the laptop keeps its own: the spec said otherwise and was corrected. OnePlus 6 |
+| Upcoming's week | Pass: dots match, empty days are disabled, a tap scrolls to the day. A tap on a calm later day left it folded (fixed: it opens). No calendar subscription on the account: events checked by `ListsUiTest` only. OnePlus 6 |
+| A project's completed tasks and note | Pass: "Completed" folded, unfolds; the note card opens the project's page. OnePlus 6 |
+| Board and back | Pass: the web board shows; List again is native. OnePlus 6 |
+| Switching lists | Pass by tab: the rows are there in the first frame both ways. By the drawer: the web project page showed for a moment before the native one (fixed: the canvas waits up to 400 ms for the first view), and the list behind the drawer's scrim is the web one while the drawer is open (the drawer is the page's). OnePlus 6 |
+| Cold start on a project | Fail, 1 of 5 (fixed): under Last used, the launch's Inbox at the root reached the frame before the start view opened the project, and the frame forgot the kept list. The root's `navigated` now waits for the start view. First launch drew the rows in 261 ms. OnePlus 6 |
+| 200% font | Pass, readable. The week's weekdays were cut (fixed: the pills grow to 130%, their names and the headings in full). The tab bar's "Upcoming" shrinks below the others (the frame's, `native-chrome-android`). OnePlus 6 |
+| TalkBack | From the accessibility tree: the pills read "Thu 10, 3 tasks", empty days disabled. A section heading was plain text (fixed: a button read "Thursday, Dec 10, 3 open tasks" with expand and collapse). TalkBack itself not run. OnePlus 6 |
+| Upgrade over an older build | Once, after `install -r` over the native Today's build, the Inbox stayed the web list across launches; a clean install draws it natively. Not reproduced; watched in the owner's use. OnePlus 6 |
+
+### `native-quick-add` 3.1 and 3.2: the native quick add (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, Gboard 18.6, gesture navigation, release APK (minified, baseline profile, compiled `speed-profile`) at `d7daf19e`, server from the same commit, on 2026-12-08 (OpenTodoApp/OpenTodo#2702 comment 7525061320). Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+
+| Row | Result · device |
+| --- | --- |
+| Ten lines, native and web | Pass: same chips and the same task on the server for each pair. `Read Friday notes` with Friday dismissed differs only through More options (below). Shared by both sheets, so not this change's: "9" after "tomorrow" is not read as a time, "on the 1st" stays in a repeat's title, "next week" is Sunday. OnePlus 6 |
+| Offline add | Pass: shown in the Inbox at once, on the server about 8 s after going back online. OnePlus 6 |
+| Undo | Pass: the toast's Undo removes the task. A second add's toast kept the first one's time and went early (fixed: each toast has its own five seconds). OnePlus 6 |
+| Tools | Pass: Date (with No date on a dated line), Priority and Project in place of their token, Label at the end; each followed by its chip. OnePlus 6 |
+| Dismissing a chip | Pass: the words stay, the tint goes, the dashed dates come back, the task has no date. OnePlus 6 |
+| Paste of three lines | Pass: "3 tasks added", one Undo removes all three. OnePlus 6 |
+| More options | Fail (fixed): the web sheet opened with the line but read a dismissed date again. The intent's dismissed parts now go to the web sheet with the line. Nothing is added by More options itself. OnePlus 6 |
+| Notes' add button | Pass: a web note. TalkBack names the frame's button "Add task" in Notes too (the frame's word, `native-chrome-android`). OnePlus 6 |
+| Inbox hold | Pass: the native Inbox with the sheet open and the keyboard up. OnePlus 6 |
+| Back, gesture, edge swipe | Pass: the keyboard first, then a tool's list, then the sheet; the page under it stays. OnePlus 6 |
+| TalkBack | From the accessibility tree: the field, "Project: Home" with its dismiss, the tool names, the dashed dates left out. The field kept its placeholder as its name with text in it (fixed: only while empty). TalkBack itself not run. OnePlus 6 |
+| 200% font | Fail (fixed): the words "More options" pushed send off the right edge. More options is now an icon like the tools, so the row keeps its width at any font size. Dashed pills touched their text (fixed: 4 dp inside). OnePlus 6 |
+| Hardware Enter | A hardware Enter put a new line in the field (fixed: Enter sends, Shift+Enter is a new line). OnePlus 6 |
+| Look | The chips had no field icons and a miss was a red pill where the web sheet's is a neutral dashed one (fixed: the web sheet's icons and dashed miss). The web sheet's one tint per kind and its dashed Project and Label chips are web-only for now. OnePlus 6 |
+| Encrypted, locked account | Not run: the test account is not encrypted. `FrameTest` covers a locked answer opening the web sheet. |
+| + right after the web sheet closed | Once, a + about 1.5 s after closing the web sheet opened the web sheet again; not reproduced in two more tries. Watched in the owner's use. OnePlus 6 |
+
 ### Both phones (the apps and the installed web app)
 
 | Change · task | What to do | Needs | Time | Result · device |

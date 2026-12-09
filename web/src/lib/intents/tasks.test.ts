@@ -17,7 +17,9 @@ const ctx = (order: readonly Task[] = []): IntentContext => ({
   tasks: () => all,
   dayOrder: () => order,
   openSheet: (...a) => void sheets.push(a),
+  fold: (...a) => { folds.push(a); return a[1] !== 'gone' },
 })
+const folds: unknown[][] = []
 let all: Task[] = []
 const refresh = async () => { all = await db.tasks.toArray() }
 const task = (id: string) => db.tasks.get(id) as Promise<Task>
@@ -28,6 +30,7 @@ beforeEach(async () => {
   useDatabase(`task-intents-${Date.now()}-${n++}`)
   resetDeviceId()
   sheets.length = 0
+  folds.length = 0
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -114,5 +117,17 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'sheet', ids: [a], sheet: 'date' }, ctx())).toEqual({ status: 'applied' })
     expect(await runTaskIntent({ action: 'sheet', ids: [], sheet: 'select', view: 'today' }, ctx())).toEqual({ status: 'applied' })
     expect(sheets).toEqual([['date', [a], undefined], ['select', [], 'today']])
+  })
+
+  it('folds a list section through the list, and opens the project picker', async () => {
+    const id = await createTask({ title: 'Call Ada' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'later', open: false, route: '/project/p1' }, ctx())).toEqual({ status: 'applied' })
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'earlier', open: true }, ctx())).toEqual({ status: 'applied' })
+    expect(folds).toEqual([['/project/p1', 'later', false], [undefined, 'earlier', true]])
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'gone', open: true, route: '/' }, ctx())).toEqual({ error: 'not-found' })
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'later' }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'sheet', ids: [id], sheet: 'move' }, ctx())).toEqual({ status: 'applied' })
+    expect(sheets).toEqual([['move', [id], undefined]])
   })
 })

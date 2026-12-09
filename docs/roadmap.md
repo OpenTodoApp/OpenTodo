@@ -46,7 +46,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
-| `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; "Click a task to" goes | In progress (12 of 14) |
+| `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |
 | `drag-edge-scroll` | Dragging a task or a project on a phone scrolls the list at its edge | In progress (3 of 4) |
@@ -58,6 +58,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | In progress (5 of 6) |
 | `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped in 1.13 |
 | `statistics-inspect` | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | Shipped in 1.13 |
+| `agent-accounts` | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling | In progress (7 of 8) |
+| `a2a-dispatch` | Outbound A2A v1.0 delegation of tasks assigned to an agent account, with status polling, results written back as comments, human follow-up replies, and cancellation | In progress (19 of 20) |
 
 ## Next
 
@@ -259,8 +261,11 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
 | `quick-filters` | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | Shipped in 1.13 |
 | `floating-surfaces` | One floating surface for every menu, picker and list, with a shadow that reads in dark, compact rows and thin themed scrollbars; quick add's calendar and field lists open next to their button | Shipped in 1.13 |
-| `inbox-row-polish` | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | In progress (10 of 12) |
-| `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | In progress (11 of 12) |
+| `inbox-row-polish` | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | Shipped |
+| `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | Shipped |
+| `settings-rethink` | Settings search generated from every copy row with ranked full-width results and palette integration, a Features page for the feature switches, and a Settings home on wide screens | Shipped |
+| `task-panel-timeline` | A task's comments and changes as one timeline, oldest first, ending at the composer, with an All and Comments filter; Version history and Time entries as dialogs from the task's menu; labels on their own facet line and the tracked time on How | In progress (19 of 20) |
+| `triage-decision-groups` | Process the Inbox groups its decisions from 768 px by when, where and done, with Back, Skip and Open at the row's end, and the card lists the task's open subtasks | In progress (8 of 9) |
 
 ## Habits area
 
@@ -273,7 +278,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `habits-complete` | Habits on a phone with a day strip and thumb rings, today's progress, taking a check-in back, Skip this day, Remind me in the form, and a habit's year | Shipped in 1.10 |
 | `habits-board` | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | Shipped in 1.10 |
 | `today-habits-cards` | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | Shipped in 1.13 |
-| `habits-space` | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | In progress (13 of 14) |
+| `habits-space` | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | Shipped |
 
 ## Shells that feel native
 
@@ -320,8 +325,9 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Shipped in 1.17 |
 | `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | Shipped in 1.17 |
 | `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | Shipped |
-| `native-lists-android` | Inbox, Upcoming, projects and labels as native lists on Android | Planned |
-| `native-quick-add` | A native quick-add sheet with the web app's parser, and a native date picker | Planned |
+| `native-lists-android` | Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | Shipped |
+| `native-lists-polish` | What the lists' and quick add's device checks left web-only or open: the Inbox's Process, subtask folding, a project's dot and progress, a section's add, display options and layout in the native menu; the quick-add sheet's redraws per keystroke, its tint per kind and its dashed Project and Label chips | Planned |
+| `native-quick-add` | The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS with `native-lists-ios` | Shipped |
 | `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | Planned |
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |

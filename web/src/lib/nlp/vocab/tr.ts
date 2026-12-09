@@ -76,7 +76,7 @@ export const tr: Vocabulary = {
   pm: [],
   halfWords: [],
   guardedAbbreviations: [],
-  every: ['her'],
+  every: ['her', 'her ayın', 'her ayin'],
   everyOne: {
     'günlük': 'day',
     'haftalık': 'week',

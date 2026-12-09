@@ -1,0 +1,13 @@
+{
+  "description": "The quick-add view (native-quick-add D1): parsing off on this device: no tint, no chips.",
+  "view": "quick-add",
+  "line": "{\"text\":\"Call Sam tomorrow\",\"caret\":17,\"route\":\"/\"}",
+  "data": "{\"spans\":[],\"chips\":[],\"unmatched\":[],\"dates\":[],\"tools\":[],\"words\":{\"placeholder\":\"Add a task…\",\"send\":\"Add task\",\"more\":\"More options\",\"understood\":\"Understood\",\"tools\":\"Add details\",\"close\":\"Close\",\"undo\":\"Undo\"},\"parsing\":false,\"locked\":false}",
+  "expect": {
+    "parsing": false,
+    "chips": [],
+    "spans": 0,
+    "dates": [],
+    "tools": []
+  }
+}

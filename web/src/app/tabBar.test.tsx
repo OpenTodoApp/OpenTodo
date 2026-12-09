@@ -7,9 +7,11 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { applyOps, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
-import { click, key, render, minWidthPx, waitFor } from '../ui/test-utils'
+import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
+import { createNote } from '../lib/noteOps'
+import { noteViewOf } from './NotesEditor'
 import { openTaskPanel, resetPanel } from './panel'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { navigate } from './router'
@@ -292,6 +294,85 @@ describe('the tab bar while the list scrolls', () => {
     await waitFor(() => location.pathname === '/notes' && location.search === '?new=1' || location.pathname.startsWith('/notes/'), 'a new note started')
     await r.unmount()
   })
+
+  it.each([false, true])('hides add while editing and keeps the note on Back offline (source: %s)', async (source) => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await act(async () => { navigate({ view: 'notes' }) })
+    const add = () => document.querySelector<HTMLButtonElement>('[data-add-button]')!
+    await waitFor(() => add()?.getAttribute('aria-label') === 'New note')
+    await click(add())
+    await waitFor(() => !!document.querySelector('.notes-editor[contenteditable="true"]'))
+    expect(document.activeElement).toBe(document.querySelector('input[data-note-title-field]'))
+    const id = location.pathname.split('/').at(-1)!
+    expect(add()).toBeNull()
+    expect(bar()).toBeTruthy()
+    expect(document.querySelector('#content')!.hasAttribute('data-add-room')).toBe(false)
+    if (source) {
+      const editor = document.querySelector<HTMLElement>('.notes-editor[contenteditable="true"]')!
+      await act(async () => { editor.focus() })
+      await key(editor, 'M', { code: 'KeyM', keyCode: 77, ctrlKey: true, shiftKey: true })
+      await waitFor(() => !!document.querySelector('textarea[data-notes-source]'))
+      await type(document.querySelector<HTMLTextAreaElement>('textarea[data-notes-source]')!, 'The final sentence')
+    }
+    // Leave before the 400 ms save timers: unmount must retain both fields.
+    const title = document.querySelector<HTMLInputElement>('[data-note-title-field]')!
+    await act(async () => { title.focus() })
+    await type(title, 'Test note')
+    await act(async () => {
+      if (!source) {
+        const view = noteViewOf(document.querySelector('.notes-editor[contenteditable="true"]')!)!
+        view.dispatch(view.state.tr.insertText('The final sentence'))
+      }
+      document.querySelector<HTMLElement>('[data-page-back]')!.click()
+    })
+    await waitFor(() => location.pathname === '/notes' && add()?.getAttribute('aria-label') === 'New note')
+    await waitFor(async () => (await db.notes.get(id))?.description === 'The final sentence')
+    expect((await db.notes.get(id))?.title).toBe('Test note')
+    expect(await db.notes.count()).toBe(1)
+    expect(add().querySelector('[data-icon="plus"]')).toBeTruthy()
+    // Reopening uses that same note, with its pending edits retained offline.
+    await act(async () => { navigate({ view: 'notes', id }) })
+    await waitFor(() => document.querySelector('.notes-editor[contenteditable="true"]')?.textContent === 'The final sentence')
+    expect(document.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Test note')
+    expect(add()).toBeNull()
+    await click(document.querySelector('[data-page-back]')!)
+    expect(location.pathname).toBe('/notes')
+    expect(await db.notes.count()).toBe(1)
+    await click(add())
+    await waitFor(() => location.pathname.startsWith('/notes/') && location.pathname !== `/notes/${id}`)
+    await waitFor(() => document.activeElement === document.querySelector('input[data-note-title-field]'))
+    expect(await db.notes.count()).toBe(2)
+    await r.unmount()
+  })
+
+  it('hides add on a read-only note without enabling editing or creating a note', async () => {
+    const project = await createProject({ name: 'Shared' })
+    const id = await createNote({ title: 'Read only', description: 'Kept', project_id: project })
+    await db.memberships.put({ projectId: project, role: 'viewer', ownerId: 'other', members: [] })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await act(async () => { navigate({ view: 'notes', id }) })
+    await waitFor(() => !!document.querySelector(`[data-note-page="${id}"] [data-note-title-field]`))
+    expect(document.querySelector('input[data-note-title-field]')).toBeNull()
+    expect(document.querySelector('.notes-editor[contenteditable="true"]')).toBeNull()
+    expect(document.querySelector('[data-add-button]')).toBeNull()
+    await click(document.querySelector('[data-page-back]')!)
+    expect(location.pathname).toBe('/notes')
+    expect(await db.notes.count()).toBe(1)
+    expect((await db.notes.get(id))?.description).toBe('Kept')
+    await r.unmount()
+  })
+
+  it('hides the New note plus for a daily note and keeps Back', async () => {
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await act(async () => { navigate({ view: 'notes', day: '2026-11-27' }) })
+    await waitFor(() => !!document.querySelector('[data-page-back]'))
+    expect(document.querySelector('[data-add-button]')).toBeNull()
+    expect(bar()).toBeTruthy()
+    await click(document.querySelector('[data-page-back]')!)
+    await waitFor(() => document.querySelector('[data-add-button]')?.getAttribute('aria-label') === 'New note')
+    await r.unmount()
+  })
 })
 
 // Hosted in the native frame (native-chrome-android D3): the app draws the tab bar, the add
@@ -305,8 +386,28 @@ describe('hosted in the native frame', () => {
   })
   afterEach(() => { setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 }); vi.useRealTimers() })
 
-  it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
+  it('hides the native add action on open notes and restores it on Notes', async () => {
+    const id = await createNote({ title: 'Kept' })
     const chrome: { shown: boolean; minimised: boolean; add: boolean }[] = []
+    const off = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await act(async () => { navigate({ view: 'notes' }) })
+    await waitFor(() => chrome.at(-1)?.add === true)
+    for (const route of [{ view: 'notes', id }, { view: 'notes', day: '2026-12-08' }] as const) {
+      await act(async () => { navigate(route) })
+      await waitFor(() => chrome.at(-1)?.add === false)
+      expect(chrome.at(-1)?.shown).toBe(true)
+      expect(document.querySelector('#content')!.hasAttribute('data-add-room')).toBe(false)
+    }
+    await act(async () => { navigate({ view: 'notes' }) })
+    await waitFor(() => chrome.at(-1)?.add === true)
+    off()
+    await r.unmount()
+  })
+
+  it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
+    const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean }[] = []
     const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
     setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -322,8 +423,9 @@ describe('hosted in the native frame', () => {
     Object.defineProperty(el, 'clientHeight', { value: 600, configurable: true })
     el.scrollTop = 80
     await act(async () => { el.dispatchEvent(new Event('scroll')) })
-    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true })
-    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true })
+    // On a list the add button adds a task, so the frame may open its own sheet (native-quick-add D4).
+    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true })
+    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true, addTask: true })
     await act(async () => { frameActions()!.tab('today', false) })
     await waitFor(() => location.pathname === '/today', 'Today open')
     await act(async () => { frameActions()!.openQuickAdd() })

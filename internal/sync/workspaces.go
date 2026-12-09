@@ -118,6 +118,16 @@ type WorkspacePerson struct {
 	UserID string `json:"userId"`
 	Name   string `json:"name"`
 	Role   string `json:"role"`
+	Kind   string `json:"kind,omitempty"`
+}
+
+func isAgentAccount(ctx context.Context, q querier, userID string) (bool, error) {
+	var one int
+	err := q.QueryRowContext(ctx, `SELECT 1 FROM agent_accounts WHERE user_id = ?`, userID).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // Group is a named set of a workspace's members.
@@ -188,18 +198,21 @@ func (s *Service) workspacesAll(ctx context.Context, userID string) ([]Workspace
 		return nil, err
 	}
 	if def := store.DefaultWorkspaceID(userID); !hasIndex(index, def) {
-		// An account created outside the server's account paths (tests, or
-		// before the next start's backfill) still reads its default workspace.
-		w := Workspace{ID: def, Name: store.DefaultWorkspaceName, Default: true, Role: WorkspaceOwner, OwnerID: userID,
-			Features: map[string]bool{}, Members: []WorkspacePerson{}, Groups: []Group{}}
-		out = append(out, w)
-		sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
-		for i := range out {
-			index[out[i].ID] = i
-		}
 		var name string
-		_ = q.QueryRowContext(ctx, `SELECT name FROM users WHERE id = ?`, userID).Scan(&name)
-		out[index[def]].Members = []WorkspacePerson{{UserID: userID, Name: name, Role: WorkspaceOwner}}
+		var isAgent int
+		_ = q.QueryRowContext(ctx, `SELECT u.name, CASE WHEN a.user_id IS NOT NULL THEN 1 ELSE 0 END FROM users u LEFT JOIN agent_accounts a ON a.user_id = u.id WHERE u.id = ?`, userID).Scan(&name, &isAgent)
+		if isAgent == 0 {
+			// An account created outside the server's account paths (tests, or
+			// before the next start's backfill) still reads its default workspace.
+			w := Workspace{ID: def, Name: store.DefaultWorkspaceName, Default: true, Role: WorkspaceOwner, OwnerID: userID,
+				Features: map[string]bool{}, Members: []WorkspacePerson{}, Groups: []Group{}}
+			out = append(out, w)
+			sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+			for i := range out {
+				index[out[i].ID] = i
+			}
+			out[index[def]].Members = []WorkspacePerson{{UserID: userID, Name: name, Role: WorkspaceOwner}}
+		}
 	}
 	if err := s.workspaceMembers(ctx, q, userID, out, index); err != nil {
 		return nil, err
@@ -213,8 +226,9 @@ func (s *Service) workspacesAll(ctx context.Context, userID string) ([]Workspace
 func hasIndex(m map[string]int, k string) bool { _, ok := m[k]; return ok }
 
 func (s *Service) workspaceMembers(ctx context.Context, q querier, userID string, out []Workspace, index map[string]int) error {
-	rows, err := q.QueryContext(ctx, `SELECT m.workspace_id, m.user_id, COALESCE(u.name,''), m.role FROM workspace_members m
+	rows, err := q.QueryContext(ctx, `SELECT m.workspace_id, m.user_id, COALESCE(u.name,''), m.role, CASE WHEN a.user_id IS NOT NULL THEN 'agent' ELSE '' END FROM workspace_members m
 		JOIN users u ON u.id = m.user_id
+		LEFT JOIN agent_accounts a ON a.user_id = m.user_id
 		WHERE m.workspace_id IN (SELECT workspace_id FROM workspace_members WHERE user_id = ?) ORDER BY m.workspace_id`, userID)
 	if err != nil {
 		return err
@@ -223,7 +237,7 @@ func (s *Service) workspaceMembers(ctx context.Context, q querier, userID string
 	for rows.Next() {
 		var ws string
 		var p WorkspacePerson
-		if err := rows.Scan(&ws, &p.UserID, &p.Name, &p.Role); err != nil {
+		if err := rows.Scan(&ws, &p.UserID, &p.Name, &p.Role, &p.Kind); err != nil {
 			return err
 		}
 		if i, ok := index[ws]; ok {

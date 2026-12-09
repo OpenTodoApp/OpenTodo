@@ -8,7 +8,7 @@ import { deadlineDatesOn, setDeadlineDates } from '../lib/deadlineDates'
 import { applyOps, resetDeviceId } from '../lib/ops'
 import type { Task } from '../lib/types'
 import { click, render, spokenText, visibleText, waitFor } from '../ui/test-utils'
-import { searchSettings } from './settingsIndex'
+import { searchSettingsRanked } from './settingsIndex'
 import { AppearanceSection } from './AppearanceSection'
 import { TaskRow } from './TaskRow'
 
@@ -92,7 +92,7 @@ describe('deadlines as dates', () => {
   it('is found by the settings search', () => {
     const user = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'member' as const, createdAt: 1 }
     for (const q of ['deadlines as dates', 'countdown']) {
-      const hits = searchSettings(q, user as never).flatMap((h) => h.entries)
+      const hits = searchSettingsRanked(q, user as never).map((h) => h.entry)
       expect(hits.some((e) => e.anchor === 'appearance-deadline-dates' && e.page === 'theme')).toBe(true)
     }
   })

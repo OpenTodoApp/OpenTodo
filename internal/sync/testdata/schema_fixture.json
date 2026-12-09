@@ -67,6 +67,44 @@
       "until_date",
       "weekdays"
     ],
+    "goal": [
+      "color",
+      "counts_towards_parent",
+      "created_at",
+      "deleted_at",
+      "done_at",
+      "icon",
+      "metric_direction",
+      "metric_kind",
+      "metric_start",
+      "metric_target",
+      "metric_unit",
+      "metric_window_weeks",
+      "parent_id",
+      "pinned_to_today",
+      "position",
+      "start_date",
+      "target_date",
+      "title"
+    ],
+    "goal_link": [
+      "created_at",
+      "deleted_at",
+      "goal_id",
+      "position",
+      "target_id",
+      "target_kind",
+      "weight"
+    ],
+    "goal_metric_entry": [
+      "created_at",
+      "date",
+      "deleted_at",
+      "goal_id",
+      "note",
+      "position",
+      "value"
+    ],
     "habit_tally": [
       "count",
       "created_at",
@@ -330,6 +368,7 @@
       "focus_work_minutes",
       "formatting_toggle",
       "full_titles",
+      "goals",
       "habits",
       "haptics",
       "inbox_group_by",
@@ -447,6 +486,13 @@
     ],
     "frame": [
       "title"
+    ],
+    "goal": [
+      "metric_unit",
+      "title"
+    ],
+    "goal_metric_entry": [
+      "note"
     ],
     "label": [
       "name"
