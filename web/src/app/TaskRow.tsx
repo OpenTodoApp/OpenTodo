@@ -174,7 +174,7 @@ const PART_ICON: Record<DayPart, IconName> = { morning: 'sunrise', afternoon: 's
  */
 function TimeCell({ time, timeTone, slot, part, deadline, deadlineLabel }: { time: string | null; timeTone: Tone; slot: { start: string; name: string } | null; part: DayPart | null; deadline: { label: string; tone: 'overdue' | 'soon' | 'later' } | null; deadlineLabel: string }) {
   return (
-    <span data-row-time="" className="mt-px flex h-5 w-(--row-time-w) shrink-0 items-center">
+    <span data-row-time="" className="flex h-5 w-(--row-time-w) shrink-0 items-center">
       {time ? <ToneText tone={timeTone} data-time="">{time}</ToneText>
         : slot ? (
           <Tooltip label={t('In the slot {slot}', { slot: slot.name })}>
@@ -758,7 +758,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps | CompactRowPro
 function RowTrailing({ score, origin, revealed, forceActions }: { score?: ReactNode; origin: ReactNode; revealed: boolean; forceActions: boolean }) {
   // Revealed actions float at the row's end. The shared trailing slot keeps their position stable.
   return (
-    <span data-row-trailing="" className={`ms-auto mt-0.5 flex h-5 min-w-0 items-center justify-end gap-2 transition-opacity duration-(--duration-ui) ${revealed ? (forceActions ? 'md:pointer-fine:opacity-0' : 'md:pointer-fine:group-hover:opacity-0 md:pointer-fine:group-has-[[data-row-actions]:focus-within]:opacity-0 md:pointer-fine:group-has-[[data-row-actions]_[aria-expanded=true]]:opacity-0 md:pointer-fine:group-has-[[data-urgency-chip]:focus-visible]:opacity-100!') : ''}`}>
+    <span data-row-trailing="" className={`ms-auto flex h-5 min-w-0 items-center justify-end gap-2 transition-opacity duration-(--duration-ui) ${revealed ? (forceActions ? 'md:pointer-fine:opacity-0' : 'md:pointer-fine:group-hover:opacity-0 md:pointer-fine:group-has-[[data-row-actions]:focus-within]:opacity-0 md:pointer-fine:group-has-[[data-row-actions]_[aria-expanded=true]]:opacity-0 md:pointer-fine:group-has-[[data-urgency-chip]:focus-visible]:opacity-100!') : ''}`}>
       {score}{origin && <span className="flex shrink-0">{origin}</span>}
     </span>
   )
@@ -960,7 +960,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         // The leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
         // on a fine pointer, so checkboxes line up with the group bar in tree and flat views;
         // the chevron of a row with children hangs before the checkbox.
-        <span className="row-lead mt-0.5 flex h-5" data-leading-slot>
+        <span className="row-lead flex h-5" data-leading-slot>
           {onToggleCollapse && hasChildren && <FoldButton collapsed={collapsed} onToggle={onToggleCollapse} label={collapsed ? t('Expand subtasks') : t('Collapse subtasks')} />}
         </span>
       )}
@@ -969,7 +969,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           (a row is ticked, or touch Select mode), in the same 20 px square, so the title
           never moves. Hover and focus never swap them: a click on the circle always
           completes (row-checkbox-completes); on touch its 44 px button is stacked above the row (phone-touch-focus D1). */}
-      <span className="relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center self-start pointer-coarse:z-1" data-row-controls data-selecting={onTick && !readOnly && (showCheckbox || ticked) ? '' : undefined}>
+      <span className="relative flex h-5 w-5 shrink-0 items-center justify-center self-start pointer-coarse:z-1" data-row-controls data-selecting={onTick && !readOnly && (showCheckbox || ticked) ? '' : undefined}>
         <button
           type="button"
           aria-label={done ? t('Reopen {title}', { title: name }) : t('Complete {title}', { title: name })}
@@ -1003,7 +1003,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       {trailing}
       {canExpand && (
         // Touch from 768 px (row-expand D2, phone-row-controls D1): one disclosure at the row's end, clear of the grip; below 768 px only while expanded (a tap opens the task).
-        <span data-row-expand="" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center md:pointer-fine:hidden ${showDetails ? '' : 'max-md:hidden'} ${grip ? 'pointer-coarse:me-3' : ''}`}>
+        <span data-row-expand="" className={`flex h-5 w-5 shrink-0 items-center justify-center md:pointer-fine:hidden ${showDetails ? '' : 'max-md:hidden'} ${grip ? 'pointer-coarse:me-3' : ''}`}>
           <button type="button" aria-expanded={showDetails} aria-controls={showDetails ? detailsId : undefined}
             aria-label={showDetails ? t('Hide details') : t('Show details')} onClick={onExpand}
             className="touch-target press-selected press-inset flex h-5 w-5 items-center justify-center rounded-chip pointer-coarse:rounded-full text-faint hover:bg-hover hover:text-muted pointer-coarse:-m-3">
@@ -1078,7 +1078,7 @@ function RowGrip({ name, ticked, showCheckbox, onDown, onClick, onMore }: { name
   // not stop on two controls with the same name (bulk-actions on touch).
   const quiet = !onMore && !!(showCheckbox || ticked)
   return (
-    <span data-row-grip="" className="me-1 mt-0.5 hidden h-5 w-5 shrink-0 items-center justify-center self-start pointer-coarse:flex">
+    <span data-row-grip="" className="me-1 hidden h-5 w-5 shrink-0 items-center justify-center self-start pointer-coarse:flex">
       <button
         type="button"
         aria-label={onMore ? t('More actions') : t('Select {title}', { title: name })}
