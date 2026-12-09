@@ -8,7 +8,7 @@ extension Contract {
     public static let version = 4
 
     public static let views: Set<String> = ["counts", "today", "list", "sidebar", "quick-add", "task-sheet", "find"]
-    public static let intents: Set<String> = ["navigate", "back", "tab", "item", "open-drawer", "open-quick-add", "sync", "task", "undo", "quick-add", "shortcut"]
+    public static let intents: Set<String> = ["navigate", "back", "tab", "item", "open-drawer", "open-quick-add", "sync", "task", "undo", "quick-add-preset", "quick-add", "shortcut"]
     public static let pageEvents: Set<String> = ["ready", "locked", "unlocked", "signed-out", "navigated", "server-upgraded", "chrome", "frame-setting", "covered", "theme"]
     public static let shellEvents: Set<String> = ["visible", "hidden", "memory-low", "frame"]
 }

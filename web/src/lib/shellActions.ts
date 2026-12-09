@@ -35,10 +35,19 @@ export const pendingCompleteLink = createStore<string | null>('pendingCompleteLi
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
 
+export interface QuickAddPreset {
+  text: string
+  workspace?: string
+  project?: string
+  labels?: string[]
+  priority?: 1 | 2 | 3 | 4
+  due?: string
+}
+
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
-  | { kind: 'add'; text: string; id?: string; list?: AddList }
+  | ({ kind: 'add'; id?: string; list?: AddList } & QuickAddPreset)
   | { kind: 'focus'; action: FocusAction }
   | { kind: 'ask-complete'; id: string }
   | null
@@ -90,7 +99,25 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   // A quick-add notification's reply also names the task's id (android-quick-add-notification D4).
   const addId = p.get('id')
   const list = addList(p.get('list'))
-  if (add != null) return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}), ...(list ? { list } : {}) }
+  if (add != null) {
+    const workspace = p.get('workspace')?.trim().slice(0, 200) || undefined
+    const project = p.get('project')?.trim().slice(0, 200) || undefined
+    const labels = [...new Set(p.getAll('label').map((l) => l.trim().slice(0, 200)).filter(Boolean))].slice(0, 20)
+    const rawPriority = Number(p.get('priority'))
+    const priority = rawPriority === 1 || rawPriority === 2 || rawPriority === 3 || rawPriority === 4 ? rawPriority : undefined
+    const rawDue = p.get('due')?.trim()
+    const due = rawDue === 'today' || rawDue === 'tomorrow' || (rawDue && /^\d{4}-\d{2}-\d{2}$/.test(rawDue)) ? rawDue : undefined
+    return {
+      kind: 'add',
+      text: add.slice(0, 500),
+      ...(list ? { list } : {}), ...(addId ? { id: addId } : {}),
+      ...(workspace ? { workspace } : {}),
+      ...(project ? { project } : {}),
+      ...(labels.length ? { labels } : {}),
+      ...(priority ? { priority } : {}),
+      ...(due ? { due } : {}),
+    }
+  }
   return null
 }
 
@@ -213,7 +240,7 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+resettable('shellActions', () => { pendingAdd = null; added = []; stopped = false })
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -263,7 +290,7 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  if (action.kind === 'add') { p.delete('id'); p.delete('list') }
+  if (action.kind === 'add') for (const k of ['id', 'list', 'workspace', 'project', 'label', 'priority', 'due']) p.delete(k)
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -303,7 +330,14 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
     }
   }
   else {
-    pendingAdd = { text: action.text, dismissed: [] }
+    let text = action.text
+    if (action.workspace || action.project || action.labels || action.priority || action.due) {
+      const { preparePreset } = await import('./shellQuickAddPreset')
+      const draft = await preparePreset(action)
+      if ('error' in draft) throw new Error(draft.message)
+      text = draft.text
+    }
+    setQuickAddPrefill(text)
     if (!openQuickAdd(action.list)) pendingAdd = null
   }
   return action
