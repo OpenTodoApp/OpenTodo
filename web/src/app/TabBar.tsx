@@ -3,13 +3,11 @@
 // destination order, then Search, and a floating add button that opens quick add as a
 // bottom sheet; the drawer opens from the top bar's menu button (precision-phone D3).
 // Both hide while a sheet is open and on the task page; tabs are 56 px tall (`TAB_HEIGHT`)
-// and sit above the bottom safe area. While the list scrolls down the bar drops its
-// labels to 40 px of icons, with the add button still beside it (phone-v2 D6). The current tab
-// is marked in the strong text tone, not the accent, as the sidebar marks its current
-// page (precision-phone D3). The room the shell keeps under the content follows the
-// bar's real height as it minimises and returns (`--tab-bar-h`, issue #1908).
+// and sit above the bottom safe area. Icons, labels and the offered add button stay in
+// place during scroll. The current tab is marked in the strong text tone as in the
+// sidebar (precision-phone D3). The shell keeps the bar's measured room under the list.
 import { Icon, type IconName } from '../ui'
-import { forwardRef, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { tabBarDestinations } from '../lib/appearance'
 import { t, msg, translatedList } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
@@ -24,14 +22,21 @@ import { TAB_FRAME, TAB_HEIGHT, tabBarFrame } from './phoneFrame'
 import { type FrameChrome, reportChrome, setFrameActions } from './nativeFrame'
 
 /** The bar's height (a 56 px tab and its 4 px padding each side) and the 8 px it floats above the safe area. */
-export const TAB_BAR_HEIGHT_REM = 4
+const TAB_BAR_HEIGHT_REM = 4
 const TAB_BAR_LIFT_REM = 0.5
 /** The room under the content: from the bar's top to the screen's bottom as measured, the full bar until it is. */
 export const TAB_BAR_ROOM = `var(--tab-bar-h, calc(${TAB_BAR_HEIGHT_REM + TAB_BAR_LIFT_REM}rem + var(--safe-bottom)))`
 
+/** Places toasts above the phone bar or a sheet's bottom row (phone-v2 D5). */
+export function useToastLift(phone: boolean, showsTabBar: boolean): void {
+  useEffect(() => {
+    const lift = phone ? (showsTabBar ? `${TAB_BAR_HEIGHT_REM + 1.25}rem` : '5rem') : '0px'
+    document.documentElement.style.setProperty('--toast-lift', lift)
+  }, [phone, showsTabBar])
+}
+
 /**
- * Publishes the bar's height, safe area included, as `--tab-bar-h` on the root, frame
- * by frame while it minimises or returns, so rows stay visible up to its edge.
+ * Publishes the bar's measured height and safe-area clearance as `--tab-bar-h`.
  */
 function useTabBarRoom(bar: { current: HTMLElement | null }): void {
   useLayoutEffect(() => {
@@ -107,7 +112,7 @@ export function useTabActions(onSearch: () => void): { tap: (id: string) => void
   }
 }
 
-export function TabBar({ route, onSearch, minimised = false, withAdd = false }: { route: Route; onSearch: () => void; minimised?: boolean; withAdd?: boolean }) {
+export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onSearch: () => void; withAdd?: boolean }) {
   // Search is not a destination: it stays last, whatever order the three lists are in.
   const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.search]
   const nav = useRef<HTMLElement>(null)
@@ -119,7 +124,7 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
     <>
     {/* The content fades into the page under the bar, so a row's text does not show through it (phone-calm D8). */}
     <div aria-hidden data-tab-fade className="pointer-events-none fixed inset-x-0 bottom-0 z-panel h-[calc(var(--tab-bar-h,5rem)+1.5rem)] bg-linear-to-t from-canvas via-canvas/80 to-transparent md:hidden" />
-    <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar data-minimised={minimised || undefined}
+    <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar
       className={tabBarFrame(withAdd)}>
       {tabs.map((item) => {
         const active = !!item.route && route.view === item.route.view
@@ -129,16 +134,13 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
             aria-haspopup={item.id === 'search' ? 'dialog' : undefined}
-            className={`${TAB_FRAME} text-hint transition-[min-height] duration-(--duration-ui) press-selected select-none [-webkit-touch-callout:none] ${minimised ? 'min-h-10' : TAB_HEIGHT} ${active ? 'bg-selected text-strong' : 'text-muted'}`}>
+            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'bg-selected text-strong' : 'text-muted'}`}>
             <span className="relative flex">
               <Icon name={item.icon} size="md" />
               {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
-            {/* Minimised, the word stays the tab's name for assistive technology. As wide as the tab: a name
-                too long for it (a large text size, a long translation) wraps at a space to two lines, and a
-                word too long for the tab ends in an ellipsis inside it. */}
-            <span data-tab-label className={minimised ? 'sr-only' : TAB_LABEL}>{item.label}</span>
+            <span data-tab-label className={TAB_LABEL}>{item.label}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
@@ -162,10 +164,9 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
 
 /**
  * In the native frame (native-chrome-android D3, D4) the app draws the tab bar and the add
- * button: this hands it what the web ones do, reports the bar's minimising from the page's
- * scroll, and keeps the room the native bar takes under the last row (`--tab-bar-h`).
+ * button. This reports which controls the page offers and reserves their room under the last row.
  */
-export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBottom }: { onSearch: () => void; onDrawer: () => void; onQuickAdd: () => void; chrome: FrameChrome; insetBottom: number }) {
+export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBottom }: { onSearch: () => void; onDrawer: () => void; onQuickAdd: () => void; chrome: Omit<FrameChrome, 'minimised'>; insetBottom: number }) {
   const { tap, holds } = useTabActions(onSearch)
   const latest = useRef({ tap, holds, onDrawer, onQuickAdd })
   latest.current = { tap, holds, onDrawer, onQuickAdd }
@@ -174,8 +175,8 @@ export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBott
     openDrawer: () => latest.current.onDrawer(),
     openQuickAdd: () => latest.current.onQuickAdd(),
   }), [])
-  const { shown, minimised, add, addTask = false } = chrome
-  useLayoutEffect(() => { reportChrome({ shown, minimised, add, addTask }) }, [shown, minimised, add, addTask])
+  const { shown, add, addTask = false } = chrome
+  useLayoutEffect(() => { reportChrome({ shown, minimised: false, add, addTask }) }, [shown, add, addTask])
   // The room under the last row: the native bar's, where it is shown.
   useLayoutEffect(() => {
     const root = document.documentElement.style

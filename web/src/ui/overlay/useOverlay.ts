@@ -7,17 +7,19 @@ import { useBackToClose } from './useBackToClose'
  * focus moved in on open and back to the trigger on close, and (modal overlays)
  * the page behind kept from scrolling.
  */
-export function useOverlay({ panel, onClose, modal = true, trigger, blocking = false }: {
+export function useOverlay({ panel, onClose, modal = true, trigger, blocking = false, backToClose = true }: {
   panel: RefObject<HTMLElement | null>
   onClose: () => void
   modal?: boolean
   trigger?: RefObject<HTMLElement | null>
   /** A dialog or sheet over the whole page: the app behind it is inert while it is open (accessibility-aa). */
   blocking?: boolean
+  /** False: no history entry, so the browser's Back does not close it (the phone drawer opened by Android's Back on the first screen). */
+  backToClose?: boolean
 }) {
   const close = useRef(onClose)
   useLayoutEffect(() => { close.current = onClose })
-  useBackToClose(modal, onClose)
+  useBackToClose(modal && backToClose, onClose)
   useEffect(() => {
     const { pop } = pushOverlay(() => close.current())
     const unlock = modal ? lockScroll() : () => {}

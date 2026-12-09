@@ -36,9 +36,9 @@ class FrameTabBarTest {
     })
     private val taps = mutableListOf<String>()
 
-    private fun show(ui: FrameUi, reduceMotion: Boolean = false) = compose.setContent {
+    private fun show(ui: FrameUi) = compose.setContent {
         ProvideKit(theme, systemDark = false) {
-            FrameTabBar(ui, reduceMotion, onTap = { taps += "tap:${it.wire}" }, onHold = { taps += "hold:${it.wire}" }, onAdd = { taps += "add" })
+            FrameTabBar(ui, onTap = { taps += "tap:${it.wire}" }, onHold = { taps += "hold:${it.wire}" }, onAdd = { taps += "add" })
         }
     }
 
@@ -74,21 +74,12 @@ class FrameTabBarTest {
     }
 
     @Test
-    fun minimisedTheTabsShrinkAndTheAddButtonStaysUsable() {
-        val ui = bar().apply { minimised = true }
-        show(ui)
-        compose.onNodeWithTag("frame-tab-upcoming").assertHeightIsEqualTo(40.dp)
+    fun fullHeightTabsKeepTheAddButtonUsable() {
+        show(bar())
+        compose.onNodeWithTag("frame-tab-upcoming").assertHeightIsEqualTo(56.dp)
         compose.onNodeWithTag("frame-add").performClick()
         assertEquals(listOf("add"), taps)
-        // The name stays for TalkBack.
         assertEquals("Upcoming", description("frame-tab-upcoming"))
-    }
-
-    @Test
-    fun underReducedMotionTheBarNeverMinimises() {
-        show(bar().apply { minimised = true }, reduceMotion = true)
-        compose.onNodeWithTag("frame-tab-upcoming").assertHeightIsEqualTo(56.dp)
-        compose.onNodeWithTag("frame-add").assertExists()
     }
 
     @Test
@@ -97,7 +88,7 @@ class FrameTabBarTest {
         compose.setContent {
             val d = androidx.compose.ui.platform.LocalDensity.current
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 2f)) {
-                ProvideKit(theme, systemDark = false) { FrameTabBar(bar(), false, onTap = {}, onHold = {}, onAdd = {}) }
+                ProvideKit(theme, systemDark = false) { FrameTabBar(bar(), onTap = {}, onHold = {}, onAdd = {}) }
             }
         }
         val h = compose.onNodeWithTag("frame-tab-upcoming").fetchSemanticsNode().size.height / compose.density.density

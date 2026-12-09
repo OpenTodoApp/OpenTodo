@@ -1,1 +1,1 @@
-Keep the phone add button visible beside the compact tab bar while you scroll (#2215).
+Keep the phone tab bar's labels and add button visible while scrolling (#2215).

@@ -1,5 +1,5 @@
 ## Decision
 
-Bar compaction follows the existing scroll state. Add button visibility follows whether the screen offers it, so the compact tab bar still reserves its space. The web shell keeps the existing safe-area inset and end-of-list clearance for the button. The Android native frame renders its add button alongside the icons and keeps the existing `addTask` routing to the native sheet or the page.
+This replaces the minimising behaviour in the app-shell "Phone navigation" requirement from phone-v2 D6. The web and native bars keep the full height, icons and labels while the content scrolls in either direction. The add button stays in its own space wherever the screen offers it.
 
-This uses the current button, scroll hook and bridge fields. The bar still restores its labels on upward scroll, at the end of the content or after the usual pause.
+The shell keeps measuring the available clearance for the last row and placing toasts above the bar. The Android frame keeps the existing addTask routing. The chrome bridge still carries the legacy minimised field for compatibility. The web app sends false and the native frame always renders the full bar.

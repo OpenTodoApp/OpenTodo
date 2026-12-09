@@ -3,7 +3,6 @@ import { useEffect } from 'react'
 import { createSubtask } from '../lib/ops'
 import { Shell } from './Shell'
 import { openTask } from './signals'
-import { forceMinimisedForStory } from './useScrollDirection'
 import { seedInbox, seedTracking, seeded, storyUser, withSeed } from './stories/fixtures'
 import { PendingUntil } from './stories/pendingUntil'
 
@@ -70,14 +69,5 @@ export const LargestText: StoryObj = {
     }, [])
     return <Story />
   }],
-  render: () => <Viewport><Shell user={storyUser} onLogout={noop} /></Viewport>,
-}
-
-/** Below 768 px while the list scrolls down (phone-v2 D6): the tab bar as 40 px of icons, with Add task beside it. */
-const minimisedSeed = withSeed(async () => { await seedInbox(); forceMinimisedForStory(true) })
-export const PhoneScrolling: StoryObj = {
-  ...minimisedSeed,
-  // The override ends with the story, so the next story shows the full bar.
-  decorators: [...(minimisedSeed.decorators as Decorator[]), (Story) => { useEffect(() => () => forceMinimisedForStory(false), []); return <Story /> }],
   render: () => <Viewport><Shell user={storyUser} onLogout={noop} /></Viewport>,
 }
