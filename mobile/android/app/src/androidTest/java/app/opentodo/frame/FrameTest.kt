@@ -12,14 +12,17 @@ import app.opentodo.FakeServer
 import app.opentodo.MainActivity
 import app.opentodo.Prefs
 import app.opentodo.R
+import app.opentodo.SwipeActionsConfig
 import app.opentodo.context
 import app.opentodo.js
 import app.opentodo.resetApp
 import app.opentodo.waitForJs
 import app.opentodo.waitUntil
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -243,6 +246,31 @@ class FrameTest {
         second.onActivity { cold = f2.shownList }
         assertEquals("the project's rows are the first thing drawn", "/project/home", cold)
         second.close()
+    }
+
+    @Test fun customSwipesUseHostedRowsUntilBothDirectionsAreReset() {
+        val today = javaClass.classLoader!!.getResource("fixtures/today-seeded.json")!!.readText()
+        val inbox = javaClass.classLoader!!.getResource("fixtures/list-upcoming.json")!!.readText()
+        server.rootPage = FrameTestPage.withLists(JSONObject(today).getString("data"), mapOf("/" to JSONObject(inbox).getString("data")))
+        val prefs = Prefs(context)
+        prefs.swipeActions = SwipeActionsConfig(left = emptyList()).toJson()
+        val (scenario, web) = open()
+        val f = frame(scenario)
+        fun shown(): String? { var r: String? = null; scenario.onActivity { r = f.shownList }; return r }
+        web.event("navigated", """{"route":"/","depth":0,"canGoBack":false,"painted":true,"list":true}""")
+        assertNull("the hosted Inbox handles the disabled swipe", shown())
+        web.event("navigated", """{"route":"/today","depth":0,"canGoBack":false,"painted":true}""")
+        assertNull("the hosted Today handles the disabled swipe", shown())
+
+        scenario.moveToState(Lifecycle.State.STARTED)
+        prefs.swipeActions = null
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        waitUntil("restoring default swipes restores native Today") { shown() == "today" }
+        scenario.moveToState(Lifecycle.State.STARTED)
+        prefs.swipeActions = SwipeActionsConfig(right = emptyList()).toJson()
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        waitUntil("changing swipes replaces an already visible native list") { shown() == null }
+        scenario.close()
     }
 
     /** A screen a launch does not open (Today, when the app starts on Inbox) leaves no picture (native-today-android 3.2). */
