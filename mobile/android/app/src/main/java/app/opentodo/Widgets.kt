@@ -113,7 +113,7 @@ object WidgetStore {
         PendingIntent.getActivity(context, code, openIntent(context, path), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     fun openIntent(context: Context, path: String): Intent =
-        Intent(context, if (QuickAddOverlayActivity.accepts(path)) QuickAddOverlayActivity::class.java else MainActivity::class.java)
+        Intent(context, if (QuickAddPanelActivity.accepts(path)) QuickAddPanelActivity::class.java else MainActivity::class.java)
             .setAction(Intent.ACTION_VIEW).setData(Uri.parse("opentodo-open:" + Uri.encode(path)))
 }
 

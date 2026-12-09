@@ -96,7 +96,7 @@
         </activity>
 
         <activity
-            android:name=".QuickAddOverlayActivity"
+            android:name=".QuickAddPanelActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
@@ -136,6 +136,20 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- Raw launcher gesture shortcuts from earlier versions retained this explicit component. -->
+        <activity
+            android:name=".LegacyQuickAddShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity-alias
+            android:name=".QuickAddOverlayActivity"
+            android:exported="true"
+            android:targetActivity=".LegacyQuickAddShortcutActivity" />
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".FocusEndReceiver" android:exported="false" />
