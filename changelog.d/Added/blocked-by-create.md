@@ -1,0 +1,1 @@
+- **Create the task a task waits for from its Blocked by picker.** Type a title that matches no open task and choose Create; the new task goes into the same project, or the Inbox.

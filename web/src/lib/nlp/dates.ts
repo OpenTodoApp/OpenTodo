@@ -219,11 +219,21 @@ export function monthAt(tokens: readonly Token[], i: number, v: Vocabulary, allo
 }
 
 const DAY_RE = /^(\d{1,2})(?:st|nd|rd|th|er|o|a|º|°|ª|\.)?$/
+const ORDINAL_DAY_RE = /^(\d{1,2})(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.|-(?:го|его|ьего|е|ое|ье)|'(?:s?[iıu](?:nd[ae])?))$/
 const YEAR_RE = /^(\d{4})$/
 
 export function dayNumber(token: Token | undefined): number {
   if (!token || token.quoted) return 0
   const m = DAY_RE.exec(token.norm)
+  if (!m) return 0
+  const d = Number(m[1])
+  return d >= 1 && d <= 31 ? d : 0
+}
+
+/** A day number (1–31) with an explicit ordinal or locative day suffix ("15th", "15e", "15de", "15.", "15-го", "15'inde"). */
+export function dayOrdinal(token: Token | undefined): number {
+  if (!token || token.quoted) return 0
+  const m = ORDINAL_DAY_RE.exec(token.norm)
   if (!m) return 0
   const d = Number(m[1])
   return d >= 1 && d <= 31 ? d : 0
@@ -401,7 +411,7 @@ function weekdayPhraseAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx
  * `e`, `ème` and `re`. Used only before a weekday, so "2e" is a day number nowhere else.
  * A bare number is a count, never an ordinal.
  */
-const ORDINAL_RE = /^([1-4])(?:st|nd|rd|th|er|re|eme|e|o|a|º|°|ª|\.)$/
+const ORDINAL_RE = /^([1-4])(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.)$/
 
 /**
  * An ordinal directly before a weekday at token i: an ordinal word, a word of
@@ -431,7 +441,7 @@ export function weekdayOrdinalAt(
  */
 export function ordinalOutOfRangeAt(tokens: readonly Token[], i: number, ctx: DateContext): number {
   const t = tokens[i]
-  if (!t || t.quoted || /^\d+$/.test(t.norm) || dayNumber(t) <= 4 || /[,;]$/.test(t.text)) return 0
+  if (!t || t.quoted || dayOrdinal(t) <= 4 || /[,;]$/.test(t.text)) return 0
   return ctx.vocabs.some((v) => weekdayAt(tokens, i + 1, v) >= 0) ? 2 : 0
 }
 

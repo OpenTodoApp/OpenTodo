@@ -119,6 +119,7 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
  */
 export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'review') return r.step === 'monthly'
+  if (r.view === 'notes') return !r.id && !r.day
   return VIEW_QUICK_ADD[r.view]
 }
 

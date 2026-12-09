@@ -5,9 +5,9 @@
 // only if parseRule accepts it, so the parser never emits a rule the server
 // would refuse.
 import { parseRule } from '../recurrence'
-import { countAt, dayNumber, lookupAt, matchDateAt, ofMonthAt, phraseAt, weekdayAt, weekdayOrdinalAt, type DateContext, monthAt } from './dates'
+import { countAt, dayOrdinal, lookupAt, matchDateAt, ofMonthAt, phraseAt, weekdayAt, weekdayOrdinalAt, type DateContext, monthAt } from './dates'
 import type { Token } from './tokenize'
-import type { Vocabulary } from './vocab'
+import { normalize, type Vocabulary } from './vocab'
 
 export interface RecurrenceMatch {
   /** The canonical rule, e.g. "every monday"; empty for a literal match. */
@@ -78,20 +78,132 @@ function pluralStems(norm: string): string[] {
   return out
 }
 
-/** An ordinal at i: a day number with a suffix ("2nd", "15.", "3º") or an ordinal word. */
+/** Canonical English ordinal pattern for a day of the month (1–31), e.g. 15 → "15th". */
+function dayPattern(day: number): string {
+  const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'
+  return `${day}${suffix}`
+}
+
+/** Trailing day-of-month marker after the number ("15-го числа", "15. datumā"), or 0. */
+function monthDaySuffixAt(tokens: readonly Token[], k: number, v: Vocabulary): number {
+  return v.monthDayAfter?.length ? phraseAt(tokens, k, v.monthDayAfter, `${v.code}:mdayafter`) : 0
+}
+
+/** True when a day number directly before token k belongs to a unit, weekday, date, count-of-times or clock time instead. */
+function dayFollowedByConflict(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): boolean {
+  if (anyUnitAt(tokens, k, v) || weekdayPluralAt(tokens, k, v) >= 0 || phraseAt(tokens, k, v.weekdayAll, `${v.code}:wdall`) > 0) {
+    return true
+  }
+  for (const w of ctx.vocabs) {
+    const of = phraseAt(tokens, k, w.ofWords, `${w.code}:of`)
+    if (monthAt(tokens, k + of, w, true) > 0) return true
+    if (phraseAt(tokens, k, w.timesWords.after, `${w.code}:taft`) > 0) return true
+    if (phraseAt(tokens, k, w.hourWords, `${w.code}:hw`) > 0) return true
+    if (phraseAt(tokens, k, w.am, `${w.code}:am`) > 0 || phraseAt(tokens, k, w.pm, `${w.code}:pm`) > 0) return true
+  }
+  return false
+}
+
+/**
+ * A day-of-month number (1–31) at token k: an ordinal ("15th", "15e", "15.",
+ * "15-го", "15'inde"), or a bare cardinal when `allowBare` is true or a
+ * language-specific day word follows ("15 числа"). Consumes any trailing
+ * `monthDayAfter` word and rejects tokens followed by a conflicting unit,
+ * weekday, month, count-of-times or clock marker.
+ */
+function monthDayNumberAt(
+  tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext, allowBare: boolean,
+): { n: number; day: number } | null {
+  const t = tokens[k]
+  if (!t || t.quoted) return null
+  const ord = dayOrdinal(t)
+  if (ord) {
+    const suffix = monthDaySuffixAt(tokens, k + 1, v)
+    if (!suffix && dayFollowedByConflict(tokens, k + 1, v, ctx)) return null
+    return { n: 1 + suffix, day: ord }
+  }
+  if (!/^\d{1,2}$/.test(t.norm)) return null
+  const day = Number(t.norm)
+  if (day < 1 || day > 31) return null
+  const suffix = monthDaySuffixAt(tokens, k + 1, v)
+  if (!allowBare && !suffix) return null
+  if (!suffix && dayFollowedByConflict(tokens, k + 1, v, ctx)) return null
+  return { n: 1 + suffix, day }
+}
+
+const recurringOfMonth = new Map<string, string[]>()
+
+/** Entries of `v.ofMonthWords` containing one of `v.every` as whole words ("of every month", "de chaque mois"). */
+function recurringOfMonthList(v: Vocabulary): string[] {
+  let cached = recurringOfMonth.get(v.code)
+  if (!cached) {
+    const everyWords = v.every.map((p) => normalize(p).split(' ').filter(Boolean)).filter((w) => w.length > 0)
+    cached = v.ofMonthWords.filter((p) => {
+      const words = normalize(p).split(' ').filter(Boolean)
+      return everyWords.some((ew) => ew.length <= words.length &&
+        words.some((_, idx) => idx + ew.length <= words.length && ew.every((w, m) => words[idx + m] === w)))
+    })
+    recurringOfMonth.set(v.code, cached)
+  }
+  return cached
+}
+
+/** Optional "on" word before a month day; skipped when it is also a clock-time "at" word (Portuguese "às", Russian "в"). */
+function monthDayOnAt(tokens: readonly Token[], j: number, v: Vocabulary): number {
+  if (phraseAt(tokens, j, v.atWords, `${v.code}:at`) > 0) return 0
+  return phraseAt(tokens, j, v.weekOnWords, `${v.code}:weekon`)
+}
+
+/**
+ * After "every day <N>" ("cada día 15", "todo dia 15"), N is a day of the month only where the
+ * rule can end: the end of the text, a non-word token, a clock "at", "of the month" or "until".
+ * "cada día 15 flexiones" stays "every day" with 15 in the title.
+ */
+function monthDayEndsAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): boolean {
+  const t = tokens[k]
+  if (!t || t.quoted || !/^\p{L}/u.test(t.norm)) return true
+  return phraseAt(tokens, k, v.atWords, `${v.code}:at`) > 0 ||
+    phraseAt(tokens, k, v.ofMonthWords, `${v.code}:ofmonth`) > 0 ||
+    anyPhraseAt(tokens, k, ctx, 'untilWords') > 0
+}
+
+/** Day-of-month tail after a monthly head ("every month on the 15th", "mensuellement le 15", "todo mês no dia 15"). */
+function monthDayTailAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): { n: number; day: number } | null {
+  let j = k
+  const on = monthDayOnAt(tokens, j, v)
+  j += on
+  const art = phraseAt(tokens, j, v.ordinalArticles, `${v.code}:ordart`)
+  j += art
+  const dayUnit = v.cardinalMonthDays ? phraseAt(tokens, j, v.units.day, `${v.code}:unit:day`) : 0
+  j += dayUnit
+  const md = monthDayNumberAt(tokens, j, v, ctx, !!v.cardinalMonthDays && (on > 0 || art > 0 || dayUnit > 0))
+  return md ? { n: j + md.n - k, day: md.day } : null
+}
+
+/** Leading day-of-month phrase with a recurring "of every month" tail ("on the 15th of every month", "le 15 de chaque mois"). */
+function leadingMonthDayAt(tokens: readonly Token[], i: number, v: Vocabulary, ctx: DateContext): { n: number; day: number } | null {
+  let j = i
+  j += monthDayOnAt(tokens, j, v)
+  j += phraseAt(tokens, j, v.ordinalArticles, `${v.code}:ordart`)
+  if (v.cardinalMonthDays) j += phraseAt(tokens, j, v.units.day, `${v.code}:unit:day`)
+  const md = monthDayNumberAt(tokens, j, v, ctx, !!v.cardinalMonthDays)
+  if (!md) return null
+  const ofm = phraseAt(tokens, j + md.n, recurringOfMonthList(v), `${v.code}:recofmonth`)
+  return ofm ? { n: j + md.n + ofm - i, day: md.day } : null
+}
+
+/** An ordinal at i: a day number with a suffix ("2nd", "15.", "3º", "15e", "15-го", "15'inde") or an ordinal word. */
 function ordinalAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number; value: number } | null {
   const t = tokens[i]
   if (!t || t.quoted) return null
-  if (!/^\d+$/.test(t.norm)) {
-    const d = dayNumber(t)
-    if (d) return { n: 1, value: d }
-  }
+  const d = dayOrdinal(t)
+  if (d) return { n: 1, value: d }
   const word = lookupAt(tokens, i, v.ordinals, `${v.code}:ord`)
   return word ? { n: word.n, value: word.value } : null
 }
 
 /** The pattern after "every" at token k: [N] unit, weekday list, collective weekday, ordinal forms. */
-function patternAt(tokens: readonly Token[], k: number, v: Vocabulary): Pattern | null {
+function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): Pattern | null {
   const all = phraseAt(tokens, k, v.weekdayAll, `${v.code}:wdall`)
   if (all) return { n: all, pattern: 'weekday', monthly: false }
   // [N] unit, and "[N] weeks on <weekdays>" (quick-add-weekday-recurrence D1)
@@ -102,6 +214,10 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary): Pattern 
   const count = /^\d{1,3}$/.test(number) ? Number(number) : 0
   const unit = recUnitAt(tokens, k + (count ? 1 : 0), v)
   if (unit) {
+    if (!count && unit.unit === 'day' && v.cardinalMonthDays) {
+      const md = monthDayNumberAt(tokens, k + unit.n, v, ctx, true)
+      if (md && monthDayEndsAt(tokens, k + unit.n + md.n, v, ctx)) return { n: unit.n + md.n, pattern: dayPattern(md.day), monthly: true }
+    }
     const n = (count ? 1 : 0) + unit.n
     const pattern = count && count !== 1 ? `${count} ${unit.unit}s` : unit.unit
     const on = unit.unit === 'week' ? weeksOnAt(tokens, k + n, v) : null
@@ -129,13 +245,15 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary): Pattern 
       if (day) return { n: ord.n + day, pattern: 'last day', monthly: true }
       return null
     }
-    // A bare day of the month ("every 15th"); ordinal words alone mean nothing.
+    // A bare day of the month ("every 15th", "каждого 15-го числа"); ordinal words alone mean nothing.
     if (/^\d/.test(tokens[k].norm) && ord.value >= 1 && ord.value <= 31) {
-      const suffix = ord.value % 10 === 1 && ord.value !== 11 ? 'st' : ord.value % 10 === 2 && ord.value !== 12 ? 'nd' : ord.value % 10 === 3 && ord.value !== 13 ? 'rd' : 'th'
-      return { n: ord.n, pattern: `${ord.value}${suffix}`, monthly: true }
+      return { n: ord.n + monthDaySuffixAt(tokens, j, v), pattern: dayPattern(ord.value), monthly: true }
     }
     return null
   }
+  // Cardinal day of the month ("chaque 15", "ogni 15", "каждого 15 числа").
+  const md = monthDayNumberAt(tokens, k, v, ctx, !!v.cardinalMonthDays)
+  if (md) return { n: md.n, pattern: dayPattern(md.day), monthly: true }
   const list = weekdayListAt(tokens, k, v)
   return list ? { n: list.n, pattern: list.days, monthly: false } : null
 }
@@ -314,18 +432,34 @@ function ruleAt(tokens: readonly Token[], i: number, ctx: DateContext): Recurren
     // "every other" first: on a tie it wins over the ordinal reading of "jeden zweiten Freitag".
     const other = everyOtherAt(tokens, i, v)
     if (other) consider(other.pattern, i + other.n)
+    const lead = leadingMonthDayAt(tokens, i, v, ctx)
+    if (lead) consider(dayPattern(lead.day), i + lead.n)
     const one = lookupAt(tokens, i, v.everyOne, `${v.code}:every1`)
     if (one) {
-      consider(one.value, i + one.n)
+      const tail = one.value === 'month' ? monthDayTailAt(tokens, i + one.n, v, ctx) : null
+      if (tail) {
+        const end = i + one.n + tail.n
+        consider(dayPattern(tail.day), end + ofMonthAt(tokens, end, ctx))
+      } else {
+        consider(one.value, i + one.n)
+      }
       continue
     }
     const ev = phraseAt(tokens, i, v.every, `${v.code}:every`)
     if (!ev) continue
-    const p = patternAt(tokens, i + ev, v)
+    const p = patternAt(tokens, i + ev, v, ctx)
     if (!p) {
       const literal = countWeekdayAt(tokens, i + ev, v)
       if (literal && (!best || i + ev + literal > best.to)) best = { rule: '', from: i, to: i + ev + literal, literal: true }
       continue
+    }
+    if (p.pattern === 'month') {
+      const tail = monthDayTailAt(tokens, i + ev + p.n, v, ctx)
+      if (tail) {
+        const end = i + ev + p.n + tail.n
+        consider(dayPattern(tail.day), end + ofMonthAt(tokens, end, ctx))
+        continue
+      }
     }
     consider(p.pattern, i + ev + p.n + (p.monthly ? ofMonthAt(tokens, i + ev + p.n, ctx) : 0))
   }

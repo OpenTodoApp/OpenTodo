@@ -3,7 +3,8 @@
 // same op the chips wrote before. Facets renders; this hook decides.
 import { useMemo, useRef, useState } from 'react'
 import { localDueOf, zoneHint } from '../../lib/dates'
-import { blockerCandidates, dependents, setBlockedBy } from '../../lib/dependencies'
+import { blockerCandidates, dependents, MAX_BLOCKED_BY, setBlockedBy } from '../../lib/dependencies'
+import { createTask } from '../../lib/ops'
 import { t } from '../../lib/i18n'
 import { resolveLabels } from '../../lib/labels'
 import { useMembershipMap, useProjectLiveSections, useProjectTasks, useReminderCount } from '../../lib/liveData'
@@ -66,6 +67,21 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
       setBlockError(messageOf(err))
     }
   }
+  const createBlocker = async (title: string) => {
+    const trimmed = title.trim()
+    if (!trimmed) return
+    setBlockError(null)
+    try {
+      const list = task.blocked_by ?? []
+      if (list.length >= MAX_BLOCKED_BY) {
+        throw new Error(t('A task can wait for at most {max} tasks', { max: MAX_BLOCKED_BY }))
+      }
+      const id = await createTask({ title: trimmed, project_id: projectId })
+      await setBlockedBy(task.id, [...list, id])
+    } catch (err) {
+      setBlockError(messageOf(err))
+    }
+  }
 
   const currentProject = projectItems.find((i) => i.value === projectId)
   /** `workspace`: another workspace's "No project" (its Inbox); a project's workspace follows the project. */
@@ -116,7 +132,7 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
     project: projectId ? projects.find((p) => p.id === projectId) : undefined,
     projectItems, currentProject, projectPins: [...(currentProject?.marker ? [currentProject.key] : []), INBOX_KEY], moveTo,
     parentItems, parentError, changeParent,
-    blockers, blocks, blockerItems, blockError, toggleBlocker, projectName,
+    blockers, blocks, blockerItems, blockError, toggleBlocker, createBlocker, projectName,
     solo, labels, reminders,
     local: localDueOf(task.due, zone),
     hint: zoneHint(task.due, zone),

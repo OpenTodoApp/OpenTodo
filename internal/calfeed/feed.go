@@ -217,7 +217,7 @@ func taskEvent(cal *caldav.Component, zones map[string]bool, t FeedTask, opts Fe
 		}
 	}
 	if t.RRULE != "" {
-		add(ev, "RRULE", t.RRULE)
+		add(ev, "RRULE", untilLikeStart(t.RRULE, start))
 	}
 	if len(t.RDates) > 0 {
 		dates := make([]string, len(t.RDates))
@@ -243,6 +243,35 @@ func taskEvent(cal *caldav.Component, zones map[string]bool, t FeedTask, opts Fe
 		add(ev, "URL", TaskURL(opts.BaseURL, t.ID))
 	}
 	return ev
+}
+
+// untilLikeStart gives a date-only UNTIL the value type of a timed DTSTART
+// (RFC 5545 §3.3.10): the start's time of day on the UNTIL date, in UTC when
+// DTSTART has a zone.
+func untilLikeStart(rule string, start caldav.Prop) string {
+	if len(start.Value) <= 8 {
+		return rule
+	}
+	parts := strings.Split(rule, ";")
+	for i, part := range parts {
+		date, ok := strings.CutPrefix(part, "UNTIL=")
+		if !ok || len(date) != 8 {
+			continue
+		}
+		until := date + start.Value[8:]
+		for _, p := range start.Params {
+			if p.Name != "TZID" || len(p.Values) == 0 {
+				continue
+			}
+			if loc, err := zoned.Load(p.Values[0]); err == nil {
+				if wall, err := time.Parse("20060102T150405", until); err == nil {
+					until = WallIn(wall, loc).UTC().Format("20060102T150405Z")
+				}
+			}
+		}
+		parts[i] = "UNTIL=" + until
+	}
+	return strings.Join(parts, ";")
 }
 
 // eventTimes gives DTSTART and DTEND: whole days from the first day of a span
