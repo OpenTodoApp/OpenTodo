@@ -578,19 +578,22 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name; its tap sends `fold-row`.
+/// A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name while they are (`collapse`) and while they are not (`expand`); its tap sends `fold-row`.
 public struct ShellRowFold: Codable, Equatable, Sendable, ContractValidating {
     public var open: Bool
-    public var label: String
+    public var collapse: String
+    public var expand: String
 
-    public init(open: Bool, label: String) {
+    public init(open: Bool, collapse: String, expand: String) {
         self.open = open
-        self.label = label
+        self.collapse = collapse
+        self.expand = expand
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
-        guard label.utf16.count <= 100 else { throw ContractError.invalid("ShellRowFold.label") }
+        guard collapse.utf16.count <= 100 else { throw ContractError.invalid("ShellRowFold.collapse") }
+        guard expand.utf16.count <= 100 else { throw ContractError.invalid("ShellRowFold.expand") }
     }
 }
 

@@ -522,14 +522,19 @@ export const DEFS: Record<string, Node> = {
       "open": {
         "type": "boolean"
       },
-      "label": {
+      "collapse": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "expand": {
         "type": "string",
         "maxLength": 100
       }
     },
     "required": [
       "open",
-      "label"
+      "collapse",
+      "expand"
     ],
     "additionalProperties": false,
     "x-since": 1

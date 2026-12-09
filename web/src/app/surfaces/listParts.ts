@@ -102,7 +102,7 @@ export function rowView(r: ListRow, input: RowInput): ShellRowView {
     id: task.id, title, done: !!task.completed_at, priority, facts, actions: input.readOnly ? [] : rowActions(task),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
-    ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, label: r.collapsed ? t('Expand subtasks') : t('Collapse subtasks') } } : {}),
+    ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, collapse: t('Collapse subtasks'), expand: t('Expand subtasks') } } : {}),
   }
 }
 

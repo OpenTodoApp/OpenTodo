@@ -325,7 +325,7 @@ private fun SwipeRow(
             .padding(start = indent)) {
             TaskRow(
                 remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() },
-                trailing = if (open != null) ({ FoldButton(open, row.fold?.label ?: "", onFold) }) else null,
+                trailing = if (open != null) ({ FoldButton(open, row.fold?.let { if (open) it.collapse else it.expand } ?: "", onFold) }) else null,
             )
         }
     }

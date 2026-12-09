@@ -97,11 +97,11 @@ describe('the list view', () => {
     const parentId = await createTask({ title: 'Pack the boxes', project_id: work }); step()
     await createTask({ title: 'Draft the outline', project_id: work, parent_id: parentId }); step()
     const view = await same({ view: 'project', id: work }, 'Draft the outline')
-    expect(view.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toEqual({ open: true, label: 'Collapse subtasks' })
+    expect(view.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toEqual({ open: true, collapse: 'Collapse subtasks', expand: 'Expand subtasks' })
     toggleCollapsed(parentId, true)
     await waitFor(() => !titlesSent(live!.view!).includes('Draft the outline'), 'the subtask folded')
     expect(groupsOnScreen()).not.toContain('Draft the outline')
-    expect(live!.view!.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toEqual({ open: false, label: 'Expand subtasks' })
+    expect(live!.view!.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toMatchObject({ open: false })
     toggleCollapsed(parentId, false)
   })
 

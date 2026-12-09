@@ -366,13 +366,14 @@
       "x-since": 1
     },
     "ShellRowFold": {
-      "description": "A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name; its tap sends `fold-row`.",
+      "description": "A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name while they are (`collapse`) and while they are not (`expand`); its tap sends `fold-row`.",
       "type": "object",
       "properties": {
         "open": { "type": "boolean" },
-        "label": { "type": "string", "maxLength": 100 }
+        "collapse": { "type": "string", "maxLength": 100 },
+        "expand": { "type": "string", "maxLength": 100 }
       },
-      "required": ["open", "label"],
+      "required": ["open", "collapse", "expand"],
       "additionalProperties": false,
       "x-since": 1
     },

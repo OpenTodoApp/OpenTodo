@@ -570,21 +570,24 @@ data class ShellRowView(
     }
 }
 
-/** A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name; its tap sends `fold-row`. */
+/** A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name while they are (`collapse`) and while they are not (`expand`); its tap sends `fold-row`. */
 data class ShellRowFold(
     val open: Boolean,
-    val label: String,
+    val collapse: String,
+    val expand: String,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("open", open)
-        put("label", label)
+        put("collapse", collapse)
+        put("expand", expand)
     }
 
     companion object {
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellRowFold = ShellRowFold(
             open = ContractJson.bool(ContractJson.need(o, "open", "ShellRowFold.open"), "ShellRowFold.open"),
-            label = ContractJson.str(ContractJson.need(o, "label", "ShellRowFold.label"), "ShellRowFold.label", 0, 100),
+            collapse = ContractJson.str(ContractJson.need(o, "collapse", "ShellRowFold.collapse"), "ShellRowFold.collapse", 0, 100),
+            expand = ContractJson.str(ContractJson.need(o, "expand", "ShellRowFold.expand"), "ShellRowFold.expand", 0, 100),
         )
 
         fun parse(json: String): ShellRowFold = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellRowFold"))

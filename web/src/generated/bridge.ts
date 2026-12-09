@@ -175,10 +175,11 @@ export interface ShellRowView {
   a11y: string
 }
 
-/** A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name; its tap sends `fold-row`. */
+/** A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name while they are (`collapse`) and while they are not (`expand`); its tap sends `fold-row`. */
 export interface ShellRowFold {
   open: boolean
-  label: string
+  collapse: string
+  expand: string
 }
 
 /** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone. */
