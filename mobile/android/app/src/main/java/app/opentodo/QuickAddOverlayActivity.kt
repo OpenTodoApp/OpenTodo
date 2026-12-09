@@ -12,8 +12,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
+import androidx.activity.OnBackPressedCallback
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowCompat
 import app.opentodo.contract.ShellQuickAddLine
 import app.opentodo.kit.ProvideKit
@@ -46,12 +46,15 @@ class QuickAddOverlayActivity : ComponentActivity(), QuickAddSurface.Capture {
         sheet.changed = { if (!sheet.shown) finish() }
         sheet.fallback = ::fallback
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContent {
-            BackHandler(enabled = sheet.submitting || sheet.tool != null) {
-                if (!sheet.submitting) sheet.closeTool()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (sheet.submitting) return
+                if (sheet.tool != null) sheet.closeTool() else finish()
             }
-            if (sheet.preview != null) ProvideKit(bridge.theme) { QuickAddSheet(sheet) }
-        }
+        })
+        setContentView(ComposeView(this).apply {
+            setContent { if (sheet.preview != null) ProvideKit(bridge.theme) { QuickAddSheet(sheet) } }
+        })
         sheet.open("/", prefill = link.getQueryParameter("add").orEmpty())
         // A signed-out or older server may never open the channel. This deadline is for startup only.
         main.postDelayed({ if (sheet.preview == null) fallback() }, STARTUP_MS)
