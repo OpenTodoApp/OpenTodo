@@ -1,6 +1,6 @@
 import { liveQuery, type Subscription } from 'dexie'
 import { useSyncExternalStore } from 'react'
-import { attachmentCounts, noteAttachmentCounts } from '../lib/attachments'
+import { attachmentCounts, noteAttachmentCounts, rowLinks, type RowLink } from '../lib/attachments'
 import { commentCounts } from '../lib/comments'
 import { membershipMap } from '../lib/sharing'
 
@@ -30,12 +30,13 @@ function sharedCounts<V = number>(query: () => Promise<Map<string, V>>) {
       }
     }
   }
-  return { subscribe, get: (taskId: string) => counts.get(taskId), has: (key: string) => counts.has(key) }
+  return { subscribe, get: (taskId: string) => counts.get(taskId), has: (key: string) => counts.has(key), all: () => counts }
 }
 
 const comments = sharedCounts(commentCounts)
 const attachments = sharedCounts(attachmentCounts)
 const noteAttachments = sharedCounts(noteAttachmentCounts)
+const links = sharedCounts<RowLink>(rowLinks)
 const memberships = sharedCounts(membershipMap)
 const noSubscribe = () => () => undefined
 
@@ -48,6 +49,18 @@ export function useCommentCount(taskId: string): number {
 export function useAttachmentCount(taskId: string): number {
   return useSyncExternalStore(attachments.subscribe, () => attachments.get(taskId) ?? 0, () => 0)
 }
+
+/** The task's first link attachment, live, for its row (row-link); undefined when none. */
+export function useRowLink(taskId: string): RowLink | undefined {
+  return useSyncExternalStore(links.subscribe, () => links.get(taskId), () => undefined)
+}
+
+/** Every task's first link, live (row-link): one map, replaced when any changes. */
+export function useRowLinks(): ReadonlyMap<string, RowLink> {
+  return useSyncExternalStore(links.subscribe, links.all, emptyLinks)
+}
+const NO_LINKS: ReadonlyMap<string, RowLink> = new Map()
+const emptyLinks = () => NO_LINKS
 
 /** Live number of attachments on a standalone note (0 when none; note-attachments). */
 export function useNoteAttachmentCount(noteId: string): number {

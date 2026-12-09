@@ -29,7 +29,7 @@ The **You** group of [Settings](settings.md) holds your account and how the app 
 
 ## How you work
 
-**How you work** chooses how much the app shows [Open Loops](method/overview.md): **Simple lists**, **Lists with method hints** or **Full Open Loops method** (the Loop home first); see [Set up in ten minutes](method/set-up.md). **Daily focus** is **Three tasks** or a [Bento](method/rhythms.md#bento), with its **Order** while Bento is on. **Time sectors** plans tasks [for a week or month](time-sectors.md), [**Habits**](habits.md) the Habits screen, **Energy levels** adds [task energy](method/set-up.md#energy-levels), **Formatting button** [the formatting row](formatting-row.md).
+**How you work** chooses how much the app shows [Open Loops](method/overview.md): **Simple lists**, **Lists with method hints** or **Full Open Loops method**; see [Set up in ten minutes](method/set-up.md). **Daily focus** is **Three tasks** or a [Bento](method/rhythms.md#bento), with its **Order** while Bento is on. **Manage features** opens [Settings → Features](settings-features.md), where the optional features are turned on or off.
 
 ## Appearance
 
@@ -39,7 +39,7 @@ Three pages, **Theme and density**, **Sidebar** and **Task details**. These choi
 - **Theme**: the colours of the whole app, one [theme](themes.md) for light and one for dark.
 - **Accent**: the colour of buttons, links and selected items: **Emerald** (the default) to **Graphite**, or [**Custom**](custom-accent.md). The arrow keys move between the tiles; on a phone they are one scrollable row.
 - **Density**: **Comfortable** (the default) or **Compact**, which makes task rows, group headers and the sidebar tighter. On a touch screen every target stays full size in both.
-- **Task rows**: [one line or detailed](row-layouts.md).
+- **Task rows and priority circles**: [row appearance](row-layouts.md).
 - **Text size**: on this device only.
 - **Show full task titles**: long titles wrap instead of ending with **…**.
 - **Haptic feedback**: a tick on completion, drags, switches and failures. On by default where supported.

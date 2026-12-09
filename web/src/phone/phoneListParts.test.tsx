@@ -34,6 +34,7 @@ import { setUpcomingProjections } from '../app/calendar/projectionSwitches'
 import { hideBulkToast } from '../app/bulk/toastStore'
 import { navigate, type Route } from '../app/router'
 import { Shell } from '../app/Shell'
+import { setDueWithUndo } from '../app/undoable'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
@@ -161,12 +162,31 @@ describe('Today in the phone list', () => {
 })
 
 describe('the Inbox, Upcoming and Completed in the phone list', () => {
-  it('the Inbox offers Process with its count in the bar, and it opens the triage', async () => {
+  it('the Inbox offers Process in the bar, its count once in the head, and it opens the triage', async () => {
     for (const title of ['An idea', 'Another thought', 'A third']) await createTask({ title })
     const r = await open({ view: 'inbox' })
-    await waitFor(() => inList('[data-phone-header] [data-triage-start]')?.textContent === 'Process 3', 'Process 3')
+    await waitFor(() => inList('[data-phone-header] [data-triage-start]')?.textContent === 'Process', 'Process')
+    await waitFor(() => !!document.body.textContent?.includes('3 to sort'), 'the count in the head')
     await click(inList('[data-triage-start]')!)
     await waitFor(() => location.pathname === '/triage', 'the triage')
+    await r.unmount()
+  })
+
+  it('a task scheduled in the Inbox keeps its row, dimmed and not counted, until the person leaves (inbox-scheduled-held)', async () => {
+    const idea = await createTask({ title: 'An idea' })
+    await createTask({ title: 'Another thought' })
+    const r = await open({ view: 'inbox' })
+    await waitFor(() => !!document.body.textContent?.includes('2 to sort'), 'the count in the head')
+    await setDueWithUndo(idea, { date: addDaysISO(today, 2) })
+    await waitFor(() => !!document.body.textContent?.includes('1 to sort'), 'one fewer to sort')
+    await waitFor(() => inList(`[data-phone-row="${idea}"]`)?.hasAttribute('data-held') === true, 'the held row')
+    expect(rowIds()).toHaveLength(2)
+    navigate({ view: 'today' })
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'today', 'Today')
+    navigate({ view: 'inbox' })
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'inbox' && rowIds().length === 1, 'the Inbox without it')
+    expect(rowIds()).not.toContain(idea)
+    hideBulkToast()
     await r.unmount()
   })
 
@@ -211,12 +231,14 @@ describe('the Inbox, Upcoming and Completed in the phone list', () => {
     await setTaskCompleted(a, true)
     await setTaskCompleted(b, true)
     const r = await open({ view: 'completed' })
-    const search = () => inList<HTMLInputElement>('[data-completed-search] input')
-    await waitFor(() => rowIds().length === 2 && !!search(), 'Completed\'s rows and search')
+    // The search is the bar's Search button, its field in a popover (rows-one-system D5).
+    const search = () => document.querySelector<HTMLInputElement>('input[type="search"][aria-label="Search completed tasks"]')
+    await waitFor(() => rowIds().length === 2 && !!inList('[data-phone-header] button[data-completed-search]'), 'Completed\'s rows and search')
     expect([...rowIds()].sort()).toEqual([a, b].sort())
     expect(rowIds()).not.toContain(stillOpen)
     expect(inList('[data-phone-header] [data-display-trigger]')!.getAttribute('aria-label')).toBe('Display options')
-    expect(before(search()!, inList('[data-phone-row]')!)).toBe(true)
+    await click(inList('[data-phone-header] button[data-completed-search]')!)
+    await waitFor(() => !!search(), 'the search field')
     await type(search()!, 'invoice')
     await waitFor(() => rowIds().join() === a, 'only the match')
     // A search that matches nothing shows the filtered-empty state, in the phone screen.
@@ -298,7 +320,7 @@ describe('a project in the phone list', () => {
 })
 
 describe('a label, Anytime and Someday in the phone list', () => {
-  it('each lists its tasks, the label with its count under the title', async () => {
+  it('each lists its tasks, the label without a bare count under the title (header-diet)', async () => {
     const errand = await createLabel({ name: 'errand' })
     const work = await createProject({ name: 'Work' })
     const labelled = await createTask({ title: 'Buy stamps', labels: [errand] })
@@ -306,7 +328,8 @@ describe('a label, Anytime and Someday in the phone list', () => {
     const parked = await createTask({ title: 'Learn the cello', start: 'someday' })
     const r = await open({ view: 'label', id: errand })
     // The label's row is read after its tasks: the title is "Label" until it is.
-    await waitFor(() => rowIds().join() === labelled && inList('[data-page-title]')?.textContent === 'errand' && !!inList('[data-phone-summary]')?.textContent?.includes('1'), 'the label\'s task, name and count')
+    await waitFor(() => rowIds().join() === labelled && inList('[data-page-title]')?.textContent === 'errand', 'the label\'s task and name')
+    expect(inList('[data-phone-summary]')).toBeNull()
     // The rows of the list left behind stay a moment while the next one draws: wait for the rows themselves.
     navigate({ view: 'anytime' })
     await waitFor(() => list()?.getAttribute('data-phone-list') === 'anytime' && rowIds().join() === [labelled, any].join() && headings().join() === 'Inbox,Work', 'Anytime with its two tasks under Inbox and Work')
@@ -537,7 +560,8 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     // The unplaced samples and the third's subtask; the one due today is Today's.
     await waitFor(() => rowIds().length === 3 && !inList('[data-empty-state]'), 'the sample tasks in the phone list')
     expect(allInList('[data-phone-row] [data-row-title]').map((el) => el.textContent)).toContain('Tick me off when you have read this')
-    expect(inList('[data-phone-header] [data-triage-start]')!.textContent).toBe('Process 2')
+    // The Inbox's one number counts the third's subtask too (state-fixes).
+    await waitFor(() => !!document.body.textContent?.includes('3 to sort'), 'the samples counted in the head')
     // Offered once.
     await waitFor(() => !offer(), 'the offer gone')
     closeStartGuide()
@@ -566,8 +590,9 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
 
   const ROUTES: [string, Route, string[], string[]][] = [
     // Completed selects nothing, and its display options are a control of the bar.
-    ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', ...BAR]],
-    ['Anytime', { view: 'anytime' }, MENU, BAR],
+    // Its search is a control of the bar too (rows-one-system D5).
+    ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', 'Search completed tasks', ...BAR].sort()],
+    ['Anytime', { view: 'anytime' }, ['First task per project', ...MENU], BAR],
     ['Someday', { view: 'someday' }, MENU, BAR],
     ['Assigned to me', { view: 'assigned' }, MENU, BAR],
   ]

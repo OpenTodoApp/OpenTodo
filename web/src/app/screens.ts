@@ -17,6 +17,7 @@ import type { Route } from './router'
  */
 export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   inbox: 'inbox',
+  goals: 'goals',
   today: 'today',
   upcoming: 'upcoming',
   someday: 'someday',
@@ -26,7 +27,6 @@ export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   month: 'calendar',
   quarter: 'calendar',
   plan: 'calendar',
-  year: 'calendar',
   completed: 'completed',
   assigned: 'assigned',
   project: 'project',
@@ -52,9 +52,7 @@ export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   review: 'review',
   stats: 'stats',
   habits: 'habits',
-  next: 'next',
   waiting: 'waiting',
-  loop: 'loop',
   focus: 'focus',
   notes: 'notes',
   // Reached from a link someone sent or the app made; the guide of that link explains it.
@@ -78,7 +76,7 @@ export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
  * ROUTE_SCREENS, so a new route must be listed here or named always on there.
  */
 export const ROUTE_FEATURES: Partial<Record<Route['view'], FeatureId>> = {
-  day: 'calendar', week: 'calendar', month: 'calendar', quarter: 'calendar', plan: 'calendar', year: 'calendar',
+  day: 'calendar', week: 'calendar', month: 'calendar', quarter: 'calendar', plan: 'calendar',
   places: 'locations', place: 'locations', rules: 'routines',
   review: 'reviews', stats: 'reviews', habits: 'habits', focus: 'focus', notes: 'notes',
 }
@@ -92,7 +90,7 @@ export const SETTINGS_SCREENS: readonly string[] = [
   'settings/about', 'settings/access', 'settings/account', 'settings/activity', 'settings/app-links', 'settings/appearance',
   'settings/assistant', 'settings/assistants', 'settings/attachments', 'settings/backups', 'settings/branding',
   'settings/caldav', 'settings/calendar', 'settings/calendar-feeds', 'settings/calendar-sync', 'settings/capture',
-  'settings/data', 'settings/date-time', 'settings/default-reminders', 'settings/digest', 'settings/email', 'settings/encryption', 'settings/focus',
+  'settings/data', 'settings/date-time', 'settings/default-reminders', 'settings/digest', 'settings/email', 'settings/encryption', 'settings/features', 'settings/focus',
   'settings/general', 'settings/integrations', 'settings/invitations', 'settings/issues', 'settings/keyboard',
   'settings/language', 'settings/notification-channels', 'settings/notifications', 'settings/outgoing-email',
   'settings/notes', 'settings/people', 'settings/priorities', 'settings/quick-add', 'settings/security', 'settings/server', 'settings/sso',

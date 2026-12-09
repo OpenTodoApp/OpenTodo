@@ -42,8 +42,8 @@ export function changeLabel(field: string): string {
 export interface HistoryViewProps {
   state: 'idle' | 'loading' | 'offline' | 'error' | 'empty'
   versions: Version[]
-  /** Who and where: "You · this device", "Ana · phone". */
-  author: (v: Version) => { id: string; name: string; device: string }
+  /** Who and where: "You · this device", "Ana · phone"; `self` when it is the viewer. */
+  author: (v: Version) => { id: string; name: string; device: string; self?: boolean }
   /** Resolves a reference id (project, section, parent, assignee) to a name. */
   refName: (field: string, id: string) => string | undefined
   labels: Map<string, Label>
@@ -105,6 +105,19 @@ function VersionItem({ v, props }: { v: Version; props: HistoryViewProps }) {
   const [open, setOpen] = useState(() => !!props.openIds?.includes(v.id))
   const [confirming, setConfirming] = useState(false)
   const who = author(v)
+  // The creating version is one line: who, from where and when, never the fields it first set (task-facts-set-only).
+  if (v.created) {
+    return (
+      <div data-version={v.id} data-version-created className="flex items-center gap-3">
+        <PersonAvatar id={who.id || 'unknown'} name={who.name || who.device} size="md" />
+        <p className="min-w-0 text-body text-default">
+          {who.self ? t('Created by you') : who.name ? t('Created by {name}', { name: who.name }) : t('Created')}
+          {/* Where it came from (this device, the API, an AI assistant, a public link), as on every version. */}
+          <span className="text-meta text-muted">{who.device ? ` · ${who.device}` : ''} · <RelativeTime ts={v.ts} now={now} /></span>
+        </p>
+      </div>
+    )
+  }
   const summary = summarizeVersion(v)
   const restorable = v.changes.filter((c) => !c.lost && canRestoreField('task', c.field))
   return (
@@ -248,6 +261,7 @@ export function HistoryTab({ taskId, readOnly, onRestored }: HistoryTabProps) {
   const author = (v: Version) => v.device.startsWith('public:') ? { id: v.device, name: '', device: deviceLabel(v, device) } : ({
     id: v.userId,
     name: v.userId && v.userId === me ? t('You') : memberName(v.userId, memberMap) ?? t('Someone'),
+    self: !!v.userId && v.userId === me,
     // The name is shown on its own; deviceLabel would add it again for someone else's change.
     device: deviceLabel(v, device),
   })

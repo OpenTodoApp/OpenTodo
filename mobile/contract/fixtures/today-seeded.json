@@ -1,0 +1,38 @@
+{
+  "description": "The today view (native-today-android D1): a late task with subtasks, a timed task with a passed deadline and a plain one; Up next, Done today and Late, the briefing and Close the day.",
+  "view": "today",
+  "data": "{\"view\":\"today\",\"title\":\"Today\",\"subtitle\":\"Thursday 22 October\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\"},\"menu\":[{\"id\":\"select\",\"label\":\"Select\",\"icon\":\"check-square\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"select\",\"view\":\"today\"}}],\"tiles\":[{\"kind\":\"next\",\"label\":\"Up next\",\"value\":\"09:30\",\"detail\":\"Call the plumber ☎\",\"route\":\"/task/call\",\"a11y\":\"Up next, 09:30, Call the plumber ☎\"},{\"kind\":\"done\",\"label\":\"Done today\",\"value\":\"1/3\",\"done\":1,\"total\":3,\"section\":\"done\",\"a11y\":\"Done today, 1/3\"},{\"kind\":\"late\",\"label\":\"Late\",\"value\":\"1\",\"section\":\"earlier\",\"a11y\":\"Late, 1\"}],\"cards\":[{\"kind\":\"briefing\",\"title\":\"Nothing stands out today.\"},{\"kind\":\"close-day\",\"title\":\"Close the day\",\"end\":true,\"route\":\"/review/close\"}],\"sections\":[{\"id\":\"earlier\",\"rows\":[{\"id\":\"late\",\"title\":\"Überweisung «Miete»\",\"done\":false,\"priority\":2,\"facts\":[{\"kind\":\"due\",\"text\":\"Oct 20\",\"tone\":\"danger\"},{\"kind\":\"subtasks\",\"text\":\"1/2\"},{\"kind\":\"project\",\"text\":\"Zuhause\",\"color\":\"#64748b\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"late\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"late\"],\"sheet\":\"date\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":1}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":3}},{\"id\":\"priority:4\",\"label\":\"No priority\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":4}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"late\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"late\"]}}],\"route\":\"/task/late\",\"a11y\":\"Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2\"}],\"reorderable\":false,\"title\":\"Earlier\",\"count\":1,\"a11y\":\"Earlier, 1 open task\",\"tone\":\"danger\",\"actionsLabel\":\"Reschedule\",\"actions\":[{\"id\":\"today\",\"label\":\"Today\",\"icon\":\"calendar-check\",\"task\":{\"action\":\"reschedule\",\"ids\":[\"late\"],\"date\":\"2026-10-22\"}},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"reschedule\",\"ids\":[\"late\"],\"date\":\"2026-10-23\"}},{\"id\":\"next-week\",\"label\":\"Next week\",\"icon\":\"calendar-range\",\"task\":{\"action\":\"reschedule\",\"ids\":[\"late\"],\"date\":\"2026-10-25\"}}]},{\"id\":\"today\",\"rows\":[{\"id\":\"call\",\"title\":\"Call the plumber ☎\",\"done\":false,\"priority\":1,\"facts\":[{\"kind\":\"due\",\"text\":\"Today 09:30\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"call\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"call\"],\"sheet\":\"date\"}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":3}},{\"id\":\"priority:4\",\"label\":\"No priority\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":4}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"call\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"call\"]}}],\"route\":\"/task/call\",\"a11y\":\"Call the plumber ☎, Today 09:30, Priority 1\"},{\"id\":\"plain\",\"title\":\"Water the plants\",\"done\":false,\"priority\":4,\"facts\":[{\"kind\":\"due\",\"text\":\"Today\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"plain\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"date\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":1}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":3}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"plain\"]}}],\"route\":\"/task/plain\",\"a11y\":\"Water the plants, Today\"}],\"reorderable\":true}],\"locked\":false}",
+  "expect": {
+    "locked": false,
+    "empty": null,
+    "tiles": [
+      "next",
+      "done",
+      "late"
+    ],
+    "cards": [
+      "briefing",
+      "close-day"
+    ],
+    "sections": [
+      {
+        "id": "earlier",
+        "title": "Earlier",
+        "count": 1,
+        "rows": 1,
+        "more": 0,
+        "folded": false,
+        "reorderable": false
+      },
+      {
+        "id": "today",
+        "title": null,
+        "count": null,
+        "rows": 2,
+        "more": 0,
+        "folded": false,
+        "reorderable": true
+      }
+    ]
+  }
+}

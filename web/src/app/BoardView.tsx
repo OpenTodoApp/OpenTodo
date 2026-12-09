@@ -2,7 +2,8 @@
 // by "No section", each listing its open top-level tasks by position. A pure
 // rendering of the same local query as the list (design D5); the parent view owns
 // selection and keyboard handling. Columns are drop targets for lib/dnd.
-import { Button, useWide } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, useMediaQuery, useWide } from '../ui'
+import { requestQuickAddSheet } from './QuickAddSheet'
 import type { ReactNode } from 'react'
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { lazy } from '../lib/lazy'
@@ -11,6 +12,7 @@ import { AddSection, SectionHeader, SectionMark, SectionQuickAdd } from './Secti
 import { t } from '../lib/i18n'
 import { resettable } from '../lib/moduleState'
 import { isGhost } from './motion'
+import { requestStatusName, type RequestStatus } from '../lib/requests'
 
 export interface BoardColumn {
   /** Section id, or '' for "No section". */
@@ -21,6 +23,8 @@ export interface BoardColumn {
   folded?: boolean
   /** The Completed column (board-completed-column): completed cards, no quick add, no manual order. */
   completed?: boolean
+  /** A desk board's request status column (desk-forms D2): a drop sets the status; '' holds the other tasks. */
+  status?: RequestStatus | ''
 }
 
 /** The drop target key of a section ('' = "No section"); shared with the list headings. */
@@ -79,12 +83,17 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   onFold?: (key: string, folded: boolean) => void
 }) {
   const sections = columns.filter((c) => c.section)
-  const nameOf = (col: BoardColumn) => (col.completed ? t('Completed') : col.section ? col.section.name || t('Untitled section') : t('No section'))
+  const nameOf = (col: BoardColumn) => (col.status !== undefined ? (col.status ? requestStatusName(col.status) : t('Not a request')) : col.completed ? t('Completed') : col.section ? col.section.name || t('Untitled section') : t('No section'))
   // The pager and the page bar know only unfolded columns (D9).
   const open = columns.filter((c) => !c.folded)
   const names = open.map(nameOf)
   // Phones (below 640 px): columns are 88 % of the screen with snapping; a dot pager
   // follows the scroll position and the current column's name goes to the page bar.
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const addTo = (col: BoardColumn, trigger: HTMLElement) => {
+    if (!desktop && requestQuickAddSheet({ projectId: project.id, sectionId: col.key || null, sectionName: nameOf(col), trigger })) return
+    setAddingTo(col.key)
+  }
   const wide = useWide()
   const scroller = useRef<HTMLDivElement>(null)
   const [current, setCurrent] = useState(0)
@@ -145,7 +154,8 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
         return (
           <section
             key={col.key || 'none'}
-            data-drop-target={sectionTarget(col.key)}
+            data-drop-target={col.status !== undefined ? undefined : sectionTarget(col.key)}
+            data-task-drop={col.status ? col.key : undefined}
             data-column={col.key}
             aria-label={col.completed ? t('{name}, {n, plural, one {# completed task} other {# completed tasks}}', { name, n: open }) : t('{name}, {n, plural, one {# open task} other {# open tasks}}', { name, n: open })}
             data-column-completed={col.completed || undefined}
@@ -153,14 +163,14 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
           >
             <SectionHeader
               section={col.section}
-              name={col.completed ? name : undefined}
+              name={col.completed || col.status !== undefined ? name : undefined}
               count={open}
               layout="board"
               editable={editable}
               first={idx <= 0}
               last={idx === sections.length - 1}
-              onAdd={col.completed ? undefined : () => setAddingTo(col.key)}
-              onFold={onFold ? () => onFold(col.key, true) : undefined}
+              onAdd={col.completed || col.status !== undefined ? undefined : (e) => addTo(col, e.currentTarget)}
+              onFold={onFold && col.status === undefined ? () => onFold(col.key, true) : undefined}
             />
             {/* Cards lift on hover and focus; the dragged one fades while its placeholder shows where it lands. */}
             <ul className="ui-cards--lift min-h-0 space-y-1.5 overflow-y-auto px-0.5 pb-1" data-edge-scroll="y">
@@ -168,8 +178,8 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
               {placeholder?.key === col.key && <li aria-hidden data-drop-placeholder className="ui-drop-placeholder" style={{ height: placeholder.height }} />}
             </ul>
             {/* "Add a task" ends every column's cards (D2); the header's plus opens the same field. */}
-            {editable && !col.completed && addingTo !== col.key && (
-              <Button variant="ghost" size="sm" icon="plus" className="w-full justify-start text-muted" data-column-add={col.key} onClick={() => setAddingTo(col.key)}>
+            {editable && !col.completed && col.status === undefined && addingTo !== col.key && (
+              <Button variant="ghost" size="sm" icon="plus" className="w-full justify-start text-muted" data-column-add={col.key} onClick={(e) => addTo(col, e.currentTarget)}>
                 {t('Add a task')}
               </Button>
             )}
@@ -179,7 +189,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
           </section>
         )
       })}
-      {editable && <AddSection projectId={project.id} layout="board" />}
+      {editable && !columns.some((c) => c.status !== undefined) && <AddSection projectId={project.id} layout="board" />}
     </div>
     </>
   )

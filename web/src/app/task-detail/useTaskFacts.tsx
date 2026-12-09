@@ -3,17 +3,22 @@
 // as labelled facts under Schedule, Details and Project, each with its value in the
 // list row's words or null when unset, and the one open part editor. The desktop
 // facts column (TaskFacts) and the phone task page (PhoneTaskPage) both draw from
-// this hook, so a fact is worded and ordered in one place.
-import { useMemo, type ReactNode } from 'react'
+// this hook, so a fact is worded and ordered in one place. A fact is a row only with
+// a value or while its editor is open; the others are the Add menu's offers
+// (task-facts-set-only).
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFeature } from '../../lib/features'
 import type { FacetPart } from '../../lib/facets'
 import { t } from '../../lib/i18n'
 import { ReadAs, type IconName } from '../../ui'
 import { ProjectMark } from '../ProjectMark'
 import { OPTIONAL, type PropertiesProps, useFacetParts, usePartEditor } from './Facets'
+import type { FactOffer } from './AddFactMenu'
+import type { Optional } from './usePropertyEditing'
 import { usePropertiesModel } from './usePropertiesModel'
 import { dayPartOf, dayPartWord } from '../../lib/dayParts'
 import { energyLevelsOn } from '../../lib/energy'
+import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
 import { useTimeSectors } from '../../lib/sectorPrefs'
 import { useUserPrefsRow } from '../../lib/localData'
 import { isNoPriority, priorityAccessibleName, priorityName } from '../../lib/priority'
@@ -38,6 +43,8 @@ export interface Fact {
   tone?: string
   /** Shown only with a value (Blocks, the origin). */
   onlySet?: boolean
+  /** Read-only: no editor (the requester). */
+  fixed?: boolean
 }
 
 export function useTaskFacts(props: PropertiesProps) {
@@ -48,7 +55,7 @@ export function useTaskFacts(props: PropertiesProps) {
   const all = useMemo(() => new Set(OPTIONAL), [])
   const { facets, shownLocation } = useFacetParts(props, m, all)
   const parts = new Map<string, FacetPart>()
-  for (const p of [...facets.where, ...facets.when, ...facets.how, ...facets.who]) if (!p.empty) parts.set(p.id, p)
+  for (const p of [...facets.where, ...facets.when, ...facets.how, ...facets.labels, ...facets.who]) if (!p.empty) parts.set(p.id, p)
   const text = (id: string) => parts.get(id)?.text ?? null
   const tone = (id: string) => TONE[parts.get(id)?.tone ?? ''] ?? undefined
 
@@ -68,7 +75,12 @@ export function useTaskFacts(props: PropertiesProps) {
     { id: 'reminders', label: t('Reminder'), icon: 'alarm-clock', value: text('reminders'), empty: t('Add a reminder') },
     { id: 'repeat', label: t('Repeat'), icon: 'repeat', value: text('repeat'), empty: t('Doesn’t repeat') },
   ]
+  // A desk request's status and requester (desk-forms D2), first among the details while the project is a desk.
+  const status = m.project?.desk ? requestStatusOf(task) : null
+  const requester = status ? requesterOf(task) : null
   const details: Fact[] = [
+    ...(status ? [{ id: 'request', label: t('Request'), icon: 'inbox' as const, value: requestStatusName(status), empty: '', onlySet: true }] : []),
+    ...(requester ? [{ id: 'requester', label: t('Requester'), icon: 'user-round' as const, value: `${requester.name} · ${requester.email}`, empty: '', onlySet: true, fixed: true }] : []),
     { id: 'priority', label: t('Priority'), icon: 'flag', empty: t('Set a priority'),
       value: isNoPriority(task.priority) ? null : <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`h-3 w-3 rounded-full border-2 ${RING[task.priority] ?? 'border-p4'}`} /><ReadAs label={priorityAccessibleName(task.priority)}>{priorityName(task.priority)}</ReadAs></span> },
     { id: 'estimate', label: t('Estimate'), icon: 'clock', value: text('estimate'), empty: t('Add an estimate') },
@@ -79,12 +91,42 @@ export function useTaskFacts(props: PropertiesProps) {
     { id: 'location', label: t('Location'), icon: 'map-pin', value: text('location'), empty: t('Add a place'), onlySet: !locationsOn },
   ]
   const where: Fact[] = [
-    { id: 'project', label: t('Project'), icon: 'folder', empty: '',
-      value: <span className="inline-flex min-w-0 items-center gap-1.5">{m.project && <ProjectMark project={m.project} />}<span className="truncate">{text('project')}</span></span> },
+    // A task outside the Inbox without a project has none (inbox-means-unplaced): Add offers it, it is not a row.
+    { id: 'project', label: t('Project'), icon: 'folder', empty: t('Choose a project'),
+      value: !task.project_id && text('project') === t('No project') ? null
+        : <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 align-bottom">{m.project && <ProjectMark project={m.project} />}<span className="min-w-0 truncate">{text('project')}</span></span> },
     ...(m.offerSection || m.shownSection ? [{ id: 'section', label: t('Section'), icon: 'kanban' as const, value: text('section'), empty: t('No section') }] : []),
     { id: 'parent', label: t('Parent task'), icon: 'corner-down-right', value: task.parent_id ? (props.parent?.title || t('Untitled')) : null, empty: t('Set a parent task') },
     { id: 'origin', label: t('Origin'), icon: 'link', value: text('origin'), empty: '', onlySet: true },
   ]
 
-  return { m, pe, parts, schedule, details, where, shownLocation }
+  const { readOnly } = props
+  const ed = m.editing
+  /** A row: a fact with a value, or one whose editor is open (from Add or a list key). */
+  const shows = (f: Fact) => f.value !== null || (!readOnly && (pe.open === f.id || (OPTIONAL.has(f.id) && ed.revealed(f.id as Optional))))
+  const offer = (fs: Fact[]): FactOffer[] => readOnly ? [] : fs.filter((f) => !f.onlySet && !shows(f)).map(({ id, label, icon }) => ({ id, label, icon }))
+  const labelsShown = m.labels.length > 0 || (!readOnly && (pe.open === 'labels' || ed.revealed('labels')))
+  const offers = [
+    { title: t('Schedule'), offers: offer(schedule) },
+    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }])] },
+    { title: t('Project'), offers: offer(where) },
+  ]
+  /** Add › a fact: its row appears with its editor open; an optional one leaves again if closed empty. */
+  const add = (id: string) => (OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
+  // When an editor closes without a value its row goes; if focus went with it (a fact
+  // that is not optional, such as Do or Priority, has no reveal to settle it), it goes back to Add.
+  const last = useRef(pe.open)
+  useEffect(() => {
+    const prev = last.current
+    last.current = pe.open
+    if (!prev || prev === pe.open) return
+    const timer = window.setTimeout(() => {
+      const section = m.section.current
+      const lost = !document.activeElement || document.activeElement === document.body
+      if (section && lost && !section.querySelector(`[data-part="${prev}"]`)) section.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup]')?.focus()
+    }, 50)
+    return () => window.clearTimeout(timer)
+  }, [pe.open, m.section])
+
+  return { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add }
 }

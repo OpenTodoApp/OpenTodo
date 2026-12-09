@@ -7,6 +7,7 @@ import { Switch, useCopy } from '../ui'
 import { SecretReveal } from './TokensSection'
 import { RelaySettings } from './RelaySettings'
 import { OAuthClients } from './OAuthClients'
+import { AgentAccountsSection } from './AgentAccountsSection'
 import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
 import { useLoaded } from '../lib/useLoaded'
@@ -256,34 +257,37 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
   })
 
   return (
-    <AssistantsView
-      isOwner={isOwner} encrypted={encryption.enabled} connected={connected} status={status} access={access} busy={busy} error={error}
-      secret={secret} secretScope={secretScope} copied={copied ? target as CopyTarget : null}
-      oauthClients={(disabled) => <OAuthClients disabled={disabled} />}
-      onToggle={(enabled) => void run(async () => {
-        const s = await api.setMcpSettings(enabled)
-        statusRead.setData(s)
-        void cacheStatus(s)
-      })}
-      onToggleWrites={(enabled) => void run(async () => {
-        const s = await api.setMcpWrites(enabled)
-        statusRead.setData(s)
-        void cacheStatus(s)
-        accessRead.setData((a) => a && { ...a, owner_allows_writes: !!s.writes_enabled })
-      })}
-      onToggleAccess={(allow) => void run(async () => {
-        const a = await api.setAgentAccess(allow)
-        accessRead.setData(a)
-        void cacheAccess(a)
-      })}
-      onCreateToken={createToken}
-      onCopy={(item, text) => {
-        void copy(text, item).then((ok) => ok || setError(t('Could not access the clipboard; select the text and copy it manually.')))
-      }}
-      onDismissSecret={() => {
-        setSecret(null)
-        resetCopied()
-      }}
-    />
+    <div className="space-y-6">
+      <AssistantsView
+        isOwner={isOwner} encrypted={encryption.enabled} connected={connected} status={status} access={access} busy={busy} error={error}
+        secret={secret} secretScope={secretScope} copied={copied ? target as CopyTarget : null}
+        oauthClients={(disabled) => <OAuthClients disabled={disabled} />}
+        onToggle={(enabled) => void run(async () => {
+          const s = await api.setMcpSettings(enabled)
+          statusRead.setData(s)
+          void cacheStatus(s)
+        })}
+        onToggleWrites={(enabled) => void run(async () => {
+          const s = await api.setMcpWrites(enabled)
+          statusRead.setData(s)
+          void cacheStatus(s)
+          accessRead.setData((a) => a && { ...a, owner_allows_writes: !!s.writes_enabled })
+        })}
+        onToggleAccess={(allow) => void run(async () => {
+          const a = await api.setAgentAccess(allow)
+          accessRead.setData(a)
+          void cacheAccess(a)
+        })}
+        onCreateToken={createToken}
+        onCopy={(item, text) => {
+          void copy(text, item).then((ok) => ok || setError(t('Could not access the clipboard; select the text and copy it manually.')))
+        }}
+        onDismissSecret={() => {
+          setSecret(null)
+          resetCopied()
+        }}
+      />
+      <AgentAccountsSection connected={connected} isOwner={isOwner} />
+    </div>
   )
 }

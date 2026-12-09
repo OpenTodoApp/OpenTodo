@@ -8,7 +8,9 @@ import { createLabel } from '../../lib/labels'
 import { readMethodMode, setMethodMode } from '../../lib/method/mode'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { getStartView } from '../../lib/views'
-import { click, flush, render, waitFor } from '../../ui/test-utils'
+import { click, flush, render, type, waitFor } from '../../ui/test-utils'
+import { act } from 'react'
+import { FeaturesSettings } from '../FeaturesSettings'
 import { HowYouWorkSection } from './HowYouWorkSection'
 import { FirstRunGuide } from '../FirstRun'
 import { parseRoute } from '../router'
@@ -28,15 +30,14 @@ const radio = (mode: string) => document.querySelector<HTMLButtonElement>(`[data
 const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === label)!
 
 describe('Choosing how you work', () => {
-  it('Pick Open Loops first and accept the Loop home: this device opens on it', async () => {
+  it('Pick Open Loops first: the mode is written and no start view is offered (fewer-destinations D4)', async () => {
     const r = await render(<HowYouWorkSection />)
     await waitFor(() => radio('lists')?.getAttribute('aria-checked') === 'true')
     await click(radio('first'))
     await waitFor(() => radio('first').getAttribute('aria-checked') === 'true')
     expect(readMethodMode(await db.userPrefs.get('me'))).toBe('first')
-    await click(button('Open on the Loop home'))
-    await waitFor(() => document.body.textContent!.includes('This device now opens on the Loop home.'))
-    expect(await getStartView()).toBe('loop')
+    expect(document.querySelector('[data-offer="start"]')).toBeNull()
+    expect(await getStartView()).toBe('inbox')
     await r.unmount()
   })
 
@@ -71,7 +72,7 @@ describe('Choosing how you work', () => {
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- the label read has no visible sign before the choice
     await flush(50)
     await click(radio('first'))
-    await waitFor(() => !!document.querySelector('[data-offer="start"]'))
+    await waitFor(() => radio('first').getAttribute('aria-checked') === 'true')
     expect(document.querySelector('[data-offer="contexts"]')).toBeNull()
     await r.unmount()
   })
@@ -109,9 +110,24 @@ describe('The mode is presentation only (open-loops "How you work preference")',
   })
 })
 
+describe('How you work link to Features (settings-rethink)', () => {
+  it('links to General → Features and renders no feature switches', async () => {
+    const r = await render(<HowYouWorkSection />)
+    expect(r.container.querySelector('[data-open-features]')).not.toBeNull()
+    expect(r.container.querySelector('[data-habits-switch]')).toBeNull()
+    expect(r.container.querySelector('[data-time-sectors-switch]')).toBeNull()
+    expect(r.container.querySelector('[data-objectives-switch]')).toBeNull()
+    expect(r.container.querySelector('[data-energy-levels-switch]')).toBeNull()
+    expect(r.container.querySelector('[data-billing-switch]')).toBeNull()
+    expect(r.container.querySelector('[data-unlinked-mentions-switch]')).toBeNull()
+    expect(r.container.querySelector('[data-formatting-button-switch]')).toBeNull()
+    await r.unmount()
+  })
+})
+
 describe('Formatting button (notes-toolbar-desktop D4)', () => {
   it('is on by default and writes user_prefs.formatting_toggle when turned off and on', async () => {
-    const r = await render(<HowYouWorkSection />)
+    const r = await render(<FeaturesSettings />)
     const sw = () => document.querySelector<HTMLButtonElement>('#formatting-button-switch')!
     await waitFor(() => !!sw())
     expect(sw().getAttribute('aria-checked')).toBe('true')
@@ -131,13 +147,32 @@ describe('A feature the current workspace has off', () => {
     const ws = (id: string, extra = {}) => ({ id, name: id, icon: '', color: '', default: false, role: 'owner' as const, ownerId: 'u1', members: [], groups: [], ...extra })
     await db.userPrefs.put({ id: 'me', objectives: 'on', habits: 'on' } as never)
     await storeWorkspaces([ws('w-p', { default: true }), ws('w-fam', { features: { habits: false, 'reviews': false } })])
-    const r = await render(<HowYouWorkSection />)
+    const r = await render(<FeaturesSettings />)
     await waitFor(() => !!document.querySelector('[data-objectives-switch]') && !!document.querySelector('[data-habits-switch]'))
     await switchTo('w-fam')
     await waitFor(() => !document.querySelector('[data-objectives-switch]') && !document.querySelector('[data-habits-switch]'))
     expect(document.querySelector('[data-energy-levels-switch]')).not.toBeNull()
     const prefs = await db.userPrefs.get('me')
     expect([prefs?.objectives, prefs?.habits]).toEqual(['on', 'on'])
+    await r.unmount()
+  })
+})
+
+// Billing (OpenSpec change billable-tasks, design D3, D6).
+describe('Billing on Features', () => {
+  it('off by default; on shows the snippets, written without blanks or duplicates', async () => {
+    const r = await render(<FeaturesSettings />)
+    const sw = () => document.querySelector<HTMLElement>('[data-billing-switch] [role="switch"], [data-billing-switch] input')!
+    await waitFor(() => !!sw())
+    expect(document.querySelector('[data-billing-snippets]')).toBeNull()
+    await click(sw())
+    await waitFor(async () => (await db.userPrefs.get('me'))?.billing === 'on')
+    await waitFor(() => !!document.querySelector('[data-billing-snippets]'))
+    const field = document.querySelector<HTMLTextAreaElement>('[data-billing-snippets]')!
+    await act(async () => field.focus())
+    await type(field, 'Install updates\n\ninstall updates\nMisc. tests')
+    await act(async () => field.blur())
+    await waitFor(async () => (await db.userPrefs.get('me'))?.billing_snippets === 'Install updates\nMisc. tests')
     await r.unmount()
   })
 })

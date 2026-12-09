@@ -1,5 +1,10 @@
 package app.opentodo
 
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellFocus
+import app.opentodo.contract.ShellFocusBreak
+import app.opentodo.contract.ShellFocusPhase
+import app.opentodo.contract.ShellFocusState
 import org.json.JSONObject
 
 /**
@@ -113,34 +118,33 @@ data class FocusModel(
 
         /** A publication; anything malformed or of an unknown version reads as none, so nothing stale stays shown. */
         fun parse(json: String?): FocusModel {
-            val o = try { JSONObject(json ?: return NONE) } catch (e: Exception) { return NONE }
-            if (o.optInt("v", 0) != 1) return NONE
-            val state = when (o.optString("state")) {
-                "running" -> State.RUNNING
-                "paused" -> State.PAUSED
-                "done" -> State.DONE
-                else -> return NONE
+            val f = try { ShellFocus.parse(json ?: return NONE) } catch (e: ContractException) { return NONE }
+            val state = when (f.state) {
+                ShellFocusState.RUNNING -> State.RUNNING
+                ShellFocusState.PAUSED -> State.PAUSED
+                ShellFocusState.DONE -> State.DONE
+                ShellFocusState.NONE -> return NONE
             }
-            fun long(key: String): Long? = if (o.has(key) && !o.isNull(key)) o.optLong(key, -1).takeIf { it >= 0 } else null
-            fun int(key: String): Int? = if (o.has(key) && !o.isNull(key)) o.optInt(key, -1).takeIf { it in 1..99 } else null
-            fun str(key: String, max: Int): String? = if (o.has(key) && !o.isNull(key)) o.optString(key).take(max).ifEmpty { null } else null
-            val phase = if (o.optString("phase") == "break") Phase.BREAK else Phase.WORK
-            val breakKind = when (o.optString("breakKind")) { "long" -> BreakKind.LONG; "short" -> BreakKind.SHORT; else -> null }
-            val runningSince = long("runningSince")
+            fun long(v: Long?): Long? = v?.takeIf { it >= 0 }
+            fun int(v: Long?): Int? = v?.takeIf { it in 1..99 }?.toInt()
+            fun str(v: String?, max: Int): String? = v?.take(max)?.ifEmpty { null }
+            val phase = if (f.phase == ShellFocusPhase.BREAK) Phase.BREAK else Phase.WORK
+            val breakKind = when (f.breakKind) { ShellFocusBreak.LONG -> BreakKind.LONG; ShellFocusBreak.SHORT -> BreakKind.SHORT; null -> null }
+            val runningSince = long(f.runningSince)
             // A running session needs to know since when; without it nothing can be drawn.
             if (state == State.RUNNING && runningSince == null) return NONE
             return FocusModel(
                 state = state,
-                taskId = str("taskId", 100),
-                title = str("title", 200),
+                taskId = str(f.taskId, 100),
+                title = str(f.title, 200),
                 phase = phase,
                 breakKind = if (phase == Phase.BREAK) breakKind ?: BreakKind.SHORT else null,
-                cycle = int("cycle"),
-                cycleLength = int("cycleLength"),
+                cycle = int(f.cycle),
+                cycleLength = int(f.cycleLength),
                 runningSince = if (state == State.RUNNING) runningSince else null,
-                elapsedMs = long("elapsedMs") ?: 0,
-                plannedEndAt = if (state == State.RUNNING) long("plannedEndAt") else null,
-                plannedMs = long("plannedMs"),
+                elapsedMs = long(f.elapsedMs) ?: 0,
+                plannedEndAt = if (state == State.RUNNING) long(f.plannedEndAt) else null,
+                plannedMs = long(f.plannedMs),
             )
         }
 

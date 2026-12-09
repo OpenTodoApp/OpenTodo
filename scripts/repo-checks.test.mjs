@@ -50,6 +50,9 @@ const table = [
   [['scripts/coolify-template-check.mjs'], { code: 'true', docs: 'false', mobile: 'false' }],
   [['scripts/e2e-views.mjs'], { code: 'true', docs: 'false', mobile: 'false' }],
   [['scripts/e2e-offline.mjs'], { code: 'true', docs: 'false', mobile: 'false' }],
+  [['scripts/e2e.sh'], { code: 'true', docs: 'false', mobile: 'false' }],
+  [['scripts/lib/harness.mjs'], { code: 'true', docs: 'false', mobile: 'false' }],
+  [['.playwright-version'], { code: 'true', docs: 'false', mobile: 'false' }],
   [['.github/dependabot.yml'], { code: 'true', docs: 'false', mobile: 'false' }],
   [['.dockerignore'], { code: 'true', docs: 'false', mobile: 'false' }],
   [['templates/trip-planning/template.yaml'], { code: 'true', docs: 'false', mobile: 'false' }],
@@ -83,6 +86,10 @@ const tiers = [
   [['internal/store/migrations/0099_x.sql'], { ui: 'false', layout: 'true' }],
   [['scripts/ui-check/a11y.mjs'], { ui: 'true', layout: 'false' }],
   [['scripts/e2e-smoke.mjs'], { ui: 'false', layout: 'true' }],
+  [['scripts/e2e.sh'], { ui: 'false', layout: 'true' }],
+  // The browser scripts' harness (ui-workbench D3) and the one Playwright version.
+  [['scripts/lib/harness.mjs'], { ui: 'false', layout: 'true', a11y: 'true' }],
+  [['.playwright-version'], { ui: 'true', layout: 'true', a11y: 'true' }],
   [['deploy/coolify/opentodo.yaml'], { ui: 'false', layout: 'false', extension: 'false', skill: 'false' }],
   [['extension/popup.js'], { ui: 'false', layout: 'false', extension: 'true', skill: 'false', obsidian: 'false' }],
   [['obsidian/src/main.ts'], { code: 'false', ui: 'false', layout: 'false', extension: 'false', obsidian: 'true' }],
@@ -258,6 +265,10 @@ test('every workflow has a concurrency group and every job a timeout', () => {
   assert.match(ci, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \|\| \(github\.event_name == 'push' && !startsWith\(github\.ref, 'refs\/tags\/'\)\) \}\}/)
 })
 
+// The one Playwright version (ui-workbench 2.4): .playwright-version, which the Makefile and
+// every workflow read; only a job's container line, read before the checkout, repeats it.
+const playwrightVersion = () => read('.playwright-version').trim()
+
 test('base and job images are pinned by digest', () => {
   const dockerfile = read('Dockerfile')
   const stages = [...dockerfile.matchAll(/^FROM .* AS (\S+)$/gm)].map((m) => m[1])
@@ -266,7 +277,7 @@ test('base and job images are pinned by digest', () => {
     if (stages.includes(from) || from === 'scratch') continue
     assert.match(from, /^[\w.\/-]+:[\w.-]+@sha256:[0-9a-f]{64}$/, `Dockerfile: ${from} must be tag@sha256:digest`)
   }
-  const pinned = read('Makefile').match(/^PLAYWRIGHT_IMAGE := (.+)$/m)?.[1].replace('$(PLAYWRIGHT_VERSION)', read('Makefile').match(/^PLAYWRIGHT_VERSION := (\S+)$/m)[1])
+  const pinned = read('Makefile').match(/^PLAYWRIGHT_IMAGE := (.+)$/m)?.[1].replace('$(PLAYWRIGHT_VERSION)', playwrightVersion())
   assert.match(pinned ?? '', /@sha256:[0-9a-f]{64}$/, 'Makefile PLAYWRIGHT_IMAGE is pinned by digest')
   for (const f of workflowFiles()) {
     for (const [, image] of read(f).matchAll(/^\s+container: (\S+)$/gm)) {
@@ -280,22 +291,30 @@ test('base and job images are pinned by digest', () => {
 // browsers or their system packages: every job that uses Playwright runs in the pinned
 // Playwright image, and every Playwright package is the Makefile's PLAYWRIGHT_VERSION.
 test('Playwright jobs run in the pinned image at one version', () => {
-  const version = read('Makefile').match(/^PLAYWRIGHT_VERSION := (\S+)$/m)?.[1]
-  assert.ok(version, 'Makefile sets PLAYWRIGHT_VERSION')
-  const files = [...workflowFiles(), 'Makefile', 'scripts/README.md', 'docs/design-system.md']
-  for (const f of files) {
-    for (const [, v] of read(f).matchAll(/playwright(?:\/test)?@(\d[\w.-]*)/g)) {
-      assert.equal(v, version, `${f}: Playwright ${v} must be the Makefile's PLAYWRIGHT_VERSION`)
-    }
-  }
+  const version = playwrightVersion()
+  assert.match(version, /^\d+\.\d+\.\d+$/, '.playwright-version holds one exact version')
+  assert.match(read('Makefile'), /^PLAYWRIGHT_VERSION := \$\(shell cat \.playwright-version\)$/m, 'the Makefile reads .playwright-version')
   for (const f of workflowFiles()) {
     for (const [id, block] of Object.entries(jobsOf(read(f)))) {
       assert.doesNotMatch(block, /playwright install|--with-deps/, `${f}: job ${id} must not install browsers or apt packages`)
       if (/playwright(?:\/test)?@/.test(block)) {
         assert.match(block, /^ {4}container: mcr\.microsoft\.com\/playwright:/m, `${f}: job ${id} uses Playwright, so it runs in the pinned Playwright image`)
+        const checkout = block.indexOf('actions/checkout@')
+        assert.ok(checkout >= 0 && checkout < block.search(/playwright(?:\/test)?@/), `${f}: job ${id} checks out the repository before reading .playwright-version`)
+      }
+      for (const [, image] of block.matchAll(/^ {4}container: mcr\.microsoft\.com\/playwright:v([^-@\s]+)/gm)) {
+        assert.equal(image, version, `${f}: job ${id} runs in the Playwright image of .playwright-version`)
       }
     }
   }
+  // A second literal pin anywhere in the repository fails: every install reads the file.
+  let pins = ''
+  try {
+    pins = execFileSync('git', ['grep', '-nE', 'playwright(/test)?@[0-9]|playwright:v[0-9]|PLAYWRIGHT_VERSION := [0-9]', '--', '.', ':!CHANGELOG.md', ':!openspec/changes/archive', ':!*package-lock.json'], { cwd: root, encoding: 'utf8' })
+  } catch (e) { if (e.status !== 1) throw e } // 1: no match
+  pins = pins.split('\n').filter(Boolean)
+  const allowed = (line) => /^\.github\/workflows\/[\w.-]+\.ya?ml:\d+: {4}container: mcr\.microsoft\.com\/playwright:v/.test(line)
+  assert.deepEqual(pins.filter((l) => !allowed(l)), [], 'Playwright is pinned once, in .playwright-version: install `playwright@$(cat .playwright-version)`')
 })
 
 // CI capacity (ci-pr-fast-tier): the merge queue and a push to main run the path tier for
@@ -327,12 +346,14 @@ test('the image, stable tag and release are published only after every gate', ()
   // play uploads the Android bundle to Google Play's internal track after the release (play-production D2).
   // obsidian-plugin publishes the Obsidian plugin's release repository after the release (obsidian-plugin D1).
   // ios-testflight uploads the iPhone app to TestFlight after the release (ios-distribution D5).
-  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight']
+  // packages publishes ot to the package managers after the release (ot-package-managers D4).
+  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight', 'packages']
   for (const p of publishing) assert.ok(jobs[p], `ci.yml has a ${p} job`)
   assert.deepEqual(needsOf(jobs['claude-plugin']), ['release'], 'the plugin is published only after the release')
   assert.deepEqual(needsOf(jobs.play), ['release'], 'the Play upload runs only after the release')
   assert.deepEqual(needsOf(jobs['obsidian-plugin']), ['release'], 'the Obsidian plugin is published only after the release')
   assert.deepEqual(needsOf(jobs['ios-testflight']), ['release'], 'the TestFlight upload runs only after the release')
+  assert.deepEqual(needsOf(jobs.packages), ['release'], 'the package managers are published only after the release')
   assert.match(jobs['ios-testflight'], /^ {4}secrets: inherit$/m, 'the called TestFlight workflow gets the release secrets')
   const gates = Object.keys(jobs).filter((j) => !publishing.includes(j))
   for (const g of gates) {
@@ -730,6 +751,50 @@ test('the Play upload runs only for final tags, after the release, with its secr
     for (const [id, block] of Object.entries(jobsOf(read(f)))) {
       if (/secrets\.PLAY_/.test(block)) assert.ok(f.endsWith('ci.yml') && id === 'play', `${f}: only the play job reads the Play secrets`)
     }
+  }
+})
+
+// The package managers of `ot` (OpenSpec change ot-package-managers D4, D7): final tags only,
+// after the release, every publish job in the release environment reading only its own
+// secrets, and the check run after publishing even when a publish job failed or was skipped.
+test('the package managers are published for final tags after the release, each channel with its own secrets', () => {
+  const caller = jobsOf(read('.github/workflows/ci.yml')).packages
+  assert.match(caller, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(caller, /^ {4}uses: \.\/\.github\/workflows\/packages\.yml$/m)
+  assert.match(caller, /^ {4}secrets: inherit$/m)
+  const flow = read('.github/workflows/packages.yml')
+  assert.match(flow, /^ {2}workflow_call:$/m)
+  assert.match(flow, /^ {2}workflow_dispatch:$/m, 'a channel can be published again by hand')
+  assert.match(flow, /^ {2}schedule:$/m, 'the channels are checked every night')
+  const jobs = jobsOf(flow)
+  assert.match(jobs.release, /v\*-\*\) echo "::error::\$tag is a release candidate/, 'a candidate stops before any channel')
+  const secretsOf = {
+    homebrew: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
+    scoop: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
+    'linux-repo': ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
+    aur: ['AUR_SSH_KEY'],
+    winget: ['WINGET_TOKEN'],
+    chocolatey: ['CHOCOLATEY_API_KEY'],
+  }
+  for (const [id, secrets] of Object.entries(secretsOf)) {
+    const job = jobs[id]
+    assert.ok(job, `packages.yml has a ${id} job`)
+    assert.deepEqual(needsOf(job), ['release'], `${id} runs after the release job`)
+    assert.match(job, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, `${id} publishes only when asked`)
+    assert.match(job, /^ {4}environment: release$/m, `${id} runs in the release environment`)
+    assert.match(job, /::warning::[^\n]* skipped: /, `${id} warns and succeeds without its secrets`)
+    const used = [...new Set([...job.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1]))].sort()
+    assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
+  }
+  assert.match(jobs.aur, /SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11\+4/, "the AUR host key is checked against its published fingerprint")
+  assert.match(jobs['linux-repo'], /sha256sum -c -/, 'the Linux repository takes only files that match SHA256SUMS')
+  assert.deepEqual(needsOf(jobs.check), ['release', ...Object.keys(secretsOf)], 'the check runs after every publish job')
+  assert.match(jobs.check, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.release\.result == 'success' \}\}$/m, 'a failed publish job does not skip the check')
+  assert.doesNotMatch(jobs.check, /secrets\./, 'the check reads no secret')
+  assert.doesNotMatch(jobs.check, /environment:/, 'the check runs outside the release environment')
+  for (const f of workflowFiles()) {
+    if (f.endsWith('packages.yml')) continue
+    assert.doesNotMatch(read(f), /secrets\.(PACKAGES_|AUR_SSH_KEY|WINGET_TOKEN|CHOCOLATEY_API_KEY)/, `${f}: only packages.yml reads the package manager secrets`)
   }
 })
 
@@ -1223,4 +1288,20 @@ test('every :hover in the web app\'s CSS needs a pointer that hovers (touch-inpu
   const found = css('web/src').flatMap((f) => unguardedHover(read(f)).map((h) => `${f}:${h.line} ${h.selector}`))
   assert.deepEqual(found, [], 'wrap these in @media (hover: hover)')
   assert.deepEqual(unguardedHover('a:hover { x: 1 }\n@media (hover: hover) { b:hover { y: 2 } }\nc { &:hover { z: 3 } }').map((h) => h.line), [1, 3])
+})
+
+// A module path that differs from another only in letter case resolves to either file on a
+// case-insensitive disk, the default on macOS and Windows: `import('./PullToSync')` loaded
+// pullToSync.ts instead of PullToSync.tsx under `make dev` on a Mac. Tests and stories are
+// never imported, so only importable modules count; the extension is left out, as imports leave it out.
+test('no two importable web modules differ only in letter case', () => {
+  const files = execFileSync('git', ['ls-files', 'web/src', 'extension', 'obsidian'], { cwd: root, encoding: 'utf8' })
+    .split('\n').filter((f) => /\.(m?[jt]sx?)$/.test(f) && !/\.(test|stories|spec)\.[^.]+$/.test(f))
+  const byKey = new Map()
+  for (const f of files) {
+    const key = f.replace(/\.(m?[jt]sx?)$/, '').toLowerCase()
+    byKey.set(key, [...(byKey.get(key) ?? []), f])
+  }
+  const clashes = [...byKey.values()].filter((fs) => new Set(fs.map((f) => f.replace(/\.(m?[jt]sx?)$/, ''))).size > 1)
+  assert.deepEqual(clashes, [], `rename one of each pair: ${clashes.map((c) => c.join(' and ')).join('; ')}`)
 })

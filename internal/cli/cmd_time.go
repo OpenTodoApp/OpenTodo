@@ -464,7 +464,7 @@ func formatMinutes(m int) string {
 func (a *App) applyNatural(ctx context.Context, c *client, title string, langs []string, body map[string]any, set map[string]bool, f *taskFlags, phrases []quickadd.Reminder) ([]string, []quickadd.Reminder, int, error) {
 	labelRefs := []string(f.labels)
 	var projects []project
-	if strings.Contains(title, "#") {
+	if strings.ContainsAny(title, "#&") {
 		var err error
 		if projects, err = c.projects(ctx); err != nil {
 			return nil, nil, 0, err
@@ -483,6 +483,22 @@ func (a *App) applyNatural(ctx context.Context, c *client, title string, langs [
 	// unless the token cannot attach: an agent token keeps them in the title.
 	qctx.Links = scope != "agent"
 	r := quickadd.Parse(title, qctx)
+	// `&name` assigns a member of the line's #project, else of --project
+	// (quick-add-assignee D6): read again with that project's members only.
+	if target := naturalTarget(r, projects, f.project); target != "" && strings.Contains(title, "&") {
+		members, err := c.projectMembers(ctx, target)
+		if err != nil {
+			return nil, nil, 0, err
+		}
+		// An unshared project lists only its owner: as in the app, nobody to assign.
+		if len(members) > 1 {
+			qctx.ProjectID = target
+			for _, m := range members {
+				qctx.Members = append(qctx.Members, quickadd.Member{ProjectID: target, ID: m.UserID, Name: m.Name, Email: m.Email})
+			}
+			r = quickadd.Parse(title, qctx)
+		}
+	}
 	f.links = r.Links
 	if r.Title == "" {
 		return nil, nil, 0, usageErr("--natural: the line has no title left after its attributes")
@@ -527,7 +543,25 @@ func (a *App) applyNatural(ctx context.Context, c *client, title string, langs [
 	if r.Sector != "" && !set["sector"] {
 		body["sector"] = r.Sector
 	}
+	if r.AssigneeID != "" {
+		body["assignee_id"] = r.AssigneeID
+	}
 	return labelRefs, append(r.Reminders, phrases...), r.SpentMinutes, nil
+}
+
+// naturalTarget is the project a --natural line lands in: its #project, else
+// the --project flag's; "" for the Inbox or a reference that names none.
+func naturalTarget(r quickadd.Result, projects []project, flagValue string) string {
+	if r.ProjectID != "" {
+		return r.ProjectID
+	}
+	if flagValue == "" || strings.EqualFold(flagValue, "none") {
+		return ""
+	}
+	if p, err := findProject(projects, flagValue); err == nil {
+		return p.ID
+	}
+	return ""
 }
 
 // logSpent posts the closed entry of a `30m/2h` line after the task, ending

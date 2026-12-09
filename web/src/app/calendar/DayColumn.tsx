@@ -1,6 +1,7 @@
 // The Day and Week grid columns (OpenSpec `time-blocking`): the hour gutter, each
 // day's header with capacity and unscheduled lane, and the day column with its
 // task blocks, calendar events, "+N" overflow lists, ghosts and the now line.
+import { tapTask } from './doubleTap'
 import { useRef } from 'react'
 import { DAY_MINUTES, dayLoad, DEFAULT_BLOCK_MINUTES, MIN_BLOCK_MINUTES, SLOT_MINUTES, slotFromOffset, type GridPrefs } from '../../lib/calendar'
 import type { DayData } from '../../lib/calendarDays'
@@ -17,7 +18,8 @@ import { EventBlockView } from './EventBlock'
 import type { useCalendarDrag } from '../calendarDrag'
 import { ALL_DAY_CAP, toggleAllDay, useAllDayExpanded } from './allDayExpanded'
 import { laneShape, setLaneFold, useLaneFold } from './laneFold'
-import { CapacityLine, capacityTooltip, hiddenByFilter } from './CapacityLine'
+import { CapacityLine, capacityState, capacityTooltip, hiddenByFilter } from './CapacityLine'
+import { useCalendarLoading } from './calendarLoading'
 import { tapTarget } from './tapPlace'
 import { isEmptyPlace, startAddHold, type AddHere } from './addHere'
 import { DeadlineDiamond, deadlineMark, DeadlineMarker } from './DeadlineMarker'
@@ -116,19 +118,26 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
   const choice = useLaneFold()
   const count = day.lane.length + day.laneProjected.length
   const shape = compact ? laneShape(count, choice) : { toggle: false, open: true }
+  const loading = useCalendarLoading()
   // A folded lane opens while the keyboard selection is one of its tasks, so the selection stays visible.
   const open = shape.open || (selectedId !== null && day.lane.some((tk) => tk.id === selectedId))
-  // A narrow column (Week beside the planning list, issue: "T… 0m / 8h +1?") puts the
-  // capacity under the day's name instead of cutting the name to a letter.
+  // The Week's head names the day; a day over capacity is a quiet tint, said to a screen reader (rows-one-system D7).
+  const over = showName ? (load.overTasks ? 'tasks' : load.overWithEvents ? 'meetings' : null) : null
   const head = (
     <div className="@container/dayhead">
-      <div className="flex flex-col items-start px-1 @min-[10rem]/dayhead:flex-row @min-[10rem]/dayhead:items-baseline @min-[10rem]/dayhead:justify-between @min-[10rem]/dayhead:gap-1">
+      <div data-day-over={over ?? undefined} className={`flex flex-col items-start px-1 @min-[10rem]/dayhead:flex-row @min-[10rem]/dayhead:items-baseline @min-[10rem]/dayhead:justify-between @min-[10rem]/dayhead:gap-1 ${over ? `rounded-chip ${over === 'tasks' ? 'bg-danger-soft' : 'bg-warning-soft'}` : ''}`}>
         {showName ? (
-          <TruncatedText data-day-name="" className={`max-w-full text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`} text={`${weekdayName} ${d}`} />
+          <span className="min-w-0 max-w-full">
+            <TruncatedText data-day-name="" className={`max-w-full text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`} text={`${weekdayName} ${d}`} />
+            {over && <span className="sr-only">{capacityState(load)}</span>}
+          </span>
         ) : <span />}
-        <Tooltip label={[capacityTooltip(load, prefs.dayLength, meetings), hiddenByFilter(hidden)].filter(Boolean).join(' ')}>
-          <CapacityLine load={load} dayLength={prefs.dayLength} unestimated focusable />
-        </Tooltip>
+        {/* The Week's heads name the day only (rows-one-system D7): the Plan's bar and the Day view carry the load. */}
+        {!showName && (
+          <Tooltip label={[capacityTooltip(load, prefs.dayLength, meetings), hiddenByFilter(hidden)].filter(Boolean).join(' ')}>
+            <CapacityLine load={load} dayLength={prefs.dayLength} unestimated focusable className={loading ? 'invisible' : ''} />
+          </Tooltip>
+        )}
       </div>
     </div>
   )
@@ -142,7 +151,7 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
         data-lane-open={shape.toggle ? String(open) : undefined}
         className={`mt-1 min-h-8 space-y-0.5 rounded-control border border-dashed p-0.5 ${laneTarget ? 'border-accent bg-accent-soft' : 'border-default'}`}
       >
-        {count === 0 && <span className="block px-1 py-1 text-hint text-faint">{t('Unscheduled')}</span>}
+        {count === 0 && <span className={`block px-1 py-1 text-hint text-faint${loading ? ' invisible' : ''}`}>{t('Unscheduled')}</span>}
         {shape.toggle && (
           // Still the lane's drop target while folded: a task dragged onto the header lands in the lane.
           <button type="button" data-lane-toggle={day.date} aria-expanded={open} onClick={() => setLaneFold(open ? 'closed' : 'open')}
@@ -159,7 +168,7 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
             data-cal-id={task.id}
             data-lane-task={task.id}
             onPointerDown={task.completed_at ? undefined : (e) => onPointerDown(e, task.id)}
-            onClick={() => onSelect(task.id)}
+            onClick={(e) => tapTask(e, task.id, onSelect, onOpen)}
             onDoubleClick={() => onOpen(task.id)}
             className={`ui-block ui-block--row relative flex w-full touch-manipulation items-center gap-1 truncate px-1.5 py-0.5 text-start text-meta ${task.completed_at || day.date < today ? 'ui-block--past' : ''} ${selectedId === task.id ? 'ring-1 ring-accent' : ''}`}
             data-hue={hueOf(task)}
@@ -344,6 +353,8 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
   // At least one title line tall; the layout gives such blocks their own lane (issue 526).
   const height = Math.max(MIN_BLOCK_MINUTES * PX_PER_MIN, (b.end - b.start) * PX_PER_MIN)
   const ghost = dragging ? 'opacity-40' : '' // tone-lint-allow: the dragged block's ghost
+  // Title lines the block holds: 16 px each, after its padding and, from 30 px, the time line.
+  const lines = Math.max(1, Math.floor((height - 4 - (height >= 30 ? 16 : 0)) / 16))
   return (
     <div data-drag-id="calendar-block"
       data-cal-id={b.id}
@@ -363,7 +374,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
         else if (e.clientY <= rect.top + zone) onDragStart(e, { taskId: b.id, kind: 'resize-start', blockEnd: block.start + (task.estimate_minutes || DEFAULT_BLOCK_MINUTES), blockDate: date })
         else onDragStart(e, { taskId: b.id, kind: 'move', grabOffset: e.clientY - rect.top })
       }}
-      onClick={() => onSelect(b.id)}
+      onClick={(e) => tapTask(e, b.id, onSelect, onOpen)}
       onDoubleClick={() => onOpen(b.id)}
       // Filled, not outlined (surfaces-v2 D1): the project's soft fill, a hue edge, strong text; dashed edge without an estimate.
       className={`ui-block absolute z-raised ${task.completed_at ? '' : 'cursor-grab'} touch-manipulation overflow-hidden px-1.5 ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'} ${block.estimated ? '' : 'ui-block--dashed'} ${past || task.completed_at || movesTo !== undefined ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${ghost}`}
@@ -376,7 +387,9 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
       {/* Named by its content (WCAG 2.5.3 Label in Name): the spoken text is visually hidden, the visible one is not read twice. */}
       <span className="sr-only">{[task.title || t('Untitled'), task.completed_at ? t('(completed)') : '', block.estimated ? t('{time} for {duration}', { time: formatTime(block.start), duration: formatMinutes(task.estimate_minutes!) }) : t('{time}, no estimate', { time: formatTime(block.start) }), b.overlap ? t('overlaps another item') : '', movesTo !== undefined ? t('moves to {time}', { time: formatTime(movesTo) }) : '', task.completed_at ? '' : deadlineMark(task, date)].filter(Boolean).join(', ')}</span>
       <div aria-hidden className="flex items-start gap-1">
-        <span dir="auto" className={`min-w-0 flex-1 truncate font-medium ${task.completed_at ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
+        {/* As much of the title as the block's height holds, then an ellipsis (rows-one-system D7). */}
+        <span dir="auto" className={`min-w-0 flex-1 font-medium ${lines > 1 ? 'break-words' : 'truncate'} ${task.completed_at ? 'line-through' : ''}`}
+          style={lines > 1 ? { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' } : undefined}>{task.title || t('Untitled')}</span>
         {task.deadline === date && !task.completed_at && <DeadlineDiamond past={past} className="mt-1" />}
         {b.overlap && <span data-overlap-marker className="shrink-0 text-warning" aria-hidden>⧉</span>}
       </div>
@@ -458,7 +471,7 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
                   type="button"
                   data-cal-id={id}
                   onPointerDown={tk?.completed_at ? undefined : (e) => onDragStart(e, { taskId: id, kind: 'move' })}
-                  onClick={() => onSelect(id)}
+                  onClick={(e) => tapTask(e, id, onSelect, onOpen)}
                   onDoubleClick={() => onOpen(id)}
                   className={`flex w-full gap-1 truncate rounded-control px-1 py-0.5 text-start text-meta ${selectedId === id ? 'bg-selected-row' : 'hover:bg-hover'}`}
                 >

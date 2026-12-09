@@ -16,7 +16,7 @@ const user: User = { id: 'me', email: 'ada@example.com', name: 'Ada', role: 'own
 const blue = HUES.find((h) => h.name === 'blue')!.hex
 const item = (id: string) => document.querySelector(`[data-action="${id}"]`)
 const icon = () => document.querySelector('[data-icon-option="briefcase"]')
-const blueSwatch = () => document.querySelector('[role="group"][aria-label="Colour"] button:has([data-hue="blue"])')
+const blueSwatch = () => document.querySelector('[data-colour-choice] [data-hue-option="blue"], [role="group"][aria-label="Colour"] button:has([data-hue="blue"])')
 const sidebar = () => render(<Sidebar route={{ view: 'inbox' }} user={user} />)
 
 beforeEach(async () => {
@@ -54,10 +54,10 @@ describe('sidebar project appearance (#1127)', () => {
     await setFavourite('project', id, true)
     const { container } = await sidebar()
     await openMenu(container, group, 'Work')
-    // The project header's menu (sidebar-project-menu): its colour choices on top, rename and icon among its items.
-    expect(blueSwatch()).toBeTruthy()
+    // The project header's menu (sidebar-project-menu): Rename and Appearance first (menus-one-order), no colours on top.
+    expect(blueSwatch()).toBeNull()
     expect(item('rename')).toBeTruthy()
-    expect(item('icon')).toBeTruthy()
+    expect(item('appearance')).toBeTruthy()
     await click(item('rename')!)
     const name = () => document.querySelector<HTMLInputElement>(group === 'Projects'
       ? '[data-sidebar-group="Projects"] [data-project-rename]'
@@ -75,12 +75,13 @@ describe('sidebar project appearance (#1127)', () => {
     await waitFor(async () => (await db.projects.get(id))?.name === 'Studio')
 
     await openMenu(container, group, 'Studio')
-    await click(item('icon')!)
+    await click(item('appearance')!)
     await waitFor(() => !!icon(), 'the briefcase icon')
     await click(icon()!)
     await waitFor(async () => (await db.projects.get(id))?.icon === 'briefcase')
 
     await openMenu(container, group, 'Studio')
+    await click(item('appearance')!)
     await waitFor(() => !!blueSwatch(), 'the colour choices')
     await click(blueSwatch()!)
     await waitFor(async () => (await db.projects.get(id))?.color === blue)
@@ -135,8 +136,7 @@ describe('sidebar project appearance (#1127)', () => {
     for (const group of ['Projects', 'Favourites']) {
       await openMenu(container, group, 'Shared')
       expect(Boolean(item('rename'))).toBe(role === 'admin')
-      expect(Boolean(item('icon'))).toBe(role === 'admin')
-      expect(Boolean(blueSwatch())).toBe(role === 'admin')
+      expect(Boolean(item('appearance'))).toBe(role === 'admin')
       await key(document, 'Escape')
     }
   })
@@ -144,16 +144,19 @@ describe('sidebar project appearance (#1127)', () => {
 
 // #1663 (sidebar-project-menu): a right-click or the row's menu button opens the project header's whole menu.
 describe('the sidebar project menu is the header menu', () => {
-  it('offers the header menu items in Projects and Favourites, plus Move up and Move down, and a right-click opens it', async () => {
+  it('offers the header menu items in Projects and Favourites, plus the row moves that can happen, and a right-click opens it', async () => {
     const id = await createProject({ name: 'Work' })
     await setFavourite('project', id, true)
+    // A second row, so the first can move down and has no Move up (menus-one-order).
+    await setFavourite('project', await createProject({ name: 'Home' }), true)
     const { container } = await sidebar()
     for (const group of ['Projects', 'Favourites']) {
       await openMenu(container, group, 'Work')
       const actions = new Set([...document.querySelectorAll('[data-action]')].map((el) => el.getAttribute('data-action')))
-      for (const a of ['pin', 'duplicate', 'save-template', 'fields', 'move', 'rename', 'icon', 'archive', 'delete', 'activity', 'history', 'routines', 'display', 'up', 'down']) {
+      for (const a of ['pin', 'duplicate', 'save-template', 'fields', 'move', 'rename', 'appearance', 'archive', 'delete', 'activity', 'history', 'routines', 'display', 'down']) {
         expect(actions.has(a), `${group}: ${a}`).toBe(true)
       }
+      expect(actions.has('up'), `${group}: no Move up on the first row`).toBe(false)
       await key(document, 'Escape')
     }
     // The right-click on the row opens the same menu (rowMenuHold).

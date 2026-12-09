@@ -50,7 +50,7 @@ Every task list (Inbox, Today, Upcoming, Anytime, Someday, Assigned, Completed, 
 
 #### Scenario: A title longer than two lines on a phone
 - **WHEN** the Inbox lists "Paint the fence along the garden path before the neighbours come over" on a 360 px phone
-- **THEN** the row shows the title's first two lines ending with an ellipsis, its source line under them, and a screen reader hears the whole title as the row's name
+- **THEN** the row shows the title's first two lines ending with an ellipsis, and a screen reader hears the whole title as the row's name
 
 #### Scenario: A long list of two-line rows on a phone
 - **WHEN** the user presses End, or drags the scroll bar to its end, in a project of 2,000 tasks with long titles on a phone
@@ -113,15 +113,15 @@ Every task list (Inbox, Today, Upcoming, Anytime, Someday, Assigned, Completed, 
 - **THEN** the title wraps or ends with an ellipsis at least 12 px before the project's marker
 
 ### Requirement: Metadata language
-Row metadata SHALL be one language in every list and on every card. A list row's properties SHALL be at the metadata size in the muted text colour: in the right-hand column of a one-line row, each in its slot (the project with its marker, the labels, the estimate with its icon, the date, the assignee as an avatar named in its tooltip and for assistive technology), and in a narrower row one run of text under the title, its items separated by a middle dot, in this order: the date words with the part of the day as a suffix when the time column does not show it, the project, the labels, the estimate (`1h`, or `35m / 1h` once time was tracked, or `35m` alone without an estimate), the assignee, then the parent's name, the deadline countdown with its hourglass icon when the time column does not already hold it, the start ("Starts 3 Nov", "Started 1 Nov", "Someday"), blocked ("Blocked by 2" with its lock icon), the habit streak with its flame icon, and up to three custom field values and "+n" for the rest. The repeat mark SHALL be the repeat icon beside the title, read as "repeats" (an occurrence: "occurrence"). The marks beside the title (the priority mark, the repeat mark and the counts) SHALL be smaller than the title, with 12 px icons at the metadata size, and SHALL sit on the baseline of the title's first line, whether the title takes one line or two. A card's line SHALL keep one run in the order of the date words, the repeat word with its icon, the deadline, the start, the estimate, blocked, the streak, the field values, the assignee and the project. The origin (the icon for its kind and the external id, else the URL's host; a link opening in a new tab without passing the referrer when it has a URL, never opening the task) SHALL be in the row's trailing group and at the end of a card, except on the Inbox's top-level rows, whose source line names it instead (see `inbox-triage` "Inbox source lines"), and on a narrow row as "The title comes first on a narrow row" says. An imported origin (kind `import`) SHALL NOT show its id anywhere a person sees or hears it (rows, cards, the task's details and panel, its history, search results), since it is the key the importer keeps for duplicate detection: in a row or on a card without a URL it SHALL carry no origin item, and with one its item SHALL be the icon alone, a link named "Imported from <app>"; the task's details, panel and history SHALL read "Imported from <app>" (the app's name, such as Todoist or Microsoft To Do, else the provider as stored), or "Imported" without a provider. Labels SHALL be chips: each a small chip with the label's colour as a dot and its name, at most two shown, then "+n"; the full names in order SHALL be read by assistive technology, shown in a tooltip while the pointer is over the group or it has keyboard focus, and in the task panel. No other item of a row SHALL have a pill background. Counts SHALL use tabular figures, not a monospace face.
+Row metadata SHALL be one language in every list and on every card. A list row's properties SHALL be at the metadata size in the muted text colour: in the right-hand column of a one-line row, each in its slot (the project with its marker, the labels, the estimate with its icon, the date, the assignee as an avatar named in its tooltip and for assistive technology), and in a narrower row one run of text under the title, its items separated by a middle dot, in this order: the date words with the part of the day as a suffix when the time column does not show it, the project, the labels, the estimate (`1h`, or `35m / 1h` once time was tracked, or `35m` alone without an estimate), the assignee, then the parent's name, the deadline countdown with its hourglass icon when the time column does not already hold it, the start ("Starts 3 Nov", "Started 1 Nov", "Someday"), blocked ("Blocked by 2" with its lock icon), the habit streak with its flame icon, and up to three custom field values and "+n" for the rest. The repeat mark SHALL be the repeat icon beside the title, read as "repeats" (an occurrence: "occurrence"). The marks beside the title (the priority mark, the repeat mark and the counts) SHALL be smaller than the title, with 12 px icons at the metadata size, and SHALL sit on the baseline of the title's first line, whether the title takes one line or two. A card's line SHALL keep one run in the order of the date words, the repeat word with its icon, the deadline, the start, the estimate, blocked, the streak, the field values, the assignee and the project. The origin (the icon for its kind and the external id, else the URL's host; a link opening in a new tab without passing the referrer when it has a URL, never opening the task) SHALL be in the row's trailing group and at the end of a card, except on a narrow row as "The title comes first on a narrow row" says. An imported origin (kind `import`) SHALL NOT show its id anywhere a person sees or hears it (rows, cards, the task's details and panel, its history, search results), since it is the key the importer keeps for duplicate detection: in a row or on a card without a URL it SHALL carry no origin item, and with one its item SHALL be the icon alone, a link named "Imported from <app>"; the task's details, panel and history SHALL read "Imported from <app>" (the app's name, such as Todoist or Microsoft To Do, else the provider as stored), or "Imported" without a provider. Labels SHALL be chips: each a small chip with the label's colour as a dot and its name, at most two shown, then "+n"; the full names in order SHALL be read by assistive technology, shown in a tooltip while the pointer is over the group or it has keyboard focus, and in the task panel. No other item of a row SHALL have a pill background. Counts SHALL use tabular figures, not a monospace face.
 
 Colour SHALL carry meaning only: the priority ring on the checkbox uses the priority colour for P1, P2 and P3 and the neutral border for P4; the date text follows one due ladder by how close the task's day is to the user's logical today: a date after tomorrow in the muted tone; tomorrow, as "Tomorrow" or the time under the Tomorrow heading, in the default text tone; today, timed or not, in the accent tone; and a day before today in the danger tone. A heading that implies the day leaves the date text out, so the ladder shows on the parts that remain (a time, "evening", the repeat mark). The ladder is computed on the device from local data and changes with the logical day without a reload; the deadline keeps its neutral, warning and danger tones; the label dot is the label's colour; everything else in the row is the muted colour, and the counts the faint colour. Every colour is a token.
 
-What the view or the group heading already says SHALL be left out, by this table; everything else is shown when set:
+What the view or the group heading already says SHALL be left out, by this table; everything else is shown when set. The rule is general: a group heading that names a fact (a day, a project, a label, This Evening, Someday) SHALL leave that fact out of the rows under it.
 
 | View or group | Left out of the row | Kept |
 | --- | --- | --- |
-| Inbox | the project, and the origin item (its source line says it) | everything else |
+| Inbox | the project | everything else, the origin item included |
 | Today, today's group | the date word "Today" | the time in the column, "evening", the repeat word |
 | Today, This Evening group | "Today" and "evening" | the time, the repeat word |
 | Today, Overdue and Blocked groups | nothing | the date, so how late it is stays visible |
@@ -132,6 +132,7 @@ What the view or the group heading already says SHALL be left out, by this table
 | A label's view | the chip of that label | other labels, the date, counts |
 | Someday | "Someday" | the project |
 | A saved view grouped by project | the project | everything else |
+| A project's group in Anytime, Assigned, Someday, a label's view or Completed grouped by project | the project | everything else |
 | Plan and the calendar's day lists | the date words (the column says the day) | the time, the estimate, the priority ring |
 | Anytime, Assigned, Completed, filters, dashboards, Next, Waiting, the review and Loop screens, Close the day, Trash | nothing | everything |
 
@@ -203,7 +204,11 @@ A row SHALL never omit a value because of what it is, only because the heading o
 
 #### Scenario: The Inbox names the source instead
 - **WHEN** an Inbox task has the origin `{kind: "issue", provider: "github", id: "o/r#7", url: "https://github.com/o/r/issues/7"}`
-- **THEN** its Inbox row reads "From o/r#7" in its source line and carries no origin item at its end, while the same task in a project carries the issue item
+- **THEN** its Inbox row is one line that ends with the issue item, as the same task's row does in a project, and no line under the title says where it came from or when
+
+#### Scenario: A project group in Anytime
+- **WHEN** Anytime lists three tasks of "Home renovation" under that project's group bar
+- **THEN** none of the three rows shows the project's name or marker
 
 #### Scenario: Tomorrow in a project
 - **WHEN** a project lists a task due tomorrow without a time
@@ -230,7 +235,7 @@ A row SHALL never omit a value because of what it is, only because the heading o
 - **THEN** its item is the download icon alone, a link to the card whose accessible name is "Imported from Trello", and "5f3a…" is neither shown nor read out
 
 ### Requirement: Group headers
-Date groups, section groups, project groups, the Earlier group, the "Later" group and the Completed group SHALL use one header: a label, a count, a collapse control, and trailing actions. In a list the header SHALL be a group bar: a 32 px strip filled with the raised surface, with the label at the metadata size in the medium weight and the default text tone, in sentence case whether the view generated the group (a date, Earlier, Today, This Evening, Blocked, Later, Completed, No section) or the user named it (a section, a project, a label); on a board column the header SHALL stay a plain heading on the column's surface, and so SHALL a section's own Later heading inside the section, so the section's bar stays the only bar. In a list the header SHALL follow the rows' columns: a collapsible header's chevron SHALL stand over the rows' checkboxes and its label where the titles of rows without a time start; a bar without a chevron SHALL keep the chevron's place, so every bar's label starts at the same edge. The count SHALL be a small pill apart from the label, on the selected surface with the figure in the muted tone and tabular figures, the same in every list, on a board column and on a phone. Every group of a list SHALL leave the same 12 px under its last row. A collapsed group SHALL show only its label, its count and its actions, except a collapsed day of Upcoming, which SHALL also show the titles of its first tasks in the faint tone, cut with an ellipsis (see builtin-view-options "Calm Upcoming"); a collapsed date group in any other list keeps the count only. Trailing actions SHALL appear on hover, focus or touch, except the actions of the Earlier group, which SHALL be visible at all times. No group header SHALL use the danger tone. Collapse state SHALL be remembered per device; the Earlier group of Today SHALL be collapsed by default on a device that never opened or closed it while it holds more than five tasks, and open by default otherwise. This is presentation only and behaves the same offline.
+Date groups, section groups, project groups, the Earlier group, the "Later" group and the Completed group SHALL use one header: a label, a count, a collapse control, and trailing actions. In a list the header SHALL be a group bar: a 32 px strip filled with the raised surface, with the label at the metadata size in the medium weight and the default text tone, in sentence case whether the view generated the group (a date, Earlier, Today, This Evening, Blocked, Later, Completed, No section) or the user named it (a section, a project, a label); on a board column the header SHALL stay a plain heading on the column's surface, and so SHALL a section's own Later heading inside the section, so the section's bar stays the only bar. In a list the header SHALL follow the rows' columns: a collapsible header's chevron SHALL stand over the rows' checkboxes and its label where the titles of rows without a time start; a bar without a chevron SHALL keep the chevron's place, so every bar's label starts at the same edge. A group bar SHALL be neutral whatever the group names: a project's group SHALL show the project's configured icon beside its name, never the project's colour, and only a coloured section of a project keeps its tint. On a phone every group of a list SHALL be the same quiet heading, starting at the same edge. The day lists of the calendar's phone agendas (the Week's days, the Plan's days with their load bar) SHALL keep their own day heading, which names the day in the body size and marks today in the accent, because a day there is a page section rather than a group of a list. The count SHALL be a small pill apart from the label, on the selected surface with the figure in the muted tone and tabular figures, the same in every list, on a board column and on a phone. Every group of a list SHALL leave the same 12 px under its last row. A collapsed group SHALL show only its label, its count and its actions, except a collapsed day of Upcoming, which SHALL also show the titles of its first tasks in the faint tone, cut with an ellipsis (see builtin-view-options "Calm Upcoming"); a collapsed date group in any other list keeps the count only. Trailing actions SHALL appear on hover, focus or touch, except the actions of the Earlier group, which SHALL be visible at all times. No group header SHALL use the danger tone. Collapse state SHALL be remembered per device; the Earlier group of Today SHALL be collapsed by default on a device that never opened or closed it while it holds more than five tasks, and open by default otherwise. This is presentation only and behaves the same offline.
 
 #### Scenario: Collapse a date group
 - **WHEN** the user collapses "Tomorrow" in Upcoming and reloads
@@ -243,6 +248,10 @@ Date groups, section groups, project groups, the Earlier group, the "Later" grou
 #### Scenario: A generated and a named group
 - **WHEN** Upcoming shows the "Tomorrow" group and a project shows its "Planning" section
 - **THEN** "Tomorrow" and "Planning" are both group bars in sentence case at the metadata size, medium weight, in the default text tone, each with its count in a pill after the label
+
+#### Scenario: A project group and the Inbox group
+- **WHEN** Anytime lists Inbox tasks and tasks of the orange project "Home renovation" at 1280 px and at 390 px
+- **THEN** both groups are the same neutral bar at 1280 px and the same quiet heading at 390 px, their labels start at the same edge, and only the project's icon, when it has one, tells them apart
 
 #### Scenario: Earlier is quiet
 - **WHEN** Today lists three tasks due before today
@@ -480,11 +489,15 @@ Outside a reusable list (OpenSpec `reusable-lists`), a project's Project menu SH
 - **THEN** the list ends with "Completed 1" holding Milk, and the Project menu has no "Show completed tasks" item
 
 ### Requirement: Inline title editing
-On a fine pointer from 768 px wide, with the panel closed and the device preference "Click a task to" set to "Edit in place" (the default), clicking a task's title in a list SHALL select the row and turn its title into a text field in place, with the caret where the user clicked. `F2` on a selected row SHALL do the same with the caret at the end. Enter or a click outside the row SHALL save the title, Esc SHALL discard the title change and leave the row selected, and `Shift+Enter` SHALL save and open the task panel. Only one row SHALL be edited inline at a time, and that row SHALL not start a drag, so pressing and moving in its field selects text; the other rows stay draggable. Edits SHALL apply locally at once, work offline and converge per field like any title edit. Viewers SHALL never get the inline editor. With the preference set to "Open details", on a coarse pointer, below 768 px, or while the panel is open, a click SHALL open the task in the panel as before; with "Expand the row" a click SHALL show or hide the row's details instead ("Click a task to" and double-click). A click on a row's or a board card's empty area (anything that is not the title, the checkbox, the chevron, the selection box, a link or a revealed action: the padding, the gaps, the leading slot, the trailing space) SHALL select the task and open it in the panel under "Edit in place" and "Open details" and on any pointer (under "Expand the row" it expands the row), Shift or Ctrl/⌘ on it SHALL tick the row as on the title, and a drag or a swipe that ends on it SHALL not open anything. The row's controls keep their own actions and the keyboard behaviour is unchanged.
+In the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, a qualifying fine-pointer click on the title of the row that was already selected when the press began SHALL turn its title into a text field in place, with the caret where the user clicked ("A click selects the row, a second click edits its title"). This SHALL hold with the task page preference, beside the side panel and in the Inbox's split alike. `F2` on a selected editable row SHALL open the same editor with the caret at the end. Enter or a click outside the row SHALL save the title and end editing without opening an add field. Esc SHALL discard the title change and leave the row selected. `Shift+Enter` SHALL save and open the task. Only one row SHALL be edited inline at a time. Pressing and moving in its field selects text, and the other rows stay draggable. Edits SHALL apply locally at once, work offline and converge per field like any title edit, also while the side panel shows the same task. Viewers SHALL never get the inline editor. Under the account's "Open details" choice ("Click a task to: the account's choice and the server's default") a click SHALL never start the editor; `F2` and **Edit** still do. The row's controls keep their own actions.
+
+The existing single-row actions menu SHALL offer **Edit** in those lists for one writable task or subtask. On touch, the menu is reachable with the existing hold gesture and through More actions where available. The action SHALL select the row and focus the title field in the same row without opening the task. The compact touch editor SHALL provide visible and accessible **Save** and **Cancel** controls. It uses the existing title operation, leaves the checkbox and nesting controls in place and restores focus to the list after saving or cancelling. The bulk menu and viewers SHALL have no Edit action.
+
+In the phone preview below 768 px, a short left swipe released at 48 px or more and below 96 px on a writable row SHALL open and focus its compact title editor during the release gesture. The pencil is feedback during the swipe. A release at 96 px or more SHALL open Schedule. The title swipe SHALL be unavailable during bulk selection or while the row is editing, and SHALL not open the task page.
 
 #### Scenario: Fix a typo in place
-- **WHEN** the panel is closed and the user clicks inside the title "Renew pasport" between "pas" and "port", types `s` and presses Enter
-- **THEN** the title is "Renew passport", no panel opened, and the row stays selected
+- **WHEN** "Renew pasport" is the selected row and the user clicks inside its title between "pas" and "port", types `s` and presses Enter
+- **THEN** the title is "Renew passport", no panel or page opened, and the row stays selected
 
 #### Scenario: Cancel
 - **WHEN** the user is editing a title inline and presses Esc
@@ -496,7 +509,11 @@ On a fine pointer from 768 px wide, with the panel closed and the device prefere
 
 #### Scenario: Open the details from the editor
 - **WHEN** the user is editing inline and presses `Shift+Enter`
-- **THEN** the title is saved and the task panel opens on that task
+- **THEN** the title is saved and the task opens on that task
+
+#### Scenario: Edit beside the side panel
+- **WHEN** the side panel shows "Order the tiles", its row is selected, and the user clicks its title in the list, types " and grout" and presses Enter
+- **THEN** the row's title is edited in place, the panel's title reads "Order the tiles and grout", and the panel stays open on it
 
 #### Scenario: Panel open means switch
 - **WHEN** the panel shows one task and the user clicks another task's title
@@ -504,27 +521,57 @@ On a fine pointer from 768 px wide, with the panel closed and the device prefere
 
 #### Scenario: Phone
 - **WHEN** the user taps a task's title on a 390 px wide touch screen
-- **THEN** the task opens in the panel sheet as before
+- **THEN** the task opens as its page as before, and no title field opens
+
+#### Scenario: Edit a subtask from the row menu on a phone
+- **WHEN** the user holds an editable subtask in a manually ordered project on a 390 px touch screen, chooses **Edit**, changes the title and taps Save
+- **THEN** the field starts focused in the subtask's existing row, the task remains in the same tree position, and the title is saved without opening the task
+
+#### Scenario: Short and full left swipes on a phone
+- **WHEN** the user swipes a writable row 60 px left
+- **THEN** the row opens and focuses the compact title editor on release
+- **WHEN** the user swipes a row 100 px left
+- **THEN** the existing Schedule sheet opens
+
+#### Scenario: Cancel a title edit on touch
+- **WHEN** the user changes the inline draft and taps Cancel
+- **THEN** the original title remains and the row receives focus
+
+#### Scenario: Viewer on touch
+- **WHEN** a viewer holds a subtask in a shared project
+- **THEN** the action menu has no **Edit** and a tap can still open the subtask
+
+#### Scenario: Title editing is a separate choice on a hybrid
+- **WHEN** a user taps a title with a finger on a 1024 px tablet with a mouse connected
+- **THEN** the tap opens the task as before and the same row's **Edit** menu action remains available only for editable tasks
+
+#### Scenario: Saving an existing title leaves creation idle
+- **WHEN** a user edits a nested subtask inline, changes the title and presses Enter
+- **THEN** the title saves, the row stays at the same level, focus returns to the list, and neither a new task nor an add field appears
+
+#### Scenario: Viewer
+- **WHEN** a viewer of a shared project clicks the title of the selected row
+- **THEN** no title field opens and the row stays selected
 
 #### Scenario: Preference to open details
-- **WHEN** the user sets "Click a task to" to "Open details" on this device and clicks a title
-- **THEN** the panel opens, and on another device the default is still "Edit in place"
+- **WHEN** a device had stored the old device preference "Click a task to: Open details", the account's choice is "Select, then edit the title", and the user clicks the title of a row that is not selected with the task page preference
+- **THEN** the row is selected and no page opens, as on the account's other devices
 
 #### Scenario: Selecting text does not drag
 - **WHEN** the user is editing a title inline in a manually ordered list and drags across the words in its field
 - **THEN** the words are selected, the row does not move, and every other row can still be dragged
 
 #### Scenario: Empty area opens the panel
-- **WHEN** "Click a task to" is "Edit in place", the panel is closed, and the user clicks a row in the space between its title and its project name
-- **THEN** the row is selected and the task opens in the panel, and no inline editor opens
+- **WHEN** a user with the side panel clicks a row in the space between its title and its project name
+- **THEN** the row is selected and the task shows in the panel, and no inline editor opens
 
 #### Scenario: Empty area with "Open details"
-- **WHEN** "Click a task to" is "Open details" and the user clicks a row's left padding
-- **THEN** the task opens in the panel
+- **WHEN** a device had stored the old device preference "Click a task to: Open details", the account's choice is "Select, then edit the title", and the user clicks a row's left padding with the task page preference
+- **THEN** the row is selected and no page opens
 
 #### Scenario: Controls keep their actions
 - **WHEN** the user clicks a row's checkbox, its chevron or its revealed More action
-- **THEN** the task completes, its subtasks fold, or the row menu opens, and the panel does not open
+- **THEN** the task completes, its subtasks fold, or the row menu opens, and no title field opens
 
 #### Scenario: A drag does not open
 - **WHEN** the user presses a row's empty area, drags it to another place in a manually ordered list and releases
@@ -561,7 +608,7 @@ A click on any empty part of the content column (between or below the rows, the 
 - **THEN** the new title is saved and no row is selected
 
 ### Requirement: Selected row indicator
-The selected row SHALL be marked by a 2 px accent bar at its leading edge on the neutral selected-row surface, with no border or ring around the row. Hovering a row SHALL give it the neutral hover surface, lighter than the selected row's, and, on a fine pointer from 768 px, reveal the row actions (see "Revealed row actions") in the place of the trailing group; nothing else: no border, ring, shadow or size change, and the row's metadata line SHALL keep its colours while hovered. Hovering the selected row SHALL add nothing to its selection marks beyond the revealed actions. The indicator SHALL meet 3:1 non-text contrast against the list background in the light and dark themes, SHALL differ from hover and from ticked rows, and SHALL not change the row's size or the position of its content. Keyboard focus SHALL keep its focus outline.
+The selected row SHALL be marked by a 2 px accent bar at its leading edge on the neutral selected-row surface, with no border or ring around the row. Hovering a row SHALL give it the neutral hover surface, lighter than the selected row's, and, on a fine pointer from 768 px, reveal the row actions (see "Revealed row actions") in the place of the trailing group; nothing else: no border, ring, shadow or size change, and the row's metadata line SHALL keep its colours while hovered. Hovering the selected row SHALL add nothing to its selection marks beyond the revealed actions. The indicator SHALL meet 3:1 non-text contrast against the list background in the light and dark themes, SHALL differ from hover and from ticked rows, and SHALL not change the row's size or the position of its content. Keyboard focus SHALL keep its focus outline, drawn as an inset ring on the row's own rounded edge rather than around the title or any part of the row, with 3:1 contrast against the selected and the plain row surface; focus from a pointer SHALL draw no ring.
 
 #### Scenario: Selected and hovered rows differ
 - **WHEN** one row is selected and the pointer hovers another
@@ -578,6 +625,14 @@ The selected row SHALL be marked by a 2 px accent bar at its leading edge on the
 #### Scenario: Hover over the selected row
 - **WHEN** the pointer moves over the selected row
 - **THEN** the row keeps its bar and surface and shows only the revealed actions in addition
+
+#### Scenario: Keyboard focus on the selected row
+- **WHEN** the user moves the cursor with `j` to a row in the light and the dark theme
+- **THEN** the row shows its bar and surface and one focus ring along its own edge, no box is drawn around its title, and the ring has at least 3:1 contrast against the row
+
+#### Scenario: A click
+- **WHEN** the user clicks a row's title with a mouse
+- **THEN** the row is selected with its bar and surface and no focus ring
 
 ### Requirement: Empty views
 A view with nothing to list SHALL show one empty view, centred in the content column: one sentence, at most one primary action, and at most one secondary text link; no icon, no second sentence, no second button, no printed key hint. The action's key, when it has one, SHALL be in its tooltip on fine-pointer devices only. A list that shows its own quick-add field above the empty view SHALL offer no "Add a task" button: the field is the way to add, and `q` still focuses it (or opens the quick-add sheet on a touch device). Each view's copy is a scenario below. The empty view SHALL be one region with the sentence as its heading, reads local data (so it is the same offline) and writes nothing.
@@ -698,7 +753,7 @@ Every task list SHALL reserve, between the checkbox and the title, a column for 
 - **THEN** the first row's column shows the evening icon, named "Evening", the second shows "09:00", both titles start at the same position, and the first row's date line carries no "evening" word
 
 ### Requirement: Revealed row actions
-On a fine pointer from 768 px wide, a row SHALL hold four actions at its right edge, shown while the pointer is over the row or focus is inside it as one small floating cluster on the popover surface over the row's end, at every row width: over the end of the property column of a one-line row, and over the end of the title's first line of a narrower row, which keeps no room for them: Edit, which opens the inline editor on that row as `F2` does ("Inline title editing", "Edit and Open details from a row"), on a row the user may change in a list that offers inline editing, and in its place on any other row Show details, which shows the task's details under the row as → does (Hide details while they are shown, see "Expanded rows"); Schedule, which opens the same Do on popover as `s` anchored to the row; Priority, which opens the same priority choice as `1` to `4`; and More, which opens the row menu as `.` does. The actions SHALL be real buttons at all times, reachable by Tab from the row's open control and back with Shift+Tab, named with their key in their tooltips, with targets of at least 24 by 24 CSS pixels and 8 px apart (WCAG 2.2 2.5.8), and SHALL never be obscured by the sticky page header, the selection bar or a toast when focused (WCAG 2.2 2.4.11). `j` and `k` SHALL keep moving focus from open control to open control, skipping the actions. Revealing the actions SHALL NOT change the row's height, move the title or the properties, or hide the counts or the properties from assistive technology. On coarse pointers and below 768 px the actions SHALL NOT be rendered; the row menu stays reachable by `.`, the Menu key, and the selection bar's Actions after a long press ticks the row (`bulk-actions` "One ticked task on touch"); the details are shown by the row's disclosure button on a coarse pointer from 768 px, and by → at every width (see "Expanded rows"). Every action writes through the same path as its keyboard equivalent, so it works offline and converges per field. A viewer's row SHALL offer Show details only.
+On a fine pointer from 768 px wide, a row SHALL hold four actions at its right edge, shown while the pointer is over the row or keyboard focus is on one of the actions themselves, as one small floating cluster on the popover surface over the row's end, at every row width: over the end of the property column of a one-line row, and over the end of the title's first line of a narrower row, which keeps no room for them. Focus on the row's open control alone SHALL NOT show them, so moving the cursor with `j`, `k` or a click never covers the row's title. The actions are: Edit, which opens the inline editor on that row as `F2` does ("Inline title editing", "Edit and Open details from a row"), on a row the user may change in a list that offers inline editing, and in its place on any other row Show details, which shows the task's details under the row as → does (Hide details while they are shown, see "Expanded rows"); Schedule, which opens the same Do on popover as `s` anchored to the row; Priority, which opens the same priority choice as `1` to `4`; and More, which opens the row menu as `.` does. The actions SHALL be real buttons at all times, reachable by Tab from the row's open control and back with Shift+Tab, named with their key in their tooltips, with targets of at least 24 by 24 CSS pixels and 8 px apart (WCAG 2.2 2.5.8), and SHALL never be obscured by the sticky page header, the selection bar or a toast when focused (WCAG 2.2 2.4.11). `j` and `k` SHALL keep moving focus from open control to open control, skipping the actions. Revealing the actions SHALL NOT change the row's height, move the title or the properties, or hide the counts or the properties from assistive technology. On coarse pointers and below 768 px the actions SHALL NOT be rendered; the row menu stays reachable by `.`, the Menu key, and the selection bar's Actions after a long press ticks the row (`bulk-actions` "One ticked task on touch"); the details are shown by the row's disclosure button on a coarse pointer from 768 px, and by → at every width (see "Expanded rows"). Every action writes through the same path as its keyboard equivalent, so it works offline and converges per field. A viewer's row SHALL offer Show details only.
 
 #### Scenario: Reveal on hover
 - **WHEN** the pointer enters a row with two comments on a 1280 px screen
@@ -714,7 +769,11 @@ On a fine pointer from 768 px wide, a row SHALL hold four actions at its right e
 
 #### Scenario: Reveal on focus
 - **WHEN** the user presses `j` to focus a row's open control and then Tab
-- **THEN** focus moves to Edit, the four actions are visible, Tab moves on to Schedule, Priority and More, Shift+Tab returns, and `j` from the open control skips them
+- **THEN** after `j` no action is shown and the whole title is visible; after Tab focus is on Edit and the four actions are visible, Tab moves on to Schedule, Priority and More, Shift+Tab returns to the open control and hides them, and `j` from the open control skips them
+
+#### Scenario: The cursor beside the docked task
+- **WHEN** the Inbox at 1280 px docks the task under the cursor and the user moves the cursor with `j` to a row whose title takes two lines
+- **THEN** no action covers that row's title while the pointer is elsewhere
 
 #### Scenario: Schedule from the row
 - **WHEN** the user activates Schedule on a row and picks Tomorrow
@@ -810,7 +869,7 @@ The web app, the Daily check, the Today display, the weekly review and the diges
 - **THEN** All projects reads "Overdue · 1 late" for it, while Today, the Daily check and the weekly review still call that task's group "Earlier"
 
 ### Requirement: Phone header actions
-Below 768 px a list SHALL show its actions in the shell's bar and its overflow menu, never as a row of controls between the bar and the quick add, so the rule "Nothing between the header and the list" holds at every width. The bar SHALL show at most two visible actions: Process the Inbox in the Inbox, the Ask action in Today when the assistant is available, and the page's display options; Display mode, "Select tasks", "Filter…", the quick filters and the rest SHALL be in the overflow, so the bar has no Filter button and the title has that room. The quick filters the person shows SHALL be a group of the menu named "Filter by duration", in their order, each a checkable item reached with the menu's keyboard model, with the active one checked; choosing one SHALL close the menu and return focus to its button. In Upcoming and a project, "Filter…" SHALL open the list's Filter menu as a sheet (OpenSpec `filter-queries`, "Quick filters menu") and give focus back to the overflow's button when it closes. The Inbox SHALL have no subtitle: its planned tasks without a project are the last group of its list (OpenSpec `web-app`, "Standard views"). An active duration filter SHALL show as one chip in the bar, not above the list: the filter icon and a clear mark in the accent-soft tone, at most 48 px wide and at least 44 px high to the touch, named "Clear filter" and preceded by the filter's name for assistive technology; activating it SHALL clear the filter. From 768 px the header SHALL keep its Filter action and the chip with the filter's name. The filter is a per-device choice applied to local data, so this is presentation only: it writes nothing, behaves the same offline and needs no convergence.
+Below 768 px a list SHALL show its actions in the shell's bar and its overflow menu, never as a row of controls between the bar and the quick add, so the rule "Nothing between the header and the list" holds at every width. The bar SHALL show at most two visible actions: Process the Inbox in the Inbox, the Ask action in Today when the assistant is available, and the page's display options; Display mode, "Select tasks", "Filter…", the quick filters and the rest SHALL be in the overflow, so the bar has no Filter button and the title has that room. A group of choices in the overflow (a project's Layout) SHALL be one item showing the current choice as its line and opening the choices, so the page's own items take one short group before the project's actions. In Upcoming and a project, "Filter…" SHALL open the list's Filter menu as a sheet (OpenSpec `filter-queries`, "Quick filters menu"), whose first choices are the quick filters the person shows, and give focus back to the overflow's button when it closes; there the quick filters SHALL NOT be repeated in the overflow. Elsewhere the quick filters the person shows SHALL be reached from the overflow under "Filter by duration", in their order, each a checkable item reached with the menu's keyboard model, with the active one checked; choosing one SHALL close the menu and return focus to its button. The Inbox SHALL have no subtitle: its planned tasks without a project are the last group of its list (OpenSpec `web-app`, "Standard views"). An active duration filter SHALL show as one chip in the bar, not above the list: the filter icon and a clear mark in the accent-soft tone, at most 48 px wide and at least 44 px high to the touch, named "Clear filter" and preceded by the filter's name for assistive technology; activating it SHALL clear the filter. From 768 px the header SHALL keep its Filter action and the chip with the filter's name. The filter is a per-device choice applied to local data, so this is presentation only: it writes nothing, behaves the same offline and needs no convergence.
 
 #### Scenario: Today on a phone
 - **WHEN** Today with ten tasks opens on a 390×844 phone
@@ -824,17 +883,21 @@ Below 768 px a list SHALL show its actions in the shell's bar and its overflow m
 - **WHEN** a project opens on a 360 px screen with no filter on
 - **THEN** the bar shows the menu button, the project's name, Display options and the project menu, and no Filter button
 
+#### Scenario: A project's menu on a phone
+- **WHEN** the user opens the project menu in the bar of a project shown as a list on a 390 px phone
+- **THEN** it starts with Layout (its line reading "List"), Add a note, Select tasks, Display options and Filter…, then Share project and the project's actions, with no list of layouts or quick filters of its own; choosing Layout shows List, Board, Timeline and Calendar with List checked
+
 #### Scenario: Filter chip in the bar
-- **WHEN** the user opens the menu in the bar of a project on a phone and picks "Quick wins" under "Filter by duration"
-- **THEN** the list is filtered, focus is on the menu's button, one chip with the filter icon and a clear mark appears in the bar, and the first task keeps its place under the quick add
+- **WHEN** the user opens the menu in the bar of a project on a phone, chooses "Filter…" and picks "Quick wins"
+- **THEN** the list is filtered, one chip with the filter icon and a clear mark appears in the bar, and the first task keeps its place under the quick add
 
 #### Scenario: Filter by keyboard
-- **WHEN** the user focuses the project menu's button on a 360 px screen, presses Enter, types "quick" and presses Enter
-- **THEN** focus is on "Quick wins" after typing, and the list is filtered after Enter
+- **WHEN** the user focuses the project menu's button on a 360 px screen, presses Enter, types "fil", presses Enter, then types "quick" and presses Enter
+- **THEN** the Filter menu opens with "Quick wins" among its first choices, focus is on "Quick wins" after typing, and the list is filtered after Enter
 
 #### Scenario: Clear from the bar
 - **WHEN** "Quick wins" is on in a project on a phone and the user taps the chip in the bar
-- **THEN** the filter is cleared, the chip is gone and the menu shows no choice checked
+- **THEN** the filter is cleared, the chip is gone and the Filter menu shows no choice checked
 
 #### Scenario: Upcoming's query filter
 - **WHEN** the user opens the bar's menu on Upcoming on a phone, chooses "Filter…" and then "Custom…"
@@ -1004,7 +1067,7 @@ On a coarse pointer a task row's checkbox SHALL take taps within a square of at 
 - **THEN** the tap still completes the task
 
 ### Requirement: The title comes first on a narrow row
-A narrow row's title SHALL keep the width its checkbox, time column, marks, phone cell and disclosure leave. On a row under 30 rem the origin SHALL show as its icon only, its words in its accessible name. On the phone row (under 768 px of screen and 40 rem of row) the origin SHALL be left to the row's details and the task page, and the Inbox's source line SHALL be the line under the title, never beside it.
+A narrow row's title SHALL keep the width its checkbox, time column, marks, phone cell and disclosure leave. On a row under 30 rem the origin SHALL show as its icon only, its words in its accessible name. On the phone row (under 768 px of screen and 40 rem of row) the origin SHALL be left to the row's details and the task page.
 
 #### Scenario: Imported task on a phone
 - **WHEN** a task imported from Todoist with a long title, a date and a repeat is shown at 390 px
@@ -1012,7 +1075,7 @@ A narrow row's title SHALL keep the width its checkbox, time column, marks, phon
 
 #### Scenario: Inbox source line on a phone
 - **WHEN** the Inbox shows an imported task at 390 px
-- **THEN** the title is on the row's first line and "Imported from Todoist · 19 h ago" on the line under it
+- **THEN** the title takes the row, with no line under it for its source, and the origin is in the row's expanded details and on the task page
 
 #### Scenario: Narrow list on a wide screen
 - **WHEN** a list narrower than 30 rem on a 1280 px screen shows a task from a GitHub issue
@@ -1078,66 +1141,6 @@ Printing a list page (the Inbox, Today, Upcoming, Anytime, Someday, Assigned to 
 #### Scenario: A row keeps its column on paper
 - **WHEN** the user prints Upcoming on A4 paper and a task has a date, a project and the label "work"
 - **THEN** its row shows the date, the project and "work" beside its title, as on a wide screen, not the phone's one-line row
-
-### Requirement: "Click a task to" and double-click
-The device preference "Click a task to" SHALL offer three choices: "Edit in place" (the default), "Open details" and "Expand the row". It SHALL be kept on the device only, never synced, and a change in one tab SHALL apply in the others. With "Expand the row", a pointer click on a list row's title or empty area SHALL select the row and show its details under it, or hide them when they are shown, exactly as Show details does (`Expanded rows`), on any pointer and at any width; this SHALL apply wherever rows expand (the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels, places, the Filter view and saved views). Where rows do not expand (board cards, Next, Waiting), a click SHALL open the task as under "Open details". Shift or Ctrl/⌘ clicks and Select mode SHALL keep ticking rows under every choice.
-
-A double-click on a task row of those lists, board cards, Next and Waiting SHALL open the task's page under every choice, including when the side panel or the Inbox's split is shown. The second click of a double-click SHALL do nothing of its own, so a double-click never expands and hides a row or opens two things. A double-click on a row's controls (the checkbox, the chevron, the selection box, the revealed actions, the disclosure, the edit bar) SHALL keep their own meaning. A double-click inside a title that was already being edited in place SHALL select a word, as in any text field, and open nothing; a double-click whose first click turned the title into a field SHALL still open the page.
-
-The keyboard SHALL be unchanged under every choice: Enter opens the task (its page, or the side panel or the Inbox's split where they are shown), Shift+Enter opens the page from the inline editor, → shows the details and F2 edits the title. This is presentation only; nothing about the task changes, and it behaves the same offline.
-
-#### Scenario: Expand with a click
-- **WHEN** "Click a task to" is "Expand the row" and the user clicks the title of "Pay rent" in Today
-- **THEN** the row is selected, its details show under it, its open control is announced as expanded, no title field opens and no page opens
-
-#### Scenario: A second click hides the details
-- **WHEN** the details of "Pay rent" are shown under "Expand the row" and the user clicks its title again a moment later
-- **THEN** the details are hidden and the row stays selected
-
-#### Scenario: Enter still opens
-- **WHEN** "Click a task to" is "Expand the row", a row is selected and the user presses Enter
-- **THEN** the task's page opens
-
-#### Scenario: Board cards open
-- **WHEN** "Click a task to" is "Expand the row" and the user clicks a card on a project's board
-- **THEN** the task opens as under "Open details"
-
-#### Scenario: Double-click opens the page
-- **WHEN** under any of the three choices the user double-clicks the title of "Pay rent" in a project
-- **THEN** the task's page opens at `/task/<id>`, and no details stay expanded and no title field stays open
-
-#### Scenario: Double-click beside the side panel
-- **WHEN** the side panel shows "Pay rent" and the user double-clicks the row of "Call the bank"
-- **THEN** the page of "Call the bank" opens
-
-#### Scenario: Selecting a word while editing
-- **WHEN** a title is already being edited in place and the user double-clicks a word in its field
-- **THEN** the word is selected and no page opens
-
-#### Scenario: The checkbox keeps its meaning
-- **WHEN** the user double-clicks a row's checkbox
-- **THEN** the task is completed and reopened as by two clicks, and no page opens
-
-#### Scenario: Another device
-- **WHEN** the user chooses "Expand the row" on a laptop
-- **THEN** the laptop's other tabs follow at once, and a phone signed in to the same account still uses "Edit in place"
-
-### Requirement: Project group headers take the project's colour
-When Today, a label page or a saved view's list or board is grouped by project, a project's group header SHALL be tinted with the project's colour, as a coloured section's header is (the same tint and the same text tones), and the Inbox's header SHALL stay neutral. The rows SHALL keep their surface, and rows in a project group keep leaving out the project they share.
-
-The header SHALL show the configured project icon beside its name when that icon can be rendered. The icon is decorative. A project with no available icon and the Inbox SHALL have no project marker in the header.
-
-#### Scenario: A saved view grouped by project
-- **WHEN** a saved view grouped by project shows a task of the green project Garden and a task of the Inbox
-- **THEN** Garden's header is tinted green and the Inbox's header is the plain bar
-
-#### Scenario: A project group header shows its configured icon
-- **WHEN** a grouped list or board displays a project with a renderable icon
-- **THEN** the header displays that icon alongside the project name and preserves its tint and accessible name
-
-#### Scenario: A group has no available project icon
-- **WHEN** a grouped list or board displays the Inbox or a project without a renderable icon
-- **THEN** its header displays neither a project icon nor a colour dot
 
 ### Requirement: Drop in a list without its own order
 In a list that has no order of its own (Today unless grouped by Project, Upcoming, Anytime, Someday, Assigned to me, a filter), a dragged task released on one of the list's rows, or in Upcoming on the day the task is already on, SHALL write nothing and SHALL show the short notice "Lists sorted by date or priority keep their order." without an Undo. Drops on the sidebar's projects, the Inbox, labels and Today, and in Upcoming on another day, SHALL work as before, and the touch grip SHALL keep its jobs.
@@ -1394,3 +1397,141 @@ While the side panel or the Inbox's split shows a task and the user starts an ed
 #### Scenario: A viewer
 - **WHEN** a viewer of a shared project opens a row's menu
 - **THEN** it holds Show details and Open details and no Edit
+
+### Requirement: A new task that lands in another list
+After a task is added from a list page's quick add outside the Inbox, when the new task does not show in that list (its line gave it another date or another project), the app SHALL show the toast "Added to {where}" with its day, its project or the Inbox, and an **Open** action that opens the task as its page with Esc going to its own list. The toast SHALL NOT take focus from the quick add and SHALL be replaced by the next add's toast. The Inbox's own note and the out-of-sight note of a row added to the same list SHALL stay as they are.
+
+#### Scenario: Another project
+- **WHEN** the user adds "Mow the lawn #Garden" from the quick add of the project "House"
+- **THEN** the toast reads "Added to Garden" and Open opens "Mow the lawn"
+
+#### Scenario: Same list
+- **WHEN** the user adds a task that shows in the list in view
+- **THEN** no "Added to" toast with Open appears
+
+### Requirement: A task's link in its row
+A task whose row shows no origin (it has none, or an import without a URL) and that has at least one link attachment of its own, not one on a comment, SHALL show its earliest link attachment (by creation time) in the row's trailing group and at the end of a card, where and as an origin with a URL shows: the link icon and the address's host without `www.`, quiet like the counts, with the attachment's name as its tooltip when it differs from the host. It SHALL be a link that opens the address in a new tab without passing the opener or the referrer, SHALL never open, select or drag the task, and SHALL be named "Open link <name>". Only an `http` or `https` address, as the device reads it after any decryption, SHALL be shown; any other address SHALL not be shown in the row. A row SHALL show at most one item at its end: the origin when it has one, else the link. The display option that hides the origin SHALL hide the link; a link SHALL count as an origin when the list decides whether its trailing group takes width; and the narrow-row rules of "The title comes first on a narrow row" SHALL apply to it as to an origin. It is display only: it writes nothing, shows offline from the device's rows at once, and follows the attachment as it syncs and converges.
+
+#### Scenario: Open a link from the list
+- **WHEN** a task "Review the mockup" without an origin has a link attachment "Mockup" to `https://design.example.com/m/1`, and the user clicks the link item at the end of its row
+- **THEN** the page opens in a new tab without the referrer, the task does not open, and the item reads "design.example.com" with the tooltip "Mockup" and the name "Open link Mockup"
+
+#### Scenario: The origin wins
+- **WHEN** a task with the origin `{kind: "issue", provider: "github", id: "o/r#7", url: "https://github.com/o/r/issues/7"}` also has a link attachment
+- **THEN** its row ends with the issue's item only, and the link is in the task's attachments
+
+#### Scenario: Not every link shows
+- **WHEN** a task's only links are one on a comment and one that decrypts on the device to `javascript:alert(1)`
+- **THEN** its row ends with no link item
+
+#### Scenario: Added offline
+- **WHEN** the device is offline and the user adds a link with **Attach › Add a link…** to a task without an origin
+- **THEN** its row shows the link at once, and the other devices show it after the next sync
+
+#### Scenario: The columns line up
+- **WHEN** the only task of a project list with something at its row's end has a link attachment and no origin
+- **THEN** every row of the list keeps the trailing group's width, so the date column ends at the same place on every row
+
+### Requirement: A web address in a row's title reads short
+In a task row, each `http` or `https` address in the title SHALL show as its host without `www.`, then `/…/` and its last path segment cut at 24 characters with an ellipsis, or the host alone when it has no path. Query and fragment SHALL be left out. The row's tooltip SHALL hold the full title, its accessible name SHALL be the text it shows and its description the full title. The stored title, editors, task page and panel, search, the CLI and exports keep the full text, and nothing is written.
+
+#### Scenario: A long address
+- **WHEN** a task is titled "Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x"
+- **THEN** its row shows "Read example.com/…/segmentsegmentsegmentseg…" on one line, and hovering the title shows the full title
+
+#### Scenario: Host only
+- **WHEN** a task is titled "Check https://www.example.org"
+- **THEN** its row shows "Check example.org"
+
+#### Scenario: Editing shows the address
+- **WHEN** the user opens the inline editor on that row
+- **THEN** the field holds the full address, and saving without a change writes nothing
+
+#### Scenario: Search finds the full text
+- **WHEN** the user searches for "segmentsegment"
+- **THEN** the task is found, as before this change
+
+#### Scenario: Screen reader
+- **WHEN** a screen reader user reaches the row
+- **THEN** the row is announced with the text it shows and described with the full title
+
+### Requirement: A click selects the row, a second click edits its title
+With a fine pointer at a viewport width of at least 768 px, a mouse, trackpad or pen press on the row followed by its click SHALL be the pointer path for selection and editing. Clicking the title or empty area of a previously unselected row SHALL select it with focus on the list. Where a task shows beside the list (the side panel of `web-app` "Task details in a side panel", the Inbox's split of `inbox-triage` "Inbox list and detail") the selected task SHALL show there. An explicit click can reopen a closed side panel as specified in `web-app`. A separate title click whose press began on the selected row SHALL edit it in place ("Inline title editing") where the list has the inline editor and the task is writable. Clicking the empty area of an already selected row otherwise leaves it selected, and shows it beside the list as a first click does. A row counts as selected by click, `j`/`k`, the arrow keys, returning from the task page, or opening from the panel.
+
+This SHALL apply to the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places. Board cards, the Filter view, saved views, Next and Waiting SHALL select on a first click in the same way; a second click there SHALL change nothing. The calendar's Day, Week, Month and Plan, the timeline, dashboards, the review screens and Close the day keep their own clicks.
+
+A double-click on a task row of those lists or a board card SHALL open the task's page, including when the side panel or the Inbox's split is shown. The second click of a double-click SHALL do nothing of its own, so a double-click on a row that was not selected never shows a title field; a double-click on the selected row whose first click turned the title into a field SHALL open the page and close the field with nothing changed. A double-click on a row's controls (the checkbox, the chevron, the selection box, the revealed actions, the disclosure, the edit bar) SHALL keep their own meaning, and a double-click inside a title already being edited SHALL select a word and open nothing.
+
+Shift or Ctrl/⌘ clicks and Select mode SHALL keep ticking rows, a press that moves into a drag or a swipe SHALL not select or edit on release, and a row's controls keep their actions. Enter or Space on the row's open control, assistive-technology activation of it, and a click without a matching pointer press SHALL open the task as Enter does. A finger tap, including on a hybrid device with a fine pointer connected, and a click below 768 px SHALL open the task as before. The destination is the page, the side panel or the Inbox's split where they show. The keyboard SHALL be unchanged: Enter opens the task, `F2` edits the title, → shows the details and `a` adds a subtask. This rule SHALL be what a click does under the account's "Select, then edit the title", the server's default until the owner changes it; under "Open details" a click SHALL open the task as Enter does ("Click a task to: the account's choice and the server's default"). Selection works offline and performs no data write.
+
+#### Scenario: First click selects in Today
+- **WHEN** Today is shown with the task page preference on a 1280 px screen with a mouse, and the user clicks the title of "Pay rent", which is not selected
+- **THEN** "Pay rent" is the selected row with focus on its open control, no title field opens and no page opens
+
+#### Scenario: Second click edits
+- **WHEN** "Pay rent" is selected and, a moment later, the user clicks inside its title
+- **THEN** the title becomes a text field with the caret where the user clicked
+
+#### Scenario: Same rule beside the side panel
+- **WHEN** a user with the side panel open clicks the title of "Call the bank" in a project, then clicks it again a moment later
+- **THEN** the first click selects the row and shows "Call the bank" in the panel, and the second turns its title in the list into a text field
+
+#### Scenario: Same rule in the Inbox split
+- **WHEN** the Inbox shows its split on a 1440 px screen with the task page preference and the user clicks the title of "Book the dentist" twice, a moment apart
+- **THEN** the first click shows it in the pane beside the list, and the second edits its title in place
+
+#### Scenario: Selected with the keyboard
+- **WHEN** the user selects "Pay rent" with `j` and then clicks its title
+- **THEN** the title becomes a text field at once
+
+#### Scenario: Double-click opens the page
+- **WHEN** the user double-clicks the title of "Pay rent", which is not selected, in a project
+- **THEN** the task's page opens at `/task/<id>`, and no title field was shown
+
+#### Scenario: Double-click on the selected row
+- **WHEN** "Pay rent" is selected and the user double-clicks its title
+- **THEN** the task's page opens, and the title is unchanged
+
+#### Scenario: Selecting a word while editing
+- **WHEN** a title is already being edited in place and the user double-clicks a word in its field
+- **THEN** the word is selected and no page opens
+
+#### Scenario: Empty area
+- **WHEN** the user clicks a row in the space between its title and its project name, then clicks the same place again
+- **THEN** the first click selects the row, the second keeps it selected and shows it beside the list where a side panel or the Inbox's split shows tasks (`row-edit-action`), and no title field or page opens
+
+#### Scenario: A drag from the selected row
+- **WHEN** "Pay rent" is selected in a manually ordered project and the user presses its title, drags it two rows down and releases
+- **THEN** the task moves, and no title field opens
+
+#### Scenario: Ticking is unchanged
+- **WHEN** "Pay rent" is selected and the user Ctrl+clicks its title
+- **THEN** the row is ticked, and no title field opens
+
+#### Scenario: Board card
+- **WHEN** the user clicks a card on a project's board with the task page preference, then clicks it again
+- **THEN** the card is selected and no page opens; Enter or a double-click opens its page
+
+#### Scenario: Filter view
+- **WHEN** the user clicks a result in the Filter view with the task page preference
+- **THEN** the result is selected and no page opens
+
+#### Scenario: Screen reader activation
+- **WHEN** a screen reader user moves to the row of "Pay rent" and activates its open control
+- **THEN** the task opens as with Enter, and no title field opens
+
+#### Scenario: Tap on a phone
+- **WHEN** the user taps the title of "Pay rent" on a 390 px wide touch screen
+- **THEN** the task's page opens as before
+
+#### Scenario: Enter still opens
+- **WHEN** a row is selected with a click and the user presses Enter
+- **THEN** the task opens: its page, or the side panel or the Inbox's split where they show
+
+#### Scenario: Open details as the account's choice
+- **WHEN** the account's "Click a task to" is "Open details" and the user clicks the title of "Pay rent", which is not selected, with the task page preference
+- **THEN** the task's page opens as with Enter, and no title field opens
+
+#### Scenario: An old device preference is ignored
+- **WHEN** a device had stored the old device preference "Click a task to" as "Expand the row" and the account follows the server's default, "Select, then edit the title"
+- **THEN** a click selects the row and a second click edits its title, and no details expand under it

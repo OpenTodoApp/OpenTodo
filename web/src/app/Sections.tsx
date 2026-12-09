@@ -1,14 +1,13 @@
 // Section headings, per-section quick add and "Add section" (OpenSpec `board-view`).
 // Shared by the grouped list and the board columns. Every write goes through
 // lib/sections, so all of it works offline and converges like any other edit.
-import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, HUES, hueFor, Icon, IconButton, IconPicker, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
-import { hueName } from '../lib/colourNames'
+import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
 import { useProjects } from '../lib/localData'
-import { colourPickerSpec, iconPickerSpec } from './menus/stylePickers'
+import { appearanceItem, moveItems, objectMenu, renameItem } from './menus/objectMenu'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
-import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, type MouseEventHandler, useRef, useState } from 'react'
 import { preferredPlacement } from '../lib/userPrefs'
 import { selectTask } from './signals'
 import { addTasksUndoable } from '../lib/pasteTasks'
@@ -24,63 +23,29 @@ import { addManyToList, createUnlessReused } from './reuseAdd'
 import { isReusable } from '../lib/reusable'
 import { composing } from '../lib/composeKey'
 
-/** The section menu as data (labels-and-menus 3.1). */
-export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number },
+/** The section menu as data (labels-and-menus 3.1), in the one order of every object menu (menus-one-order). */
+export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number; /** The heading's menu: F2 and Alt+↑/↓ act on it, so the items show them. */ keys?: boolean },
   a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null }): ActionGroup[] {
-  const board = o.layout === 'board'
   const section = a.section
-  // Colour and icon (icons-and-section-style): steps inside the same overlay.
-  const style: ActionGroup['items'] = section ? [
-    { kind: 'step', id: 'colour', label: t('Colour'), icon: 'palette', step: {
-      title: t('Colour'),
-      render: (done) => <SectionColours section={section} onPicked={done} />,
-      palette: colourPickerSpec(section.color, (color) => act(setSectionStyle(section.id, { color }))),
-    } },
-    { kind: 'step', id: 'icon', label: t('Icon'), icon: 'image', step: {
-      title: t('Icon'),
-      render: (done, back) => (
-        <span data-hue={section.color ? hueFor(section.color) : undefined} className={section.color ? 'text-hue' : undefined}>
-          <IconPicker value={section.icon} onClose={back} onPick={(icon) => { act(setSectionStyle(section.id, { icon })); done() }} />
-        </span>
-      ),
-      palette: iconPickerSpec(section.icon, (icon) => act(setSectionStyle(section.id, { icon }))),
-    } },
-  ] : []
-  return [
-    { items: [{ kind: 'action', id: 'rename', label: t('Rename'), icon: 'pencil', shortcut: 'F2', onSelect: a.rename }, ...style, ...(a.flow ? [a.flow] : [])] },
-    { items: [
-      { kind: 'action', id: 'before', label: board ? t('Move left') : t('Move up'), icon: 'arrow-up', disabled: o.first, reason: t('Already first'), onSelect: () => a.move(-1) },
-      { kind: 'action', id: 'after', label: board ? t('Move right') : t('Move down'), icon: 'arrow-down', disabled: o.last, reason: t('Already last'), onSelect: () => a.move(1) },
-    ] },
-    { items: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
+  // Colour and icon (icons-and-section-style) in one step; a section may have no colour.
+  const appearance = section ? [appearanceItem({
+    colour: { value: section.color, none: true, pick: (color) => act(setSectionStyle(section.id, { color })) },
+    icon: { value: section.icon, pick: (icon) => act(setSectionStyle(section.id, { icon })) },
+  })] : []
+  return objectMenu({
+    head: [renameItem(a.rename, { key: o.keys }), ...appearance],
+    moves: moveItems(a.move, o, { board: o.layout === 'board', keys: o.keys }),
+    groups: a.flow ? [{ items: [a.flow] }] : [],
+    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
       title: t('Delete section “{name}”?', { name: title }),
-      body: o.count ? t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: o.count }) : t('It has no open tasks.'),
+      body: !o.count ? t('It has no open tasks.')
+        // An Inbox section's tasks stay in the Inbox (inbox-sections D2).
+        : section && !section.project_id ? t('{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}', { n: o.count })
+          : t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: o.count }),
       confirmLabel: t('Delete section'),
       onConfirm: a.remove,
-    } }] },
-  ]
-}
-
-/** The section colours: the project palette and "No colour". */
-function SectionColours({ section, onPicked }: { section: Section; onPicked: () => void }) {
-  const current = section.color ? hueFor(section.color) : null
-  const pick = (color: string | null) => { act(setSectionStyle(section.id, { color })); onPicked() }
-  return (
-    <div role="radiogroup" aria-label={t('Colour')} className="flex flex-wrap gap-1 px-1.5 py-1.5" data-section-colours>
-      <button type="button" role="radio" aria-checked={current === null} aria-label={t('No colour')} autoFocus={current === null}
-        className="touch-target inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        onClick={() => pick(null)}>
-        <span className={`block h-5 w-5 rounded-full border border-dashed border-default ${current === null ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''}`} />
-      </button>
-      {HUES.map((h) => (
-        <button key={h.name} type="button" role="radio" aria-checked={h.name === current} aria-label={t('Colour {name}', { name: hueName(h.name) })} autoFocus={h.name === current}
-          className="touch-target inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          onClick={() => pick(h.hex)}>
-          <span data-hue={h.name} className={`block h-5 w-5 rounded-full bg-hue-solid ${h.name === current ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''}`} />
-        </button>
-      ))}
-    </div>
-  )
+    } }],
+  })
 }
 
 /**
@@ -113,7 +78,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   last: boolean
   collapsed?: boolean
   onToggleCollapse?: () => void
-  onAdd?: () => void
+  onAdd?: MouseEventHandler<HTMLButtonElement>
   /** Completed tasks under the section; with no open task the header reads "n completed" and offers to show them. */
   completed?: number
   revealed?: boolean
@@ -137,9 +102,10 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   const mode = useMethodMode()
   const project = useProjects().find((p) => p.id === section?.project_id)
   const fold: ActionGroup[] = onFold ? [{ items: [{ kind: 'action', id: 'fold', label: t('Fold column'), icon: 'panel-left-close', shortcut: 'z', onSelect: onFold }] }] : []
-  const groups = [...fold, ...(section && editable ? sectionMenuGroups(title, { first, last, layout, count }, {
+  const groups = [...fold, ...(section && editable ? sectionMenuGroups(title, { first, last, layout, count, keys: true }, {
     section,
-    flow: sectionFlowItem(section, project, { mode, canEdit: editable }),
+    // An Inbox section has no project to follow, so no flow (inbox-sections D2).
+    flow: section.project_id ? sectionFlowItem(section, project, { mode, canEdit: editable }) : null,
     rename: startRename,
     move: (d) => reorderSection(section.id, d),
     remove: () => withUndoToast(deleteSectionUndoable(section.id)),
@@ -194,7 +160,8 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
 }
 
 export function SectionQuickAdd({ project, sectionId, sectionName, projects, labels, onClose }: {
-  project: Project
+  /** null: a section of the Inbox (inbox-sections D2). */
+  project: Project | null
   sectionId: string | null
   sectionName: string
   projects: Project[]
@@ -204,23 +171,23 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
   const root = useRef<HTMLDivElement>(null)
   const onAdd = async ({ project_id, ...rest }: QuickAddInput) => {
     // A #project typed in the line wins; the section only applies inside this project.
-    const target = project_id ?? project.id
+    const target = project_id ?? project?.id ?? null
     // Top or bottom of the section or column (add-position D3).
     const placement = await preferredPlacement()
     // A reusable list reopens or points at an item it has (reusable-lists D3).
-    const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === project.id ? sectionId : null })
+    const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null })
     if (!id) return
     // Out of sight in a long section or column: say where it went (add-position D5).
     const list = root.current?.closest<HTMLElement>('[data-list-page]')
     // Loaded with the first add: not needed on first load (web/bundle-budget.json).
-    if (target === project.id && list) void import('./task-list/announceAdded').then((m) => m.announceIfOutOfSight(id, { list: sectionName, placement, root: list, select: (x) => selectTask.request(x) })).catch(() => {}) // offline before it was cached: no announcement
+    if (target === (project?.id ?? null) && list) void import('./task-list/announceAdded').then((m) => m.announceIfOutOfSight(id, { list: sectionName, placement, root: list, select: (x) => selectTask.request(x) })).catch(() => {}) // offline before it was cached: no announcement
   }
   // A pasted list (paste-to-tasks D3): every line in this section unless it names a #project; one batch, one Undo.
   const onAddMany = async (inputs: QuickAddInput[]) => {
     const placement = await preferredPlacement()
     await addManyToList(inputs.map(({ project_id, ...rest }) => {
-      const target = project_id ?? project.id
-      return { ...rest, project_id: target, section_id: target === project.id ? sectionId : null }
+      const target = project_id ?? project?.id ?? null
+      return { ...rest, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null }
     }), async (fresh) => {
       const added = await addTasksUndoable(fresh, { placement })
       showBulkToast(added.label, added.undoId)
@@ -238,7 +205,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
       if (to?.closest?.('[data-overlay-root]')) return
       if (!e.currentTarget.contains(to) && !(e.target as HTMLInputElement).value) onClose()
     }}>
-      <QuickAdd onAdd={onAdd} onAddMany={onAddMany} reuseProjectId={isReusable(project) ? project.id : null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
+      <QuickAdd onAdd={onAdd} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
     </div>
   )
 }

@@ -4,10 +4,10 @@
 // tasks, groups, order, selection, drag and every write are the same; this file
 // draws it for a phone: the phone header, each list's own parts, the groups with the
 // phone row, the selection bar and the prompts. No add line: the add button adds.
-import { Suspense, useMemo } from 'react'
-import { lazy } from '../../lib/lazy'
+import { useEffect, useMemo } from 'react'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
-import type { Briefing } from '../../lib/briefing'
+import { takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
+import { withoutLate } from '../../lib/briefing'
 import { completedOpenKey, DONE_OPEN_KEY } from '../../lib/listGroups'
 import { LOGBOOK_PAGE } from '../../lib/logbook'
 import { canEditTasks, roleOf } from '../../lib/sharing'
@@ -39,20 +39,10 @@ import { BarProgressContext } from '../chrome'
 import { useDayClosed } from '../dayClosed'
 import { WeekStrip } from '../components/WeekStrip'
 
-const CompletedSearch = lazy(() => import('../../app/completed/CompletedBar').then((m) => ({ default: m.CompletedSearch })))
 
 const NO_DONE = new Map<string, never[]>()
 const earlierActions = (ids: readonly string[]) => <EarlierActions ids={ids} compact />
 
-/**
- * Today's briefing on a phone, without what the Late card says (phone-calm D4): the late facts go,
- * and a briefing that had nothing else to say goes with them.
- */
-function withoutLate(b: Briefing | null): Briefing | null {
-  if (b?.mode !== 'today' || !b.facts.some((f) => f.kind === 'late')) return b
-  const facts = b.facts.filter((f) => f.kind !== 'late')
-  return facts.length ? { ...b, facts } : null
-}
 
 export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRoute; userId?: string; userRole?: AccountRole; onMenu: () => void }) {
   const s = useListScreen(route, userId, userRole)
@@ -60,13 +50,27 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
     selection, ticked, contextIds, inline, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, rowMenu, ownOrder, manual, drag, own, hiddenDone, showCompleted,
     completedNarrowed, currentProject, currentLabel, currentPlace, phoneActions, agenda } = s
   const coarse = useMediaQuery('(pointer: coarse)')
+  // The native Today's Select (native-today-android D5): this list starts selection mode.
+  const selectAsk = useSelectRequest()
+  useEffect(() => { if (selectAsk?.view === route.view) { setSelectMode(true); takeSelectRequest() } }, [selectAsk, route.view, setSelectMode])
+  // A native list's Move to project (native-lists-android D4): the row's actions, opened into the picker.
+  const pickerAsk = useRowPickerRequest()
+  const { setSelectedId, ui: listUi } = s
+  useEffect(() => {
+    if (!pickerAsk) return
+    takeRowPickerRequest()
+    setSelectedId(pickerAsk.id)
+    listUi.openActions(pickerAsk.picker)
+  }, [pickerAsk, setSelectedId, listUi])
+  // A native list over this one steps aside while it selects (native-today-android D5).
+  useEffect(() => { reportSelecting(selectMode ? route.view : null); return () => reportSelecting(null) }, [selectMode, route.view])
   const renderRow = useRowRenderer({
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board: false, manual, ownOrder: !!ownOrder, dayOrderIds: s.dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode, selectMode, fieldColumns: false, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
-    timeColumn: false, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, actions: s.rowActions, ...useAddLines(rows, ui), edgeOf: s.edgeOf, cardNotes: s.cardNotes,
+    timeColumn: false, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.display?.hidden, actions: s.rowActions, ...useAddLines(rows, ui), edgeOf: s.edgeOf, cardNotes: s.cardNotes,
     inlineId: inline?.id ?? null, renderInline: s.renderInline, expandedId: null, swipe: useListSwipe(s.listRoot, coarse && selection.ticked.size === 0 && !selectMode, rows.length),
-    swipeEditTitle: false,
+    swipeEditTitle: true,
   })
 
   const isToday = route.view === 'today'
@@ -103,7 +107,6 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
             <ListHeader route={route} title={s.title} label={currentLabel} meta={s.meta} subtitle={s.methodSubtitle} briefing={isToday ? withoutLate(s.briefing) : s.briefing} briefBriefing actions={null} phone={phoneActions} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle} />
           )}
 
-          {route.view === 'completed' && <Suspense fallback={<div className="mb-3 h-9" />}><CompletedSearch value={m.completedQuery} onChange={m.setCompletedQuery} /></Suspense>}
           {route.view === 'today' && <TodayGlance listed={s.listedTasks} all={m.allTasks} late={late} today={today}
             onLate={() => s.listRoot.current?.querySelector('[data-group="earlier"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             onDone={!groups.some((g) => g.key === 'done') ? undefined : () => {
@@ -124,7 +127,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
           )}
           {rowMenu.element}{s.queryHost}
 
-          {route.view === 'project' && currentProject && <><ProjectNote project={currentProject} phone /><LinkedRefs kind="project" id={currentProject.id} folded /></>}
+          {route.view === 'project' && currentProject && <><ProjectNote project={currentProject} /><LinkedRefs kind="project" id={currentProject.id} folded /></>}
           {own.length === 0 && !upcomingCal.hasEvents && !taskGroups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0 && (m.duration || m.queryFilter?.query || completedNarrowed
             ? <FilteredEmpty onClear={() => { m.chooseDuration(null); m.queryFilter?.setQuery(''); m.setCompletedQuery(''); if (completedNarrowed) setCompletedDisplay({ projects: [] }) }} />
             // A briefing that says the day is done or clear already speaks for an empty Today (phone-ease D2).

@@ -3,8 +3,11 @@
     "dayMonthOrder": "MD",
     "dayWords": {
       "today": 0,
+      "tod": 0,
+      "tdy": 0,
       "tonight": 0,
       "tomorrow": 1,
+      "tmr": 1,
       "tmrw": 1,
       "day after tomorrow": 2
     },
@@ -1481,6 +1484,477 @@
     "ofWords": [],
     "atWords": [
       "o"
+    ],
+    "hourWords": [],
+    "am": [],
+    "pm": []
+  },
+  "ru": {
+    "dayMonthOrder": "DM",
+    "dayWords": {
+      "сегодня": 0,
+      "сегодня вечером": 0,
+      "завтра": 1,
+      "послезавтра": 2
+    },
+    "weekdays": [
+      [
+        "понедельник",
+        "пн",
+        "пн.",
+        "понедельника",
+        "понедельнику",
+        "понедельникам"
+      ],
+      [
+        "вторник",
+        "вт",
+        "вт.",
+        "вторника",
+        "вторнику",
+        "вторникам"
+      ],
+      [
+        "среда",
+        "ср",
+        "ср.",
+        "среду",
+        "среды",
+        "среде",
+        "средам"
+      ],
+      [
+        "четверг",
+        "чт",
+        "чт.",
+        "четверга",
+        "четвергу",
+        "четвергам"
+      ],
+      [
+        "пятница",
+        "пт",
+        "пт.",
+        "пятницу",
+        "пятницы",
+        "пятнице",
+        "пятницам"
+      ],
+      [
+        "суббота",
+        "сб",
+        "сб.",
+        "субботу",
+        "субботы",
+        "субботе",
+        "субботам"
+      ],
+      [
+        "воскресенье",
+        "вс",
+        "вс.",
+        "воскресенья",
+        "воскресенью",
+        "воскресеньям"
+      ]
+    ],
+    "months": [
+      {
+        "names": [
+          "январь",
+          "января",
+          "январе"
+        ],
+        "abbr": [
+          "янв",
+          "янв."
+        ]
+      },
+      {
+        "names": [
+          "февраль",
+          "февраля",
+          "феврале"
+        ],
+        "abbr": [
+          "фев",
+          "фев."
+        ]
+      },
+      {
+        "names": [
+          "март",
+          "марта",
+          "марте"
+        ],
+        "abbr": [
+          "мар",
+          "мар."
+        ]
+      },
+      {
+        "names": [
+          "апрель",
+          "апреля",
+          "апреле"
+        ],
+        "abbr": [
+          "апр",
+          "апр."
+        ]
+      },
+      {
+        "names": [
+          "маи",
+          "мая",
+          "мае"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "июнь",
+          "июня",
+          "июне"
+        ],
+        "abbr": [
+          "июн",
+          "июн."
+        ]
+      },
+      {
+        "names": [
+          "июль",
+          "июля",
+          "июле"
+        ],
+        "abbr": [
+          "июл",
+          "июл."
+        ]
+      },
+      {
+        "names": [
+          "август",
+          "августа",
+          "августе"
+        ],
+        "abbr": [
+          "авг",
+          "авг."
+        ]
+      },
+      {
+        "names": [
+          "сентябрь",
+          "сентября",
+          "сентябре"
+        ],
+        "abbr": [
+          "сен",
+          "сен.",
+          "сент",
+          "сент."
+        ]
+      },
+      {
+        "names": [
+          "октябрь",
+          "октября",
+          "октябре"
+        ],
+        "abbr": [
+          "окт",
+          "окт."
+        ]
+      },
+      {
+        "names": [
+          "ноябрь",
+          "ноября",
+          "ноябре"
+        ],
+        "abbr": [
+          "ноя",
+          "ноя."
+        ]
+      },
+      {
+        "names": [
+          "декабрь",
+          "декабря",
+          "декабре"
+        ],
+        "abbr": [
+          "дек",
+          "дек."
+        ]
+      }
+    ],
+    "units": {
+      "day": [
+        "день",
+        "дня",
+        "дни",
+        "днеи",
+        "дню"
+      ],
+      "week": [
+        "неделя",
+        "неделю",
+        "недели",
+        "недель",
+        "неделе"
+      ],
+      "month": [
+        "месяц",
+        "месяца",
+        "месяцы",
+        "месяцев",
+        "месяцу",
+        "месяце"
+      ]
+    },
+    "ofWords": [],
+    "atWords": [
+      "в",
+      "во"
+    ],
+    "hourWords": [
+      "час",
+      "часа",
+      "часов"
+    ],
+    "am": [
+      "утра"
+    ],
+    "pm": [
+      "дня",
+      "вечера"
+    ]
+  },
+  "lv": {
+    "dayMonthOrder": "DM",
+    "dayWords": {
+      "sodien": 0,
+      "sovakar": 0,
+      "rit": 1,
+      "parit": 2,
+      "aizparit": 3
+    },
+    "weekdays": [
+      [
+        "pirmdiena",
+        "pirmdien",
+        "pirmdiena",
+        "pirmdienas",
+        "pirmdienai",
+        "pirmdienu",
+        "pirmd."
+      ],
+      [
+        "otrdiena",
+        "otrdien",
+        "otrdiena",
+        "otrdienas",
+        "otrdienai",
+        "otrdienu",
+        "otrd."
+      ],
+      [
+        "tresdiena",
+        "tresdien",
+        "tresdiena",
+        "tresdienas",
+        "tresdienai",
+        "tresdienu",
+        "tresd."
+      ],
+      [
+        "ceturtdiena",
+        "ceturtdien",
+        "ceturtdiena",
+        "ceturtdienas",
+        "ceturtdienai",
+        "ceturtdienu",
+        "ceturtd."
+      ],
+      [
+        "piektdiena",
+        "piektdien",
+        "piektdiena",
+        "piektdienas",
+        "piektdienai",
+        "piektdienu",
+        "piektd."
+      ],
+      [
+        "sestdiena",
+        "sestdien",
+        "sestdiena",
+        "sestdienas",
+        "sestdienai",
+        "sestdienu",
+        "sestd."
+      ],
+      [
+        "svetdiena",
+        "svetdien",
+        "svetdiena",
+        "svetdienas",
+        "svetdienai",
+        "svetdienu",
+        "svetd."
+      ]
+    ],
+    "months": [
+      {
+        "names": [
+          "janvaris",
+          "janvari",
+          "janvara"
+        ],
+        "abbr": [
+          "janv"
+        ]
+      },
+      {
+        "names": [
+          "februaris",
+          "februari",
+          "februara"
+        ],
+        "abbr": [
+          "febr"
+        ]
+      },
+      {
+        "names": [
+          "marts",
+          "marta",
+          "marta"
+        ],
+        "abbr": [
+          "mar"
+        ]
+      },
+      {
+        "names": [
+          "aprilis",
+          "aprili",
+          "aprila"
+        ],
+        "abbr": [
+          "apr"
+        ]
+      },
+      {
+        "names": [
+          "maijs",
+          "maija",
+          "maija"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "junijs",
+          "junija",
+          "junija"
+        ],
+        "abbr": [
+          "jun"
+        ]
+      },
+      {
+        "names": [
+          "julijs",
+          "julija",
+          "julija"
+        ],
+        "abbr": [
+          "jul"
+        ]
+      },
+      {
+        "names": [
+          "augusts",
+          "augusta",
+          "augusta"
+        ],
+        "abbr": [
+          "aug"
+        ]
+      },
+      {
+        "names": [
+          "septembris",
+          "septembri",
+          "septembra"
+        ],
+        "abbr": [
+          "sept"
+        ]
+      },
+      {
+        "names": [
+          "oktobris",
+          "oktobri",
+          "oktobra"
+        ],
+        "abbr": [
+          "okt"
+        ]
+      },
+      {
+        "names": [
+          "novembris",
+          "novembri",
+          "novembra"
+        ],
+        "abbr": [
+          "nov"
+        ]
+      },
+      {
+        "names": [
+          "decembris",
+          "decembri",
+          "decembra"
+        ],
+        "abbr": [
+          "dec"
+        ]
+      }
+    ],
+    "units": {
+      "day": [
+        "diena",
+        "dienu",
+        "dienas",
+        "dienam"
+      ],
+      "week": [
+        "nedela",
+        "nedelu",
+        "nedelas",
+        "nedelam",
+        "nedela"
+      ],
+      "month": [
+        "menesis",
+        "menesi",
+        "menesa",
+        "menesus",
+        "menesiem",
+        "menesi"
+      ]
+    },
+    "ofWords": [],
+    "atWords": [
+      "plkst.",
+      "plkst",
+      "pulksten"
     ],
     "hourWords": [],
     "am": [],

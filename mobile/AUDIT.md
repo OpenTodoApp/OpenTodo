@@ -1,5 +1,7 @@
 # Mobile audit: why the apps feel like a website, and the plan
 
+2026-12-05. The plan is now [`native-surfaces`](../openspec/changes/native-surfaces/): the web app stays the only engine, and the apps draw a native frame and the everyday screens natively around it (`mobile/README.md`, "Architecture: one engine, native surfaces"). The findings and rounds below are the history that led there.
+
 2026-11-13. The Android and iOS apps are shells around the web app. The owner decided to keep that and make the shells feel native; the React Native app that was tried in `mobile/app` was removed on 2026-11-21.
 
 The audit read both shells and the web app on a phone. Paths are from the repository root.
@@ -100,13 +102,15 @@ Open:
 - Still open after the third round: display options are a button in the phone bar, so a very long project name is cut at about 24 characters; windowed lists; universal links; lock-screen widgets.
 - The iOS share extension still opens the app through the responder chain (`ShareViewController.swift:90`).
 - Back-to-close for overlays stays off on WebKit (`web/src/ui/overlay/useBackToClose.ts:20`).
-- Proposed, not on main: `tablet-shells` (hardware keyboards, window resizing) and `focus-live-activity`.
+- `tablet-shells` (hardware keyboards, window resizing) and `focus-live-activity` continue as steps of `native-surfaces`.
 
 A modern look (2026-11-27, `phone-modern-look`): the owner asked for the phone UI to look like a modern phone app, not only to work like one. The tab bar floats with the add button beside it, Today opens with tiles for done, up next and late, Upcoming with the week ahead, and the lists have a light behind their titles and rounder cards. Checked by the full CI run (every layout leg in Chromium and WebKit, French, German, safe area, end-to-end, accessibility, visual).
 
 Owner sign-off (2026-11-28): after testing the phone UI on a phone, the owner approved it ("Tutto bene, la approvo") and asked for 1.11.0 to be released with it. The device and system were not stated, so the device check below is not recorded as done for a named phone.
 
 ## Device check, after each step
+
+Every result names where it ran (rule of `native-surfaces`, "Device checks name the hardware"): the device and its system version, or the emulator or simulator and, for iOS, whether on a CI or a rented Mac. A row that cannot run says "not run" and why.
 
 Fresh install, then: a reminder set on another device fires with the app closed, after a force quit and after a reboot; Done from the notification completes the task; a download saves; Back and the back swipe go back; cold start shows no blank screen, online and offline.
 
@@ -115,3 +119,197 @@ Native feel (`mobile-native-feel`), on an iPhone and an Android phone:
 - A scroll that starts on a row does not flash it; a pressed circle dims alone (`press-feedback-delay`).
 - After taps, no row keeps a hover look and no control a focus ring; with VoiceOver and with TalkBack the focused control still shows its ring; an iPad keyboard's Tab shows it again (`touch-input-mode`).
 - A held task row and a held sidebar row rise before the menu or the drag, and settle when lifted early; with reduced motion only the tint shows; no glow or stretch at a list's end in the Android app (`row-lift-overscroll`).
+
+## Tester script (native-surfaces D12)
+
+The same testers, every round, on their own phone (and a tablet or watch where they have one). Each takes about 15 minutes.
+
+1. Add three tasks: one by quick add, one from a widget or the notification, one on the watch where there is one.
+2. Complete one from the list and one from the watch, then Undo one.
+3. Reorder two tasks in a project.
+4. Open a project, then a task, and go back to Today with the back gesture.
+5. Scroll a list of 200 tasks fast, then return to the top with one tap.
+6. Open Settings, change the theme, and come back.
+7. On a tablet: rotate it, use split view, and use a keyboard shortcut.
+
+Then rate 1 to 5: "feels made for this device" and "easy to use", and say in one sentence what you would show a friend. The plan succeeds when the median is at least 4.5 on both, on Android and iOS, and no tester names a native screen as "feels like a website".
+
+| Round | Date | Platform | Tester | Made for this device | Easy to use | What they would show | What felt like a website |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline (before phase 2) | | | | | | | |
+
+## Sweep 2026-12 (native-surfaces phase 0)
+
+Every open device run, owner review and on-phone check of the mobile changes, in one place, so one session with the phones closes them. Tick the task in its change when its row passes, and record the device here.
+
+What you need: the iPhone with the OpenTodo app from TestFlight (rows marked *app*; if TestFlight is not set up yet, `ios-distribution` 4.7 comes first) and Safari with the installed web app; an Android phone with the GitHub or Play build, and the other Android phone for the rows that ask for an older Android; a laptop signed in to the same account to make changes "elsewhere".
+
+### iPhone
+
+| Change · task | What to do | Needs | Time | Result · device |
+| --- | --- | --- | --- | --- |
+| `ios-shell` 9.1 | First run against your server over https; then a link to another site (opens Safari) and a server with a certificate the phone does not trust (refused, never bypassed) | app | 5 min | |
+| `ios-shell` 9.2 | A reminder fires with the app closed; Snooze and Dismiss from the notification; a tap opens the task | app | 5 min | |
+| `ios-shell` 9.3, 4.3, `ios-distribution` 3.4 | Share a link from Safari and two photos from Photos; once more before a server is set up | app | 5 min | |
+| `ios-shell` 9.4 | Today widget on the Home Screen; change a task on the laptop; the widget follows | app | 5 min | |
+| `ios-shell` 9.5, 5.2 | Face ID unlock of an encrypted account; then re-enrol Face ID: the passphrase is asked | app, encrypted test account | 5 min | |
+| `ios-shell` 9.6 | Background refresh: add a task on the laptop, leave the phone locked for an hour, check the widget | app | 1 h (waiting) | |
+| `apple-shortcuts` 2.6, 3.4 | Siri "Add task" locked and offline, Action Button, "What's on today"; lock-screen widgets locked and unlocked; Control Center control (only if those groups are built) | app | 10 min | |
+| `focus-live-activity` 2.7 | A Pomodoro with the phone locked, Pause from the lock screen, Dynamic Island, the stale "Session done", the app killed and reopened | app | 10 min | |
+| `ios-quick-look` 2.1 | Open an attached photo and a PDF; Save Image; the recovery key's save dialog | app | 5 min | |
+| `ios-web-location` 3.2 | With location allowed: does WebKit show its own prompt on a sign-in page's empty frame? Record the answer | app | 5 min | |
+| `phone-one-date-sheet` 3.2 | The date sheet in the iOS app | app | 3 min | |
+| `drag-edge-scroll` 1.4, `phone-board` 4.4 | Hold a task and a sidebar project and move them; hold a board card at the edge; the list scrolls, the board turns one column at a time | app and Safari | 5 min | |
+| `icon-quick-actions` 3.2 (iPhone half) | Each icon quick action from a running app and from a cold start | app | 5 min | |
+| `native-kit` 6.1 (on a phone) | The gallery is in debug builds only: on a phone it needs a debug APK over adb, or Xcode for the iPhone. The kit first reaches a phone in `native-today-android`, whose device check (3.2) covers it | `native-today-android` 3.2 |
+| `ios-unreachable-server` 1.3 | Needs an Xcode build: run on the rented Mac day, or on the TestFlight build if it carries the change | rented Mac or app | 10 min | |
+| `app-sso-system-browser` 2.3 | Sign-in with Google through the system browser, linking from Settings, an older server | app, server with Google sign-in | 10 min | |
+
+### Android
+
+| Change · task | What to do | Needs | Time | Result · device |
+| --- | --- | --- | --- | --- |
+| `android-project-widget` 2.3 | Two Project widgets, a project in each, switch one from its title, complete a task | phone | 5 min | |
+| `android-upcoming-calendar-widgets` 2.4 | Both widgets: scroll, tick online and offline, a repeating task, day and month taps with Calendar on and off, arrows, light and dark, resize | phone | 10 min | |
+| `android-urgent-alarms` 1.7 | Urgent on (Play and GitHub builds) on Android 14+ and on Android 12: the settings pages, the alarm locked, Done, Snooze, Dismiss | both phones | 15 min | |
+| `android-quick-add-notification` 3.2 | The quick-add notification on Android 13+ and on Android 8 to 12 | both phones | 10 min | |
+| `android-reveal-on-paint` 3.1 | Cold start shows the page at its first frame, no blank screen | phone | 3 min | |
+| `focus-live-activity` 3.5 | A session in the background, Pause from the notification, the session-end notification | phone | 5 min | |
+| `notification-action-retry` 2.3 | Server unreachable, Done on a repeating task's notification; once back, the occurrence completes once | phone | 10 min | |
+| `notification-done-after-sync` 1.3 | Complete today's occurrence on the web while the phone is offline, reconnect, Done on the next notification | phone, laptop | 10 min | |
+| `icon-quick-actions` 3.2 (Android half) | Each launcher shortcut from a running app and from a cold start | phone | 5 min | |
+| `app-sso-system-browser` 3.3 | Sign-in with Google through the browser tab, linking, closing the tab, the app killed while the tab is open | phone, server with Google sign-in | 10 min | |
+| `phone-ui-trial` 6.4 | Emulator API 34 and 37 with the switch: covered by the phone UI being the only UI since `phone-ui-only`; record as superseded if nothing differs | emulator or phone | 5 min | |
+
+### `native-chrome-android` 3.2: the frame (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, 384 dp wide, debug APK and server from the pull request's commits, four rounds on 2026-12-06 and 2026-12-07 (OpenTodoApp/OpenTodo#2609 comments 7464519825, 7471659036, 7478221076, 7479213998).
+
+| Row | Result · device |
+| --- | --- |
+| Tabs and counts | Pass: counts follow completions and tasks made on the server, live. OnePlus 6 |
+| Holds | Pass: holding Inbox opens quick add, the task lands in the Inbox. OnePlus 6 |
+| Minimising | Pass: labels drop and the add button hides while scrolling, back after. OnePlus 6 |
+| Push and back | Pass from round 3: pushes slide in painted (the first one after an update can be blank once, chunks not cached), every pop slides. OnePlus 6 |
+| Predictive back | Not run: needs Android 13+. Moves to `native-today-android` 3.2 |
+| Edge swipe on a page | Pass: goes back. At a root, system Back takes the edge under gesture navigation (design D2). OnePlus 6 |
+| Settings round trip | Pass. OnePlus 6 |
+| Switch on and off | Pass: applies at once both ways. OnePlus 6 |
+| Cold start | Pass from round 3: picture kept 6/6 and shown first 8/8, no "Inbox zero" 0/8. A 1–3 frame blink before the rows and the old build's picture after an update were fixed after round 3 (`109cb987`) and are confirmed in `native-today-android` 3.2. Launch 1.7–2.2 s: `native-today-android` 2.7 |
+| Locked account | Not run: no encrypted test account on the phone. Covered by `FrameTest.anEncryptedAccountKeepsNoPicture` on the CI emulator; device row moves to `native-today-android` 3.2 |
+| TalkBack on the tab bar | Accessibility tree checked (names with counts, `selected`, "Add task"); TalkBack itself not run. Moves to `native-today-android` 3.2 |
+| 200% font scale | Pass from round 3 with a clipped "g"; fixed with a 6 dp inset after it, confirmed in `native-today-android` 3.2. OnePlus 6 |
+| Second Android phone | Not run: one Android phone available. Moves to `native-today-android` 3.2 |
+
+### `native-today-android` 3.1 and 3.2: the native Today (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, WebView 158. Two rounds: a debug APK at `bb288f8d` on 2026-12-07 (OpenTodoApp/OpenTodo#2645 comment 7486627678), then a release APK (minified, baseline profile, compiled `speed-profile`) at `1794035d` on 2026-12-08 (comment 7511683008). One Android phone: the second one's rows are in the owner's table below.
+
+| Row | Result · device |
+| --- | --- |
+| Same as the web | Pass in round 2: Up next card, Done ring, Late card, Reschedule ▾, rows in rounded cards, both themes. The gaps it listed (the sun badge, repeat and subtask icons, Close the day, the line between rows, the ≡ colour) were fixed after it (`ef8501f3`). OnePlus 6 |
+| Complete by tap and swipe, Undo | Pass. OnePlus 6 |
+| Schedule by swipe | Pass: the page's date sheet opens. Behind it the web Today shows. OnePlus 6 |
+| Hold menu | Pass from round 2: above the tab bar, Back closes it. OnePlus 6 |
+| Reorder | Pass: the order holds after a sync, a relaunch and on the laptop. OnePlus 6 |
+| Reschedule on Earlier | Pass, on the server too. OnePlus 6 |
+| Repeating task | Pass: it leaves Today and comes back on its next date. OnePlus 6 |
+| Cards and tiles | Pass: Up next, Late and Close the day open their pages and Back returns. Done today and the briefing are not buttons, as on the web. OnePlus 6 |
+| Select (⋯) | Pass from round 2: above the tab bar, Back closes it. OnePlus 6 |
+| Live change from the laptop | Pass: gone within 3 s, no reload. OnePlus 6 |
+| Pull to sync | Pass. OnePlus 6 |
+| Cold start | Pass in round 2. With Today as the start view and a kept Today: `am start -W` median **233 ms** (226–238). With native screens off: 401 ms, and a blank page before Today. Today with its rows is the first screen 5/5. With Inbox as the start view: 176 ms, Inbox first 5/5. Two faults it found were fixed after it (`eaad7bca`): a Today visited just after choosing it as the start view kept no picture, and a changed start view, or the next day, still drew the old Today. Round 1 (debug APK): 1832 ms. OnePlus 6 |
+| Scrolling 200 rows | Native steadier than the web: 3.4–4.1 % janky, p90 14 ms, p99 18–20 ms. Web: 5–37 % janky, p99 23–28 ms. About 40 of 1280 frames are still over 16 ms. OnePlus 6 |
+| 200% font scale | Pass: the tiles stack, whole; "Upcoming" whole. OnePlus 6 |
+| Reduced motion | Pass: the row doesn't follow the finger and a full swipe acts on release. The setting is read at start. OnePlus 6 |
+| Offline, TalkBack, locked account, predictive back, second phone | Not run here: in the owner's table below |
+
+### `native-lists-android` 3.1 and 3.2: the native lists (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, release APK (minified, baseline profile, compiled `speed-profile`) at `f56fc13`, on 2026-12-08 (OpenTodoApp/OpenTodo#2695 comment 7518098387). The account is the seeded one, plus: an Inbox of 203 tasks; a List-layout project of 200 tasks in two sections, with 5 completed tasks and a note; a label on 28 tasks. Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+
+| Row | Result · device |
+| --- | --- |
+| Side by side with the web | Pass: same tasks, order and headings in all four lists. The rows of a project and a label named their own project and label (fixed: left out, as the web leaves them out). Upcoming's briefing line was missing (fixed: the header's lead line). The web's Inbox Process button, the subtasks' fold chevron, a project's colour dot, "% done" and its sections' "+" are web-only for now (design, Open questions). OnePlus 6 |
+| Complete and schedule | Pass: swipe right completes, Undo reopens it on the server; swipe left opens the date sheet. OnePlus 6 |
+| Move to project | Pass: the hold menu has Move to project, the web picker opens over the list, and the move is reviewed first (bulk-edit D6, as on the web) and then applied with an Undo toast. Undo itself was not reached in time. OnePlus 6 |
+| Fold a project section | Pass on the phone, natively and in the web list. A fold is this device's state in the web list too (`setSectionCollapsed`), so the laptop keeps its own: the spec said otherwise and was corrected. OnePlus 6 |
+| Upcoming's week | Pass: dots match, empty days are disabled, a tap scrolls to the day. A tap on a calm later day left it folded (fixed: it opens). No calendar subscription on the account: events checked by `ListsUiTest` only. OnePlus 6 |
+| A project's completed tasks and note | Pass: "Completed" folded, unfolds; the note card opens the project's page. OnePlus 6 |
+| Board and back | Pass: the web board shows; List again is native. OnePlus 6 |
+| Switching lists | Pass by tab: the rows are there in the first frame both ways. By the drawer: the web project page showed for a moment before the native one (fixed: the canvas waits up to 400 ms for the first view), and the list behind the drawer's scrim is the web one while the drawer is open (the drawer is the page's). OnePlus 6 |
+| Cold start on a project | Fail, 1 of 5 (fixed): under Last used, the launch's Inbox at the root reached the frame before the start view opened the project, and the frame forgot the kept list. The root's `navigated` now waits for the start view. First launch drew the rows in 261 ms. OnePlus 6 |
+| 200% font | Pass, readable. The week's weekdays were cut (fixed: the pills grow to 130%, their names and the headings in full). The tab bar's "Upcoming" shrinks below the others (the frame's, `native-chrome-android`). OnePlus 6 |
+| TalkBack | From the accessibility tree: the pills read "Thu 10, 3 tasks", empty days disabled. A section heading was plain text (fixed: a button read "Thursday, Dec 10, 3 open tasks" with expand and collapse). TalkBack itself not run. OnePlus 6 |
+| Upgrade over an older build | Once, after `install -r` over the native Today's build, the Inbox stayed the web list across launches; a clean install draws it natively. Not reproduced; watched in the owner's use. OnePlus 6 |
+
+### `native-quick-add` 3.1 and 3.2: the native quick add (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, Gboard 18.6, gesture navigation, release APK (minified, baseline profile, compiled `speed-profile`) at `d7daf19e`, server from the same commit, on 2026-12-08 (OpenTodoApp/OpenTodo#2702 comment 7525061320). Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+
+| Row | Result · device |
+| --- | --- |
+| Ten lines, native and web | Pass: same chips and the same task on the server for each pair. `Read Friday notes` with Friday dismissed differs only through More options (below). Shared by both sheets, so not this change's: "9" after "tomorrow" is not read as a time, "on the 1st" stays in a repeat's title, "next week" is Sunday. OnePlus 6 |
+| Offline add | Pass: shown in the Inbox at once, on the server about 8 s after going back online. OnePlus 6 |
+| Undo | Pass: the toast's Undo removes the task. A second add's toast kept the first one's time and went early (fixed: each toast has its own five seconds). OnePlus 6 |
+| Tools | Pass: Date (with No date on a dated line), Priority and Project in place of their token, Label at the end; each followed by its chip. OnePlus 6 |
+| Dismissing a chip | Pass: the words stay, the tint goes, the dashed dates come back, the task has no date. OnePlus 6 |
+| Paste of three lines | Pass: "3 tasks added", one Undo removes all three. OnePlus 6 |
+| More options | Fail (fixed): the web sheet opened with the line but read a dismissed date again. The intent's dismissed parts now go to the web sheet with the line. Nothing is added by More options itself. OnePlus 6 |
+| Notes' add button | Pass: a web note. TalkBack names the frame's button "Add task" in Notes too (the frame's word, `native-chrome-android`). OnePlus 6 |
+| Inbox hold | Pass: the native Inbox with the sheet open and the keyboard up. OnePlus 6 |
+| Back, gesture, edge swipe | Pass: the keyboard first, then a tool's list, then the sheet; the page under it stays. OnePlus 6 |
+| TalkBack | From the accessibility tree: the field, "Project: Home" with its dismiss, the tool names, the dashed dates left out. The field kept its placeholder as its name with text in it (fixed: only while empty). TalkBack itself not run. OnePlus 6 |
+| 200% font | Fail (fixed): the words "More options" pushed send off the right edge. More options is now an icon like the tools, so the row keeps its width at any font size. Dashed pills touched their text (fixed: 4 dp inside). OnePlus 6 |
+| Hardware Enter | A hardware Enter put a new line in the field (fixed: Enter sends, Shift+Enter is a new line). OnePlus 6 |
+| Look | The chips had no field icons and a miss was a red pill where the web sheet's is a neutral dashed one (fixed: the web sheet's icons and dashed miss). The web sheet's one tint per kind and its dashed Project and Label chips are web-only for now. OnePlus 6 |
+| Encrypted, locked account | Not run: the test account is not encrypted. `FrameTest` covers a locked answer opening the web sheet. |
+| + right after the web sheet closed | Once, a + about 1.5 s after closing the web sheet opened the web sheet again; not reproduced in two more tries. Watched in the owner's use. OnePlus 6 |
+
+### `native-lists-polish` 3.1: the lists' and the sheet's polish (OnePlus 6)
+
+OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from the same commit, on 2026-12-09. The account is the seeded one, plus an Inbox of 217 tasks and the projects "Prova nativa", "Altro" and "Casa". Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+
+| Row | Result · device |
+| --- | --- |
+| Inbox's Process | Pass: Process beside •••, the triage opens. After the activity was recreated (a text-size change, sometimes a cold start) the Inbox stayed the web list, on every tab switch (fixed: the shell sends its subscriptions again on each `ready`, which the page also says once its tasks load; the web app answered the Inbox's "subscription id in use" and the list took the failure for an older server. A subscription sent again now starts over, on both shells. This was also the "Upgrade over an older build" row of `native-lists-android`). The icon-only Process at 200% and an empty Inbox were not reached. OnePlus 6 |
+| Subtask fold | Pass: folds and opens at once; the web list in the app shows the same fold. The laptop's browser keeps its own, as for sections: a fold is this device's state on the web too. OnePlus 6 |
+| Project's dot and line | Pass: the dot in the project's colour and "17% done". Members not reached (one user). OnePlus 6 |
+| Section's "+" | Pass: the task lands in the section; `#Altro` lands in Altro with no section; the green + adds with no section. OnePlus 6 |
+| Display options and layouts | Pass: Display options changes the native list; Board, Timeline and Calendar change the layout in the app. The laptop keeps its own layout, as the web does (`saveViewMode`, this device's). OnePlus 6 |
+| Tab bar at 200% | Pass: four labels of one size, none cut. OnePlus 6 |
+| Tint and placeholders | Pass with "tomorrow": date violet, priority orange, project slate, in light and dark; dashed Project and Label open their tools. "domani" stays plain: the account's quick-add languages are English only. OnePlus 6 |
+| Frames per keystroke | 91 frames for 21 keys typed by `adb shell input` (about 4.3, as before), 64 janky with High input latency on all 91. `gfxinfo` counts the window's frames, the cursor's blink and adb's input included, not the field's redraws, so it does not measure D8; `QuickAddSurfaceTest` checks that an unchanged answer writes nothing. OnePlus 6 |
+| Opening and sending | Pass: the green button sends (on the server). The sheet sat at the bottom for two frames before the keyboard came, then jumped (fixed: the sheet shows with the keyboard, or after 250 ms without one). OnePlus 6 |
+| The launch's picture | Once, after an ignored "Reload to update" and a forced restart, the launch's picture of the Inbox stayed over the page for minutes while the app moved underneath (the bar worked, the page took no touch); back from the background it was gone. Not reproduced on a second cold start (fixed as far as the frame can tell: the picture's 6 s limit no longer runs on the page's view, waiting for the web view to draw gives up after 1 s, and a page on another screen than the picture ends it). OnePlus 6 |
+| First tap | Twice, the first tap after a project opened did nothing (the chevron, a section's "+"). Not yet reproduced; watched in the next round. OnePlus 6 |
+
+### Both phones (the apps and the installed web app)
+
+| Change · task | What to do | Needs | Time | Result · device |
+| --- | --- | --- | --- | --- |
+| `phone-ui-trial` 7.1 | Scroll Today, the task page transition both ways, a sheet with the keyboard open, system Back over a sheet | iPhone, Android | 10 min | |
+| `phone-lists` 7.4 | Every list: open, complete, Undo, swipe, hold menu, drag, select, add, the menu; no console error | iPhone, Android | 20 min | |
+| `phone-timeline` 3.3 | A tap on a bar, a bar's ends by finger, the grid under a held bar (apps and Safari) | iPhone, Android | 5 min | |
+| `phone-control-facts` 2.3 | The six controls read with a finger | either | 5 min | |
+| `formatting-row-pressed` 2.1 | Bold and Checklist show as pressed; the screen reader reads Bold as on | either | 5 min | |
+| `first-copy-skeleton` 1.3 | Sign in on a fresh device to a large account: loading rows, then the tasks, never an empty screen | either | 5 min | |
+| `task-completion-sound` 3.2 (device half) | The completion sound in Normal and Silent (iPhone), Normal, Silent and Vibrate (Android), with music playing | iPhone, Android | 5 min | |
+
+### Owner reviews (on a phone, no checklist)
+
+| Change · task | What to look at | Time | Findings |
+| --- | --- | --- | --- |
+| `phone-calendar` 6.1 | Week, Month and Day on a phone | 10 min | |
+| `phone-triage` 6.1 | Process the Inbox on a phone | 10 min | |
+| `phone-split-planning` 4.1 | Plan an Inbox into a day by tapping and by dragging, on the iPhone and on Android | 10 min | |
+| `phone-delight` 4.4 | The screenshots of each item at 390 px in both themes | 5 min | |
+| `native-today-android` 3.2 and 3.3 | Use the native Today for three days (the owner and two testers), and once each: airplane mode, complete two tasks, back online; TalkBack over the rows, tiles and tab bar; a locked encrypted account (no rows, no kept Today); predictive back on Android 13+; the second Android phone | three days | |
+| `native-kit` 6.1 | The two kit contact sheets (`contact-sheet.png` in the `kit-gallery-android` and `kit-gallery-ios` artifacts of the pull request's CI run): does each part look like the web app's, in both themes and at the largest text | 5 min | 2026-12-05, on the two contact sheets of CI run 47566730068: "mi sembra tutto ok" |
+
+### Not run: no hardware yet
+
+| Change · task | Needs | Runs in |
+| --- | --- | --- |
+| `tablet-shells` 3.2 | iPad with a keyboard, Android tablet or foldable | `tablet-shells` (phases 4 and 5): emulator and iPad simulator, recorded as such |
+| `ios-unreachable-server` 1.3, `task-completion-sound` 3.2 (Xcode half) | a Mac with Xcode | the first rented Mac day (phase 5) |

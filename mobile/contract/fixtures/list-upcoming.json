@@ -1,0 +1,64 @@
+{
+  "description": "The list view (native-lists-android D1): Upcoming: tomorrow with two tasks and an event, the third day with one; the week counts them.",
+  "view": "list",
+  "data": "{\"view\":\"list\",\"title\":\"Upcoming\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\"},\"native\":true,\"menu\":[{\"id\":\"select\",\"label\":\"Select\",\"icon\":\"check-square\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"select\",\"view\":\"upcoming\"}}],\"tiles\":[],\"cards\":[],\"sections\":[{\"id\":\"2026-10-23\",\"rows\":[{\"id\":\"call\",\"title\":\"Call the plumber ☎\",\"done\":false,\"priority\":1,\"facts\":[{\"kind\":\"due\",\"text\":\"Today 09:30\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"call\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"call\"],\"sheet\":\"date\"}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":3}},{\"id\":\"priority:4\",\"label\":\"No priority\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":4}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"call\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"call\"]}}],\"route\":\"/task/call\",\"a11y\":\"Call the plumber ☎, Today 09:30, Priority 1\"},{\"id\":\"plain\",\"title\":\"Water the plants\",\"done\":false,\"priority\":4,\"facts\":[{\"kind\":\"due\",\"text\":\"Today\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"plain\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"date\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":1}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":3}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"plain\"]}}],\"route\":\"/task/plain\",\"a11y\":\"Water the plants, Today\"}],\"reorderable\":false,\"title\":\"Tomorrow\",\"count\":2,\"a11y\":\"Tomorrow, 2 open tasks\",\"events\":[{\"title\":\"Dentist\",\"when\":\"09:00–10:00\"}]},{\"id\":\"2026-10-25\",\"rows\":[{\"id\":\"late\",\"title\":\"Überweisung «Miete»\",\"done\":false,\"priority\":2,\"facts\":[{\"kind\":\"due\",\"text\":\"Oct 20\",\"tone\":\"danger\"},{\"kind\":\"subtasks\",\"text\":\"1/2\"},{\"kind\":\"project\",\"text\":\"Zuhause\",\"color\":\"#64748b\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"late\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"late\"],\"sheet\":\"date\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":1}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":3}},{\"id\":\"priority:4\",\"label\":\"No priority\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":4}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"late\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"late\"]}}],\"route\":\"/task/late\",\"a11y\":\"Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2\"}],\"reorderable\":false,\"title\":\"Sunday 25 October\",\"count\":1,\"a11y\":\"Sunday 25 October, 1 open task\"}],\"strip\":[{\"id\":\"2026-10-23\",\"label\":\"Fri\",\"day\":\"23\",\"count\":2,\"a11y\":\"Fri 23, 2 tasks\"},{\"id\":\"2026-10-24\",\"label\":\"Sat\",\"day\":\"24\",\"count\":0,\"a11y\":\"Sat 24\"},{\"id\":\"2026-10-25\",\"label\":\"Sun\",\"day\":\"25\",\"count\":1,\"a11y\":\"Sun 25, 1 task\"},{\"id\":\"2026-10-26\",\"label\":\"Mon\",\"day\":\"26\",\"count\":0,\"a11y\":\"Mon 26\"},{\"id\":\"2026-10-27\",\"label\":\"Tue\",\"day\":\"27\",\"count\":0,\"a11y\":\"Tue 27\"},{\"id\":\"2026-10-28\",\"label\":\"Wed\",\"day\":\"28\",\"count\":0,\"a11y\":\"Wed 28\"},{\"id\":\"2026-10-29\",\"label\":\"Thu\",\"day\":\"29\",\"count\":0,\"a11y\":\"Thu 29\"}],\"locked\":false}",
+  "expect": {
+    "native": true,
+    "hue": null,
+    "strip": [
+      {
+        "id": "2026-10-23",
+        "count": 2
+      },
+      {
+        "id": "2026-10-24",
+        "count": 0
+      },
+      {
+        "id": "2026-10-25",
+        "count": 1
+      },
+      {
+        "id": "2026-10-26",
+        "count": 0
+      },
+      {
+        "id": "2026-10-27",
+        "count": 0
+      },
+      {
+        "id": "2026-10-28",
+        "count": 0
+      },
+      {
+        "id": "2026-10-29",
+        "count": 0
+      }
+    ],
+    "cards": [],
+    "sections": [
+      {
+        "id": "2026-10-23",
+        "title": "Tomorrow",
+        "rows": 2,
+        "folded": false,
+        "events": 1,
+        "add": null
+      },
+      {
+        "id": "2026-10-25",
+        "title": "Sunday 25 October",
+        "rows": 1,
+        "folded": false,
+        "events": 0,
+        "add": null
+      }
+    ],
+    "primary": null,
+    "mark": null,
+    "menu": [
+      "select"
+    ],
+    "folds": []
+  }
+}

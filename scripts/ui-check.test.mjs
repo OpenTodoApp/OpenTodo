@@ -177,9 +177,10 @@ test('every UI check opens stories with the a11y addon in manual mode, so axe ru
 
 test('every UI check measures a story once it has settled (waitForStory)', async () => {
   const { readdirSync, readFileSync } = await import('node:fs')
-  // Every check that opens stories: all but the server, the baselines tool and the config.
+  // Every check that opens stories: all but the server, the baselines tool, the config and the
+  // helpers and tests that open none.
   const dir = new URL('./ui-check/', import.meta.url)
-  const checks = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && !['serve.mjs', 'serve-cli.mjs', 'baselines.mjs', 'playwright.config.ts'].includes(f))
+  const checks = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && !['serve.mjs', 'serve-cli.mjs', 'baselines.mjs', 'playwright.config.ts', 'exempt.mjs', 'exempt.test.mjs'].includes(f))
   assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'edge-toggle.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
   for (const f of checks) {
     const src = readFileSync(new URL(f, dir), 'utf8')

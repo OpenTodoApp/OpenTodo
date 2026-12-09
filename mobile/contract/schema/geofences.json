@@ -1,0 +1,94 @@
+{
+  "description": "Location reminders watched by the shell (location-reminders D3).",
+  "$defs": {
+    "ShellGeofenceTrigger": {
+      "description": "When a location reminder fires: on entering the circle or on leaving it.",
+      "type": "string",
+      "enum": [
+        "arrive",
+        "leave"
+      ],
+      "x-since": 0
+    },
+    "ShellGeofence": {
+      "description": "One location reminder handed to the shell: the circle to watch and the direction. The title only under the include-titles rule and never for an encrypted account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "taskId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "radius": {
+          "type": "number",
+          "description": "Metres, 100 to 5,000."
+        },
+        "on": {
+          "$ref": "#/$defs/ShellGeofenceTrigger"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "taskId",
+        "lat",
+        "lon",
+        "radius",
+        "on"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellGeofencePayload": {
+      "description": "The argument of `scheduleGeofences`: every armed location reminder, at most 100, sorted by id.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "ask": {
+          "const": true,
+          "description": "Set only when the user turns \"Location reminders on this phone\" on: a shell with a screen asks for the missing location permission (fine, then background) even when `regions` is empty. Without it the shell never asks."
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellGeofence"
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "version",
+        "regions"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellLocationPermission": {
+      "description": "The answer of `scheduleGeofences`: whether the shell may watch the regions in the background.",
+      "type": "string",
+      "enum": [
+        "granted",
+        "foreground-only",
+        "denied",
+        "unavailable"
+      ],
+      "x-since": 0
+    }
+  },
+  "x-methods": {
+    "scheduleGeofences": "ShellGeofencePayload"
+  }
+}

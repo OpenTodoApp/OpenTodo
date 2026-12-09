@@ -42,17 +42,13 @@ export async function serveStatic(root) {
 export const storyPath = (id, globals) => `/iframe.html?id=${id}&viewMode=story&globals=${globals};a11y.manual:!true`
 
 /**
- * Stories that need a fresh load for each theme: an in-place theme change (`restyle`)
- * renders them differently. One line each, with the reason. Add a story here when it
- * reads theme values once at mount, or changes itself by script when it mounts.
+ * The stories that need a fresh load for each theme: those tagged `reload-per-theme` in
+ * their story file, with the reason in a comment there. An in-place theme change (`restyle`)
+ * renders them differently. Read from the built index, so no list outside the story names them.
  */
-export const RELOAD = new Set([
-  'screens-task-list--inbox-split-selected', // the selected task in the split differs after an in-place theme change
-  'screens-task-list--project-side-panel-selected', // the selected task in the side panel differs after an in-place theme change
-  'screens-right-to-left--project-side-panel', // the same story right to left
-  'foundations-colours--default', // reads the token values it lists when it mounts
-  'screens-expanded-row--today-expanded', // expands its row once, by script, when it mounts
-])
+export const reloadIds = (entries) => new Set(
+  Object.values(entries).filter((e) => e.type === 'story' && e.tags?.includes('reload-per-theme')).map((e) => e.id),
+)
 
 /**
  * Changes the theme global of a loaded story in place, half the loads of a load per theme.
@@ -229,10 +225,14 @@ export const visualStoryIds = (entries) => Object.values(entries).filter((e) => 
  */
 export const visualWidths = (entry) => (entry?.tags?.includes('desktop-only') ? [1280] : [375, 1280])
 
+/** The workbench index's entries, every story and docs page with its tags. */
+export async function indexEntries(root) {
+  return JSON.parse(await readFile(join(root, 'index.json'), 'utf8')).entries
+}
+
 /** Story entries from the workbench index (docs pages are skipped). */
 export async function storyIds(root) {
-  const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8'))
-  return Object.values(index.entries).filter((e) => e.type === 'story').map((e) => e.id)
+  return Object.values(await indexEntries(root)).filter((e) => e.type === 'story').map((e) => e.id)
 }
 
 /** Playwright from the repo, or a global install (as scripts/e2e-layout.mjs does). */

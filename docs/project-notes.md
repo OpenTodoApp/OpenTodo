@@ -15,7 +15,7 @@ Every project can have a note at the top: the goal, the links you keep looking u
 
 ## Add or edit the note
 
-- Select **Add a note** under the quick add, click the note itself, or press <kbd>Shift</kbd>+<kbd>P</kbd> anywhere in the project while no text field has focus.
+- Choose **Add a note** in the **Project** menu, click the note itself, or press <kbd>Shift</kbd>+<kbd>P</kbd> anywhere in the project while no text field has focus.
 - The note opens in place, in the same editor as task notes: start a line with `- ` for a bullet list, `[ ] ` for a checklist or `# ` for a heading, press <kbd>Ctrl</kbd>+<kbd>B</kbd> for bold or <kbd>Ctrl</kbd>+<kbd>K</kbd> for a link (<kbd>⌘</kbd> on a Mac). See [Notes, subtasks and dependencies](notes-and-subtasks.md#write-notes).
 - To finish, press <kbd>Esc</kbd> or select **Done**. The note is saved on this device as you type, offline too, and is sent to your other devices when you pause for a few seconds or leave it.
 
@@ -23,7 +23,7 @@ A note with headings and check items is shown with those headings and boxes at r
 
 ## Who can edit it
 
-In a project of your own, you. In a shared project, the owner, admins and editors can edit the note; viewers read it. When the note is empty, people who may edit see the quiet **Add a note** line and viewers see nothing. The roles are explained in [Roles and assignments](roles-and-assignments.md#choose-a-role).
+In a project of your own, you. In a shared project, the owner, admins and editors can edit the note; viewers read it. When the note is empty, nothing shows above the tasks: people who may edit find **Add a note** in the **Project** menu, and viewers see nothing. The roles are explained in [Roles and assignments](roles-and-assignments.md#choose-a-role).
 
 Two people can edit the note at the same time, also offline, and both sets of changes are kept, as with task notes. Another member's change appears while you type without moving your cursor.
 

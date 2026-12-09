@@ -76,7 +76,7 @@ func init() {
 			object([]string{"items"}, map[string]any{
 				"items":             map[string]any{"type": "array", "minItems": 1, "maxItems": PerCall, "items": item},
 				"client_request_id": requestIDProp,
-			}), false, false, []string{"title", "description", "origin_url", "origin", "location", "habit_tiny", "habit_anchor", "habit_unit"}, true)
+			}), false, false, []string{"title", "description", "origin_url", "origin", "location", "habit_tiny", "habit_anchor", "habit_unit", "billing_text"}, true)
 	}, plan: (*Registry).planCreateTasks})
 
 	register(tool{def: func(c Caller) Definition {
@@ -99,11 +99,11 @@ func init() {
 			props["origin_url"] = originURLClearProp
 			desc = fmt.Sprintf("Change the title, description, priority, labels, estimate, recurrence, deadline, start (a date or someday), evening, span, day part, energy, how its subtasks flow, time sector, blockers, location, the assignee, the people who take turns, origin or custom field values of up to %d tasks", PerCall)
 		}
-		desc += ". Every field is written as sent: parking with start someday keeps the due date. Use schedule_tasks for due dates, move_tasks for projects and complete_tasks to complete." + linkHowTo
+		desc += ". Every field is written as sent: parking with start someday keeps the due date. Use schedule_tasks for due dates, move_tasks for projects and complete_tasks to complete. A desk request's title, description and status are not changed here: its requester sees them." + linkHowTo
 		return writeDef("update_tasks", "Update tasks", desc,
 			object([]string{"updates"}, map[string]any{
 				"updates": map[string]any{"type": "array", "minItems": 1, "maxItems": PerCall, "items": object([]string{"id"}, props)},
-			}), true, true, []string{"title", "description", "origin_url", "origin", "location", "habit_tiny", "habit_anchor", "habit_unit"}, false)
+			}), true, true, []string{"title", "description", "origin_url", "origin", "location", "habit_tiny", "habit_anchor", "habit_unit", "billing_text"}, false)
 	}, plan: (*Registry).planUpdateTasks})
 
 	register(tool{def: func(Caller) Definition {
@@ -164,7 +164,7 @@ func init() {
 
 	register(tool{def: func(Caller) Definition {
 		return writeDef("add_comment", "Add a comment",
-			"Add a comment to a task, optionally as a reply. Comments written by an assistant never notify anyone, @mentions included.",
+			"Add a comment to a task, optionally as a reply. Comments written by an assistant never notify anyone, @mentions included. On a desk request the comment is an internal note: the requester never sees it.",
 			object([]string{"task_id", "body"}, map[string]any{
 				"task_id":   map[string]any{"type": "string", "description": "Task id."},
 				"body":      map[string]any{"type": "string", "minLength": 1, "maxLength": 10000, "description": "Comment text (Markdown)."},

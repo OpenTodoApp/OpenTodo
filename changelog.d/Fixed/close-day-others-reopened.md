@@ -1,1 +1,0 @@
-- **Close the day no longer offers to move someone else's task you unticked.** A task assigned to another member that you completed today and then unticked on the first step showed up in What moves, although Today leaves it out. It now stays as it is.

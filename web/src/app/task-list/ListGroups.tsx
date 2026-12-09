@@ -4,21 +4,22 @@
 import { type CSSProperties, Fragment, isValidElement, Suspense, type ReactElement, type ReactNode, use, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { t, useLanguageVersion } from '../../lib/i18n'
-import { BLOCKED_OPEN_KEY, earlierCollapsed, flatRow, SUB_PROJECTS, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
+import { BLOCKED_OPEN_KEY, flatRow, SUB_PROJECTS, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
 import type { DropAt } from '../listDrop'
 import { memberName } from '../../lib/sharing'
 import type { Progress } from '../../lib/subtasks'
 import type { HabitStats } from '../../lib/habits'
 import type { RowLayout } from '../../lib/rowLayout'
-import type { FieldDef, Label, Membership, Project, Task } from '../../lib/types'
-import { Button, GroupBarContext, ListGroupHeader, type HueName } from '../../ui'
-import { projectHue } from '../projectHue'
+import type { FieldDef, Label, Membership, Project, RowProperty, Task } from '../../lib/types'
+import { Button, DESKTOP_HEADER_QUERY, GroupBarContext, ListGroupHeader, useMediaQuery, type HueName } from '../../ui'
 
 // Upcoming's projected rows load with their switch (series-occurrences D4).
 const ProjectedGroupRows = lazy(() => import('./ProjectedGroupRows'))
 import { logWinRequest } from '../signals'
 import { sectionTarget, type BoardColumn } from '../BoardView'
-import { groupKey, setGroupCollapsed } from '../collapsedGroups'
+import { requestQuickAddSheet } from '../QuickAddSheet'
+import { groupKey } from '../collapsedGroups'
+import { groupFold, summaryOpenKey } from './groupFold'
 import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
 import { SectionHeader, SectionQuickAdd } from '../Sections'
 import { SubProjectsGroup, subProjectLead } from '../SubProjects'
@@ -77,6 +78,8 @@ export interface RowContext {
   slotsOff?: string
   /** A project's or label's own row layout (row-layouts); absent follows the account's. */
   rowLayout?: RowLayout
+  /** Show on rows (GitHub issue #2263): the properties the page's display options leave out. */
+  hidden?: readonly RowProperty[]
   actions: RowActions
   addingUnder: string | null
   /** The open "Add task below" line (add-below): its row, its depth and the row it follows (the last of the row's subtree). */
@@ -188,7 +191,6 @@ export function rowRenderer(c: RowContext): RenderRow {
             ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
           assignedToMe={!!c.userId && r.task.assignee_id === c.userId}
           showProject={c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project}
-          source={c.view === 'inbox' && r.depth === 0 && !c.board}
           logbook={c.view === 'completed'}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}
@@ -202,6 +204,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           timeColumn={c.timeColumn}
           slotsOff={c.slotsOff}
           layout={c.rowLayout}
+          hidden={c.hidden}
           draggable={!ghost && !editing && (!r.contextual || !!c.ownOrder) && ((c.view === 'label' && c.ownOrder) || !!c.dayOrderIds?.has(r.task.id) || !c.isReadOnly(r.task))}
           reorderable={!r.contextual && !ghost && c.manual && ((c.view !== 'today' && c.view !== 'upcoming') || !!c.dayOrderIds?.has(r.task.id) || (!!r.implied?.project && !c.isReadOnly(r.task)))}
           collapsible={tree}
@@ -486,9 +489,11 @@ export function GroupedList(p: GroupedListProps) {
   // whose every task has a section, as after an import), so its slot is not assumed (GitHub issue 359).
   const sectionKeys = groups.filter((g) => g.section).map((g) => g.key)
   // A section's own Later is drawn inside its section (later-in-section D1).
-  const laterOf = new Map(p.project ? groups.flatMap((g) => (g.laterOf !== undefined ? [[g.laterOf, g] as const] : [])) : [])
-  const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && p.project ? null : g.section !== undefined && p.project
-    ? <SectionGroup key={g.key} g={g} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project} />
+  // A project's sections, or the Inbox's (inbox-sections D2).
+  const sectioned = !!p.project || p.view === 'inbox'
+  const laterOf = new Map(sectioned ? groups.flatMap((g) => (g.laterOf !== undefined ? [[g.laterOf, g] as const] : [])) : [])
+  const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && sectioned ? null : g.section !== undefined && sectioned
+    ? <SectionGroup key={g.key} g={g} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project ?? null} />
     : <HeadedGroup key={g.key} g={g} rowList={rowList} {...p} />)),
   p.completed && p.completed.tasks.length > 0 && <CompletedGroup key="completed" c={p.completed} rowList={rowList} renderRow={p.renderRow} fieldColumns={p.fieldColumns} />]
   const aria = p.siblingPos ? <SiblingAria key="aria" positions={p.siblingPos} drawn={Math.min(limit, total)} /> : null
@@ -655,8 +660,9 @@ function RowList({ children, extra }: { children: ReactNode[]; extra?: Record<st
 }
 
 /** Project list grouped by section (board-view). */
-function SectionGroup({ g, later, first, last, rowList, project, ...p }: GroupedListProps & { g: ListGroup; later?: ListGroup; first: boolean; last: boolean; rowList: RowList; project: Project }) {
+function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<GroupedListProps, 'project'> & { g: ListGroup; later?: ListGroup; first: boolean; last: boolean; rowList: RowList; project: Project | null }) {
   const key = g.section?.id ?? ''
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   return (
     <section role={p.fieldColumns ? 'rowgroup' : undefined} className="mb-3 rounded-control data-drop-active:ring-2 data-drop-active:ring-accent" data-drop-target={sectionTarget(key)}>
       <SectionHeader
@@ -668,7 +674,10 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Grouped
         last={last}
         collapsed={g.sectionCollapsed}
         onToggleCollapse={() => p.onToggleSection(key)}
-        onAdd={() => p.setAddingTo(key)}
+        onAdd={(e) => {
+          if (!desktop && project && requestQuickAddSheet({ projectId: project.id, sectionId: g.section?.id ?? null, sectionName: g.heading ?? t('No section'), trigger: e.currentTarget })) return
+          p.setAddingTo(key)
+        }}
         completed={p.doneBySection.get(key)?.length ?? 0}
         revealed={p.revealed.has(g.key)}
         onReveal={() => p.onReveal(g.key)}
@@ -704,6 +713,9 @@ function SectionLater({ g, rowList, renderRow, onToggle }: { g: ListGroup; rowLi
  * A group bar inside the columns table (custom-fields) is a row of its own, one cell wide,
  * since a table holds only row groups and rows (subprojects-above-tasks: the Tasks and Later bars).
  */
+/** What a Completed group's count is read as. */
+const completedCount = (n: number) => t('{n, plural, one {# completed task} other {# completed tasks}}', { n })
+
 function inTable(table: boolean, header: ReactNode): ReactNode {
   return table ? <div role="row" data-group-row><div role="cell">{header}</div></div> : header
 }
@@ -718,14 +730,10 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
   const earlier = (view === 'today' || view === 'upcoming') && g.key === 'earlier'
   // A summarised later day (sidebar-brand-and-row-grid D8) is closed until this device opens it.
   const summary = !earlier && !!summarised?.has(g.key)
-  const collapsed = earlier ? earlierCollapsed(collapsedGroups, g.rows.length)
-    : summary ? !collapsedGroups.has(groupKey(view, summaryOpenKey(g.key))) : collapsedGroups.has(groupKey(view, g.key))
-  const toggle = () => {
-    if (summary) return setGroupCollapsed(view, summaryOpenKey(g.key), collapsed)
-    if (!earlier) return setGroupCollapsed(view, g.key, !collapsed)
-    setGroupCollapsed('today', 'earlier', !collapsed)
-    setGroupCollapsed('today', 'earlier:open', collapsed)
-  }
+  // The heading's fold, as a native list folds it too (groupFold).
+  const fold = groupFold({ ...g, folded: undefined }, { view, collapsedGroups, summarised, sectioned: false, onToggleSection: () => {}, toggleCollapsed: () => {} })
+  const collapsed = fold.collapsed
+  const toggle = () => fold.setOpen(collapsed)
   // Every closed day of Upcoming that holds tasks reads as a summarised bar, however it was closed (#2203):
   // a date, Today and its parts, or Today grouped by None (`day:all`). Other lists keep the count only.
   const closedDay = collapsed && liveRows(g.rows) > 0 && (summary || (view === 'upcoming' && (!!g.dropDay || g.key === 'day:all')))
@@ -740,7 +748,7 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
           actionsAlwaysVisible={g.key === 'done'} />
       ))) : g.heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
         <ListGroupHeader title={g.heading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: g.heading }) : g.note} kind={g.named ? 'named' : 'generated'}
-          hue={projectHue(project)} icon={project?.icon}
+          icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
       ), g.dropPart))}
@@ -761,7 +769,6 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
 }
 
 /** The device key that records a summarised day as opened (the collapsed-groups store keeps the exceptions). */
-export const summaryOpenKey = (key: string): string => `${key}:open`
 
 /** How many days with tasks Upcoming lists in full before it summarises (sidebar-brand-and-row-grid D8). */
 export const FULL_DAYS = 3
@@ -834,7 +841,7 @@ function LogWinAction() {
 function CompletedGroup({ c, rowList, renderRow, fieldColumns }: { c: NonNullable<GroupedListProps['completed']>; rowList: RowList; renderRow: RenderRow; fieldColumns: boolean }) {
   return (
     <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-3" data-completed-group>
-      <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={(n) => t('{n, plural, one {# completed task} other {# completed tasks}}', { n })} collapsed={!c.open} onToggle={c.onToggle} />
+      <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={completedCount} collapsed={!c.open} onToggle={c.onToggle} />
       {c.open && rowList(renderListRows(c.tasks.map((task) => flatRow(task)), renderRow))}
     </section>
   )

@@ -1,0 +1,1 @@
+- **Monthly day-of-month recurrence phrases work in quick-add.** Phrases like "every 15th", "every month on the 15th", and their equivalents across all supported languages now parse into monthly recurrence rules on that day of the month.

@@ -87,7 +87,7 @@ describe('FilterBuilder', () => {
 
   it('follows typing: groups and Not on a condition', async () => {
     const r = await render(<Harness initial="" />)
-    expect(r.container.textContent).toContain('No conditions yet')
+    expect(r.container.querySelector('[data-filter-items]')).toBeNull() // no conditions, and no sentence saying so (quiet-interface)
     const input = r.container.querySelector('input[aria-label="Filter query"]') as HTMLInputElement
     await type(input, '(@errand | @call) & !p4')
     await waitFor(() => r.container.textContent?.includes('Label is errand') ?? false, 'the builder to follow')

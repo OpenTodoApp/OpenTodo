@@ -1,0 +1,7 @@
+Solicitud resuelta: {{.Title}}
+
+El equipo de {{.Origin}} marcó tu solicitud «{{.Title}}» como resuelta. Si falta algo, responde en su página en un plazo de 14 días y se volverá a abrir:
+
+{{.Link}}
+
+El enlace no caduca.

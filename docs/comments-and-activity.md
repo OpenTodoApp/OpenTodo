@@ -15,7 +15,7 @@ Each task in a shared project has a comment thread, and the Updates feed shows w
 
 ## Comment on a task
 
-Open a task: **Comments** is the first tab below its details, next to **Activity** and **History**, and the panel remembers the tab you used last on this device. Press <kbd>Shift</kbd>+<kbd>C</kbd> with the task open to jump to the comment box from any tab. Comments read like a chat, oldest first, with the box at the end. Write your comment and post it with **Comment** or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd> on a Mac). If you close the task before sending, your draft is still there when you open it again on this device.
+Open a task: under its details is **Activity**, one list of its comments and its changes, oldest first, with the comment box at the end. Choose **Comments** above the list to see the comments alone; this device remembers the choice. Press <kbd>Shift</kbd>+<kbd>C</kbd> with the task open to jump to the comment box. Write your comment and post it with **Comment** or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd> on a Mac). If you close the task before sending, your draft is still there when you open it again on this device.
 
 - **Mention** someone by typing `@` and picking their name. They get a notification. In a [workspace](workspaces.md#mention-a-group) with groups, the list also offers the groups after the people: mentioning **@Adults** notifies everyone in the group who can see the task, once each.
 - **Reply** to a comment to keep a conversation together. The comment box shows who you're replying to, with a button to cancel and post a new comment instead. Replies are nested under the comment.
@@ -26,11 +26,11 @@ Open a task: **Comments** is the first tab below its details, next to **Activity
 
 Everyone who can see a task can comment on it, viewers included. Rows with comments show a speech bubble and a count. Comments work offline too and are sent when you're back online.
 
-The **Activity** tab shows the task's changes: who created it, completed it or changed its date. See [Activity on a task](trash-and-history.md#activity-on-a-task).
+With **All** chosen, the list also shows the task's changes between the comments: who created it, completed it or changed its date. See [Activity on a task](trash-and-history.md#activity-on-a-task).
 
 ## See what others changed
 
-**Updates** (in the sidebar's **More** group, or <kbd>g</kbd> <kbd>h</kbd>) lists the latest changes in all your shared projects, newest first and grouped by day. A shared project with unread changes shows a dot; opening the feed or the project marks them as seen. Filter by project, person or kinds of change (completed, created, commented, assigned, rescheduled, time tracked); several kinds can be chosen at once. A whole workspace's history, your own changes included, is in [Workspace activity](workspace-activity.md). Ticks made through a [public link](public-links.md) show **Public link** as the person, not the member who created the link, also on a task's Activity tab and in a project's activity.
+**Updates** (in the sidebar's **More** group, or <kbd>g</kbd> <kbd>h</kbd>) lists the latest changes in all your shared projects, newest first and grouped by day. A shared project with unread changes shows a dot; opening the feed or the project marks them as seen. Filter by project, person or kinds of change (completed, created, commented, assigned, rescheduled, time tracked); several kinds can be chosen at once. A whole workspace's history, your own changes included, is in [Workspace activity](workspace-activity.md). Ticks made through a [public link](public-links.md) show **Public link** as the person, not the member who created the link, also in a task's activity and in a project's activity.
 
 <picture><source srcset="images/activity-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/activity-light.webp" alt="The Activity feed listing recent changes by Sam Rivera and you in the Home renovation project."></picture>
 

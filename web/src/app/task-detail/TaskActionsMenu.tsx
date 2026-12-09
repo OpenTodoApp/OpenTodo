@@ -1,6 +1,6 @@
 // The task's header menu, shared by the docked panel and the task page (OpenSpec
-// change task-full-page): Copy link, Help, the parent and recurring task, time
-// tracking, Focus, the task page, Duplicate, Attach, Remove origin, the
+// change task-full-page): Copy link, Help, the parent and recurring task, Version
+// history and Time entries (task-panel-timeline D4), time tracking, Focus, the task page, Duplicate, Attach, Remove origin, the
 // assistant's Rewrite this, Find a slot and Break this down, and Delete. The page has no Expand: it already is the page.
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
@@ -15,7 +15,9 @@ import { navigate } from '../router'
 import { requestAttach } from './attachRequest'
 import { startFocusOn } from '../focus/startFocus'
 import { FocusMenuItem } from '../focus/focusRequest'
-import { TrackMenuItem } from './TimeTab'
+import { TrackMenuItem } from './TrackMenuItem'
+import { showTaskDialog } from './taskDialogs'
+import { useFeature } from '../../lib/features'
 import { openConnections, useConnected } from '../signals'
 import type { TaskDetailModel } from './useTaskDetail'
 
@@ -26,6 +28,7 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
   const { task, parent, series } = m
   const connected = useConnected('task', task?.id)
   const habits = useHabitsEnabled()
+  const tracking = useFeature('time-tracking')
   if (!task) return null
   const done = !!task.completed_at
   return (
@@ -41,6 +44,9 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
       {connected && <MenuItem label={t('Show connections')} icon="waypoints" onSelect={() => openConnections('task', task.id)} data-show-connections />}
       {parent && <MenuItem label={t('Open parent task')} icon="corner-down-right" onSelect={() => onOpen?.(parent.id)} />}
       {series && <MenuItem label={t('Open recurring task')} icon="repeat" onSelect={() => onOpen?.(series.id)} />}
+      {/* A frame later, once the menu gave focus back to its button: the dialog returns it there on close. */}
+      <MenuItem label={t('Version history')} icon="history" onSelect={() => requestAnimationFrame(() => showTaskDialog(task.id, 'history'))} data-open-history />
+      {tracking && <MenuItem label={t('Time entries')} icon="timer" onSelect={() => requestAnimationFrame(() => showTaskDialog(task.id, 'time'))} data-open-time />}
       {!readOnly && <TrackMenuItem task={task} />}
       {!readOnly && !done && !task.deleted_at && <MenuItem label={t('Focus on this task')} icon="clock" description={t('One task, a timer, a break when you need one')} onSelect={() => act(startFocusOn(task.id))} />}
       {/* Today's focus is personal (phone-touch-focus): viewers too. */}

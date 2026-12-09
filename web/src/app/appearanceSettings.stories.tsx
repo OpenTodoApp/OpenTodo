@@ -24,9 +24,9 @@ export const CustomKept: StoryObj = { render: () => <Panel initial={{ mode: 'lig
 
 /** The sidebar card (sidebar-polish D1, D3): the counts choice, then the ordered destinations with handles, menus and switches. */
 function Sidebar({ arranged = false }: { arranged?: boolean }) {
-  const [promoted, setPromoted] = useState<Promotable[]>(['someday'])
+  const [promoted, setPromoted] = useState<Promotable[]>(['completed'])
   const [counts, setCounts] = useState<SidebarCounts>('all')
-  const [order, setOrder] = useState<DestinationId[]>(['today', 'inbox', 'someday', ...FIXED_DESTINATIONS.slice(2), ...PROMOTABLE.filter((p) => p !== 'someday')])
+  const [order, setOrder] = useState<DestinationId[]>(['today', 'inbox', 'completed', ...FIXED_DESTINATIONS.slice(2), ...PROMOTABLE.filter((p) => p !== 'completed')])
   return <SidebarView promoted={promoted} arranged={arranged} counts={counts} onCounts={setCounts} order={order}
     onPromote={(id, on) => setPromoted((p) => (on ? [...p, id] : p.filter((x) => x !== id)))}
     onMove={async (id, delta) => setOrder((o) => { const n = [...o]; const i = n.indexOf(id); n.splice(i + delta, 0, ...n.splice(i, 1)); return n })} />

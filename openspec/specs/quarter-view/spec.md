@@ -6,7 +6,7 @@ The calendar's Quarter mode: the three months of a calendar quarter as compact g
 ## Requirements
 
 ### Requirement: Quarter mode
-The client SHALL provide a Quarter mode of the Calendar destination, inserted between Month and Plan in the `Day | Week | Month | Quarter | Plan | Year` range switch and reachable from `/quarter[/YYYY-MM-DD]`, from `g` then `q`, from the command palette and from the sidebar's Calendar item when Quarter was the last mode used on the device. Below 768 px, where the range switch is one menu named after the current view, Quarter SHALL be one of its items. It SHALL show the three calendar months of the quarter containing the anchor date (January–March, April–June, July–September or October–December; today when the address carries no date), titled `Q<n> <year>`. Switching to or from Quarter SHALL keep the anchor date, as the other modes do. The view SHALL render from local data and work offline.
+The client SHALL provide a Quarter mode of the Calendar destination, between Month and Plan in the `Day | Week | Month | Quarter | Plan` range switch and reachable from `/quarter[/YYYY-MM-DD]`, from `g` then `q`, from the command palette and from the sidebar's Calendar item when Quarter was the last mode used on the device. Below 768 px, where the range switch is one menu named after the current view, Quarter SHALL be one of its items. It SHALL show the three calendar months of the quarter containing the anchor date (January–March, April–June, July–September or October–December; today when the address carries no date), titled `Q<n> <year>`. Switching to or from Quarter SHALL keep the anchor date, as the other modes do. The view SHALL render from local data and work offline.
 
 #### Scenario: Open a quarter
 - **WHEN** the user is on 18 November 2026 in Month and chooses Quarter
@@ -14,7 +14,7 @@ The client SHALL provide a Quarter mode of the Calendar destination, inserted be
 
 #### Scenario: On a phone
 - **WHEN** the Calendar is opened at a width below 768 px and the user opens the view menu
-- **THEN** it lists Day, Week, Month, Quarter, Plan and Year, and the header keeps its one row beside Previous, Today and Next
+- **THEN** it lists Day, Week, Month, Quarter and Plan, and the header keeps its one row beside Previous, Today and Next
 
 #### Scenario: Quarter boundary
 - **WHEN** the address is `/quarter/2027-01-31`

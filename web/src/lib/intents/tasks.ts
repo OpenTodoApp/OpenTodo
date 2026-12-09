@@ -1,0 +1,111 @@
+// The `task` and `undo` intents of a native surface (OpenSpec change native-today-android,
+// design D2): each action through the function the web app's own row or menu calls, so the
+// writes, the Undo entry and the toast's words are the web app's. The answer carries the
+// Undo token and the message; the surface draws its own toast. Offline, the writes go to
+// the outbox as every write does, and the answer says `queued`.
+import type { ShellChannelErrorCode, ShellIntentResult, ShellTaskIntent, ShellUndo } from '../../generated/bridge'
+import { applyBulk } from '../bulk'
+import { encryptionSnapshot } from '../e2ee'
+import { taskIndexOf } from '../liveTasks'
+import type { Priority, Task } from '../types'
+import { completeUndoable, trashUndoable } from '../undoActions'
+import { undoBatch } from '../undo'
+import { USER_PREFS_ID } from '../userPrefs'
+
+type Answer = ShellIntentResult | { error: ShellChannelErrorCode; message?: string }
+
+/** What an intent needs from the list on screen: its tasks, and the day order's rows a reorder moves among. */
+export interface IntentContext {
+  /** Every live task (the shared snapshot), to tell a gone task from a known one. */
+  tasks: () => readonly Task[]
+  /** The tasks the day order places, in their order (day-manual-order): a reorder moves among them. */
+  dayOrder: () => readonly Task[]
+  /** Opens a web sheet over the native screen: the date sheet, the move picker, the display options or selection. */
+  openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) => void
+  /** Folds or opens a list's section where that list stores the fold (native-lists-android D3): false when the list or the section is unknown. */
+  fold: (route: string | undefined, section: string, open: boolean) => boolean
+  /** Folds (false) or opens (true) a row's subtasks where every list keeps row folds (native-lists-polish D2). */
+  foldRow: (id: string, open: boolean) => void
+  /** Saves the layout of the project a route names, as the web menu does (native-lists-polish D5): false when it names none. */
+  layout: (route: string, layout: string) => boolean
+}
+
+const status = (): ShellIntentResult['status'] => (typeof navigator !== 'undefined' && navigator.onLine === false ? 'queued' : 'applied')
+
+function answer(label: string, undo: string | null | undefined): ShellIntentResult {
+  return { status: status(), ...(undo ? { undo } : {}), ...(label ? { message: label } : {}) }
+}
+
+/** Applies one `task` intent, or answers why it cannot: the account is locked, or a task is gone. */
+export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): Promise<Answer> {
+  const enc = encryptionSnapshot()
+  if (enc.enabled && !enc.unlocked) return { error: 'locked' }
+  const known = taskIndexOf(ctx.tasks())
+  const ids = args.ids.filter((id) => { const x = known.get(id); return !!x && !x.deleted_at })
+  if (args.action === 'fold') {
+    if (!args.section || args.open === undefined) return { error: 'invalid', message: 'fold needs a section and open' }
+    return ctx.fold(args.route, args.section, args.open) ? { status: status() } : { error: 'not-found' }
+  }
+  if (args.action === 'layout') {
+    if (!args.route || !args.layout) return { error: 'invalid', message: 'layout needs a route and a layout' }
+    return ctx.layout(args.route, args.layout) ? { status: 'applied' } : { error: 'invalid', message: 'not a project layout' }
+  }
+  if (ids.length === 0 && args.action !== 'sheet') return { error: 'not-found' }
+  switch (args.action) {
+    case 'complete':
+    case 'reopen': {
+      // One task: the row's own completion, which moves a repeating task to its next occurrence.
+      if (ids.length === 1) {
+        const r = await completeUndoable(ids[0], args.action === 'complete')
+        return answer(r.label, r.entry?.id)
+      }
+      const r = await applyBulk(ids, { kind: 'complete' })
+      return answer(r.label, r.undoId)
+    }
+    case 'reschedule':
+    case 'clear-date': {
+      if (args.action === 'reschedule' && !args.date) return { error: 'invalid', message: 'reschedule needs a date' }
+      const r = await applyBulk(ids, { kind: 'due', pick: args.action === 'reschedule' ? args.date! : null })
+      return answer(r.label, r.undoId)
+    }
+    case 'priority': {
+      const p = args.priority
+      if (p === undefined || p < 1 || p > 4) return { error: 'invalid', message: 'priority is 1 to 4' }
+      const r = await applyBulk(ids, { kind: 'priority', priority: p as Priority })
+      return answer(r.label, r.undoId)
+    }
+    case 'delete': {
+      if (ids.length === 1) {
+        const r = await trashUndoable(ids[0])
+        return answer(r.label, r.entry?.id)
+      }
+      const r = await applyBulk(ids, { kind: 'trash' })
+      return answer(r.label, r.undoId)
+    }
+    case 'reorder': {
+      const at = args.before ? { after: args.before } : args.after ? { before: args.after } : null
+      const order = ctx.dayOrder()
+      if (!at || ids.length !== 1 || !order.some((x) => x.id === ids[0])) return { error: 'invalid', message: 'reorder needs one placed task and a neighbour' }
+      const { moveInViewOrder } = await import('../viewOrderMove')
+      const r = await moveInViewOrder({ entity: 'user_prefs', id: USER_PREFS_ID, page: 'today' }, order, ids[0], at)
+      return answer(r?.label ?? '', r?.entry?.id)
+    }
+    case 'fold-row':
+      if (args.open === undefined || ids.length !== 1) return { error: 'invalid', message: 'fold-row needs one task and open' }
+      ctx.foldRow(ids[0], args.open)
+      return { status: 'applied' }
+    case 'sheet':
+      if (!args.sheet) return { error: 'invalid', message: 'sheet needs its kind' }
+      ctx.openSheet(args.sheet, ids, args.view)
+      return { status: 'applied' }
+    default:
+      return { error: 'invalid', message: `unknown action ${args.action}` }
+  }
+}
+
+/** The `undo` intent: the entry an answer named, undone as the toast's Undo does. */
+export async function runUndo(args: ShellUndo): Promise<Answer> {
+  const r = await undoBatch(args.token)
+  // Nothing reversed: the entry is gone, or was undone already.
+  return r.id ? { status: status() } : { error: 'not-found' }
+}

@@ -39,31 +39,23 @@ const menuButton = () => document.querySelector<HTMLButtonElement>('[data-phone-
 const primary = () => [...document.querySelectorAll('nav[data-sidebar-primary] [data-sidebar-item]')].map((b) => b.textContent ?? '')
 
 describe('the phone drawer at 390 px', () => {
-  it('Companion: Calendar first, and no Today, Inbox or Upcoming (the tab bar has them)', async () => {
-    await setMethodMode('companion')
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length > 0)
-    expect(primary()[0]).toMatch(/^Calendar/)
-    for (const name of ['Today', 'Inbox', 'Upcoming']) expect(primary().some((p) => p.startsWith(name)), name).toBe(false)
-    await r.unmount()
+  // fewer-destinations D7: the drawer lists what the tab bar lacks, in every mode.
+  it('Anytime, Calendar and Views, and no Today, Inbox or Upcoming (the tab bar has them), in every mode', async () => {
+    for (const mode of ['companion', 'first'] as const) {
+      await setMethodMode(mode)
+      const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+      await waitFor(() => primary().length >= 3)
+      expect(primary().map((p) => p.split(',')[0])).toEqual(['Anytime', 'Calendar', 'Views'])
+      await r.unmount()
+    }
   })
 
   it('Reordered destinations (sidebar-polish 3.2): the drawer lists what the tab bar lacks in the stored order', async () => {
-    const { setPromoted } = await import('../lib/appearance')
     const { applyOps } = await import('../lib/ops')
-    await setPromoted(null, 'someday', true)
-    await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,someday,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' }] as never)
+    await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,views,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' }] as never)
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length >= 2 && primary()[0].startsWith('Someday'))
-    expect(primary().map((p) => p.split(',')[0])).toEqual(['Someday', 'Calendar'])
-    await r.unmount()
-  })
-
-  it('Open Loops first: Loop home, Next, Waiting and Review', async () => {
-    await setMethodMode('first')
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length >= 4)
-    expect(primary().map((p) => p.split(',')[0].replace(/\d+$/, ''))).toEqual(['Loop home', 'Next', 'Waiting', 'Review'])
+    await waitFor(() => primary().length >= 3 && primary()[0].startsWith('Views'))
+    expect(primary().map((p) => p.split(',')[0])).toEqual(['Views', 'Calendar', 'Anytime'])
     await r.unmount()
   })
 
@@ -164,6 +156,66 @@ describe('the phone drawer at 390 px', () => {
     await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed')
     expect(location.pathname).toBe('/today')
     await r.unmount()
+  })
+})
+
+// android-back-opens-sidebar: the Android shell asks the page what Back on its first screen does,
+// with the script of the shared fixture `root-back.json` (a cancelable event; cancelled = handled).
+describe('Back on the first screen of the Android app', () => {
+  const rootBack = () => !window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))
+  const androidShell = (capabilities: string[]) => { window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities } as never }
+  afterEach(() => { delete window.opentodoShell })
+
+  it('the first Back opens the drawer without a history entry; Back with that drawer open closes it and lets the app leave', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    await waitFor(() => !!menuButton())
+    let handled = false
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(true)
+    await waitFor(() => !aside().className.includes('-translate-x-full'), 'the drawer open')
+    // No marker entry: the shell still cannot go back, so the next Back asks the page again.
+    expect((history.state as { overlay?: number } | null)?.overlay).toBeUndefined()
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(false)
+    await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed behind the app')
+    expect(location.pathname).toBe('/today')
+    await r.unmount()
+  })
+
+  it('the menu button\'s drawer keeps its history entry, so Back closes it as before', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    await click(menuButton()!)
+    await waitFor(() => (history.state as { overlay?: number } | null)?.overlay === 1, 'the drawer entry')
+    await act(async () => history.back())
+    await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer closed')
+    await r.unmount()
+  })
+
+  it('a shell without the capability, or a dialog open, keeps today\'s Back: the page does not take it', async () => {
+    androidShell([])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    let handled = true
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(false)
+    await r.unmount()
+    androidShell(['root-back'])
+    const r2 = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    const dialog = document.body.appendChild(Object.assign(document.createElement('div'), { role: 'dialog' }))
+    dialog.setAttribute('aria-modal', 'true')
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(false)
+    expect(document.querySelector('aside[data-sidebar]')!.className).toContain('-translate-x-full')
+    dialog.remove()
+    await r2.unmount()
   })
 })
 

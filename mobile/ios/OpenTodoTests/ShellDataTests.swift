@@ -300,7 +300,7 @@ final class ReminderTests: XCTestCase {
         for name in ["reminders", "reminders-encrypted", "reminders-urgent", "reminders-signed-out"] {
             let file = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-                .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")
+                .appendingPathComponent("contract/fixtures/\(name).json")
             let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any], name)
             XCTAssertEqual(fixture["method"] as? String, "scheduleReminders", name)
             let nowMs = try XCTUnwrap(fixture["now"] as? Double, name)
@@ -462,7 +462,7 @@ final class WidgetPublicationTests: XCTestCase {
     private func bridgeFixture(_ name: String) throws -> [String: Any] {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")
+            .appendingPathComponent("contract/fixtures/\(name).json")
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any], name)
     }
 
@@ -581,7 +581,7 @@ final class WidgetPublicationTests: XCTestCase {
         for name in ["widget", "widget-deadline-dates", "widget-locked", "widget-signed-out"] {
             let file = URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-                .appendingPathComponent("android/app/src/test/resources/bridge/\(name).json")
+                .appendingPathComponent("contract/fixtures/\(name).json")
             let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any], name)
             XCTAssertEqual(fixture["method"] as? String, "publishWidget", name)
             let payload = try XCTUnwrap(fixture["payload"] as? String, name)
@@ -930,7 +930,7 @@ final class BridgeTests: XCTestCase {
 
     func testCapabilitiesFollowTheDevice() {
         XCTAssertEqual(Bridge.capabilities(biometric: false, share: true),
-                       ["reminders", "widgets", "badge", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics"])
+                       ["reminders", "widgets", "badge", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
         XCTAssertTrue(Bridge.capabilities(biometric: true, share: true).contains("biometric"))
     }
 
@@ -953,7 +953,7 @@ final class BridgeTests: XCTestCase {
     func testCapabilityListsFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/capabilities.json")
+            .appendingPathComponent("contract/fixtures/capabilities.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let visibleOnly = Set(try XCTUnwrap(fixture["visibleOnly"] as? [String]))
         let backgroundOnly = Set(try XCTUnwrap(fixture["backgroundOnly"] as? [String]))
@@ -1023,7 +1023,7 @@ final class BridgeTests: XCTestCase {
     func testCompletionSoundMatchesWebSamples() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/completion-sound.json")
+            .appendingPathComponent("contract/fixtures/completion-sound.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let rate = try XCTUnwrap(fixture["sampleRate"] as? Int)
         let frames = try XCTUnwrap(fixture["frames"] as? Int)
@@ -1042,7 +1042,7 @@ final class BridgeTests: XCTestCase {
     func testHapticKindsFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/haptics.json")
+            .appendingPathComponent("contract/fixtures/haptics.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["method"] as? String, "haptic")
         let kinds = try XCTUnwrap(fixture["kinds"] as? [String])
@@ -1058,7 +1058,7 @@ final class BridgeTests: XCTestCase {
     func testScrollTopFollowsTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/scroll-top.json")
+            .appendingPathComponent("contract/fixtures/scroll-top.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["capability"] as? String, ScrollTop.capability)
         XCTAssertEqual(fixture["script"] as? String, ScrollTop.script)
@@ -1081,7 +1081,7 @@ final class BridgeTests: XCTestCase {
     func testPullRefreshFollowsTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/pull.json")
+            .appendingPathComponent("contract/fixtures/pull.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["capability"] as? String, PullRefresh.capability)
         XCTAssertEqual(fixture["method"] as? String, PullRefresh.method)
@@ -1101,7 +1101,7 @@ final class BridgeTests: XCTestCase {
     func testFirstPaintFollowsTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/painted.json")
+            .appendingPathComponent("contract/fixtures/painted.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["capability"] as? String, FirstPaint.capability)
         XCTAssertEqual(fixture["method"] as? String, FirstPaint.method)
@@ -1188,7 +1188,7 @@ final class BridgeTests: XCTestCase {
     func testAppLinksFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/app-links.json")
+            .appendingPathComponent("contract/fixtures/app-links.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let handed = try XCTUnwrap(fixture["handed"] as? [[String: String]])
         XCTAssertEqual(handed.count, 1)
@@ -1215,7 +1215,7 @@ final class BridgeTests: XCTestCase {
     func testObsidianNoteLinksFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/external-links.json")
+            .appendingPathComponent("contract/fixtures/external-links.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let handed = try XCTUnwrap(fixture["handed"] as? [String])
         let accepted = try XCTUnwrap(fixture["accepted"] as? [String])
@@ -1231,7 +1231,7 @@ final class BridgeTests: XCTestCase {
     func testSystemBarsFollowTheBridgeFixture() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/system-bars.json")
+            .appendingPathComponent("contract/fixtures/system-bars.json")
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         XCTAssertEqual(fixture["method"] as? String, "setSystemBars")
         let handed = try XCTUnwrap(fixture["handed"] as? [[String: Any]])
@@ -1353,7 +1353,7 @@ final class AppModelTests: XCTestCase {
     private func actionsFixture() throws -> [String: Any] {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/actions.json")
+            .appendingPathComponent("contract/fixtures/actions.json")
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
     }
 
@@ -1723,7 +1723,7 @@ final class FocusActivityTests: XCTestCase {
     private func fixture(_ name: String) throws -> [String: Any] {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/test/resources/bridge/\(name)")
+            .appendingPathComponent("contract/fixtures/\(name)")
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
     }
 

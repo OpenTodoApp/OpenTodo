@@ -70,19 +70,23 @@ The Earlier group of Today SHALL carry two actions in its header, visible at all
 - **THEN** Today does not list it, and the project's own list does; once the viewer checks "Show tasks assigned to others", Today lists it too
 
 ### Requirement: Task detail panel
-Opening a task SHALL show it as its own page at `/task/<id>` (see "Task page") for editing title, notes, project, priority, dates and every other task property, with complete, delete and close actions. The page SHALL show every property in its facts column, a property without a value as a quiet action that sets it (see "Task facts column"). A task SHALL open from Enter on a selected row, from Open details or `Shift+Enter` in the inline editor, and from a click on a row's title when the inline editor does not apply (see `task-list-presentation` "Inline title editing"). Only a page that keeps a split SHALL show the task in the shell's panel slot beside its content instead, and only from 1024 px; below that it opens the page too. The pages that keep a split are Process the Inbox, the Inbox itself (see `inbox-triage` "Inbox list and detail"), and, for a user who chose the side panel (`appearance-preferences` "Task opening preference"), the lists of "Task details in a side panel". On the Inbox the task under the cursor shows beside the list, a click on a title shows it there instead of editing it in place, and Enter opens its page. Where another capability says the task panel or the detail panel, it means the task page, or the docked panel on a page that keeps a split.
+Opening a task SHALL show it as its own page at `/task/<id>` (see "Task page") for editing title, notes, project, priority, dates and every other task property, with complete, delete and close actions. The page SHALL list the properties the task has in its facts column, and offer every other property in one Add menu there (see "Task facts: what is set, and Add"). A task SHALL open from Enter on a selected row, from a double-click on a row, from Open task in an expanded row, from Open details or `Shift+Enter` in the desktop inline editor, from a finger tap or a click below 768 px, and from a click on a row under the account's "Open details" choice (`task-list-presentation` "Click a task to: the account's choice and the server's default"). Fine-pointer selection and editing in eligible lists follow `task-list-presentation` "A click selects the row, a second click edits its title". Enter in an already active inline editor saves the edit and closes the editor, as defined by "Inline title editing". Only a page that keeps a split SHALL show the task in the shell's panel slot beside its content instead, and only from 1024 px; below that it opens the page too. The pages that keep a split are Process the Inbox, the Inbox itself (see `inbox-triage` "Inbox list and detail"), and, for a user who chose the side panel (`appearance-preferences` "Task opening preference"), the lists of "Task details in a side panel". In the Inbox split the task under the cursor shows beside the list and Enter opens its page. Where another capability says the task panel or the detail panel, it means the task page, or the docked panel on a page that keeps a split.
 
 #### Scenario: Open from the list
 - **WHEN** the user presses Enter on a selected task, or taps a task's title on a touch screen
 - **THEN** the task opens as its page, the address is `/task/<id>`, and nothing is docked beside the list
 
+#### Scenario: Click selects on a desktop
+- **WHEN** the user clicks a task's title in Today with a mouse on a 1280 px wide screen, and a moment later clicks it again
+- **THEN** the first click selects the row and the task page does not open; the second makes the title editable in the list
+
 #### Scenario: Click edits in place on a desktop
-- **WHEN** the user clicks a task's title in Today with a mouse on a 1280 px wide screen
+- **WHEN** a task is selected in Today and the user clicks its title with a mouse on a 1280 px wide screen
 - **THEN** the title becomes editable in the list and the task page does not open
 
 #### Scenario: Empty task shows few things
 - **WHEN** the user opens a task with a title, a project and nothing else
-- **THEN** the facts column shows the priority and the project as values, every other fact as a quiet action such as "Set a deadline", and no empty form field
+- **THEN** the facts column lists the project and one Add menu, no row reads as an unset property such as "Set a deadline", and no empty form field is shown
 
 #### Scenario: Open on a phone
 - **WHEN** the user opens a task from Today on a 390×844 phone
@@ -375,7 +379,7 @@ CI SHALL open every screen and every overlay at 360, 390 and 768 px wide, in lig
 - **THEN** the layout job fails for WebKit
 
 ### Requirement: Task panel layout
-The task page SHALL show, top to bottom: a compact header with the breadcrumb (the list the task was opened from as a link back to it, the task's project, its parent tasks as Subtask path requires, and the task), the task's place in the list it was opened from ("4 / 12") with the next and previous task, a menu holding Delete, Copy link, Attach and the less frequent actions, and Close; then the content column with the task's checkbox and editable title, the notes (never clamped), an Attach control, the project's custom fields, the subtasks as one bordered block with their count and progress, the attachments list only when there are attachments, and the tabbed area with Comments, Activity, History and Time, the comment composer pinned to the bottom; and the facts column beside the content from 1024 px, above the notes below that. The docked panel of a page that keeps a split SHALL keep the earlier panel layout: the sticky header with the subtask path as its first line when the task has a parent, then the checkbox, the title, the menu (with Expand) and Close, the facet lines with Add, the custom fields, the subtasks, the attachments, the notes in full and the tabs.
+The task page SHALL show, top to bottom: a compact header with the breadcrumb (the list the task was opened from as a link back to it, the task's project, its parent tasks as Subtask path requires, and the task), the task's place in the list it was opened from ("4 / 12") with the next and previous task, a menu holding Delete, Copy link, Attach and the less frequent actions, and Close; then the content column with the task's checkbox and editable title, the notes (never clamped), the project's custom fields, the subtasks as one bordered block with their count and progress, the attachments list only when there are attachments, and the tabbed area with Comments, Activity, History and Time, the comment composer pinned to the bottom; and the facts column, which also holds Attach in its Add menu, beside the content from 1024 px and running the column's full height, above the notes below that. The docked panel of a page that keeps a split SHALL keep the earlier panel layout: the sticky header with the subtask path as its first line when the task has a parent, then the checkbox, the title, the menu (with Expand) and Close, the facet lines with Add, the custom fields, the subtasks, the attachments, the notes in full and the tabs.
 
 #### Scenario: Delete from the header menu
 - **WHEN** the user opens the header menu on the task page and chooses Delete
@@ -493,9 +497,9 @@ The app SHALL offer an Ask screen, reachable from the sidebar and with the keybo
 - **THEN** it explains that the assistant cannot read encrypted tasks and shows no composer
 
 ### Requirement: Completed logbook
-The Completed view SHALL list completed tasks newest first, grouped by the logical day of completion ("Today", "Yesterday", then weekday and date, with the year outside the current year), each group with its count. It SHALL render the newest 100 and offer a keyboard-reachable "Show more" that renders the next 100, with no fixed cap. It SHALL be computed from local data, work offline and follow synced completions and reopenings.
+The Completed view SHALL list completed tasks newest first, grouped by the logical day of completion ("Today", "Yesterday", then weekday and date, with the year outside the current year), each group with its count in the group bar's pill, as in every list. It SHALL render the newest 100 and offer a keyboard-reachable "Show more" that renders the next 100, with no fixed cap. It SHALL be computed from local data, work offline and follow synced completions and reopenings.
 
-Its display options SHALL offer Group by Day (the default) or Project, and the projects it is narrowed to, chosen with the Combobox with the Inbox among them; with none chosen it SHALL list every completion. Grouped by project, each project SHALL be one group, and the tasks without a project one group headed "No project" (a completed task is not in the Inbox, OpenSpec `project-organization` "Move to the Inbox"), in the order of its newest completion, with its rows newest first. A search field SHALL narrow the listed completions to those with every word of the search in the title or the notes, ignoring case and accents. Narrowing and search SHALL apply before the paging. The options SHALL be kept on the device, never synced; the search SHALL not be kept when the view is left. In this view a completed row SHALL show its check and a muted title without a strikethrough; other lists SHALL keep the strikethrough.
+Its display options SHALL offer Group by Day (the default) or Project, and the projects it is narrowed to, chosen with the Combobox with the Inbox among them; with none chosen it SHALL list every completion. Grouped by project, each project SHALL be one group, and the tasks without a project one group headed "No project" (a completed task is not in the Inbox, OpenSpec `project-organization` "Move to the Inbox"), in the order of its newest completion, with its rows newest first. A search field, opened from a Search button in the page header beside the display options, with nothing between the header and the first group, SHALL narrow the listed completions to those with every word of the search in the title or the notes, ignoring case and accents. Narrowing and search SHALL apply before the paging. The options SHALL be kept on the device, never synced; the search SHALL not be kept when the view is left. In this view a completed row SHALL show its check and a muted title without a strikethrough; other lists SHALL keep the strikethrough.
 
 #### Scenario: Grouped by day
 - **WHEN** the user completed two tasks today, one yesterday and one on Monday 2026-10-12, and today is Friday 2026-10-16
@@ -518,8 +522,12 @@ Its display options SHALL offer Group by Day (the default) or Project, and the p
 - **THEN** it lists a Work group and a "No project" group, the one with the newest completion first, and no task of another project
 
 #### Scenario: Search
-- **WHEN** the user types "cafe invoice" in the search field
-- **THEN** only completions with both words in the title or the notes are listed, a "Café invoice" among them, and clearing the field lists every completion again
+- **WHEN** the user presses the header's Search button and types "cafe invoice" in its field
+- **THEN** only completions with both words in the title or the notes are listed, a "Café invoice" among them, the Search button stays marked while the field holds text, and clearing the field lists every completion again
+
+#### Scenario: The count of a day
+- **WHEN** the user completed two tasks today
+- **THEN** the Today bar shows "2" in its count pill after the label, and a screen reader hears "2 completed tasks"
 
 #### Scenario: Readable done marker
 - **WHEN** the user opens Completed
@@ -1024,29 +1032,6 @@ A task opened from a list SHALL remember that list: its address, its name, its t
 - **WHEN** the user opens `/upcoming?task=<id>`
 - **THEN** the task's page opens, and Escape returns to Upcoming
 
-### Requirement: Task facts column
-The task page SHALL show the task's properties in a facts column of labelled rows under the headings Schedule (Do, Start, Deadline, Reminder, Repeat), Details (Priority, Estimate, Assignee when the account can assign, Blocked by, Blocks when something waits for the task, Location), Labels and Project (project, section when the project has sections or the task has one, parent task, origin when it has one). A row with a value SHALL read in the list row's words; a row without one SHALL read as the action that sets it ("Set a deadline", "Add a place", "Doesn’t repeat") in a quiet tone. Activating a row SHALL open the same editor the facet part opens (see "Facet editors are popovers"), anchored to the row, and write the same operation. The list keys that open an editor (`d`, `Shift+N`, `b`, `e`) SHALL open the task page with that row's editor open. For a viewer every row SHALL be text and rows without a value SHALL be hidden. Below 768 px the facts SHALL be one card of rows at least 44 px tall, without the group headings: each row the fact's icon and name on the left and its value or action at the right. The card SHALL first show the facts with a value, Do and Deadline whether set or not, and Priority only when it is above 4, with labels as one row when the task has any; a "More properties" row SHALL show every other fact in place, and an editor opened for a fact that is not shown yet (from a list key) SHALL show them all.
-
-#### Scenario: Stacked facts on a phone
-- **WHEN** a task due today with a 15:00 reminder, assigned to Mia Lang in "Home renovation" and without a deadline, is opened on a 390×844 phone
-- **THEN** the facts are one card of 44 px rows reading Do · Today, Deadline · Set a deadline, Reminder · 15:00, Assignee · Mia Lang and Project · Home renovation, followed by "More properties", and no group heading is shown
-
-#### Scenario: More properties
-- **WHEN** the user taps "More properties" on that card
-- **THEN** Start, Repeat, Priority, Estimate, Blocked by, Location, Parent task and Labels are added in place, the unset ones as actions, and "More properties" is gone
-
-#### Scenario: Set a deadline from its row
-- **WHEN** the user activates "Set a deadline" on a task's page
-- **THEN** the When editor opens on its Deadline segment anchored to the row, and a picked date reads in the row afterwards
-
-#### Scenario: Deadline from the list
-- **WHEN** a task is selected in Today and the user presses `d`
-- **THEN** the task's page opens with the When editor on its Deadline segment and the date field focused
-
-#### Scenario: Viewer
-- **WHEN** a viewer of a shared project opens one of its tasks
-- **THEN** the facts read as text, no row opens an editor, and no unset fact is listed
-
 ### Requirement: A timed due with an estimate reads as its block
 Where the task page, the task panel's facet line and the phone's facts card show a task's due (the Do row), a due with a time and an estimate SHALL read as the block the calendar draws: the day, the start time and the end time ("Today 12:00–13:30"), in the user's time format, followed by the zone's city when the time is fixed to a zone. The end SHALL stay on the due's day (23:59 at the latest), as on the calendar. A due with a time and no estimate SHALL read as the day and the time only; a due without a time, as the day only. The Start row stays the date from which the task is available and is not the block's start.
 
@@ -1068,8 +1053,8 @@ For a user who chose the side panel (`appearance-preferences` "Task opening pref
 The panel SHALL be either open or closed. Its state SHALL be kept on the device across lists and reloads, and it SHALL be open the first time.
 
 While the panel is open:
-- A click on a task's row or title, Enter on a selected row whose task is not shown, and moving the cursor (`j`, `k`, the arrow keys, a click) SHALL show that task in the panel. While rows are ticked for a bulk action the panel SHALL keep its task.
-- A click on a title SHALL show the task rather than edit the title in place; `F2` still edits it in place. With "Click a task to" set to "Expand the row" (`task-list-presentation` "\"Click a task to\" and double-click") a click SHALL instead select the row and show or hide its details, and the panel SHALL show the selected task as for any cursor move.
+- A first click on a task's row or title (it selects the row), Enter on a selected row whose task is not shown, and moving the cursor (`j`, `k`, the arrow keys) SHALL show that task in the panel. While rows are ticked for a bulk action the panel SHALL keep its task.
+- A separate qualifying click on the selected title, `F2`, or the **Edit** menu action SHALL edit in place where the list has the inline editor, and the panel SHALL keep showing the task (`task-list-presentation` "Inline title editing").
 - Focus SHALL stay on the list when the panel follows the cursor, after a key and after a click on a row alike; the panel takes focus only when the user moves into it.
 - Following the cursor SHALL cost the list what moving the cursor costs without the panel: one render of the list and of the two rows whose selection changed per move, at any list size.
 - Enter on the row whose task is shown SHALL open the task page.
@@ -1079,13 +1064,17 @@ The panel SHALL never close by itself. Escape on the list and a click on the emp
 
 While the panel is closed:
 - Moving the cursor SHALL show nothing.
-- A click on a task's row or title (under "Expand the row" a click only expands the row and the panel stays closed), Enter on a selected row, Open details, a task chosen in the command palette, and a link to a task in a note SHALL open the panel again with that task.
+- A click that selects a different row, a direct tap to open, Enter on a selected row, Open details, a task chosen in the command palette, and a link to a task in a note SHALL open the panel again with that task. Editing the selected title leaves the panel closed.
 
 Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month and Plan, dashboards, the review screens, Close the day), a task SHALL open as its page whatever the preference. Expanding a row's details in place (`task-list-presentation` "Expanded rows") SHALL work as it does without the panel, and the rows SHALL lay out by their own width as the panel narrows the list. The panel SHALL read and edit the task through the same operations as the task page, so it works offline and converges like any edit.
 
 #### Scenario: Click shows the task beside a project
 - **WHEN** a user with the side panel opens a project on a 1440 px wide screen and clicks the title of "Order the tiles"
-- **THEN** "Order the tiles" shows in the panel beside the list with its notes, subtasks and Comments tab, the title is not edited in place, and no page opens
+- **THEN** "Order the tiles" is selected and shows in the panel beside the list with its notes, subtasks and Comments tab, the title is not edited in place, and no page opens
+
+#### Scenario: A second click edits beside the panel
+- **WHEN** the panel shows "Order the tiles", its row is selected, and the user clicks its title again
+- **THEN** the title becomes a text field in the list and the panel still shows "Order the tiles"
 
 #### Scenario: The panel follows the keyboard
 - **WHEN** the panel shows a task in a label's list and the user presses `j` twice
@@ -1102,6 +1091,10 @@ Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month an
 #### Scenario: Reopen with a click or Enter
 - **WHEN** the panel is closed and the user selects a task with `j` and presses Enter
 - **THEN** the panel opens with that task, and a second Enter opens the task's page at `/task/<id>`
+
+#### Scenario: Edit a selected title while the panel is closed
+- **WHEN** the panel is closed, the user selects an editable task with `j`, then clicks its selected title with a fine pointer
+- **THEN** the title becomes editable inline and the panel stays closed
 
 #### Scenario: Escape inside the panel
 - **WHEN** focus is in the panel's Comments tab and the user presses Escape outside a text field
@@ -1128,12 +1121,12 @@ Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month an
 - **THEN** that row's details open under it in the list, and the panel shows the selected row's task
 
 #### Scenario: Expand the row beside the panel
-- **WHEN** "Click a task to" is "Expand the row", the panel is open in Today and the user clicks the title of "Order the tiles"
-- **THEN** the row's details show under it, the panel shows "Order the tiles", and focus stays on its row
+- **WHEN** a device had stored the old device preference "Click a task to: Expand the row", the panel is open in Today and the user clicks the title of "Order the tiles"
+- **THEN** the row is selected and its details stay hidden, the panel shows "Order the tiles", and focus stays on its row
 
 #### Scenario: Expand the row with the panel closed
-- **WHEN** "Click a task to" is "Expand the row", the panel is closed and the user clicks a row
-- **THEN** the row's details show under it and the panel stays closed until Enter
+- **WHEN** a device had stored the old device preference "Click a task to: Expand the row", the panel is closed and the user clicks the title of "Order the tiles"
+- **THEN** the row is selected, its details stay hidden, and the panel opens with "Order the tiles"
 
 #### Scenario: Following a large list
 - **WHEN** the panel is open beside a project of 2,000 tasks and the user presses `j` three times
@@ -1409,7 +1402,7 @@ When the shell sends the scroll-to-top event, the page SHALL scroll its frontmos
 - **THEN** the panel scrolls to its top and the list keeps its place
 
 ### Requirement: Page changes move with a direction
-When a person opens a deeper page, the new page SHALL slide in from the end edge; going back SHALL slide it out the same way; switching between top-level destinations SHALL cross-fade. The sidebar, bottom bar and header chrome SHALL stay in place. With reduced motion, the no-motion display setting, a focused text field, a hidden tab or a change made from the keyboard, the page SHALL change at once, so keys typed straight after a shortcut reach the new page. Navigation SHALL never wait for an animation to finish before it accepts the next input. It changes no data, so offline behaviour and convergence are unaffected.
+When a person opens a deeper page, the new page SHALL slide in from the end edge; going back SHALL slide it out the same way; switching between top-level destinations SHALL cross-fade. The sidebar, bottom bar and header chrome SHALL stay in place. From 1024 px wide, a change between the Settings home, a Settings section and a Settings sub-page SHALL apply at once, without sliding, because the Settings navigation pane stays on screen beside them; opening Settings from elsewhere and leaving it SHALL still slide, and below 1024 px, where each Settings level is its own page, every level SHALL slide as a deeper page. With reduced motion, the no-motion display setting, a focused text field, a hidden tab or a change made from the keyboard, the page SHALL change at once, so keys typed straight after a shortcut reach the new page. Navigation SHALL never wait for an animation to finish before it accepts the next input. It changes no data, so offline behaviour and convergence are unaffected.
 
 #### Scenario: Into a task and back
 - **WHEN** a person on a phone opens a task page from the Inbox and then goes back
@@ -1422,6 +1415,14 @@ When a person opens a deeper page, the new page SHALL slide in from the end edge
 #### Scenario: Keys straight after a shortcut
 - **WHEN** a person closes a task page with Escape and at once presses j and c
 - **THEN** the list is back before the keys arrive, and they move to and complete a task in it
+
+#### Scenario: Between Settings sections on a wide screen
+- **WHEN** a person on a 1280 px wide screen with motion on is on `/settings/account` and chooses Appearance in the Settings pane, then a sub-page, then "Settings" in the breadcrumb
+- **THEN** each page changes at once, and neither the pane nor the page slides sideways
+
+#### Scenario: Between Settings levels on a phone
+- **WHEN** a person on a 390 px wide screen with motion on opens Notifications from the Settings list
+- **THEN** the Notifications page slides in from the end edge
 
 ### Requirement: The back swipe follows the finger
 On a touch device, a swipe from the start edge on a page with Back SHALL move the page with the finger and SHALL go back when released past a third of the width or with a flick, continuing from where the finger left it; otherwise the page SHALL return to its place. On a page without Back the swipe SHALL pull the menu open with the finger. With reduced motion the swipe SHALL act on release without following. From its first clearly sideways move to the right, the swipe SHALL hold the touch, so the browser neither scrolls nor pans the page under it nor cancels the touch, whatever is under the finger; a drift of a point or two and a move that goes up or down more than sideways before the swipe takes the touch SHALL be left to the scroll, and a move a lifted drag already holds SHALL be left to the drag. The swipe SHALL keep following when the page re-renders the element the touch started on. Once taken, a diagonal SHALL move the page sideways only, with the page's scroll position unchanged. A second finger, even one that only taps, or a touch the system cancels SHALL return the page to its place and do nothing. It changes no data, so offline behaviour and convergence are unaffected.
@@ -1489,3 +1490,48 @@ The app SHALL choose its panes from the width it is given, not from the device t
 #### Scenario: Split view
 - **WHEN** the same iPad puts the app in a split view half 678 px wide
 - **THEN** the task stays open as an overlay panel and the list keeps its place
+
+### Requirement: Task facts: what is set, and Add
+The task page SHALL show the properties the task has in a facts column of labelled rows, in up to four groups set apart by space and without headings, each row naming its property, in this order on every width: schedule (Do, Time sector, Start, Deadline, Reminder, Repeat), details (Priority, Estimate, Energy, Assignee, Blocked by, Blocks, Location), labels, and project (project, section, parent task, origin). A row SHALL read in the list row's words, and a value too long for its row SHALL end with an ellipsis. The project row SHALL show the task's project, or Inbox for a task in the Inbox; a task outside the Inbox without a project has none (`inbox-means-unplaced`), so Project is then offered in Add. The parent task SHALL be its row and the breadcrumb, not also a line under the title. A property without a value SHALL NOT be a row: the column SHALL end with one Add menu offering, grouped the same way, every property the task has no value for and that applies, then the attach choices (files, a link) while the task may be changed (Energy only with Energy levels on, Location only with Locations on, Time sector only with time sectors on, Assignee only when the account can assign, Section only when the project has sections; never Blocks or the origin, which follow from other tasks and the task's source). Picking a property in Add SHALL show its row, in a quiet tone with the action that sets it ("Set a deadline"), with its editor open; when that editor closes without a value the row SHALL leave again and focus SHALL return to Add. Activating a row SHALL open the same editor the facet part opens (see "Facet editors are popovers"), anchored to the row, and write the same operation. The list keys that open an editor (`d`, `Shift+N`, `b`, `e`) SHALL open the task page with that row shown and its editor open. For a viewer every row SHALL be text, and there SHALL be no Add menu. Below 768 px the phone task page SHALL show the facts (see `phone-ui` "What a task could have, in one Add row").
+
+#### Scenario: A task with one date
+- **WHEN** a repeating task due on 28 December, with no other property than its project, is opened on a 1280 px screen
+- **THEN** the column reads Do · 28 Dec and Repeat · every month on day 28, then Add, with no heading and no row such as "Set a start", "Add a place" or "No project", and Add offers Project and Attach
+
+#### Scenario: Add a deadline
+- **WHEN** the user opens Add on that page and picks Deadline
+- **THEN** a Deadline row appears with the When editor open on its Deadline segment anchored to it, and a picked date reads in the row afterwards
+
+#### Scenario: Add closed empty
+- **WHEN** the user picks Priority in Add and closes its editor without choosing one
+- **THEN** the Priority row is gone and focus is on Add
+
+#### Scenario: Deadline from the list
+- **WHEN** a task is selected in Today and the user presses `d`
+- **THEN** the task's page opens with a Deadline row and the When editor on its Deadline segment, the date field focused
+
+#### Scenario: At most seven things
+- **WHEN** a task with a title and a project only is opened
+- **THEN** the column shows at most seven rows, every one with a value, and one Add menu
+
+#### Scenario: Viewer
+- **WHEN** a viewer of a shared project opens one of its tasks
+- **THEN** the facts read as text, no row opens an editor, no unset fact is listed and there is no Add menu
+
+### Requirement: Stepping through a subtask's siblings
+A subtask's task page that is not part of the list it was opened from SHALL show its place among its parent's subtasks ("1 / 3") and step to the previous and next of them with the up and down arrows and with k and j, in the order the parent lists them, each step replacing the page so Back returns to the parent. The arrow at either end SHALL be disabled. A subtask the list holds SHALL keep stepping through the list, and a subtask without siblings SHALL show no arrows.
+
+#### Scenario: Through the siblings
+- **WHEN** the user opens "Gather numbers" from the page of "Draft the budget", which has two subtasks, and presses j
+- **THEN** the page shows "Check last year" at 2 / 2, and Back returns to "Draft the budget"
+
+### Requirement: Duplicate in a task row's menu
+The More actions menu of one task's row SHALL offer **Duplicate**, showing the Shift+D shortcut, to whoever may edit the task, after Edit and Open details. It SHALL run the same duplication as the task page's Duplicate and Shift+D: a copy with the task's open subtasks, written offline first as one undoable change. A menu for several selected tasks, and a viewer's menu, SHALL NOT offer it.
+
+#### Scenario: From the row
+- **WHEN** the user chooses Duplicate in the More actions menu of "Call the plumber"
+- **THEN** a second "Call the plumber" appears in the list, with copies of its open subtasks
+
+#### Scenario: Viewer
+- **WHEN** a viewer of a shared project opens a task row's More actions menu
+- **THEN** Duplicate is not offered

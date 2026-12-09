@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { InlineEditor } from './task-list/InlineEditor'
 import { AddLine } from './task-list/TaskListRow'
-import { type CSSProperties, type ReactNode, useLayoutEffect } from 'react'
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { setDateTime } from '../lib/dates'
 import { applyFullTitles } from '../lib/fullTitles'
 import type { HabitStats } from '../lib/habits'
@@ -42,13 +42,45 @@ export const Plain: StoryObj = {
   ),
 }
 
-/** The row the keyboard or a click selected: a leading accent bar and a faint tint, no ring (inline-task-editing). */
+/** Moves keyboard focus to the open control of the list's selected row, as `j` does (the visual gate cannot press keys). */
+function KeyboardCursor({ children }: { children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    root.current?.querySelector<HTMLElement>('li.row-selected [data-row-open], li[aria-current] [data-row-open]')?.focus({ focusVisible: true } as FocusOptions)
+  }, [])
+  return <div ref={root}>{children}</div>
+}
+
+/**
+ * The row the keyboard or a click selected: a leading accent bar and a faint tint (inline-task-editing).
+ * The second list has the keyboard cursor on it: the focus ring is the row's own edge, around the bar
+ * and the fill, never a box around the title, and no row action shows (inbox-row-polish D1, D2).
+ */
 export const Selected: StoryObj = {
   render: () => (
+    <div className="space-y-4">
+      <List>
+        <TaskRow {...base} task={task({ id: 't1', title: 'Renew passport' })} />
+        <TaskRow {...base} selected task={task({ id: 't2', title: 'Call the bank about the card limit', estimate_minutes: 15 })} />
+        <TaskRow {...base} task={task({ id: 't3', title: 'Plan the autumn trip' })} />
+      </List>
+      <KeyboardCursor>
+        <List>
+          <TaskRow {...base} onMore={noop} task={task({ id: 't4', title: 'Renew passport' })} />
+          <TaskRow {...base} onMore={noop} selected task={task({ id: 't5', title: 'Call the bank about the card limit and ask why the second statement never arrived', estimate_minutes: 15 })} />
+        </List>
+      </KeyboardCursor>
+    </div>
+  ),
+}
+
+/** A web address in a title reads short in the row, the full title in the tooltip and the description (inbox-row-polish D3). */
+export const AddressTitle: StoryObj = {
+  render: () => (
     <List>
-      <TaskRow {...base} task={task({ id: 't1', title: 'Renew passport' })} />
-      <TaskRow {...base} selected task={task({ id: 't2', title: 'Call the bank about the card limit', estimate_minutes: 15 })} />
-      <TaskRow {...base} task={task({ id: 't3', title: 'Plan the autumn trip' })} />
+      <TaskRow {...base} task={task({ id: 't1', title: 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x' })} />
+      <TaskRow {...base} task={task({ id: 't2', title: 'Check https://www.example.org' })} />
+      <TaskRow {...base} task={task({ id: 't3', title: 'Compare https://shop.example/products/standing-desk-oak-160 and https://www.example.net/desks/' })} />
     </List>
   ),
 }
@@ -178,6 +210,17 @@ export const Sector: StoryObj = {
       <TaskRow {...base} task={task({ id: 't3', title: 'Plan the offsite', sector: '2026-W46', estimate_minutes: 60 })} />
       <TaskRow {...base} task={task({ id: 't4', title: 'Renew the insurance', sector: '2026-11' })} />
       <TaskRow {...base} task={task({ id: 't5', title: 'Sort the photos', sector: '2026-W40' })} />
+    </List>
+  ),
+}
+
+/** Scheduled out of the Inbox while it is on screen (inbox-scheduled-held D2): the title is muted, its date says where it went. */
+export const HeldInInbox: StoryObj = {
+  render: () => (
+    <List>
+      <TaskRow {...base} task={task({ id: 't1', title: 'Call the bank' })} />
+      <TaskRow {...base} held task={task({ id: 't2', title: 'Renew passport', due: { date: TOMORROW } })} />
+      <TaskRow {...base} held task={task({ id: 't3', title: 'Learn the guitar', start: 'someday' })} />
     </List>
   ),
 }
@@ -313,7 +356,7 @@ export const TimeColumn12Hour: StoryObj = {
   },
 }
 
-/** The revealed actions (rows-v2 D7) on the selected row, as a hover shows them: Schedule, Priority and More over the trailing group. */
+/** The revealed actions (rows-v2 D7) on the selected row, as a hover or Tab into them shows them (not the cursor alone, inbox-row-polish D1): Schedule, Priority and More over the trailing group. */
 export const ActionsRevealed: StoryObj = {
   ...withSeed(() => seedCounts('t-counts')),
   render: () => <TodayRows forceActions />,
@@ -452,8 +495,7 @@ export const WithOrigins: StoryObj = {
 
 /**
  * Tasks imported from Todoist (row-title-first-on-phones, GitHub issue 844): the import's
- * id is not shown in the row, so the title keeps the row's width; the Inbox's source line
- * sits under the title. At 375 px each row is the phone row, the Inbox row with its source line under it.
+ * id is not shown in the row, so the title keeps the row's width. At 375 px each row is the phone row.
  */
 export const ImportedOrigins: StoryObj = {
   render: () => {
@@ -464,26 +506,9 @@ export const ImportedOrigins: StoryObj = {
         <TaskRow {...base} onExpand={noop} task={task({ id: 'im-1', title: 'Küche aufräumen und den Kühlschrank abtauen', due: { date: TOMORROW }, recurrence: 'every week', origin: todoist('dfc92cb10aed05a4:1') })} />
         <TaskRow {...base} onExpand={noop} depth={2} task={task({ id: 'im-2', title: 'Geschenke für die Familie besorgen', origin: todoist('32dc159c4ebf721d:1') })} />
         <TaskRow {...base} onExpand={noop} task={task({ id: 'im-3', title: 'Move the onboarding checklist into the new board', origin: trello })} />
-        <TaskRow {...base} onExpand={noop} source task={task({ id: 'im-4', title: 'Unterlagen für die Steuererklärung zusammensuchen', created_at: Date.now() - 19 * 3600_000, origin: todoist('b3e8862820356c2e:1') })} />
+        <TaskRow {...base} onExpand={noop} task={task({ id: 'im-4', title: 'Unterlagen für die Steuererklärung zusammensuchen', created_at: Date.now() - 19 * 3600_000, origin: todoist('b3e8862820356c2e:1') })} />
       </List>
     )
-  },
-}
-
-/**
- * The Inbox's source line at a tablet or landscape phone width (GitHub issue 1258): beside the
- * title, at most 16 rem and 40 % of the row, cut with an ellipsis, so a long title keeps most of it.
- */
-export const InboxSourceWidths: StoryObj = {
-  render: () => {
-    const mail = { kind: 'issue' as const, provider: 'github', id: 'opentodoapp/a-long-repository-name#1258', url: 'https://github.com/opentodoapp/a-long-repository-name/issues/1258' }
-    const rows = (w: string) => (
-      <ul key={w} style={{ width: w }} className="space-y-0.5 rounded-card border border-default bg-surface p-2 shadow-1">
-        <TaskRow {...base} onExpand={noop} source task={task({ id: `sw-${w}-1`, title: 'Kassenbon für die Steuer einscannen und ablegen', created_at: Date.now() - 5 * 86_400_000, origin: mail })} />
-        <TaskRow {...base} onExpand={noop} source task={task({ id: `sw-${w}-2`, title: 'Call the dentist', created_at: Date.now() - 3 * 86_400_000, origin: mail })} />
-      </ul>
-    )
-    return <div className="space-y-4">{['44rem', '56rem'].map(rows)}</div>
   },
 }
 

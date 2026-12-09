@@ -8,6 +8,7 @@ import { safeInsets } from './safeArea'
 import { trapTab, useWide } from './stack'
 import { useSheetDrag } from './sheetDrag'
 import { isolate, useOverlay } from './useOverlay'
+import { useOverlayRoot } from './overlayRoot'
 import { t } from '../../lib/i18n'
 
 export interface PopoverProps {
@@ -33,6 +34,8 @@ export interface PopoverProps {
    * sheet. For a menu that must not cover the page (a breadcrumb's folded parents).
    */
   anchored?: boolean
+  /** A step inside the panel (a menu's picker or step): the sheet's title row starts with Back, so the step needs no header of its own. */
+  onBack?: () => void
   /** Extra classes for the content (padding). */
   className?: string
   children: ReactNode
@@ -55,7 +58,7 @@ export function Popover(p: PopoverProps) {
   return <PopoverPanel {...p} />
 }
 
-function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, children }: PopoverProps) {
+function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, onBack, children }: PopoverProps) {
   const wide = useWide()
   const docked = wide || anchored
   const panel = useRef<HTMLDivElement>(null)
@@ -92,7 +95,8 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   }
   const ariaRole = role && modal ? role : undefined
 
-  if (typeof document === 'undefined') return null
+  const overlayRoot = useOverlayRoot()
+  if (!overlayRoot) return null
   if (!docked) {
     return createPortal(
       <div className="fixed inset-0 z-overlay" data-overlay-root {...isolate} onKeyDown={onKeyDown} style={modal ? undefined : { pointerEvents: 'none' }}>
@@ -105,6 +109,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
           {/* The handle strip and the title row: the grip a drag always starts from (sheetDrag.ts). */}
           <div className="relative flex shrink-0 touch-none items-center gap-2 border-b border-default ps-4 pe-1 pt-2" data-sheet-grip>
             <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint" />
+            {onBack && <Button variant="ghost" size="sm" className="touch-target -ms-3 px-2" aria-label={t('Back')} data-sheet-back onClick={onBack}><Icon name="arrow-left" size="md" /></Button>}
             <h2 className="min-w-0 flex-1 truncate text-body font-semibold">{label}</h2>
             <Button variant="ghost" size="sm" className="touch-target px-2 text-h3 leading-none" aria-label={t('Close')} data-overlay-close
               onMouseDown={modal ? undefined : (e) => e.preventDefault()} onClick={onClose}><Icon name="x" size="md" /></Button>
@@ -113,7 +118,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
             className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(0.5rem,var(--safe-bottom))] ${className}`}>{children}</div>
         </div>
       </div>,
-      document.body,
+      overlayRoot,
     )
   }
   return createPortal(
@@ -122,7 +127,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
       style={{ /* physical: useAnchored returns viewport coordinates and caps the size itself */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 }}>
       {children}
     </div>,
-    document.body,
+    overlayRoot,
   )
 }
 

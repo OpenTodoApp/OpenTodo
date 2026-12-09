@@ -14,7 +14,8 @@ import { sectionMoveWithUndo } from '../undoable'
 export function useBoardMoves(projectId: string | null, collapsedSections: readonly string[], sectionMap: Map<string, Section>,
   complete: RefObject<(id: string, completed: boolean) => Promise<void>>) {
   const toggleSection = useCallback((key: string, force?: boolean) => {
-    if (!projectId) return
+    // '' is the Inbox's sections (inbox-sections D2); null a list without sections.
+    if (projectId === null) return
     // The Completed column is folded by default: its key in the fold state means unfolded (D2).
     if (key === COMPLETED_COLUMN) act(setSectionCollapsed(projectId, key, !(force ?? collapsedSections.includes(key))))
     else act(setSectionCollapsed(projectId, key, force ?? !collapsedSections.includes(key)))

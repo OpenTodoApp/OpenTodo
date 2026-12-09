@@ -1,17 +1,23 @@
-// The settings search index (OpenSpec change ux-overhaul, settings-navigation
-// "Settings search"): every section and the rows people look for, with the id of
-// the element that scrolls into view and takes focus when a result is opened. The
-// settings list's search field and the command palette read the same table.
+// The settings search index (OpenSpec change settings-rethink, design D1-D2;
+// settings-navigation "Settings search"): generated from SETTINGS_COPY and
+// SETTINGS_SECTIONS so every settings card and row is findable without a second
+// hand-kept list. The settings search field and the command palette read the
+// same index.
 import { getHosted } from '../lib/hosted'
+import { t } from '../lib/i18n'
+import { SETTINGS_COPY, type CardCopyEntry, type CopyText, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
-import { matchPrepared, prepare, prepareQuery } from '../ui'
+import { prepare, prepareQuery } from '../ui'
 import { navigate, type Route, type SettingsSectionId } from './router'
 import { resolveSection, SETTINGS_SECTIONS, type SettingsSection, visiblePages, visibleSections } from './settingsSections'
-import { msg, translatedList } from '../lib/i18n'
 
 export interface SettingsEntry {
   section: SettingsSectionId
-  /** The row or card as people name it ("Passkeys", "First day of the week"). */
+  /** The card id in SETTINGS_COPY this entry came from. */
+  cardId: SettingsCopyId
+  /** The row key inside card.rows, when this entry represents a row rather than a card. */
+  rowKey?: string
+  /** The row or card as people name it ("Passkeys", "Week starts on"). */
   label: string
   description: string
   /** The sub-page that holds it (settings-subpages), for a section that has them. */
@@ -26,125 +32,344 @@ export interface SettingsEntry {
   hosted?: 'managed' | 'only'
 }
 
-const owner = (u: User) => u.role === 'owner'
-
-export const SETTINGS_INDEX: readonly SettingsEntry[] = translatedList<SettingsEntry, 'label' | 'description'>([
-  { section: 'account', label: msg('Profile'), description: msg('Your picture, name and email'), page: 'profile', anchor: 'profile-heading', keywords: 'avatar photo picture rename name email address' },
-  { section: 'account', label: msg('Profile'), description: msg('Your name, email and role'), page: 'profile', anchor: 'profile' },
-  { section: 'account', label: msg('How you work'), description: msg('Simple lists, method hints or the full Open Loops method'), page: 'profile', anchor: 'how-you-work-heading', keywords: 'open loops gtd method mode loop home simple lists companion hints daily focus bento frog summit' },
-  { section: 'account', label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), page: 'profile', anchor: 'formatting-button', keywords: 'formatting toolbar bold italic lists links editor notes comments' },
-  { section: 'account', label: msg('Sign out of this device'), description: msg('Removes your tasks from this device after uploading pending changes'), page: 'security', anchor: 'session-heading', keywords: 'logout log out' },
-  { section: 'account', label: msg('Password'), description: msg('Change your password'), page: 'security', anchor: 'password-heading' },
-  { section: 'account', label: msg('Two-factor authentication'), description: msg('A code from your phone on top of your password, and recovery codes'), page: 'security', anchor: 'mfa-heading', keywords: '2fa totp mfa' },
-  { section: 'account', label: msg('Passkeys'), description: msg('Sign in with your fingerprint, face or device PIN'), page: 'security', anchor: 'security-heading', keywords: 'webauthn passkey' },
-  { section: 'account', label: msg('Linked accounts'), description: msg('Single sign-on identities linked to your account'), page: 'security', anchor: 'linked-heading', keywords: 'sso oidc' },
-  { section: 'account', label: msg('End-to-end encryption'), description: msg('Encrypt your task text on your devices, and keep its recovery key'), page: 'encryption', anchor: 'e2ee-heading', keywords: 'e2ee passphrase recovery key' },
-  { section: 'account', label: msg('Recent activity'), description: msg('Sign-ins and token changes on your account over the last 90 days'), page: 'activity', anchor: 'activity-heading', keywords: 'sessions sign-ins' },
-  // Appearance
-  { section: 'appearance', label: msg('Mode'), description: msg('System, light or dark'), page: 'theme', anchor: 'appearance-mode', keywords: 'dark light theme' },
-  { section: 'appearance', label: msg('Theme'), description: msg('The colours of the whole app, for light and for dark'), page: 'theme', anchor: 'appearance-themes', keywords: 'palette colours colors look' },
-  { section: 'appearance', label: msg('Accent'), description: msg('The colour of buttons, links and selection'), page: 'theme', anchor: 'appearance-theme', keywords: 'accent colour color theme' },
-  { section: 'appearance', label: msg('Density'), description: msg('Comfortable or compact rows'), page: 'theme', anchor: 'appearance-density', keywords: 'compact rows' },
-  { section: 'appearance', label: msg('Task rows'), description: msg('One line or detailed rows in every list without its own choice'), page: 'theme', anchor: 'appearance-rows', keywords: 'row layout detailed one line priority labels' },
-  { section: 'appearance', label: msg('Show full task titles'), description: msg('Wrap long task titles instead of cutting them off'), page: 'theme', anchor: 'appearance-titles', keywords: 'long title wrap truncate truncated cut off ellipsis full text lines' },
-  { section: 'appearance', label: msg('Show deadlines as dates'), description: msg('The date on task rows instead of the days left'), page: 'theme', anchor: 'appearance-deadline-dates', keywords: 'deadline date countdown days left remaining' },
-  { section: 'appearance', label: msg('Sidebar destinations'), description: msg('Which of Anytime, Someday, Assigned to me, Completed, Updates, Trash and New view sit next to Inbox, Today, Upcoming and Calendar'), page: 'sidebar', anchor: 'sidebar-destinations', keywords: 'promote more group order reorder move' },
-  { section: 'appearance', label: msg('Sidebar counts'), description: msg('Numbers on Inbox and Today only, or on every project, label and view'), page: 'sidebar', anchor: 'sidebar-counts', keywords: 'count number badge' },
-  { section: 'appearance', label: msg('Open tasks'), description: msg('As a page, or in a side panel beside the list'), page: 'task-details', anchor: 'task-details-heading', keywords: 'side panel task details split pane open tasks page beside list' },
-  // General
-  { section: 'general', label: msg('Start view'), description: msg('The view this device opens on'), page: 'start', anchor: 'start-view-heading', keywords: 'launch open on' },
-  { section: 'general', label: msg('Show the briefing'), description: msg('The sentence under the title of Today and Upcoming. On all your devices.'), page: 'start', anchor: 'briefing-heading', keywords: 'briefing summary sentence today upcoming hide' },
-  { section: 'general', label: msg('Show shortcut hints'), description: msg('Print the keys in the app, next to quick add and in prompts'), page: 'keyboard', anchor: 'shortcut-hints', keywords: 'keyboard shortcuts kbd badges' },
-  { section: 'general', label: msg('Vim keybindings'), description: msg('Keyboard navigation with hjkl'), page: 'keyboard', anchor: 'keyboard-heading', keywords: 'keyboard shortcuts' },
-  { section: 'general', label: msg('Focus timer'), description: msg('Pomodoro, Flowtime or Countdown, the lengths, breaks and the sound'), page: 'focus', anchor: 'focus-heading', keywords: 'focus pomodoro flowtime countdown timer session break reminder sound tone' },
-  { section: 'general', label: msg('Priorities'), description: msg('Your own names for priority 1 to 4'), page: 'priorities', anchor: 'priorities-heading', keywords: 'priority priorities rename name level flag p1 p2 p3 p4 must should' },
-  { section: 'general', label: msg('Complete subtasks with parent'), description: msg('Or keep open subtasks when a task is completed'), page: 'tasks', anchor: 'tasks-heading', keywords: 'subtask subtasks parent complete keep open done cascade' },
-  { section: 'general', label: msg('Daily notes'), description: msg('One note per day, its project and its template'), page: 'notes', anchor: 'daily-notes-heading', keywords: 'daily note journal diary day template g j' },
-  { section: 'general', label: msg('Maps'), description: msg('Maps and address search on your devices'), page: 'maps', anchor: 'maps-user-heading', keywords: 'map location address places' },
-  // Language and region (settings-subpages: split from General)
-  { section: 'language', label: msg('Language'), description: msg('The language of the app on all your devices'), page: 'language', anchor: 'language-heading', keywords: 'language locale translation sprache langue idioma lingua idioma' },
-  { section: 'language', label: msg('Date format'), description: msg('Day-month, month-day or ISO'), page: 'date-time', anchor: 'date-time-heading' },
-  { section: 'language', label: msg('Time format'), description: msg('12-hour or 24-hour'), page: 'date-time', anchor: 'date-time-heading', keywords: 'clock' },
-  { section: 'language', label: msg('First day of the week'), description: msg('Where the Week view and calendars start'), page: 'date-time', anchor: 'date-time-heading', keywords: 'week start monday sunday' },
-  { section: 'language', label: msg('My day starts at'), description: msg('Work done before this time counts for the previous day.'), page: 'date-time', anchor: 'date-time-heading', keywords: 'day start night owl midnight end of day' },
-  { section: 'language', label: msg('Calendar grid'), description: msg('When the Day and Week grid starts and ends, and your day length'), page: 'calendar', anchor: 'calendar-heading', keywords: 'capacity hours' },
-  // Notifications
-  { section: 'notifications', label: msg('Push notifications'), description: msg('Reminders delivered to this device, and a test'), page: 'push', anchor: 'notifications-heading', keywords: 'reminders' },
-  { section: 'notifications', label: msg('Default reminders'), description: msg('A reminder added when a task gets a date or a time'), page: 'reminders', anchor: 'default-reminders-heading', keywords: 'reminder default automatic alarm due time all-day before' },
-  { section: 'notifications', label: msg('Location reminders'), description: msg('Reminders when you arrive at or leave a place. Your position stays on the phone.'), page: 'push', anchor: 'location-reminders-heading', keywords: 'location place geofence arrive leave gps background phone android iphone' },
-  { section: 'notifications', label: msg('App icon badge'), description: msg('The installed app\'s icon shows how many of today\'s tasks are open.'), page: 'push', anchor: 'app-badge-heading', keywords: 'badge count icon home screen today' },
-  { section: 'notifications', label: msg('Delivery channels'), description: msg('Send notifications to ntfy, Pushover, Gotify or any address you choose.'), page: 'channels', anchor: 'notification-channels-heading', keywords: 'ntfy pushover gotify webhook phone' },
-  { section: 'notifications', label: msg('Weekly digest'), description: msg('An email on your review day with last week\'s numbers'), page: 'digest', anchor: 'email-digest-heading', keywords: 'email summary review statistics' },
-  // About (welcome-note)
-  { section: 'about', label: msg('Documentation'), description: msg('The same guides on the website, with setup and self-hosting.'), anchor: 'about-docs', keywords: 'docs help manual guide website version' },
-  { section: 'about', label: msg('Feedback and problems'), description: msg('Write it here. It opens as a GitHub issue or an email.'), anchor: 'about-feedback', keywords: 'feedback issue bug problem broken github support contact report' },
-  { section: 'about', label: msg('Community'), description: msg('Questions, ideas and other people who use OpenTodo, on Discord.'), anchor: 'about-community', keywords: 'discord community chat forum people' },
-  { section: 'about', label: msg("What's new"), description: msg('What changed in each version, in English.'), anchor: 'about-whats-new', keywords: "news changelog what's new release notes version updates" },
-  { section: 'about', label: msg('Follow on X'), description: msg('Releases and what is being built, on X.'), anchor: 'about-x', keywords: 'x twitter follow social' },
-  { section: 'about', label: msg('Buy me a coffee'), description: msg('Support OpenTodo'), anchor: 'about-support-heading', keywords: 'donate sponsor sponsors github sponsors support coffee' },
-  { section: 'about', label: msg('Welcome note'), description: msg('The thank-you shown the first time you opened this server.'), anchor: 'about-welcome', visible: owner, keywords: 'thanks welcome' },
-  // Capture
-  { section: 'capture', label: msg('Quick add'), description: msg('Natural-language parsing, its languages and the date order'), page: 'quick-add', anchor: 'quick-add-heading', keywords: 'natural language parsing' },
-  { section: 'capture', label: msg('Add new tasks'), description: msg('At the top or the bottom of the list'), page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
-  { section: 'capture', label: msg('Voice capture'), description: msg('Dictate tasks into quick add'), page: 'voice', anchor: 'voice-settings-heading', keywords: 'dictation microphone' },
-  { section: 'capture', label: msg('Bookmarklet and extension'), description: msg('Save the page you are reading as a task'), page: 'browser', anchor: 'capture-heading', keywords: 'browser' },
-  { section: 'capture', label: msg('Email to task'), description: msg('Your secret address; emails sent there become tasks'), page: 'email', anchor: 'email-inbox-heading', keywords: 'mail inbox' },
-  // Integrations
-  { section: 'integrations', label: msg('Calendar apps (CalDAV)'), description: msg('See your tasks in calendar and reminder apps with an app password'), page: 'caldav', anchor: 'caldav-heading', keywords: 'caldav app password' },
-  { section: 'integrations', label: msg('Calendar feeds'), description: msg('Show your other calendars beside your tasks, and subscribe to your tasks from a calendar app'), page: 'calendar-feeds', anchor: 'calendar-feeds-heading', keywords: 'ics subscribe google outlook apple calendar' },
-  { section: 'integrations', label: msg('Calendar sync'), description: msg('Your dated tasks become events in your own calendar; moving an event moves the task.'), page: 'calendar-sync', anchor: 'calendar-sync-heading', keywords: 'google icloud fastmail nextcloud caldav outlook microsoft 365 two-way calendar events' },
-  { section: 'integrations', label: msg('Issues'), description: msg('Open GitHub and GitLab issues assigned to you become tasks that follow them.'), page: 'issues', anchor: 'issues-heading', keywords: 'github gitlab issue import' },
-  { section: 'integrations', label: msg('Webhooks'), description: msg('Send a message to another service when tasks change'), page: 'webhooks', anchor: 'webhooks-heading' },
-  { section: 'integrations', label: msg('API tokens'), description: msg('Keys for scripts and the command-line client'), page: 'tokens', anchor: 'tokens-heading', keywords: 'api key cli' },
-  { section: 'integrations', label: msg('Assistant'), description: msg('The in-app assistant: consent, provider, model and usage'), page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini' },
-  { section: 'integrations', label: msg('Links to other apps'), description: msg('Open links to Zotero, mail or other apps from your notes'), page: 'app-links', anchor: 'app-links-heading', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
-  { section: 'integrations', label: msg('AI assistants (MCP)'), description: msg('Read-only access for an AI assistant, or a token that can make changes'), page: 'mcp', anchor: 'assistants-heading', keywords: 'mcp claude' },
-  // Data
-  { section: 'data', label: msg('Export'), description: msg('Download everything as JSON, or with files as a ZIP'), anchor: 'data-heading', keywords: 'backup download json zip' },
-  { section: 'data', label: msg('Import'), description: msg('Bring in tasks from a file or another app'), anchor: 'data-heading', keywords: 'todoist things ticktick linear csv' },
-  { section: 'data', label: msg('Sync status'), description: msg('This device’s sync state'), anchor: 'data-heading', keywords: 'offline pending' },
-  { section: 'data', label: msg('Automatic archiving'), description: msg('Archive projects after 30 days without open tasks, and restore archived projects'), anchor: 'projects-heading', keywords: 'archive archived projects' },
-  // People
-  { section: 'people', label: msg('Users'), description: msg('Everyone with an account, their role and last sign-in'), page: 'users', anchor: 'users-heading', keywords: 'admin deactivate reset password' },
-  { section: 'people', label: msg('Members'), description: msg('Invite people with a single-use link'), page: 'users', anchor: 'members-heading', keywords: 'invite invitation' },
-  { section: 'people', label: msg('Two-factor policy'), description: msg('Optional, required for the owner, or required for everyone'), page: 'access-policies', anchor: 'mfa-policy-heading', visible: owner, keywords: '2fa mfa policy' },
-  { section: 'people', label: msg('Single sign-on'), description: msg('Sign in through your identity provider'), page: 'sso', anchor: 'sso-heading', visible: owner, keywords: 'sso oidc', hosted: 'managed' },
-  { section: 'people', label: msg('Project invite links'), description: msg('Whether members can bring new people with project links'), page: 'access-policies', anchor: 'project-invite-policy-heading', visible: owner, keywords: 'invite policy' },
-  // Server
-  { section: 'server', label: msg('Backups'), description: msg('Scheduled backups, destinations, recent runs and restore'), page: 'backups', anchor: 'backups-heading', keywords: 's3 webdav restore', hosted: 'managed' },
-  { section: 'server', label: msg('Database storage'), description: msg('Database size, free space inside it and the last notes compaction'), page: 'backups', anchor: 'database-storage-heading', keywords: 'disk size vacuum compaction space', hosted: 'managed' },
-  { section: 'server', label: msg('Attachments'), description: msg('Turn attachments on or off and set their size limits'), page: 'attachments', anchor: 'attachments-settings-heading', keywords: 'files upload limit quota', hosted: 'managed' },
-  { section: 'server', label: msg('Outgoing email'), description: msg('The SMTP server this server mails password resets, sign-up confirmations and invitations through, and a test message'), page: 'outgoing-email', anchor: 'outgoing-email-heading', keywords: 'smtp mail sender send test email forgot password', hosted: 'managed' },
-  { section: 'server', label: msg('Download your data'), description: msg('The whole server as one backup archive, to move to your own OpenTodo server'), page: 'download', anchor: 'server-archive-heading', keywords: 'archive export backup leave move self-host', hosted: 'only' },
-  { section: 'server', label: msg('Branding'), description: msg('Your own name and logo for this server, in the tab, the app icon and the sidebar'), page: 'branding', anchor: 'branding-heading', keywords: 'logo favicon icon name white label personal brand' },
-  { section: 'server', label: msg('Maps'), description: msg('Maps and address search from the provider below, always through this server.'), page: 'maps', anchor: 'maps-server-heading', keywords: 'map tiles geocoder openstreetmap photon address' },
-  { section: 'server', label: msg('Automations'), description: msg('Whether automation rules run on this server'), page: 'automations', anchor: 'automations-server-heading', keywords: 'rules automation trigger' },
-  { section: 'server', label: msg('Speech to text'), description: msg('Connect a speech service for dictation'), page: 'speech', anchor: 'speech-server-heading', keywords: 'voice dictation whisper speaches stt transcription microphone', hosted: 'managed' },
-  { section: 'server', label: msg('Audit settings'), description: msg('How long audit events are kept and whether addresses are recorded'), page: 'audit', anchor: 'audit-settings-heading', keywords: 'retention ip address' },
-  { section: 'server', label: msg('Audit log'), description: msg('What changed on the server and who did it'), page: 'audit', anchor: 'audit-heading', keywords: 'audit' },
-], 'label', 'description')
-
-/** The entries this user may open, in list order. */
-export function visibleEntries(user: User): SettingsEntry[] {
-  const sections = new Set(visibleSections(user).map((s) => s.id))
-  const hosted = getHosted()
-  return SETTINGS_INDEX.filter((e) => sections.has(e.section) && (!e.visible || e.visible(user)) &&
-    (e.hosted === 'managed' ? !hosted : e.hosted === 'only' ? hosted : true))
+interface CardLocation {
+  section: SettingsSectionId
+  page?: string
+  anchor?: string
+  visible?: (user: User) => boolean
+  hosted?: 'managed' | 'only'
+  keywords?: string
+  rowAnchors?: Readonly<Record<string, string>>
+  rowVisible?: Readonly<Record<string, (user: User) => boolean>>
+  rowHosted?: Readonly<Record<string, 'managed' | 'only'>>
 }
 
-export interface SettingsHit { section: SettingsSection; entries: SettingsEntry[] }
+const owner = (u: User) => u.role === 'owner'
 
-/** Sections and rows matching a query, grouped by section in list order. */
-export function searchSettings(query: string, user: User): SettingsHit[] {
-  const q = prepareQuery(query)
-  if (!q.q) return []
-  const out: SettingsHit[] = []
-  for (const section of visibleSections(user)) {
-    const own = matchPrepared(q, prepare(section.label, section.description(user)), section.label.length).tier > 0
-    const rows = visibleEntries(user).filter((e) => e.section === section.id && matchPrepared(q, prepare(e.label, `${e.description} ${e.keywords ?? ''}`), e.label.length).tier > 0)
-    if (own || rows.length) out.push({ section, entries: rows })
+/**
+ * Where each card in SETTINGS_COPY lives in Settings. Exhaustive over SettingsCopyId
+ * so adding a card to SETTINGS_COPY requires mapping it here; `null` marks non-page
+ * copy (such as the shared demo notice).
+ */
+export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null>> = {
+  // Account
+  profile: { section: 'account', page: 'profile', keywords: 'avatar photo picture rename name email address' },
+  'how-you-work': {
+    section: 'account', page: 'profile',
+    keywords: 'open loops gtd method mode loop home simple lists companion hints daily focus bento frog summit',
+    rowAnchors: {
+      guide: 'start-guide',
+      focus: 'daily-focus',
+      order: 'bento-order',
+      features: 'how-you-work-features',
+    },
+  },
+  features: {
+    section: 'features',
+    keywords: 'features switches toggles optional',
+    rowAnchors: {
+      habits: 'habits',
+      sectors: 'time-sectors',
+      objectives: 'objectives',
+      goals: 'goals',
+      energy: 'energy-levels',
+      billing: 'billing',
+      snippets: 'billing-snippets',
+      unlinked: 'unlinked-mentions',
+      formatting: 'formatting-button',
+    },
+  },
+  'features-planning': { section: 'features', keywords: 'planning habits goals objectives sectors energy' },
+  'features-tasks': { section: 'features', keywords: 'billing mentions formatting' },
+  invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },
+  session: { section: 'account', page: 'security', keywords: 'logout log out sign out' },
+  password: { section: 'account', page: 'security' },
+  mfa: { section: 'account', page: 'security', keywords: '2fa totp mfa two factor' },
+  security: { section: 'account', page: 'security', keywords: 'webauthn passkey' },
+  linked: { section: 'account', page: 'security', keywords: 'sso oidc' },
+  e2ee: { section: 'account', page: 'encryption', keywords: 'e2ee passphrase recovery key' },
+  activity: { section: 'account', page: 'activity', keywords: 'sessions sign-ins' },
+  // Workspaces
+  'workspaces-list': { section: 'workspaces', keywords: 'workspace team' },
+  'workspace-identity': { section: 'workspaces', keywords: 'workspace name colour color' },
+  'workspace-members': { section: 'workspaces' },
+  'workspace-groups': { section: 'workspaces' },
+  'workspace-invites': { section: 'workspaces' },
+  'workspace-danger': { section: 'workspaces' },
+  // Appearance
+  appearance: {
+    section: 'appearance', page: 'theme',
+    keywords: 'dark light theme palette colours colors look accent compact rows',
+    rowAnchors: {
+      mode: 'appearance-mode',
+      themes: 'appearance-themes',
+      accent: 'appearance-theme',
+      density: 'appearance-density',
+      rows: 'appearance-rows',
+      titles: 'appearance-titles',
+      deadlineDates: 'appearance-deadline-dates',
+    },
+  },
+  sidebar: {
+    section: 'appearance', page: 'sidebar',
+    keywords: 'promote more group order reorder move count badge',
+    rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
+  },
+  'task-details': { section: 'appearance', page: 'task-details', keywords: 'task details' },
+  // General
+  'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
+  briefing: { section: 'general', page: 'start', keywords: 'briefing summary sentence today upcoming hide' },
+  'day-parts': { section: 'general', page: 'start', keywords: 'morning afternoon evening' },
+  'today-limit': { section: 'general', page: 'start', keywords: 'closed list limit' },
+  keyboard: {
+    section: 'general', page: 'keyboard',
+    keywords: 'keyboard shortcuts kbd badges vim hjkl',
+    rowAnchors: { hints: 'shortcut-hints' },
+  },
+  focus: { section: 'general', page: 'focus', keywords: 'focus pomodoro flowtime countdown timer session break reminder sound tone' },
+  priorities: { section: 'general', page: 'priorities', keywords: 'priority priorities rename name level flag p1 p2 p3 p4 must should' },
+  tasks: { section: 'general', page: 'tasks', keywords: 'subtask subtasks parent complete keep open done cascade' },
+  'daily-notes': { section: 'general', page: 'notes', keywords: 'daily note journal diary day template g j' },
+  'maps-user': { section: 'general', page: 'maps', keywords: 'map location address places' },
+  // Language and region
+  language: { section: 'language', page: 'language', keywords: 'language locale translation sprache langue idioma lingua' },
+  'date-time': { section: 'language', page: 'date-time', keywords: 'time zone timezone clock week start monday sunday day start night owl midnight' },
+  calendar: { section: 'language', page: 'calendar', keywords: 'capacity hours working hours' },
+  // Notifications
+  'default-reminders': { section: 'notifications', page: 'reminders', keywords: 'reminder default automatic alarm due time all-day before' },
+  notifications: { section: 'notifications', page: 'push', keywords: 'reminders push' },
+  'location-reminders': { section: 'notifications', page: 'push', keywords: 'location place geofence arrive leave gps background phone android iphone' },
+  'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },
+  'routine-runs': { section: 'notifications', page: 'push', keywords: 'routine notification' },
+  'notification-channels': { section: 'notifications', page: 'channels', keywords: 'ntfy pushover gotify webhook phone' },
+  'email-digest': { section: 'notifications', page: 'digest', keywords: 'email summary review statistics' },
+  // Capture
+  'quick-add': { section: 'capture', page: 'quick-add', keywords: 'natural language parsing' },
+  'add-position': { section: 'capture', page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
+  'quick-add-notification': { section: 'capture', page: 'quick-add', keywords: 'android notification' },
+  'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
+  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension' },
+  'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
+  // About
+  about: {
+    section: 'about',
+    rowAnchors: {
+      help: 'about-help',
+      docs: 'about-docs',
+      website: 'about-website',
+      feedback: 'about-feedback',
+      community: 'about-community',
+      x: 'about-x',
+      source: 'about-source',
+      welcome: 'about-welcome',
+    },
+    rowVisible: { welcome: owner },
+  },
+  'about-news': { section: 'about', anchor: 'about-whats-new', keywords: "news changelog what's new release notes version updates" },
+  'about-support': { section: 'about', keywords: 'donate sponsor sponsors github sponsors support coffee' },
+  // Integrations
+  caldav: { section: 'integrations', page: 'caldav', keywords: 'caldav app password' },
+  'calendar-feeds': { section: 'integrations', page: 'calendar-feeds', keywords: 'ics subscribe google outlook apple calendar' },
+  'calendar-sync': { section: 'integrations', page: 'calendar-sync', keywords: 'google icloud fastmail nextcloud caldav outlook microsoft 365 two-way calendar events' },
+  issues: { section: 'integrations', page: 'issues', keywords: 'github gitlab issue import' },
+  webhooks: { section: 'integrations', page: 'webhooks' },
+  tokens: { section: 'integrations', page: 'tokens', keywords: 'api key cli' },
+  'assistant-settings': { section: 'integrations', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini' },
+  'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
+  assistants: { section: 'integrations', page: 'mcp', keywords: 'mcp claude' },
+  'agent-accounts': { section: 'integrations', page: 'mcp', keywords: 'agent agents bot a2a delegate delegation token' },
+  // Data
+  data: { section: 'data', keywords: 'backup download json zip todoist things ticktick linear csv offline pending', rowVisible: { backups: owner }, rowHosted: { backups: 'managed', attachments: 'managed' } },
+  projects: { section: 'data', keywords: 'archive archived projects trash' },
+  // People
+  users: { section: 'people', page: 'users', keywords: 'admin deactivate reset password' },
+  members: { section: 'people', page: 'users', keywords: 'invite invitation' },
+  'mfa-policy': { section: 'people', page: 'access-policies', visible: owner, keywords: '2fa mfa policy' },
+  sso: { section: 'people', page: 'sso', visible: owner, hosted: 'managed', keywords: 'sso oidc' },
+  'project-invite-policy': { section: 'people', page: 'access-policies', visible: owner, keywords: 'invite policy' },
+  // Server
+  backups: { section: 'server', page: 'backups', hosted: 'managed', keywords: 's3 webdav restore backup' },
+  'database-storage': { section: 'server', page: 'backups', hosted: 'managed', keywords: 'disk size vacuum compaction space' },
+  'attachments-settings': { section: 'server', page: 'attachments', hosted: 'managed', keywords: 'files upload limit quota' },
+  'outgoing-email': { section: 'server', page: 'outgoing-email', hosted: 'managed', keywords: 'smtp mail sender send test email forgot password' },
+  'server-archive': { section: 'server', page: 'download', hosted: 'only', keywords: 'archive export backup leave move self-host' },
+  branding: { section: 'server', page: 'branding', keywords: 'logo favicon icon name white label personal brand' },
+  'maps-server': { section: 'server', page: 'maps', keywords: 'map tiles geocoder openstreetmap photon address' },
+  'automations-server': { section: 'server', page: 'automations', keywords: 'rules automation trigger' },
+  'task-lists-server': { section: 'server', page: 'task-lists', keywords: 'click task default' },
+  'speech-server': { section: 'server', page: 'speech', hosted: 'managed', keywords: 'voice dictation whisper speaches stt transcription microphone' },
+  'audit-settings': { section: 'server', page: 'audit', keywords: 'retention ip address' },
+  audit: { section: 'server', page: 'audit', keywords: 'audit' },
+  // Non-page shared notice
+  demo: null,
+}
+
+function firstCopyText(text: CopyText | undefined): string {
+  if (!text) return ''
+  if (typeof text === 'string') return text
+  const first = Object.values(text)[0]
+  return first ?? ''
+}
+
+function joinKeywords(...parts: (string | readonly string[] | undefined)[]): string | undefined {
+  const out: string[] = []
+  for (const p of parts) {
+    if (!p) continue
+    if (typeof p === 'string') { if (p.trim()) out.push(p.trim()) }
+    else for (const item of p) if (item.trim()) out.push(item.trim())
+  }
+  return out.length ? out.join(' ') : undefined
+}
+
+interface RawSettingsEntry extends Omit<SettingsEntry, 'label' | 'description'> {
+  labelKey: string
+  descriptionKey: string
+}
+
+function buildRawIndex(): RawSettingsEntry[] {
+  const out: RawSettingsEntry[] = []
+  for (const [rawId, rawCard] of Object.entries(SETTINGS_COPY)) {
+    const cardId = rawId as SettingsCopyId
+    const loc = CARD_LOCATIONS[cardId]
+    if (!loc) continue
+    const card = rawCard as CardCopyEntry
+    const cardAnchor = loc.anchor ?? `${cardId}-heading`
+    const cardDesc = firstCopyText(card.description)
+    const cardKw = joinKeywords(loc.keywords, card.keywords)
+    const rows = card.rows ? Object.entries(card.rows) : []
+    // Emit the card itself when it has a title.
+    if (card.title) {
+      out.push({
+        section: loc.section,
+        cardId,
+        labelKey: card.title,
+        descriptionKey: cardDesc,
+        ...(loc.page ? { page: loc.page } : {}),
+        anchor: cardAnchor,
+        ...(cardKw ? { keywords: cardKw } : {}),
+        ...(loc.visible ? { visible: loc.visible } : {}),
+        ...(loc.hosted ? { hosted: loc.hosted } : {}),
+      })
+    }
+    for (const [rowKey, row] of rows) {
+      // Avoid duplicate entry when a single-purpose card has a row with the exact same label.
+      if (card.title && row.label === card.title && !loc.rowAnchors?.[rowKey]) continue
+      const rowDesc = firstCopyText(row.description) || cardDesc
+      const rowKw = joinKeywords(row.keywords, cardKw)
+      const rowAnchor = loc.rowAnchors?.[rowKey] ?? cardAnchor
+      const rowVisible = loc.rowVisible?.[rowKey] ?? loc.visible
+      const rowHosted = loc.rowHosted?.[rowKey] ?? loc.hosted
+      out.push({
+        section: loc.section,
+        cardId,
+        rowKey,
+        labelKey: row.label,
+        descriptionKey: rowDesc,
+        ...(loc.page ? { page: loc.page } : {}),
+        anchor: rowAnchor,
+        ...(rowKw ? { keywords: rowKw } : {}),
+        ...(rowVisible ? { visible: rowVisible } : {}),
+        ...(rowHosted ? { hosted: rowHosted } : {}),
+      })
+    }
   }
   return out
+}
+
+const RAW_INDEX: readonly RawSettingsEntry[] = buildRawIndex()
+
+function materialize(r: RawSettingsEntry): SettingsEntry {
+  return {
+    section: r.section,
+    cardId: r.cardId,
+    ...(r.rowKey ? { rowKey: r.rowKey } : {}),
+    label: t(r.labelKey),
+    description: r.descriptionKey ? t(r.descriptionKey) : '',
+    ...(r.page ? { page: r.page } : {}),
+    anchor: r.anchor,
+    ...(r.keywords ? { keywords: r.keywords } : {}),
+    ...(r.visible ? { visible: r.visible } : {}),
+    ...(r.hosted ? { hosted: r.hosted } : {}),
+  }
+}
+
+/** The entries this user may open, in section order. */
+export function visibleEntries(user: User): SettingsEntry[] {
+  const sections = visibleSections(user)
+  const order = new Map(sections.map((s, i) => [s.id, i]))
+  const hosted = getHosted()
+  const out = RAW_INDEX
+    .filter((e) => order.has(e.section) && (!e.visible || e.visible(user)) &&
+      (e.hosted === 'managed' ? !hosted : e.hosted === 'only' ? hosted : true))
+    .map(materialize)
+  out.sort((a, b) => (order.get(a.section) ?? 99) - (order.get(b.section) ?? 99))
+  return out
+}
+
+export interface RankedSettingHit {
+  entry: SettingsEntry
+  section: SettingsSection
+  pageLabel?: string
+  /** Display path, e.g. "Language and region › Date and time" or "About". */
+  path: string
+  score: number
+}
+
+function wordPrefix(p: ReturnType<typeof prepare>, word: string): boolean {
+  return p.starts.some((st) => p.l.startsWith(word, st))
+}
+
+function wordTier(
+  word: string,
+  label: ReturnType<typeof prepare>,
+  keywords: ReturnType<typeof prepare>,
+  description: ReturnType<typeof prepare>,
+  place: ReturnType<typeof prepare>,
+): number {
+  if (wordPrefix(label, word)) return 5
+  if (label.l.includes(word)) return 4
+  if (wordPrefix(keywords, word)) return 3
+  if (wordPrefix(description, word)) return 2
+  if (wordPrefix(place, word)) return 1
+  return 0
+}
+
+/**
+ * Ranked settings search (settings-navigation "Settings search"):
+ * every query word must match one of label, keywords, description, section or page.
+ * Ranked by best field per word: label word prefix (5) > label substring (4) >
+ * keyword (3) > description (2) > section/page name (1); ties keep section order.
+ */
+export function searchSettingsRanked(query: string, user: User): RankedSettingHit[] {
+  const q = prepareQuery(query)
+  if (!q.q) return []
+  const sections = visibleSections(user)
+  const sectionById = new Map(sections.map((s) => [s.id, s]))
+  const pageLabels = new Map<string, string>()
+  for (const s of sections) {
+    for (const p of visiblePages(user, s)) pageLabels.set(`${s.id}/${p.id}`, p.label)
+  }
+  const entries = visibleEntries(user)
+  const hits: (RankedSettingHit & { index: number })[] = []
+  entries.forEach((entry, index) => {
+    const section = sectionById.get(entry.section)
+    if (!section) return
+    const pageLabel = entry.page ? pageLabels.get(`${entry.section}/${entry.page}`) : undefined
+    const path = pageLabel ? `${section.label} › ${pageLabel}` : section.label
+    const prepLabel = prepare(entry.label)
+    const prepKeywords = prepare(entry.keywords ?? '')
+    const prepDesc = prepare(entry.description)
+    const prepPlace = prepare(path)
+    let total = 0
+    for (const w of q.words) {
+      const tier = wordTier(w, prepLabel, prepKeywords, prepDesc, prepPlace)
+      if (tier === 0) return
+      total += tier
+    }
+    hits.push({ entry, section, pageLabel, path, score: total, index })
+  })
+  hits.sort((a, b) => b.score - a.score || a.index - b.index)
+  return hits.map(({ index: _i, ...rest }) => rest)
 }
 
 /** Where an entry lives for this viewer: its sub-page, or the section when it has no overview (settings-subpages D1). */
@@ -164,7 +389,7 @@ export function anchorTarget(user: User, section: SettingsSectionId, anchor: str
   const own = SETTINGS_SECTIONS.find((s) => s.id === section)
   const byPage = own?.pages?.find((p) => p.id === anchor || p.anchors?.includes(anchor))
   if (byPage) return { section, page: byPage.id, ...(byPage.id === anchor || byPage.anchors?.[0] === anchor ? {} : { anchor }) }
-  const entries = SETTINGS_INDEX.filter((e) => e.anchor === anchor)
+  const entries = RAW_INDEX.filter((e) => e.anchor === anchor)
   const e = entries.find((x) => x.section === section) ?? entries[0]
   if (!e) return null
   const r = entryRoute(user, e)

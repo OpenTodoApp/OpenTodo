@@ -1,0 +1,43 @@
+{
+  "description": "The quick-add view (native-quick-add D1): an English line with a date, a time, a priority and a project.",
+  "view": "quick-add",
+  "line": "{\"text\":\"Call Sam tomorrow 9 p1 #Home\",\"caret\":28,\"route\":\"/\"}",
+  "data": "{\"parsing\":true,\"locked\":false,\"spans\":[{\"start\":9,\"end\":17,\"kind\":\"due\",\"color\":\"#8b5cf6\"},{\"start\":20,\"end\":22,\"kind\":\"priority\",\"color\":\"#f97316\"},{\"start\":23,\"end\":28,\"kind\":\"project\",\"color\":\"#64748b\"}],\"chips\":[{\"key\":\"due:9\",\"kind\":\"due\",\"text\":\"Oct 23\",\"field\":\"When\",\"spans\":[{\"start\":9,\"end\":17}],\"dismiss\":\"Keep “tomorrow” as text\"},{\"key\":\"priority:20\",\"kind\":\"priority\",\"text\":\"P1\",\"field\":\"Priority\",\"spans\":[{\"start\":20,\"end\":22}],\"dismiss\":\"Keep “p1” as text\"},{\"key\":\"project:23\",\"kind\":\"project\",\"text\":\"Home\",\"field\":\"Project\",\"spans\":[{\"start\":23,\"end\":28}],\"dismiss\":\"Keep “#Home” as text\",\"color\":\"#2563eb\"}],\"unmatched\":[],\"dates\":[],\"tools\":[{\"id\":\"date\",\"label\":\"When\",\"options\":[{\"id\":\"today\",\"label\":\"Today\",\"line\":\"Call Sam 9 p1 #Home today\",\"caret\":25},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"line\":\"Call Sam 9 p1 #Home tomorrow\",\"caret\":28},{\"id\":\"weekend\",\"label\":\"This weekend\",\"line\":\"Call Sam 9 p1 #Home Sat 24 Oct\",\"caret\":30},{\"id\":\"next-week\",\"label\":\"Next week\",\"line\":\"Call Sam 9 p1 #Home Mon 26 Oct\",\"caret\":30},{\"id\":\"none\",\"label\":\"No date\",\"line\":\"Call Sam 9 p1 #Home\",\"caret\":19}]},{\"id\":\"priority\",\"label\":\"Priority\",\"range\":{\"start\":20,\"end\":22},\"options\":[{\"id\":\"p1\",\"label\":\"Priority 1\",\"insert\":\"p1\"},{\"id\":\"p2\",\"label\":\"Priority 2\",\"insert\":\"p2\"},{\"id\":\"p3\",\"label\":\"Priority 3\",\"insert\":\"p3\"},{\"id\":\"p4\",\"label\":\"No priority\",\"insert\":\"p4\"}]},{\"id\":\"project\",\"label\":\"Project\",\"range\":{\"start\":23,\"end\":28},\"options\":[{\"id\":\"home\",\"label\":\"Home\",\"insert\":\"#Home\",\"color\":\"#2563eb\"},{\"id\":\"work\",\"label\":\"Work\",\"insert\":\"#Work\"}]},{\"id\":\"label\",\"label\":\"Label\",\"range\":{\"start\":28,\"end\":28},\"options\":[{\"id\":\"l1\",\"label\":\"errand\",\"insert\":\" @errand\",\"color\":\"#16a34a\"}]}],\"words\":{\"placeholder\":\"Add a task…\",\"send\":\"Add task\",\"more\":\"More options\",\"understood\":\"Understood\",\"tools\":\"Add details\",\"close\":\"Close\",\"undo\":\"Undo\"},\"placeholders\":[{\"tool\":\"label\",\"label\":\"Label\"}]}",
+  "expect": {
+    "parsing": true,
+    "chips": [
+      {
+        "kind": "due",
+        "text": "Oct 23"
+      },
+      {
+        "kind": "priority",
+        "text": "P1"
+      },
+      {
+        "kind": "project",
+        "text": "Home"
+      }
+    ],
+    "spans": 3,
+    "dates": [],
+    "tools": [
+      {
+        "id": "date",
+        "options": 5
+      },
+      {
+        "id": "priority",
+        "options": 4
+      },
+      {
+        "id": "project",
+        "options": 2
+      },
+      {
+        "id": "label",
+        "options": 1
+      }
+    ]
+  }
+}

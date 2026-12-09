@@ -1,4 +1,4 @@
-// The facet model (OpenSpec change task-panel-facets, design D1): the four lines of a
+// The facet model (OpenSpec change task-panel-facets, design D1; task-panel-timeline D5): the lines of a
 // task in the list row's words, from fixtures.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setDateTime } from './dates'
@@ -37,7 +37,7 @@ describe('facetsOf', () => {
     expect(plain.when.some((p) => p.id === 'when')).toBe(true)
   })
 
-  it('the full task reads as four lines', () => {
+  it('the full task reads as its lines, the labels on their own (task-panel-timeline D5)', () => {
     const task = { ...base, priority: 2, due: { date: '2026-10-15', time: '09:00' }, recurrence: 'every 3 months', deadline: '2026-10-23', start: '2026-10-12', estimate_minutes: 120, assignee_id: 'me', blocked_by: ['b'] } as Task
     const f = facetsOf(task, ctx({
       local: { date: '2026-10-15', time: '09:00' }, projectName: 'Website launch', sectionName: 'Doing', reminders: 2,
@@ -46,9 +46,18 @@ describe('facetsOf', () => {
     expect(texts(f.where)).toEqual(['Website launch', 'Doing'])
     expect(f.where[1].sep).toBe('chevron')
     expect(texts(f.when)).toEqual(['Tomorrow 09:00–11:00', 'every 3 months', 'deadline Fri 23 Oct, 9 days', 'since Mon 12 Oct', '2 reminders'])
-    expect(texts(f.how)).toEqual(['P2', '2h', 'finance, deck, deep-work'])
-    expect(f.how[2].labels).toHaveLength(3)
+    expect(texts(f.how)).toEqual(['P2', '2h'])
+    expect(texts(f.labels)).toEqual(['finance, deck, deep-work'])
+    expect(f.labels[0].labels).toHaveLength(3)
     expect(texts(f.who)).toEqual(['You', 'waits for Collect the numbers'])
+  })
+
+  it('tracked time is the last part of How; no labels means no Labels line', () => {
+    const f = facetsOf({ ...base, priority: 2, estimate_minutes: 120 } as Task, ctx({ trackedText: '35m tracked' }))
+    expect(texts(f.how)).toEqual(['P2', '2h', '35m tracked'])
+    expect(f.how[2].id).toBe('tracked')
+    expect(f.labels).toEqual([])
+    expect(texts(facetsOf(base, ctx({ revealed: new Set(['labels']) })).labels)).toEqual(['Labels'])
   })
 
   it('a timed due with an estimate shows the planned block, as the calendar does (GitHub issue 356)', () => {

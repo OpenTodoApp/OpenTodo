@@ -37,13 +37,34 @@ export async function installHelpers(page) {
 }
 
 // ---------------------------------------------------------------- run in the page
-/** M2: rows of chrome above a list page's first task (as budget.test.tsx counts them). */
-export function chromeRows(limit) {
+/**
+ * M2: rows of chrome above a list page's content (as budget.test.tsx counts them): the page's
+ * shown children before its first task, a timeline's grid or a board, and inside the timeline
+ * its own rows before the grid (header-diet); then the page header's shown actions besides
+ * its title, menus and Help, at most two (`limit[1]`).
+ */
+export function chromeRows([limit, actionsLimit]) {
+  const CONTENT = '[data-task-id], [data-timeline] > [role="grid"], [data-board], [data-sub-projects]'
   const page = document.querySelector('[data-list-page]')
-  if (!page || !page.querySelector('[data-task-id]')) return []
+  if (!page || !page.querySelector(CONTENT)) return []
+  const out = []
   let n = 0
-  for (const child of page.children) { if (child.querySelector('[data-task-id]')) break; n++ }
-  return n > limit ? [{ rule: 'M2', element: '[data-list-page]', value: n, limit }] : []
+  let level = page
+  while (level) {
+    let next = null
+    for (const child of level.children) {
+      if (child.matches(CONTENT)) { next = null; break }
+      if (child.querySelector(CONTENT)) { next = child; break }
+      if (getComputedStyle(child).position !== 'absolute' && window.__ux.shown(child)) n++
+    }
+    level = next?.matches('[data-timeline]') ? next : null
+  }
+  if (n > limit) out.push({ rule: 'M2', element: '[data-list-page]', value: n, limit })
+  const header = page.querySelector('[data-page-header]')
+  const actions = header ? [...header.querySelectorAll('[data-page-actions] button, [data-page-actions] a, [data-page-lead] button')]
+    .filter((el) => window.__ux.shown(el) && !el.matches('[aria-haspopup="menu"], [data-help-screen]')) : []
+  if (actions.length > actionsLimit) out.push({ rule: 'M2', element: '[data-page-header] actions', value: actions.length, limit: actionsLimit })
+  return out
 }
 
 /** M3: metadata items of a row (rows-v2 D10's line), per visible row. */

@@ -1,0 +1,9 @@
+Request received
+
+This is a confirmation from OpenTodo.
+
+The team at {{.Origin}} received your request "{{.Title}}". Follow it and answer the team on its page:
+
+{{.Link}}
+
+The link does not expire. Keep it to yourself: anyone with it can read the request and answer.

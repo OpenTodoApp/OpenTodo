@@ -99,6 +99,11 @@ describe('index (2.1)', () => {
     const [plain] = entries([task({ id: 'p', title: 'Fix the login timeout' })])
     expect(finds('eng-123', plain.label, plain.secondary)).toBe(false)
   })
+  it('Search finds the full text of a title whose row shows a short address (inbox-row-polish D3)', () => {
+    const [e] = entries([task({ id: 'u', title: 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x' })])
+    expect(finds('segmentsegment', e.label, e.secondary)).toBe(true)
+    expect(e.label).toContain('https://example.com/a/very/long/path')
+  })
   it('undecryptable rows are indexed by the shown text, never ciphertext', () => {
     const [e] = entries([task({ id: 'x', title: 'eyJjaXBoZXJ0ZXh0', description: 'eyJub3Rlcw', _e2ee: { raw: { title: 'eyJjaXBoZXJ0ZXh0' } } } as unknown as Partial<Task>)])
     expect(e.label).toBe('[Cannot decrypt]')
@@ -178,7 +183,8 @@ describe('registry (4.1, 4.2)', () => {
     const id = await createTask({ title: 'Report' })
     const t = (await db.tasks.get(id))!
     const ro = commands(ctxFor({ task: t, list: listFor(t, true) })).filter((c) => c.id.startsWith('task:')).map((c) => c.id)
-    expect(ro).toEqual(['task:open'])
+    // Reading commands only: open it, and its Version history (task-panel-timeline D4).
+    expect(ro).toEqual(['task:open', 'task:history'])
     await db.outbox.clear()
     await commands(ctxFor({ task: t, list: listFor(t) })).find((c) => c.id === 'task:p1')!.run()
     expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['priority', 1]])
@@ -204,6 +210,19 @@ describe('the box (2.2, 2.3, 5.2)', () => {
     const res = await axe.run(document.querySelector('[data-testid="command-palette"]')!, { rules: { 'color-contrast': { enabled: false } } })
     expect(res.violations.map((v) => v.id)).toEqual([])
     off()
+    await r.unmount()
+  })
+
+  it('a completed task comes after open ones even when it matches better (#2426)', async () => {
+    const done = await createTask({ title: 'Passport' })
+    await db.tasks.update(done, { completed_at: 1 })
+    await createTask({ title: 'Renew the old passport photos' })
+    navigate({ view: 'inbox' })
+    const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+    await type(field(), 'passport')
+    await waitFor(() => options().filter((o) => o.toLowerCase().includes('passport')).length >= 2, 'both tasks')
+    const labels = options()
+    expect(labels.findIndex((o) => o.includes('Renew the old passport photos'))).toBeLessThan(labels.findIndex((o) => o.startsWith('Passport')))
     await r.unmount()
   })
 

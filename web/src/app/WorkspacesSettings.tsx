@@ -12,7 +12,7 @@ import { useEncryption } from '../lib/e2ee'
 import { t } from '../lib/i18n'
 import { useWorkspaceMembers, useWorkspaceState } from '../lib/localData'
 import { useOnline } from '../lib/online'
-import { roleName } from '../lib/roleNames'
+import { roleLabel, roleName } from '../lib/roleNames'
 import type { User, Workspace } from '../lib/types'
 import { requestNewWorkspace } from './NewWorkspaceDialog'
 import { WorkspaceMark } from './WorkspaceControl'
@@ -85,7 +85,7 @@ function WorkspaceListItem({ ws, current, onOpen }: { ws: Workspace; current: bo
         {current && <span aria-hidden="true" className="absolute inset-y-1.5 inset-s-0 w-1 rounded-full bg-accent" data-current-marker />}
         <WorkspaceMark workspace={ws} />
         <span className="user-text min-w-0 flex-1 truncate">{name}</span>
-        <span className="shrink-0 text-hint text-muted">{ws.default ? t('Default') : roleName(ws.role)}</span>
+        <span className="shrink-0 text-hint text-muted">{ws.default ? t('Default') : roleLabel(ws.role)}</span>
         <span className="text-faint md:hidden"><Icon name="chevron-right" /></span>
       </button>
     </li>

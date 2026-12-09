@@ -53,12 +53,28 @@ export interface FocusPrefs {
   presets: number[]
   /** Background noise during work (focus-everywhere D6). */
   noise: FocusNoise
+  /** Flowtime's break: one minute for this many minutes worked, 1 to 6 (GitHub issue #2130). */
+  flowRatio: number
+}
+
+/** Flowtime's break ratios offered, minutes of work per minute of break; 5 by default. */
+export const FLOW_RATIOS = [1, 2, 3, 4, 5, 6] as const
+export const DEFAULT_FLOW_RATIO = 5
+
+/** The stored ratio, or the default for a missing, non-integer or out-of-range value (kept as stored). */
+export function flowRatioOf(v: unknown): number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 6 ? v : DEFAULT_FLOW_RATIO
+}
+
+/** Sets Flowtime's break ratio: one synced op, offline included. */
+export function setFlowRatio(ratio: number): Promise<void> {
+  return mutate('user_prefs', USER_PREFS_ID, { focus_flow_ratio: flowRatioOf(ratio) })
 }
 
 export const FOCUS_DEFAULTS: FocusPrefs = {
   mode: 'pomodoro', workMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15, longBreakEvery: 4,
   autoStartBreaks: false, autoStartWork: false, breakAfterMinutes: 0, sound: false, alert: 'short',
-  presets: [10, 20, 40], noise: 'off',
+  presets: [10, 20, 40], noise: 'off', flowRatio: 5,
 }
 
 /** Whether a number is a whole value inside the field's range. */
@@ -85,6 +101,7 @@ export function focusPrefs(row: Partial<UserPrefs> | null | undefined): FocusPre
     alert: row?.focus_alert === 'long' ? 'long' : 'short',
     presets: parsePresets(row?.focus_presets),
     noise: FOCUS_NOISES.includes(row?.focus_noise as FocusNoise) ? (row!.focus_noise as FocusNoise) : 'off',
+    flowRatio: flowRatioOf(row?.focus_flow_ratio),
   }
 }
 

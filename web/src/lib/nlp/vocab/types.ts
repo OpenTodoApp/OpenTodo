@@ -126,6 +126,14 @@ export interface Vocabulary {
   // ---- around a recurrence phrase (OpenSpec change quick-add-weekday-recurrence) ----
   /** "on" between a week count and weekdays: "every 2 weeks on Saturday" (D1). */
   weekOnWords: string[]
+  /** Latvian-style ordinal intervals: "katru 2. nedēļu" means every 2 weeks. */
+  dottedIntervalCounts?: boolean
+  /** A weekday may directly follow a week interval, without an "on" word. */
+  bareWeekdaysAfterWeeks?: boolean
+  /** Languages that write recurring days of the month as bare cardinals ("chaque 15", "todo dia 15"). */
+  cardinalMonthDays?: boolean
+  /** Words directly following a day-of-month number ("15-го числа", "15. datumā"). */
+  monthDayAfter?: string[]
   /**
    * Connectors directly before a recurrence phrase, removed with it ("and repeat",
    * "repeating", "and then", D4). Read only when a rule follows: "Repeat the test" keeps its words.
@@ -146,4 +154,9 @@ export interface Vocabulary {
   /** "before" / "after" after a reminder offset. */
   beforeWords: string[]
   afterWords: string[]
+  /**
+   * The due-time phrase after a reminder word ("at due time", "zur
+   * fälligkeit"): one relative reminder with offset 0 (quick-add-at-due-time, D1).
+   */
+  dueTimeWords: string[]
 }

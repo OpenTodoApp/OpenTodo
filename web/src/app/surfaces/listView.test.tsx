@@ -1,0 +1,155 @@
+// @vitest-environment happy-dom
+// The `list` view against the lists the web app draws (native-lists-android task 1.3): for a
+// seeded account, the Inbox, Upcoming, a project and a label give the same groups, in the same
+// order, with the same rows as the list on screen; a project's section fold reads as the list
+// folds it and the fold intent writes it; a board is not native.
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useDatabase } from '../../lib/db'
+import { setDateTime } from '../../lib/dates'
+import { publishEncryption } from '../../lib/e2ee'
+import { createLabel } from '../../lib/labels'
+import { createProject, createTask, resetDeviceId } from '../../lib/ops'
+import { createSection, saveViewMode, setSectionCollapsed } from '../../lib/sections'
+import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
+import type { ShellListView } from '../../generated/bridge'
+import { resetPanel } from '../panel'
+import { TaskListView } from '../TaskListView'
+import type { ListRoute } from '../task-list/useListModel'
+import { toggleCollapsed } from '../task-list/collapsedRows'
+import { useListView, type LiveList } from './useListView'
+import { routePath } from '../router'
+
+let n = 0
+let live: LiveList | null = null
+
+function Probe({ path }: { path: string }) {
+  live = useListView(path)
+  return null
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 9, 30, 8, 0))
+  useDatabase(`list-view-${Date.now()}-${n++}`)
+  resetDeviceId()
+  mockFetch(noPublicLinks)
+  setDateTime({ date_format: 'day-month', time_format: '24h', week_start: 'mon' }, { order: 'MD', hour12: false, weekStart: 1 })
+  live = null
+})
+const mounted: { unmount: () => Promise<void> }[] = []
+afterEach(async () => {
+  for (const r of mounted.splice(0)) await r.unmount()
+  vi.useRealTimers()
+  resetPanel()
+  publishEncryption({ enabled: false, unlocked: false })
+  setDateTime({ date_format: 'system', time_format: 'system', week_start: 'system' })
+})
+
+const step = () => vi.setSystemTime(new Date(Date.now() + 1))
+const groupsOnScreen = () => [...document.querySelectorAll<HTMLElement>('[data-task-id]')]
+  .map((e) => e.querySelector<HTMLElement>('[data-row-title]')?.textContent?.trim() ?? '')
+const titlesSent = (v: ShellListView) => v.sections.filter((s) => !s.folded).flatMap((s) => s.rows.map((r) => r.title))
+
+async function seed() {
+  const work = await createProject({ name: 'Work', color: 'blue' }); step()
+  const later = await createSection(work, 'Later'); step()
+  const home = await createLabel({ name: 'Home', color: 'green' }); step()
+  await createTask({ title: 'Sort the mail' }); step()
+  await createTask({ title: 'Read the letter' }); step()
+  await createTask({ title: 'Call Ada', due: { date: '2026-10-31' } }); step()
+  await createTask({ title: 'Book dentist', due: { date: '2026-11-02' }, labels: [home] }); step()
+  await createTask({ title: 'Write report', project_id: work, labels: [home] }); step()
+  await createTask({ title: 'Plan offsite', project_id: work, section_id: later }); step()
+  return { work, later, home }
+}
+
+async function open(route: ListRoute) {
+  const r = await render(<><TaskListView route={route} /><Probe path={routePath(route)} /></>)
+  mounted.push(r)
+}
+
+async function same(route: ListRoute, expected: string) {
+  await open(route)
+  await waitFor(() => !!live?.view && groupsOnScreen().includes(expected) && titlesSent(live.view).includes(expected), 'the view and the list')
+  const view = live!.view!
+  expect(view.native).toBe(true)
+  expect(titlesSent(view)).toEqual(groupsOnScreen())
+  return view
+}
+
+describe('the list view', () => {
+  it('holds the rows the web Inbox draws, in its order', async () => {
+    await seed()
+    const view = await same({ view: 'inbox' }, 'Sort the mail')
+    expect(view.title).toBe('Inbox')
+    expect(view.strip).toBeUndefined()
+    const row = view.sections.flatMap((s) => s.rows)[0]
+    expect(row.actions.map((a) => a.id)).toContain('move')
+    expect(row.actions.find((a) => a.id === 'move')!.task).toEqual({ action: 'sheet', ids: [row.id], sheet: 'move' })
+    // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
+    expect(view.primary).toEqual({ label: 'Process', icon: 'inbox', route: '/triage' })
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display'])
+  })
+
+  it('folds a parent’s subtasks where the web list folds them (native-lists-polish D2)', async () => {
+    const { work } = await seed()
+    const parentId = await createTask({ title: 'Pack the boxes', project_id: work }); step()
+    await createTask({ title: 'Draft the outline', project_id: work, parent_id: parentId }); step()
+    const view = await same({ view: 'project', id: work }, 'Draft the outline')
+    expect(view.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toEqual({ open: true, collapse: 'Collapse subtasks', expand: 'Expand subtasks' })
+    toggleCollapsed(parentId, true)
+    await waitFor(() => !titlesSent(live!.view!).includes('Draft the outline'), 'the subtask folded')
+    expect(groupsOnScreen()).not.toContain('Draft the outline')
+    expect(live!.view!.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toMatchObject({ open: false })
+    toggleCollapsed(parentId, false)
+  })
+
+  it('gives Upcoming its week, a day only where it has tasks', async () => {
+    await seed()
+    const view = await same({ view: 'upcoming' }, 'Call Ada')
+    expect(view.strip).toHaveLength(7)
+    expect(view.strip![0]).toMatchObject({ id: '2026-10-31', count: 1 })
+    expect(view.strip![1]).toMatchObject({ id: '2026-11-01', count: 0 })
+    expect(view.strip![0].a11y).toContain('1 task')
+  })
+
+  it('gives a project its colour and sections, and folds a section where the list does', async () => {
+    const { work } = await seed()
+    const view = await same({ view: 'project', id: work }, 'Write report')
+    expect(view.title).toBe('Work')
+    expect(view.hue).toMatch(/^#[0-9a-f]{6}$/i)
+    expect(view.sections.map((s) => s.title)).toContain('Later')
+    expect(live!.fold(view.sections.find((s) => s.title === 'Later')!.id, false)).toBe(true)
+    await waitFor(() => !!live?.view?.sections.find((s) => s.title === 'Later')?.folded, 'the fold')
+    expect(titlesSent(live!.view!)).not.toContain('Plan offsite')
+    // A project's own list does not name it on each row, as the phone list (3.2).
+    expect(view.sections.flatMap((s) => s.rows).flatMap((r) => r.facts).some((f) => f.kind === 'project')).toBe(false)
+    expect(view.sections.find((s) => s.title === 'Later')!.a11y).toMatch(/^Later, \d+ open tasks?$/)
+    // Its dot, its line, a section's add and the other layouts (native-lists-polish D3 to D5).
+    expect(view.mark).toBe(view.hue)
+    expect(view.subtitle).toBe('0% done')
+    expect(view.sections.find((s) => s.title === 'Later')!.add).toBe('Add a task to Later')
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'layout:board', 'layout:timeline', 'layout:calendar'])
+    expect(view.menu.find((a) => a.id === 'layout:board')!.task).toEqual({ action: 'layout', ids: [], layout: 'board', route: `/project/${work}` })
+  })
+
+  it('gives a label its colour and rows', async () => {
+    const { home } = await seed()
+    const view = await same({ view: 'label', id: home }, 'Write report')
+    expect(view.title).toBe('Home')
+    expect(view.hue).toMatch(/^#[0-9a-f]{6}$/i)
+    // Nor a label's own name, or the project (3.2).
+    const facts = view.sections.flatMap((s) => s.rows).flatMap((r) => r.facts)
+    expect(facts.some((f) => f.kind === 'labels' || f.kind === 'project')).toBe(false)
+  })
+
+  it('says a board is not native', async () => {
+    const { work, later } = await seed()
+    await setSectionCollapsed(work, later, false)
+    await saveViewMode(work, 'board')
+    await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
+    await waitFor(() => live?.view?.native === false, 'the board')
+    expect(live!.view!.sections).toEqual([])
+  })
+})

@@ -13,9 +13,11 @@ import { LINK_ICON } from '../LinkOption'
 const ARROWS: Record<string, Direction> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
 
 /** The node's accessible name: its title, kind and place (D5). */
+// The name starts with the text the node shows (its label when it has one), so a voice
+// control can say what is on screen (WCAG 2.5.3).
 function nameOf(p: PlacedNode): string {
   return t('{title}, {kind, select, note {note} task {task} other {project}}, {ring, select, centre {in the centre} direct {linked directly} other {two steps away}}',
-    { title: p.item.title, kind: p.item.kind, ring: p.ring === 0 ? 'centre' : p.ring === 1 ? 'direct' : 'outer' })
+    { title: p.compact ? p.item.title : p.label, kind: p.item.kind, ring: p.ring === 0 ? 'centre' : p.ring === 1 ? 'direct' : 'outer' })
 }
 
 export interface GraphProps {

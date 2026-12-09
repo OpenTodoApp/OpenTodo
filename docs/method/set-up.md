@@ -3,6 +3,7 @@ title: Set up in ten minutes
 summary: Turn on Open Loops, choose how prominent it is, create your contexts, empty your head into the Inbox and walk your first review.
 audience: user
 section: Open Loops
+screens: [features/energy-levels#energy-levels]
 specs: [first-run, task-energy]
 order: 10
 ---
@@ -14,13 +15,13 @@ In **Settings → Account → Profile → How you work** (or in the start guide 
 
 - **Simple lists**: just your tasks and lists, nothing else.
 - **Lists with method hints**: your sidebar stays as it is, and each screen gets a short hint on its purpose in the method, with a link to this guide.
-- **Full Open Loops method**: the **Loop home**, a page that names your next step and why and lets you work through the five moves in place, opens first; the sidebar shows Loop home, Inbox, Today, Next, Waiting and Review; and the app offers a Daily check each day.
+- **Full Open Loops method**: the hints, plus the Monthly look in the review. The sidebar is the same in every choice: your next actions are in Anytime with **First task per project**, and Waiting is on the Views page.
 
-The start guide says what Open Loops is before you choose, and **What is Open Loops?** opens this guide's overview. The choice syncs to all your devices and changes no task. You can switch any time. Choosing the full method also offers to open on the Loop home on this device.
+The start guide says what Open Loops is before you choose, and **What is Open Loops?** opens this guide's overview. The choice syncs to all your devices and changes no task. You can switch any time.
 
 ### Energy levels
 
-Pick your next task by how much energy you have. Turn on **Energy levels** in the same section (off by default, whatever you chose above) and give a task **Deep**, **Medium** or **Low** energy: from **Add** on the task, the row's menu, or `~deep`, `~medium` or `~low` in [quick add](../quick-add.md). A row shows the word when set. The filter `energy: low & unblocked & today` is an end-of-the-day list of easy wins; save it as a [view](../filters.md). Turning the switch off hides the choice, not the values: a task that has an energy still shows it, with **Clear**.
+Pick your next task by how much energy you have. Turn on **Energy levels** in **Settings → Features** (off by default, whatever you chose above) and give a task **Deep**, **Medium** or **Low** energy: from **Add** on the task, the row's menu, or `~deep`, `~medium` or `~low` in [quick add](../quick-add.md). A row shows the word when set. The filter `energy: low & unblocked & today` is an end-of-the-day list of easy wins; save it as a [view](../filters.md). Turning the switch off hides the choice, not the values: a task that has an energy still shows it, with **Clear**.
 
 ## 2. Create your contexts
 

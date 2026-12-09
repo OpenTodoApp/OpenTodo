@@ -13,6 +13,7 @@
 // lead line through SettingsPageProvider, so no page repeats its title.
 import { createContext, isValidElement, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Badge } from '../Card'
+import { Icon, type IconName } from '../Icon'
 import { LearnMore } from '../LearnMore'
 import { Switch } from '../Switch'
 import { t } from '../../lib/i18n'
@@ -126,6 +127,8 @@ export interface SettingRowProps {
   stack?: boolean
   /** "server": an owner's switch on a personal page; it applies to everyone on this server (settings-foundation D4). */
   scope?: 'server'
+  /** An icon before the label and line (settings-features-section D2), muted, on the label's line. */
+  icon?: IconName
 }
 
 /**
@@ -139,23 +142,26 @@ function isSwitch(control: ReactNode): boolean {
   return typeof control.type === 'string' && isValidElement(children) && children.type === Switch
 }
 
-export function SettingRow({ label, description, status, control, htmlFor, id, inline, stack, scope }: SettingRowProps) {
+export function SettingRow({ label, description, status, control, htmlFor, id, inline, stack, scope, icon }: SettingRowProps) {
   const Label = htmlFor ? 'label' : 'div'
   // settings-foundation D6: below 640 px a switch stays at the end of its label's line;
   // every other control stacks under the label.
   const keepInline = !stack && (inline || isSwitch(control))
   return (
     <div id={id} tabIndex={id ? -1 : undefined} data-setting-row={id} data-setting-inline={keepInline || undefined}
-      className={`grid gap-3 py-3 outline-none focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-focus ${keepInline ? 'grid-cols-[minmax(0,1fr)_auto] items-center sm:gap-6' : 'sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6'}`}>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <Label {...(htmlFor ? { htmlFor } : {})} className="block text-body font-medium text-default">{label}</Label>
-          {scope === 'server' && <Badge hue="slate" title={t('Applies to everyone on this server')}>{t('This server')}</Badge>}
-          {status && <span className="text-meta text-default" data-setting-status>{status}</span>}
+      className={`grid gap-3 py-3 outline-none focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-focus ${keepInline ? `grid-cols-[minmax(0,1fr)_auto] ${icon ? 'items-start' : 'items-center'} sm:gap-6` : 'sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6'}`}>
+      <div className={icon ? 'flex min-w-0 items-start gap-3' : 'min-w-0'}>
+        {icon && <span aria-hidden="true" className="flex h-6 shrink-0 items-center text-muted" data-setting-icon><Icon name={icon} /></span>}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Label {...(htmlFor ? { htmlFor } : {})} className="block text-body font-medium text-default">{label}</Label>
+            {scope === 'server' && <Badge hue="slate" title={t('Applies to everyone on this server')}>{t('This server')}</Badge>}
+            {status && <span className="text-meta text-default" data-setting-status>{status}</span>}
+          </div>
+          {description && <p className="mt-0.5 text-meta text-muted">{description}</p>}
         </div>
-        {description && <p className="mt-0.5 text-meta text-muted">{description}</p>}
       </div>
-      {control && <div className={`flex flex-wrap items-center gap-2 ${keepInline ? 'justify-end' : 'sm:justify-end'}`} data-setting-control>{control}</div>}
+      {control && <div className={`flex flex-wrap items-center gap-2 ${keepInline ? 'justify-end' : 'sm:justify-end'} ${icon ? 'min-h-6' : ''}`} data-setting-control>{control}</div>}
     </div>
   )
 }

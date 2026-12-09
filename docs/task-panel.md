@@ -15,32 +15,25 @@ On desktop, click to select. Click the selected title, press <kbd>F2</kbd> or ch
 
 ## Moving around
 
-The top of the page names the list you came from (click it to go back), the task's project and every parent, and its place in that list. Extra parents are under **…**. Press <kbd>u</kbd> for the parent, <kbd>j</kbd> or <kbd>k</kbd> for the next or previous task of that list, and <kbd>Esc</kbd> or **×** to go back to the list, with the task selected where it was. On a phone, **Back** in the bar does the same. Opened from a reminder or the search bar, it goes back to the task's own list. From 1024 px wide, the Inbox and **Process the Inbox** keep the task beside the list or the card instead.
+The top of the page names the list you came from (click it to go back), the task's project and every parent, and its place in that list. Extra parents are under **…**. Press <kbd>u</kbd> for the parent, <kbd>j</kbd> or <kbd>k</kbd> for the next or previous task of that list, and <kbd>Esc</kbd> or **×** (on a phone, **Back**) to go back to the list, with the task selected where it was. Opened from a reminder or the search bar, it goes back to the task's own list. A subtask opened from its parent's page steps through its siblings and goes back to the parent. From 1024 px wide, the Inbox and **Process the Inbox** keep the task beside the list or the card instead.
 
 ## The top of the page
 
-The **⋯** menu holds **Copy link**, **Attach** and **Delete**. Under the breadcrumb are the task's **checkbox** and its **title** (edit it in place; a long title grows), then **Notes**: one quiet line until you click it, then an editor (see [Write notes](notes-and-subtasks.md#write-notes)).
+The **⋯** menu holds **Copy link**, **Version history**, **Time entries** and **Delete**. Under the breadcrumb are the task's **checkbox** and its **title** (edit it in place; a long title grows), then **Notes**: one quiet line until you click it, then an editor (see [Write notes](notes-and-subtasks.md#write-notes)). Last comes its [activity](comments-and-activity.md): changes and comments, oldest first.
 
 ## The facts
 
-Beside the notes (above them on a narrow screen) are the task's facts, in the words the list uses:
+Beside the notes (above them on a narrow screen) are the facts the task has, in the words the list uses: when it is due, starts, has its deadline and reminder, how it repeats; its priority, estimate, assignee, what it waits for and where; its labels; and its project, section, parent task and where it came from. A fact without a value is not listed: **Add** under the facts offers it, and picking one opens its editor. **Add** also holds **Attach**. On a phone the facts are cards of rows ending with **Add**.
 
-- **Schedule**: **Do** (the date and time, and evening), **Start**, **Deadline**, **Reminder** and **Repeat**.
-- **Details**: **Priority**, **Estimate**, **Assignee**, **Blocked by**, **Blocks** (when something waits for this task) and **Location**.
-- **Labels**.
-- **Project**: the project, the section, the parent task and where the task came from.
-
-On a phone the facts are one card of rows: those with a value, **Do** and **Deadline**, then **More properties** for the rest.
-
-A fact without a value reads as what sets it, such as **Set a deadline** or **Add a place**. Click a fact, or press <kbd>Enter</kbd> on it, to open its editor; <kbd>Esc</kbd> closes it. Every editor has **Clear** and **Close**; in **Estimate**, <kbd>↑</kbd> and <kbd>↓</kbd> step by 15 minutes. The **When** editor shows one part at a time (**Do on**, **Start**, **Deadline**, **Repeat**, **Reminders**), starting with the one you clicked; the part of the day (**Evening**), the time and its time zone are in **Do on**. Press <kbd>1</kbd> to <kbd>4</kbd> anywhere on the page for the priority. See [Dates and times](dates-and-times.md), [Deadlines and start dates](deadlines-and-start-dates.md) and [Assign tasks](sharing.md#assign-tasks).
+Click a fact, or press <kbd>Enter</kbd> on it, to open its editor; <kbd>Esc</kbd> closes it. Every editor has **Clear** and **Close**; in **Estimate**, <kbd>↑</kbd> and <kbd>↓</kbd> step by 15 minutes. The **When** editor shows one part at a time (**Do on**, **Start**, **Deadline**, **Repeat**, **Reminders**), starting with the one you clicked; the part of the day (**Evening**), the time and its time zone are in **Do on**. Press <kbd>1</kbd> to <kbd>4</kbd> anywhere on the page for the priority. See [Dates and times](dates-and-times.md), [Deadlines and start dates](deadlines-and-start-dates.md) and [Assign tasks](sharing.md#assign-tasks).
 
 ## Viewers
 
-If you are a viewer of a shared project, the lines read as text and can't be changed, and the checkbox and **Delete** are disabled. You can still comment.
+A viewer of a shared project reads the facts as text, with the checkbox and **Delete** disabled, and can still comment.
 
 ## Open tasks beside the list
 
-To keep tasks beside the list, choose **In a side panel** under **Settings → Appearance → Task details**. From 1024 px wide every list has a panel with the task's facts, subtasks, attachments, notes and comments:
+To keep tasks beside the list, choose **In a side panel** under **Settings → Appearance → Task details**. From 1024 px wide every list has a panel with the task's facts, subtasks, attachments, notes and activity:
 
 - It follows the selection: click a task or move to it with <kbd>j</kbd> / <kbd>k</kbd>. Editing another row keeps it. <kbd>Enter</kbd> on the task shown opens its page.
 - It never closes by itself. Its **×** or <kbd>Esc</kbd> inside it closes it; it stays closed until you click a task or press <kbd>Enter</kbd> on one.

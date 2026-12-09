@@ -33,8 +33,8 @@ const PHONE_MAY_IMPORT = [
   'task-list/useListModel', 'task-list/useClosedList', 'task-list/RowSwipe', 'calendar/TodayAgenda',
   'task-detail/useTaskDetail', 'task-detail/useTaskFacts', 'task-detail/usePropertiesModel', 'task-detail/occurrenceView', 'task-detail/taskPageProps',
   // Editors and sections shown unchanged.
-  'task-detail/Facets', 'task-detail/TaskActionsMenu', 'task-detail/TaskNotes', 'task-detail/Subtasks', 'task-detail/FieldsGroup',
-  'task-detail/AttachmentsRow', 'task-detail/ConversationTabs', 'task-detail/TaskHead', 'task-detail/TaskPageDialog', 'task-detail/RotationLine',
+  'task-detail/Facets', 'task-detail/AddFactMenu', 'task-detail/TaskActionsMenu', 'task-detail/TaskNotes', 'task-detail/Subtasks', 'task-detail/FieldsGroup',
+  'task-detail/AttachmentsRow', 'task-detail/TaskTimeline', 'task-detail/TaskHead', 'task-detail/TaskPageDialog', 'task-detail/RotationLine',
   'task-detail/WhenControl', 'task-list/EarlierActions', 'habits/TodayStrip', 'habits/shared', 'TitleField', 'LabelPicker', 'ProjectMark', 'locations/LocationPreview', 'SampleNotice',
   // The task list (phone-lists D1 to D5): its wiring, its groups and row renderer, and the parts of a list shown as they are.
   'task-list/useListScreen', 'task-list/ListGroups', 'task-list/ListHeader', 'task-list/ListChrome', 'task-list/TaskListRow', 'task-list/rowHold', 'task-list/rowDraw', 'task-list/belowLine', 'listDrop',
@@ -65,6 +65,22 @@ export default [
     // useLoaded never writes refs during render.
     files: ['src/lib/useLoaded.ts'],
     rules: { 'react-hooks/refs': 'error' },
+  },
+  {
+    // The workbench freezes the clock (web/src/app/stories/clock.ts): Date.now() does not advance,
+    // so a difference of two readings in a story is always zero. Measure elapsed time with
+    // performance.now() (design-workbench-hardening D7). An offset from the frozen now stays
+    // allowed: a literal, arithmetic or an UPPER_CASE constant on the right (Date.now() - 10 * MIN).
+    files: ['src/**/*.stories.{ts,tsx}', 'src/app/stories/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: "BinaryExpression[operator='-'][left.type='CallExpression'][left.callee.object.name='Date'][left.callee.property.name='now'][right.type!='Literal'][right.type!='BinaryExpression'][right.name!=/^[A-Z][A-Z0-9_]*$/]",
+        message: 'Date.now() does not advance in a story (the workbench freezes the clock): measure elapsed time with performance.now().',
+      }, {
+        selector: "BinaryExpression[operator='-'][left.type='NewExpression'][left.callee.name='Date'][right.type!='Literal'][right.type!='BinaryExpression'][right.name!=/^[A-Z][A-Z0-9_]*$/]",
+        message: 'new Date() does not advance in a story (the workbench freezes the clock): measure elapsed time with performance.now().',
+      }],
+    },
   },
   {
     // Function size (OpenSpec web-component-structure): a component or hook longer
@@ -152,8 +168,9 @@ export default [
   // phone screen imports from src/app only the shared hooks, models and editors
   // listed in PHONE_MAY_IMPORT, never a desktop screen.
   ...[
-    { files: ['src/app/**/*.{ts,tsx}'], ignores: ['src/app/Shell.tsx'], extra: [{ regex: '(^|/)phone(/|$)', message: 'Only Shell.tsx imports the phone UI (phone-ui-trial D1).' }] },
-    { files: ['src/app/Shell.tsx'], ignores: [], extra: [] },
+    // The native surfaces' views (native-today-android D1) are the phone screens' data for a native list: they read the phone's row model and glance.
+    { files: ['src/app/**/*.{ts,tsx}'], ignores: ['src/app/Shell.tsx', 'src/app/surfaces/**'], extra: [{ regex: '(^|/)phone(/|$)', message: 'Only Shell.tsx imports the phone UI (phone-ui-trial D1).' }] },
+    { files: ['src/app/Shell.tsx', 'src/app/surfaces/**/*.{ts,tsx}'], ignores: [], extra: [] },
     { files: ['src/phone/**/*.{ts,tsx}'], ignores: [], extra: [{ regex: `(^|/)app/(?!(${PHONE_MAY_IMPORT.join('|')})$)`, message: 'A phone screen imports from src/app only what PHONE_MAY_IMPORT lists (shared hooks, models and editors), never a desktop screen (phone-ui-trial D1).' }] },
   ].map(({ files, ignores, extra }) => ({
     files,

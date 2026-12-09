@@ -32,7 +32,7 @@
 //     button keeps empty room for it (phone-fab-scroll-room, GitHub issue 1382),
 //   - on the settings pages that ask for it, two controls overlap or a control touches a
 //     row divider (themes-layout-template),
-//   - on a task's page, the conversation's tab bar paints over the open comment composer
+//   - on a task's page, the timeline bar paints over the open comment composer
 //     pinned to the bottom (GitHub issue 1939),
 //   - any screen or overlay has a serious or critical axe-core issue (colour contrast,
 //     names, labels, roles), in light and dark (release 0.2.0; first added for the
@@ -44,8 +44,9 @@
 //
 //   node scripts/e2e-layout.mjs [report-dir]        (default: layout-report)
 //
-// Run it against a FRESH data directory (it creates the owner account and seeds
-// data through the API). Env: OPENTODO_URL (default http://127.0.0.1:8080),
+// It starts bin/opentodo (OPENTODO_BIN) on a fresh data directory and seeds the owner's
+// account through the API; OPENTODO_URL runs it against a server you started on a FRESH
+// data directory instead (scripts/lib/harness.mjs). Env:
 // ENGINES (default chromium,webkit), WIDTHS (default 360,390,768), THEMES
 // (default light,dark), ONLY (comma-separated screen names), CONCURRENCY
 // (default 3), SHOTS=all (also save a screenshot of every screen and overlay),
@@ -63,17 +64,13 @@
 // month and weekday "today" is changed the Month grid (a Sunday today put its load line
 // in the last column) and a run passed or failed by date. The default is a Sunday in a
 // long-named month with six week rows.
-const pw = await import('playwright').catch(async () => {
-  const { createRequire } = await import('node:module')
-  const { execSync } = await import('node:child_process')
-  return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
-})
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
 import { MAX_SCROLLERS, addButtonCovers, addButtonRoom, axeProblems, calendarGridRoom, crowdedControls, crumbOverlap, cutLabels, missingMainScroller, overlayContentFit, pageOverflow, rowCheckReach, rowMisalignment, settled, smallFields, smallTargets, tabRowOverflow, tintDrift, touchFeel, verticalScrollers } from './ux-audit/measure.mjs'
 import { calendarEvents, seed as seedAccount } from './ux-audit/seed.mjs'
 import { ANY_LANG_OVERLAYS, OVERLAYS, chooseLayout, closes, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
+const pw = await loadPlaywright()
 const outDir = process.argv[2] ?? 'layout-report'
 const ENGINES = (process.env.ENGINES ?? 'chromium,webkit').split(',').filter(Boolean)
 // Tablets (tablet-layouts D4): iPad mini portrait, iPad landscape at 1024 and 1180 px.
@@ -197,9 +194,7 @@ async function runCombo(engine, width, theme, ids, attempt = 1) {
 
 async function runComboOnce(engine, width, theme, ids, failures, run) {
   const tag = `${engine} ${width}px ${theme}`
-  const launcher = pw[engine]
-  const exe = engine === 'chromium' ? process.env.CHROMIUM_PATH : engine === 'webkit' ? process.env.WEBKIT_PATH : undefined
-  const browser = await launcher.launch(exe ? { executablePath: exe } : {})
+  const browser = await launch(pw, engine)
   run.browser = browser
   run.step = 'signing in'
   // bypassCSP lets the check inject axe-core into the app's strict Content-Security-Policy.
@@ -386,7 +381,7 @@ async function runComboOnce(engine, width, theme, ids, failures, run) {
       run.step = 'swipe back'
       for (const m of await swipeBack(page, base, width)) await fail(page, 'swipe-back', null, m)
     }
-    // GitHub issue 1939: the open composer, pinned over the thread, covers the tab bar scrolling under it (Chromium, a phone).
+    // GitHub issue 1939: the open composer, pinned over the thread, covers the timeline bar scrolling under it (Chromium, a phone).
     if (engine === 'chromium' && width === 390 && !ONLY && !OTHER_LANG) {
       run.step = 'pinned composer'
       for (const m of await pinnedComposer(page, base)) await fail(page, 'pinned-composer', null, m)
@@ -502,21 +497,26 @@ async function tabletResize(p, base) {
 }
 
 // GitHub issue 1939: on a task's page with the comment composer open, the page scrolled
-// back until the conversation's tab bar is under the pinned composer shows the composer
-// there, not the tab bar painted over it. Returns the problems.
+// back until the timeline bar is under the pinned composer shows the composer
+// there, not the timeline bar painted over it. Returns the problems.
 async function pinnedComposer(p, base) {
   const problems = []
   try {
     await openScreen(p, base + '/inbox')
-    const row = p.locator('[data-task-id]').filter({ hasText: 'Undated inbox task' }).first()
+    // A task whose page is taller than the phone (notes, subtasks, a comment): the check scrolls
+    // it. "Undated inbox task" became too short once its page listed only what is set
+    // (task-facts-set-only), which left its composer in the flow under the toasts.
+    const row = p.locator('[data-task-id]').filter({ hasText: 'Paint the fence' }).first()
     await row.waitFor()
     await row.locator('[data-row-open]').press('Enter')
     await p.locator('[data-task-page]').first().waitFor({ timeout: 10000 })
-    await p.locator('[data-panel-footer] [contenteditable], [data-panel-footer] textarea, [data-panel-footer] button').first().click()
+    const composer = p.locator('[data-panel-footer] [contenteditable], [data-panel-footer] textarea, [data-panel-footer] button').first()
+    await composer.scrollIntoViewIfNeeded()
+    await composer.click()
     await p.waitForTimeout(300)
     const s = await p.evaluate(() => {
       const scroller = document.getElementById('content')
-      const bar = document.querySelector('[data-conversation] [role=tablist]')?.parentElement
+      const bar = document.querySelector('[data-timeline-bar]')
       const footer = document.querySelector('[data-panel-footer]')
       if (!scroller || !bar || !footer) return { missing: true }
       // Scroll back until the bar's place in the flow is just inside the composer's top.
@@ -527,9 +527,9 @@ async function pinnedComposer(p, base) {
       const y = Math.max(b.top, f.top) + 2
       return { covered: !!document.elementFromPoint(b.left + 24, y)?.closest('[data-panel-footer]') }
     })
-    if (s.missing) problems.push('the tab bar or the pinned composer was not found')
-    else if (s.apart) problems.push('the tab bar could not be scrolled under the pinned composer')
-    else if (s.covered === false) problems.push('the conversation\'s tab bar paints over the open composer pinned to the bottom')
+    if (s.missing) problems.push('the timeline bar or the pinned composer was not found')
+    else if (s.apart) problems.push('the timeline bar could not be scrolled under the pinned composer')
+    else if (s.covered === false) problems.push('the timeline bar paints over the open composer pinned to the bottom')
   } catch (err) {
     problems.push(`could not be checked: ${err.message.split('\n')[0]}`)
   }
@@ -885,6 +885,7 @@ async function checkOverlay(p, screen, name, { overlay, trigger, kind, destructi
 }
 
 // ------------------------------------------------------------------ main
+const { base } = await serverFromEnv()
 log('· seeding', base)
 const ids = { ...await seedAccount({ base, pw, lang: LANG, now: NOW }), date: LAYOUT_DATE }
 const llmServer = ids.llm

@@ -24,7 +24,8 @@ export const TaskPage: StoryObj = { ...ShellStories.TaskPage }
 export const Today: StoryObj = { ...TaskList.TodayGrouped }
 
 /** A project with the task panel docked on the end side (the left). */
-export const ProjectSidePanel: StoryObj = { ...TaskList.ProjectSidePanelSelected }
+// The same story right to left: it reloads per theme too (the tag is inherited, named here so the reason is in view).
+export const ProjectSidePanel: StoryObj = { ...TaskList.ProjectSidePanelSelected, tags: ['reload-per-theme'] }
 
 /** Week: Monday at the right, events in their lanes from the right. */
 export const Week: StoryObj = { ...withSeed(seedCalendarWeek), ...Calendar.Week }

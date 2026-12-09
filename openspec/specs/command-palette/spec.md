@@ -6,7 +6,7 @@ One box that finds any task, project, label, saved view or Settings section from
 ## Requirements
 
 ### Requirement: Open and close the palette
-The client SHALL open the palette with `Ctrl+K` (`⌘+K` on macOS) from every signed-in screen, including while a text field has focus, except inside the notes editor where the key keeps its formatting meaning; and from a search button in the header. It SHALL be a dialog with the app's overlay behaviour (full-screen sheet below 640 px, Escape closes, focus returns to where it was); from 640 px it SHALL be a card 40 rem wide near the top of the screen, without a title bar, whose accessible name stays "Search and commands". It SHALL open in Search mode with an empty, focused field. Typing `+`, `>` or `?` as the first character of the empty field SHALL switch to Add, Commands or Ask and remove the character, and a second press of the same prefix SHALL return to Search with the character kept. A segmented control offering Search, Add, Commands and, only when the assistant is available to the user, Ask SHALL be shown below 640 px and on touch screens; with a fine pointer a footer SHALL name the prefixes instead. Escape in Commands or Ask, and in Add when Add was reached from Search, SHALL return to Search before closing; Escape in Add when the palette was opened in Add mode SHALL close it. On a screen that has no quick add of its own, `q` SHALL open the palette in Add mode; on a list screen `q` keeps focusing the list's quick add. Opening, switching modes and closing touch no data.
+The client SHALL open the palette with `Ctrl+K` (`⌘+K` on macOS) from every signed-in screen, including while a text field has focus, except inside the notes editor where the key keeps its formatting meaning; and from a search button in the header. It SHALL be a dialog with the app's overlay behaviour (full-screen sheet below 640 px, Escape closes, focus returns to where it was); from 640 px it SHALL be a card 40 rem wide near the top of the screen, without a title bar, whose accessible name stays "Search and commands". It SHALL open in Search mode with an empty, focused field. Typing `+`, `>` or `?` as the first character of the empty field SHALL switch to Add, Commands or Ask and remove the character, and a second press of the same prefix SHALL return to Search with the character kept. A segmented control offering Search, Add, Commands and, only when the assistant is available to the user, Ask SHALL be shown below 640 px and on touch screens; with a fine pointer the prefixes SHALL be listed in the cheat sheet and the guide page, not printed in the palette. Escape in Commands or Ask, and in Add when Add was reached from Search, SHALL return to Search before closing; Escape in Add when the palette was opened in Add mode SHALL close it. On a screen that has no quick add of its own, `q` SHALL open the palette in Add mode; on a list screen `q` keeps focusing the list's quick add. Opening, switching modes and closing touch no data.
 
 #### Scenario: Open from a list
 - **WHEN** the user is in the Today view and presses `Ctrl+K`
@@ -30,7 +30,7 @@ The client SHALL open the palette with `Ctrl+K` (`⌘+K` on macOS) from every si
 
 #### Scenario: Desktop card
 - **WHEN** the user presses `Ctrl+K` on a 1440×900 screen with a mouse
-- **THEN** the palette is a 40 rem card near the top of the screen with no title bar, the field at its top, and a footer that reads "Type + to add, > for commands" (and "? to ask" when the assistant is available) instead of the segmented control
+- **THEN** the palette is a 40 rem card near the top of the screen with no title bar, the field at its top, no segmented control, and a footer with the keys that choose and run and the Help action, without a sentence about prefixes
 
 #### Scenario: Prefix switches the mode
 - **WHEN** the field is empty and the user types `>`
@@ -151,7 +151,7 @@ Every action available in the project, saved view, label and section menus SHALL
 - **THEN** the test suite fails naming the missing command
 
 ### Requirement: Discoverability and help
-The cheat sheet and the keyboard guide SHALL list `Ctrl`/`⌘`+`K` from the shortcut registry, the palette's footer SHALL name the keys that move and run and the prefixes for Add, Commands and (when available) Ask, the sidebar footer and the phone tab bar SHALL offer Search, and the user guide SHALL have a page on search and commands reachable from the palette's Help action in its footer.
+The cheat sheet and the keyboard guide SHALL list `Ctrl`/`⌘`+`K` from the shortcut registry, the cheat sheet SHALL list the prefixes for Add, Commands and (when available) Ask, the palette's footer SHALL name the keys that move and run, the sidebar footer and the phone tab bar SHALL offer Search, and the user guide SHALL have a page on search and commands reachable from the palette's Help action in its footer.
 
 #### Scenario: Listed in the shortcut help
 - **WHEN** the user presses `?`
@@ -163,7 +163,7 @@ The cheat sheet and the keyboard guide SHALL list `Ctrl`/`⌘`+`K` from the shor
 
 #### Scenario: Footer teaches the keys
 - **WHEN** the user opens the palette on a desktop with a mouse
-- **THEN** the footer shows `↑` `↓` "Choose", `↵` "Run" and the prefixes, and its Help link opens the guide page on search and commands
+- **THEN** the footer shows `↑` `↓` "Choose" and `↵` "Run", and its Help link opens the guide page on search and commands, which names the prefixes
 
 ### Requirement: Palette sections and recents
 The palette SHALL group its results under headings in sentence case (Recent, Tasks, Projects, Labels, Views, Commands, Settings), SHALL show the shortcut of a command at the right of its row as keycaps from the shortcut registry, a sequence as its steps joined by a translated "then" ("G then U") and a chord as one keycap, and SHALL list the entries picked most recently on this device under Recent when the box is empty. The highlighted row SHALL use the selected-row surface with its accent bar. When the palette opens with a selected or open task, the field SHALL show that task's title as a small chip at its end. Settings results SHALL include individual settings rows from the settings search index.
@@ -281,3 +281,18 @@ The palette SHALL NOT offer a command of a feature the current workspace has off
 #### Scenario: Another workspace
 - **WHEN** the user switches to a workspace with Routines on
 - **THEN** Go to Routines is listed again
+
+### Requirement: Settings in the palette
+The command palette SHALL list each settings row from the settings index as an entry titled with its path, for example "Settings › Account › Security › Passkeys", and SHALL show an entry only to the roles and in the modes in which the Settings page shows that row. Picking the entry SHALL open that row the same way Settings search does. Settings entries SHALL match the palette's query by the rule of the settings search.
+
+#### Scenario: Passkey from the palette
+- **WHEN** the user types "passkey" in the command palette
+- **THEN** "Settings › Account › Security › Passkeys" is listed, and picking it opens Account → Security with the passkeys row focused
+
+#### Scenario: Role-filtered entries
+- **WHEN** a member types "smtp" in the command palette
+- **THEN** no "Settings › Server › Outgoing email" entry is listed
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user types "briefing" in the command palette
+- **THEN** "Settings › General › Start view and briefing › Show the briefing" is listed and opens the row

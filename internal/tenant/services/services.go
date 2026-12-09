@@ -9,7 +9,9 @@ package services
 import (
 	"context"
 	"database/sql"
+	"github.com/OpenTodoApp/opentodo/internal/a2a"
 	"log/slog"
+	"sync/atomic"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/assistant"
@@ -117,6 +119,7 @@ type Set struct {
 	Email    *email.Service
 	Calendar *calfeed.Worker
 	Issues   *issues.Worker  // issue connections (issue-import)
+	A2A      *a2a.Worker     // A2A delegation to agent accounts (a2a-dispatch)
 	CalSync  *calsync.Worker // calendar sync (calendar-two-way)
 	// DavPush pushes calendar apps on change (caldav-push); its Changes come
 	// from the CalDAV endpoint (httpapi), and it sends only with web push on.
@@ -142,6 +145,13 @@ type Set struct {
 	CalDAVPush    *settings.Switch
 	CalendarFeeds *settings.Switch
 	IssuesOn      *settings.Switch
+	A2AOn         *settings.Switch // owner switch: A2A delegation, off by default
+	// Desks is "Service desks and request forms" (desk-forms D7), off by
+	// default and fixed off on a demo instance.
+	Desks *settings.Switch
+	// requests is the HTTP layer's observer of desk requests (desk-forms D8):
+	// it mails a request's requester about public replies and resolution.
+	requests      atomic.Pointer[opsync.Observer]
 	CalendarSync  *settings.Switch
 	MembersInvite *settings.Switch
 	// AppleRelay is "iPhone push through the OpenTodo relay" (ios-push-relay),
@@ -198,7 +208,7 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	if o.Now != nil {
 		s.CalSync.SetClock(o.Now)
 	}
-	wireObserver(s.Sync, s.Hooks, s.Rules, s.Signal, s.CalSync)
+	wireObserver(s.Sync, s.Hooks, s.Rules, s.Signal, s.CalSync, &s.requests)
 	s.DavPush = &davpush.Job{Store: davpush.NewStore(db, cfg.DataDir, o.Now), Cursor: s.Sync.Cursor, Log: log}
 	if o.Hosted != nil {
 		// A host runs a tenant's jobs one after another in one pass: a short run
@@ -221,12 +231,20 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.Channels = openChannels(ctx, cfg, o, db, s.Sync, s.Push, s.Hooks, log)
 	if s.Channels != nil {
 		s.ChannelsOn = s.Channels.Switch()
-		if s.Rules != nil {
-			// A routine's Notify me reaches the inbox and the delivery channels.
-			s.Rules.Routine = notify.Multi{s.Inbox, s.Channels}
-		}
 	} else {
 		s.ChannelsOn = channels.NewSwitch(db, log)
+	}
+	if s.Rules != nil {
+		// A routine's Notify me reaches the inbox, the delivery channels and
+		// the devices that opted in to routine notices (push-categories D3).
+		routine := notify.Multi{s.Inbox}
+		if s.Channels != nil {
+			routine = append(routine, s.Channels)
+		}
+		if s.Push != nil {
+			routine = append(routine, s.Push)
+		}
+		s.Rules.Routine = routine
 	}
 	s.Email = openEmail(cfg, o, db, s.Auth, s.Sync, log)
 	// Calendar subscriptions (calendar-feeds) and issue connections
@@ -235,6 +253,11 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.Issues = issues.NewWorker(db, cfg.DataDir, s.Sync, s.Hooks.AllowPrivate, o.Version, log)
 	if o.Now != nil {
 		s.Issues.SetClock(o.Now)
+	}
+	s.A2A = a2a.NewWorker(db, cfg.DataDir, s.Sync, s.Hooks.AllowPrivate, log)
+	s.A2A.Audit = s.Auth.Audit()
+	if o.Now != nil {
+		s.A2A.SetClock(o.Now)
 	}
 	s.Mail, s.Digest = openMail(cfg, o, db, s.Auth, s.Sync, log)
 	if s.Mail != nil {
@@ -254,4 +277,14 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.Compaction = compaction.New(compaction.Options{DB: db, Reader: reader, Sync: s.Sync, Settings: s.Settings, DataDir: cfg.DataDir,
 		Signal: s.Signal, Now: o.Now, Log: log})
 	return s, nil
+}
+
+// SetRequestObserver installs the observer of desk requests' changes (the
+// request emails, desk-forms D8); nil removes it.
+func (s *Set) SetRequestObserver(o opsync.Observer) {
+	if o == nil {
+		s.requests.Store(nil)
+		return
+	}
+	s.requests.Store(&o)
 }

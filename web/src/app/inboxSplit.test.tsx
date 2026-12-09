@@ -115,6 +115,20 @@ describe('Inbox split', () => {
     await r.unmount()
   })
 
+  it('The cursor beside the docked task: focus on the row does not reveal its actions over the title (inbox-row-polish D1)', async () => {
+    const { b, r } = await inbox()
+    await click(row('Re: offer for the attic').querySelector('[data-row-open]')!)
+    await waitFor(() => docked() === b, 'the clicked task docked')
+    const li = row('Re: offer for the attic')
+    expect(li.contains(document.activeElement)).toBe(true)
+    const cluster = li.querySelector<HTMLElement>('[data-row-actions]')
+    if (cluster) {
+      expect(cluster.contains(document.activeElement)).toBe(false)
+      expect(cluster.className).not.toMatch(/group-focus-within/)
+    }
+    await r.unmount()
+  })
+
   it('says how much is left to sort, and Process is the primary action with P', async () => {
     const { r } = await inbox()
     expect(document.querySelector('header')!.textContent).toContain('2 to sort')
@@ -126,12 +140,11 @@ describe('Inbox split', () => {
     await r.unmount()
   })
 
-  it('each row says where its task came from', async () => {
+  it('a row is the list row: no source line, the origin at its end (rows-one-system D1)', async () => {
     const { r } = await inbox()
-    expect(row('Re: offer for the attic').querySelector('[data-row-source="email"]')!.textContent).toMatch(/^From email · /)
-    expect(row('Look into a standing desk').querySelector('[data-row-source="app"]')!.textContent).toMatch(/^Added · /)
-    // The source line stands for the origin chip.
-    expect(row('Re: offer for the attic').querySelector('[data-row-trailing] a')).toBeNull()
+    expect(document.querySelector('[data-row-source]')).toBeNull()
+    expect(row('Re: offer for the attic').querySelector('[data-row-trailing] [data-origin="email"]')).toBeTruthy()
+    expect(row('Look into a standing desk').querySelector('[data-row-trailing] [data-origin]')).toBeNull()
     await r.unmount()
   })
 

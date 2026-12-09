@@ -68,31 +68,23 @@ describe('panel proportions', () => {
   })
 })
 
-describe('tabs that fit', () => {
-  it('A narrow panel: icons with "4" and "1h 20m", the selected tab keeps its word, the names read in full', async () => {
+// The tab row is gone (task-panel-timeline D3): the timeline's heading and filter take its place,
+// and the tracked time moved to the How line (D5).
+describe('the timeline bar in the panel', () => {
+  it('Activity, then All and Comments with "4"; the tracked time reads on How', async () => {
     const id = await createTask({ title: 'Paint' })
     const now = Date.now()
     for (let i = 0; i < 4; i++) await db.comments.put({ id: `c${i}`, task_id: id, author_id: 'u-me', body: `Note ${i}`, created_at: now + i, updated_at: now + i, deleted_at: null, _clock: {} } as never)
     await db.timeEntries.put({ id: 'e1', task_id: id, user_id: 'u-me', started_at: now - 80 * 60000, ended_at: now, note: '', created_at: now, deleted_at: null, _clock: {} } as never)
-    // The row is 22 rem; every word needs more, the selected word alone fits.
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) { return this.matches('[data-tabs-row]') ? 352 : 0 })
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
-      const shapes = this.parentElement?.matches('[data-tabs-row]') && this.getAttribute('aria-hidden') === 'true' ? [...this.parentElement.querySelectorAll(':scope > [aria-hidden="true"]')] : []
-      return shapes[0] === this ? 420 : shapes[1] === this ? 300 : 0
-    })
     const { container, unmount } = await open(id)
-    await waitFor(() => container.querySelector('[data-tabs-row]')?.getAttribute('data-tabs-fit') === '1', 'the narrow shape')
-    const row = container.querySelector('[data-tabs-row]')!
-    expect(row.className).not.toContain('overflow-x-auto')
-    expect(row.hasAttribute('data-scroll-x')).toBe(false)
-    const tab = (k: string) => row.querySelector<HTMLElement>(`[role="tab"][data-tab="${k}"]`)!
-    await waitFor(() => tab('comments').getAttribute('aria-label') === 'Comments, 4' && tab('time').querySelector('[data-tab-value]')?.textContent === '1h 20m', 'the counts')
-    expect(tab('time').getAttribute('aria-label')).toBe('Time, 1 hour 20 minutes')
-    expect(tab('comments').querySelector('svg')).not.toBeNull()
-    // The selected tab (Comments) keeps its word; the others are their icons and values.
-    expect(tab('comments').textContent).toContain('Comments')
-    expect(tab('activity').textContent).toBe('')
-    expect(tab('time').textContent).toBe('1h 20m')
+    const bar = () => container.querySelector('[data-timeline-bar]')
+    const segment = (k: string) => bar()?.querySelector<HTMLElement>(`[data-segment="${k}"]`)
+    await waitFor(() => segment('comments')?.getAttribute('aria-label') === 'Comments, 4 comments', 'the count')
+    expect(bar()!.querySelector('h2')!.textContent).toBe('Activity')
+    expect(segment('all')!.getAttribute('aria-checked')).toBe('true')
+    expect(segment('comments')!.textContent).toBe('Comments4')
+    expect(container.querySelector('[role="tablist"]')).toBeNull()
+    await waitFor(() => !!container.querySelector('[data-facet="how"] [data-part="tracked"]')?.textContent?.includes('1h 20m tracked'), 'the tracked part')
     await unmount()
   })
 })

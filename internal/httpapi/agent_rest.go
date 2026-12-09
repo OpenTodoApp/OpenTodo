@@ -115,6 +115,10 @@ func (s *Server) handleAgentWrite(w http.ResponseWriter, r *http.Request, u *aut
 		s.internal(w, err)
 		return
 	}
+	if caller.IsAgentAccount && route != agentCreateTask && route != agentPatchTask && route != agentDeleteTask && route != agentCreateComment {
+		writeError(w, http.StatusForbidden, "forbidden", "agent accounts can only write tasks and comments")
+		return
+	}
 	body := map[string]json.RawMessage{}
 	// Stopping takes no body (the regular route reads none either).
 	if r.Method != http.MethodDelete && route != agentStopTime {
@@ -388,6 +392,8 @@ var taskCreateFields = map[string]bool{"title": true, "description": true, "proj
 	"sector": true,
 	// How the task's subtasks flow (OpenSpec change subtask-flow).
 	"flow_mode": true,
+	// Billing (OpenSpec change billable-tasks, design D9).
+	"billable": true, "billing_text": true,
 	// Custom field values keyed by field id (agent-tools-complete D7).
 	"fields": true}
 
@@ -421,7 +427,7 @@ func agentPatchTaskCalls(id string, body map[string]json.RawMessage, existing op
 	for k, v := range body {
 		switch k {
 		case "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "origin",
-			"deadline", "start", "evening", "span", "day_part", "blocked_by", "location", "energy", "sector", "flow_mode", "fields":
+			"deadline", "start", "evening", "span", "day_part", "blocked_by", "location", "energy", "sector", "flow_mode", "billable", "billing_text", "fields":
 			update[k] = v
 		case "project_id", "section_id":
 			if move == nil {

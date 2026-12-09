@@ -51,7 +51,7 @@ const noop = () => {}
 const menus: [string, () => Promise<string[]>][] = [
   ['project', () => menuLabels(projectMenuGroups(project, { ...ctx.project!, mode: 'companion' }, { rename: noop, pin: noop }), <>{HUES.map((h) => <button key={h.name} data-menu-label={`Colour ${h.name}`} />)}</>)],
   ['view', () => menuLabels(viewMenuGroups(other, ctx.view!.peers, false, { rename: noop, move: noop, pin: noop, startView: noop, remove: noop }))],
-  ['label', () => menuLabels(labelMenuGroups(label2, ctx.label!.labels, { edit: noop, rename: noop, move: noop, pin: { checked: false, toggle: noop } }))],
+  ['label', () => menuLabels(labelMenuGroups(label2, ctx.label!.labels, { rename: noop, move: noop, pin: { checked: false, toggle: noop } }))],
   ['section', () => menuLabels(sectionMenuGroups('Backlog', ctx.section!, { rename: noop, move: noop, remove: noop }))],
 ]
 
@@ -69,7 +69,8 @@ describe('registry completeness', () => {
   it('Pin to sidebar is a command for projects and labels too (sidebar-favourites)', () => {
     expect(available.has('project|Pin to sidebar')).toBe(true)
     expect(available.has('label|Pin to sidebar')).toBe(true)
-    expect(available.has('view|Pin to sidebar')).toBe(true)
+    // The view in this context is pinned: its item reads Unpin from sidebar (menus-one-order).
+    expect(available.has('view|Unpin from sidebar')).toBe(true)
   })
 
   it('Go to Projects opens the All projects page with g Shift+P', () => {
@@ -80,6 +81,23 @@ describe('registry completeness', () => {
   it('names a planted menu item that has no command', async () => {
     const planted = await menuLabels([{ items: [{ kind: 'action', id: 'x', label: 'Teleport', onSelect: noop }] }])
     expect(planted.filter((l) => !available.has(`project|${norm(l)}`))).toEqual(['Teleport'])
+  })
+})
+
+describe('Version history (task-panel-timeline D4)', () => {
+  it('"Version history of <title>" opens the selected task with its Version history', async () => {
+    const task = { id: 't1', title: 'Write the report', completed_at: null, deleted_at: null } as unknown as Task
+    const list = { readOnly: () => true, open: () => {}, toggleComplete: () => {} } as unknown as ListState
+    const cmds = commands({ ...ctx, project: undefined, view: undefined, label: undefined, section: undefined, route: { view: 'inbox' }, list, task })
+    const history = cmds.find((x) => x.id === 'task:history')!
+    expect(history.label).toBe('Version history of “Write the report”')
+    const { onTaskDialog } = await import('../task-detail/taskDialogs')
+    const asked: string[] = []
+    const stop = onTaskDialog((id, dialog) => asked.push(`${id}:${dialog}`))
+    await history.run()
+    stop()
+    expect(asked).toEqual(['t1:history'])
+    expect(location.pathname).toBe('/task/t1')
   })
 })
 
@@ -100,6 +118,14 @@ describe('Focus commands (focus-mode D8)', () => {
   it('a completed or trashed task has no Start focus', () => {
     expect(commands({ ...base, list, task: { ...task, completed_at: 1 } as Task }).some((x) => x.id === 'task:focus')).toBe(false)
     expect(commands({ ...base, list, task: { ...task, deleted_at: 1 } as Task }).some((x) => x.id === 'task:focus')).toBe(false)
+  })
+
+  it('today’s focus: Add or Remove by the task’s state, with `f` on Today (fewer-destinations D5)', () => {
+    const add = commands({ ...base, route: { view: 'today' }, list, task, todayFocus: 'add' }).find((x) => x.id === 'task:today-focus')!
+    expect([add.label, add.shortcut]).toEqual(['Add “Write the report” to today’s focus', 'f'])
+    expect(commands({ ...base, list, task, todayFocus: 'slot' }).find((x) => x.id === 'task:today-focus')?.shortcut).toBeUndefined()
+    expect(commands({ ...base, list, task, todayFocus: 'remove' }).find((x) => x.id === 'task:today-focus')?.label).toBe('Remove “Write the report” from today’s focus')
+    expect(commands({ ...base, list, task, todayFocus: null }).some((x) => x.id === 'task:today-focus')).toBe(false)
   })
 
   it('without a selected task only "Go to Focus", with its shortcut', () => {
