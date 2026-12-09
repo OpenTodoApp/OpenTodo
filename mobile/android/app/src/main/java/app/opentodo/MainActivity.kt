@@ -273,18 +273,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
-        if (started) {
+        val server = origin
+        if (started && server != null) {
             val status = org.json.JSONObject.quote(NotificationActions.statusSummary(this))
-            updateServerPage("window.__opentodoNotifActionsUpdate && window.__opentodoNotifActionsUpdate($status)")
+            web.evaluateForServer(server, "window.__opentodoNotifActionsUpdate && window.__opentodoNotifActionsUpdate($status)")
         }
-    }
-
-    /** A sign-in provider can be showing, or navigation can occur before the script executes. */
-    private fun updateServerPage(script: String) {
-        val server = origin ?: return
-        if (SignInFlow.originOf(web.url.orEmpty()) != server) return
-        val expected = org.json.JSONObject.quote(server)
-        web.evaluateJavascript("if (window.location.origin === $expected) { $script }", null)
     }
 
     override fun onStop() {
