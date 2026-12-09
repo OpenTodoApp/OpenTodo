@@ -1,0 +1,1 @@
+- **Native screens on iPhone (beta).** With **Settings → Appearance → Theme → Native screens** on, the iPhone app draws the tab bar and the add button itself, slides tasks and pages in, and goes back with a swipe from the left edge. Off by default; iOS 17 or later.

@@ -71,6 +71,7 @@ enum KitGallery {
                 EmptyState(title: "No tasks")
             })
         },
+        GalleryState(name: "tab-bar") { AnyView(TabBarStates()) },
         GalleryState(name: "undo-toast") {
             AnyView(VStack(spacing: 8) {
                 UndoToast(message: "Completed “Call the dentist”", undoLabel: "Undo", duration: .seconds(3600), onUndo: {}, onGone: {})
@@ -78,6 +79,30 @@ enum KitGallery {
             })
         },
     ]
+}
+
+/// The frame's tab bar (native-chrome-ios D5): counts, the current tab, the add button, minimised, another order.
+private struct TabBarStates: View {
+    private static func ui(current: ShellTab?, add: Bool, minimised: Bool = false, tabs: [ShellTab] = FrameUi.defaultTabs) -> FrameUi {
+        let ui = FrameUi()
+        ui.shown = true
+        ui.current = current
+        ui.add = add
+        ui.minimised = minimised
+        ui.tabs = tabs
+        ui.inbox = 3
+        ui.today = 12
+        return ui
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            FrameTabBar(ui: Self.ui(current: .today, add: true), onTap: { _ in }, onHold: { _ in }, onAdd: {})
+            FrameTabBar(ui: Self.ui(current: nil, add: false), onTap: { _ in }, onHold: { _ in }, onAdd: {})
+            FrameTabBar(ui: Self.ui(current: .upcoming, add: true, tabs: [.upcoming, .today, .inbox]), onTap: { _ in }, onHold: { _ in }, onAdd: {})
+            FrameTabBar(ui: Self.ui(current: .inbox, add: true, minimised: true), onTap: { _ in }, onHold: { _ in }, onAdd: {})
+        }
+    }
 }
 
 private struct InterWeights: View {

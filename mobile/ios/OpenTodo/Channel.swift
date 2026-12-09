@@ -97,10 +97,10 @@ final class SurfaceChannel {
         post(ShellChannelMessage(id: id, kind: .intent, name: name, args: args))
     }
 
-    /// Sends one of the shell's events (`visible`, `hidden`, `memory-low`).
-    func event(_ name: String) {
+    /// Sends one of the shell's events (`visible`, `hidden`, `memory-low`, `frame` with its `data`).
+    func event(_ name: String, data: ContractRaw? = nil) {
         precondition(Contract.shellEvents.contains(name), "not a shell event: \(name)")
-        post(ShellChannelMessage(id: newId(), kind: .event, name: name))
+        post(ShellChannelMessage(id: newId(), kind: .event, name: name, data: data))
     }
 
     /// Listens for one of the page's events.
