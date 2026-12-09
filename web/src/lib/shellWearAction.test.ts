@@ -18,7 +18,7 @@ function payload(action: unknown, id = request) {
 }
 
 function phone(action: unknown, id = request) {
-  window.opentodoShell = { bridge: 2, platform: 'android', capabilities: ['background', 'wear-action'], wearAction: async () => payload(action, id) }
+  window.opentodoShell = { bridge: 2, platform: 'android', app: '1.17.2-test', capabilities: ['background', 'wear-action'], wearAction: async () => payload(action, id) }
 }
 
 beforeEach(async () => {
