@@ -1153,13 +1153,15 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to {sectionName}": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/Sections.tsx"
   ],
   "Add a task to {sectionName}…": [
     "web/src/app/Sections.tsx"
   ],
   "Add a task to {title}": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/Sections.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "Add a task with a date": [
     "web/src/app/help/HelpView.tsx"
@@ -1252,6 +1254,9 @@
   ],
   "Add here": [
     "web/src/app/calendar/addHere.tsx"
+  ],
+  "Add it to a project": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Add it to your assistant": [
     "web/src/app/AssistantsPanel.tsx"
@@ -1353,9 +1358,6 @@
   ],
   "Add tasks to": [
     "web/src/app/IssueEditor.tsx"
-  ],
-  "Add the agent from a shared project’s sharing settings, just like a person.": [
-    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Add the first step: what should happen?": [
     "web/src/app/routines/RoutineEditor.tsx"
@@ -2782,6 +2784,7 @@
   ],
   "Board": [
     "web/src/app/PublicLinksSection.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -2943,6 +2946,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/settingsCopy.ts",
@@ -3382,6 +3386,7 @@
     "web/src/lib/filter/evaluate.ts"
   ],
   "Checked in": [
+    "web/src/lib/habitActions.ts",
     "web/src/lib/occurrenceActions.ts"
   ],
   "Checked {ago}": [
@@ -3817,6 +3822,7 @@
   ],
   "Collapse subtasks": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/phone/components/PhoneRow.tsx"
   ],
   "Collapse {name}": [
@@ -4519,7 +4525,7 @@
   "Create an account to join {name}": [
     "web/src/app/WorkspaceInviteScreen.tsx"
   ],
-  "Create an agent below, then open Manage to mint an API token or link an A2A agent.": [
+  "Create an agent below, then open Manage to make a token or link an A2A agent.": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
   "Create an app-specific password at your provider. It is stored on your server and never shown again.": [
@@ -5561,6 +5567,7 @@
     "web/src/app/completed/CompletedBar.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/views/DisplayPanel.tsx"
   ],
@@ -6759,6 +6766,7 @@
   ],
   "Expand subtasks": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/phone/components/PhoneRow.tsx"
   ],
   "Expand {name}": [
@@ -8717,6 +8725,7 @@
   ],
   "In maintenance": [
     "web/src/app/ProjectHeader.tsx",
+    "web/src/app/projectLine.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
   "In quick add: write notes under the title; Enter adds the task with them": [
@@ -9013,9 +9022,6 @@
   "Invite someone with a single-use link; sign-up stays closed.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Invite to a project": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Invite with a link": [
     "web/src/app/InviteLinksSection.tsx"
   ],
@@ -9059,6 +9065,9 @@
   ],
   "It can no longer reach your tasks. Connect it again to use it.": [
     "web/src/app/ConnectedApps.tsx"
+  ],
+  "It can read these projects but not change them until AI apps may make changes in <a>Connected apps</a>.": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "It disappears from your devices.": [
     "web/src/app/ShareDialog.tsx"
@@ -11804,6 +11813,7 @@
     "web/src/app/ProjectsView.tsx"
   ],
   "No projects yet.": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/routines/words.tsx"
@@ -13175,6 +13185,9 @@
     "web/src/app/TrashView.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Open Manage and switch on the projects it works in.": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Open New view: build a query, then save it as a view": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -14364,6 +14377,7 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Process": [
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -14583,6 +14597,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Projects": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/LinkOption.tsx",
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/ProjectsView.tsx",
@@ -14689,7 +14704,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Public": [
-    "web/src/app/ProjectHeader.tsx"
+    "web/src/app/ProjectHeader.tsx",
+    "web/src/app/projectLine.ts"
   ],
   "Public link": [
     "web/src/lib/activity.ts"
@@ -14909,7 +14925,8 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "Read-only": [
-    "web/src/app/ProjectHeader.tsx"
+    "web/src/app/ProjectHeader.tsx",
+    "web/src/app/projectLine.ts"
   ],
   "Read-only events next to your tasks in Day and Week. Paste a calendar's iCal (.ics) address.": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -16301,9 +16318,6 @@
   ],
   "Schema version": [
     "web/src/app/RestoreSection.tsx"
-  ],
-  "Scoped tokens this agent uses to authenticate over MCP or the API.": [
-    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Scopes": [
     "web/src/app/SsoPanel.tsx"
@@ -18814,6 +18828,9 @@
   "The address stops working at once and calendar apps stop showing your tasks.": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
+  "The agent signs in to the API or MCP with a token. It sees only the projects below.": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "The answer took too long and was stopped.": [
     "web/src/lib/assistant.ts"
   ],
@@ -20828,6 +20845,7 @@
   ],
   "Timeline": [
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/assistantBlocks.ts"
   ],
@@ -22575,6 +22593,9 @@
   ],
   "Where new daily notes go. Earlier ones stay where they are.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Where the agent works. Its tasks can be assigned to it there.": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Where the app opens, the briefing, and how Today fills up.": [
     "web/src/app/SettingsView.tsx"
@@ -25404,6 +25425,7 @@
     "web/src/lib/rules/catalogue.ts"
   ],
   "token": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/TokensSection.tsx"
   ],
   "token for an assistant that can make changes": [
@@ -25700,6 +25722,9 @@
   ],
   "{added} new, {reused} already yours": [
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "{agent} works in {project}": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "{amount} of {goal}": [
     "web/src/app/habits/habitText.ts",
@@ -26239,7 +26264,8 @@
   ],
   "{n, plural, one {# member} other {# members}}": [
     "web/src/app/ProjectHeader.tsx",
-    "web/src/app/WorkspaceGroups.tsx"
+    "web/src/app/WorkspaceGroups.tsx",
+    "web/src/app/projectLine.ts"
   ],
   "{n, plural, one {# member} other {# members}} · {role}": [
     "web/src/app/WorkspacesSettings.tsx"
@@ -27176,6 +27202,7 @@
   "{n}% done": [
     "web/src/app/ProjectHeader.tsx",
     "web/src/app/ProjectsTable.tsx",
+    "web/src/app/projectLine.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "{n}-day streak": [
