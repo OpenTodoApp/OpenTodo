@@ -7,6 +7,10 @@
     "hue": null,
     "strip": [],
     "cards": [],
-    "sections": []
+    "sections": [],
+    "primary": null,
+    "mark": null,
+    "menu": [],
+    "folds": []
   }
 }

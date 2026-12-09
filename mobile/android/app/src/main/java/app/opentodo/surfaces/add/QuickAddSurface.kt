@@ -1,5 +1,7 @@
 package app.opentodo.surfaces.add
 
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,8 +27,9 @@ import app.opentodo.surfaces.list.ListToast
  * The line is the person's and never waits; the web app reads it on each edit (the `quick-add`
  * view, asked at most every [THROTTLE_MS]) and answers with the tint, the chips and the tools'
  * options, each saying what to put where. Adding is the `quick-add` intent. Nothing here knows
- * what a token means.
+ * what a token means. Stable: each part of the sheet reads only the state it draws (native-lists-polish D8).
  */
+@Stable
 class QuickAddSurface(
     /** Runs a block after a delay on the main thread (a test runs it at once or by hand). */
     private val later: (Long, () -> Unit) -> Unit = { ms, f -> MAIN.postDelayed(f, ms) },
@@ -36,6 +39,9 @@ class QuickAddSurface(
         private set
     /** The list the sheet was opened over: its defaults and its project go to the web app. */
     var route = "/"
+        private set
+    /** The section whose "+" opened the sheet (native-lists-polish D4): each task added goes in it. */
+    var section: String? = null
         private set
     var value by mutableStateOf(TextFieldValue(""))
         private set
@@ -79,9 +85,10 @@ class QuickAddSurface(
         spans = emptyList()
     }
 
-    /** Opens over [route], with the line kept from last time, and asks for its preview. */
-    fun open(route: String) {
+    /** Opens over [route] (for [section], from its "+"), with the line kept from last time, and asks for its preview. */
+    fun open(route: String, section: String? = null) {
         this.route = route
+        this.section = section
         shown = true
         changed()
         ask()
@@ -113,7 +120,8 @@ class QuickAddSurface(
         value = v
         if (v.text == before) return
         dismissed = remap(dismissed, before, v.text)
-        spans = remapSpans(spans, before, v.text)
+        val moved = remapSpans(spans, before, v.text)
+        if (moved != spans) spans = moved
         schedule()
     }
 
@@ -131,6 +139,7 @@ class QuickAddSurface(
         caret = value.selection.end.toLong(),
         route = route,
         dismissed = dismissed.ifEmpty { null },
+        section = section,
     )
 
     private fun ask() {
@@ -149,9 +158,11 @@ class QuickAddSurface(
                 val p = a.data?.let { try { ShellQuickAddPreview.fromJson(it) } catch (e: ContractException) { null } } ?: return
                 drawn = id
                 if (p.locked) return giveWay()
-                preview = p
                 previewText = text
-                spans = remapSpans(p.spans, text, value.text)
+                // The same answer again (a caret move, a word typed after the last chip) draws nothing.
+                if (p != preview) preview = p
+                val moved = remapSpans(p.spans, text, value.text)
+                if (moved != spans) spans = moved
             }
             // No view on this web app (an older server): the web sheet does it all.
             is SurfaceChannel.Answer.Failed -> if (preview == null) giveWay()
@@ -209,7 +220,9 @@ class QuickAddSurface(
         serial++
     }
 
-    val canSend: Boolean get() = value.text.isNotBlank()
+    private val sendable = derivedStateOf { value.text.isNotBlank() }
+    /** Read by the send button alone, which draws again only when it flips. */
+    val canSend: Boolean get() = sendable.value
 
     /** Adds the line (or each pasted line); the field empties at once and gets the line back if the add fails. */
     fun send() {

@@ -31,7 +31,7 @@ class ListModelTest {
 
     @Test
     fun everyFixtureReadsAndWritesBackUnchanged() {
-        for (name in listOf("today-seeded.json", "today-empty.json", "today-locked.json", "today-paged.json", "list-upcoming.json", "list-project.json", "list-board.json")) {
+        for (name in listOf("today-seeded.json", "today-empty.json", "today-locked.json", "today-paged.json", "list-upcoming.json", "list-project.json", "list-inbox.json", "list-board.json")) {
             val f = fixture(name)
             val v = ShellListView.parse(f.getString("data"))
             assertEquals(name, canon(JSONObject(f.getString("data"))), canon(v.toJson()))
@@ -134,7 +134,59 @@ class ListModelTest {
     fun aProjectDrawsItsNoteItsSectionsAndItsCompletedFolded() {
         val v = view("list-project.json")
         assertEquals("#64748b", v.hue)
-        assertEquals(listOf("card:note:Moving checklist", "head:none", "row:call", "head:s-later", "head:completed"), keys(ListModel.items(v)))
+        assertEquals(listOf("card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"), keys(ListModel.items(v)))
+    }
+
+    @Test
+    fun aProjectHasItsDotItsSectionsAddsItsLayoutsAndItsFolds() {
+        val v = view("list-project.json")
+        val want = fixture("list-project.json").getJSONObject("expect")
+        assertEquals(want.getString("mark"), v.mark)
+        assertEquals("50% done", v.subtitle)
+        assertEquals(listOf("select", "display", "layout:board", "layout:timeline", "layout:calendar"), v.menu.map { it.id })
+        assertEquals("layout", v.menu.last().task.action)
+        assertEquals(listOf("Add a task to No section", "Add a task to Later", null), v.sections.map { it.add })
+        // The parent carries its fold; its subtask none.
+        val rows = ListModel.items(v).filterIsInstance<ListItem.Row>()
+        assertEquals(listOf(true, null), rows.map { it.open })
+    }
+
+    @Test
+    fun theInboxOffersProcess() {
+        val v = view("list-inbox.json")
+        assertEquals("Process", v.primary?.label)
+        assertEquals("/triage", v.primary?.route)
+        assertEquals(listOf(false), ListModel.items(v).filterIsInstance<ListItem.Row>().map { it.open })
+    }
+
+    @Test
+    fun aParentFoldsAtOnceAndTheFoldGoesToTheWebApp() {
+        val sent = ArrayList<JSONObject>()
+        val ch = SurfaceChannel().apply { connect { sent += JSONObject(it) } }
+        val s = ListSurface("/project/home")
+        s.attach(ch)
+        s.start()
+        s.received(JSONObject(fixture("list-project.json").getString("data")))
+        val parent = s.view!!.sections[0].rows[0]
+        s.foldRow(parent)
+        // Its subtask leaves at once, and the chevron turns.
+        val rows = ListModel.items(s.view!!, rowFolds = s.rowFolds).filterIsInstance<ListItem.Row>()
+        assertEquals(listOf("call"), rows.map { it.row.id })
+        assertEquals(false, rows.single().open)
+        val fold = sent.last().getJSONObject("args")
+        assertEquals("fold-row", fold.getString("action"))
+        assertEquals("call", fold.getJSONArray("ids").getString(0))
+        assertFalse(fold.getBoolean("open"))
+        // A view sent before the write keeps the stand-in; one that agrees drops it.
+        s.received(JSONObject(fixture("list-project.json").getString("data")))
+        assertEquals(mapOf("call" to false), s.rowFolds)
+        val agreed = JSONObject(fixture("list-project.json").getString("data")).also { j ->
+            val rows = j.getJSONArray("sections").getJSONObject(0).getJSONArray("rows")
+            rows.getJSONObject(0).getJSONObject("fold").put("open", false)
+            rows.remove(1)
+        }
+        s.received(agreed)
+        assertEquals(emptyMap<String, Boolean>(), s.rowFolds)
     }
 
     @Test
@@ -159,16 +211,16 @@ class ListModelTest {
         s.received(JSONObject(fixture("list-project.json").getString("data")))
 
         // Opening the folded section: drawn open at once, and the fold goes to the web app.
-        s.toggle("s-later", folded = true, open = false)
+        s.toggle("section:s-later", folded = true, open = false)
         assertTrue(ListModel.items(s.view!!, s.opened, s.closed).any { it.key == "row:plain" })
         val fold = sent.last().getJSONObject("args")
         assertEquals("fold", fold.getString("action"))
-        assertEquals("s-later", fold.getString("section"))
+        assertEquals("section:s-later", fold.getString("section"))
         assertTrue(fold.getBoolean("open"))
         assertEquals("/project/home", fold.getString("route"))
         // A view that still folds it (sent before the write) keeps it open; one that agrees drops the stand-in.
         s.received(JSONObject(fixture("list-project.json").getString("data")))
-        assertEquals(setOf("s-later"), s.opened)
+        assertEquals(setOf("section:s-later"), s.opened)
         val agreed = JSONObject(fixture("list-project.json").getString("data")).also { it.getJSONArray("sections").getJSONObject(1).remove("folded") }
         s.received(agreed)
         assertEquals(emptySet<String>(), s.opened)

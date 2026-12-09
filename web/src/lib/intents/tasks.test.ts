@@ -18,7 +18,11 @@ const ctx = (order: readonly Task[] = []): IntentContext => ({
   dayOrder: () => order,
   openSheet: (...a) => void sheets.push(a),
   fold: (...a) => { folds.push(a); return a[1] !== 'gone' },
+  foldRow: (...a) => void rowFolds.push(a),
+  layout: (...a) => { layouts.push(a); return a[1] !== 'gone' },
 })
+const rowFolds: unknown[][] = []
+const layouts: unknown[][] = []
 const folds: unknown[][] = []
 let all: Task[] = []
 const refresh = async () => { all = await db.tasks.toArray() }
@@ -31,6 +35,8 @@ beforeEach(async () => {
   resetDeviceId()
   sheets.length = 0
   folds.length = 0
+  rowFolds.length = 0
+  layouts.length = 0
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -129,5 +135,18 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'fold', ids: [], section: 'later' }, ctx())).toMatchObject({ error: 'invalid' })
     expect(await runTaskIntent({ action: 'sheet', ids: [id], sheet: 'move' }, ctx())).toEqual({ status: 'applied' })
     expect(sheets).toEqual([['move', [id], undefined]])
+  })
+
+  it('folds a row\'s subtasks and saves a project\'s layout (native-lists-polish D2, D5)', async () => {
+    const id = await createTask({ title: 'Plan the trip' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'fold-row', ids: [id], open: false }, ctx())).toEqual({ status: 'applied' })
+    expect(rowFolds).toEqual([[id, false]])
+    expect(await runTaskIntent({ action: 'fold-row', ids: [id] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'fold-row', ids: ['gone'], open: true }, ctx())).toEqual({ error: 'not-found' })
+    expect(await runTaskIntent({ action: 'layout', ids: [], layout: 'board', route: '/project/p1' }, ctx())).toEqual({ status: 'applied' })
+    expect(layouts).toEqual([['/project/p1', 'board']])
+    expect(await runTaskIntent({ action: 'layout', ids: [], layout: 'gone', route: '/project/p1' }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'layout', ids: [] }, ctx())).toMatchObject({ error: 'invalid' })
   })
 })

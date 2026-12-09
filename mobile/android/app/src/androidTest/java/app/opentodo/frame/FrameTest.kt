@@ -178,6 +178,29 @@ class FrameTest {
         second.close()
     }
 
+    /** native-lists-polish 3.1: the launch's picture never stays over a page that went to another screen (OnePlus 6). */
+    @Test fun aColdStartPictureGoesWhenThePageMovesOn() {
+        val (first, web) = open()
+        web.navigated("/today", 0, "replace")
+        web.event("ready", "null")
+        Thread.sleep(1_000)
+        first.moveToState(Lifecycle.State.CREATED)
+        waitUntil("the list kept") { coldFile.exists() }
+        first.close()
+
+        server.rootPage = FrameTestPage.WAITING
+        val second = ActivityScenario.launch(MainActivity::class.java)
+        val f = frame(second)
+        assertTrue("the picture is over the page", f.coldShowing)
+        var found: WebView? = null
+        waitUntil("the web view") { second.onActivity { found = it.findViewById(R.id.web) }; found != null }
+        found!!.waitForJs("typeof window.__send", "\"function\"")
+        // No `ready` yet, but the page is on the Inbox: Today's picture would show the wrong screen.
+        found!!.navigated("/", 0, "replace")
+        waitUntil("the picture gone") { !f.coldShowing }
+        second.close()
+    }
+
     /**
      * native-lists-android 2.4: a route the page says is a list shows its native list; back on a
      * list shown before, its last view draws at once; a board (not a list) shows the page; a cold

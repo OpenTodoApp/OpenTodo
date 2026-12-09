@@ -72,7 +72,7 @@ class TodayShots {
     @Test
     fun upcomingAndAProjectInLightDarkAndTwoFontScales() {
         // One content for the whole test (a rule takes setContent once): the list shown is state.
-        val surfaces = listOf("list-upcoming" to "/upcoming", "list-project" to "/project/home").map { (name, route) ->
+        val surfaces = listOf("list-upcoming" to "/upcoming", "list-project" to "/project/home", "list-inbox" to "/inbox").map { (name, route) ->
             val data = JSONObject(javaClass.classLoader!!.getResource("fixtures/$name.json")!!.readText()).getString("data")
             name to ListSurface(route).also { it.received(JSONObject(data)) }
         }
