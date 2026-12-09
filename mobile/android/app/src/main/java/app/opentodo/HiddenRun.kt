@@ -199,8 +199,6 @@ internal fun runFailed(json: String?): Boolean = try {
 }
 
 object HiddenRun {
-    private val connected = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-
     private const val PERIODIC = "refresh"
     private const val PUSHED = "pushed"
     private const val WIDGET = "widget"
@@ -208,7 +206,7 @@ object HiddenRun {
     fun schedulePeriodic(context: Context) {
         if (Prefs(context).server == null) return
         val req = PeriodicWorkRequestBuilder<HiddenRunWorker>(1, TimeUnit.HOURS)
-            .setConstraints(connected)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, req)
     }
@@ -216,9 +214,7 @@ object HiddenRun {
     /** A notification action: applied locally at once and synced when there is a network; run again when it was not stored (#2183). */
     fun enqueueOnce(context: Context, path: String) {
         // Five runs over about a quarter of an hour (#2183).
-        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setConstraints(connected)
-            .setInputData(workDataOf("path" to path))
+        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>().setInputData(workDataOf("path" to path))
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context).enqueue(req)
@@ -231,7 +227,6 @@ object HiddenRun {
      */
     fun enqueueQuickAdd(context: Context, text: String, id: String) {
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setConstraints(connected)
             .setInputData(workDataOf(HiddenRunWorker.QUICK_ADD_TEXT to text, HiddenRunWorker.QUICK_ADD_ID to id))
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
@@ -248,7 +243,6 @@ object HiddenRun {
     fun enqueueWidgetRun(context: Context) {
         if (Prefs(context).server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setConstraints(connected)
             .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true))
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
@@ -262,8 +256,8 @@ object HiddenRun {
     fun enqueueRefresh(context: Context) {
         if (Prefs(context).server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setConstraints(connected)
             .setInputData(workDataOf("path" to "/"))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(PUSHED, ExistingWorkPolicy.KEEP, req)
     }
