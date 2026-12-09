@@ -92,7 +92,7 @@ dependencies {
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
-    implementation("com.google.guava:guava:33.3.1-android")
+    implementation("androidx.concurrent:concurrent-futures:1.1.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")

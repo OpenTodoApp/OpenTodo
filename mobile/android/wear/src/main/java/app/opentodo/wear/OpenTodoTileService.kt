@@ -24,7 +24,7 @@ import androidx.wear.protolayout.types.layoutString
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
-import com.google.common.util.concurrent.Futures
+import androidx.concurrent.futures.CallbackToFutureAdapter
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
@@ -68,8 +68,14 @@ internal object ExpressiveTiles {
         onErrorContainer = 0xFFFFDAD6.toInt().m3Color,
     )
 
+    private fun <T> tileFuture(value: T): ListenableFuture<T> =
+        CallbackToFutureAdapter.getFuture { completer ->
+            completer.set(value)
+            "OpenTodo tile"
+        }
+
     fun resources(): ListenableFuture<ResourceBuilders.Resources> =
-        Futures.immediateFuture(ResourceBuilders.Resources.Builder().setVersion(RESOURCES_VERSION).build())
+        tileFuture(ResourceBuilders.Resources.Builder().setVersion(RESOURCES_VERSION).build())
 
     fun handleInteraction(context: Context, requestParams: RequestBuilders.TileRequest) {
         val lastClick = requestParams.currentState.lastClickableId
@@ -301,7 +307,7 @@ internal object ExpressiveTiles {
             )
             .build()
 
-        return Futures.immediateFuture(tile)
+        return tileFuture(tile)
     }
 
     private fun emptyBox(context: Context, snapshot: WearSnapshot?, isHabits: Boolean): LayoutElementBuilders.Box {

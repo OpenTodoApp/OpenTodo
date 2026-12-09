@@ -4,13 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Debug-only broadcast receiver to seed a snapshot on a Wear OS emulator for screenshot/UI checks. */
+/** The adb shell can seed a snapshot on a Wear OS emulator for screenshot/UI checks. */
 class DebugSeedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_SEED) return
         val b64 = intent.getStringExtra("b64")
         val json = if (!b64.isNullOrBlank()) {
-            String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), Charsets.UTF_8)
+            try { String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), Charsets.UTF_8) }
+            catch (_: IllegalArgumentException) { return }
         } else {
             intent.getStringExtra("json")
         }

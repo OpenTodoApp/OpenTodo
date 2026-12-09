@@ -210,7 +210,9 @@ object HiddenRun {
 
     private const val PERIODIC = "refresh"
     private const val PUSHED = "pushed"
-    private const val WIDGET = "widget"
+    // Keep already-enqueued watch actions in their original order across upgrades.
+    private const val WATCH = "widget"
+    private const val WIDGET = "widget-local"
 
     /** Returns after the phone has durably accepted the watch request. Its UUID also deduplicates lost replies. */
     fun receiveWearAction(context: Context, id: java.util.UUID, action: WearProtocol.Action): Boolean {
@@ -243,9 +245,10 @@ object HiddenRun {
             }
             WearProtocol.Action.Refresh -> workDataOf("path" to "/")
         }
-        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>().setId(id)
-            .setConstraints(connected).setInputData(androidx.work.Data.Builder().putAll(input).putString("wearServer", server).build()).build()
-        wm.enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req).result.get()
+        val request = OneTimeWorkRequestBuilder<HiddenRunWorker>().setId(id)
+            .setInputData(androidx.work.Data.Builder().putAll(input).putString("wearServer", server).build())
+        if (action !is WearProtocol.Action.Add && action !is WearProtocol.Action.Complete) request.setConstraints(connected)
+        wm.enqueueUniqueWork(WATCH, ExistingWorkPolicy.APPEND_OR_REPLACE, request.build()).result.get()
         return true
     }
 
@@ -261,7 +264,6 @@ object HiddenRun {
     fun enqueueOnce(context: Context, path: String) {
         // Five runs over about a quarter of an hour (#2183).
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setConstraints(connected)
             .setInputData(workDataOf("path" to path))
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
             .build()
@@ -275,7 +277,6 @@ object HiddenRun {
      */
     fun enqueueQuickAdd(context: Context, text: String, id: String) {
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setConstraints(connected)
             .setInputData(workDataOf(HiddenRunWorker.QUICK_ADD_TEXT to text, HiddenRunWorker.QUICK_ADD_ID to id))
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
@@ -292,7 +293,6 @@ object HiddenRun {
     fun enqueueWidgetRun(context: Context) {
         if (Prefs(context).server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setConstraints(connected)
             .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true))
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
@@ -312,7 +312,7 @@ object HiddenRun {
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+        WorkManager.getInstance(context).enqueueUniqueWork(WATCH, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
     /**

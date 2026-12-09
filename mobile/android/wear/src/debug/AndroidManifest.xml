@@ -3,7 +3,8 @@
     <application>
         <receiver
             android:name=".DebugSeedReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.DUMP">
             <intent-filter>
                 <action android:name="app.opentodo.wear.SEED" />
             </intent-filter>
