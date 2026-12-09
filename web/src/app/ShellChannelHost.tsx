@@ -220,6 +220,7 @@ export default function ShellChannelHost() {
       emit(findTasks((args ?? {}) as ShellFindQuery, liveRef.current ?? NO_TASKS, projectsRef.current, enc.enabled && !enc.unlocked) as unknown as Record<string, unknown>)
       return () => {}
     })
+    ch.intent('quick-add-preset', (args) => import('../lib/shellQuickAddPreset').then((m) => m.preparePresetPath(args?.path)))
     ch.intent('quick-add', async (args) => {
       if (!quickAdd.engine) {
         setQuickAddWanted(true)

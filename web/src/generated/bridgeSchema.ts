@@ -1140,6 +1140,39 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellQuickAddPresetRequest": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16000
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellQuickAddPresetDraft": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "$ref": "#/$defs/ShellIntentStatus"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "required": [
+      "status",
+      "text"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
   "ShellQuickAddRange": {
     "type": "object",
     "properties": {
@@ -2361,6 +2394,10 @@ export const DEFS: Record<string, Node> = {
       "name": {
         "type": "string"
       },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      },
       "count": {
         "type": "integer"
       },
@@ -2379,6 +2416,47 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 0
+  },
+  "ShellWidgetWorkspace": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "default": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellWidgetLabel": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -2458,6 +2536,20 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellWidgetProject"
         },
         "maxItems": 50
+      },
+      "workspaces": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetWorkspace"
+        },
+        "maxItems": 50
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetLabel"
+        },
+        "maxItems": 200
       },
       "deadlineDates": {
         "const": true
@@ -2556,6 +2648,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellUndo",
       "data": "ShellIntentResult"
+    },
+    "quick-add-preset": {
+      "since": 3,
+      "args": "ShellQuickAddPresetRequest",
+      "data": "ShellQuickAddPresetDraft"
     },
     "quick-add": {
       "since": 1,
