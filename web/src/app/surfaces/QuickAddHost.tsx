@@ -56,8 +56,10 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
       add: async ({ line, lines, open }) => {
         if (locked) return { error: 'locked' }
         const route = parseRoute(line.route)
-        // A section's "+": the `list` view's section id (`section:<id>`, "No section" without one).
-        const section = line.section === undefined ? undefined : line.section.replace(/^section:/, '') || null
+        // A section's "+" (`section:<id>`, "No section" without one) opens as a section's add does on the web.
+        const section = line.section !== undefined && route.view === 'project'
+          ? { projectId: route.id, sectionId: line.section.replace(/^section:/, '') || null, sectionName: '' }
+          : undefined
         // More options: the web sheet with the line as typed (D3).
         if (open) {
           setQuickAddPrefill(line.text, dismissedSpans(line))

@@ -47,7 +47,7 @@ The day's briefing keeps its place on Upcoming. The Public badge needs the serve
 
 `ShellListSection.add` is the button's name ("Add task to {section}"). It is set for a project's own sections and its "No section" group while the person can edit, as the web `SectionHeader` offers it.
 
-The frame opens the native quick-add sheet with the list's route and `ShellQuickAddLine.section`. The quick-add intent adds `section_id` when the parsed project is still the route's project, the same rule as `SectionQuickAdd`. The web section's inline row is not reproduced: the sheet is the native way to add.
+The frame opens the native quick-add sheet with the list's route and `ShellQuickAddLine.section`. The quick-add intent passes the section as the web sheet's opening context (`QuickAddSheetRequest`, from unify-phone-task-add), so `section_id` holds while the parsed project is still the route's project, the same rule as `SectionQuickAdd`. The web section's inline row is not reproduced: the sheet is the native way to add.
 
 ### D5. Display options and layouts are menu items
 

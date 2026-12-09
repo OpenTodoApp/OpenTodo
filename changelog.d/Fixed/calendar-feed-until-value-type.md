@@ -1,0 +1,1 @@
+- **Calendar feeds of timed repeating tasks with an end date load again.** A task with `repeat … until …` wrote its end as a date next to a start with a time, which calendars such as Home Assistant's Remote Calendar refuse. The end now has the start's time, in UTC for a task with a time zone.
