@@ -32,35 +32,43 @@ export interface QuickAddSheetRequest {
   trigger?: HTMLElement
 }
 
-let opener: ((request?: QuickAddSheetRequest) => void) | null = null
+let opener: ((request?: QuickAddSheetRequest, outside?: boolean) => void) | null = null
 
 /** The Shell's way to open the sheet; returns the unregister function. */
-export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest) => void): () => void {
+export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest, outside?: boolean) => void): () => void {
   opener = fn
   return () => { if (opener === fn) opener = null }
 }
 
-/** Opens the quick-add sheet; false when no Shell is mounted to open it. */
-export function requestQuickAddSheet(request?: QuickAddSheetRequest): boolean {
+/**
+ * Opens the quick-add sheet; false when no Shell is mounted to open it. `outside`:
+ * opened from outside the app (a widget, the app icon's Add task), so a task lands
+ * in the Inbox with no date rather than in the page the app opened on (#2636).
+ */
+export function requestQuickAddSheet(request?: QuickAddSheetRequest, outside = false): boolean {
   if (!opener) return false
-  opener(request)
+  opener(request, outside)
   return true
 }
+
+const INBOX: Route = { view: 'inbox' }
 
 /** One capture session in the shell; context belongs to an opening, never to a later page. */
 export function useQuickAddSheet(route: Route) {
   const [open, setOpen] = useState(false)
   const [context, setContext] = useState<QuickAddSheetRequest>()
+  const [outside, setOutside] = useState(false)
   const openedAt = useRef('')
   const close = () => { setOpen(false); setContext(undefined) }
   // Navigation and an opening may share a render (holding Inbox opens capture there).
   useEffect(() => { if (openedAt.current !== location.href) { setOpen(false); setContext(undefined) } }, [route])
   useEffect(() => {
-    const off = onQuickAddSheetRequest((request) => { openedAt.current = location.href; setContext(request); setOpen(true) })
-    void handleShellUrl(requestQuickAddSheet)
+    const off = onQuickAddSheetRequest((request, from) => { openedAt.current = location.href; setContext(request); setOutside(from === true); setOpen(true) })
+    void handleShellUrl(() => requestQuickAddSheet(undefined, true))
     return off
   }, [])
-  return { open, context, close }
+  // The route whose defaults a new task takes: the Inbox's for an opening from outside the app.
+  return { open, context, close, defaultsRoute: outside ? INBOX : route }
 }
 
 /**
