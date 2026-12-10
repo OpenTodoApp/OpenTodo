@@ -109,3 +109,25 @@ func TestOwnAgentJoinsAProjectAndWorksInIt(t *testing.T) {
 		t.Fatalf("a removed agent still sees tasks: %v", out)
 	}
 }
+
+// In a created workspace, an agent account in the directory is still its owner's
+// to add: a project admin who names someone else's agent gets user_not_found,
+// as in a personal workspace (agent-accounts; release 1.18.0 security review).
+func TestOthersAgentNotAddedInACreatedWorkspace(t *testing.T) {
+	se := newShareEnv(t)
+	agentID := se.alice.expect("POST", "/api/v1/agents", map[string]any{"name": "Chore manager"}, http.StatusCreated, "")["id"].(string)
+	ws := createWorkspace(se.alice, "Family")
+	addByEmail(se.alice, se.bob, "/api/v1/workspaces/"+ws+"/members", "bob@example.com", "member")
+	// Alice puts her agent to work in the workspace: in one of its projects, and so in its directory.
+	se.alice.expect("POST", "/api/v1/projects/"+se.project+"/members", map[string]any{"userId": agentID, "role": "editor"}, http.StatusCreated, "")
+	se.alice.expect("POST", "/api/v1/workspaces/"+ws+"/members", map[string]any{"email": "agent+" + agentID + "@agent.local"}, http.StatusCreated, "")
+	se.alice.expect("PATCH", "/api/v1/projects/"+se.project, map[string]any{"workspace_id": ws}, http.StatusOK, "")
+
+	resp, out := se.bob.do("POST", "/api/v1/projects", map[string]any{"name": "Bob's plans"})
+	se.bob.mustStatus(resp, 201, out)
+	theirs := out["id"].(string)
+	se.bob.expect("PATCH", "/api/v1/projects/"+theirs, map[string]any{"workspace_id": ws}, http.StatusOK, "")
+	se.bob.expect("POST", "/api/v1/projects/"+theirs+"/members", map[string]any{"userId": agentID, "role": "editor"}, http.StatusNotFound, "user_not_found")
+	// A person in the directory is still added by id.
+	se.bob.expect("POST", "/api/v1/projects/"+theirs+"/members", map[string]any{"userId": se.ids["alice"], "role": "editor"}, http.StatusCreated, "")
+}
