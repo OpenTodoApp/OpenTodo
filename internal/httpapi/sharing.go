@@ -477,15 +477,21 @@ func stripAnnotations(entity string, body map[string]json.RawMessage) {
 // an unknown account, so ids cannot probe for accounts).
 // ownAgentOrMemberTarget resolves an add by id: one of the caller's own agent
 // accounts is added at once to any project they may share, since nobody else is
-// asked (agent-accounts); anyone else must be in the workspace's directory.
+// asked (agent-accounts); someone else's agent is answered as an unknown
+// account, even from a workspace's directory, since only its owner decides where
+// it works; anyone else must be in the workspace's directory.
 func (s *Server) ownAgentOrMemberTarget(r *http.Request, actorID, userID string) (*auth.User, error) {
-	if owner, err := s.auth.AgentOwnerID(r.Context(), userID); err == nil && owner == actorID {
+	owner, err := s.auth.AgentOwnerID(r.Context(), userID)
+	switch {
+	case err == nil && owner != actorID:
+		return nil, auth.ErrNotFound
+	case err == nil:
 		u, err := s.auth.UserByID(r.Context(), userID)
 		if err != nil || u == nil {
 			return nil, auth.ErrNotFound
 		}
 		return u, nil
-	} else if err != nil && !errors.Is(err, auth.ErrNotFound) {
+	case !errors.Is(err, auth.ErrNotFound):
 		return nil, err
 	}
 	return s.memberTarget(r, userID)

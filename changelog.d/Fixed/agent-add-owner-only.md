@@ -1,0 +1,1 @@
+- **Only an agent account's owner can add it to a project.** In a created workspace, a project admin could add someone else's agent account that was in the workspace's directory; that agent's owner then saw the project through the agent. Naming someone else's agent now answers as an unknown account, as it already did in a personal workspace.
