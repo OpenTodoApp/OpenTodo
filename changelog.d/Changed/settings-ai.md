@@ -1,1 +1,0 @@
-- Settings now groups **AI** and **Integrations** under **Connections**, and splits **AI** into six focused pages: **Assistant**, **Routines and memory**, **This device**, **Connected apps** (MCP), **Agent accounts** (with a side drawer for details and a 3-step guide) and **API tokens**. Older addresses under Integrations still open the same pages.

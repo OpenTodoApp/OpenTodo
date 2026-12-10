@@ -1,1 +1,0 @@
-- **Android debug builds install side by side.** Debug builds now use `app.opentodo.debug` ("OpenTodo Debug") so contributors can test local builds alongside the release app without uninstalling it.
