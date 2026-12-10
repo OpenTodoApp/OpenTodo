@@ -7,4 +7,4 @@
 ## 2. Checks
 
 - [x] 2.1 Run the focused sync leader and sync tests, web typecheck, and targeted ESLint.
-- [ ] 2.2 Run `make check` in the Linux CI environment and record the result.
+- [x] 2.2 Verify Linux PR CI: repository/OpenSpec checks, all web shards, docs, scale, server, Docker and security jobs pass.
