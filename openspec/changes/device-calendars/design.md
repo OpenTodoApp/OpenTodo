@@ -1,0 +1,117 @@
+# Design
+
+## Context
+
+- **Calendar feeds.** `internal/calfeed` keeps `calendar_subscriptions` and their occurrences in SQLite. A worker fetches each URL subscription on a schedule and replaces its occurrences for a window of 30 days back to 365 ahead, at most 5,000 per subscription. `GET /api/v1/calendar-feeds/events` serves occurrences of URL subscriptions and connected calendars (`calendar-sync`) alike. The web app caches them per device (`web/src/lib/feed.ts`) and draws them in every calendar view, in capacity and in the assistant's free time.
+- **Server data, not ops.** Subscriptions and occurrences are server data: never operations, never synced, never exported. They are a copy of something outside OpenTodo, refreshed by replacing it. This change keeps that model. An upload from a phone is one more way to refresh that copy, not a write of the user's own data. Rule 2 of `AGENTS.md` ("all data writes go through ops") is about the user's data, so it does not apply here.
+- **The iPhone app.** The iOS shell hosts the web app (`ios-shell`). It talks to the page through the versioned bridge (`mobile/contract`). It runs the web app in a hidden web view during `BGAppRefreshTask` runs for about 30 seconds (`BackgroundRefresh.swift`), and the page ends the run with `backgroundDone`. The rule of `mobile/README.md` applies: the shell reads what only the system offers, and every decision and every server call belongs to the engine (the web app).
+- **EventKit.** `EKEventStore.events(matching:)` over a predicate of at most four years returns occurrences with recurrences, exceptions and time zones already expanded. `EKEventStoreChanged` is posted while the app runs when any calendar changes. Reading needs full access: `requestFullAccessToEvents()` on iOS 17+ with `NSCalendarsFullAccessUsageDescription`, and `requestAccess(to: .event)` on 16.4–16.x with `NSCalendarsUsageDescription`. Write-only access cannot read.
+
+## Goals / Non-Goals
+
+**Goals:** a calendar the phone can read shows on every OpenTodo device; the person chooses which calendars and how much of them leaves the phone; staleness is visible, never silent; nothing in the server, the op log or the drawing code learns a second way to think about events.
+
+**Non-Goals:** editing device events, Android and macOS readers, merging one calendar uploaded by several devices, and any update guarantee better than iOS gives a background app (see the proposal's Out of scope).
+
+## Decisions
+
+**D1. A device calendar is a calendar subscription with a different source.**
+- `calendar_subscriptions` gains `source` (`url` default, or `device`), `device_id`, `device_name`, `device_calendar_id`, `busy_only` and `upload_hash`. All are additive, with defaults that leave existing rows as URL subscriptions. `url` stays empty for a device row.
+- `(user_id, device_id, device_calendar_id)` is unique, so adding the same calendar twice from one device returns the existing subscription.
+- Device subscriptions count toward the limit of 10, appear in the same list and keep the same enable, rename, recolour and delete actions. The fetch worker selects `source = 'url'` only.
+- Alternative: a new table and a new events route. Rejected: every reader (events route, cache, drawing, capacity, free time, live change signal) would need a second source. Reusing the subscription means they need none.
+
+**D2. Occurrences are uploaded already expanded, by replacing a window.**
+- `PUT /api/v1/calendar-feeds/subscriptions/{id}/occurrences` with `{from, to, hash, name?, color?, occurrences: [{uid, instance, summary?, location?, start, end, allDay, free}]}`. `start` and `end` are `{date, time?, tz?}` values as the events route serves them.
+- The server deletes the subscription's occurrences that overlap `[from, to)` and inserts the new ones in one transaction. Then it sets `last_success_at`, `upload_hash` and `event_count`, and sends the live change signal the fetch worker already sends.
+- The window is fixed by the client at 30 days before today to 90 days after. The server refuses a window wider than 130 days, more than 5,000 occurrences or a body over 2 MiB.
+- EventKit has already expanded recurrences in the device's own calendar database, which is the authority for that calendar. So the server does not need to parse RRULEs again and cannot disagree with what the Calendar app shows.
+- Ninety days covers Month and Quarter, the views people use for planning. Days beyond the window show nothing from device calendars, and the existing "unavailable for those days" wording covers that.
+- Alternative: upload raw events with RRULEs. Rejected: EventKit does not give the original rule text for every source, and a second expansion could disagree with the phone.
+- Alternative: send changes one at a time. Rejected: EventKit has no change log for third-party apps, and the whole window is a few hundred kB at most.
+
+**D3. The upload is skipped when nothing changed.**
+- The web app hashes the canonical JSON of the occurrences (sorted by start, then uid and instance) plus `busyOnly`, and compares it with the `uploadHash` the subscription reports.
+- An equal hash sends nothing. A hash the server already holds answers 204 and writes nothing, so a retry after a lost response is harmless.
+- Most runs therefore cost one EventKit read and no request.
+
+**D4. Busy only is decided on the device.**
+- With `busyOnly`, the web app drops `summary` and `location` before hashing and uploading, and the server refuses an upload that carries them. The events route serves such occurrences without a summary, and the web app draws them as "Busy" (translated).
+- The decision is in the engine, not in Swift: the shell always hands over what EventKit gives. This keeps task and event semantics out of native code and lets one test cover every platform.
+- For an encrypted account, busy only starts on and the dialog says a calendar's titles would be stored unencrypted on the server, as URL subscriptions already are.
+
+**D5. The bridge: one read method, two shell events.**
+- `mobile/contract/schema/calendars.json`, `x-since: 2`, `VERSION` 1 → 2:
+  - **Capability `device-calendars`.** The web app offers the feature only when the shell lists it.
+  - **Method `readDeviceCalendars {requestAccess: boolean, from, to, calendarIds[]}`.**
+    - The shell asks iOS for access only when `requestAccess` is true and the status is not determined. The web app sets it only from the "Add calendars from this iPhone" action.
+    - It answers with the event `device-calendars`, carrying `{access: "full" | "denied" | "restricted" | "writeOnly" | "notDetermined", calendars: [{id, title, color, source}], occurrences: [{calendarId, uid, instance, title?, location?, start, end, allDay, free}]}`.
+    - Occurrences are returned only for the asked ids.
+  - **Event `device-calendars-changed`.** The shell sends it, debounced by 5 seconds, when `EKEventStoreChanged` fires while the page is loaded.
+- Arrays have `maxItems` (calendars 200, occurrences 10,000), as the contract requires.
+- The shell maps EventKit to plain values:
+  - `uid`: `calendarItemExternalIdentifier`, falling back to `eventIdentifier`.
+  - `instance`: the occurrence's start as UTC ISO.
+  - `tz`: the event's `timeZone`, absent for floating events.
+  - `free`: `availability == .free`.
+- Alternative: the shell uploads directly. Rejected: the shell would need the session, the server's routes and the busy-only rule, and Android would build all of that again.
+
+**D6. When the device reads and uploads.**
+- The web app runs `syncDeviceCalendars()`:
+  - on start and on the shell's `visible` event, when the last run was over 5 minutes ago;
+  - on `device-calendars-changed`;
+  - in every background run, before it says `backgroundDone`.
+- It reads all of this device's enabled device subscriptions in one `readDeviceCalendars` call and uploads each one whose hash changed, one request per subscription.
+- A failed upload is retried by the next trigger. Nothing is queued, because the next read replaces it anyway.
+- The device knows which subscriptions are its own by `deviceId`, the id the op log already uses (`getDeviceId()`).
+
+**D7. Access revoked and calendars gone.**
+- When the read reports `access` other than `full`, the web app marks this device's subscriptions stopped with `stoppedReason: "device_access"` through `PATCH`. It also keeps their last events, so the day does not empty without a word.
+- A ticked calendar id missing from the read stops that subscription with `"device_calendar_gone"`.
+- Settings shows either reason on the row with the actions delete and, for access, "Open iPhone Settings" (only on that device).
+- A stopped subscription resumes on the next read that finds it.
+
+**D8. Staleness.**
+- The subscription's `lastSuccessAt` is the last upload. Settings shows "From <device name> · <relative time>" on each device row.
+- In the calendar views, the existing "Calendars as of <time>" note also appears when an enabled device subscription with events in view has not uploaded for 12 hours. It names the oldest one's device and time.
+- Twelve hours is longer than a normal night with the phone charging, so the note does not appear every morning. It is short enough that a phone left at home shows up the same day.
+
+**D9. Where it appears.** Settings → Calendars. In the `settings-calm` layout this is the Subscriptions tab.
+- Inside a shell with the capability, the panel gains one action, "Add calendars from this iPhone" ("this device" off iOS).
+- It opens a dialog listing the device's calendars, grouped by `source` (iCloud, Google, Exchange…) with their colour. Each has a checkbox and a "Busy only" switch, and calendars already added are ticked.
+- Saving creates, enables or disables the matching subscriptions and runs `syncDeviceCalendars()` at once.
+- Off a shell, device rows show without the add action.
+- The calendar views get no new control. Interface budget: no chrome added above a list, no task property, no sidebar destination, no scroll region (the dialog's list is its only one) and no shortcut.
+
+## Data model impact
+
+- Additive columns on `calendar_subscriptions` (D1) in a new migration, and a unique index on `(user_id, device_id, device_calendar_id) WHERE source = 'device'`.
+- No new op type and no op schema field. The export is unchanged: subscriptions are not exported.
+- Deleting a subscription deletes its occurrences, as today.
+- Deleting a device in Settings → Devices, if that exists by then, does not delete its calendars. The person deletes them, which keeps two kinds of server data independent.
+
+## Size and memory
+
+- No new Go, npm or Swift dependency. EventKit is a system framework, and the binary and image do not change measurably.
+- An upload holds at most 5,000 occurrences (about 2 MiB) in memory while it is written, the same bound a fetch has.
+- The web code (bridge reader, hash, dialog) is in the lazily loaded settings and shell chunks and adds nothing to the first load (`make bundle-budget`).
+
+## Risks / Trade-offs
+
+- **[iOS runs background refresh rarely or not at all]** (low power mode, app not used for days) → Uploads also happen on every open and foreground. Staleness is shown (D8). The proposal names the limit. `ios-push-relay`, where enabled, can wake the app sooner later, with no change here.
+- **[Work data leaves the phone against an employer's policy]** → The person picks each calendar. Busy only sends no content. The dialog says where the data goes (the person's own server). Nothing is uploaded without a tick.
+- **[One calendar uploaded from two devices shows twice]** → Accepted for now. Each row names its device, so the person sees why and removes one. Merging by `calendarItemExternalIdentifier` across devices is a follow-up if people ask for it.
+- **[`calendarItemExternalIdentifier` changes or repeats for some sources]** (Exchange, subscribed calendars) → It is only the occurrence's identity inside one upload. The window replacement does not depend on identifiers staying the same between uploads.
+- **[A big shared calendar exceeds 5,000 occurrences in 120 days]** → The web app keeps the earliest 5,000 and the subscription carries the warning `truncated`, as a fetched feed does.
+- **[An older shell without the capability]** → The web app does not offer the action. Device subscriptions made elsewhere still show. A shell that lists the capability but sends an unknown `access` value reads it as not full (D7).
+
+## Migration Plan
+
+- The migration adds columns with defaults, so existing subscriptions are unchanged and no backfill is needed.
+- Rollback: an older server ignores the new columns. Its worker would try to fetch device rows with an empty URL and mark them failed, which is harmless and visible. The next upgrade clears it.
+- The bridge goes up to version 2. Shells of version 1 keep working without the feature.
+
+## Open Questions
+
+- Should the "Calendars as of" threshold be a per-account setting? Proposed: no, 12 hours fixed until someone asks.
+- iOS 17's write-only access: if a person once granted write-only, iOS will not ask again. The dialog then explains how to allow full access in iPhone Settings. Is that wording enough, or should the app also offer the button "Open iPhone Settings" in the dialog itself? Proposed: offer it.
