@@ -16,14 +16,15 @@
 ## Decisions
 
 **D1. A device calendar is a calendar subscription with a different source.**
-- `calendar_subscriptions` gains `source` (`url` default, or `device`), `device_id`, `device_name`, `device_calendar_id`, `busy_only` and `upload_hash`. All are additive, with defaults that leave existing rows as URL subscriptions. `url` stays empty for a device row.
+- A side table `calendar_device_sources` (subscription id, user, `device_id`, `device_name`, `device_calendar_id`, `busy_only`, `upload_hash`) marks a subscription as a device's, the way `calsync_calendars` marks a connected calendar. SQLite cannot add columns idempotently (see 0047), and existing rows need nothing. The API reports `source` (`url` or `device`) from it. `url` stays empty for a device row.
 - `(user_id, device_id, device_calendar_id)` is unique, so adding the same calendar twice from one device returns the existing subscription.
 - Device subscriptions count toward the limit of 10, appear in the same list and keep the same enable, rename, recolour and delete actions. The fetch worker selects `source = 'url'` only.
 - Alternative: a new table and a new events route. Rejected: every reader (events route, cache, drawing, capacity, free time, live change signal) would need a second source. Reusing the subscription means they need none.
 
 **D2. Occurrences are uploaded already expanded, by replacing a window.**
-- `PUT /api/v1/calendar-feeds/subscriptions/{id}/occurrences` with `{from, to, hash, name?, color?, occurrences: [{uid, instance, summary?, location?, start, end, allDay, free}]}`. `start` and `end` are `{date, time?, tz?}` values as the events route serves them.
-- The server deletes the subscription's occurrences that overlap `[from, to)` and inserts the new ones in one transaction. Then it sets `last_success_at`, `upload_hash` and `event_count`, and sends the live change signal the fetch worker already sends.
+- `PUT /api/v1/calendar-feeds/subscriptions/{id}/occurrences` with `{deviceId, from, to, hash, truncated?, occurrences: [{uid, instance, summary?, location?, start, end, allDay, free}]}`. `start` and `end` are `{date, time?, tz?}` values as the events route serves them. It answers `200 {subscription, changed}`, so the device learns the stored hash without another request.
+- The server replaces all of the subscription's occurrences with the uploaded ones in one transaction, as a fetch replaces a feed's: the window is the whole of a device calendar, so events that slid out of it do not pile up. Every occurrence must overlap the window. Then it sets `last_success_at`, `upload_hash` and `event_count`, and sends the live change signal the fetch worker already sends.
+- `deviceId` in the body names the uploader. It guards against a second device of the same account overwriting the first one's copy, not against the account itself, which may change its own subscriptions anyway.
 - The window is fixed by the client at 30 days before today to 90 days after. The server refuses a window wider than 130 days, more than 5,000 occurrences or a body over 2 MiB.
 - EventKit has already expanded recurrences in the device's own calendar database, which is the authority for that calendar. So the server does not need to parse RRULEs again and cannot disagree with what the Calendar app shows.
 - Ninety days covers Month and Quarter, the views people use for planning. Days beyond the window show nothing from device calendars, and the existing "unavailable for those days" wording covers that.
@@ -85,7 +86,7 @@
 
 ## Data model impact
 
-- Additive columns on `calendar_subscriptions` (D1) in a new migration, and a unique index on `(user_id, device_id, device_calendar_id) WHERE source = 'device'`.
+- A new table `calendar_device_sources` (D1) in migration `0084`, deleted with its subscription.
 - No new op type and no op schema field. The export is unchanged: subscriptions are not exported.
 - Deleting a subscription deletes its occurrences, as today.
 - Deleting a device in Settings → Devices, if that exists by then, does not delete its calendars. The person deletes them, which keeps two kinds of server data independent.
