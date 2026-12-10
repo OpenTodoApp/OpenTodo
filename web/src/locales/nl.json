@@ -8060,5 +8060,21 @@
   "e.g. Chore manager": "bijv. Klusjesbeheerder",
   "AI may change tasks": "AI mag taken wijzigen",
   "Agents may forward tasks": "Agents mogen taken doorgeven",
-  "Your server switch “AI may change tasks” is off.": "Je serverschakelaar “AI mag taken wijzigen” staat uit."
+  "Your server switch “AI may change tasks” is off.": "Je serverschakelaar “AI mag taken wijzigen” staat uit.",
+  "Add calendars from this device": "Agenda's van dit apparaat toevoegen",
+  "Add calendars from this iPhone": "Agenda's van deze iPhone toevoegen",
+  "Busy only": "Alleen bezet",
+  "Calendars as of {wallTime} · {device}": "Agenda's van {wallTime} · {device}",
+  "Calendars on this device": "Agenda's op dit apparaat",
+  "Calendars on this iPhone": "Agenda's op deze iPhone",
+  "From {device} · {ago}": "Van {device} · {ago}",
+  "No calendars on this device.": "Geen agenda's op dit apparaat.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo kan de agenda's op dit apparaat niet lezen. Sta volledige toegang toe in Instellingen → OpenTodo → Agenda's.",
+  "Phone": "Telefoon",
+  "The calendar is no longer on {device}": "De agenda staat niet meer op {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Titels van agenda's die niet op alleen bezet staan, worden onversleuteld op je server bewaard.",
+  "Waiting for {device}": "Wachten op {device}",
+  "a device": "een apparaat",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} staat het lezen van agenda's niet meer toe"
 }

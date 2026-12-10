@@ -31,7 +31,7 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
+import { CONTRACT_VERSION, type ShellChannelMessage, type ShellCounts, type ShellListView, type ShellQuickAddLine, type ShellQuickAddPreview, type ShellRoles, type ShellTheme } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
@@ -761,7 +761,7 @@ function channelFixtures(): Record<string, unknown> {
   return {
     'channel-messages.json': {
       description: 'Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.',
-      version: 1,
+      version: CONTRACT_VERSION,
       messages: [
         m('shell', { v: 2, id: 'q-1', kind: 'query', name: 'counts' }, 'a one-off read of counts'),
         m('page', { v: 2, id: 'q-1', kind: 'answer', data: counts as unknown as Record<string, unknown> }, 'the answer to q-1: ShellCounts'),
@@ -775,6 +775,7 @@ function channelFixtures(): Record<string, unknown> {
         m('page', { v: 2, id: 'e-1', kind: 'event', name: 'ready' }, 'the ready event: no data'),
         m('page', { v: 2, id: 'e-2', kind: 'event', name: 'navigated', data: { route: '/today', title: 'Today', canGoBack: false } }, 'the navigated event: ShellNavigated'),
         m('page', { v: 2, id: 'e-3', kind: 'event', name: 'locked', data: { future: true } }, 'the locked event with a field this shell does not know: read as locked'),
+        m('shell', { v: 2, id: 'e-4', kind: 'event', name: 'device-calendars-changed' }, 'the device\'s calendars changed (device-calendars D5): no data'),
         m('shell', { v: 2, id: 'e-4', kind: 'event', name: 'hidden' }, 'the hidden event from the shell'),
         // native-chrome-android: the frame's messages.
         m('shell', { v: 2, id: 'e-5', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } }, 'the frame event: ShellFrame, Native screens on and drawing the chrome'),

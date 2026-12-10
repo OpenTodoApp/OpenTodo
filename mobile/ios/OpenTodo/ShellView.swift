@@ -38,6 +38,8 @@ final class ShellController: NSObject, ObservableObject {
     /// native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events.
     let theme = KitTheme(store: DefaultsThemeStore())
     private var lifeObservers: [NSObjectProtocol] = []
+    /// device-calendars D6: tells the page a calendar changed, while the app shows it.
+    private var calendarWatcher: DeviceCalendars.Watcher?
     private let refresher = UIRefreshControl()
     /// Whether that control is on, or the page handles the pull itself (pull-to-sync D4).
     private var pull = PullRefresh()
@@ -147,9 +149,11 @@ final class ShellController: NSObject, ObservableObject {
     }
 
     /// The shell's events on the channel (bridge-contract D7): `visible` and `hidden` with the
-    /// app's activity, `memory-low` with the system's warning; only once the page has spoken.
+    /// app's activity, `memory-low` with the system's warning, `device-calendars-changed` when a
+    /// calendar changed (device-calendars D6); only once the page has spoken.
     private func observeLifecycle() {
         let center = NotificationCenter.default
+        calendarWatcher = DeviceCalendars.Watcher { [weak self] in self?.channelEvent(DeviceCalendars.changedEvent) }
         lifeObservers = [
             center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.channelEvent("visible") }

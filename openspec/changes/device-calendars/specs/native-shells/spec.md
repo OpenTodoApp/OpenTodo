@@ -15,7 +15,7 @@ The iOS shell SHALL list the bridge capability `device-calendars` and answer the
 
 #### Scenario: Access refused
 - **WHEN** the person refuses the prompt, or allowed write-only access earlier
-- **THEN** the read reports `denied` or `writeOnly` with no calendars, and the dialog explains how to allow full access with an "Open iPhone Settings" action
+- **THEN** the read reports `denied` or `writeOnly` with no calendars, and the dialog explains where to allow full access in iPhone Settings
 
 #### Scenario: A meeting is moved in the Calendar app
 - **WHEN** the person moves a meeting in the Calendar app and returns to OpenTodo

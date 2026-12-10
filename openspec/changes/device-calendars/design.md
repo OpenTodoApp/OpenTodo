@@ -33,7 +33,7 @@
 
 **D3. The upload is skipped when nothing changed.**
 - The web app hashes the canonical JSON of the occurrences (sorted by start, then uid and instance) plus `busyOnly`, and compares it with the `uploadHash` the subscription reports.
-- An equal hash sends nothing. A hash the server already holds answers 204 and writes nothing, so a retry after a lost response is harmless.
+- An equal hash sends nothing. A hash the server already holds answers 200 with `changed: false` and writes nothing, so a retry after a lost response is harmless.
 - Most runs therefore cost one EventKit read and no request.
 
 **D4. Busy only is decided on the device.**
@@ -41,35 +41,36 @@
 - The decision is in the engine, not in Swift: the shell always hands over what EventKit gives. This keeps task and event semantics out of native code and lets one test cover every platform.
 - For an encrypted account, busy only starts on and the dialog says a calendar's titles would be stored unencrypted on the server, as URL subscriptions already are.
 
-**D5. The bridge: one read method, two shell events.**
+**D5. The bridge: one read method with an answer, one shell event.**
 - `mobile/contract/schema/calendars.json`, `x-since: 2`, `VERSION` 1 → 2:
   - **Capability `device-calendars`.** The web app offers the feature only when the shell lists it.
   - **Method `readDeviceCalendars {requestAccess: boolean, from, to, calendarIds[]}`.**
     - The shell asks iOS for access only when `requestAccess` is true and the status is not determined. The web app sets it only from the "Add calendars from this iPhone" action.
-    - It answers with the event `device-calendars`, carrying `{access: "full" | "denied" | "restricted" | "writeOnly" | "notDetermined", calendars: [{id, title, color, source}], occurrences: [{calendarId, uid, instance, title?, location?, start, end, allDay, free}]}`.
+    - It answers the call itself (the iOS bridge replies to a message), with `{access: "full" | "denied" | "restricted" | "writeOnly" | "notDetermined", storeId, calendars: [{id, title, color, account}], occurrences: [{calendarId, uid, instance, title?, location?, start, end, allDay, free}]}`. A malformed request answers `notDetermined` with nothing else.
+    - `storeId` is EventKit's `eventStoreIdentifier`, empty without full access.
     - Occurrences are returned only for the asked ids.
   - **Event `device-calendars-changed`.** The shell sends it, debounced by 5 seconds, when `EKEventStoreChanged` fires while the page is loaded.
 - Arrays have `maxItems` (calendars 200, occurrences 10,000), as the contract requires.
 - The shell maps EventKit to plain values:
   - `uid`: `calendarItemExternalIdentifier`, falling back to `eventIdentifier`.
-  - `instance`: the occurrence's start as UTC ISO.
+  - `instance`: the occurrence's original start (`occurrenceDate`) as UTC ISO, so a moved occurrence keeps its identity.
   - `tz`: the event's `timeZone`, absent for floating events.
   - `free`: `availability == .free`.
 - Alternative: the shell uploads directly. Rejected: the shell would need the session, the server's routes and the busy-only rule, and Android would build all of that again.
 
 **D6. When the device reads and uploads.**
 - The web app runs `syncDeviceCalendars()`:
-  - on start and on the shell's `visible` event, when the last run was over 5 minutes ago;
+  - on start and when the page becomes visible again, when the last run was over 5 minutes ago;
   - on `device-calendars-changed`;
-  - in every background run, before it says `backgroundDone`.
-- It reads all of this device's enabled device subscriptions in one `readDeviceCalendars` call and uploads each one whose hash changed, one request per subscription.
+  - in every background run, before it says `backgroundDone` (given at most 10 seconds).
+- It reads the device's calendar list once to learn `storeId`, then all of this device's enabled device subscriptions in one `readDeviceCalendars` call, and uploads each one whose hash changed, one request per subscription.
 - A failed upload is retried by the next trigger. Nothing is queued, because the next read replaces it anyway.
-- The device knows which subscriptions are its own by `deviceId`, the id the op log already uses (`getDeviceId()`).
+- The device knows which subscriptions are its own by `deviceId`, which is the calendar store's `storeId`, not the op log's device id: that one is new after every sign-out or "Change server", while the calendar store stays the same. The web app keeps the last `storeId` in its device meta, because without access the shell cannot name the store and D7 still has to find this device's subscriptions.
 
 **D7. Access revoked and calendars gone.**
 - When the read reports `access` other than `full`, the web app marks this device's subscriptions stopped with `stoppedReason: "device_access"` through `PATCH`. It also keeps their last events, so the day does not empty without a word.
 - A ticked calendar id missing from the read stops that subscription with `"device_calendar_gone"`.
-- Settings shows either reason on the row with the actions delete and, for access, "Open iPhone Settings" (only on that device).
+- Settings shows either reason on the row with the action delete. The dialog explains where to allow access in iPhone Settings; a button that opens them needs a bridge method and is left for later.
 - A stopped subscription resumes on the next read that finds it.
 
 **D8. Staleness.**
@@ -115,4 +116,4 @@
 ## Open Questions
 
 - Should the "Calendars as of" threshold be a per-account setting? Proposed: no, 12 hours fixed until someone asks.
-- iOS 17's write-only access: if a person once granted write-only, iOS will not ask again. The dialog then explains how to allow full access in iPhone Settings. Is that wording enough, or should the app also offer the button "Open iPhone Settings" in the dialog itself? Proposed: offer it.
+- iOS 17's write-only access: if a person once granted write-only, iOS will not ask again. The dialog then explains how to allow full access in iPhone Settings. Is that wording enough, or should the app also offer the button "Open iPhone Settings" in the dialog itself? Proposed: offer it. Not in this change: it needs a bridge method that opens the app's page in iPhone Settings.

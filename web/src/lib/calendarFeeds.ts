@@ -19,6 +19,19 @@ export const MAX_DAYS = 92
 /** The widest window a device fetches (a year, as the Year view shows, and a week). */
 export const MAX_WINDOW_DAYS = 373
 
+/** A device calendar not uploaded for this long is named in the status line (device-calendars D8). */
+export const DEVICE_STALE_MS = 12 * 60 * 60 * 1000
+
+/** The oldest upload among the enabled device calendars not uploaded for 12 hours; null when none. */
+export function staleDevice(subs: readonly CalendarSubscription[], now = Date.now()): { at: number; device: string } | null {
+  let oldest: { at: number; device: string } | null = null
+  for (const s of subs) {
+    if (s.source !== 'device' || !s.enabled || s.lastSuccessAt == null || now - s.lastSuccessAt < DEVICE_STALE_MS) continue
+    if (!oldest || s.lastSuccessAt < oldest.at) oldest = { at: s.lastSuccessAt, device: s.deviceName ?? '' }
+  }
+  return oldest
+}
+
 export interface EventsWindow {
   from: string
   to: string

@@ -1527,6 +1527,28 @@ export interface CalendarSubscription {
   calendarUrl?: string
   caps?: CalendarCaps
   editEvents?: boolean
+  /**
+   * `device` for a calendar a device uploads (device-calendars D1): `deviceId` names the
+   * device's calendar store, `deviceCalendarId` the calendar on it, `uploadHash` the last upload.
+   */
+  source?: 'url' | 'device'
+  deviceId?: string
+  deviceName?: string
+  deviceCalendarId?: string
+  busyOnly?: boolean
+  uploadHash?: string
+}
+
+/** One occurrence as a device uploads it (device-calendars D2): ends shaped like a task's due. */
+export interface DeviceOccurrenceUpload {
+  uid: string
+  instance: string
+  summary?: string
+  location?: string
+  start: { date: string; time?: string; tz?: string }
+  end: { date: string; time?: string; tz?: string }
+  allDay?: boolean
+  free?: boolean
 }
 
 /** One calendar of a calendar sync account, as discovery found it. */

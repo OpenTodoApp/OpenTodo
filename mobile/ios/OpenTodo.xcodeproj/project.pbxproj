@@ -41,6 +41,8 @@
 		91866FF68CC5D19B6034E582 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */; };
 		3D49A55D64FB291CDAA22262 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */; };
 		8B4D82E49AC7746B70BCF791 /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFB6D874C0F01693029685A /* ContractFocus.swift */; };
+		A8A1498D85DB7F1AD601F7DF /* ContractCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C0412919C142B832D817ED /* ContractCalendars.swift */; };
+		EA47BFCA9F32C90FF8948B52 /* ContractCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C0412919C142B832D817ED /* ContractCalendars.swift */; };
 		B19917692F42EFD608A900AD /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFB6D874C0F01693029685A /* ContractFocus.swift */; };
 		E8602D77F0176D76B63409D1 /* ContractGeofences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1348CA244EBD34B163E80E22 /* ContractGeofences.swift */; };
 		4BA71DB3410EBDD591D514EC /* ContractGeofences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1348CA244EBD34B163E80E22 /* ContractGeofences.swift */; };
@@ -111,6 +113,7 @@
 		9AD13426BA747BA9AAA512E8 /* FocusActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B55AE7ACBC0C48BB7DA90 /* FocusActivity.swift */; };
 		F828197F8671C5728F9820EB /* FocusActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B55AE7ACBC0C48BB7DA90 /* FocusActivity.swift */; };
 		ACBE646C7682DD2AA720D787 /* FocusLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35EA0662F8FA2C475C1D16EC /* FocusLive.swift */; };
+		9419B930B87E34FBF28144CA /* DeviceCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22B84952F3D15B753F0E7350 /* DeviceCalendars.swift */; };
 		02B6A227C22CAB4187DA4C46 /* FocusActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B2C68C1A2F6EF853EE86E78 /* FocusActivityWidget.swift */; };
 /* End PBXBuildFile section */
 
@@ -191,6 +194,7 @@
 		97B1BC16D0F73CEBAACC9685 /* ContractVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractVersion.swift; sourceTree = "<group>"; };
 		2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFiles.swift; sourceTree = "<group>"; };
 		ABFB6D874C0F01693029685A /* ContractFocus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFocus.swift; sourceTree = "<group>"; };
+		D9C0412919C142B832D817ED /* ContractCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractCalendars.swift; sourceTree = "<group>"; };
 		1348CA244EBD34B163E80E22 /* ContractGeofences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractGeofences.swift; sourceTree = "<group>"; };
 		3AB396E3DBADCFA5E9A2E124 /* ContractPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractPush.swift; sourceTree = "<group>"; };
 		D27BEE3AC8B41C1B38A65F63 /* ContractReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractReminders.swift; sourceTree = "<group>"; };
@@ -263,6 +267,7 @@
 		0198F8B662DFAD6F1E420480 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0E6B55AE7ACBC0C48BB7DA90 /* FocusActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivity.swift; sourceTree = "<group>"; };
 		35EA0662F8FA2C475C1D16EC /* FocusLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusLive.swift; sourceTree = "<group>"; };
+		22B84952F3D15B753F0E7350 /* DeviceCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCalendars.swift; sourceTree = "<group>"; };
 		1B2C68C1A2F6EF853EE86E78 /* FocusActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -313,6 +318,7 @@
 				59551318B16C063C46766A97 /* ContractChannel.swift */,
 				2A26BD4C3AB2F760DA4DA2C7 /* ContractFiles.swift */,
 				ABFB6D874C0F01693029685A /* ContractFocus.swift */,
+				D9C0412919C142B832D817ED /* ContractCalendars.swift */,
 				1348CA244EBD34B163E80E22 /* ContractGeofences.swift */,
 				3AB396E3DBADCFA5E9A2E124 /* ContractPush.swift */,
 				D27BEE3AC8B41C1B38A65F63 /* ContractReminders.swift */,
@@ -428,6 +434,7 @@
 				5D0A71C3E9B24F6881A3C0D7 /* Downloads.swift */,
 				0E6B55AE7ACBC0C48BB7DA90 /* FocusActivity.swift */,
 				35EA0662F8FA2C475C1D16EC /* FocusLive.swift */,
+				22B84952F3D15B753F0E7350 /* DeviceCalendars.swift */,
 				361FC4E75D8FDF99A05140B8 /* HealthCheck.swift */,
 				E75D64FDE509EA5842DB542F /* WebLocation.swift */,
 				219379B0310AFB0EB86C6A8D /* Info.plist */,
@@ -718,6 +725,7 @@
 				9FD15112E66D6AFB6B3DB7E7 /* ContractPush.swift in Sources */,
 				E8602D77F0176D76B63409D1 /* ContractGeofences.swift in Sources */,
 				8B4D82E49AC7746B70BCF791 /* ContractFocus.swift in Sources */,
+				A8A1498D85DB7F1AD601F7DF /* ContractCalendars.swift in Sources */,
 				91866FF68CC5D19B6034E582 /* ContractFiles.swift in Sources */,
 				90227290A98E893447F9F5B9 /* AppBoundDomains.swift in Sources */,
 				9513C75F8A86142FD4F82915 /* AppDelegate.swift in Sources */,
@@ -731,6 +739,7 @@
 				7E3B9A52C1D04F86B2A5E913 /* Downloads.swift in Sources */,
 				9AD13426BA747BA9AAA512E8 /* FocusActivity.swift in Sources */,
 				ACBE646C7682DD2AA720D787 /* FocusLive.swift in Sources */,
+				9419B930B87E34FBF28144CA /* DeviceCalendars.swift in Sources */,
 				D49CB798F6CA86EB222544EE /* HealthCheck.swift in Sources */,
 				90B377EBC6EFB1399D7C3D5D /* WebLocation.swift in Sources */,
 				129207436EC529C5267F6E59 /* JSON.swift in Sources */,
@@ -767,6 +776,7 @@
 				CB25A7AE100C54CDF2571FD2 /* ContractPush.swift in Sources */,
 				4BA71DB3410EBDD591D514EC /* ContractGeofences.swift in Sources */,
 				B19917692F42EFD608A900AD /* ContractFocus.swift in Sources */,
+				EA47BFCA9F32C90FF8948B52 /* ContractCalendars.swift in Sources */,
 				3D49A55D64FB291CDAA22262 /* ContractFiles.swift in Sources */,
 				F828197F8671C5728F9820EB /* FocusActivity.swift in Sources */,
 				02B6A227C22CAB4187DA4C46 /* FocusActivityWidget.swift in Sources */,

@@ -112,4 +112,33 @@ describe('calendar feeds panel', () => {
     expect(subscriptionStatus({ ...failing, lastError: 'too_large', lastSuccessAt: null }, NOW)).toBe('Failed: the calendar is larger than 32 MB; connect it with calendar sync instead · never refreshed')
     expect(subscriptionStatus({ ...failing, lastError: undefined, lastSuccessAt: NOW - 5 * 60_000 }, NOW)).toBe('Refreshed 5 min ago')
   })
+
+  // device-calendars D7, D8: the device and its last upload, or why it stopped.
+  it('words a device calendar', () => {
+    const work: CalendarSubscription = { id: 'd1', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: NOW - 5 * 60_000, source: 'device', deviceName: 'iPhone', deviceCalendarId: 'cal-1' }
+    expect(subscriptionStatus(work, NOW)).toBe('From iPhone · 5 min ago')
+    expect(subscriptionStatus({ ...work, lastSuccessAt: null }, NOW)).toBe('Waiting for iPhone')
+    expect(subscriptionStatus({ ...work, stoppedReason: 'device_access' }, NOW)).toBe('iPhone no longer allows reading calendars')
+    expect(subscriptionStatus({ ...work, stoppedReason: 'device_calendar_gone' }, NOW)).toBe('The calendar is no longer on iPhone')
+  })
+
+  it('offers calendars from the iPhone only inside a shell that reads them, and no refresh on a device row', async () => {
+    const device: CalendarSubscription = { id: 'd1', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: NOW, source: 'device', deviceName: 'iPhone' }
+    const routes = {
+      'GET /api/v1/settings/calendar-feeds': { enabled: true },
+      'GET /api/v1/calendar-feeds/subscriptions': { subscriptions: [device] },
+      'GET /api/v1/calendar-feeds/feed': { feed: null },
+    }
+    serve(routes)
+    let r = await render(<CalendarFeedsPanel isOwner />)
+    await waitFor(() => r.container.textContent!.includes('From iPhone'))
+    expect(r.container.textContent).not.toContain('Add calendars from this iPhone')
+    await r.unmount()
+
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.0.0', capabilities: ['device-calendars'], readDeviceCalendars: async () => '{"access":"full","storeId":"s","calendars":[],"occurrences":[]}' } as never
+    r = await render(<CalendarFeedsPanel isOwner />)
+    await waitFor(() => r.container.textContent!.includes('Add calendars from this iPhone'))
+    await r.unmount()
+    delete window.opentodoShell
+  })
 })

@@ -17,6 +17,8 @@ export const BACKGROUND_NO_SYNC_MS = 10_000
 export const BACKGROUND_SETTLE_MS = 1_000
 /** The push subscription gets this long to follow the shell's registration. */
 export const BACKGROUND_PUSH_MS = 10_000
+/** Reading and uploading the device's calendars gets this long. */
+export const BACKGROUND_CALENDARS_MS = 10_000
 const POLL_MS = 250
 
 export interface BackgroundState {
@@ -74,6 +76,8 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   await sleep(BACKGROUND_SETTLE_MS)
   // A new endpoint from the UnifiedPush app is subscribed before the run ends (shell-push D6).
   if (has('push')) await Promise.race([import('./shellPush').then((m) => m.syncShellPush()).catch(() => undefined), sleep(BACKGROUND_PUSH_MS)])
+  // Calendars from this device are uploaded in the run too (device-calendars D6).
+  if (has('device-calendars')) await Promise.race([import('./deviceCalendars').then((m) => m.syncDeviceCalendars({ force: true })).catch(() => undefined), sleep(BACKGROUND_CALENDARS_MS)])
   // A reply that is not in `added` comes back as a notification (android-quick-add-notification D4).
   // An action not applied by now (it failed, or is still waiting) is `failed`: the shell runs it
   // again, so one still waiting stops rather than write as well (#2183).

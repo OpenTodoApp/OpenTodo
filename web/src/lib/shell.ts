@@ -110,6 +110,11 @@ export interface OpenTodoShell {
    * after it, `on`, `off` or `denied` (turned on, but Android shows no notification).
    */
   quickAddNotification?(json: string): Promise<string> | string
+  /**
+   * device-calendars D5: a JSON `ShellDeviceCalendarsRequest`; answers a JSON `ShellDeviceCalendars`.
+   * The shell asks for access only for `requestAccess` in the visible app.
+   */
+  readDeviceCalendars?(json: string): Promise<string> | string
 }
 
 /** Calls `quickAddNotification` in a shell that lists it; null elsewhere. */

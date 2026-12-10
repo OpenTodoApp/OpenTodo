@@ -739,7 +739,8 @@
       "visible": { "since": 1, "from": "shell" },
       "hidden": { "since": 1, "from": "shell" },
       "memory-low": { "since": 1, "from": "shell" },
-      "frame": { "since": 1, "from": "shell", "data": "ShellFrame" }
+      "frame": { "since": 1, "from": "shell", "data": "ShellFrame" },
+      "device-calendars-changed": { "since": 2, "from": "shell" }
     }
   }
 }

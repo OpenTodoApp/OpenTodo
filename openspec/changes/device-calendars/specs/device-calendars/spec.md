@@ -128,7 +128,7 @@ Settings SHALL show each device subscription's device name and the time of its l
 - **THEN** no staleness note is shown
 
 ### Requirement: Access lost or calendar gone
-When the device's read reports anything but full Calendar access, the web app SHALL mark this device's device subscriptions stopped with the reason `device_access`. When a ticked calendar is no longer on the device, it SHALL mark that subscription stopped with `device_calendar_gone`. A stopped device subscription SHALL keep its last events, served as before. Settings SHALL show the reason on its row, with "Open iPhone Settings" for access on that device and delete everywhere. A later read that finds access and the calendar again SHALL clear the reason and upload.
+When the device's read reports anything but full Calendar access, the web app SHALL mark this device's device subscriptions stopped with the reason `device_access`. When a ticked calendar is no longer on the device, it SHALL mark that subscription stopped with `device_calendar_gone`. A stopped device subscription SHALL keep its last events, served as before. Settings SHALL show the reason on its row, with delete on every device. A later read that finds access and the calendar again SHALL clear the reason and upload.
 
 #### Scenario: Access turned off
 - **WHEN** the person turns off OpenTodo's Calendar access in iPhone Settings and opens the app

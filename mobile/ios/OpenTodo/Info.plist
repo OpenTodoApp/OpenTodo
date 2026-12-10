@@ -44,6 +44,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>OpenTodo shows the calendars you choose on your other devices, through your own server.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>OpenTodo shows the calendars you choose on your other devices, through your own server.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo to attach to a task or a note.</string>
 	<key>NSFaceIDUsageDescription</key>

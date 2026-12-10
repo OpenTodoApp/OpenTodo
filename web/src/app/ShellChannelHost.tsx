@@ -214,9 +214,18 @@ export default function ShellChannelHost() {
       return () => void s.emits.delete(emit)
     })
     const offFrame = frame(ch, shell()?.capabilities.includes('frame') ?? false)
+    // Calendars from this device (device-calendars D6): uploaded while the app is signed in.
+    // Loaded only in a shell that reads them, so the browser's first load stays as it was.
+    let offCalendars = () => {}
+    let mounted = true
+    if (shell()?.capabilities.includes('device-calendars')) {
+      void import('../lib/deviceCalendars').then((m) => { if (mounted) offCalendars = m.watchDeviceCalendars((fn) => ch.on('device-calendars-changed', fn)) })
+    }
     setChannel(ch)
     return () => {
       offFrame()
+      mounted = false
+      offCalendars()
       // Unmounted with the signed-in app: sign-out, or another account.
       ch.event('signed-out')
       resetShellChannel()

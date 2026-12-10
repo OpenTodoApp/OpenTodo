@@ -33,6 +33,7 @@ enum class ShellCapability(val wire: String) {
     SURFACES("surfaces"),
     FRAME("frame"),
     ROOT_BACK("root-back"),
+    DEVICE_CALENDARS("device-calendars"),
     ;
 
     companion object {

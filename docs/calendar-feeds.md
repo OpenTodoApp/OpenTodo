@@ -22,7 +22,7 @@ Calendar feeds are off until the server owner turns them on under **Settings →
 
 ## Subscribe to another calendar
 
-Copy the calendar's iCal or `webcal://` address from its app, then open **Settings → Integrations → Calendars → Feeds**, choose **Add calendar** and paste it, with a name and a colour if you like. The server fetches the calendar straight away and then on its schedule, and its events appear beside your tasks. [Other calendars in Day and Week](other-calendars.md) has the steps for each calendar app, what the events look like, how refreshing works, and the limits.
+Copy the calendar's iCal or `webcal://` address from its app (or [use your iPhone](device-calendars.md)), then open **Settings → Integrations → Calendars → Feeds**, choose **Add calendar** and paste it, with an optional name and colour. The server fetches the calendar straight away and then on its schedule, and its events appear beside your tasks. [Other calendars in Day and Week](other-calendars.md) has the steps for each calendar app, what the events look like, how refreshing works, and the limits.
 
 ### Exchange on-premises
 

@@ -8060,5 +8060,21 @@
   "e.g. Chore manager": "例如：家务管家",
   "AI may change tasks": "允许 AI 更改任务",
   "Agents may forward tasks": "允许智能体转交任务",
-  "Your server switch “AI may change tasks” is off.": "你的服务器开关“允许 AI 更改任务”已关闭。"
+  "Your server switch “AI may change tasks” is off.": "你的服务器开关“允许 AI 更改任务”已关闭。",
+  "Add calendars from this device": "添加此设备上的日历",
+  "Add calendars from this iPhone": "添加此 iPhone 上的日历",
+  "Busy only": "仅显示忙碌",
+  "Calendars as of {wallTime} · {device}": "日历截至 {wallTime} · {device}",
+  "Calendars on this device": "此设备上的日历",
+  "Calendars on this iPhone": "此 iPhone 上的日历",
+  "From {device} · {ago}": "来自 {device} · {ago}",
+  "No calendars on this device.": "此设备上没有日历。",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo 无法读取此设备上的日历。请在 设置 → OpenTodo → 日历 中允许完全访问。",
+  "Phone": "手机",
+  "The calendar is no longer on {device}": "该日历已不在 {device} 上",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "未设为仅显示忙碌的日历，其标题以未加密形式存储在你的服务器上。",
+  "Waiting for {device}": "正在等待 {device}",
+  "a device": "某个设备",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} 不再允许读取日历"
 }

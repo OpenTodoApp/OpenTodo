@@ -930,7 +930,7 @@ final class BridgeTests: XCTestCase {
 
     func testCapabilitiesFollowTheDevice() {
         XCTAssertEqual(Bridge.capabilities(biometric: false, share: true),
-                       ["reminders", "widgets", "badge", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
+                       ["reminders", "widgets", "badge", "device-calendars", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
         XCTAssertTrue(Bridge.capabilities(biometric: true, share: true).contains("biometric"))
     }
 
@@ -939,7 +939,7 @@ final class BridgeTests: XCTestCase {
     func testHapticsNeedAScreenAndFilesAreNeverListed() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, haptics: true).contains("haptics"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, haptics: false).contains("haptics"))
-        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "background"])
+        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "device-calendars", "background"])
         XCTAssertFalse(Bridge.capabilities(biometric: true, share: false, haptics: true).contains("haptics"))
         for share in [true, false] {
             XCTAssertFalse(Bridge.capabilities(biometric: true, share: share).contains("files"))
@@ -978,8 +978,9 @@ final class BridgeTests: XCTestCase {
                 let visible = Set(Bridge.capabilities(biometric: biometric, share: true, haptics: haptics))
                 XCTAssertTrue(visible.isSuperset(of: both), "\(visible)")
                 XCTAssertTrue(visible.isDisjoint(with: backgroundOnly), "\(visible)")
-                // `badge` is the iPhone app's own (ios-app-icon-badge D1), listed in either run.
-                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge"])), "\(visible)")
+                // `badge` (ios-app-icon-badge D1) and `device-calendars` (device-calendars D5) are the
+                // iPhone app's own so far, listed in either run.
+                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge", DeviceCalendars.capability])), "\(visible)")
                 XCTAssertTrue(visible.contains("badge"))
                 XCTAssertTrue(visible.contains(ScrollTop.capability))
                 XCTAssertTrue(visible.contains("links"))
@@ -1834,5 +1835,104 @@ final class FocusActivityTests: XCTestCase {
         let script = Bridge.script(origin: origin, app: "1.0.0", capabilities: ["focus"])
         XCTAssertTrue(script.contains("publishFocus: function (json) { call('publishFocus', [String(json)]) }"))
         XCTAssertFalse(Bridge.backgroundCapabilities.contains("focus"))
+    }
+}
+
+/// device-calendars D5, native-shells "Device calendars for the web app": what the shell hands
+/// the page from EventKit, without an event store.
+@MainActor
+final class DeviceCalendarsTests: XCTestCase {
+    private var newYork: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "America/New_York")!
+        return c
+    }
+
+    private func date(_ s: String, _ zone: String = "America/New_York") -> Date {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: zone)
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return f.date(from: s)!
+    }
+
+    private func fields(start: Date, end: Date, allDay: Bool = false, zone: String? = "Europe/Berlin", occurrence: Date? = nil) -> DeviceCalendars.EventFields {
+        DeviceCalendars.EventFields(calendarId: "work", uid: "uid-1", title: "Team sync", location: "Room 4", start: start, end: end,
+                                    occurrence: occurrence ?? start, allDay: allDay, timeZone: zone.flatMap(TimeZone.init(identifier:)), free: false)
+    }
+
+    func testZonedEventKeepsItsOwnZone() {
+        let o = DeviceCalendars.occurrence(fields(start: date("2026-10-19 10:00:00", "Europe/Berlin"), end: date("2026-10-19 11:00:00", "Europe/Berlin")), in: newYork)
+        XCTAssertEqual(o.start, ShellDeviceWhen(date: "2026-10-19", time: "10:00", tz: "Europe/Berlin"))
+        XCTAssertEqual(o.end, ShellDeviceWhen(date: "2026-10-19", time: "11:00", tz: "Europe/Berlin"))
+        XCTAssertEqual(o.instance, "2026-10-19T08:00:00Z")
+        XCTAssertEqual(o.title, "Team sync")
+        XCTAssertFalse(o.allDay)
+    }
+
+    /// A floating event is a wall clock of the device's calendar, without a zone.
+    func testFloatingEventHasNoZone() {
+        let o = DeviceCalendars.occurrence(fields(start: date("2026-10-20 23:00:00"), end: date("2026-10-21 00:30:00"), zone: nil), in: newYork)
+        XCTAssertEqual(o.start, ShellDeviceWhen(date: "2026-10-20", time: "23:00"))
+        XCTAssertEqual(o.end, ShellDeviceWhen(date: "2026-10-21", time: "00:30"))
+    }
+
+    /// EventKit ends an all-day event at 23:59:59 of its last day; the contract's end is exclusive.
+    func testAllDayEndIsExclusive() {
+        let o = DeviceCalendars.occurrence(fields(start: date("2026-10-22 00:00:00"), end: date("2026-10-23 23:59:59"), allDay: true, zone: nil), in: newYork)
+        XCTAssertEqual(o.start, ShellDeviceWhen(date: "2026-10-22"))
+        XCTAssertEqual(o.end, ShellDeviceWhen(date: "2026-10-24"))
+        XCTAssertTrue(o.allDay)
+    }
+
+    /// A moved occurrence of a weekly meeting keeps the identity of the week it belongs to.
+    func testMovedOccurrenceKeepsItsInstance() {
+        let original = date("2026-10-26 10:00:00", "Europe/Berlin")
+        let o = DeviceCalendars.occurrence(fields(start: date("2026-10-27 15:00:00", "Europe/Berlin"), end: date("2026-10-27 16:00:00", "Europe/Berlin"), occurrence: original), in: newYork)
+        XCTAssertEqual(o.instance, "2026-10-26T09:00:00Z")
+        XCTAssertEqual(o.start.date, "2026-10-27")
+    }
+
+    func testEmptyTextIsLeftOut() {
+        var f = fields(start: date("2026-10-19 10:00:00"), end: date("2026-10-19 11:00:00"))
+        f.title = ""
+        f.location = ""
+        let o = DeviceCalendars.occurrence(f, in: newYork)
+        XCTAssertNil(o.title)
+        XCTAssertNil(o.location)
+        XCTAssertNoThrow(try o.validate())
+    }
+
+    func testAccessNames() {
+        XCTAssertEqual(DeviceCalendars.access(.notDetermined), .notDetermined)
+        XCTAssertEqual(DeviceCalendars.access(.denied), .denied)
+        XCTAssertEqual(DeviceCalendars.access(.restricted), .restricted)
+        if #available(iOS 17.0, *) {
+            XCTAssertEqual(DeviceCalendars.access(.fullAccess), .full)
+            XCTAssertEqual(DeviceCalendars.access(.writeOnly), .writeOnly)
+        }
+    }
+
+    func testWindowIncludesTheLastDay() throws {
+        let w = try XCTUnwrap(DeviceCalendars.window(from: "2026-10-01", to: "2026-10-03", calendar: newYork))
+        XCTAssertEqual(w.start, date("2026-10-01 00:00:00"))
+        XCTAssertEqual(w.end, date("2026-10-04 00:00:00"))
+        XCTAssertNil(DeviceCalendars.window(from: "2026-10-03", to: "2026-10-01", calendar: newYork))
+        XCTAssertNil(DeviceCalendars.window(from: "nope", to: "2026-10-01", calendar: newYork))
+    }
+
+    func testColourAsHex() {
+        XCTAssertEqual(DeviceCalendars.hex(CGColor(srgbRed: 1, green: 0.5, blue: 0, alpha: 1)), "#ff8000")
+        XCTAssertEqual(DeviceCalendars.hex(nil), "#8e8e93")
+    }
+
+    /// A malformed request answers no access, so a newer page never breaks the shell; a
+    /// background run never asks (the method is listed in both runs).
+    func testMalformedRequestAndThePageScript() async {
+        let answer = await DeviceCalendars.read("{}", interactive: false)
+        XCTAssertEqual(try Contract.decode(ShellDeviceCalendars.self, from: answer), ShellDeviceCalendars(access: .notDetermined, storeId: "", calendars: [], occurrences: []))
+        let script = Bridge.script(origin: URL(string: "https://todo.example.com")!, app: "1.0.0", capabilities: Bridge.backgroundCapabilities)
+        XCTAssertTrue(script.contains("readDeviceCalendars: function (json) { return call('readDeviceCalendars', [String(json)]) }"))
+        XCTAssertTrue(Bridge.backgroundCapabilities.contains(DeviceCalendars.capability))
     }
 }

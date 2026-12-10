@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Button, ConfirmDialog, Field, HUES, hueFor, Icon, Input, ListRow, MenuItem, Notice, Select, SettingRow, SettingsSection, Switch, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue } from '../ui'
 import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { refreshAfterChange } from '../lib/calendarFeeds'
@@ -11,6 +11,9 @@ import { useAction } from '../lib/useAction'
 import { type Loaded, useLoaded } from '../lib/useLoaded'
 import type { CalendarFeed, CalendarSubscription } from '../lib/types'
 import { SecretReveal } from './TokensSection'
+import { lazy } from '../lib/lazy'
+import { deviceCalendarsAvailable } from '../lib/deviceCalendars'
+import { shell } from '../lib/shell'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { useSettingsPending } from './settingsPending'
@@ -26,6 +29,8 @@ export interface SubscriptionDraft {
   url: string
   name: string
   color: string
+  /** A device calendar: its address is the device's, not editable. */
+  device?: boolean
 }
 
 export interface CalendarFeedsViewProps {
@@ -52,7 +57,13 @@ export interface CalendarFeedsViewProps {
   onRotateFeed: () => Promise<void> | void
   onRevokeFeed: () => Promise<void> | void
   onDismissUrl: () => void
+  /** In a shell that reads the device's calendars (device-calendars D9): the add action's label. */
+  addFromDevice?: string
+  onAddFromDevice?: () => void
+  children?: React.ReactNode
 }
+
+const DeviceCalendarsDialog = lazy(() => import('./DeviceCalendarsDialog'))
 
 /** A stored fetch reason as words where the code alone does not say what to do. */
 function feedErrorText(reason: string): string {
@@ -62,10 +73,20 @@ function feedErrorText(reason: string): string {
 
 /** One line of status for a subscription row. */
 export function subscriptionStatus(s: CalendarSubscription, now = Date.now()): string {
+  if (s.source === 'device') return deviceStatus(s, now)
   const last = s.lastSuccessAt ? t('last success {ago}', { ago: ago(s.lastSuccessAt, now) }) : t('never refreshed')
   if (!s.enabled) return s.stoppedReason ? t('Stopped: {reason}', { reason: s.stoppedReason }) : t('Disabled')
   if (s.lastError) return t('Failed: {error} · {last}', { error: feedErrorText(s.lastError), last })
   return s.lastSuccessAt ? t('Refreshed {ago}', { ago: ago(s.lastSuccessAt, now) }) : t('Waiting for the first refresh')
+}
+
+/** A device calendar's row (device-calendars D7, D8): the device, and its last upload or why it stopped. */
+function deviceStatus(s: CalendarSubscription, now: number): string {
+  const device = s.deviceName || t('a device')
+  if (s.stoppedReason === 'device_access') return t('{device} no longer allows reading calendars', { device })
+  if (s.stoppedReason === 'device_calendar_gone') return t('The calendar is no longer on {device}', { device })
+  if (!s.enabled) return t('Disabled')
+  return s.lastSuccessAt ? t('From {device} · {ago}', { device, ago: ago(s.lastSuccessAt, now) }) : t('Waiting for {device}', { device })
 }
 
 const emptyDraft = (): SubscriptionDraft => ({ url: '', name: '', color: HUES[7].hex })
@@ -97,7 +118,10 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
                 <h3 className="text-body font-medium text-default">{t('Other calendars')}</h3>
                 <p className="text-meta text-muted">{t('Read-only events next to your tasks in Day and Week. Paste a calendar\'s iCal (.ics) address.')}</p>
               </div>
-              <Button size="sm" icon="plus" disabled={disabled} onClick={() => p.onDraftChange(emptyDraft())}>{t('Add calendar')}</Button>
+              <div className="flex flex-wrap gap-2">
+                {p.addFromDevice && <Button size="sm" disabled={disabled} onClick={p.onAddFromDevice}>{p.addFromDevice}</Button>}
+                <Button size="sm" icon="plus" disabled={disabled} onClick={() => p.onDraftChange(emptyDraft())}>{t('Add calendar')}</Button>
+              </div>
             </div>
             {p.encrypted && <Notice>{noticeCopy('calendar-feeds', 'eventsPlain')}</Notice>}
             {p.subscriptions && subs.length === 0 && <p className="py-2 text-meta text-faint">{t('No calendars yet.')}</p>}
@@ -112,11 +136,11 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
                       {s.warnings?.length ? <span className="block text-faint">{s.warnings.join(' · ')}</span> : null}
                     </span>
                   )}
-                  badges={s.lastError && s.enabled ? <StatusIndicator tone="danger">{t('Failing')}</StatusIndicator> : !s.enabled ? <StatusIndicator tone="off">{t('Off')}</StatusIndicator> : undefined}
+                  badges={s.stoppedReason && s.source === 'device' ? <StatusIndicator tone="danger">{t('Stopped')}</StatusIndicator> : s.lastError && s.enabled ? <StatusIndicator tone="danger">{t('Failing')}</StatusIndicator> : !s.enabled ? <StatusIndicator tone="off">{t('Off')}</StatusIndicator> : undefined}
                   menu={(
                     <Menu label={t('Actions for {name}', { name: s.name })} trigger={<Icon name="ellipsis" />} kind="menu" triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">
-                      <MenuItem label={t('Edit')} icon="pencil" disabled={disabled} onSelect={() => p.onDraftChange({ id: s.id, url: s.url ?? '', name: s.name, color: s.color })} />
-                      <MenuItem label={t('Refresh now')} icon="rotate-ccw" disabled={disabled || !s.enabled} onSelect={() => p.onRefresh(s)} />
+                      <MenuItem label={t('Edit')} icon="pencil" disabled={disabled} onSelect={() => p.onDraftChange({ id: s.id, url: s.url ?? '', name: s.name, color: s.color, device: s.source === 'device' })} />
+                      {s.source !== 'device' && <MenuItem label={t('Refresh now')} icon="rotate-ccw" disabled={disabled || !s.enabled} onSelect={() => p.onRefresh(s)} />}
                       <MenuItem label={s.enabled ? t('Disable') : t('Enable')} icon={s.enabled ? 'eye-off' : 'eye'} disabled={disabled} onSelect={() => p.onSetEnabled(s, !s.enabled)} />
                       <MenuItem label={t('Delete')} icon="trash-2" danger disabled={disabled} onSelect={() => setDeleting(s)} />
                     </Menu>
@@ -146,10 +170,12 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
       {p.draft && (
         <Dialog title={p.draft.id ? t('Edit calendar') : t('Add calendar')} onClose={() => p.onDraftChange(null)} size="md">
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); p.onSave() }}>
-            <Field label={t('Address')} description={t('The calendar\'s secret or public iCal address (https, ending in .ics on most services).')}>
-              <Input aria-label={t('Calendar address')} type="url" required placeholder={t('https://…/basic.ics')} value={p.draft.url}
-                onChange={(e) => p.onDraftChange({ ...p.draft!, url: e.target.value })} data-autofocus />
-            </Field>
+            {!p.draft.device && (
+              <Field label={t('Address')} description={t('The calendar\'s secret or public iCal address (https, ending in .ics on most services).')}>
+                <Input aria-label={t('Calendar address')} type="url" required placeholder={t('https://…/basic.ics')} value={p.draft.url}
+                  onChange={(e) => p.onDraftChange({ ...p.draft!, url: e.target.value })} data-autofocus />
+              </Field>
+            )}
             <Field label={t('Name')} description={t('Optional; the calendar\'s own name is used otherwise.')}>
               <Input aria-label={t('Calendar name')} value={p.draft.name} maxLength={100} onChange={(e) => p.onDraftChange({ ...p.draft!, name: e.target.value })} />
             </Field>
@@ -197,6 +223,7 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
           onConfirm={async () => { await (confirmFeed === 'rotate' ? p.onRotateFeed() : p.onRevokeFeed()); setConfirmFeed(null) }}
           onCancel={() => setConfirmFeed(null)} />
       )}
+      {p.children}
     </SettingsSection>
   )
 }
@@ -210,6 +237,8 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
   const { busy, error, setError, run, act } = useAction({ onError: (err) => { if (isNetworkError(err)) loaded.setError(err) } })
   const [draft, setDraft] = useState<SubscriptionDraft | null>(null)
   const [feedUrl, setFeedUrl] = useState<string | null>(null)
+  const [fromDevice, setFromDevice] = useState(false)
+  const ios = shell()?.platform === 'ios'
 
   // Offline: the subscriptions the device cached with the last event refresh.
   const cached = useLoaded(() => cachedCalendarSubscriptions(), [], { initial: [] }).data
@@ -247,8 +276,8 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
       onDraftChange={(d) => { setDraft(d); setError(null) }}
       onSave={() => void run(async () => {
         if (!draft) return
-        const body = { url: draft.url.trim(), name: draft.name.trim() || undefined, color: draft.color }
-        const res = draft.id ? await api.updateCalendarSubscription(draft.id, body) : await api.createCalendarSubscription(body)
+        const body = { ...(draft.device ? {} : { url: draft.url.trim() }), name: draft.name.trim() || undefined, color: draft.color }
+        const res = draft.id ? await api.updateCalendarSubscription(draft.id, body) : await api.createCalendarSubscription({ ...body, url: body.url ?? '' })
         upsert(res.subscription)
         setDraft(null)
         changed()
@@ -263,6 +292,16 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
       onCreateFeed={() => void run(async () => { const r = await api.rotateCalendarFeed(); setFeed(r.feed); setFeedUrl(r.url) })}
       onRotateFeed={() => act(async () => { const r = await api.rotateCalendarFeed(); setFeed(r.feed); setFeedUrl(r.url) })}
       onRevokeFeed={() => act(async () => { await api.revokeCalendarFeed(); setFeed(null) })}
-      onDismissUrl={() => setFeedUrl(null)} />
+      onDismissUrl={() => setFeedUrl(null)}
+      addFromDevice={deviceCalendarsAvailable() ? (ios ? t('Add calendars from this iPhone') : t('Add calendars from this device')) : undefined}
+      onAddFromDevice={() => setFromDevice(true)}>
+      {fromDevice && (
+        <Suspense fallback={null}>
+          <DeviceCalendarsDialog title={ios ? t('Calendars on this iPhone') : t('Calendars on this device')} deviceName={ios ? t('iPhone') : t('Phone')}
+            subscriptions={subscriptions ?? []} encrypted={encrypted}
+            onSaved={(saved) => { if (!saved.length) return; void loaded.reload(); changed() }} onClose={() => setFromDevice(false)} />
+        </Suspense>
+      )}
+    </CalendarFeedsView>
   )
 }
