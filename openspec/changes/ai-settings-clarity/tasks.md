@@ -43,5 +43,5 @@
   - `docs/ai-and-agents.md`, `docs/mcp.md`, `docs/a2a.md` and `docs/api.md`.
 
   Add a ROADMAP.md row for `ai-settings-clarity`, then run `make docs` and `make docs-check`.
-- [ ] 5.3 Regenerate the visual baselines of the changed settings stories (`ui-baselines.yml`) and the docs screenshots of the AI and token pages. Look at the pages with `make shots` at 1280 and 390 px in light and dark. Verify that `scripts/ux-audit/settings-heights.mjs` reports no AI page over 1.5 screens except the owner's Assistant page.
+- [x] 5.3 Regenerate the visual baselines of the changed settings stories (`ui-baselines.yml`) and the docs screenshots of the AI and token pages. Look at the pages with `make shots` at 1280 and 390 px in light and dark. Verify that `scripts/ux-audit/settings-heights.mjs` reports no AI page over 1.5 screens except the owner's Assistant page.
 - [x] 5.4 Add the changelog fragment `changelog.d/Changed/ai-settings-clarity.md`, then run `go test ./...`, `npm test` and `npm run build` in `web/`, and `make check`.
