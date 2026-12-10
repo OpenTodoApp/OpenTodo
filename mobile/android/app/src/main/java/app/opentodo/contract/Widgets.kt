@@ -291,12 +291,14 @@ data class ShellWidgetInbox(
 data class ShellWidgetProject(
     val id: String,
     val name: String? = null,
+    val workspaceId: String? = null,
     val count: Long,
     val tasks: List<ShellWidgetProjectRow>,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         name?.let { put("name", it) }
+        workspaceId?.let { put("workspaceId", it) }
         put("count", count)
         put("tasks", org.json.JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } })
     }
@@ -306,11 +308,60 @@ data class ShellWidgetProject(
         fun fromJson(o: JSONObject): ShellWidgetProject = ShellWidgetProject(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetProject.id"), "ShellWidgetProject.id", 0, 200),
             name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.name", 0, Int.MAX_VALUE) },
+            workspaceId = o.opt("workspaceId")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.workspaceId", 0, 200) },
             count = ContractJson.long(ContractJson.need(o, "count", "ShellWidgetProject.count"), "ShellWidgetProject.count"),
             tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetProject.tasks"), "ShellWidgetProject.tasks", 20) { v, a -> ShellWidgetProjectRow.fromJson(ContractJson.obj(v, a)) },
         )
 
         fun parse(json: String): ShellWidgetProject = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetProject"))
+    }
+}
+
+/** One workspace for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+data class ShellWidgetWorkspace(
+    val id: String,
+    val name: String? = null,
+    val default: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        name?.let { put("name", it) }
+        default?.let { put("default", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetWorkspace = ShellWidgetWorkspace(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetWorkspace.id"), "ShellWidgetWorkspace.id", 0, 200),
+            name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetWorkspace.name", 0, Int.MAX_VALUE) },
+            default = o.opt("default")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellWidgetWorkspace.default") },
+        )
+
+        fun parse(json: String): ShellWidgetWorkspace = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetWorkspace"))
+    }
+}
+
+/** One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+data class ShellWidgetLabel(
+    val id: String,
+    val name: String? = null,
+    val workspaceId: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        name?.let { put("name", it) }
+        workspaceId?.let { put("workspaceId", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetLabel = ShellWidgetLabel(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetLabel.id"), "ShellWidgetLabel.id", 0, 200),
+            name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetLabel.name", 0, Int.MAX_VALUE) },
+            workspaceId = o.opt("workspaceId")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetLabel.workspaceId", 0, 200) },
+        )
+
+        fun parse(json: String): ShellWidgetLabel = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetLabel"))
     }
 }
 
@@ -362,6 +413,8 @@ data class ShellWidgetData(
     val calendar: ShellWidgetCalendar? = null,
     val inbox: ShellWidgetInbox? = null,
     val projects: List<ShellWidgetProject>? = null,
+    val workspaces: List<ShellWidgetWorkspace>? = null,
+    val labels: List<ShellWidgetLabel>? = null,
     val deadlineDates: Boolean? = null,
     val badge: ShellWidgetBadge? = null,
 ) {
@@ -379,6 +432,8 @@ data class ShellWidgetData(
         calendar?.let { put("calendar", it.toJson()) }
         inbox?.let { put("inbox", it.toJson()) }
         projects?.let { put("projects", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        workspaces?.let { put("workspaces", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        labels?.let { put("labels", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         deadlineDates?.let { put("deadlineDates", it) }
         badge?.let { put("badge", it.toJson()) }
     }
@@ -399,6 +454,8 @@ data class ShellWidgetData(
             calendar = o.opt("calendar")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetCalendar.fromJson(ContractJson.obj(it, "ShellWidgetData.calendar")) },
             inbox = o.opt("inbox")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetInbox.fromJson(ContractJson.obj(it, "ShellWidgetData.inbox")) },
             projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.projects", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
+            workspaces = o.opt("workspaces")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.workspaces", 50) { v, a -> ShellWidgetWorkspace.fromJson(ContractJson.obj(v, a)) } },
+            labels = o.opt("labels")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.labels", 200) { v, a -> ShellWidgetLabel.fromJson(ContractJson.obj(v, a)) } },
             deadlineDates = o.opt("deadlineDates")?.let { if (ContractJson.same(it, true)) true else null },
             badge = o.opt("badge")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetBadge.fromJson(ContractJson.obj(it, "ShellWidgetData.badge")) },
         )

@@ -119,4 +119,17 @@
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
     <string name="widget_menu_open">OpenTodo’da aç</string>
+    <string name="quick_add_preset_title">Hızlı ekleme ön ayarı</string>
+    <string name="quick_add_preset_workspace">Çalışma alanı</string>
+    <string name="quick_add_preset_project">Proje</string>
+    <string name="quick_add_preset_labels">Etiketler</string>
+    <string name="quick_add_preset_priority">Öncelik</string>
+    <string name="quick_add_preset_due">Bitiş tarihi</string>
+    <string name="quick_add_preset_text">Ön doldurma metni</string>
+    <string name="quick_add_preset_label">Düğme etiketi</string>
+    <string name="quick_add_preset_current">Geçerli çalışma alanı</string>
+    <string name="quick_add_preset_none">Yok</string>
+    <string name="quick_add_preset_default">Varsayılan</string>
+    <string name="quick_add_preset_save">Kaydet</string>
+    <string name="quick_add_preset_unlock">Çalışma alanı, proje veya etiket seçmek için OpenTodo\'nun kilidini açın.</string>
 </resources>

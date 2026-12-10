@@ -119,6 +119,30 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('prepares a pinned shortcut for the native parser without saving or exposing a locked draft', async () => {
+    const { createProject } = await import('../lib/ops')
+    const { createLabel } = await import('../lib/labels')
+    const project = await createProject({ name: 'Deep Work' })
+    const label = await createLabel({ name: 'Next action' })
+    const path = `/?add=&project=${project}&label=${label}&priority=1&due=tomorrow`
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      const intent = async (id: string, address: string) => {
+        fromShell({ id, kind: 'intent', name: 'quick-add-preset', args: { path: address } })
+        await waitFor(() => sent.some((m) => m.id === id), 'the preset reply')
+        return sent.find((m) => m.id === id)!
+      }
+      expect((await intent('preset', path)).data).toEqual({ status: 'applied', text: '#DeepWork @Next-action p1 tomorrow ' })
+      expect((await intent('stale', '/?add=Draft&project=deleted')).error?.code).toBe('not-found')
+      publishEncryption({ enabled: true, unlocked: false })
+      expect(await intent('locked', path)).toMatchObject({ error: { code: 'locked' } })
+      expect(sent.find((m) => m.id === 'locked')?.data).toBeUndefined()
+      expect(await db.tasks.count()).toBe(0)
+    } finally { await r.unmount() }
+  })
+
   it('serves a list view per route, and says which routes are native lists (native-lists-android 1.2, 1.5)', async () => {
     asShell()
     const { createProject } = await import('../lib/ops')

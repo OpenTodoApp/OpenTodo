@@ -194,6 +194,7 @@ export default function ShellChannelHost() {
       else { quickAdd.waiting.push(answer); setQuickAddWanted(true) }
       return () => { live = false }
     })
+    ch.intent('quick-add-preset', (args) => import('../lib/shellQuickAddPreset').then((m) => m.preparePresetPath(args?.path)))
     ch.intent('quick-add', async (args) => {
       if (!quickAdd.engine) {
         setQuickAddWanted(true)

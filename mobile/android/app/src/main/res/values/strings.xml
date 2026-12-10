@@ -119,4 +119,17 @@
     <string name="widget_menu_refreshing">Refreshing widget…</string>
     <string name="widget_menu_configure">Widget settings</string>
     <string name="widget_menu_open">Open in OpenTodo</string>
+    <string name="quick_add_preset_title">Quick add preset</string>
+    <string name="quick_add_preset_workspace">Workspace</string>
+    <string name="quick_add_preset_project">Project</string>
+    <string name="quick_add_preset_labels">Labels</string>
+    <string name="quick_add_preset_priority">Priority</string>
+    <string name="quick_add_preset_due">Due date</string>
+    <string name="quick_add_preset_text">Prefill text</string>
+    <string name="quick_add_preset_label">Button label</string>
+    <string name="quick_add_preset_current">Current workspace</string>
+    <string name="quick_add_preset_none">None</string>
+    <string name="quick_add_preset_default">Default</string>
+    <string name="quick_add_preset_save">Save</string>
+    <string name="quick_add_preset_unlock">Unlock OpenTodo to pick workspaces, projects or labels.</string>
 </resources>
