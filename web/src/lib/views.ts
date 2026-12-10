@@ -88,7 +88,7 @@ export function inUpcoming(item: DatedTask, today: string): boolean {
   if (spanOf(item)) return !item.completed_at && isDeferred(item, today)
   if (item.completed_at) return false
   // A deferred task without a project has no Later group to hold it; keep it reachable in Upcoming under its due date.
-  if (item.project_id === null && isDeferred(item, today) && item.due) {
+  if (item.project_id === null && isDeferred(item, today) && item.due) { // inbox-rule-ok: a scheduled task, listed in Upcoming
     return localDueOf(item.due).date > today
   }
   if (!isActive(item, today)) return false
