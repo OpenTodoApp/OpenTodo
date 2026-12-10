@@ -8920,6 +8920,9 @@
   "Install the app and use your phone's share menu.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Install the ot command line tool, then in Claude Desktop open Settings → Developer → Edit Config, add this entry to claude_desktop_config.json and restart. Without ot, add the endpoint in Settings → Connectors → Add custom connector instead; it signs in with OAuth.": [
+    "web/src/app/AssistantsPanel.tsx"
+  ],
   "Installed font": [
     "web/src/app/themes/EditorSections.tsx"
   ],
@@ -16885,9 +16888,6 @@
   ],
   "Settings → Appearance → Theme: add the theme link or theme file you copied (outside text fields)": [
     "web/src/lib/shortcuts.ts"
-  ],
-  "Settings → Developer → Edit Config, then add this entry to claude_desktop_config.json and restart Claude Desktop.": [
-    "web/src/app/AssistantsPanel.tsx"
   ],
   "Settings → People → Users and invitations: copy the invite link created in this session": [
     "web/src/lib/shortcuts.ts"

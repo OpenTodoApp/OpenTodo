@@ -10,7 +10,7 @@ import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
 import { useLoaded } from '../lib/useLoaded'
 import {
-  connectionSnippet, describeAssistantsError, loadCachedAccess, loadCachedStatus, writesAllowed,
+  connectionSnippet, describeAssistantsError, desktopSnippet, loadCachedAccess, loadCachedStatus, writesAllowed,
   type AgentAccess, type McpStatus,
 } from '../lib/assistants'
 import { useEncryption } from '../lib/e2ee'
@@ -56,6 +56,7 @@ export type McpClient = 'desktop' | 'code' | 'other'
 /** The configuration a client takes, with the endpoint and, right after creation, the token. */
 export function clientSnippet(client: McpClient, endpoint: string, token?: string | null): string {
   if (client === 'code') return `claude mcp add --transport http opentodo ${endpoint} --header "Authorization: Bearer ${token || '<your token>'}"`
+  if (client === 'desktop') return desktopSnippet(endpoint, token)
   return connectionSnippet(endpoint, token)
 }
 
@@ -135,7 +136,7 @@ export function ConnectSteps({ p, disabled }: { p: AssistantsViewProps; disabled
           ))}
         </div>
         <p className="text-meta text-muted">{client === 'desktop'
-          ? t('Settings → Developer → Edit Config, then add this entry to claude_desktop_config.json and restart Claude Desktop.')
+          ? t('Install the ot command line tool, then in Claude Desktop open Settings → Developer → Edit Config, add this entry to claude_desktop_config.json and restart. Without ot, add the endpoint in Settings → Connectors → Add custom connector instead; it signs in with OAuth.')
           : client === 'code' ? t('Run this in a terminal.')
           : t('Add a remote MCP server (streamable HTTP) with the endpoint and send the token as the Authorization header. Clients that take a JSON entry accept this.')}</p>
         <pre tabIndex={0} aria-label={t('Configuration')} className="overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta text-default focus-visible:outline-2 focus-visible:outline-focus" data-scroll-x data-mcp-snippet>{snippet}</pre>
