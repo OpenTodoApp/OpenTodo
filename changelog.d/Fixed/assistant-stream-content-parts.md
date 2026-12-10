@@ -1,0 +1,1 @@
+- **The assistant works with reasoning models on a compatible endpoint (e.g. Mistral Large).** Their streamed replies send `content` as an array of typed parts; OpenTodo read only plain strings and ended the turn with "the provider sent a stream this server could not read".
