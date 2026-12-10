@@ -3,7 +3,7 @@ title: "Settings: AI"
 summary: "The AI section of Settings: the assistant, AI apps such as Claude or ChatGPT, agent accounts, routines and memory, and what AI may do."
 audience: user
 section: Guides
-specs: []
+specs: [ai-settings]
 screens: [settings/ai#settings-ai, settings/assistants#settings-ai]
 order: 142
 ---
