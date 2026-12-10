@@ -69,7 +69,7 @@ import { ServerArchivePanel } from './ServerArchivePanel'
 import { WorkspacesSettings } from './WorkspacesSettings'
 import { demoFeatures, joinList, type SettingsPage, type SettingsSection } from './settingsSections'
 
-// Settings → Integrations → Assistant (in-app-assistant): part of the lazy assistant code.
+// Settings → AI → Assistant (in-app-assistant): part of the lazy assistant code.
 const AssistantSettingsSection = lazy(() => import('./assistant/AssistantSettings'))
 // Settings → Server → Backups → Database storage (op-log-compaction): owner only, loaded with the page.
 // Settings → Notifications → Location reminders (location-reminders D4): loaded with the page.
@@ -124,18 +124,16 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'integrations/calendars': ({ user, demo }) => <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>,
   'integrations/issues': ({ user, demo }) => <DemoDisabled on={demo}><IssuesPanel isOwner={user.role === 'owner'} /></DemoDisabled>,
   'integrations/webhooks': ({ user, demo, hosted }) => <DemoDisabled on={demo}><WebhooksPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
-  'ai/tokens': ({ demo }) => <DemoDisabled on={demo}><TokensSection /></DemoDisabled>,
+  'integrations/tokens': ({ user, demo, hosted }) => <DemoDisabled on={demo}><TokensSection isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
+  // ai-settings-clarity D2: this device's switches close the Assistant page.
   'ai/assistant': ({ user, demo, hosted }) => (
     <Anchor id="ai"><DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} part="assistant" /></Suspense></DemoDisabled></Anchor>
   ),
   'ai/routines': ({ user, demo, hosted }) => (
     <DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} part="routines" /></Suspense></DemoDisabled>
   ),
-  'ai/device': ({ user, demo, hosted }) => (
-    <DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} part="device" /></Suspense></DemoDisabled>
-  ),
   'integrations/app-links': () => <AppLinksSection />,
-  'ai/mcp': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AssistantsPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
+  'ai/apps': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AssistantsPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'ai/agents': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AgentAccountsPage isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'people/users': ({ user, demo }) => <><ConfigWarningsNotice user={user} /><DemoDisabled on={demo}><AdministrationSections user={user} /></DemoDisabled></>,
   'people/access-policies': ({ demo }) => <Anchor id="access-policies"><DemoDisabled on={demo}><MfaPolicyPanel /><ProjectInvitePolicyPanel /></DemoDisabled></Anchor>,

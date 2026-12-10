@@ -59,6 +59,7 @@ Open changes, most of them part built.
 | [`statistics-time-entries`](openspec/changes/archive/2026-12-01-statistics-time-entries/) | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | [#2392](https://github.com/OpenTodoApp/OpenTodo/issues/2392) |
 | [`statistics-inspect`](openspec/changes/archive/2026-12-01-statistics-inspect/) | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | [#2404](https://github.com/OpenTodoApp/OpenTodo/issues/2404) |
 | [`agent-accounts`](openspec/changes/agent-accounts/) | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling |  |
+| [`ai-settings-clarity`](openspec/changes/ai-settings-clarity/) | Settings → AI starts from what you want to do: an overview of the assistant, AI apps and agent accounts, "What AI may do" wherever access is given, a guided New agent, and plain names |  |
 | [`a2a-dispatch`](openspec/changes/a2a-dispatch/) | Outbound A2A v1.0 delegation of tasks assigned to an agent account, with status polling, results written back as comments, human follow-up replies, and cancellation |  |
 
 ### Next

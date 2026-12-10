@@ -1,19 +1,19 @@
-import { type FormEvent, useCallback, useState } from 'react'
-import { Badge, Button, Dialog, Field, Icon, Input, Notice, SettingRow, SettingsSection, StatusIndicator, Switch, toneForHue } from '../ui'
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { Badge, Button, Dialog, DialogFooter, Field, Icon, Input, Notice, SettingRow, SettingsSection, StatusIndicator, Switch, toneForHue, useCopy } from '../ui'
 import { SecretReveal } from './TokensSection'
 import { api, ApiError } from '../lib/api'
 import { useLoaded } from '../lib/useLoaded'
 import { useAction } from '../lib/useAction'
 import type { A2AConnection, AgentAccount } from '../lib/types'
-import { type ApiToken, writesAllowed } from '../lib/assistants'
+import { type ApiToken, connectionSnippet } from '../lib/assistants'
 import { useMemberships, useProjects } from '../lib/localData'
 import type { ProjectRole } from '../lib/types'
 import { t } from '../lib/i18n'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { formatInstant } from '../lib/dates'
 import { useOnline } from '../lib/online'
-import { StepGuide } from './StepGuide'
-import { navigate } from './router'
+import { AiAccessLine } from './AiAccessLine'
+import { loadAiAccess, useAiAccess } from '../lib/aiAccess'
 
 type A2AEditorProps = {
   agentId: string
@@ -35,19 +35,22 @@ type A2AEditorProps = {
 function A2AEditor({ agentId, connected, busy, switchOn, a2a, a2aCardUrl, setA2ACardUrl, a2aToken, setA2AToken, onSetA2AEnabled, onSaveA2AToken, onDisconnectA2A, onConnectA2A }: A2AEditorProps) {
   const off = !connected || busy
   return (
-    <div className="space-y-3 border-t border-soft pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h4 className="text-meta font-semibold text-strong">{t('A2A delegation')}</h4>
-          <p className="text-meta text-muted">{t('Forward assigned tasks to a remote A2A agent.')}</p>
+    <details className="group space-y-3 border-t border-soft pt-4" data-agent-a2a>
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-focus">
+        <div className="flex items-center gap-2">
+          <span className="text-faint transition-transform group-open:rotate-90"><Icon name="chevron-right" size="sm" /></span>
+          <div>
+            <h4 className="text-meta font-semibold text-strong">{t('Hand tasks to another service')}</h4>
+            <p className="text-meta text-muted">{t('Pass the tasks assigned to this agent on to a remote agent (A2A).')}</p>
+          </div>
         </div>
         {a2a?.connected ? (
           <StatusIndicator tone={toneForHue(a2a.enabled && switchOn ? 'green' : 'slate')}>{a2a.enabled && switchOn ? t('Connected') : t('Paused')}</StatusIndicator>
         ) : (
           <StatusIndicator tone={toneForHue('slate')}>{t('Not connected')}</StatusIndicator>
         )}
-      </div>
-      {!switchOn && <Notice tone="info">{t('The server owner has not enabled A2A delegation.')}</Notice>}
+      </summary>
+      {!switchOn && <Notice tone="info">{t('The server owner has not let agents hand tasks to other services.')}</Notice>}
       {a2a?.connected ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-control border border-soft bg-surface px-3 py-2 text-meta text-muted">
@@ -112,7 +115,7 @@ function A2AEditor({ agentId, connected, busy, switchOn, a2a, a2aCardUrl, setA2A
           </div>
         </div>
       )}
-    </div>
+    </details>
   )
 }
 
@@ -123,7 +126,6 @@ function AgentProjects({ agentId, agentName, connected }: { agentId: string; age
   const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('Could not reach the server.')) })
   const joined = useLoaded(async () => new Map((await api.listAgentProjects(agentId)).projects.map((p) => [p.id, p.role])), [agentId],
     { initial: new Map<string, ProjectRole>(), when: connected })
-  const access = useLoaded(async () => writesAllowed(await api.getMcpSettings(), await api.getAgentAccess()), [], { initial: true, when: connected })
   const roles = new Map(memberships.map((m) => [m.projectId, m.role]))
   // Projects you may share: your own, and shared ones where you are an admin.
   const mine = projects.filter((p) => !p.archived && ['owner', 'admin'].includes(roles.get(p.id) ?? 'owner'))
@@ -144,11 +146,6 @@ function AgentProjects({ agentId, agentName, connected }: { agentId: string; age
         <h4 className="text-meta font-semibold text-strong">{t('Projects')}</h4>
         <p className="text-meta text-muted">{t('Where the agent works. Its tasks can be assigned to it there.')}</p>
       </div>
-      {!access.data && (
-        <Notice tone="info">
-          {t.rich('It can read these projects but not change them until AI apps may make changes in <a>Connected apps</a>.', { a: (chunks) => <a className="underline" href="/settings/ai/mcp" onClick={(e) => { e.preventDefault(); navigate({ view: 'settings', section: 'ai', page: 'mcp' }) }}>{chunks}</a> })}
-        </Notice>
-      )}
       {error && <Notice tone="danger">{error}</Notice>}
       {mine.length === 0 ? (
         <p className="text-meta text-faint">{t('No projects yet.')}</p>
@@ -163,6 +160,7 @@ function AgentProjects({ agentId, agentName, connected }: { agentId: string; age
           ))}
         </ul>
       )}
+      {mine.length > 0 && joined.data.size === 0 && <p className="text-meta text-muted" data-agent-no-projects>{t('It sees nothing until it works in a project.')}</p>}
     </div>
   )
 }
@@ -183,10 +181,10 @@ type AgentTokensProps = {
 /** The API tokens of an open agent: mint a scoped token, or revoke one. */
 function AgentTokens({ agentId, connected, busy, tokens, tokenName, setTokenName, onMintToken, onRevokeToken, secret, onSecretDone }: AgentTokensProps) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-agent-tokens>
       <div>
         <h4 className="text-meta font-semibold text-strong">{t('API tokens')}</h4>
-        <p className="text-meta text-muted">{t('The agent signs in to the API or MCP with a token. It sees only the projects below.')}</p>
+        <p className="text-meta text-muted">{t('The agent signs in with a token. It sees only the projects above.')}</p>
       </div>
       {secret && (
         <div className="space-y-2" data-agent-secret>
@@ -227,45 +225,142 @@ function AgentTokens({ agentId, connected, busy, tokens, tokenName, setTokenName
   )
 }
 
+/** The steps of New agent (ai-settings-clarity D4). */
+type NewAgentStep = 1 | 2 | 3
+const NAME_MAX = 60
+
 /**
- * Settings → AI assistants → Agent accounts (OpenSpec changes `agent-accounts` and
- * `a2a-dispatch`): create, rename, disable, reactivate and delete human-owned agent
- * accounts, mint and revoke their `agent`-scoped API tokens, and connect an account to
- * a remote A2A agent. The owner also switches A2A delegation on or off for the server.
+ * New agent (ai-settings "Guided agent set-up"): a name, the projects it works in, then its
+ * first token with the endpoint and a snippet. The agent exists from the end of step 1, so
+ * closing later keeps it and the projects chosen so far. Every step needs a connection.
  */
-function AgentAccountsGuide() {
+export function NewAgentDialog({ connected, isOwner, onCreated, onClose }: {
+  connected: boolean
+  isOwner: boolean
+  onCreated: (agent: AgentAccount) => void
+  onClose: () => void
+}) {
+  const [step, setStep] = useState<NewAgentStep>(1)
+  const [name, setName] = useState('')
+  const [agent, setAgent] = useState<AgentAccount | null>(null)
+  const [secret, setSecret] = useState<string | null>(null)
+  const shared = useAiAccess()
+  const { copy, copied } = useCopy()
+  const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('Could not reach the server.')) })
+  const minted = useRef(false)
+  const off = !connected || busy
+
+  const create = (e?: FormEvent) => {
+    e?.preventDefault()
+    const trimmed = name.trim()
+    if (!trimmed) return
+    void run(async () => {
+      const created = await api.createAgent(trimmed)
+      setAgent(created)
+      onCreated(created)
+      setStep(2)
+    })
+  }
+  // Step 3 makes the agent's first token once, on entering it.
+  useEffect(() => {
+    if (step !== 3 || !agent || minted.current) return
+    minted.current = true
+    void run(async () => {
+      const res = await api.createAgentToken(agent.id, t('Agent token'))
+      setSecret(res.secret)
+    })
+    void loadAiAccess(connected).catch(() => {})
+  }, [step, agent, run, connected])
+
+  const endpoint = shared.status?.endpoint ?? ''
+  const snippet = connectionSnippet(endpoint, secret)
+  const steps: { n: NewAgentStep; label: string }[] = [{ n: 1, label: t('Name') }, { n: 2, label: t('Projects') }, { n: 3, label: t('Token') }]
   return (
-    <StepGuide
-      testId="agents-guide"
-      title={t('How agent accounts work')}
-      summary={t('An agent account is a separate identity for an AI bot — like a teammate you can invite to a shared project and assign tasks to. It only sees projects it is invited to, and every change carries its name.')}
-      steps={[
-        { title: t('Create & get a token'), detail: t('Create an agent below, then open Manage to make a token or link an A2A agent.') },
-        { title: t('Add it to a project'), detail: t('Open Manage and switch on the projects it works in.') },
-        { title: t('Assign tasks'), detail: t('Your bot reads and updates assigned tasks with its token, or receives them over A2A.') },
-      ]}
-    />
+    <Dialog title={t('New agent')} onClose={onClose} size="md" testId="new-agent">
+      <ol className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-meta" data-agent-steps>
+        {steps.map((st) => (
+          <li key={st.n} aria-current={st.n === step ? 'step' : undefined} data-agent-step={st.n}
+            className={`flex items-center gap-1.5 ${st.n === step ? 'font-semibold text-strong' : 'text-muted'}`}>
+            <span aria-hidden className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-meta ${st.n === step ? 'bg-accent-soft text-on-accent-soft' : 'bg-sunken'}`}>{st.n}</span>
+            {st.label}
+          </li>
+        ))}
+      </ol>
+      {!connected && <div className="mb-3"><Notice>{t('Agent accounts need a connection to your server.')}</Notice></div>}
+      {error && <div className="mb-3"><Notice tone="danger">{error}</Notice></div>}
+      {step === 1 && (
+        <form className="space-y-4" onSubmit={create} data-agent-create>
+          <Field label={t('Name')} description={t('Shown on the tasks it takes and the changes it makes.')}>
+            <Input value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Chore manager')} aria-label={t('Agent name')} disabled={off} data-autofocus />
+          </Field>
+          <DialogFooter>
+            <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
+            <Button type="submit" variant="primary" busy={busy} disabled={!connected || !name.trim()}>{t('Continue')}</Button>
+          </DialogFooter>
+        </form>
+      )}
+      {step === 2 && agent && (
+        <div className="space-y-4">
+          <AgentProjects agentId={agent.id} agentName={agent.name} connected={connected} />
+          <DialogFooter>
+            <Button variant="primary" disabled={!connected} onClick={() => setStep(3)}>{t('Continue')}</Button>
+          </DialogFooter>
+        </div>
+      )}
+      {step === 3 && agent && (
+        <div className="space-y-4" data-agent-token-step>
+          {secret ? <div data-agent-secret><SecretReveal what={t('token')} secret={secret} /></div> : <p className="text-meta text-muted">{t('Making its token…')}</p>}
+          {endpoint && (
+            <div className="space-y-2">
+              <p className="text-meta text-muted">{t('Give your agent the endpoint and the token:')}</p>
+              <code className="block break-all rounded-control border border-default bg-sunken px-3 py-2 font-mono text-meta text-default" data-agent-endpoint>{endpoint}</code>
+              <pre tabIndex={0} aria-label={t('Configuration')} className="overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta text-default focus-visible:outline-2 focus-visible:outline-focus" data-scroll-x data-agent-snippet>{snippet}</pre>
+              <Button size="sm" variant="ghost" icon="copy" onClick={() => void copy(snippet, 'snippet')}>{copied ? t('Copied') : t('Copy configuration')}</Button>
+            </div>
+          )}
+          <AiAccessLine isOwner={isOwner} load={false} />
+          <DialogFooter>
+            <Button variant="primary" onClick={onClose}>{t('Done')}</Button>
+          </DialogFooter>
+        </div>
+      )}
+    </Dialog>
   )
 }
 
-function AgentsEmpty() {
+/** Where an agent works, under its name in the list: "Works in Home, Garden" or "Works in no project". */
+function AgentWorksIn({ agentId, connected }: { agentId: string; connected: boolean }) {
+  const projects = useProjects()
+  const ids = useLoaded(async () => (await api.listAgentProjects(agentId)).projects.map((p) => p.id), [agentId], { initial: null as string[] | null, when: connected })
+  if (!ids.data) return null
+  const names = ids.data.map((id) => projects.find((p) => p.id === id)?.name).filter((n): n is string => !!n)
+  return <p className="truncate text-meta text-muted" data-agent-works-in>{names.length ? t('Works in {projects}', { projects: names.join(', ') }) : t('Works in no project')}</p>
+}
+
+function AgentsEmpty({ onNew, disabled }: { onNew: () => void; disabled: boolean }) {
   return (
     <div className="flex items-start gap-3.5 py-5" data-agents-empty>
       <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sunken text-muted">
-        <Icon name="sparkles" size="sm" />
+        <Icon name="users" size="sm" />
       </span>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1 space-y-3">
         <p className="text-body font-medium text-strong">{t('No agent accounts yet')}</p>
-        <p className="mt-0.5 text-meta leading-relaxed text-muted">
-          {t('Create a dedicated identity for an AI agent so you can assign tasks to it in shared projects, mint scoped tokens, or delegate work via A2A.')}
-        </p>
+        <Button variant="primary" size="sm" icon="plus" disabled={disabled} onClick={onNew} data-agent-new>{t('New agent')}</Button>
       </div>
     </div>
   )
 }
 
+/**
+ * Settings → AI → Agent accounts (OpenSpec changes agent-accounts, a2a-dispatch and
+ * ai-settings-clarity D4): the agents first, New agent as a guided dialog, and each
+ * agent's panel with its projects, tokens, what it may do and handing tasks on.
+ * The owner's switch for handing tasks to other services closes the page.
+ */
 export function AgentAccountsSection({ connected, isOwner }: { connected: boolean; isOwner: boolean }) {
-  const [name, setName] = useState('')
+  const [creating, setCreating] = useState(false)
+  // Bumped when a dialog or panel closes, so each row reads where its agent works again.
+  const [refresh, setRefresh] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tokenName, setTokenName] = useState('')
   const [secret, setSecret] = useState<string | null>(null)
@@ -288,17 +383,6 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
     setTokens(res.tokens)
   }, [])
 
-  const onCreate = (e?: FormEvent) => {
-    e?.preventDefault()
-    const trimmed = name.trim()
-    if (!trimmed) return
-    void run(async () => {
-      const created = await api.createAgent(trimmed)
-      agentsRead.setData((prev) => [...prev, created])
-      setName('')
-    })
-  }
-
   const onToggleDisable = (a: AgentAccount) =>
     void run(async () => {
       const updated = a.disabledAt ? await api.reactivateAgent(a.id) : await api.disableAgent(a.id)
@@ -319,6 +403,7 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
   const onSelect = (id: string) => {
     setSecret(null)
     if (selectedId === id) {
+      setRefresh((n) => n + 1)
       setSelectedId(null)
       setTokens([])
       setA2A(null)
@@ -380,20 +465,14 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
       setA2AToken('')
     })
 
+  const newAgent = <Button variant="primary" size="sm" icon="plus" disabled={!connected} onClick={() => setCreating(true)} data-agent-new>{t('New agent')}</Button>
   return (
+    <>
     <SettingsSection {...cardCopy('agent-accounts')}>
       {!connected && (
         <div className="py-3">
           <Notice tone="info">{t('Agent accounts need a connection to your server.')}</Notice>
         </div>
-      )}
-
-      {isOwner && (
-        <SettingRow
-          {...rowCopy('agent-accounts', 'a2aSwitch')}
-          scope="server"
-          control={<Switch checked={switchOn} disabled={!connected || busy} onChange={onSetSwitch} label={t('Allow A2A delegation on this server')} hideLabel />}
-        />
       )}
 
       {error && (
@@ -402,24 +481,8 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
         </div>
       )}
 
-      <AgentAccountsGuide />
-
-      <form onSubmit={onCreate} className="flex items-center gap-2.5 py-4" data-agent-create>
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('New agent name (e.g. Chore manager)')}
-          disabled={!connected || busy}
-          aria-label={t('Agent name')}
-          className="min-w-0 flex-1"
-        />
-        <Button type="submit" variant="primary" size="sm" className="shrink-0 whitespace-nowrap" disabled={!connected || busy || !name.trim()}>
-          {t('Create agent')}
-        </Button>
-      </form>
-
       {agents.length === 0 ? (
-        <AgentsEmpty />
+        <AgentsEmpty onNew={() => setCreating(true)} disabled={!connected} />
       ) : (
         agents.map((a) => {
           const isOpen = selectedId === a.id
@@ -440,6 +503,7 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
                       <Badge hue="slate">{t('Agent')}</Badge>
                       {a.disabledAt && <Badge hue="orange">{t('Disabled')}</Badge>}
                     </div>
+                    <AgentWorksIn key={refresh} agentId={a.id} connected={connected} />
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -452,6 +516,7 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
               {isOpen && (
                 <Dialog title={a.name} onClose={() => onSelect(a.id)} size="lg" placement="side" testId={`agent-detail-${a.id}`}>
                 <div className="space-y-6" data-agent-detail={a.id}>
+                  <AgentProjects agentId={a.id} agentName={a.name} connected={connected} />
                   <AgentTokens
                     agentId={a.id}
                     connected={connected}
@@ -464,7 +529,7 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
                     secret={secret}
                     onSecretDone={() => setSecret(null)}
                   />
-                  <AgentProjects agentId={a.id} agentName={a.name} connected={connected} />
+                  <AiAccessLine isOwner={isOwner} />
                   <A2AEditor
                     agentId={a.id}
                     connected={connected}
@@ -495,11 +560,23 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
           )
         })
       )}
+      {agents.length > 0 && <SettingRow label={t('New agent')} control={newAgent} />}
     </SettingsSection>
+    {isOwner && agents.length > 0 && (
+      <SettingsSection title={t('For everyone on this server')} testId="agents-server-section">
+        <SettingRow {...rowCopy('agent-accounts', 'a2aSwitch')} scope="server"
+          control={<Switch checked={switchOn} disabled={!connected || busy} onChange={onSetSwitch} label={t('Agents may forward tasks')} hideLabel />} />
+      </SettingsSection>
+    )}
+    {creating && (
+      <NewAgentDialog connected={connected} isOwner={isOwner} onClose={() => { setCreating(false); setRefresh((n) => n + 1) }}
+        onCreated={(created) => agentsRead.setData((prev) => [...prev, created])} />
+    )}
+    </>
   )
 }
 
-/** Settings → AI → Agent accounts: its own page, so the connected apps page stays short. */
+/** Settings → AI → Agent accounts. */
 export function AgentAccountsPage({ isOwner }: { isOwner: boolean }) {
   const connected = useOnline()
   return <AgentAccountsSection connected={connected} isOwner={isOwner} />

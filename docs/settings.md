@@ -73,15 +73,15 @@ How the app behaves: [Settings: App](settings-app.md).
 
 ## Connections
 
-Connections to AI and other tools: [Settings: Data](settings-data.md).
+Connections to AI and other tools: [Settings: AI](settings-ai.md) and [Settings: Data](settings-data.md).
 
 ### AI
 
-[AI](settings-data.md#ai): the in-app **Assistant**, **Routines and memory**, **This device**, **Connected apps** (AI apps over MCP), **Agent accounts** and **API tokens**.
+[AI](settings-ai.md): an overview of the three ways to use AI — the in-app **Assistant**, **AI apps** such as Claude or ChatGPT, and **Agent accounts** — then **Routines and memory**.
 
 ### Integrations
 
-[Integrations](settings-data.md#integrations): **Calendars** (CalDAV apps, feeds and sync, as tabs), **Issues**, **Webhooks** and **Links to other apps**.
+[Integrations](settings-data.md#integrations): **Calendars** (CalDAV apps, feeds and sync, as tabs), **Issues**, **Webhooks**, **Links to other apps** and **API tokens**.
 
 ## Data
 

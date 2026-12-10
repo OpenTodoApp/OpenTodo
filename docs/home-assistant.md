@@ -25,7 +25,7 @@ Without HACS, copy the `custom_components/opentodo` folder of the repository int
 
 ## Connect it
 
-1. In OpenTodo, open **Settings → AI → API tokens**, choose **New token**, name it "Home Assistant" and pick the access **Full access**. Copy the token: it is shown once.
+1. In OpenTodo, open **Settings → Integrations → API tokens**, choose **New token**, name it "Home Assistant" and pick the access **Full access**. Copy the token: it is shown once.
 2. In Home Assistant, open **Settings → Devices & services**, choose **Add integration** and pick **OpenTodo**.
 3. Enter the address you open OpenTodo at, such as `http://192.168.1.20:8080` or `https://todo.example.com`, and paste the token.
 

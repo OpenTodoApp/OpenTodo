@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useRef, useState } from 'react'
-import { Skeleton, StatusIndicator, toneForHue } from '../ui'
+import { Skeleton } from '../ui'
 import { Button, Dialog, Notice, RadioGroup } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch, useCopy } from '../ui'
@@ -10,15 +10,16 @@ import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { useAction } from '../lib/useAction'
 import { useLoaded } from '../lib/useLoaded'
 import {
-  cacheAccess, cacheStatus, connectionSnippet, describeAssistantsError, loadCachedAccess, loadCachedStatus, writesAllowed,
+  connectionSnippet, describeAssistantsError, loadCachedAccess, loadCachedStatus, writesAllowed,
   type AgentAccess, type McpStatus,
 } from '../lib/assistants'
 import { useEncryption } from '../lib/e2ee'
 import { useOnline } from '../lib/online'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
-import { StepGuide } from './StepGuide'
 import { resumable, useResume } from './reauthResume'
+import { AiAccessLine } from './AiAccessLine'
+import { publishAiAccess, useAiAccess } from '../lib/aiAccess'
 
 export type CopyTarget = 'endpoint' | 'token' | 'snippet'
 
@@ -75,33 +76,19 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   )
 }
 
-/** The owner's switches, flat rows inside the section (settings-calm D4). */
+/** The owner's switches, for everyone on this server (ai-settings-clarity D3). */
 function OwnerSwitches({ p, disabled, guard }: { p: AssistantsViewProps; disabled: boolean; guard: (fn: (v: boolean) => void) => (v: boolean) => void }) {
   const status = p.status!
   const ownerWrites = !!status.writes_enabled
   return (
-    <div role="group" aria-label={t('On this server')} data-mcp-owner className="divide-y divide-soft">
+    <div data-mcp-owner className="divide-y divide-soft">
       <SettingRow {...rowCopy('assistants', 'endpoint', { variant: status.enabled ? 'on' : 'off' })} scope="server"
-        control={<Switch checked={status.enabled} disabled={disabled} onChange={guard(p.onToggle)} label={t('Allow AI assistants (MCP endpoint)')} hideLabel />} />
+        control={<Switch checked={status.enabled} disabled={disabled} onChange={guard(p.onToggle)} label={t('AI apps may connect')} hideLabel />} />
       {status.enabled && (
         <SettingRow {...rowCopy('assistants', 'writes', { variant: ownerWrites ? 'on' : 'off' })} scope="server"
-          control={<Switch checked={ownerWrites} disabled={disabled} onChange={guard(p.onToggleWrites)} label={t('AI assistants may make changes')} hideLabel />} />
+          control={<Switch checked={ownerWrites} disabled={disabled} onChange={guard(p.onToggleWrites)} label={t('AI may change tasks')} hideLabel />} />
       )}
     </div>
-  )
-}
-
-function MemberStatus({ status }: { status: McpStatus }) {
-  const ownerWrites = !!status.writes_enabled
-  return (
-    <SettingRow {...rowCopy('assistants', 'server')} status={
-      <span className="flex flex-wrap items-center gap-2">
-        <StatusIndicator tone={toneForHue(status.enabled ? 'green' : 'slate')}>{status.enabled ? (ownerWrites ? t('On, can make changes') : t('On, read-only')) : t('Off')}</StatusIndicator>
-        <span>{status.enabled
-          ? (ownerWrites ? t('The server owner has enabled AI assistant access and allows assistants to make changes. Your assistant sees only your own projects and the shared projects you are a member of.') : t('The server owner has enabled AI assistant access (read-only). Your assistant sees only your own projects and the shared projects you are a member of.'))
-          : t('The server owner has not enabled AI assistant access on this server, so assistants cannot connect yet.')}</span>
-      </span>
-    } />
   )
 }
 
@@ -115,8 +102,8 @@ export function ConnectSteps({ p, disabled }: { p: AssistantsViewProps; disabled
   const snippet = clientSnippet(client, endpoint, p.secret)
   const copyLabel = (item: CopyTarget, label: string) => (p.copied === item ? t('Copied') : label)
   const options: { scope: 'read' | 'agent'; label: string; line: string }[] = [
-    { scope: 'read', label: t('Read only'), line: t('The assistant can read your tasks and projects but never change them.') },
-    ...(canOfferAgent ? [{ scope: 'agent' as const, label: t('Can make changes'), line: t('The assistant can also add and change tasks through its tools, while you allow it.') }] : []),
+    { scope: 'read', label: t('Read only'), line: t('The app can read your tasks and projects but never change them.') },
+    ...(canOfferAgent ? [{ scope: 'agent' as const, label: t('Can make changes'), line: t('The app can also add and change tasks, while you allow it.') }] : []),
   ]
   return (
     <ol className="divide-y divide-(--ot-border)" data-mcp-steps>
@@ -127,7 +114,7 @@ export function ConnectSteps({ p, disabled }: { p: AssistantsViewProps; disabled
         </div>
       </Step>
       <Step n={2} title={t('Token')}>
-        <RadioGroup label={t('What the assistant may do')} hideLabel variant="cards" name="mcp-token-scope" dataKey="mcp-scope"
+        <RadioGroup label={t('What the app may do')} hideLabel variant="cards" name="mcp-token-scope" dataKey="mcp-scope"
           value={scope} onChange={setChoice} options={options.map((o) => ({ value: o.scope, label: o.label, description: o.line }))} />
         {p.secret ? (
           <div className="space-y-2">
@@ -138,8 +125,8 @@ export function ConnectSteps({ p, disabled }: { p: AssistantsViewProps; disabled
           <Button variant="primary" disabled={disabled} busy={p.busy} onClick={() => p.onCreateToken(scope)} data-mcp-create>{t('Create token')}</Button>
         )}
       </Step>
-      <Step n={3} title={t('Add it to your assistant')}>
-        <div role="radiogroup" aria-label={t('Assistant')} className="flex flex-wrap gap-1" data-mcp-clients>
+      <Step n={3} title={t('Add it to your app')}>
+        <div role="radiogroup" aria-label={t('App')} className="flex flex-wrap gap-1" data-mcp-clients>
           {CLIENTS.map((c) => (
             <button key={c.id} type="button" role="radio" aria-checked={client === c.id} onClick={() => setClient(c.id)} data-mcp-client={c.id}
               className={`rounded-control border px-3 py-1 text-meta font-medium ${client === c.id ? 'border-accent bg-accent-soft text-on-accent-soft' : 'border-default text-default hover:bg-sunken'}`}>
@@ -153,63 +140,40 @@ export function ConnectSteps({ p, disabled }: { p: AssistantsViewProps; disabled
           : t('Add a remote MCP server (streamable HTTP) with the endpoint and send the token as the Authorization header. Clients that take a JSON entry accept this.')}</p>
         <pre tabIndex={0} aria-label={t('Configuration')} className="overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta text-default focus-visible:outline-2 focus-visible:outline-focus" data-scroll-x data-mcp-snippet>{snippet}</pre>
         <Button size="sm" variant="ghost" icon="copy" className="mt-1" onClick={() => p.onCopy('snippet', snippet)}>{copyLabel('snippet', t('Copy configuration'))}</Button>
-        <p className="text-meta text-faint">{t('Tell the assistant your time zone: due dates are evaluated in the time zone it passes (UTC otherwise). Changes made offline on a device appear once it syncs.')}</p>
+        <p className="text-meta text-faint">{t('Tell the app your time zone: due dates are evaluated in the time zone it passes (UTC otherwise). Changes made offline on a device appear once it syncs.')}</p>
       </Step>
     </ol>
   )
 }
 
-/** Pure rendering of Settings → Integrations → AI assistants; state lives in AssistantsPanel. */
+/** Pure rendering of Settings → AI → AI apps; state lives in AssistantsPanel. */
 export function AssistantsView(p: AssistantsViewProps) {
   // Offline disables the controls; a request in flight only ignores input, so
   // keyboard focus stays on the control instead of falling back to the page.
   const disabled = !p.connected
-  const ownerWrites = !!p.status?.writes_enabled
   const guard = (fn: (v: boolean) => void) => (v: boolean) => { if (!p.busy) fn(v) }
   const [connectOpen, setConnectOpen] = useState(false)
   const endpoint = p.status?.endpoint ?? ''
   return (
+    <>
     <SettingsSection {...cardCopy('assistants')} testId="assistants-panel">
       {!p.connected && <Notice>{noticeCopy('assistants', 'offline')}</Notice>}
-      <StepGuide
-        testId="mcp-guide"
-        title={t('How connected apps work')}
-        summary={t('External AI apps like Claude, Cursor or ChatGPT connect to your own tasks through MCP — separate from the assistant built into OpenTodo.')}
-        steps={[
-          { title: t('Allow access'), detail: t('Turn on the switches below to allow read-only access, or changes you can undo.') },
-          { title: t('Connect a client'), detail: t('Use Connect a client… to copy the endpoint and create a dedicated token, or sign in with OAuth.') },
-          { title: t('Stay in control'), detail: t('Pause changes anytime with one switch, or revoke a token without touching other apps.') },
-        ]}
-      />
       {p.status === null ? (
         p.connected ? <Skeleton shape="line" count={3} label={t('Loading assistant access')} /> : <p className="py-2 text-meta text-faint">{t('Nothing fetched yet.')}</p>
-      ) : p.isOwner ? <OwnerSwitches p={p} disabled={disabled} guard={guard} /> : <MemberStatus status={p.status} />}
+      ) : <AiAccessLine isOwner={p.isOwner} ownerSwitches={false} load={false} connected={p.connected}
+          state={{ status: p.status, access: p.access }} onMine={guard(p.onToggleAccess)} />}
 
       {p.status?.enabled && (
-        <SettingRow label={rowCopy('assistants', 'mine', { variant: 'on' }).label}
-          description={<span id="assistant-writes-help">{rowCopy('assistants', 'mine', { variant: ownerWrites ? 'on' : 'ownerOff' }).description}</span>}
-          control={(
-            <Switch checked={!!p.access?.allow_writes} disabled={disabled || p.access === null} onChange={guard(p.onToggleAccess)}
-              label={t('Allow AI assistants to make changes to my tasks')} hideLabel describedBy="assistant-writes-help" />
-          )} />
+        <SettingRow id="mcp-connect" label={t('Connect an app')}
+          description={<code className="break-all font-mono text-meta text-muted" data-mcp-endpoint>{endpoint}</code>}
+          control={<Button variant="primary" size="sm" disabled={disabled} onClick={() => setConnectOpen(true)} data-mcp-connect-open>{t('Connect an app…')}</Button>} />
       )}
 
-      {p.status && (p.status.enabled ? (
-        <SettingRow id="mcp-connect" label={t('Connect a client')}
-          description={<code className="break-all font-mono text-meta text-muted" data-mcp-endpoint>{endpoint}</code>}
-          control={<Button variant="primary" size="sm" disabled={disabled} onClick={() => setConnectOpen(true)} data-mcp-connect-open>{t('Connect a client…')}</Button>} />
-      ) : (
-        p.isOwner && <p className="py-3 text-meta text-muted" data-mcp-why>{t('Turn on the endpoint above to connect an assistant.')}</p>
-      ))}
-
       {(connectOpen || !!p.secret) && p.status?.enabled && (
-        <Dialog title={t('Connect an AI assistant')} onClose={() => { setConnectOpen(false); if (p.secret) p.onDismissSecret() }} size="lg">
+        <Dialog title={t('Connect an AI app')} onClose={() => { setConnectOpen(false); if (p.secret) p.onDismissSecret() }} size="lg">
           <ConnectSteps p={p} disabled={disabled} />
         </Dialog>
       )}
-
-      {/* Apps that sign in instead of taking a token (mcp-oauth). */}
-      {p.status?.enabled && p.isOwner && p.oauthClients?.(disabled)}
 
       {p.error && <Notice tone="danger">{p.error}</Notice>}
 
@@ -223,10 +187,18 @@ export function AssistantsView(p: AssistantsViewProps) {
 
       {p.encrypted && p.status?.enabled && <RelaySettings />}
     </SettingsSection>
+      {p.isOwner && p.status && (
+        <SettingsSection title={t('For everyone on this server')} testId="assistants-server-section">
+          <OwnerSwitches p={p} disabled={disabled} guard={guard} />
+          {/* Apps that sign in instead of taking a token (mcp-oauth). */}
+          {p.status.enabled && p.oauthClients?.(disabled)}
+        </SettingsSection>
+      )}
+    </>
   )
 }
 
-/** Settings → Integrations → AI assistants: the owner's switches, the user's switch, the endpoint and token shortcuts. */
+/** Settings → AI → AI apps: the owner's switches, what AI may do, the endpoint and token shortcuts. */
 export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean; onTokenCreated?: () => void }) {
   const online = useOnline()
   const encryption = useEncryption()
@@ -253,20 +225,22 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
   const statusRead = useLoaded<McpStatus | null>(async (signal) => {
     statusRefused.current = false
     const s = await api.getMcpSettings().catch(report(signal, true))
-    if (!signal.aborted) void cacheStatus(s)
+    if (!signal.aborted) publishAiAccess({ status: s })
     return s
   }, [report], { initial: null, when: online })
   const accessRead = useLoaded<AgentAccess | null>(async (signal) => {
     const a = await api.getAgentAccess().catch(report(signal, false))
-    if (!signal.aborted) void cacheAccess(a)
+    if (!signal.aborted) publishAiAccess({ access: a })
     return a
   }, [report], { initial: null, when: online })
-  const status = statusRead.data ?? cached.status
-  const access = accessRead.data ?? cached.access
+  // The switches are shared with every "What AI may do" line (ai-settings-clarity D3).
+  const shared = useAiAccess()
+  const status = shared.status ?? statusRead.data ?? cached.status
+  const access = shared.access ?? accessRead.data ?? cached.access
   const connected = online && !isUnreachable(statusRead.error) && !isUnreachable(accessRead.error)
 
   const createToken = (scope: 'read' | 'agent') => void run(async () => {
-    const res = await resumable('assistant-token', { scope }, () => api.createToken(scope === 'agent' ? 'AI assistant (can make changes)' : 'AI assistant', scope))
+    const res = await resumable('assistant-token', { scope }, () => api.createToken(scope === 'agent' ? 'AI app (can make changes)' : 'AI app', scope))
     setSecret(res.secret)
     setSecretScope(scope)
     resetCopied()
@@ -286,18 +260,17 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
         onToggle={(enabled) => void run(async () => {
           const s = await api.setMcpSettings(enabled)
           statusRead.setData(s)
-          void cacheStatus(s)
+          publishAiAccess({ status: s })
         })}
         onToggleWrites={(enabled) => void run(async () => {
           const s = await api.setMcpWrites(enabled)
           statusRead.setData(s)
-          void cacheStatus(s)
-          accessRead.setData((a) => a && { ...a, owner_allows_writes: !!s.writes_enabled })
+          publishAiAccess({ status: s, ...(access ? { access: { ...access, owner_allows_writes: !!s.writes_enabled } } : {}) })
         })}
         onToggleAccess={(allow) => void run(async () => {
           const a = await api.setAgentAccess(allow)
           accessRead.setData(a)
-          void cacheAccess(a)
+          publishAiAccess({ access: a })
         })}
         onCreateToken={createToken}
         onCopy={(item, text) => {

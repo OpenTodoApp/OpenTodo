@@ -179,7 +179,7 @@ func providerErr(status int, typ string) *ProviderError {
 }
 
 func authErr(status int, typ string) *ProviderError {
-	return &ProviderError{Code: CodeProviderAuth, Status: status, Type: typ, Msg: "the provider rejected the API key; the server owner can check it in Settings → Integrations → Assistant"}
+	return &ProviderError{Code: CodeProviderAuth, Status: status, Type: typ, Msg: "the provider rejected the API key; the server owner can check it in Settings → AI → Assistant"}
 }
 
 // chatError classifies a failed Chat Completions request of provider name

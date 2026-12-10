@@ -24,7 +24,7 @@ The **OpenTodo** and **OpenTodo Trigger** nodes then appear in the node panel. I
 
 ## Connect it
 
-1. In OpenTodo, open **Settings → AI → API tokens**, choose **New token**, name it "n8n" and pick the access (see below). Copy the token: it is shown once.
+1. In OpenTodo, open **Settings → Integrations → API tokens**, choose **New token**, name it "n8n" and pick the access (see below). Copy the token: it is shown once.
 2. In n8n, create an **OpenTodo API** credential. Enter the address you open OpenTodo at, such as `https://todo.example.com` or `http://192.168.1.20:8080`, and paste the token.
 
 n8n checks the pair when you save it. The address must be reachable from the n8n server.

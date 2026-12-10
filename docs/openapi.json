@@ -19672,7 +19672,7 @@
     },
     "/api/v1/me/agent-access": {
       "get": {
-        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Allow AI assistants to make changes\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -56925,7 +56925,7 @@
       "name": "Administration (owner and admins)"
     },
     {
-      "description": "An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **Assistants may make changes** and the user's **Changes to my tasks** are both on:",
+      "description": "An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **AI may change tasks** and the user's **Let AI apps and agents change my tasks** are both on:",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#agent-tokens"
       },
