@@ -36,6 +36,10 @@ export interface SettingsPage {
   anchors?: readonly string[]
   /** Whom the page's settings apply to beyond the viewer's account (settings-foundation D4); the section's when absent. */
   scope?: SettingsScope
+  /** What the page is for, in one line under its name on the overview (ai-settings-clarity D1). */
+  line?: () => string
+  /** Set apart below the rows before it on the overview, by a gap (ai-settings-clarity D1). */
+  apart?: boolean
 }
 
 /**
@@ -60,6 +64,8 @@ export interface SettingsSection {
   pages?: readonly SettingsPage[]
   /** Whom its pages apply to; the Server group's sections apply to everyone on the server. */
   scope?: SettingsScope
+  /** Show the overview at every width, instead of the first sub-page from 1024 px (ai-settings-clarity D1). */
+  overview?: 'always'
 }
 
 const owner = (u: User) => u.role === 'owner'
@@ -143,24 +149,26 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
   },
   // welcome-note: the version, docs, website, feedback and support links.
   { id: 'about', label: msg('About'), group: 'app', icon: 'heart', description: () => t('Version, documentation, website, feedback and support') },
-  // The AI section (settings-ai D1): the assistant, the MCP endpoint with the agent accounts, and the API tokens.
+  // The AI section (settings-ai D1, ai-settings-clarity D1–D2): an overview that starts from what you want
+  // to do, the three ways to use AI, then routines and memory. API tokens are under Integrations.
   {
-    id: 'ai', label: msg('AI'), group: 'connections', icon: 'sparkles',
-    description: () => t('The built-in assistant, AI apps connected to your tasks, agent accounts and API tokens'),
+    id: 'ai', label: msg('AI'), group: 'connections', icon: 'sparkles', overview: 'always',
+    description: () => t('The assistant, AI apps that use your tasks, and agent accounts'),
     pages: pages([
-      // The built-in assistant: who answers and whether you accept it. Its routines, memory and device switches have pages of their own.
-      page({ id: 'assistant', label: msg('Assistant'), icon: 'sparkles', help: 'settings/assistant', anchors: ['ai'], demo: [msg('the assistant')] }),
-      page({ id: 'routines', label: msg('Routines and memory'), icon: 'rotate-ccw', help: 'settings/assistant', demo: [msg('the assistant')] }),
-      page({ id: 'device', label: msg('This device'), icon: 'monitor', help: 'settings/assistant', demo: [msg('the assistant')] }),
-      // External AI apps that connect to your tasks through MCP.
-      page({ id: 'mcp', label: msg('Connected apps'), icon: 'bot', help: 'settings/assistants', demo: [msg('connected apps')] }),
-      page({ id: 'agents', label: msg('Agent accounts'), icon: 'users', help: 'settings/assistants', demo: [msg('agent accounts')] }),
-      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
+      // The built-in assistant: who answers, whether you accept it, and this device's switches.
+      page({ id: 'assistant', label: msg('Assistant'), icon: 'sparkles', help: 'settings/assistant', anchors: ['ai'], demo: [msg('the assistant')],
+        line: () => t('Chat with AI inside OpenTodo') }),
+      // External AI apps that connect to your tasks.
+      page({ id: 'apps', label: msg('AI apps'), icon: 'bot', help: 'settings/assistants', demo: [msg('AI apps')],
+        line: () => t('Let Claude, ChatGPT or another app use your tasks') }),
+      page({ id: 'agents', label: msg('Agent accounts'), icon: 'users', help: 'settings/assistants', demo: [msg('agent accounts')],
+        line: () => t('Give an AI its own account to assign tasks to') }),
+      page({ id: 'routines', label: msg('Routines and memory'), icon: 'rotate-ccw', help: 'settings/assistant', demo: [msg('the assistant')], apart: true }),
     ]),
   },
   {
     id: 'integrations', label: msg('Integrations'), group: 'connections', icon: 'link',
-    description: () => t('Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks and links to other apps'),
+    description: () => t('Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks, links to other apps and API tokens'),
     pages: pages([
       // CalDAV apps, feeds and sync in one page with tabs (settings-calm D2).
       page({ id: 'calendars', label: msg('Calendars'), icon: 'calendar-sync', help: 'settings/caldav',
@@ -168,6 +176,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'issues', label: msg('Issues'), icon: 'git-pull-request', help: 'settings/issues' }),
       page({ id: 'webhooks', label: msg('Webhooks'), icon: 'webhook', help: 'settings/webhooks', demo: [msg('webhooks')] }),
       page({ id: 'app-links', label: msg('Links to other apps'), icon: 'external-link', help: 'settings/app-links' }),
+      // Keys for scripts, the command line and AI apps (account-access "API tokens in Settings").
+      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
     ]),
   },
   { id: 'data', label: msg('Data'), group: 'data', icon: 'download', description: () => t('Export, import, sync status and archived projects') },

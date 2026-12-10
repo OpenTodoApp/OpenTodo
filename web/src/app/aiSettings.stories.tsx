@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { AssistantStatus } from '../lib/assistantStatus'
 import type { AssistantOwnerSettings } from '../lib/assistantTypes'
 import { AssistantsView, type AssistantsViewProps } from './AssistantsPanel'
+import { AiAccessLine } from './AiAccessLine'
+import { SettingsOverview } from './SettingsOverview'
+import { SETTINGS_SECTIONS } from './settingsSections'
 import { RelayConfirmView } from './RelayConfirm'
 import { RelayView, type RelayViewProps } from './RelaySettings'
 import { RelayIndicatorView } from './RelayIndicator'
@@ -73,6 +76,18 @@ export const AssistantsMcp: StoryObj = { render: () => assistants() }
 export const AssistantsMcpOff: StoryObj = { render: () => assistants({ status: { enabled: false, endpoint } }) }
 export const AssistantsMcpMember: StoryObj = { render: () => assistants({ isOwner: false, status: { enabled: true, endpoint }, access: { allow_writes: false, owner_allows_writes: false } }) }
 export const AssistantsMcpOffline: StoryObj = { render: () => assistants({ connected: false }) }
+// ai-settings-clarity: the AI overview (states load from a server; without one the rows show none) and the access line.
+export const AiOverview: StoryObj = {
+  render: () => <SettingsOverview section={SETTINGS_SECTIONS.find((x) => x.id === 'ai')!} user={{ id: 'u1', email: 'owner@example.com', name: 'Olive', role: 'owner', createdAt: 1 }} />,
+}
+const line = (isOwner: boolean, writes: boolean, mine: boolean, enabled = true) => card(
+  <AiAccessLine isOwner={isOwner} load={false} connected onMine={noop}
+    state={{ status: { enabled, writes_enabled: writes, endpoint }, access: { allow_writes: mine, owner_allows_writes: writes } }} />,
+)
+export const AiAccessReadAndChange: StoryObj = { render: () => line(false, true, true) }
+export const AiAccessMineOff: StoryObj = { render: () => line(false, true, false) }
+export const AiAccessOwnerWritesOff: StoryObj = { render: () => line(true, false, true) }
+export const AiAccessMemberNothing: StoryObj = { render: () => line(false, false, false, false) }
 export const AssistantsMcpToken: StoryObj = { render: () => assistants({ secret: 'ot_assistant123', secretScope: 'read', error: null }) }
 
 // Device relay for encrypted accounts (mcp-device-relay).

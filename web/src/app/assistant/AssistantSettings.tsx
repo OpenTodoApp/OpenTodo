@@ -470,6 +470,8 @@ export function UserAssistantSettings({ part = 'assistant', ...p }: UserViewProp
   useDateTimeFormat()
   const s = p.status
   if (!s) return null
+  // This device's rows close the Assistant page (ai-settings-clarity D2): the part above already says why it is unavailable.
+  if (part === 'device' && (s.reason === 'encryption_enabled' || !s.enabled)) return null
   if (s.reason === 'encryption_enabled') return <div className="py-3"><Notice>{noticeCopy('assistant-settings', 'encrypted')}{' '}<EncryptionOffHint /></Notice></div>
   if (!s.enabled) return <div className="py-3"><Notice>{noticeCopy('assistant-settings', 'ownerOff')}</Notice></div>
   if (part === 'device') {
@@ -668,6 +670,18 @@ export default function AssistantSettingsSection({ isOwner, part = 'assistant' }
       </>
     )
   }
+  // This device's switches (ai-settings-clarity D2): only while the assistant is there to switch.
+  const deviceSection = status?.enabled && status.reason !== 'encryption_enabled' && (
+    <div id="assistant-device" tabIndex={-1} className="outline-none" data-settings-anchor="assistant-device"><SettingsSection title={t('This device')} testId="assistant-device-section">
+      {!connected && <div className="pb-3"><Notice>{noticeCopy('assistant-settings', 'offline')}</Notice></div>}
+      {userRows('device')}
+      {clearing && (
+        <ConfirmDialog title={t('Clear conversations on this device?')} confirmLabel={t('Clear conversations')}
+          consequence={t('Every assistant conversation stored in this browser is deleted. Your tasks and changes already applied stay as they are.')}
+          onConfirm={() => clearThreads().then(() => setCleared(true))} onCancel={() => setClearing(false)} />
+      )}
+    </SettingsSection></div>
+  )
   if (part === 'assistant') {
     return (
       <>
@@ -683,6 +697,7 @@ export default function AssistantSettingsSection({ isOwner, part = 'assistant' }
           {!isOwner && assistantStatusLine(status) && <p className="py-3 text-body font-medium text-default" data-assistant-status-line>{assistantStatusLine(status)}</p>}
           {userRows('assistant')}
         </SettingsSection>
+        {deviceSection}
         {configuring && isOwner && settings && isOwnerSettings(settings) && draft && (
           <Dialog title={t('Configure the assistant')} onClose={() => setConfiguring(false)} size="lg" dismissable={false} testId="assistant-configure">
             <OwnerAssistantSettings saved={settings} draft={draft} connected={connected} busy={busy} error={error} message={null} tests={tests} testedWith={testedWith}
@@ -692,15 +707,5 @@ export default function AssistantSettingsSection({ isOwner, part = 'assistant' }
       </>
     )
   }
-  return (
-    <SettingsSection {...cardCopy('assistant-settings')} testId="assistant-device-section">
-      {!connected && <div className="pb-3"><Notice>{noticeCopy('assistant-settings', 'offline')}</Notice></div>}
-      {userRows('device')}
-      {clearing && (
-        <ConfirmDialog title={t('Clear conversations on this device?')} confirmLabel={t('Clear conversations')}
-          consequence={t('Every assistant conversation stored in this browser is deleted. Your tasks and changes already applied stay as they are.')}
-          onConfirm={() => clearThreads().then(() => setCleared(true))} onCancel={() => setClearing(false)} />
-      )}
-    </SettingsSection>
-  )
+  return deviceSection
 }

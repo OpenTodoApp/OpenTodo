@@ -1097,6 +1097,13 @@ const shots = [
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 400 }
   } },
+  // The AI overview (ai-settings-clarity): the three ways to use AI, each with its line and state, then routines and memory.
+  { name: 'settings-ai', server: P, async run(p) {
+    await go(p, plainBase, '/settings/ai', () => p.locator('[data-settings-overview-list="ai"] [data-settings-status]').first().waitFor())
+    await settle(p, 400)
+    const main = await p.locator('main').boundingBox()
+    return { x: main.x, y: main.y, width: main.width, height: 460 }
+  } },
   // Default reminders (default-reminders D8): 30 minutes before a time, 1 day before a date.
   { name: 'settings-default-reminders', server: P, async run(p) {
     await go(p, plainBase, '/settings/notifications/push', () => p.getByRole('heading', { name: 'Push notifications', level: 1 }).waitFor())

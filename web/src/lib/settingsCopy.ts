@@ -821,30 +821,30 @@ export const SETTINGS_COPY = {
   'agent-accounts': {
     title: msg('Agent accounts'),
     icon: 'bot',
-    description: msg('Dedicated identities for AI agents you can assign tasks to in shared projects.'),
+    description: msg('Give an AI its own account to assign tasks to'),
     learnMore: 'settings/assistants',
     rows: {
-      a2aSwitch: { label: msg('Allow A2A delegation'), description: msg('Let agent accounts forward assigned tasks to remote A2A agents.') },
+      a2aSwitch: { label: msg('Agents may forward tasks'), description: msg('An agent account can pass the tasks assigned to it on to a remote agent.') },
     },
   },
   assistants: {
-    title: msg('AI assistants'),
+    title: msg('AI apps'),
     icon: 'bot',
-    description: msg('Let an MCP assistant read your tasks with a token; read-only by default.'),
+    description: msg('Let Claude, ChatGPT or another app use your tasks'),
     learnMore: 'settings/assistants',
     rows: {
       endpoint: {
-        label: msg('Allow AI assistants'),
+        label: msg('AI apps may connect'),
         description: {
-          on: msg('Every account can connect an assistant with its own token.'),
+          on: msg('Every account can connect an app with its own token.'),
           off: msg('The endpoint answers “not found” until turned on.'),
         },
       },
       writes: {
-        label: msg('Assistants may make changes'),
+        label: msg('AI may change tasks'),
         description: {
-          on: msg('People can let an assistant with a dedicated token change their tasks.'),
-          off: msg('Assistants can only read, whatever people choose.'),
+          on: msg('People can let an app or agent with a dedicated token change their tasks.'),
+          off: msg('AI apps and agents can only read, whatever people choose.'),
         },
       },
       server: { label: msg('On this server') },

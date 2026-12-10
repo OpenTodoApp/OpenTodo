@@ -35,9 +35,19 @@ export const PAGE_STATUS: Readonly<Record<string, Loader>> = {
     const failing = hooks.some((h) => (h.enabled ? h.consecutiveFailures > 0 : h.disabledReason === 'too_many_failures'))
     return failing ? { text: count(hooks.length), tone: 'danger' } : count(hooks.length)
   },
-  'ai/tokens': async () => count((await api.listTokens()).tokens.length),
-  'ai/assistant': async () => onOff((await api.getMyAssistant()).enabled),
-  'ai/mcp': async () => onOff((await api.getMcpSettings()).enabled),
+  'integrations/tokens': async () => count((await api.listTokens()).tokens.length),
+  // ai-settings-clarity D1: the three ways to use AI, each in the word that says whether it works yet.
+  'ai/assistant': async () => {
+    const a = await api.getMyAssistant()
+    if (!a.enabled || a.reason === 'encryption_enabled') return t('Off')
+    return a.consented ? t('On') : t('Needs your consent')
+  },
+  'ai/apps': async () => {
+    const [status, access] = await Promise.all([api.getMcpSettings(), api.getAgentAccess()])
+    if (!status.enabled) return t('Off')
+    return status.writes_enabled && access.allow_writes ? t('Read and change') : t('Read only')
+  },
+  'ai/agents': async () => count((await api.listAgents()).agents.filter((a) => !a.disabledAt).length),
   'people/users': async () => String((await api.listUsers()).users.length),
   'people/sso': async () => onOff((await api.getOidcSettings()).enabled),
   'server/backups': async () => {

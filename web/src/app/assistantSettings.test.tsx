@@ -289,3 +289,26 @@ describe('Assistant card structure (settings-refresh D9; in-app-assistant "Assis
     expect(form.indexOf('Monthly tokens per person')).toBeGreaterThan(form.indexOf('data-assistant-group="Limits"'))
   })
 })
+
+// OpenSpec change ai-settings-clarity, ai-settings "AI pages": this device's rows close the Assistant page.
+describe('This device on the Assistant page', () => {
+  it('shows the device rows under "This device" while the assistant is on, and nothing of them while it is off', async () => {
+    const { api } = await import('../lib/api')
+    const { default: AssistantSettingsSection } = await import('./assistant/AssistantSettings')
+    const { waitFor } = await import('../ui/test-utils')
+    vi.spyOn(api, 'getAssistantSettings').mockResolvedValue({ enabled: true } as Awaited<ReturnType<typeof api.getAssistantSettings>>)
+    vi.spyOn(api, 'assistantUsage').mockResolvedValue(null as never)
+    const mine = vi.spyOn(api, 'getMyAssistant').mockResolvedValue(status)
+    const on = await render(<AssistantSettingsSection isOwner={false} part="assistant" />)
+    await waitFor(() => !!on.container.querySelector('#assistant-device'), 'the device rows')
+    expect(on.container.querySelector('#assistant-device')?.textContent).toContain('This device')
+    expect(on.container.textContent).toContain('Apply small changes without review')
+    await on.unmount()
+    mine.mockResolvedValue({ ...status, enabled: false, available: false, reason: 'disabled', consented: false })
+    const off = await render(<AssistantSettingsSection isOwner={false} part="assistant" />)
+    await waitFor(() => mine.mock.calls.length >= 2 && !!off.container.querySelector('[data-testid="assistant-you-section"]'), 'the page')
+    expect(off.container.querySelector('#assistant-device')).toBeNull()
+    await off.unmount()
+    vi.restoreAllMocks()
+  })
+})

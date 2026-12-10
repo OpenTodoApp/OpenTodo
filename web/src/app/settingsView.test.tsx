@@ -56,6 +56,23 @@ describe('from 1024 px', () => {
     await r.unmount()
   })
 
+  // OpenSpec change ai-settings-clarity, ai-settings "AI overview": the AI section opens its overview at every width.
+  it('opens the AI overview at 1280 px and keeps the address; a moved page shows its new address', async () => {
+    width = 1280
+    history.replaceState(null, '', '/settings/ai')
+    const r = await render(<SettingsView user={member} onLogout={() => {}} section="ai" />)
+    await waitFor(() => !!r.container.querySelector('[data-settings-overview-list="ai"]'), 'the AI overview')
+    expect([...r.container.querySelectorAll('[data-settings-overview-list] [data-settings-subpage]')].map((a) => a.getAttribute('data-settings-subpage')))
+      .toEqual(['assistant', 'apps', 'agents', 'routines'])
+    expect(location.pathname).toBe('/settings/ai')
+    await r.unmount()
+    history.replaceState(null, '', '/settings/ai/mcp')
+    const m = await render(<SettingsView user={member} onLogout={() => {}} section="ai" page="apps" />)
+    await waitFor(() => location.pathname === '/settings/ai/apps', 'the new address')
+    await m.unmount()
+    navigate({ view: 'settings' })
+  })
+
   // OpenSpec settings-tree: the open section's sub-pages sit under its row in the pane.
   it('lists the open section\'s sub-pages under its row, marks the current one, and jumps between them', async () => {
     width = 1280
@@ -65,7 +82,7 @@ describe('from 1024 px', () => {
     await waitFor(() => !!r.container.querySelector('aside [data-settings-pane-page="webhooks"]'), 'the pane pages')
     const aside = r.container.querySelector('aside')!
     const pane = [...aside.querySelectorAll<HTMLAnchorElement>('[data-settings-pane-pages="integrations"] a[data-settings-pane-page]')]
-    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['calendars', 'issues', 'webhooks', 'app-links'])
+    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['calendars', 'issues', 'webhooks', 'app-links', 'tokens'])
     expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'webhooks')?.getAttribute('aria-current')).toBe('page')
     expect(aside.querySelector('a[data-settings-link="integrations"]')?.getAttribute('aria-current')).toBe('true')
     // Only the open section lists its pages.

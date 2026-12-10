@@ -233,7 +233,8 @@ describe('opening a section', () => {
     expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])
     expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])
-    expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'app-links'])
+    expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'app-links', 'tokens'])
+    expect(rows(member, 'ai')).toEqual(['assistant', 'apps', 'agents', 'routines'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])
     expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'defaults', 'automations', 'speech', 'audit'])
     // One-page sections (Workspaces, About, Data, Language and region) have no overview.
@@ -260,8 +261,8 @@ describe('opening a section', () => {
     expect(data).toContain('id="projects-heading"')
     expect(render(owner, 'integrations', 'calendars')).toContain('id="caldav-heading"')
     expect(render(owner, 'integrations', 'webhooks')).toContain('id="webhooks-heading"')
-    expect(render(owner, 'ai', 'tokens')).toContain('id="tokens-heading"')
-    expect(render(owner, 'ai', 'mcp')).toContain('id="assistants-heading"')
+    expect(render(owner, 'integrations', 'tokens')).toContain('id="tokens-heading"')
+    expect(render(owner, 'ai', 'apps')).toContain('id="assistants-heading"')
     expect(render(owner, 'ai', 'assistant')).toContain('data-settings-anchor="ai"')
     // People is one page with a Users / Invitations switch; Users opens first (settings-calm D4).
     const users = render(owner, 'people', 'users')

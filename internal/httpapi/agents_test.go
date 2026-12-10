@@ -92,7 +92,7 @@ func TestOwnAgentJoinsAProjectAndWorksInIt(t *testing.T) {
 	if resp.StatusCode != 200 || len(out["tasks"].([]any)) != 1 {
 		t.Fatalf("agent in the project: %d %v", resp.StatusCode, out)
 	}
-	// Changes wait for the two switches of Connected apps, the server owner's and the agent's owner's.
+	// Changes wait for the two switches of AI apps, the server owner's and the agent's owner's.
 	if resp, out := bearer("PATCH", "/api/v1/tasks/"+task, map[string]any{"title": "x"}); resp.StatusCode != 403 || errCode(out) != "writes_disabled_by_owner" {
 		t.Fatalf("agent edit with writes off: %d %v", resp.StatusCode, out)
 	}

@@ -89,8 +89,10 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const pages = shown ? visiblePages(user, shown) : []
   const hasOverview = pages.length > 0
   const resolvedSub: SettingsPage | null = shown && current ? resolvePage(user, shown, pageId) : null
-  // settings-calm D1: from 1024 px, opening a section with sub-pages opens its first sub-page directly instead of a duplicate overview.
-  const sub: SettingsPage | null = resolvedSub ?? (twoColumn && hasOverview ? pages[0] : null)
+  // settings-calm D1: from 1024 px, opening a section with sub-pages opens its first sub-page directly instead of a duplicate overview,
+  // unless the section's overview says more than the pane (ai-settings-clarity D1).
+  const skipsOverview = twoColumn && hasOverview && shown?.overview !== 'always'
+  const sub: SettingsPage | null = resolvedSub ?? (skipsOverview ? pages[0] : null)
   const sole = shown ? soleVisiblePage(user, shown) : null
 
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -138,8 +140,10 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
       return
     }
     const canonical = { view: 'settings' as const, section: current.id, ...(sub ? { page: sub.id } : {}) }
-    if (requested in LEGACY_SETTINGS_IDS || (requestedPage && !resolvedSub) || (twoColumn && hasOverview && !resolvedSub)) navigate(canonical, { replace: true })
-  }, [requested, requestedPage, section, pageId, current, sub, resolvedSub, hasOverview, twoColumn, first.id, hash, user])
+    // A moved sub-page (LEGACY_SUBPAGES: /settings/ai/mcp → /settings/ai/apps) shows its new address too.
+    const relocated = requested !== current.id || (!!requestedPage && !!resolvedSub && requestedPage !== resolvedSub.id)
+    if (requested in LEGACY_SETTINGS_IDS || relocated || (requestedPage && !resolvedSub) || (skipsOverview && !resolvedSub)) navigate(canonical, { replace: true })
+  }, [requested, requestedPage, section, pageId, current, sub, resolvedSub, skipsOverview, first.id, hash, user])
 
   if (!shown && !isHome) {
     return (
@@ -246,10 +250,9 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   features: msg('Optional features you can turn on or off. Turning one off keeps your data.'),
   'account/profile': msg('Who you are on this server, and how much of the method the app shows.'),
   // Two sections (the assistant and the agent accounts), so the page leads with its own line.
-  'ai/mcp': msg('Apps such as Claude that read and change your tasks through MCP, and what the server lets them do.'),
+  'ai/apps': msg('Apps such as Claude or ChatGPT that use your tasks, and what they may do.'),
   'ai/routines': msg('Routines that use an AI step, and what the assistant keeps about you to answer better.'),
-  'ai/device': msg('How the assistant behaves on this device, and clearing its conversations here.'),
-  'ai/agents': msg('Identities for AI agents you can assign tasks to in shared projects.'),
+  'ai/agents': msg('An AI with its own account: it works in the projects you choose and takes the tasks you assign it.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
   'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),
@@ -257,7 +260,7 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'people/users': msg('Accounts and pending invitations.'),
   'people/access-policies': msg('Rules for signing in and inviting people that apply to every account.'),
   'ai/assistant': msg('The assistant inside OpenTodo: its provider, your consent and what it may do.'),
-  'ai/tokens': msg('Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.'),
+  'integrations/tokens': msg('Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.'),
   'server/backups': msg('Copies of the whole server, where they go, and how to restore one.'),
   'appearance/layout': msg('The sidebar you navigate with, and how a task opens.'),
   'server/defaults': msg('What every account starts with: the map provider and what a click on a task does.'),

@@ -139,11 +139,11 @@ export function screens(ids, base) {
     ...[
       ['account', 'Account'], ['appearance', 'Appearance'],
       ['general', 'General'], ['language', 'Language and region'], ['notifications', 'Notifications'], ['capture', 'Capture'],
-      ['integrations', 'Integrations'], ['data', 'Data'],
+      ['ai', 'AI'], ['integrations', 'Integrations'], ['data', 'Data'],
       ['people', 'People'], ['server', 'Server'],
       ['account/profile', 'Profile', START_GUIDE_OVERLAYS], ['account/security', 'Security'], ['appearance/theme', 'Theme and density'], ['general/focus', 'Focus timer'],
       ['capture/voice', 'Voice capture', ['voice-consent']],
-      ['integrations/webhooks', 'Webhooks'], ['ai/mcp', 'Connected apps'],
+      ['integrations/webhooks', 'Webhooks'], ['integrations/tokens', 'API tokens'], ['ai/apps', 'AI apps'], ['ai/agents', 'Agent accounts'], ['ai/assistant', 'Assistant'],
       ['people/users', 'Users and invitations', ['delete-user']], ['server/backups', 'Backups'], ['server/audit', 'Audit log'], ['server/branding', 'Branding'],
     ].map(([id, title, overlays]) => ({ name: `settings-${id.replace('/', '-')}`, path: `/settings/${id}`, ready: heading(sectionTitle(id, title)), ...(overlays ? { overlays } : {}), ...(CROWDED.has(id) ? { crowded: true } : {}) })),
     // A legacy address opens the page that holds its content (settings-navigation "Legacy settings addresses").
