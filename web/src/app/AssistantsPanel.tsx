@@ -155,7 +155,7 @@ export function AssistantsView(p: AssistantsViewProps) {
   const [connectOpen, setConnectOpen] = useState(false)
   const endpoint = p.status?.endpoint ?? ''
   return (
-    <>
+    <div className="space-y-6">
     <SettingsSection {...cardCopy('assistants')} testId="assistants-panel">
       {!p.connected && <Notice>{noticeCopy('assistants', 'offline')}</Notice>}
       {p.status === null ? (
@@ -194,7 +194,7 @@ export function AssistantsView(p: AssistantsViewProps) {
           {p.status.enabled && p.oauthClients?.(disabled)}
         </SettingsSection>
       )}
-    </>
+    </div>
   )
 }
 
@@ -252,7 +252,6 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
   })
 
   return (
-    <div className="space-y-6">
       <AssistantsView
         isOwner={isOwner} encrypted={encryption.enabled} connected={connected} status={status} access={access} busy={busy} error={error}
         secret={secret} secretScope={secretScope} copied={copied ? target as CopyTarget : null}
@@ -281,6 +280,5 @@ export function AssistantsPanel({ isOwner, onTokenCreated }: { isOwner: boolean;
           resetCopied()
         }}
       />
-    </div>
   )
 }
