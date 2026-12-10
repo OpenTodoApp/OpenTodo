@@ -1,1 +1,0 @@
-- On phones, section and board add buttons open the Add task sheet with the originating project and section; desktop inline entry stays available.
