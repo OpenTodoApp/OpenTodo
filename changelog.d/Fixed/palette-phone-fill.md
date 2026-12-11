@@ -1,1 +1,0 @@
-- **Search on a phone fills the screen.** The list of results and commands reaches the bottom of the sheet instead of stopping two thirds of the way down, and stays above the keyboard when it is open.

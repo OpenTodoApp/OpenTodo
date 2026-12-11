@@ -28,21 +28,21 @@ Tool names, their arguments and the fields of their results are part of the v1 s
 
 ## 1. Enable it (owner)
 
-**Settings → AI → Connected apps → Allow AI assistants**. The change applies at once, without a restart, and is recorded in the audit log as `settings.changed` (`mcp.enabled`).
+**Settings → AI → AI apps → AI apps may connect**. The change applies at once, without a restart, and is recorded in the audit log as `settings.changed` (`mcp.enabled`).
 
 For deployments managed as code, the optional `OPENTODO_MCP=true` presets the toggle on the **first** start. After that the value in Settings wins, so the owner can still turn it off. Members see the status in the same section but no switch.
 
 ## 2. Create a read-only token
 
-In **Settings → AI → Connected apps**, step **Token**, keep **Read only** and choose **Create token**, or in **Settings → AI → API tokens** pick the **Read only** scope. Copy the token: it is shown once. A read-only token is refused on every route that writes (see [API → Authentication](api.md#authentication)), so even if it leaks from an assistant's configuration it cannot change your data. Revoke it in **Settings → AI → API tokens** at any time, from the token's **⋯** menu.
+In **Settings → AI → AI apps**, step **Token**, keep **Read only** and choose **Create token**, or in **Settings → Integrations → API tokens** pick the **Read only** scope. Copy the token: it is shown once. A read-only token is refused on every route that writes (see [API → Authentication](api.md#authentication)), so even if it leaks from an assistant's configuration it cannot change your data. Revoke it in **Settings → Integrations → API tokens** at any time, from the token's **⋯** menu.
 
 Full-access tokens also work with `/mcp`, but only with the read tools: they never get write tools, so a full token pasted into an assistant long ago does not gain write power when someone turns assistant changes on. There is no reason to give one to an assistant.
 
-An app that signs in with OAuth instead of taking a pasted token — Google Gemini's Connected apps, ChatGPT and claude.ai are such apps — connects that way. **Settings → AI → Connected apps → Apps that sign in with OAuth** registers a client and shows its id and secret once; see [OAuth clients](mcp-oauth.md).
+An app that signs in with OAuth instead of taking a pasted token — Google Gemini's Connected apps, ChatGPT and claude.ai are such apps — connects that way. **Settings → AI → AI apps → Apps that sign in with OAuth** registers a client and shows its id and secret once; see [OAuth clients](mcp-oauth.md).
 
 ### A token for some workspaces
 
-To keep an assistant to your work, limit its token to chosen workspaces: in Settings → AI → API tokens → **New token**, choose **Workspaces: Only these** (shown when you have two or more), or `ot token create --limit-to Work`, or `POST /api/v1/tokens` with `"workspaces": ["<id>"]` (see [the API](api.md#token-scopes)). With such a token, every tool and resource sees and changes only those workspaces, `list_workspaces` lists only them, new tasks without a project land in the first of them, and the tools over the whole account (frames, slots, objectives, free time, calendar events, routines, blocks, today's focus) answer `token_restricted`. An app you connect with OAuth (Gemini, for example) asks on its consent page: **All workspaces** or **Only these**. Its access tokens, also after a refresh, follow that choice; to change it, connect the app again.
+To keep an assistant to your work, limit its token to chosen workspaces: in Settings → Integrations → API tokens → **New token**, choose **Workspaces: Only these** (shown when you have two or more), or `ot token create --limit-to Work`, or `POST /api/v1/tokens` with `"workspaces": ["<id>"]` (see [the API](api.md#token-scopes)). With such a token, every tool and resource sees and changes only those workspaces, `list_workspaces` lists only them, new tasks without a project land in the first of them, and the tools over the whole account (frames, slots, objectives, free time, calendar events, routines, blocks, today's focus) answer `token_restricted`. An app you connect with OAuth (Gemini, for example) asks on its consent page: **All workspaces** or **Only these**. Its access tokens, also after a refresh, follow that choice; to change it, connect the app again.
 
 ## 3. Connect an assistant
 
@@ -199,9 +199,9 @@ Errors: a missing or malformed argument (for example `priority: 7`) is a JSON-RP
 
 Write tools are offered only when **all three** of these hold, and they are checked again on every request:
 
-1. **The owner allows it.** Settings → AI → Connected apps → **Assistants may make changes** (owner only, off by default; `PUT /api/v1/settings/mcp` with `{"writes_enabled": true}`). The optional `OPENTODO_MCP_WRITES=true` presets it on the first start only, like `OPENTODO_MCP`.
-2. **You allow it for your account.** Settings → AI → Connected apps → **Changes to my tasks** (off by default; `PUT /api/v1/me/agent-access`). Only you can change it, signed in or with a full-access token; no assistant token can. Turning it off stops all your assistants from making changes at once, without revoking their tokens.
-3. **The assistant uses an `agent` token.** Once both switches are on, step **Token** of Settings → AI → Connected apps offers **Can make changes**; choose it, then **Create token** (or pick the **Assistant** scope in Settings → AI → API tokens, or run `ot token create desk-assistant --scope agent`). Read-only and full-access tokens never get write tools.
+1. **The owner allows it.** Settings → AI → AI apps → **AI may change tasks** (owner only, off by default; `PUT /api/v1/settings/mcp` with `{"writes_enabled": true}`). The optional `OPENTODO_MCP_WRITES=true` presets it on the first start only, like `OPENTODO_MCP`.
+2. **You allow it for your account.** Settings → AI → AI apps → **Let AI apps and agents change my tasks** (off by default; `PUT /api/v1/me/agent-access`). Only you can change it, signed in or with a full-access token; no assistant token can. Turning it off stops all your assistants from making changes at once, without revoking their tokens.
+3. **The assistant uses an `agent` token.** Once both switches are on, step **Token** of Settings → AI → AI apps offers **Can make changes**; choose it, then **Create token** (or pick the **Assistant** scope in Settings → Integrations → API tokens, or run `ot token create desk-assistant --scope agent`). Read-only and full-access tokens never get write tools.
 
 An `agent` token reads like a read-only token. It can make changes through the write tools below, and through the same tools behind a short list of REST routes (create and edit tasks, projects, sections, labels, comments, reminders and time entries) that the [`ot` command-line client](cli.md#using-ot-from-an-agent) uses; see [agent tokens in the API](api.md#agent-tokens). Every other REST route that writes refuses it, including `/api/v1/sync`, `/api/v1/tokens`, every settings route and your own switch: it cannot mint tokens, raise its own permissions, change settings, sharing or members, or submit raw operations.
 
@@ -335,7 +335,7 @@ It refuses to start, without prompting, when the key isn't stored (`ot encryptio
 
 #### Cloud connectors through your device
 
-A remote assistant (a cloud connector such as Claude.ai) talks to your server, not to your computer. To let it work on encrypted content, turn on **Settings → AI → Connected apps → Answer AI connectors here** on an unlocked device (the web app or the installed app, after confirming your password). While that device is online, the server sends it, sealed for that device only, the values a tool call needs: it decrypts what the result shows and encrypts what a write adds, with the account key that never leaves it. Every tool then works as for an unencrypted account, through the same switches, limits and audit.
+A remote assistant (a cloud connector such as Claude.ai) talks to your server, not to your computer. To let it work on encrypted content, turn on **Settings → AI → AI apps → Answer AI connectors here** on an unlocked device (the web app or the installed app, after confirming your password). While that device is online, the server sends it, sealed for that device only, the values a tool call needs: it decrypts what the result shows and encrypts what a write adds, with the account key that never leaves it. Every tool then works as for an unencrypted account, through the same switches, limits and audit.
 
 > **What this means.** The server never gets your key and keeps nothing it relays, but the text an assistant asks for passes through your server's memory on its way to the assistant, because the connector reads results from the server. Turn it on only for a server you run or trust. The device decrypts at most 5,000 values an hour and 20,000 a day, whatever the server asks, lists recent requests (without their text) and shows a key in the sidebar while it answers, naming the connector and the tool ("Answering Claude.ai: list_tasks"). **Confirm changes first** shows every change on the device before anything is written. **Confirm reads first** shows every read before the device sends anything: the connector, the tool, the call's arguments and the text it would send, with **Allow** and **Decline**. Your server names each request's call; the device cannot check that an assistant really made it, so these show requests you did not cause rather than prevent them. With **Confirm reads first** on, an assistant waits for your tap on every read, and gets `declined_on_device` if 20 seconds pass.
 
@@ -368,7 +368,7 @@ What remains possible: an injected instruction could make your assistant resched
 - Prefer clients that ask before calling tools marked destructive, and read what they propose before confirming bulk changes.
 - Be careful with assistants that also read untrusted sources (web pages, inboxes) in the same conversation.
 - Give each assistant its own token so history and the audit log tell them apart, and revoke a token you no longer use.
-- If something looks wrong, switch off **Changes to my tasks** (immediate), then review the audit log and history.
+- If something looks wrong, switch off **Let AI apps and agents change my tasks** (immediate), then review the audit log and history.
 
 ### Try it by hand
 
@@ -420,7 +420,7 @@ Some assistants can show part of an app inside their answer through the [MCP App
 
 **What the assistant reads.** The answer the assistant reads says only which block it showed and how many items it holds. The titles and dates go to the block, the same text the read tools already return to that token. Projects kept away from assistants are never shown, and an unknown id is left out like one that is kept away.
 
-**Ticking a task.** With an `agent` token, and with the owner's **Assistants may make changes** and your own **Changes to my tasks** both on ([Letting an assistant make changes](#letting-an-assistant-make-changes)), a block's tasks have a checkbox. Ticking one calls `complete_tasks` through the assistant's app, and unticking calls `reopen_tasks`. Your assistant may ask you first. The change is recorded and undoable like any other assistant change. Otherwise the block is read-only.
+**Ticking a task.** With an `agent` token, and with the owner's **AI may change tasks** and your own **Let AI apps and agents change my tasks** both on ([Letting an assistant make changes](#letting-an-assistant-make-changes)), a block's tasks have a checkbox. Ticking one calls `complete_tasks` through the assistant's app, and unticking calls `reopen_tasks`. Your assistant may ask you first. The change is recorded and undoable like any other assistant change. Otherwise the block is read-only.
 
 **Privacy and safety of the block.** The block's page is fixed: it is the same for everyone and holds none of your content. The assistant's app draws it in a sandboxed frame and hands it your tasks. The page makes no network request: it has its own Content-Security-Policy, which allows only its one script and one style and no connections. It shows every title as text, never as markup. Its colours are OpenTodo's light and dark themes, matching the assistant's own theme.
 
@@ -450,12 +450,13 @@ The server holds no key. For an account with [end-to-end encryption](e2ee.md), e
 - **Batches**: JSON-RPC batches are only part of protocol revision 2025-03-26 (requests without an `MCP-Protocol-Version` header count as that revision). Under 2025-06-18 or later a batch is refused with `-32600` (HTTP 400). Otherwise a batch holds at most 20 messages, and once its replies reach 4 MB the remaining requests are not run and get `-32603`; send them on their own.
 - **Logging**: tool calls are logged at debug level with the JSON-RPC method and duration only, never with arguments or results. Write calls of `agent` tokens are also recorded in the audit log as `agent.write`, without content.
 - **Network**: the MCP server makes no outbound requests. A reverse proxy in front of OpenTodo should not log `Authorization` headers.
-- **Disable**: turn the endpoint or assistant changes off in Settings (immediate), switch off your own **Changes to my tasks**, or revoke the assistant's token.
+- **Disable**: turn the endpoint or assistant changes off in Settings (immediate), switch off your own **Let AI apps and agents change my tasks**, or revoke the assistant's token.
 
 ## Agent accounts
 
-You can create dedicated, non-interactive **agent accounts** (for example, *Chore manager* or *Email assistant*) in **Settings → AI assistants** or through `/api/v1/agents`. Each agent account is owned by one human user, has no password or browser login, and authenticates only with `agent`-scoped API tokens minted by its owner (`/api/v1/agents/{id}/tokens`).
+You can create dedicated, non-interactive **agent accounts** (for example, *Chore manager* or *Email assistant*) in **Settings → AI → Agent accounts** (**New agent** asks for a name, the projects it works in, then shows its first token) or through `/api/v1/agents`. Each agent account is owned by one human user, has no password or browser login, and authenticates only with `agent`-scoped API tokens minted by its owner (`/api/v1/agents/{id}/tokens`).
 
 - **Membership & assignment**: an agent account can be added to workspaces and shared projects as a `member` (never `admin` or `owner`), so tasks can be assigned to it and its comments and edits appear under its own name.
 - **Capability ceiling**: an agent account can only read and write tasks and comments in shared projects it belongs to (respecting the owner's and your own write switches and **Keep away from AI assistants**). It cannot create projects or workspaces, change membership, or access settings or credentials.
+- **When its owner is deactivated**: the agent account is disabled and its tokens are deleted with the owner's; reactivating the owner leaves it disabled until they turn it back on.
 - **Hosted limits**: active agent accounts count toward a hosted tenant's member limit; disabling an agent account immediately revokes its tokens and frees the seat. Self-hosted servers have no member limit.

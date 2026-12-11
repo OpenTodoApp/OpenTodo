@@ -10,6 +10,7 @@ The AI settings are spread over two sections. The in-app assistant, the MCP endp
 - **Integrations** keeps **Calendars**, **Issues**, **Webhooks** and **Links to other apps**.
 - Opening an agent account shows its tokens and agent-to-agent setup in a side drawer (`Dialog` with `placement="side"`) instead of a box that expands inside the list.
 - Old addresses redirect in place: `integrations/assistant`, `integrations/mcp` and `integrations/tokens` open the matching `ai/` page, and `ai` opens `ai/assistant`. The `ai` anchor on the assistant page stays.
+- Revised by `ai-settings-clarity` before release: the section opens an overview, has four pages (Assistant with this device's switches, AI apps, Agent accounts, Routines and memory), and API tokens stay under Integrations. The spec delta states the revised list.
 - Search, the command palette, the assistant's "set it up" link and the page leads follow the move. The in-app help still names the same screens.
 
 ## Out of scope

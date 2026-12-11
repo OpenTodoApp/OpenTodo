@@ -300,8 +300,8 @@ func authStatus(a *App, ctx context.Context, g *globalFlags, args []string) erro
 		state := "allowed (both assistant switches are on)"
 		if !*cred.WritesAllowed {
 			state = "not allowed: " + map[string]string{
-				"writes_disabled_by_owner": "the server owner has not allowed AI assistants to make changes",
-				"writes_disabled_by_user":  "\"Allow AI assistants to make changes\" is off in Settings → Integrations → AI assistants",
+				"writes_disabled_by_owner": "the server owner has not allowed AI apps and agents to change tasks (Settings → AI → AI apps)",
+				"writes_disabled_by_user":  "\"Let AI apps and agents change my tasks\" is off in Settings → AI → AI apps",
 			}[cred.WritesDenied]
 		}
 		fmt.Fprintf(a.Stdout, "Writes:   %s\n", state)

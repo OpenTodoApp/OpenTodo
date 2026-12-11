@@ -169,8 +169,11 @@ export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
   'account/activity': 'account/security',
   'account/encryption': 'account/security',
   'integrations/assistant': 'ai/assistant',
-  'integrations/mcp': 'ai/mcp',
-  'integrations/tokens': 'ai/tokens',
+  // ai-settings-clarity D2: four AI pages; tokens back under Integrations, this device's rows on the Assistant page.
+  'integrations/mcp': 'ai/apps',
+  'ai/mcp': 'ai/apps',
+  'ai/device': 'ai/assistant#assistant-device',
+  'ai/tokens': 'integrations/tokens',
 }
 
 function isSettingsSection(s: string | undefined): s is SettingsSectionId {
@@ -223,7 +226,11 @@ export function parseRoute(pathname: string): Route {
       // A sub-page id is checked against the section table by the Settings screen (settings-subpages).
       // General → Features became its own section (settings-features-section D4).
       if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features' }
-      if (parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) { const [s, p] = LEGACY_SUBPAGES[`${parts[1]}/${parts[2]}`].split('/'); return { view: 'settings', section: s as SettingsSectionId, page: p } }
+      if (parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) {
+        const [target, anchor] = LEGACY_SUBPAGES[`${parts[1]}/${parts[2]}`].split('#')
+        const [s, p] = target.split('/')
+        return { view: 'settings', section: s as SettingsSectionId, page: p, ...(anchor ? { anchor } : {}) }
+      }
       if (!isSettingsSection(parts[1])) return { view: 'settings' }
       if (parts[1] === 'appearance' && parts[2] === 'themes' && parts[3] && /^[a-z0-9-]{1,64}$/.test(parts[3])) return { view: 'theme-editor', id: parts[3] }
       return parts[2] && /^[a-z][a-z-]*$/.test(parts[2]) ? { view: 'settings', section: parts[1], page: parts[2] } : { view: 'settings', section: parts[1] }

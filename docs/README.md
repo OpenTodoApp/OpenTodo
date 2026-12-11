@@ -103,7 +103,8 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Settings: You](settings-you.md) | The Account and Appearance sections of Settings, your profile, session, password, two-factor authentication, passkeys, encryption, and the mode, theme, density and sidebar. |
 | &nbsp;&nbsp;↳ [Your own accent colour](custom-accent.md) | A custom accent from a swatch or a hex code, kept readable in light and dark and away from the red of errors. |
 | &nbsp;&nbsp;↳ [Settings: App](settings-app.md) | The General, Notifications and Capture sections of Settings, the start view, date and time formats, the calendar grid, keyboard options, quick add, voice and email to task. |
-| &nbsp;&nbsp;↳ [Settings: Data](settings-data.md) | The Integrations and Data sections of Settings, CalDAV, calendar feeds, webhooks, API tokens, the assistant and MCP, export, import, attachments and archived projects. |
+| &nbsp;&nbsp;↳ [Settings: AI](settings-ai.md) | The AI section of Settings: the assistant, AI apps, agent accounts, routines and memory, and what AI may do. |
+| &nbsp;&nbsp;↳ [Settings: Data](settings-data.md) | The Integrations and Data sections of Settings, CalDAV, calendar feeds, webhooks, API tokens, export, import, attachments and archived projects. |
 | &nbsp;&nbsp;↳ [Settings: Server](settings-server.md) | The People and Server sections of Settings, for the owner and admins. Users, invitations, the two-factor policy, single sign-on, backups, attachment limits and the audit log. |
 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the usual hiccups, from a task that seems to be missing to reminders that don't arrive, and answers to common questions. |
 | &nbsp;&nbsp;↳ [Sync, sign-in and sharing problems](troubleshooting-sync.md) | What to check when a task seems to be missing, a change doesn't reach your other device, you can't sign in, or a shared project won't let you in. |

@@ -689,7 +689,7 @@
   "A token is shown once, when you create it.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "A token lets a script, the ot command or an AI assistant use your tasks without your password. You can revoke it any time.": [
+  "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": [
     "web/src/app/TokensSection.tsx"
   ],
   "A token with read access to issues (classic: the repo scope). It is never shown again.": [
@@ -716,9 +716,6 @@
   "A year of done tasks": [
     "web/src/app/review/StatsView.tsx"
   ],
-  "A2A delegation": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "A2A delegation is not enabled on this server.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -738,6 +735,9 @@
   "AI agent task ended": [
     "web/src/app/auditFormat.ts"
   ],
+  "AI app": [
+    "web/src/app/TokensSection.tsx"
+  ],
   "AI app connected": [
     "web/src/app/auditFormat.ts"
   ],
@@ -753,6 +753,21 @@
   "AI app sign-in client deleted": [
     "web/src/app/auditFormat.ts"
   ],
+  "AI app, can make changes": [
+    "web/src/lib/assistants.ts"
+  ],
+  "AI apps": [
+    "web/src/app/settingsSections.ts",
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "AI apps and agents can only read, whatever people choose.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "AI apps may connect": [
+    "web/src/app/AiAccessLine.tsx",
+    "web/src/app/AssistantsPanel.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "AI assistant": [
     "web/src/lib/history.ts"
   ],
@@ -760,15 +775,18 @@
     "web/src/app/auditFormat.ts"
   ],
   "AI assistants": [
-    "web/src/app/AgentAccessRow.tsx",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/app/AgentAccessRow.tsx"
   ],
   "AI assistants (MCP)": [
     "web/src/app/auditFormat.ts"
   ],
   "AI assistants may make changes": [
-    "web/src/app/AssistantsPanel.tsx",
     "web/src/app/auditFormat.ts"
+  ],
+  "AI may change tasks": [
+    "web/src/app/AiAccessLine.tsx",
+    "web/src/app/AssistantsPanel.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "AI results": [
     "web/src/app/routines/AISettings.tsx"
@@ -1153,13 +1171,15 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to {sectionName}": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/Sections.tsx"
   ],
   "Add a task to {sectionName}…": [
     "web/src/app/Sections.tsx"
   ],
   "Add a task to {title}": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/Sections.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "Add a task with a date": [
     "web/src/app/help/HelpView.tsx"
@@ -1253,7 +1273,7 @@
   "Add here": [
     "web/src/app/calendar/addHere.tsx"
   ],
-  "Add it to your assistant": [
+  "Add it to your app": [
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Add labels": [
@@ -1353,9 +1373,6 @@
   ],
   "Add tasks to": [
     "web/src/app/IssueEditor.tsx"
-  ],
-  "Add the agent from a shared project’s sharing settings, just like a person.": [
-    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Add the first step: what should happen?": [
     "web/src/app/routines/RoutineEditor.tsx"
@@ -1594,6 +1611,10 @@
   "Agent token": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
+  "Agents may forward tasks": [
+    "web/src/app/AgentAccountsSection.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "All": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/SidebarProjects.tsx",
@@ -1698,30 +1719,12 @@
     "web/src/app/palette/registry.ts",
     "web/src/app/shellExactNotice.ts"
   ],
-  "Allow A2A delegation": [
-    "web/src/lib/settingsCopy.ts"
-  ],
-  "Allow A2A delegation on this server": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "Allow AI assistants": [
-    "web/src/lib/settingsCopy.ts"
-  ],
-  "Allow AI assistants (MCP endpoint)": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
   "Allow AI assistants in “{project}”?": [
     "web/src/app/AgentAccessRow.tsx",
     "web/src/app/palette/registry.ts"
   ],
   "Allow AI assistants to make changes": [
     "web/src/app/auditFormat.ts"
-  ],
-  "Allow AI assistants to make changes to my tasks": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
-  "Allow access": [
-    "web/src/app/AssistantsPanel.tsx"
   ],
   "Allow attachments": [
     "web/src/app/AttachmentSettingsPanel.tsx",
@@ -1855,7 +1858,7 @@
   "Amount per day": [
     "web/src/app/habits/HabitForm.tsx"
   ],
-  "An AI assistant changes tasks only through its tools, while you and the owner allow it.": [
+  "An AI app or agent changes tasks only through its tools, while you and the server owner allow it.": [
     "web/src/app/TokensSection.tsx"
   ],
   "An AI assistant ran it": [
@@ -1869,6 +1872,9 @@
   ],
   "An AI step that would use more today does not run. Default {n}.": [
     "web/src/app/routines/AISettings.tsx"
+  ],
+  "An AI with its own account: it works in the projects you choose and takes the tasks you assign it.": [
+    "web/src/app/SettingsView.tsx"
   ],
   "An OpenTodo export, a CSV file or another app’s JSON export; open it with {kbd}.": [
     "web/src/lib/settingsCopy.ts"
@@ -1888,8 +1894,8 @@
   "An admin token can turn off two-factor authentication, create more tokens and app passwords, manage accounts and change single sign-on and other secret settings, without your password or a code. Create one only for a script that needs it, keep it like a password and revoke it when you are done.": [
     "web/src/app/TokensSection.tsx"
   ],
-  "An agent account is a separate identity for an AI bot — like a teammate you can invite to a shared project and assign tasks to. It only sees projects it is invited to, and every change carries its name.": [
-    "web/src/app/AgentAccountsSection.tsx"
+  "An agent account can pass the tasks assigned to it on to a remote agent.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "An answer written by AI from your instruction": [
     "web/src/lib/rules/sentence.ts"
@@ -2054,6 +2060,7 @@
     "web/src/lib/method/groups.ts"
   ],
   "App": [
+    "web/src/app/AssistantsPanel.tsx",
     "web/src/app/OAuthClients.tsx",
     "web/src/app/settingsSections.ts"
   ],
@@ -2129,7 +2136,7 @@
   "Apply without asking was turned off because an AI assistant changed this routine": [
     "web/src/lib/rules/ai.ts"
   ],
-  "Apps such as Claude that read and change your tasks through MCP, and what the server lets them do.": [
+  "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": [
     "web/src/app/SettingsView.tsx"
   ],
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": [
@@ -2299,9 +2306,6 @@
   "Assign task": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
-  "Assign tasks": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Assign the selected task, or the ticked tasks (type to find a member, Enter assigns)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -2372,9 +2376,7 @@
     "web/src/lib/rules/proposal.ts"
   ],
   "Assistant": [
-    "web/src/app/AssistantsPanel.tsx",
     "web/src/app/SidebarFooter.tsx",
-    "web/src/app/TokensSection.tsx",
     "web/src/app/assistant/AskEntry.tsx",
     "web/src/app/assistant/AssistantPage.tsx",
     "web/src/app/assistant/AssistantPanel.tsx",
@@ -2391,12 +2393,6 @@
   ],
   "Assistant: {summary}": [
     "web/src/app/assistant/useAssistantConversation.ts"
-  ],
-  "Assistants can only read, whatever people choose.": [
-    "web/src/lib/settingsCopy.ts"
-  ],
-  "Assistants may make changes": [
-    "web/src/lib/settingsCopy.ts"
   ],
   "Assistants may not edit this connection’s events.": [
     "web/src/lib/i18n/errors.ts"
@@ -2782,6 +2778,7 @@
   ],
   "Board": [
     "web/src/app/PublicLinksSection.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -2943,6 +2940,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/settingsCopy.ts",
@@ -2963,7 +2961,7 @@
   "Calendar apps (CalDAV)": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks and links to other apps": [
+  "Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks, links to other apps and API tokens": [
     "web/src/app/settingsSections.ts"
   ],
   "Calendar apps refresh subscriptions on their own schedule, from every few minutes to once a day.": [
@@ -3064,6 +3062,7 @@
     "web/src/lib/push.ts"
   ],
   "Cancel": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AppLinkConfirm.tsx",
     "web/src/app/AppSignIn.tsx",
     "web/src/app/CaldavPanel.tsx",
@@ -3339,6 +3338,9 @@
   "Chart step 5": [
     "web/src/app/themes/tokenNames.ts"
   ],
+  "Chat with AI inside OpenTodo": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Check": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
@@ -3382,6 +3384,7 @@
     "web/src/lib/filter/evaluate.ts"
   ],
   "Checked in": [
+    "web/src/lib/habitActions.ts",
     "web/src/lib/occurrenceActions.ts"
   ],
   "Checked {ago}": [
@@ -3817,6 +3820,7 @@
   ],
   "Collapse subtasks": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/phone/components/PhoneRow.tsx"
   ],
   "Collapse {name}": [
@@ -4093,6 +4097,7 @@
     "web/src/app/views/FilterChips.tsx"
   ],
   "Configuration": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Configure": [
@@ -4172,13 +4177,13 @@
   "Connect a CalDAV calendar": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
-  "Connect a client": [
+  "Connect an AI app": [
     "web/src/app/AssistantsPanel.tsx"
   ],
-  "Connect a client…": [
+  "Connect an app": [
     "web/src/app/AssistantsPanel.tsx"
   ],
-  "Connect an AI assistant": [
+  "Connect an app…": [
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Connect issues": [
@@ -4200,9 +4205,6 @@
   ],
   "Connected": [
     "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "Connected apps": [
-    "web/src/app/settingsSections.ts"
   ],
   "Connecting…": [
     "web/src/app/RelaySettings.tsx",
@@ -4235,6 +4237,7 @@
     "web/src/app/assistant/AssistantComposer.tsx"
   ],
   "Continue": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/ReauthDialog.tsx",
@@ -4268,6 +4271,7 @@
     "web/src/app/locations/PlacesView.tsx"
   ],
   "Copied": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx",
     "web/src/app/CodeBlock.tsx",
     "web/src/app/EncryptionPanel.tsx",
@@ -4323,6 +4327,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Copy configuration": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Copy diagnostics": [
@@ -4469,12 +4474,6 @@
     "web/src/app/WorkspaceGroups.tsx",
     "web/src/app/templates/TemplateLibrary.tsx"
   ],
-  "Create & get a token": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "Create a dedicated identity for an AI agent so you can assign tasks to it in shared projects, mint scoped tokens, or delegate work via A2A.": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Create a link…": [
     "web/src/app/InviteLinksSection.tsx"
   ],
@@ -4509,18 +4508,12 @@
     "web/src/app/AuthScreen.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx"
   ],
-  "Create agent": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Create an account": [
     "web/src/app/ProjectInviteScreen.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx"
   ],
   "Create an account to join {name}": [
     "web/src/app/WorkspaceInviteScreen.tsx"
-  ],
-  "Create an agent below, then open Manage to mint an API token or link an A2A agent.": [
-    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Create an app-specific password at your provider. It is stored on your server and never shown again.": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -5057,9 +5050,6 @@
   "Decrypted on this device, for reading or a spreadsheet.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Dedicated identities for AI agents you can assign tasks to in shared projects.": [
-    "web/src/lib/settingsCopy.ts"
-  ],
   "Deep": [
     "web/src/app/routines/words.tsx",
     "web/src/lib/energy.ts"
@@ -5561,6 +5551,7 @@
     "web/src/app/completed/CompletedBar.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/views/DisplayPanel.tsx"
   ],
@@ -6498,7 +6489,7 @@
   "Every 2 weeks": [
     "web/src/lib/reviewCadence.ts"
   ],
-  "Every account can connect an assistant with its own token.": [
+  "Every account can connect an app with its own token.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Every action has a shortcut; press ? to list them.": [
@@ -6759,6 +6750,7 @@
   ],
   "Expand subtasks": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/phone/components/PhoneRow.tsx"
   ],
   "Expand {name}": [
@@ -6875,9 +6867,6 @@
   ],
   "Extend the ticked range up": [
     "web/src/lib/shortcuts.ts"
-  ],
-  "External AI apps like Claude, Cursor or ChatGPT connect to your own tasks through MCP — separate from the assistant built into OpenTodo.": [
-    "web/src/app/AssistantsPanel.tsx"
   ],
   "Eyes": [
     "web/src/app/task-detail/ReactionBar.tsx"
@@ -7403,6 +7392,8 @@
     "web/src/app/FieldsDialog.tsx"
   ],
   "For everyone on this server": [
+    "web/src/app/AgentAccountsSection.tsx",
+    "web/src/app/AssistantsPanel.tsx",
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "For example 30m, 1h or 1h30": [
@@ -7478,9 +7469,6 @@
   ],
   "Forms": [
     "web/src/app/desk/DeskDialog.tsx"
-  ],
-  "Forward assigned tasks to a remote A2A agent.": [
-    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
     "web/src/lib/boardTemplates.ts"
@@ -7686,6 +7674,10 @@
   "GitHub’s public service.": [
     "web/src/app/IssueEditor.tsx"
   ],
+  "Give an AI its own account to assign tasks to": [
+    "web/src/app/settingsSections.ts",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Give back the slot": [
     "web/src/app/task-list/slotActions.ts"
   ],
@@ -7694,6 +7686,9 @@
   ],
   "Give every item one home: a project, a date, Waiting or Someday.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Give your agent the endpoint and the token:": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Go to All projects: every project with its health, find a project, archived projects": [
     "web/src/lib/shortcuts.ts"
@@ -8116,6 +8111,9 @@
   "Habits, Goals, Time sectors, Billing and other optional features": [
     "web/src/app/settingsSections.ts"
   ],
+  "Hand tasks to another service": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Haptic feedback": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -8334,12 +8332,6 @@
   "How a task opens from a list, on all your devices.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "How agent accounts work": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "How connected apps work": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
   "How dates and times look and where weeks start, on all your devices.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -8387,9 +8379,6 @@
   ],
   "How quick add reads what you type, on this device.": [
     "web/src/lib/settingsCopy.ts"
-  ],
-  "How the assistant behaves on this device, and clearing its conversations here.": [
-    "web/src/app/SettingsView.tsx"
   ],
   "How to connect a calendar app": [
     "web/src/app/CaldavPanel.tsx"
@@ -8446,9 +8435,6 @@
   ],
   "Ideas you keep coming back to": [
     "web/src/lib/review.ts"
-  ],
-  "Identities for AI agents you can assign tasks to in shared projects.": [
-    "web/src/app/SettingsView.tsx"
   ],
   "Identity": [
     "web/src/app/SsoPanel.tsx"
@@ -8717,6 +8703,7 @@
   ],
   "In maintenance": [
     "web/src/app/ProjectHeader.tsx",
+    "web/src/app/projectLine.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
   "In quick add: write notes under the title; Enter adds the task with them": [
@@ -9013,9 +9000,6 @@
   "Invite someone with a single-use link; sign-up stays closed.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Invite to a project": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Invite with a link": [
     "web/src/app/InviteLinksSection.tsx"
   ],
@@ -9111,6 +9095,9 @@
   ],
   "It replaces the key record on the server with this device’s, as version {next}. Other devices keep working and adopt it. If this device missed a passphrase change made elsewhere, its older passphrase is the one that works again.": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "It sees nothing until it works in a project.": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "It will no longer sign you in. Your password and other passkeys keep working.": [
     "web/src/app/SecurityPanel.tsx"
@@ -9682,10 +9669,11 @@
   "Length in minutes": [
     "web/src/app/focus/FocusParts.tsx"
   ],
-  "Let agent accounts forward assigned tasks to remote A2A agents.": [
-    "web/src/lib/settingsCopy.ts"
+  "Let AI apps and agents change my tasks": [
+    "web/src/app/AiAccessLine.tsx"
   ],
-  "Let an MCP assistant read your tasks with a token; read-only by default.": [
+  "Let Claude, ChatGPT or another app use your tasks": [
+    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Let assistants edit events": [
@@ -10268,6 +10256,9 @@
   ],
   "Make {name} the owner?": [
     "web/src/app/ShareDialog.tsx"
+  ],
+  "Making its token…": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Manage": [
     "web/src/app/AgentAccountsSection.tsx"
@@ -11018,6 +11009,7 @@
     "web/src/app/ThemeRow.tsx"
   ],
   "Name": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AuthScreen.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncDialogs.tsx",
@@ -11108,6 +11100,9 @@
   "Needs outgoing email, set up by the server owner under Settings → Server.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Needs your consent": [
+    "web/src/app/settingsStatus.ts"
+  ],
   "Neither": [
     "web/src/lib/boardTemplates.ts"
   ],
@@ -11142,7 +11137,7 @@
   "New address": [
     "web/src/app/EmailInboxPanel.tsx"
   ],
-  "New agent name (e.g. Chore manager)": [
+  "New agent": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
   "New app password": [
@@ -11804,6 +11799,7 @@
     "web/src/app/ProjectsView.tsx"
   ],
   "No projects yet.": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/routines/words.tsx"
@@ -12342,6 +12338,7 @@
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Nothing": [
+    "web/src/app/AiAccessLine.tsx",
     "web/src/app/routines/StepCard.tsx"
   ],
   "Nothing changes until you apply": [
@@ -12645,7 +12642,6 @@
   ],
   "Off": [
     "web/src/app/AppBadge.tsx",
-    "web/src/app/AssistantsPanel.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
@@ -12945,7 +12941,6 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "On this server": [
-    "web/src/app/AssistantsPanel.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "On time": [
@@ -12953,12 +12948,6 @@
   ],
   "On track": [
     "web/src/app/ProjectsTable.tsx"
-  ],
-  "On, can make changes": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
-  "On, read-only": [
-    "web/src/app/AssistantsPanel.tsx"
   ],
   "On, using your own key": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -13761,6 +13750,9 @@
   "Party popper": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
+  "Pass the tasks assigned to this agent on to a remote agent (A2A).": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Passkey": [
     "web/src/app/SecurityPanel.tsx"
   ],
@@ -13866,9 +13858,6 @@
   "Pause all routines": [
     "web/src/app/routines/RoutinesView.tsx"
   ],
-  "Pause changes anytime with one switch, or revoke a token without touching other apps.": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
   "Pause reminders": [
     "web/src/app/away/AwayDialog.tsx"
   ],
@@ -13915,7 +13904,7 @@
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "People can let an assistant with a dedicated token change their tasks.": [
+  "People can let an app or agent with a dedicated token change their tasks.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": [
@@ -14364,6 +14353,7 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Process": [
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -14583,6 +14573,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Projects": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/LinkOption.tsx",
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/ProjectsView.tsx",
@@ -14689,7 +14680,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Public": [
-    "web/src/app/ProjectHeader.tsx"
+    "web/src/app/ProjectHeader.tsx",
+    "web/src/app/projectLine.ts"
   ],
   "Public link": [
     "web/src/lib/activity.ts"
@@ -14890,6 +14882,12 @@
   "Read 10 minutes": [
     "web/src/app/habits/HabitsScreen.tsx"
   ],
+  "Read and change": [
+    "web/src/app/settingsStatus.ts"
+  ],
+  "Read and change your tasks": [
+    "web/src/app/AiAccessLine.tsx"
+  ],
   "Read it as {format}": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -14897,7 +14895,8 @@
     "web/src/app/AssistantsPanel.tsx",
     "web/src/app/ConnectedApps.tsx",
     "web/src/app/OAuthClients.tsx",
-    "web/src/app/TokensSection.tsx"
+    "web/src/app/TokensSection.tsx",
+    "web/src/app/settingsStatus.ts"
   ],
   "Read the docs": [
     "web/src/app/AboutSection.tsx"
@@ -14908,8 +14907,12 @@
   "Read which data is sent to the assistant and accept it first.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Read your tasks": [
+    "web/src/app/AiAccessLine.tsx"
+  ],
   "Read-only": [
-    "web/src/app/ProjectHeader.tsx"
+    "web/src/app/ProjectHeader.tsx",
+    "web/src/app/projectLine.ts"
   ],
   "Read-only events next to your tasks in Day and Week. Paste a calendar's iCal (.ics) address.": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -16302,9 +16305,6 @@
   "Schema version": [
     "web/src/app/RestoreSection.tsx"
   ],
-  "Scoped tokens this agent uses to authenticate over MCP or the API.": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Scopes": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -17234,6 +17234,9 @@
   "Shown instead of your initials. Not end-to-end encrypted.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Shown on the tasks it takes and the changes it makes.": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "Shown on the theme card, up to 60 characters.": [
     "web/src/app/themes/templateText.ts"
   ],
@@ -17965,9 +17968,6 @@
   "Status colours: optional. A line that starts with // is derived.": [
     "web/src/app/themes/templateText.ts"
   ],
-  "Stay in control": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
   "Stays in Today": [
     "web/src/app/review/CarryOver.tsx"
   ],
@@ -18564,7 +18564,7 @@
   "Technology|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
-  "Tell the assistant your time zone: due dates are evaluated in the time zone it passes (UTC otherwise). Changes made offline on a device appear once it syncs.": [
+  "Tell the app your time zone: due dates are evaluated in the time zone it passes (UTC otherwise). Changes made offline on a device appear once it syncs.": [
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Tell us what went wrong. A hello is welcome too.": [
@@ -18814,8 +18814,17 @@
   "The address stops working at once and calendar apps stop showing your tasks.": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
+  "The agent signs in with a token. It sees only the projects above.": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
   "The answer took too long and was stopped.": [
     "web/src/lib/assistant.ts"
+  ],
+  "The app can also add and change tasks, while you allow it.": [
+    "web/src/app/AssistantsPanel.tsx"
+  ],
+  "The app can read your tasks and projects but never change them.": [
+    "web/src/app/AssistantsPanel.tsx"
   ],
   "The app could not show a notification. Allow notifications for OpenTodo in Android's settings.": [
     "web/src/app/ShellNotifications.tsx"
@@ -18831,12 +18840,6 @@
   ],
   "The archive is damaged: {detail}": [
     "web/src/lib/i18n/errors.ts"
-  ],
-  "The assistant can also add and change tasks through its tools, while you allow it.": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
-  "The assistant can read your tasks and projects but never change them.": [
-    "web/src/app/AssistantsPanel.tsx"
   ],
   "The assistant cannot read end-to-end encrypted tasks, so it is off for your account.": [
     "web/src/lib/settingsCopy.ts"
@@ -18886,6 +18889,9 @@
   "The assistant reads your tasks on this device, and they are encrypted until you unlock it with your passphrase.": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
+  "The assistant, AI apps that use your tasks, and agent accounts": [
+    "web/src/app/settingsSections.ts"
+  ],
   "The background worker that receives pushes is running.": [
     "web/src/lib/push.ts"
   ],
@@ -18906,9 +18912,6 @@
   ],
   "The browser has not been asked yet.": [
     "web/src/lib/push.ts"
-  ],
-  "The built-in assistant, AI apps connected to your tasks, agent accounts and API tokens": [
-    "web/src/app/settingsSections.ts"
   ],
   "The calendar above": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -19528,17 +19531,14 @@
   "The server owner does not allow this provider on devices.": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
-  "The server owner has enabled AI assistant access (read-only). Your assistant sees only your own projects and the shared projects you are a member of.": [
-    "web/src/app/AssistantsPanel.tsx"
+  "The server owner has not allowed changes. Ask them to turn it on.": [
+    "web/src/app/AiAccessLine.tsx"
   ],
-  "The server owner has enabled AI assistant access and allows assistants to make changes. Your assistant sees only your own projects and the shared projects you are a member of.": [
-    "web/src/app/AssistantsPanel.tsx"
+  "The server owner has not let AI apps connect. Ask them to turn it on.": [
+    "web/src/app/AiAccessLine.tsx"
   ],
-  "The server owner has not enabled A2A delegation.": [
+  "The server owner has not let agents hand tasks to other services.": [
     "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "The server owner has not enabled AI assistant access on this server, so assistants cannot connect yet.": [
-    "web/src/app/AssistantsPanel.tsx"
   ],
   "The server owner has not set up a Google client for calendar sync.": [
     "web/src/lib/i18n/errors.ts"
@@ -20063,8 +20063,8 @@
   ],
   "This device": [
     "web/src/app/RelaySettings.tsx",
+    "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/routines/RoutinesDevice.tsx",
-    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "This device does not answer AI connectors from this session.": [
@@ -20828,6 +20828,7 @@
   ],
   "Timeline": [
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/assistantBlocks.ts"
   ],
@@ -21042,6 +21043,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Token": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx",
     "web/src/app/IssueEditor.tsx"
   ],
@@ -21348,12 +21350,6 @@
   ],
   "Turn on the assistant for this server": [
     "web/src/app/assistant/AssistantSettings.tsx"
-  ],
-  "Turn on the endpoint above to connect an assistant.": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
-  "Turn on the switches below to allow read-only access, or changes you can undo.": [
-    "web/src/app/AssistantsPanel.tsx"
   ],
   "Turn on time tracking to use this": [
     "web/src/lib/rules/catalogue.ts"
@@ -22032,9 +22028,6 @@
   "Use 1 to 64 letters, digits, - or _.": [
     "web/src/app/NotificationChannelEditor.tsx"
   ],
-  "Use Connect a client… to copy the endpoint and create a dedicated token, or sign in with OAuth.": [
-    "web/src/app/AssistantsPanel.tsx"
-  ],
   "Use Invite someone to give them an account on this server.": [
     "web/src/app/UsersPanel.tsx"
   ],
@@ -22461,6 +22454,9 @@
   "Welcome! Create the owner account for this server. Only you can do this; sign-up closes afterwards unless you open it.": [
     "web/src/app/AuthScreen.tsx"
   ],
+  "What AI may do": [
+    "web/src/app/AiAccessLine.tsx"
+  ],
   "What changed in each version, in English.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -22499,8 +22495,10 @@
     "web/src/app/review/CarryOver.tsx",
     "web/src/lib/closeDay.ts"
   ],
+  "What the app may do": [
+    "web/src/app/AssistantsPanel.tsx"
+  ],
   "What the assistant may do": [
-    "web/src/app/AssistantsPanel.tsx",
     "web/src/app/OAuthClients.tsx"
   ],
   "What this device answered, without the text.": [
@@ -22575,6 +22573,9 @@
   ],
   "Where new daily notes go. Earlier ones stay where they are.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Where the agent works. Its tasks can be assigned to it there.": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Where the app opens, the briefing, and how Today fills up.": [
     "web/src/app/SettingsView.tsx"
@@ -22700,6 +22701,12 @@
   ],
   "Workout": [
     "web/src/app/habits/HabitsScreen.tsx"
+  ],
+  "Works in no project": [
+    "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Works in {projects}": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "Works like the project": [
     "web/src/app/menus/flowMenu.ts"
@@ -23086,9 +23093,6 @@
   "Your assistant": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Your bot reads and updates assigned tasks with its token, or receives them over A2A.": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Your changes are kept as a draft on this device until you save or discard them.": [
     "web/src/app/themes/ThemeEditor.tsx"
   ],
@@ -23239,6 +23243,12 @@
     "web/src/app/ReauthDialog.tsx",
     "web/src/app/ServerArchivePanel.tsx"
   ],
+  "Your server switch “AI apps may connect” is off.": [
+    "web/src/app/AiAccessLine.tsx"
+  ],
+  "Your server switch “AI may change tasks” is off.": [
+    "web/src/app/AiAccessLine.tsx"
+  ],
   "Your server’s owner added this app. It receives the answer at {host}.": [
     "web/src/app/OAuthConsent.tsx"
   ],
@@ -23247,6 +23257,9 @@
   ],
   "Your start view was deleted, so the Inbox opened instead.": [
     "web/src/app/startView.ts"
+  ],
+  "Your switch is off.": [
+    "web/src/app/AiAccessLine.tsx"
   ],
   "Your task feed URL": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -23549,9 +23562,6 @@
   "assistant changes are off on this server": [
     "web/src/app/auditFormat.ts"
   ],
-  "assistant, can make changes": [
-    "web/src/lib/assistants.ts"
-  ],
   "at due time": [
     "web/src/lib/nlp/reminders.ts"
   ],
@@ -23731,9 +23741,6 @@
   "condition, when, else, otherwise, branch": [
     "web/src/lib/rules/sentence.ts"
   ],
-  "connected apps": [
-    "web/src/app/settingsSections.ts"
-  ],
   "contains": [
     "web/src/app/routines/words.tsx"
   ],
@@ -23894,6 +23901,9 @@
   "e.g. 45m, 1h30": [
     "web/src/app/EstimateField.tsx",
     "web/src/app/review/BentoSlots.tsx"
+  ],
+  "e.g. Chore manager": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "e.g. Read 10 minutes": [
     "web/src/app/habits/HabitForm.tsx"
@@ -25404,6 +25414,7 @@
     "web/src/lib/rules/catalogue.ts"
   ],
   "token": [
+    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/TokensSection.tsx"
   ],
   "token for an assistant that can make changes": [
@@ -25700,6 +25711,9 @@
   ],
   "{added} new, {reused} already yours": [
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "{agent} works in {project}": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "{amount} of {goal}": [
     "web/src/app/habits/habitText.ts",
@@ -26239,7 +26253,8 @@
   ],
   "{n, plural, one {# member} other {# members}}": [
     "web/src/app/ProjectHeader.tsx",
-    "web/src/app/WorkspaceGroups.tsx"
+    "web/src/app/WorkspaceGroups.tsx",
+    "web/src/app/projectLine.ts"
   ],
   "{n, plural, one {# member} other {# members}} · {role}": [
     "web/src/app/WorkspacesSettings.tsx"
@@ -27176,6 +27191,7 @@
   "{n}% done": [
     "web/src/app/ProjectHeader.tsx",
     "web/src/app/ProjectsTable.tsx",
+    "web/src/app/projectLine.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "{n}-day streak": [

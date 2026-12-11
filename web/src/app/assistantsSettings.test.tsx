@@ -45,15 +45,15 @@ describe('AssistantsView', () => {
     expect(off).not.toContain('aria-checked="true"')
     expect(off).toContain('answers “not found”')
     expect(off).not.toContain('data-mcp-steps')
-    expect(off).toContain('Turn on the endpoint above to connect an assistant.')
+    expect(off).toContain('Your server switch “AI apps may connect” is off.')
     const onHtml = render({ status: { enabled: true, endpoint } })
     expect(onHtml).toContain('aria-checked="true"')
-    expect(onHtml).toContain('connect an assistant with its own token')
+    expect(onHtml).toContain('connect an app with its own token')
   })
 
   it('Three steps: Endpoint with Copy, Token with Read only preselected and Create token, then the client tabs', () => {
     const html = renderSteps({ status: { enabled: true, endpoint } })
-    expect(steps(html)).toEqual(['1 Endpoint', '2 Token', '3 Add it to your assistant'])
+    expect(steps(html)).toEqual(['1 Endpoint', '2 Token', '3 Add it to your app'])
     expect(html).toContain(endpoint)
     expect(button(html, 'Copy URL')).toBeTruthy()
     expect(radios(html)).toEqual([{ scope: 'read', attrs: expect.stringContaining('checked=""') }])
@@ -91,10 +91,10 @@ describe('AssistantsView', () => {
   it('shows members the status without a toggle, and the steps once the owner enabled it', () => {
     const html = render({ isOwner: false })
     expect(html).not.toContain('role="switch"')
-    expect(html).toContain('The server owner has not enabled AI assistant access')
+    expect(html).toContain('The server owner has not let AI apps connect')
     expect(html).not.toContain('data-mcp-steps')
     const member = render({ isOwner: false, status: { enabled: true, endpoint } })
-    expect(member).toContain('has enabled AI assistant access')
+    expect(member).toContain('data-ai-access="read"')
     expect(button(renderSteps({ isOwner: false, status: { enabled: true, endpoint } }), 'Create token')).toBeTruthy()
   })
 
@@ -127,25 +127,24 @@ describe('AssistantsView', () => {
 
 describe('AssistantsView: assistant writes (mcp-write-tools)', () => {
   it('gives the owner a second switch once the endpoint is on', () => {
-    expect(render()).not.toContain('AI assistants may make changes')
+    expect(render()).not.toContain('AI may change tasks')
     const html = render({ status: { enabled: true, writes_enabled: false, endpoint } })
-    expect(html).toContain('AI assistants may make changes')
-    expect(html).toContain('Assistants can only read')
+    expect(html).toContain('AI may change tasks')
+    expect(html).toContain('AI apps and agents can only read')
     expect(render({ status: on })).toContain('with a dedicated token change their tasks')
     // Members get no owner switches, only their own.
     const member = render({ isOwner: false, status: on })
     expect(member).not.toContain('data-mcp-owner')
-    expect(member).toContain('allows assistants to make changes')
+    expect(member).toContain('Your switch is off.')
     expect(switches(member)).toHaveLength(1)
   })
 
-  it('shows every user their own switch with what assistants can and cannot do', () => {
+  it('shows every user what AI may do and their own switch', () => {
     const html = render({ isOwner: false, status: { enabled: true, endpoint } })
-    expect(html).toContain('Changes to my tasks')
-    expect(html).toContain('Allow AI assistants to make changes to my tasks')
-    expect(html).toContain('has not allowed assistants to make changes')
-    expect(html).toContain('aria-describedby="assistant-writes-help"')
-    expect(render({ status: on, access: { allow_writes: true, owner_allows_writes: true } })).not.toContain('has not allowed assistants')
+    expect(html).toContain('What AI may do')
+    expect(html).toContain('Let AI apps and agents change my tasks')
+    expect(html).toContain('The server owner has not allowed changes')
+    expect(render({ status: on, access: { allow_writes: true, owner_allows_writes: true } })).toContain('Read and change your tasks')
   })
 
   it('offers "Can make changes" only when both switches are on; read-only stays the default', () => {

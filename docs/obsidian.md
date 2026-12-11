@@ -21,7 +21,7 @@ The plugin needs OpenTodo 0.19.1 or newer on the server and Obsidian 1.8.7 or ne
 
 ## Connect
 
-1. In OpenTodo, open **Settings → AI → API tokens**, pick **New token**, keep **Full access** and name it after the device, for example "Obsidian on my phone". The plugin writes tasks, so it needs a full token: a read-only token cannot write, and an assistant token is for AI assistants and labels its changes as theirs.
+1. In OpenTodo, open **Settings → Integrations → API tokens**, pick **New token**, keep **Full access** and name it after the device, for example "Obsidian on my phone". The plugin writes tasks, so it needs a full token: a read-only token cannot write, and an assistant token is for AI assistants and labels its changes as theirs.
 2. In Obsidian, open **Settings → OpenTodo** (under Community plugins), enter your server's address (`todo.example.com`), paste the token and pick **Connect**. The tab then shows your account, the server's version, whether the account is encrypted and how many tasks are waiting.
 
 The token stays in Obsidian's storage on this device. It is never written into the vault (the plugin's `data.json` holds only the three settings below), so a vault that Obsidian Sync, iCloud or git copies to another device arrives there unconnected: connect each device with its own token, and you can revoke one device's token without touching the others. **Disconnect** removes the token, the cached projects and labels and a remembered key from the device.

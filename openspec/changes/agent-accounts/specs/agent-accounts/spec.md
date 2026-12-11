@@ -29,6 +29,10 @@ A signed-in human user SHALL be able to create, rename, disable, reactivate, and
 - **WHEN** a human user account is deleted
 - **THEN** every agent account owned by that user is deleted in the same transaction, along with its tokens and memberships
 
+#### Scenario: Deactivating a human owner disables their agent accounts
+- **WHEN** an admin deactivates a human user who owns agent accounts
+- **THEN** in the same transaction every agent account owned by that user is disabled and its API tokens are deleted, so they are refused with 401 `unauthorized`, and no A2A delegation of those agents is sent; reactivating the owner does not re-enable them
+
 ### Requirement: Non-interactive authentication only
 An agent account SHALL NOT sign in via password, passkey, OIDC, password reset, or browser session. It SHALL authenticate exclusively through `agent`-scoped API tokens minted by its human owner.
 
@@ -66,6 +70,14 @@ An agent account SHALL be addable to workspaces and shared projects only with th
 - **WHEN** a workspace or project owner attempts to grant an agent account the `admin` or `owner` role
 - **THEN** the server refuses with 400 `invalid_input` and leaves the role unchanged
 
+#### Scenario: The owner adds their agent to a project at once
+- **WHEN** the owner of an agent account adds it by id (`POST /api/v1/projects/{id}/members` with `{userId, role}`) to a project they own or administer
+- **THEN** the agent becomes a member at once, without an invitation, and `GET /api/v1/agents/{id}/projects` lists that project with its role; anyone else who names the agent's id gets 404 `user_not_found`, in a created workspace too, even when the agent is in its directory
+
+#### Scenario: Settings shows where an agent works
+- **WHEN** the owner opens an agent account in Settings → AI → Agent accounts
+- **THEN** a new token is shown in that panel, and the panel lists the owner's projects with a switch to add or remove the agent, and says when AI apps may not make changes, with a link to Connected apps
+
 ### Requirement: Task and comment capability ceiling
 When authenticated as an agent account, MCP tools and agent REST routes SHALL allow reading and writing tasks and comments only in shared projects the agent belongs to (respecting the owner's and owner-human's write switches and `agent-project-exclusion`), and SHALL refuse project creation, project deletion, workspace creation, membership changes, and settings or credential routes.
 
@@ -93,7 +105,7 @@ On a hosted multi-tenant server with a configured member limit, active (non-disa
 - **THEN** creating agent accounts is not blocked by a member limit
 
 ### Requirement: Agent accounts settings UI
-The web app SHALL let a signed-in human user view, create, rename, disable, reactivate, and delete their agent accounts and manage each agent's tokens in Settings → AI assistants, and SHALL visually distinguish agent accounts from human accounts in member and assignee pickers.
+The web app SHALL let a signed-in human user view, create, rename, disable, reactivate, and delete their agent accounts and manage each agent's tokens and projects in Settings → AI → Agent accounts, and SHALL visually distinguish agent accounts from human accounts in member and assignee pickers.
 
 #### Scenario: Offline behavior in Settings
 - **WHEN** the user opens Settings → AI assistants while offline

@@ -36,7 +36,7 @@ Keep the base URL as the user typed it, without a trailing slash. A browser page
 
 ### 2. Get a token
 
-A user can create one in **Settings → AI → API tokens**, choose its access, and paste it into your client. That is the simplest and least fragile flow.
+A user can create one in **Settings → Integrations → API tokens**, choose its access, and paste it into your client. That is the simplest and least fragile flow.
 
 A client that only has an email and password can mint a token itself, exactly as `ot login` does ([how a non-browser client signs in](api.md#how-a-non-browser-client-signs-in)):
 
