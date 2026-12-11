@@ -209,20 +209,69 @@ const ownWorkspaceRecord = `(f.scope_id = 'project:' || f.entity_id
 		AND json_valid(f.value) AND EXISTS (SELECT 1 FROM workspace_members m
 			WHERE 'user:' || m.user_id = f.scope_id AND m.workspace_id = json_extract(f.value, '$'))))`
 
-// projectWorkspace is the workspace_id a project's owner wrote, "" for the default.
+// projectWorkspace is the workspace a project belongs to, "" for the default:
+// the workspace_id its owner wrote, or for a sub-project that has none, its
+// parent's (project-organization: a sub-project belongs to the workspace of
+// its parent; the web app writes no workspace_id on a new sub-project, #2596).
 func projectWorkspace(ctx context.Context, q querier, projectID string) (string, error) {
+	return projectWorkspaceSeen(ctx, q, projectID, map[string]bool{})
+}
+
+func projectWorkspaceSeen(ctx context.Context, q querier, projectID string, seen map[string]bool) (string, error) {
+	if projectID == "" || seen[projectID] {
+		return "", nil // the default workspace, or a cycle in synced data
+	}
+	seen[projectID] = true
 	var raw string
 	err := q.QueryRowContext(ctx, `SELECT f.value FROM scope_fields f WHERE f.entity = 'project' AND f.entity_id = ? AND f.field = 'workspace_id'
 		AND `+ownWorkspaceRecord+` ORDER BY f.scope_id LIMIT 1`, projectID).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", nil
+	if err == nil {
+		var id string
+		_ = json.Unmarshal([]byte(raw), &id)
+		return id, nil
 	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return "", err
+	}
+	return parentWorkspace(ctx, q, projectID, seen)
+}
+
+// parentWorkspace is the workspace a project with no workspace_id of its own
+// takes from its parent. Only its own record's parent_id counts: the shared
+// project's scope, or for an unshared project a personal copy that holds no
+// workspace_id (an explicit null keeps it in the default workspace) and whose
+// account belongs to the parent's workspace, as ownWorkspaceRecord asks of a
+// workspace_id. A copy written by someone who reused the id moves nothing.
+func parentWorkspace(ctx context.Context, q querier, projectID string, seen map[string]bool) (string, error) {
+	type edge struct{ scope, parent string }
+	edges, err := store.AppendRows(ctx, q, []edge{}, func(row store.Scanner) (edge, error) {
+		var e edge
+		var raw string
+		err := row.Scan(&e.scope, &raw)
+		e.parent = StringOf([]byte(raw))
+		return e, err
+	}, `SELECT f.scope_id, f.value FROM scope_fields f WHERE f.entity = 'project' AND f.entity_id = ? AND f.field = 'parent_id'
+		AND (f.scope_id = 'project:' || f.entity_id
+			OR (f.scope_id LIKE 'user:%' AND NOT EXISTS (SELECT 1 FROM project_scopes ps WHERE ps.project_id = f.entity_id)))
+		AND NOT EXISTS (SELECT 1 FROM scope_fields w WHERE w.scope_id = f.scope_id AND w.entity = 'project'
+			AND w.entity_id = f.entity_id AND w.field = 'workspace_id')
+		ORDER BY f.scope_id`, projectID)
 	if err != nil {
 		return "", err
 	}
-	var id string
-	_ = json.Unmarshal([]byte(raw), &id)
-	return id, nil
+	for _, e := range edges {
+		ws, err := projectWorkspaceSeen(ctx, q, e.parent, seen)
+		if err != nil || ws == "" {
+			return "", err
+		}
+		if e.scope == ProjectScope(projectID) {
+			return ws, nil
+		}
+		if ok, err := isWorkspaceMember(ctx, q, ws, strings.TrimPrefix(e.scope, "user:")); err != nil || ok {
+			return ws, err
+		}
+	}
+	return "", nil
 }
 
 // checkWorkspace refuses a project's workspace_id naming a workspace the author
