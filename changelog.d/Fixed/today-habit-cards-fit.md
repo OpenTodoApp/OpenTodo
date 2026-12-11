@@ -1,0 +1,1 @@
+- **Today's habit cards show their whole title and count.** On a wide list each card is now as wide as it needs, up to about 16 rem, and the cards wrap onto more rows instead of cutting every title and "1 of 4 this week" to fit an even grid ([#2682](https://github.com/OpenTodoApp/OpenTodo/issues/2682)).

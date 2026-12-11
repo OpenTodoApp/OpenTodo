@@ -4,9 +4,9 @@
 // habit kept today stays, filled and tinted, until the day ends. A card's mark is the
 // Habits screen's day mark in the habit's hue and checks in (or takes it back); the
 // rest of the card opens the habit. A wide list shows the mark beside the title and
-// its measure; a narrow one stacks the mark over the title. The cards share one row
-// on an even grid; what does not fit folds into a "+N" card that opens Habits. No
-// heading, count or fold. On the first load: no thread, no menu, no form.
+// its measure, each card as wide as it needs up to 16 rem, flowing onto more rows
+// (#2682); a narrow one stacks the mark over the title on one row of an even grid,
+// what does not fit folded into a "+N" link that opens Habits. No heading, count or fold. On the first load: no thread, no menu, no form.
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
@@ -40,21 +40,22 @@ export function stripHabits(tasks: readonly Task[], today: string): StripHabit[]
   return out.sort((a, b) => PART_ORDER(a.task) - PART_ORDER(b.task) || (a.task.due?.time ?? '99').localeCompare(b.task.due?.time ?? '99') || a.task.title.localeCompare(b.task.title))
 }
 
-/** The grid (today-habits-cards D2): a card's least width in rem, wide and stacked, the gap, the "+N" cell's width, and the list width below which cards stack. */
-const WIDE_REM = 8.5
+/** The stacked grid (today-habits-cards D2, D3): a card's least width in rem, the gap, the "+N" cell's width, and the list width below which cards stack. */
 const STACKED_REM = 4.5
 const GAP_REM = 0.5
 const MORE_REM = 2.75
 const STACK_BELOW_REM = 30
 
 /**
- * The row at a list width in px (D2, D3): whether the cards stack, how many columns
- * they share, and how many habits show. When they don't all fit, the shown ones leave
- * room for a narrow "+N" cell at the end, and at least one habit always shows.
+ * The row at a list width in px (D3): whether the cards stack, and if so how many
+ * columns they share and how many habits show. When they don't all fit, the shown ones
+ * leave room for a narrow "+N" cell at the end, and at least one habit always shows.
+ * Wide cards fit their content and wrap onto more rows, so every habit shows (#2682).
  */
 export function stripGrid(width: number, rem: number, count: number): { cols: number; shown: number; stacked: boolean } {
   const stacked = width < STACK_BELOW_REM * rem
-  const step = ((stacked ? STACKED_REM : WIDE_REM) + GAP_REM) * rem
+  if (!stacked) return { cols: 0, shown: count, stacked }
+  const step = (STACKED_REM + GAP_REM) * rem
   const cols = Math.max(1, Math.floor((width + GAP_REM * rem) / step))
   if (count <= cols) return { cols, shown: count, stacked }
   const shown = Math.max(1, Math.floor((width - MORE_REM * rem) / step))
@@ -104,14 +105,14 @@ export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[];
   const stacked = grid?.stacked ?? false
   // Titles line up: while any shown card has a measure, every wide card keeps its line.
   const measured = !stacked && shown.some((c) => cardMeasure(c.stats, c.task.habit_unit))
-  const columns = grid ? `repeat(${grid.cols}, minmax(0, 1fr))${more > 0 ? ' auto' : ''}` : undefined
   const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
   return (
     <>
     <section aria-label={t('Habits')} className="mb-4 px-2 max-md:px-0" data-today-habits data-stacked={stacked || undefined}>
       <button type="button" onClick={() => navigate({ view: 'habits' })} data-strip-habits
         className={`mb-1.5 rounded-control text-meta max-md:mx-2 font-medium text-muted hover:text-default ${focus}`}>{t('Habits')}</button>
-      <ul ref={box} className="grid gap-2" style={columns ? { gridTemplateColumns: columns } : { gridAutoFlow: 'column', gridAutoColumns: 'minmax(0, 1fr)' }} data-strip>
+      <ul ref={box} className={stacked ? 'grid gap-2' : 'flex flex-wrap gap-2'}
+        style={grid && stacked ? { gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))${more > 0 ? ' auto' : ''}` } : undefined} data-strip>
         {shown.map((c) => <HabitCard key={c.task.id} {...c} stacked={stacked} measured={measured} />)}
         {more > 0 && (
           <li data-strip-chip="more" className="flex">
@@ -148,7 +149,7 @@ function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task:
   return (
     <li data-strip-chip={task.id} data-hue={hue} data-kept-card={kept || undefined}
       className={`relative flex min-w-0 rounded-card border max-md:rounded-phone-card transition-colors duration-(--duration-moment)
-        ${stacked ? 'flex-col items-center gap-1.5 px-1.5 pt-2.5 pb-2' : 'items-center gap-2 px-2 py-2'}
+        ${stacked ? 'flex-col items-center gap-1.5 px-1.5 pt-2.5 pb-2' : 'max-w-[min(16rem,100%)] items-center gap-2 px-2 py-2'}
         ${kept ? 'ui-group-tint border-transparent' : 'border-default bg-surface hover:bg-hover dark:bg-raised dark:hover:bg-hover'}`}>
       <button type="button" aria-label={amount ? addStepName(habitStep(task), task.habit_unit, title) : t('Check in {title}', { title })}
         aria-pressed={amount ? undefined : kept} data-kept={kept || undefined} data-strip-check
@@ -160,11 +161,12 @@ function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task:
         {/* The card's own target: the title's button stretches over it (the mark sits above). */}
         <button type="button" onClick={() => navigate({ view: 'habits', id: task.id })} data-strip-open
           className={`min-w-0 max-w-full rounded-card text-default after:absolute after:inset-0 after:rounded-card max-md:after:rounded-phone-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus
-            ${stacked ? 'text-hint' : 'truncate text-start text-body'}`}>
+            ${stacked ? 'text-hint' : 'text-start text-body'}`}>
           {/* A button does not clamp its own lines: a span inside it does, two lines ending in an ellipsis (state-fixes). */}
-          {stacked ? <span className="line-clamp-2 break-words">{title}</span> : title}
+          <span className="line-clamp-2 break-words">{title}</span>
         </button>
-        {measure ? <span className={stacked ? 'sr-only' : 'truncate text-hint text-muted tabular-nums'} data-strip-measure>{measure}</span>
+        {/* The measure is never cut (#2682): the card is at least as wide as it. */}
+        {measure ? <span className={stacked ? 'sr-only' : 'whitespace-nowrap text-hint text-muted tabular-nums'} data-strip-measure>{measure}</span>
           : measured && <span aria-hidden className="text-hint">{'\u00a0'}</span>}
       </div>
     </li>
