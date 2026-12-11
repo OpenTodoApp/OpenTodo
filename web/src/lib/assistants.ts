@@ -107,7 +107,7 @@ export interface AgentAccess {
 
 /** Label for a token's scope in the token list. @internal */
 export function scopeLabel(scope: TokenScope | undefined): string {
-  if (scope === 'agent') return t('assistant, can make changes')
+  if (scope === 'agent') return t('AI app, can make changes')
   if (scope === 'admin') return t('admin')
   return scope === 'read' ? t('read-only') : t('full access')
 }

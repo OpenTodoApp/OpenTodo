@@ -681,3 +681,70 @@ func TestSubprojectsLimit(t *testing.T) {
 		t.Fatal("limit not applied in walk order")
 	}
 }
+
+// A sub-project created under a project of a created workspace carries no
+// workspace_id of its own (the web app writes none: it follows its parent).
+// It still belongs to that workspace, so its directory's people and groups
+// can be added to it (#2596).
+func TestSubprojectsInheritTheWorkspace(t *testing.T) {
+	t.Parallel()
+	f := newDir(t)
+	f.join("bob", "carol")
+	f.apply("alice", "A", f.op("project", "p", "name", `"p"`), f.op("project", "p", "workspace_id", fmt.Sprintf("%q", f.ws)),
+		f.op("project", "x", "name", `"x"`), f.op("project", "x", "parent_id", `"p"`),
+		f.op("project", "y", "name", `"y"`), f.op("project", "y", "parent_id", `"x"`))
+	g, _, _ := f.s.CreateGroup(f.ctx, "alice", f.ws, "Adults")
+	f.must(f.s.SetGroupMember(f.ctx, "alice", f.ws, g.ID, "carol", true))
+	if _, err := f.s.SetGroupGrant(f.ctx, "alice", "p", g.ID, RoleEditor, true); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"x", "y"} {
+		if in, err := f.s.InClosedWorkspace(f.ctx, id); err != nil || !in {
+			t.Fatalf("%s in the workspace: %v %v", id, in, err)
+		}
+	}
+	if _, err := f.s.AddMember(f.ctx, "alice", "y", "bob", RoleViewer); err != nil {
+		t.Fatalf("adding a workspace member to a grandchild: %v", err)
+	}
+	if _, err := f.s.SetGroupGrant(f.ctx, "alice", "x", g.ID, RoleViewer, true); err != nil {
+		t.Fatalf("granting a workspace group on a sub-project: %v", err)
+	}
+	if _, err := f.s.AddMember(f.ctx, "alice", "x", "dan", RoleViewer); !errors.Is(err, ErrNotInWorkspace) {
+		t.Fatalf("someone outside the workspace: %v", err)
+	}
+	// Sharing the parent with its sub-projects reaches them too.
+	ch, err := f.s.AddMemberTree(f.ctx, "alice", "p", "bob", RoleEditor, withSubs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if changedIDs(ch.Subprojects) != "x,y" || skippedIDs(ch.Subprojects) != "" {
+		t.Fatalf("changed %s skipped %s", changedIDs(ch.Subprojects), skippedIDs(ch.Subprojects))
+	}
+}
+
+// A sub-project of a project in the default workspace stays outside every
+// created workspace.
+func TestSubprojectsOfTheDefaultWorkspace(t *testing.T) {
+	t.Parallel()
+	f := newDir(t)
+	f.apply("alice", "A", f.op("project", "x", "name", `"x"`), f.op("project", "x", "parent_id", `"p"`))
+	if in, err := f.s.InClosedWorkspace(f.ctx, "x"); err != nil || in {
+		t.Fatalf("x in a created workspace: %v %v", in, err)
+	}
+}
+
+// A sub-project whose own workspace_id is null stays in the default workspace,
+// and a cycle of parents ends.
+func TestSubprojectsWorkspaceEdges(t *testing.T) {
+	t.Parallel()
+	f := newDir(t)
+	f.apply("alice", "A", f.op("project", "p", "name", `"p"`), f.op("project", "p", "workspace_id", fmt.Sprintf("%q", f.ws)),
+		f.op("project", "x", "name", `"x"`), f.op("project", "x", "parent_id", `"p"`), f.op("project", "x", "workspace_id", `null`),
+		f.op("project", "c1", "name", `"c1"`), f.op("project", "c1", "parent_id", `"c2"`),
+		f.op("project", "c2", "name", `"c2"`), f.op("project", "c2", "parent_id", `"c1"`))
+	for _, id := range []string{"x", "c1"} {
+		if in, err := f.s.InClosedWorkspace(f.ctx, id); err != nil || in {
+			t.Fatalf("%s in a created workspace: %v %v", id, in, err)
+		}
+	}
+}

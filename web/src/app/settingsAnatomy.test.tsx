@@ -109,7 +109,7 @@ describe('flat settings pages (precision-settings D3)', () => {
     expect(card.querySelector('h2')!.className).toContain('text-body font-semibold text-strong')
     expect(card.querySelector('h2')!.className).not.toContain('text-muted')
     expect(card.querySelector('svg')).toBeNull()
-    expect(card.querySelector('[data-setting-control]')!.parentElement!.parentElement!.className).toContain('border-y')
+    expect(card.querySelector('[data-setting-control]')!.parentElement!.parentElement!.className).toContain('rounded-card')
     expect(card.querySelector('[data-setting-control]')).not.toBeNull()
     await r.unmount()
   })

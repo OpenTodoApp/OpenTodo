@@ -2193,6 +2193,79 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
+    "/api/v1/agents/{id}/projects": {
+      "get": {
+        "description": "`{projects: [{id, role}]}`: the projects the owned agent account is a member of. Add it with `POST /api/v1/projects/{id}/members` `{userId, role}` (at once, no invitation), remove it with `DELETE /api/v1/projects/{id}/members/{userId}`; unknown or not owned → 404 `not_found`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getAgentsByIdProjects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "projects": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "role": "member"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "projects": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "role"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "projects"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List agent projects",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
     "/api/v1/agents/{id}/reactivate": {
       "post": {
         "description": "Reactivates a disabled owned agent account (re-checks hosted member limit → 403 `member_limit`); demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
@@ -19599,7 +19672,7 @@
     },
     "/api/v1/me/agent-access": {
       "get": {
-        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Allow AI assistants to make changes\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -32610,7 +32683,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects)",
+        "description": "`{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects); `{userId, role}` instead of `email` adds one of your agent accounts at once, or in a created workspace a member of its directory",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -56852,7 +56925,7 @@
       "name": "Administration (owner and admins)"
     },
     {
-      "description": "An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **Assistants may make changes** and the user's **Changes to my tasks** are both on:",
+      "description": "An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **AI may change tasks** and the user's **Let AI apps and agents change my tasks** are both on:",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#agent-tokens"
       },
@@ -56908,7 +56981,7 @@
       "name": "Calendar sync"
     },
     {
-      "description": "The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Task lists**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `\"\"` to follow the server) and always wins. `GET /api/v1/auth/status` carries `\"rowClick\": {\"default\": \"select\"}` for a signed-in caller.",
+      "description": "The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Defaults**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `\"\"` to follow the server) and always wins. `GET /api/v1/auth/status` carries `\"rowClick\": {\"default\": \"select\"}` for a signed-in caller.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#click-a-task-to"
       },

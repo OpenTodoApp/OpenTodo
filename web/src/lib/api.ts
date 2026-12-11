@@ -437,6 +437,11 @@ export const api = {
   disableAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/disable`),
   reactivateAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/reactivate`),
   deleteAgent: (id: string) => request<void>('DELETE', `/api/v1/agents/${encodeURIComponent(id)}`),
+  /** The projects one of your agent accounts works in, with its role there (agent-accounts). */
+  listAgentProjects: (id: string) => request<{ projects: { id: string; role: ProjectRole }[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/projects`),
+  /** Adds one of your agent accounts, or a member of the workspace's directory, by id. */
+  addMemberById: (projectId: string, userId: string, role: ProjectRole) =>
+    request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/members`, { userId, role }),
   listAgentTokens: (id: string) => request<{ tokens: ApiToken[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/tokens`),
   createAgentToken: (id: string, name: string, workspaces?: string[]) =>
     request<{ token: ApiToken; secret: string }>('POST', `/api/v1/agents/${encodeURIComponent(id)}/tokens`, workspaces ? { name, scope: 'agent', workspaces } : { name, scope: 'agent' }),

@@ -10,7 +10,7 @@ import { useAllLabels } from '../../lib/localData'
 import { METHOD_NAME } from '../../lib/method'
 import { METHOD_MODES, setMethodMode, type MethodMode } from '../../lib/method/mode'
 import { createStarterContexts, hasContext, STARTER_CONTEXTS } from '../../lib/method/starter'
-import { Button, Notice } from '../../ui'
+import { Button, Icon, Notice, type IconName } from '../../ui'
 import { act } from '../actionError'
 import { openHelp } from '../../lib/helpRequest'
 import { METHOD_HELP_SCREENS } from '../help/MethodLink'
@@ -20,6 +20,8 @@ import { inlineKey } from '../../lib/direction'
 const OPTIONS = SETTINGS_COPY['how-you-work'].options
 export const MODE_LABEL = translatedMap<MethodMode>({ lists: OPTIONS.lists.label, companion: OPTIONS.companion.label, first: OPTIONS.first.label })
 export const MODE_DESCRIPTION = translatedMap<MethodMode>({ lists: OPTIONS.lists.description, companion: OPTIONS.companion.description, first: OPTIONS.first.description })
+
+const MODE_ICON: Record<MethodMode, IconName> = { lists: 'list-checks', companion: 'sparkles', first: 'layers' }
 
 type Offer = 'contexts'
 
@@ -65,7 +67,10 @@ export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offer
             <button key={mode} ref={(el) => { refs.current[i] = el }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
               data-method-mode={mode} onClick={() => choose(mode)} onKeyDown={(e) => onKey(e, i)}
               className={`touch-target rounded-card border p-3 text-start transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent bg-accent-soft' : 'border-default bg-surface hover:bg-sunken'}`}>
-              <span className="block text-body font-semibold text-default hyphens-auto break-words">{MODE_LABEL[mode]}</span>
+              <span className="flex items-center gap-2 text-body font-semibold text-default hyphens-auto break-words">
+                <Icon name={MODE_ICON[mode]} size="sm" className={on ? 'text-accent' : 'text-muted'} />
+                <span>{MODE_LABEL[mode]}</span>
+              </span>
               <span className="mt-1 block text-meta text-muted">{MODE_DESCRIPTION[mode]}</span>
             </button>
           )

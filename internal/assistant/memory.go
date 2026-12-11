@@ -32,7 +32,7 @@ const MemoryNote = "The user's stated preferences (from Memory; follow them unle
 
 // Messages of remember's refusals (the device's manifest carries them too).
 const (
-	MemoryFullMessage       = "Memory holds at most 20 items and is full, so nothing was added. Tell the user they can remove items in Settings → Integrations → Assistant → Memory."
+	MemoryFullMessage       = "Memory holds at most 20 items and is full, so nothing was added. Tell the user they can remove items in Settings → AI → Routines and memory."
 	MemoryDuplicateMessage  = "Memory already holds this fact, so nothing was added."
 	MemoryInvalidMessage    = "text: one fact of 1 to 200 characters"
 	MemoryProposedNote      = "Proposed, not applied: the user reviews it and confirms it in the app."

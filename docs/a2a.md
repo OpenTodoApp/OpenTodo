@@ -15,11 +15,11 @@ Delegation is **off by default**. Nothing leaves the server until the server own
 
 ## 1. Turn it on (server owner)
 
-**Settings → AI assistants → Allow A2A delegation on this server.** The switch applies at once and is recorded in the audit log as `settings.changed`. While it is off, a connection cannot be added and nothing is queued or sent. Turning it off cancels every open delegation on the server.
+**Settings → AI → Agent accounts → Agents may forward tasks** (under **For everyone on this server**). The switch applies at once and is recorded in the audit log as `settings.changed`. While it is off, a connection cannot be added and nothing is queued or sent. Turning it off cancels every open delegation on the server.
 
 ## 2. Connect an agent account (its owner)
 
-Create the agent account first ([agent accounts](mcp.md#agent-accounts)). Then, under its name in **Settings → AI assistants**, open **Tokens**, and fill in:
+Create the agent account first ([agent accounts](mcp.md#agent-accounts)). Then, in **Settings → AI → Agent accounts**, choose **Manage** on the agent, open **Hand tasks to another service**, and fill in:
 
 - **Agent card address**: the HTTPS address of the remote agent's card, usually `https://agent.example/.well-known/agent-card.json`. OpenTodo fetches the card once to check it is an A2A 1.0 agent and to find its endpoint. Redirects to other hosts, and addresses on private networks, are refused.
 - **Remote agent token**: the credential the remote agent expects. OpenTodo stores it in `secrets/a2a.json` in the data directory. It is write-only: the settings never show it again, the API never returns it, and it never appears in logs or exports. To change it, type a new one and choose **Save token**.

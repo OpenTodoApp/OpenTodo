@@ -1,1 +1,0 @@
-- **A backup to a local folder works on Windows.** The archive is closed before it moves into place, so Windows no longer refuses the rename.

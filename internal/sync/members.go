@@ -157,6 +157,25 @@ func (s *Service) SharesProject(ctx context.Context, a, b string) (bool, error) 
 	return n > 0, err
 }
 
+// MemberProjectRoles lists the projects userID is a member of, with its role:
+// what an agent account's owner sees of where the agent works (agent-accounts).
+func (s *Service) MemberProjectRoles(ctx context.Context, userID string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT project_id, role FROM project_members WHERE user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, role string
+		if err := rows.Scan(&id, &role); err != nil {
+			return nil, err
+		}
+		out[id] = role
+	}
+	return out, rows.Err()
+}
+
 // Acquainted reports whether two accounts already share a shared project
 // (any role, direct or through a group) or a created workspace: adding one by
 // email then needs no invitation (member-add-consent D1). A default workspace

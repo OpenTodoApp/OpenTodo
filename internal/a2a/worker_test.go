@@ -508,3 +508,21 @@ func TestDisablingTheConnectionCancelsOpenDelegations(t *testing.T) {
 		t.Fatalf("polled a disabled connection: %d requests after, %d before", n, versions)
 	}
 }
+
+// A disabled agent account, or one whose owner was deactivated, sends nothing:
+// its open delegations wait until it is enabled again.
+func TestDisabledAgentSendsNothing(t *testing.T) {
+	e := setup(t)
+	e.ops.setTask("t1", map[string]any{"title": "Book the dentist", "assignee_id": agent})
+	e.assign(t, "t1")
+	if _, err := e.db.Exec(`INSERT INTO user_status(user_id, deactivated_at) VALUES(?, 1)`, agent); err != nil {
+		t.Fatal(err)
+	}
+	e.runOnce()
+	if n := len(e.ag.Sends()); n != 0 {
+		t.Fatalf("a disabled agent sent %d messages", n)
+	}
+	if _, ok, err := e.st.NextDue(context.Background()); err != nil || ok {
+		t.Fatalf("NextDue for a disabled agent = %v, %v; want none", ok, err)
+	}
+}

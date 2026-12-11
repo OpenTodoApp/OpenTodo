@@ -1,1 +1,0 @@
-- **Task titles line up with their completion circle again.** The circle sat 2 px below the title's line.
