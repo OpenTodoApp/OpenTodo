@@ -46,7 +46,7 @@ This is an umbrella change. Its own tasks are planning, docs and checks. Each st
 
 ## 7. Phase 4: Android tablets
 
-- [ ] 7.1 Decide the Wear OS channel with the owner (design D8) and write `native-tablet-android`. Decided 2026-12-11: no Wear OS app, recorded in D8. Verified by D8 and `make openspec-validate`.
+- [x] 7.1 Decide the Wear OS channel with the owner (design D8) and write `native-tablet-android`. Decided 2026-12-11: no Wear OS app, recorded in D8. Verified by D8 and `make openspec-validate`.
 - [ ] 7.2 `tablet-shells` (Android half) done. Verified by its device check (emulator or tablet, recorded).
 - [ ] 7.3 `native-tablet-android` archived. Verified by its device check.
 
