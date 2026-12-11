@@ -1,0 +1,1 @@
+- **Updated Go networking and crypto libraries.** `golang.org/x/net` 0.64.0 and `golang.org/x/crypto` 0.60.0 fix denial-of-service bugs in HTTP/2 and IDNA handling. The release is built with Go 1.27.5, which fixes the standard library's.
