@@ -300,3 +300,32 @@ func masterEvent(data []byte) (calfeed.Event, bool) {
 	}
 	return remote{Events: cal.Events}.master()
 }
+
+// A deactivated account's connection waits, so the sync writes nothing (and
+// logs nothing) until the account is reactivated.
+func TestDeactivatedAccountIsNotSynced(t *testing.T) {
+	h := newHarness(t)
+	c := h.connect(false)
+	if _, err := h.db.Exec(`UPDATE calsync_connections SET next_sync_at = 0 WHERE id = ?`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	if due, _ := h.w.Store.Due(h.ctx, 10); len(due) != 1 {
+		t.Fatalf("due before = %v", due)
+	}
+	// The owner cannot be deactivated: bob takes it over first.
+	for _, q := range []string{`UPDATE users SET role = 'member' WHERE id = 'alice'`, `UPDATE users SET role = 'owner' WHERE id = 'bob'`,
+		`INSERT INTO user_status(user_id, deactivated_at) VALUES('alice', 1)`} {
+		if _, err := h.db.Exec(q); err != nil {
+			t.Fatal(q, err)
+		}
+	}
+	if due, _ := h.w.Store.Due(h.ctx, 10); len(due) != 0 {
+		t.Fatalf("due = %v", due)
+	}
+	if _, ok, _ := h.w.Store.NextDue(h.ctx); ok {
+		t.Fatal("a deactivated account's connection is next due")
+	}
+	if any, _ := h.w.Store.AnySyncable(h.ctx); any {
+		t.Fatal("a deactivated account's connection counts as syncable")
+	}
+}

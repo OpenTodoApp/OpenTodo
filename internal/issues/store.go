@@ -457,16 +457,21 @@ func (s *Store) Delete(ctx context.Context, userID, id string) error {
 	return nil
 }
 
-// Due lists the connections to poll now: enabled, not stopped, next_poll_at passed.
+// pollable: on, not stopped, of an active account (a deactivated account's
+// connection waits until it is reactivated).
+const pollable = `c.enabled = 1 AND c.stopped_reason IS NULL
+	AND c.user_id NOT IN (SELECT user_id FROM user_status WHERE deactivated_at IS NOT NULL)`
+
+// Due lists the connections to poll now: pollable, next_poll_at passed.
 func (s *Store) Due(ctx context.Context, limit int) ([]Connection, error) {
-	return s.query(ctx, `c.enabled = 1 AND c.stopped_reason IS NULL AND c.next_poll_at <= ? ORDER BY c.next_poll_at LIMIT ?`, s.now().UnixMilli(), limit)
+	return s.query(ctx, pollable+` AND c.next_poll_at <= ? ORDER BY c.next_poll_at LIMIT ?`, s.now().UnixMilli(), limit)
 }
 
 // NextPoll is the earliest time a connection is due; ok is false when none is
 // (the host's "next due" index, OpenSpec `multi-tenant-host`).
 func (s *Store) NextPoll(ctx context.Context) (time.Time, bool, error) {
 	var at sql.NullInt64
-	err := s.db.QueryRowContext(ctx, `SELECT MIN(next_poll_at) FROM issue_connections WHERE enabled = 1 AND stopped_reason IS NULL`).Scan(&at)
+	err := s.db.QueryRowContext(ctx, `SELECT MIN(c.next_poll_at) FROM issue_connections c WHERE `+pollable).Scan(&at)
 	if err != nil || !at.Valid {
 		return time.Time{}, false, err
 	}
