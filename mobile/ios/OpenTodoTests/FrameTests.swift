@@ -512,6 +512,74 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertTrue(frame.listShown)
     }
 
+    // MARK: - The native lists (native-lists-ios)
+
+    private func listSub(_ route: String) -> String? {
+        sent.last { $0["kind"] as? String == "subscribe" && $0["name"] as? String == "list" && ($0["args"] as? [String: Any])?["route"] as? String == route }?["id"] as? String
+    }
+
+    private func answer(_ sub: String, _ fixtureName: String) throws {
+        let data = try fixture(fixtureName)
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+    }
+
+    /// D1: a route the page says is a list is drawn natively, a board is not, and a list shown
+    /// before is drawn at once on the way back.
+    func testTheListsAreNativeByRoute() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        try answer(try XCTUnwrap(listSub("/")), "list-inbox.json")
+        XCTAssertEqual(frame.shownList, "/")
+
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":false}"#)
+        XCTAssertNil(frame.shownList, "a board is the web page")
+        XCTAssertNil(listSub("/project/home"))
+
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertEqual(frame.currentList?.route, nil)
+        // Only the list shown follows its view.
+        XCTAssertTrue(sent.contains { $0["kind"] as? String == "unsubscribe" && $0["id"] as? String == listSub("/") })
+
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        XCTAssertEqual(frame.shownList, "/", "drawn from its last view at once")
+        XCTAssertNotNil(frame.currentList?.view)
+    }
+
+    /// The list's own page over it (its completed tasks in full): the page shows until the route changes.
+    func testTheListsOwnPageShowsOverIt() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        try answer(try XCTUnwrap(listSub("/project/home")), "list-project.json")
+        XCTAssertEqual(frame.shownList, "/project/home")
+        frame.currentList?.open("/project/home")
+        XCTAssertNil(frame.shownList)
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        XCTAssertEqual(frame.shownList, "/project/home")
+    }
+
+    /// D2: a launch draws the kept project from its view, for its route.
+    func testALaunchDrawsTheKeptList() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/project/home"
+        store.counts = #"{"inbox":2,"today":3,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        let kept = try fixture("list-project.json")
+        try Data(kept.utf8).write(to: dir.appendingPathComponent(ColdStart.viewFile))
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertEqual(frame.shownList, "/project/home")
+        XCTAssertFalse(frame.coldShowing)
+    }
+
     func testNoColdStartWithoutAPictureOrTheSetting() {
         XCTAssertFalse(frame.coldStart())
         settings.nativeScreens = true

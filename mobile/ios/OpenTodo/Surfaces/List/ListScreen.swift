@@ -19,7 +19,7 @@ struct ListScreen: View {
         let blocks = ListModel.blocks(surface.items)
         ScrollViewReader { proxy in
             List {
-                PageTitle(title: view?.title ?? "", lead: view?.subtitle)
+                PageTitle(title: view?.title ?? "", lead: view?.subtitle, mark: ListLook.hue(view?.mark))
                     .background(GeometryReader { g in
                         Color.clear.preference(key: TitleBottom.self, value: g.frame(in: .named(Self.space)).maxY)
                     })
@@ -58,7 +58,7 @@ struct ListScreen: View {
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 kit.color("canvas")
-                PageGlow()
+                PageGlow(hue: ListLook.hue(surface.view?.hue))
             }
             .ignoresSafeArea()
         }
@@ -127,17 +127,12 @@ struct ListScreen: View {
                     surface.open(route)
                 } else if let s = t.section {
                     // Late opens its group, folded or not, and scrolls to it.
-                    let heading = surface.items.first { $0.id == "head:\(s)" }
-                    if case .heading(let section, let open)? = heading, !open {
-                        surface.toggle(section.id, folded: section.folded == true, open: false)
-                    }
-                    withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("head:\(s)", anchor: .top) }
+                    go(to: s, proxy: proxy)
                 }
             }
             .plainRow()
-        case .strip:
-            // Upcoming's week is native-lists-ios's.
-            EmptyView()
+        case .strip(let days):
+            WeekStrip(days: days) { d in go(to: d.id, proxy: proxy) }.plainRow()
         case .events(_, let events):
             DayEvents(events: events).plainRow()
         case .card(let card):
@@ -219,6 +214,15 @@ struct ListScreen: View {
                 }
             }
         }
+    }
+
+    /// Opens the section `id` if it is folded and scrolls to its heading.
+    private func go(to id: String, proxy: ScrollViewProxy) {
+        let heading = surface.items.first { $0.id == "head:\(id)" }
+        if case .heading(let section, let open)? = heading, !open {
+            surface.toggle(section.id, folded: section.folded == true, open: false)
+        }
+        withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("head:\(id)", anchor: .top) }
     }
 
     /// A drag left a row in its section's run: the new order goes to the web app.

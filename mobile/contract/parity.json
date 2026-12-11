@@ -34,5 +34,14 @@
       "today-closed-list#Log a win",
       "today-closed-list#Take a slot"
     ]
+  },
+  "lists-ios": {
+    "updated": "2026-12-11",
+    "mirrors": [
+      "phone-ui#The look of the phone lists",
+      "phone-ui#Phone details that say a thing once",
+      "app-shell#Pull down to sync on a touch device"
+    ],
+    "hosted": []
   }
 }
