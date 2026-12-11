@@ -247,6 +247,9 @@ export const DEFS: Record<string, Node> = {
         "type": "string",
         "minLength": 1,
         "maxLength": 2000
+      },
+      "replace": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -290,6 +293,9 @@ export const DEFS: Record<string, Node> = {
       },
       "insetBottom": {
         "type": "integer"
+      },
+      "sidebar": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -920,6 +926,125 @@ export const DEFS: Record<string, Node> = {
     "required": [
       "title",
       "when"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellSidebarEntry": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "hue": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "count": {
+        "type": "integer"
+      },
+      "depth": {
+        "type": "integer"
+      },
+      "folded": {
+        "type": "boolean"
+      },
+      "a11y": {
+        "type": "string",
+        "maxLength": 600
+      }
+    },
+    "required": [
+      "id",
+      "route",
+      "title",
+      "a11y"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellSidebarGroup": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "folded": {
+        "type": "boolean"
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarEntry"
+        },
+        "maxItems": 2000
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "entries"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellSidebarView": {
+    "type": "object",
+    "properties": {
+      "destinations": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarEntry"
+        },
+        "maxItems": 20
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarGroup"
+        },
+        "maxItems": 8
+      },
+      "selected": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "menu": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarEntry"
+        },
+        "maxItems": 8
+      },
+      "locked": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "destinations",
+      "groups",
+      "menu"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -2267,6 +2392,10 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellListRef",
       "data": "ShellListView"
+    },
+    "sidebar": {
+      "since": 1,
+      "data": "ShellSidebarView"
     },
     "quick-add": {
       "since": 1,

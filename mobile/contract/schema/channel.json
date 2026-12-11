@@ -244,7 +244,8 @@
       "description": "The `navigate` intent: open a route of the web app, a path as `navigated` reports it.",
       "type": "object",
       "properties": {
-        "route": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "replace": { "description": "Replace the current history entry instead of adding one (native-tablet-android D3): a second task opened in the detail pane takes the first one's place.", "type": "boolean" }
       },
       "required": ["route"],
       "additionalProperties": false,
@@ -269,7 +270,8 @@
       "properties": {
         "setting": { "type": "boolean" },
         "hosted": { "type": "boolean" },
-        "insetBottom": { "type": "integer" }
+        "insetBottom": { "type": "integer" },
+        "sidebar": { "description": "The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar.", "type": "boolean" }
       },
       "required": ["setting", "hosted"],
       "additionalProperties": false,
@@ -530,6 +532,51 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellSidebarEntry": {
+      "description": "An entry of the native sidebar (native-tablet-android D2): the route it opens, its title and icon as the web sidebar draws them, a project's, label's or view's colour (`hue`, `#rrggbb`, as a list's), its open-task count and the count's words, its depth in the project tree, whether it has children folded under it (`folded`, absent for a leaf), and the name a screen reader reads.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "title": { "type": "string", "maxLength": 300 },
+        "icon": { "type": "string", "maxLength": 60 },
+        "hue": { "type": "string", "maxLength": 40 },
+        "count": { "type": "integer" },
+        "depth": { "type": "integer" },
+        "folded": { "type": "boolean" },
+        "a11y": { "type": "string", "maxLength": 600 }
+      },
+      "required": ["id", "route", "title", "a11y"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellSidebarGroup": {
+      "description": "A group of the native sidebar: More, Favourites, Projects, Labels or Views, with its title, whether it is folded on this device (absent: it does not fold), and its entries in the web sidebar's order (a folded project's children left out).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 120 },
+        "folded": { "type": "boolean" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarEntry" }, "maxItems": 2000 }
+      },
+      "required": ["id", "title", "entries"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellSidebarView": {
+      "description": "The `sidebar` view (native-tablet-android D2): the primary destinations in the person's order, the groups below them, the selected entry's route, and the menu's entries (New project, Settings). With an encrypted account locked, `locked` is true and only the destinations and their counts are given.",
+      "type": "object",
+      "properties": {
+        "destinations": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarEntry" }, "maxItems": 20 },
+        "groups": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarGroup" }, "maxItems": 8 },
+        "selected": { "type": "string", "maxLength": 2000 },
+        "menu": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarEntry" }, "maxItems": 8 },
+        "locked": { "type": "boolean" }
+      },
+      "required": ["destinations", "groups", "menu"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
     "ShellListRef": {
       "description": "Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`).",
       "type": "object",
@@ -723,6 +770,7 @@
       "counts": { "since": 1, "data": "ShellCounts" },
       "today": { "since": 1, "data": "ShellListView" },
       "list": { "since": 1, "args": "ShellListRef", "data": "ShellListView" },
+      "sidebar": { "since": 1, "data": "ShellSidebarView" },
       "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" }
     },
     "intents": {

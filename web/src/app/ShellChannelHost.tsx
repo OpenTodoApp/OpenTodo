@@ -7,7 +7,7 @@
 // `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
 // by ShellChannelGate, only in a shell that opens the channel.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellShortcut, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
+import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
@@ -20,6 +20,7 @@ import { useProjectLayoutRead } from '../lib/liveData'
 import { requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
+import type { SidebarFeed } from './surfaces/SidebarViewHost'
 import type { QuickAddFeed } from './surfaces/QuickAddHost'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
@@ -98,6 +99,7 @@ function useFirstListDrawn(framed: boolean, view: string): boolean {
 const TodayViewHost = lazy(() => import('./surfaces/TodayViewHost'))
 const ListViewHost = lazy(() => import('./surfaces/ListViewHost'))
 const QuickAddHost = lazy(() => import('./surfaces/QuickAddHost'))
+const SidebarViewHost = lazy(() => import('./surfaces/SidebarViewHost'))
 const NO_TASKS: readonly Task[] = []
 
 /** A project's layout from a native list's menu (native-lists-polish D5), saved as the web menu saves it. */
@@ -155,6 +157,9 @@ export default function ShellChannelHost() {
   // The native quick-add sheet's engine (native-quick-add D1): mounted at its first question and kept.
   const [quickAdd] = useState<QuickAddFeed>(() => ({ engine: null, waiting: [] }))
   const [quickAddWanted, setQuickAddWanted] = useState(false)
+  // The tablet's native sidebar (native-tablet-android D2): a SidebarViewHost while it has subscribers.
+  const [sidebar] = useState<SidebarFeed>(() => ({ emits: new Set(), last: null, fold: () => false }))
+  const [sidebarWanted, setSidebarWanted] = useState(false)
   const live = useLiveTasks()
   const liveRef = useRef(live)
   liveRef.current = live
@@ -186,6 +191,16 @@ export default function ShellChannelHost() {
         if (f.emits.size === 0 && lists.get(route) === f) { lists.delete(route); setListRoutes([...lists.keys()]) }
       }
     })
+    ch.view('sidebar', (emit) => {
+      const send = emit as unknown as (view: ShellSidebarView) => void
+      sidebar.emits.add(send)
+      if (sidebar.last) send(sidebar.last)
+      setSidebarWanted(true)
+      return () => {
+        sidebar.emits.delete(send)
+        if (sidebar.emits.size === 0) setSidebarWanted(false)
+      }
+    })
     // One answer per line, at once when the engine is there (a query: no subscription is kept).
     ch.view('quick-add', (emit, args) => {
       let live = true
@@ -202,7 +217,7 @@ export default function ShellChannelHost() {
       }
       return quickAdd.engine!.add(args as unknown as ShellQuickAdd)
     })
-    const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : lists.get(route))?.fold(section, open) ?? false
+    const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
     const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
@@ -224,7 +239,7 @@ export default function ShellChannelHost() {
       ch.event('signed-out')
       resetShellChannel()
     }
-  }, [today, lists, quickAdd])
+  }, [today, lists, quickAdd, sidebar])
 
   useEffect(() => {
     const s = latest.current
@@ -321,6 +336,7 @@ export default function ShellChannelHost() {
       {channel && <CoveredReport channel={channel} />}
       {todayWanted && <Suspense fallback={null}><TodayViewHost feed={today} /></Suspense>}
       {quickAddWanted && <Suspense fallback={null}><QuickAddHost feed={quickAdd} /></Suspense>}
+      {sidebarWanted && <Suspense fallback={null}><SidebarViewHost feed={sidebar} /></Suspense>}
       {listRoutes.map((r) => { const feed = lists.get(r); return feed && <Suspense key={r} fallback={null}><ListViewHost route={r} feed={feed} /></Suspense> })}
     </>
   )
@@ -337,12 +353,13 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
   setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 })
   const off = ch.on('frame', (d) => {
     const f = d as unknown as ShellFrame | undefined
-    if (f) setFrameState({ available: true, setting: f.setting === true, hosted: f.hosted === true, insetBottom: Math.max(0, f.insetBottom ?? 0) })
+    if (f) setFrameState({ available: true, setting: f.setting === true, hosted: f.hosted === true, insetBottom: Math.max(0, f.insetBottom ?? 0), ...(f.sidebar === true ? { sidebar: true } : {}) })
   })
   const offOut = setFrameOut({ chrome: (c) => ch.event('chrome', { ...c }), setting: (on) => ch.event('frame-setting', { on }) })
   // Only the frame decides where Back goes: one step back through the page's history (D3).
   ch.intent('back', async () => { history.back(); return done() })
-  ch.intent('navigate', async (args) => { navigate(parseRoute((args as unknown as ShellNavigate).route)); return done() })
+  // A second task in the tablet's detail pane takes the first one's place (native-tablet-android D3).
+  ch.intent('navigate', async (args) => { const a = args as unknown as ShellNavigate; navigate(parseRoute(a.route), a.replace === true ? { replace: true } : {}); return done() })
   const act = async (fn: (a: NonNullable<ReturnType<typeof frameActions>>) => void) => {
     const a = frameActions()
     if (!a) return { error: 'not-found' as const, message: 'no hosted chrome' }
