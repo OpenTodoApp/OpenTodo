@@ -1,0 +1,1 @@
+- **Native screens on Android tablets (beta).** With **Native screens** on, a tablet or an open foldable shows the app's own sidebar beside Today, Inbox, Upcoming and projects, opens a task in a pane beside its list from 900 dp, and shows quick add as a dialog. Up, Down, Enter, Space and Delete work on a list's tasks with a hardware keyboard.
