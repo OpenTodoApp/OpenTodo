@@ -1,0 +1,1 @@
+- **Stalled sync leaders can be replaced.** Other tabs stop trusting a leader whose active exchange has stopped making progress and take over the shared outbox.
