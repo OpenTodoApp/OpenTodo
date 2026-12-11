@@ -8,6 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createTask, mutate, resetDeviceId } from '../lib/ops'
 import { createSection, INBOX_HOME, planTaskToSection } from '../lib/sections'
+import { moveTask } from '../lib/move'
+import { createTaskAfter } from '../lib/createAfter'
+import { compareByPosition } from '../lib/ordering'
 import { click, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 import { setDueWithUndo } from './undoable'
@@ -69,6 +72,35 @@ describe('Inbox sections', () => {
     expect(sectionOf(r.container, 'Reply to Anna')).toBe(`section:${work}`)
     hideBulkToast()
     await r.unmount()
+  })
+
+  it('a task reorders among the tasks of its Inbox section (#2663)', async () => {
+    const work = await createSection(INBOX_HOME, 'Work')
+    const ids: string[] = []
+    for (const title of ['One', 'Two', 'Three']) {
+      const id = await createTask({ title })
+      const change = await planTaskToSection(id, work)
+      await mutate('task', change.entityId, change.patch)
+      ids.push(id)
+    }
+    expect(await moveTask(ids[2], { parent_id: null, section_id: work, at: { before: ids[0] } })).toBe(true)
+    const inWork = (await db.tasks.toArray()).filter((t) => t.section_id === work).sort(compareByPosition)
+    expect(inWork.map((t) => t.title)).toEqual(['Three', 'One', 'Two'])
+  })
+
+  it('Add task below in an Inbox section adds it to that section, under the row (#2663)', async () => {
+    const work = await createSection(INBOX_HOME, 'Work')
+    const ids: string[] = []
+    for (const title of ['One', 'Two']) {
+      const id = await createTask({ title })
+      const change = await planTaskToSection(id, work)
+      await mutate('task', change.entityId, change.patch)
+      ids.push(id)
+    }
+    const anchor = (await db.tasks.get(ids[0]))!
+    await createTaskAfter(anchor, ids[0], 'Between')
+    const inWork = (await db.tasks.toArray()).filter((t) => t.section_id === work).sort(compareByPosition)
+    expect(inWork.map((t) => t.title)).toEqual(['One', 'Between', 'Two'])
   })
 
   it('a section of another project cannot take an Inbox task', async () => {

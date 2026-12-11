@@ -163,8 +163,23 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/me` | yes | `{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](day-parts.md) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](time-sectors.md) switch, so a client can read quick-add lines like the app; `time_format` is the account's [time format](settings-app.md#date-and-time), `"12h"`, `"24h"` or `"system"` (follow the language; also when never chosen), so a client shows times like the app; `keep_open_subtasks` is true when the account [keeps open subtasks](keep-open-subtasks.md), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](today-limit.md) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field |
 | POST | `/api/v1/me/password` | credential, fresh | `{currentPassword, newPassword}` → 204; signs out your other sessions |
 | GET | `/api/v1/me/activity` | yes | `{events:[…]}`: your own access events, last 90 days, at most 100 |
-| GET | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes, owner_allows_writes, mcp_enabled}`: your "Allow AI assistants to make changes" switch; `read` and `agent` tokens → 403 `insufficient_scope` |
+| GET | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes, owner_allows_writes, mcp_enabled}`: your "Let AI apps and agents change my tasks" switch; `read` and `agent` tokens → 403 `insufficient_scope` |
 | PUT | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes: boolean}` → same shape; recorded as `settings.changed` (`agent.writes`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted` |
+| GET | `/api/v1/agents` | session or `full` token | `{agents: [{id, name, kind, ownerId, createdAt, disabledAt?}]}`: your human-owned agent accounts (`read` and `agent` tokens → 403 `insufficient_scope`) |
+| POST | `/api/v1/agents` | session or `full` token | `{name}` → 201 agent account; empty or >60 chars → 400 `invalid_input`; hosted member limit → 403 `member_limit`; demo → 403 `demo_restricted` |
+| PATCH | `/api/v1/agents/{id}` | session or `full` token | `{name}` → updated agent account; unknown or not owned → 404 `not_found`; demo → 403 `demo_restricted` |
+| POST | `/api/v1/agents/{id}/disable` | session or `full` token | Disables the owned agent account and immediately revokes its active token access; demo → 403 `demo_restricted` |
+| POST | `/api/v1/agents/{id}/reactivate` | session or `full` token | Reactivates a disabled owned agent account (re-checks hosted member limit → 403 `member_limit`); demo → 403 `demo_restricted` |
+| DELETE | `/api/v1/agents/{id}` | session or `full` token | Permanently deletes the owned agent account, its tokens and memberships, and unassigns its tasks (204); demo → 403 `demo_restricted` |
+| GET | `/api/v1/agents/{id}/projects` | session or `full` token | `{projects: [{id, role}]}`: the projects the owned agent account is a member of. Add it with `POST /api/v1/projects/{id}/members` `{userId, role}` (at once, no invitation), remove it with `DELETE /api/v1/projects/{id}/members/{userId}`; unknown or not owned → 404 `not_found` |
+| GET | `/api/v1/agents/{id}/tokens` | session or `full` token | `{tokens: [...]}`: API tokens belonging to the owned agent account |
+| POST | `/api/v1/agents/{id}/tokens` | session or `full` token | `{name, scope?, workspaces?}` → 201 `{token, secret}` (`scope` must be `"agent"` or omitted); demo → 403 `demo_restricted` |
+| DELETE | `/api/v1/agents/{id}/tokens/{tokenId}` | session or `full` token | Revokes a token belonging to the owned agent account (204); demo → 403 `demo_restricted` |
+| GET | `/api/v1/settings/a2a` | session | `{enabled}`: the owner switch for A2A delegation (`integrations.a2a`), off by default |
+| PUT | `/api/v1/settings/a2a` | owner | `{enabled}` → the same shape, recorded as `settings.changed`; demo → 403 `demo_restricted` |
+| GET | `/api/v1/agents/{id}/a2a` | session or `full` token | `{connected, card_url?, endpoint_url?, enabled, credential_set, last_ok_at?, last_error?, open_delegations}` for an owned agent account; the credential is never returned; unknown or not owned → 404 `not_found` |
+| PUT | `/api/v1/agents/{id}/a2a` | session or `full` token | `{card_url, token?}` → the same shape. `card_url` must serve an Agent Card that offers HTTP+JSON at A2A 1.0; a bad card or address → 400 `invalid_input`; `token` is write-only (omitted keeps the stored credential, `""` is refused); while the owner switch is off → 404 `a2a_disabled`; demo → 403 `demo_restricted` |
+| DELETE | `/api/v1/agents/{id}/a2a` | session or `full` token | 204: cancels the account's open delegations, then removes the connection and its credential; no connection → 404 `not_found`; demo → 403 `demo_restricted` |
 | GET | `/api/v1/me/email-digest` | session or `full` token | your weekly email digest settings, see [Weekly digest](#weekly-digest); `read` and `agent` tokens → 403 `insufficient_scope` |
 | PUT | `/api/v1/me/email-digest` | session or `full` token | any of `{enabled, weekday, hour, timeZone, language}` → the same shape; demo instances → 403 `demo_restricted` |
 | GET | `/api/v1/me/identities` | yes | `{identities:[…], provider}` |
@@ -236,7 +251,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/activity` | yes | the activity feed across every shared project you are a member of; `?cursor=&limit=&project=&actor=&kind=`; see [Activity feed](#activity-feed) |
 | GET | `/api/v1/workspaces/{id}/activity` | yes | every actor's events in the workspace's projects and Inbox that you can read; `?cursor=&limit=&from=&to=&project=&actor=&kind=`; see [Workspace activity](#workspace-activity) |
 | GET | `/api/v1/projects/{id}/members` | member | `{projectId, role, ownerId, members:[{userId,name,email,role}], pending?}`; `pending` (owners and admins only) lists the open [invitations](#membership-invitations) `[{id,email,role,invitedBy,createdAt,expiresAt}]`, see [Sharing](#sharing) |
-| POST | `/api/v1/projects/{id}/members` | owner, admin of the project | `{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](#including-sub-projects) |
+| POST | `/api/v1/projects/{id}/members` | owner, admin of the project | `{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](#including-sub-projects); `{userId, role}` instead of `email` adds one of your agent accounts at once, or in a created workspace a member of its directory |
 | DELETE | `/api/v1/projects/{id}/member-invitations/{invitationId}` | owner, admin of the project | cancel an open invitation → 204; 404 `not_found` |
 | GET | `/api/v1/me/member-invitations` | session, `full` or `admin` token | your open invitations `{invitations:[{id,kind,targetId,targetName,role,inviterId,inviterName,createdAt,expiresAt}]}`, see [Membership invitations](#membership-invitations) |
 | POST | `/api/v1/me/member-invitations/{id}/accept` | session, `full` or `admin` token | join → 200 `{kind, targetId, role}`; 410 `invitation_stale` when the inviter can no longer add you; 404 `not_found` |
@@ -637,7 +652,7 @@ const res = await fetch("https://todo.example.com/api/v1/tasks?project_id=…", 
 
 ### Agent tokens
 
-An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **Assistants may make changes** and the user's **Changes to my tasks** are both on:
+An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **AI may change tasks** and the user's **Let AI apps and agents change my tasks** are both on:
 
 | Route | What an agent token may send |
 | --- | --- |
@@ -1386,6 +1401,8 @@ The server records security-relevant events in its own database (never synced to
 | `email_inbox.created`, `email_inbox.rotated` | success | actor = user | (never the secret) |
 | `email_inbox.updated` | success | actor = user | `setting` (`enabled` or `allowlist`), `from`, `to` (true/false, or the number of allowlist entries; never the addresses) |
 | `issue_connection.created`, `issue_connection.deleted` | success | actor = user | `connection_id`, `provider` (`github` or `gitlab`); never the host, token, filter or issue content |
+| `agent_connection.created`, `agent_connection.updated`, `agent_connection.deleted` | success | actor = owner | `connection_id` (the agent account), `setting` (`card`, `token` or `enabled`); never the card address, endpoint, credential or any task text |
+| `agent_delegation.closed` | success | actor = agent account | `delegation_id` (the A2A message id), `state` (the end state, `stopped` or `not_sent`); never the task's title, description or any comment |
 | `issue_connection.updated` | success | actor = user | `connection_id`, `provider`, `setting`: the changed settings by name, comma-separated (`host`, `filter`, `project`, `labels`, `interval`, `name`, `enabled`, `token`), never a value. Polls and the tasks they write are not recorded |
 | `calendar_connection.created`, `calendar_connection.deleted` | success | actor = user | `connection_id`, `provider` (`caldav` or `google`); never the server address, username, password, token or a calendar's name |
 | `calendar_connection.updated` | success | actor = user | `connection_id`, `provider`, `setting`: the changed settings by name, comma-separated (`name`, `calendars`, `options`, `enabled`, `password`, `reconnected`, `edit_events`, `assistant_edits`), never a value. Sync cycles and the task changes they make are not recorded |
@@ -1406,6 +1423,7 @@ The server records security-relevant events in its own database (never synced to
 | `workspace.group_member_added`, `workspace.group_member_removed` | success | actor = owner or admin, target = member | `workspace`, `group` |
 | `project.member_added` | success | actor = project owner or admin (the inviter for an accepted invitation), target = the added account | `shared_project_id`, `project_role` |
 | `member_invitation.created`, `member_invitation.cancelled` | success | actor = project or workspace owner or admin, target = the invited account (none for an address without an account; `created` is recorded again, naming the account, when the address is added again after it gained one) | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
+| `agent.created`, `agent.renamed`, `agent.disabled`, `agent.reactivated`, `agent.deleted` | success | actor = human owner, target = agent account | *(none)* |
 | `member_invitation.accepted`, `member_invitation.declined` | success | actor = the invited account, target = the inviter | `member_invitation_id`, `shared_project_id` and `project_role`, or `workspace` and `workspace_role` |
 | `project.grant_added`, `project.grant_changed`, `project.grant_removed` | success | actor = project owner or admin | `shared_project_id`, `group`, `project_role` or `from`, `to` |
 | `workspace_invite.created`, `workspace_invite.revoked` | success | actor = workspace owner or admin | `workspace_invite_id`, `workspace`, `workspace_role`, `invited_email` (bound email, if any) |
@@ -1770,7 +1788,7 @@ The writes are refused on a demo instance. There is no environment variable for 
 
 ### Click a task to
 
-The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Task lists**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `""` to follow the server) and always wins. `GET /api/v1/auth/status` carries `"rowClick": {"default": "select"}` for a signed-in caller.
+The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Defaults**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `""` to follow the server) and always wins. `GET /api/v1/auth/status` carries `"rowClick": {"default": "select"}` for a signed-in caller.
 
 | Route | Does |
 | --- | --- |
@@ -2972,6 +2990,8 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `not_acceptable` | 406 | `/mcp` with an `Accept` header that admits only `text/event-stream` |
 | `unsupported_protocol_version` | 400 | `/mcp` with an `MCP-Protocol-Version` header naming an unsupported version |
 | `issues_disabled` | 404 | any `/api/v1/issues` route while the owner has not enabled [issue connections](#issue-connections) |
+| `a2a_disabled` | 404 | `PUT /api/v1/agents/{id}/a2a` while the owner has not enabled A2A delegation (`integrations.a2a`) |
+| `member_limit` | 403 | creating or reactivating an agent account at the hosted member limit (agent accounts count as members) |
 | `mcp_disabled` | 409 | opting a device in to the [device relay](#device-relay) while the owner has AI assistants (MCP) off |
 | `invalid_redirect_uri` | 400 | registering an OAuth client without a redirect address, or with one this server does not register automatically |
 | `invalid_scope` | 400 | an OAuth client or token request for a scope other than `read` or `agent` |

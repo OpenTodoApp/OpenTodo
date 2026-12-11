@@ -36,6 +36,12 @@ export async function openScreen(p, url) {
 // Settings pages checked for crowded controls (themes-layout-template): no two controls
 // overlap and none touches a row divider. The theme rows and Branding's server themes.
 const CROWDED = new Set(['appearance/theme', 'server/branding'])
+// On desktop a section URL opens its first visible sub-page, so its heading is that page's title (settings-navigation).
+const FIRST_PAGE = {
+  account: 'Profile', appearance: 'Theme and density', general: 'Start view and briefing', notifications: 'Reminders',
+  capture: 'Quick add', integrations: 'Calendars', people: 'Users and invitations', server: 'Backups',
+}
+const sectionTitle = (id, title) => (FIRST_PAGE[id] ? new RegExp(`^(${title}|${FIRST_PAGE[id]})$`) : title)
 
 export function screens(ids, base) {
   const row = (title) => (p) => p.locator('[data-task-id]').filter({ hasText: title }).first().waitFor()
@@ -133,13 +139,13 @@ export function screens(ids, base) {
     ...[
       ['account', 'Account'], ['appearance', 'Appearance'],
       ['general', 'General'], ['language', 'Language and region'], ['notifications', 'Notifications'], ['capture', 'Capture'],
-      ['integrations', 'Integrations'], ['data', 'Data'],
+      ['ai', 'AI'], ['integrations', 'Integrations'], ['data', 'Data'],
       ['people', 'People'], ['server', 'Server'],
       ['account/profile', 'Profile', START_GUIDE_OVERLAYS], ['account/security', 'Security'], ['appearance/theme', 'Theme and density'], ['general/focus', 'Focus timer'],
-      ['language/date-time', 'Date and time'], ['capture/voice', 'Voice capture', ['voice-consent']],
-      ['integrations/webhooks', 'Webhooks'], ['integrations/mcp', 'AI assistants (MCP)'],
+      ['capture/voice', 'Voice capture', ['voice-consent']],
+      ['integrations/webhooks', 'Webhooks'], ['integrations/tokens', 'API tokens'], ['ai/apps', 'AI apps'], ['ai/agents', 'Agent accounts'], ['ai/assistant', 'Assistant'],
       ['people/users', 'Users and invitations', ['delete-user']], ['server/backups', 'Backups'], ['server/audit', 'Audit log'], ['server/branding', 'Branding'],
-    ].map(([id, title, overlays]) => ({ name: `settings-${id.replace('/', '-')}`, path: `/settings/${id}`, ready: heading(title), ...(overlays ? { overlays } : {}), ...(CROWDED.has(id) ? { crowded: true } : {}) })),
+    ].map(([id, title, overlays]) => ({ name: `settings-${id.replace('/', '-')}`, path: `/settings/${id}`, ready: heading(sectionTitle(id, title)), ...(overlays ? { overlays } : {}), ...(CROWDED.has(id) ? { crowded: true } : {}) })),
     // A legacy address opens the page that holds its content (settings-navigation "Legacy settings addresses").
     { name: 'settings-legacy', path: '/settings/security', ready: heading('Security') },
     { name: 'import', path: '/settings/import', ready: heading(/Import/) },
@@ -514,9 +520,8 @@ export const OVERLAYS = {
   },
   async 'mention-picker'(p) {
     await p.locator('[data-task-id]').filter({ hasText: 'Get three quotes' }).first().locator('[data-row-open]').press('Enter')
-    const comments = p.locator('[data-detail-for]').getByRole('tab', { name: /^Comments/ })
-    await comments.evaluate((el) => el.scrollIntoView({ block: 'start' }))
-    await comments.click()
+    // The timeline ends at the composer whatever its filter (task-panel-timeline).
+    await p.locator('[data-detail-for] [data-timeline]').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     // The composer rests as one line until clicked (task-panel-facets D4).
     const resting = p.locator('[data-detail-for] [data-composer-resting]')
     // Focus, not click: the reminder toast can cover the bottom of the panel on a phone.
@@ -591,27 +596,29 @@ export const OVERLAYS = {
   },
   async 'task-history'(p) {
     await p.locator('[data-task-id]').filter({ hasText: 'Get three quotes' }).first().locator('[data-row-open]').press('Enter')
+    // Version history is a dialog from the task's menu (task-panel-timeline D4).
     const panel = p.locator('[data-detail-for]')
-    const tab = panel.getByRole('tab', { name: 'History' })
-    await tab.evaluate((el) => el.scrollIntoView({ block: 'start' }))
-    await tab.click()
-    const versions = panel.getByRole('list', { name: 'Versions' })
+    await panel.getByRole('button', { name: 'Task actions' }).click()
+    await p.getByRole('menuitem', { name: 'Version history' }).click()
+    const dialog = p.locator('[data-task-dialog="history"]')
+    const versions = dialog.getByRole('list', { name: 'Versions' })
     await versions.waitFor({ timeout: 10000 })
+    const close = async () => p.keyboard.press('Escape')
     const first = versions.getByRole('button', { expanded: false }).first()
     // A task with only its creation has one line and nothing to expand (task-facts-set-only).
     if (await first.count() === 0) {
       const created = versions.locator('[data-version-created]').first()
       await created.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      return { overlay: created, kind: 'inline', after: async () => panel.getByRole('tab', { name: /^Comments/ }).click() }
+      return { overlay: created, kind: 'inline', after: close }
     }
     await first.focus()
     await p.keyboard.press('Enter')
     // The first change of the expanded version (values and its Restore action) is the
     // part to check; a whole version can be taller than a phone screen.
-    const change = panel.locator('[aria-label^="Changes:"] > li').first()
+    const change = dialog.locator('[aria-label^="Changes:"] > li').first()
     await change.waitFor()
     await change.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-    return { overlay: change, kind: 'inline', after: async () => panel.getByRole('tab', { name: /^Comments/ }).click() }
+    return { overlay: change, kind: 'inline', after: close }
   },
   async 'assignee-picker'(p) {
     await p.locator('[data-task-id]').filter({ hasText: 'Pick paint colours' }).first().locator('[data-row-open]').press('Enter')

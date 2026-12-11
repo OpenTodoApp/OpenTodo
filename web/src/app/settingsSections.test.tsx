@@ -36,10 +36,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'workspaces', 'appearance', 'general', 'language', 'notifications', 'capture', 'about', 'integrations', 'data', 'people', 'server'] as const
+const TEN = ['account', 'workspaces', 'appearance', 'general', 'features', 'language', 'notifications', 'capture', 'about', 'ai', 'integrations', 'data', 'people', 'server'] as const
 
 describe('routes', () => {
-  it('parses and builds /settings/<section> for the twelve sections', () => {
+  it('parses and builds /settings/<section> for the fourteen sections', () => {
     expect(SETTINGS_SECTION_IDS).toEqual(TEN)
     for (const id of SETTINGS_SECTION_IDS) {
       expect(parseRoute(`/settings/${id}`)).toEqual({ view: 'settings', section: id })
@@ -48,14 +48,20 @@ describe('routes', () => {
     }
   })
 
+  it('opens General → Features as the Features section, replacing the address (settings-features-section D4)', () => {
+    expect(parseRoute('/settings/general/features')).toEqual({ view: 'settings', section: 'features' })
+    expect(canonicalPath('/settings/general/features')).toBe('/settings/features')
+    expect(canonicalPath('/settings/general/maps')).toBeNull()
+  })
+
   it('opens every legacy id as the section or sub-page that holds its content, replacing the address', () => {
-    expect(Object.keys(LEGACY_SETTINGS_IDS).sort()).toEqual(['access', 'activity', 'admin', 'ai', 'backups', 'encryption', 'preferences', 'projects', 'security'])
+    expect(Object.keys(LEGACY_SETTINGS_IDS).sort()).toEqual(['access', 'activity', 'admin', 'backups', 'encryption', 'preferences', 'projects', 'security'])
     expect(parseRoute('/settings/security')).toEqual({ view: 'settings', section: 'account', page: 'security' })
-    expect(parseRoute('/settings/encryption')).toEqual({ view: 'settings', section: 'account', page: 'encryption' })
-    expect(parseRoute('/settings/activity')).toEqual({ view: 'settings', section: 'account', page: 'activity' })
+    expect(parseRoute('/settings/encryption')).toEqual({ view: 'settings', section: 'account', page: 'security', anchor: 'encryption' })
+    expect(parseRoute('/settings/activity')).toEqual({ view: 'settings', section: 'account', page: 'security', anchor: 'sessions' })
     expect(parseRoute('/settings/preferences')).toEqual({ view: 'settings', section: 'general' })
     expect(parseRoute('/settings/projects')).toEqual({ view: 'settings', section: 'data', anchor: 'projects' })
-    expect(parseRoute('/settings/ai')).toEqual({ view: 'settings', section: 'integrations', page: 'assistant' })
+    expect(parseRoute('/settings/ai')).toEqual({ view: 'settings', section: 'ai' })
     expect(parseRoute('/settings/admin')).toEqual({ view: 'settings', section: 'people' })
     expect(parseRoute('/settings/access')).toEqual({ view: 'settings', section: 'people', page: 'access-policies' })
     expect(parseRoute('/settings/backups')).toEqual({ view: 'settings', section: 'server', page: 'backups' })
@@ -93,16 +99,17 @@ describe('section table', () => {
     }
   })
 
-  it('groups the ten sections in the stated order per role, omitting empty groups', () => {
+  it('groups the fourteen sections in the stated order per role, omitting empty groups', () => {
     const shape = (u: User) => groupedSections(u).map((g) => [g.group.label, g.sections.map((s) => s.id)])
     expect(shape(owner)).toEqual([
       ['You', ['account', 'workspaces', 'appearance']],
-      ['App', ['general', 'language', 'notifications', 'capture', 'about']],
-      ['Data', ['integrations', 'data']],
+      ['App', ['general', 'features', 'language', 'notifications', 'capture', 'about']],
+      ['Connections', ['ai', 'integrations']],
+      ['Data', ['data']],
       ['Server', ['people', 'server']],
     ])
     expect(shape(admin).at(-1)).toEqual(['Server', ['people']])
-    expect(shape(member).map((g) => g[0])).toEqual(['You', 'App', 'Data'])
+    expect(shape(member).map((g) => g[0])).toEqual(['You', 'App', 'Connections', 'Data'])
     expect(firstSection(member).id).toBe('account')
   })
 
@@ -144,14 +151,14 @@ describe('the list', () => {
   })
 
   it('beside a page the pane keeps only search and the groups (precision-settings D2)', () => {
-    const html = render(member, 'general')
+    const html = render(member, 'general', 'keyboard')
     expect(html).toContain('data-settings-pane')
     expect(html).not.toContain('data-profile-card')
     expect(html).not.toContain('No telemetry, no tracking, no subscription.')
     expect(html).toMatch(/aria-current="page"[^>]*class="[^"]*bg-selected/)
     expect(html).toMatch(/<kbd[^>]*>\/<\/kbd>/)
     expect(html).toContain('data-settings-crumb')
-    expect(html).toMatch(/data-settings-page-head[^>]*><p aria-hidden="true" class="text-h1[^"]*">General<\/p>/)
+    expect(html).toMatch(/data-settings-page-head[^>]*><p aria-hidden="true" class="text-h1[^"]*">Keyboard<\/p>/)
   })
 
   it('shows the groups as labelled sections, a search field and the footer; no Server group for a member', () => {
@@ -173,14 +180,12 @@ describe('the list', () => {
     for (const id of ['people', 'server']) expect(render(owner)).toContain(`href="/settings/${id}"`)
   })
 
-  it('on a wide screen the list is the column beside the first section, which is open', () => {
+  it('on a wide screen the list is the column beside the Settings home', () => {
     // Static markup takes the server snapshot of the media query: the two-column layout.
     const html = render(member)
-    expect(html).toContain('data-settings-section="account"')
-    expect(html).toMatch(/<a href="\/settings\/account" data-settings-link="account" aria-current="page"/)
-    expect(html).toMatch(/<h1[^>]*>Account<\/h1>/)
-    // Account is an overview of its sub-pages (settings-subpages).
-    for (const p of ['profile', 'security', 'activity', 'encryption']) expect(html).toContain(`href="/settings/account/${p}" data-settings-subpage="${p}"`)
+    expect(html).toContain('data-settings-section="home"')
+    expect(html).toContain('data-settings-home="true"')
+    expect(html).toMatch(/<h1[^>]*>Settings<\/h1>/)
     expect(html).not.toContain('data-settings-overview=')
   })
 })
@@ -208,10 +213,11 @@ describe('opening a section', () => {
     expect(html).toContain('Vim keybindings')
     expect(render(member, 'general', 'start')).toContain('Start view on this device')
     expect(render(member, 'general', 'focus')).toContain('id="focus-heading"')
-    // Language, date and time and the calendar grid moved to Language and region (settings-subpages D5).
-    expect(render(member, 'language', 'language')).toContain('id="language-heading"')
-    expect(render(member, 'language', 'date-time')).toContain('id="date-time-heading"')
-    expect(render(member, 'language', 'calendar')).toContain('id="calendar-heading"')
+    // Language, date and time and the calendar grid share one page (settings-calm D2).
+    const language = render(member, 'language', 'language')
+    expect(language).toContain('id="language-heading"')
+    expect(language).toContain('id="date-time-heading"')
+    expect(language).toContain('id="calendar-heading"')
     // Cards of other pages are not on this page.
     expect(html).not.toContain('id="date-time-heading"')
     expect(html).not.toContain('Sign out')
@@ -220,46 +226,48 @@ describe('opening a section', () => {
   })
 
   it('lists the sub-pages of each section with an overview, in order', () => {
-    const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-subpage="([a-z-]+)"/g)].map((m) => m[1])
-    expect(rows(member, 'account')).toEqual(['profile', 'security', 'activity', 'invitations', 'encryption'])
-    expect(rows(member, 'appearance')).toEqual(['theme', 'sidebar', 'task-details'])
+    // From 1024 px the list of pages is the pane beside the section's first page (settings-calm D1).
+    const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-pane-page="([a-z-]+)"/g)].map((m) => m[1])
+    expect(rows(member, 'account')).toEqual(['profile', 'security', 'invitations'])
+    expect(rows(member, 'appearance')).toEqual(['theme', 'layout'])
     expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps'])
-    expect(rows(member, 'language')).toEqual(['language', 'date-time', 'calendar'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])
     expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])
-    expect(rows(member, 'integrations')).toEqual(['caldav', 'calendar-feeds', 'calendar-sync', 'issues', 'webhooks', 'tokens', 'assistant', 'mcp', 'app-links'])
+    expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'app-links', 'tokens'])
+    expect(rows(member, 'ai')).toEqual(['assistant', 'apps', 'agents', 'routines'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])
-    expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'maps', 'task-lists', 'automations', 'speech', 'audit'])
-    for (const id of ['workspaces', 'about', 'data'] as const) expect(rows(member, id)).toEqual([])
+    expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'defaults', 'automations', 'speech', 'audit'])
+    // One-page sections (Workspaces, About, Data, Language and region) have no overview.
+    for (const id of ['workspaces', 'about', 'data', 'language'] as const) expect(rows(member, id)).toEqual([])
     // The overview shows no card of its pages.
     expect(render(owner, 'integrations')).not.toContain('id="webhooks-heading"')
   })
 
   it('holds the right cards on each page', () => {
+    // Security holds the sign-in cards, end-to-end encryption and the recent activity (settings-calm D2).
     const security = render(member, 'account', 'security')
-    for (const id of ['session-heading', 'password-heading', 'mfa-heading']) expect(security).toContain(`id="${id}"`)
+    for (const id of ['session-heading', 'password-heading', 'mfa-heading', 'e2ee-heading', 'activity-heading']) expect(security).toContain(`id="${id}"`)
     expect(security).toContain('data-settings-anchor="security"')
-    expect(security).not.toContain('id="e2ee-heading"')
-    expect(render(member, 'account', 'encryption')).toContain('id="e2ee-heading"')
-    expect(render(member, 'account', 'activity')).toContain('id="activity-heading"')
     expect(render(member, 'account', 'invitations')).toContain('data-settings-anchor="invitations"')
     expect(render(member, 'account', 'profile')).toContain('data-settings-anchor="how-you-work"')
     const theme = render(member, 'appearance', 'theme')
     expect(theme).toContain('data-appearance-themes')
     expect(theme).toContain('data-testid="appearance-density"')
     expect(theme).not.toContain('id="sidebar-heading"')
-    expect(render(member, 'appearance', 'sidebar')).toContain('id="sidebar-completed"')
+    expect(render(member, 'appearance', 'layout')).toContain('id="sidebar-completed"')
     const data = render(member, 'data')
     expect(data).toContain('Download export (JSON)')
     expect(data).toContain('href="/settings/import"')
     expect(data).toContain('id="projects-heading"')
-    expect(render(owner, 'integrations', 'caldav')).toContain('id="caldav-heading"')
+    expect(render(owner, 'integrations', 'calendars')).toContain('id="caldav-heading"')
     expect(render(owner, 'integrations', 'webhooks')).toContain('id="webhooks-heading"')
     expect(render(owner, 'integrations', 'tokens')).toContain('id="tokens-heading"')
-    expect(render(owner, 'integrations', 'mcp')).toContain('id="assistants-heading"')
-    expect(render(owner, 'integrations', 'assistant')).toContain('data-settings-anchor="ai"')
+    expect(render(owner, 'ai', 'apps')).toContain('id="assistants-heading"')
+    expect(render(owner, 'ai', 'assistant')).toContain('data-settings-anchor="ai"')
+    // People is one page with a Users / Invitations switch; Users opens first (settings-calm D4).
     const users = render(owner, 'people', 'users')
-    for (const id of ['users-heading', 'members-heading']) expect(users).toContain(`id="${id}"`)
+    expect(users).toContain('id="users-heading"')
+    expect(users).toContain('data-people-tabs')
     const policies = render(owner, 'people', 'access-policies')
     for (const id of ['mfa-policy-heading', 'project-invite-policy-heading']) expect(policies).toContain(`id="${id}"`)
     expect(render(owner, 'people', 'sso')).toContain('data-testid="sso-panel"')
@@ -293,7 +301,7 @@ describe('opening a section', () => {
   it('has no help link or action in any card header', () => {
     const all = withoutLearnMore(TEN.map((id) => render(owner, id)).join('\n'))
     expect(all).not.toContain('data-help-screen="settings/password"')
-    expect(all.match(/data-help-screen="settings\/[a-z]+"/g)?.length).toBe(TEN.length)
+    expect(all.match(/data-help-screen="settings\/[a-z-]+"/g)?.length).toBe(TEN.length)
     // Learn more sits in a card's line, never in its header.
     expect(TEN.map((id) => render(owner, id)).join('\n')).not.toMatch(/<h2[^>]*>[^<]*<button/)
   })
@@ -334,16 +342,15 @@ describe('demo instance', () => {
   beforeEach(() => setDemo(info))
 
   it('names everything the pages refuse on the overview, and each page its own, with the cards disabled', () => {
-    const html = render(member, 'integrations')
-    expect(html.match(/data-testid="demo-restricted"/g)).toHaveLength(1)
-    expect(html).toContain('Demo instance: calendar apps (CalDAV), calendar feeds, calendar sync, webhooks, API tokens, the assistant and AI assistants (MCP) are disabled here.')
-    const caldav = render(member, 'integrations', 'caldav')
-    expect(caldav).toContain('Demo instance: calendar apps (CalDAV) is disabled here.')
+    // From 1024 px the section opens on Calendars, the first page, which carries its own note.
+    expect(render(member, 'integrations').match(/data-testid="demo-restricted"/g)).toHaveLength(1)
+    const caldav = render(member, 'integrations', 'calendars')
+    expect(caldav).toContain('Demo instance: calendar apps (CalDAV), calendar feeds and calendar sync are disabled here.')
     expect(caldav).toContain('id="caldav-heading"')
     expect(caldav).toMatch(/<fieldset disabled=""[^>]*data-demo-disabled/)
-    expect(render(member, 'account')).toContain('password and two-factor authentication, passkeys, linked accounts and end-to-end encryption')
+    expect(render(member, 'account', 'security')).toContain('Demo instance:')
     const security = render(member, 'account', 'security')
-    expect(security).toContain('Demo instance: password and two-factor authentication, passkeys and linked accounts are disabled here.')
+    expect(security).toContain('Demo instance: password and two-factor authentication, passkeys, linked accounts and end-to-end encryption are disabled here.')
     expect(security).toContain('id="password-heading"')
     // Signing out works: it is outside the disabled group.
     expect(security).toContain('Sign out')
@@ -353,13 +360,14 @@ describe('demo instance', () => {
   })
 
   it('says it in one line with Learn more to the demo guide, and the first card follows at once (settings-copy D6)', () => {
-    const account = render(member, 'account')
-    const note = /<div data-testid="demo-restricted">([\s\S]*?)<\/div><nav aria-label="Account"/.exec(account)
-    expect(note, 'the overview rows directly follow the note').toBeTruthy()
-    const text = note![1].replace(/<[^>]+>/g, '')
-    expect(text).toBe('Demo instance: password and two-factor authentication, passkeys, linked accounts and end-to-end encryption are disabled here.Learn more')
-    expect(note![1]).toContain('data-help-screen="demo"')
-    expect(note![1]).toContain('aria-label="Learn more: Demo instance"')
+    const account = render(member, 'account', 'security')
+    // The note is one line: the sentence, then the Learn more link in the notice's action slot.
+    const start = account.indexOf('data-testid="demo-restricted"')
+    expect(start, 'the page has its note').toBeGreaterThan(-1)
+    const noteHtml = account.slice(start, start + 2500)
+    expect(noteHtml).toMatch(/end-to-end encryption are disabled here\.[\s\S]*?Learn more/)
+    expect(noteHtml).toContain('data-help-screen="demo"')
+    expect(noteHtml).toContain('aria-label="Learn more: Demo instance"')
     // One sentence of at most 90 characters plus the list of features, no sandbox paragraph.
     expect(account).not.toContain('2 hours of inactivity')
   })
@@ -368,7 +376,6 @@ describe('demo instance', () => {
     const browser = render(member, 'capture', 'browser')
     expect(browser).toContain('Copy bookmarklet')
     expect(browser).not.toContain('demo-restricted')
-    expect(render(member, 'capture')).toContain('Demo instance: email to task is disabled here.')
     const email = render(member, 'capture', 'email')
     expect(email).toContain('Demo instance: email to task is disabled here.')
     expect(email).toContain('id="email-inbox-heading"')

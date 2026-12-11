@@ -28,7 +28,7 @@ import (
 // (calendar-frames D1), calendar slots (calendar-slots D1), custom themes
 // (theme-editor D1), objectives (plan-objectives D1) and memory items
 // (assistant-memory D1).
-var uniqueIDs = map[string]bool{"project": true, "rule": true, "frame": true, "slot": true, "theme": true, "objective": true, "memory": true}
+var uniqueIDs = map[string]bool{"project": true, "rule": true, "frame": true, "slot": true, "theme": true, "objective": true, "memory": true, "goal": true, "goal_link": true, "goal_metric_entry": true}
 
 // homeScope picks, among holders (the scopes that hold fields of one entity
 // id), the scope acc reads and writes the entity in, or "" when acc may not

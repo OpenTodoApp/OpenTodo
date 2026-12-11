@@ -4,14 +4,15 @@
 // last one. A space that is switched off reads as Tasks, without writing.
 import { readString, writeString } from './deviceStorage'
 import { useFeatures } from './features'
+import { useGoalsEnabled } from './goalPrefs'
 import { useHabitsEnabled } from './habitPrefs'
 import { useWorkspaceState } from './localData'
 import { resettable } from './moduleState'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 
-export type Space = 'tasks' | 'notes' | 'habits'
+export type Space = 'tasks' | 'notes' | 'habits' | 'goals'
 
-const SPACES: readonly string[] = ['tasks', 'notes', 'habits']
+const SPACES: readonly string[] = ['tasks', 'notes', 'habits', 'goals']
 
 export const SPACE_KEY = 'ot.sidebar.space'
 
@@ -20,7 +21,7 @@ const NEUTRAL = new Set(['settings', 'help', 'import', 'theme-editor', 'ask', 't
 
 /** The space a screen belongs to, or null for a neutral one (D3); the Habits screen and a habit's page are Habits (habits-space D4). */
 export function spaceOfView(view: string): Space | null {
-  return view === 'notes' ? 'notes' : view === 'habits' ? 'habits' : NEUTRAL.has(view) ? null : 'tasks'
+  return view === 'notes' ? 'notes' : view === 'habits' ? 'habits' : view === 'goals' ? 'goals' : NEUTRAL.has(view) ? null : 'tasks'
 }
 
 /** The stored space, or Tasks for anything else. */
@@ -65,9 +66,10 @@ export function useSpace(): Space {
 export function useSpaces(): Space[] {
   const on = useFeatures()
   const habits = useHabitsEnabled()
+  const goals = useGoalsEnabled()
   const all = !!useWorkspaceState().all
   const notes = on('notes')
-  return useMemo(() => all ? [] : (['tasks', notes && 'notes', habits && 'habits'] as const).filter((s): s is Space => !!s), [all, notes, habits])
+  return useMemo(() => all ? [] : (['tasks', notes && 'notes', habits && 'habits', goals && 'goals'] as const).filter((s): s is Space => !!s), [all, notes, habits, goals])
 }
 
 /** The space shown with the screen `view`: its own, else the chosen one, read as Tasks when off; the choice follows the screen. */

@@ -47,7 +47,8 @@ type Member struct {
 	Role   string `json:"role"`
 	// AvatarVersion is the member's profile picture version, 0 without one
 	// (settings-refresh D10); it is part of the picture's address.
-	AvatarVersion int `json:"avatarVersion,omitempty"`
+	AvatarVersion int    `json:"avatarVersion,omitempty"`
+	Kind          string `json:"kind,omitempty"`
 	// Via lists the groups the role comes from, empty for a direct grant alone
 	// (OpenSpec change workspaces). The sync response carries ids only; the
 	// member route adds names.
@@ -121,8 +122,8 @@ func (s *Service) Memberships(ctx context.Context, userID string) ([]Membership,
 		return out, nil
 	}
 	// Every project's members in one query rather than one per project.
-	rows, err := s.db.QueryContext(ctx, `SELECT m.project_id, m.user_id, COALESCE(u.name,''), COALESCE(u.email,''), m.role, COALESCE(MAX(up.avatar_version,0),0), m.via FROM project_members m
-		LEFT JOIN users u ON u.id = m.user_id LEFT JOIN user_profiles up ON up.user_id = m.user_id
+	rows, err := s.db.QueryContext(ctx, `SELECT m.project_id, m.user_id, COALESCE(u.name,''), COALESCE(u.email,''), m.role, COALESCE(MAX(up.avatar_version,0),0), CASE WHEN a.user_id IS NOT NULL THEN 'agent' ELSE '' END, m.via FROM project_members m
+		LEFT JOIN users u ON u.id = m.user_id LEFT JOIN user_profiles up ON up.user_id = m.user_id LEFT JOIN agent_accounts a ON a.user_id = m.user_id
 		WHERE m.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?) ORDER BY m.project_id, m.user_id`, userID)
 	if err != nil {
 		return nil, err
@@ -132,7 +133,7 @@ func (s *Service) Memberships(ctx context.Context, userID string) ([]Membership,
 	for rows.Next() {
 		var pid, via string
 		var m Member
-		if err := rows.Scan(&pid, &m.UserID, &m.Name, &m.Email, &m.Role, &m.AvatarVersion, &via); err != nil {
+		if err := rows.Scan(&pid, &m.UserID, &m.Name, &m.Email, &m.Role, &m.AvatarVersion, &m.Kind, &via); err != nil {
 			return nil, err
 		}
 		m.Via = viaOf(via)
@@ -154,6 +155,25 @@ func (s *Service) SharesProject(ctx context.Context, a, b string) (bool, error) 
 	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM project_members x JOIN project_members y ON y.project_id = x.project_id
 		WHERE x.user_id = ? AND y.user_id = ?`, a, b).Scan(&n)
 	return n > 0, err
+}
+
+// MemberProjectRoles lists the projects userID is a member of, with its role:
+// what an agent account's owner sees of where the agent works (agent-accounts).
+func (s *Service) MemberProjectRoles(ctx context.Context, userID string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT project_id, role FROM project_members WHERE user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, role string
+		if err := rows.Scan(&id, &role); err != nil {
+			return nil, err
+		}
+		out[id] = role
+	}
+	return out, rows.Err()
 }
 
 // Acquainted reports whether two accounts already share a shared project
@@ -367,6 +387,13 @@ func (s *Service) addMember(ctx context.Context, actorID, projectID, targetID, r
 		}
 		if targetID == actorID {
 			return MemberChange{}, fmt.Errorf("%w: you are already on this project", ErrInvalidMember)
+		}
+		if role == RoleAdmin {
+			if isAgent, err := isAgentAccount(ctx, tx, targetID); err != nil {
+				return MemberChange{}, err
+			} else if isAgent {
+				return MemberChange{}, fmt.Errorf("%w: agent accounts cannot be project admins", ErrInvalidMember)
+			}
 		}
 		if sub {
 			// Checked before sharing, so a refused sub-project stays unshared.
@@ -639,6 +666,13 @@ func (s *Service) SetMemberRole(ctx context.Context, actorID, projectID, targetI
 		}
 		if actorRole == RoleAdmin && (current == RoleAdmin || role == RoleAdmin) {
 			return MemberChange{}, ErrForbidden
+		}
+		if role == RoleAdmin {
+			if isAgent, err := isAgentAccount(ctx, tx, targetID); err != nil {
+				return MemberChange{}, err
+			} else if isAgent {
+				return MemberChange{}, fmt.Errorf("%w: agent accounts cannot be project admins", ErrInvalidMember)
+			}
 		}
 		direct, err := userGrant(ctx, tx, projectID, targetID)
 		if err != nil {

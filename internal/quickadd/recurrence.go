@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 )
@@ -34,6 +36,7 @@ var (
 	weekdayEN = []string{"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
 	ordinalEN = map[int]string{1: "1st", 2: "2nd", 3: "3rd", 4: "4th", -1: "last"}
 	digitsRE  = regexp.MustCompile(`^\d+$`)
+	day2RE    = regexp.MustCompile(`^\d{1,2}$`)
 	count3RE  = regexp.MustCompile(`^\d{1,3}$`)
 )
 
@@ -104,15 +107,125 @@ func pluralStems(norm string) []string {
 	return out
 }
 
+func dayPattern(day int) string {
+	return fmt.Sprintf("%d%s", day, daySuffix(day))
+}
+
+func monthDaySuffixAt(tokens []token, k int, v *Vocab) int {
+	if len(v.MonthDayAfter) == 0 {
+		return 0
+	}
+	return phraseAt(tokens, k, v.MonthDayAfter)
+}
+
+// dayFollowedByConflict reports whether a day number right before token k
+// belongs to a unit, weekday, month, count-of-times or clock marker instead.
+func dayFollowedByConflict(tokens []token, k int, v *Vocab, ctx *dateCtx) bool {
+	if anyUnitAt(tokens, k, v) || weekdayPluralAt(tokens, k, v) >= 0 || phraseAt(tokens, k, v.WeekdayAll) > 0 {
+		return true
+	}
+	for _, w := range ctx.vocabs {
+		of := phraseAt(tokens, k, w.OfWords)
+		if monthAt(tokens, k+of, w, true) > 0 {
+			return true
+		}
+		if phraseAt(tokens, k, w.TimesWords.After) > 0 || phraseAt(tokens, k, w.HourWords) > 0 ||
+			phraseAt(tokens, k, w.Am) > 0 || phraseAt(tokens, k, w.Pm) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// monthDayNumberAt reads a day-of-month number (1–31) at token k: an ordinal
+// ("15th", "15e", "15.", "15-го", "15'inde"), or a bare cardinal when allowBare
+// is true or a language-specific day word follows ("15 числа").
+func monthDayNumberAt(tokens []token, k int, v *Vocab, ctx *dateCtx, allowBare bool) (int, int, bool) {
+	t := tok(tokens, k)
+	if t == nil {
+		return 0, 0, false
+	}
+	if ord := dayOrdinal(t); ord > 0 {
+		suffix := monthDaySuffixAt(tokens, k+1, v)
+		if suffix == 0 && dayFollowedByConflict(tokens, k+1, v, ctx) {
+			return 0, 0, false
+		}
+		return 1 + suffix, ord, true
+	}
+	if !day2RE.MatchString(t.norm) {
+		return 0, 0, false
+	}
+	day, _ := strconv.Atoi(t.norm)
+	if day < 1 || day > 31 {
+		return 0, 0, false
+	}
+	suffix := monthDaySuffixAt(tokens, k+1, v)
+	if !allowBare && suffix == 0 {
+		return 0, 0, false
+	}
+	if suffix == 0 && dayFollowedByConflict(tokens, k+1, v, ctx) {
+		return 0, 0, false
+	}
+	return 1 + suffix, day, true
+}
+
+// monthDayOnAt reads an optional "on" word before a month day, skipping words
+// that also introduce clock times (Portuguese "às", Russian "в").
+func monthDayOnAt(tokens []token, j int, v *Vocab) int {
+	if phraseAt(tokens, j, v.AtWords) > 0 {
+		return 0
+	}
+	return phraseAt(tokens, j, v.WeekOnWords)
+}
+
+// monthDayTailAt reads a day-of-month tail after a monthly head ("every month
+// on the 15th", "mensuellement le 15", "todo mês no dia 15").
+func monthDayTailAt(tokens []token, k int, v *Vocab, ctx *dateCtx) (int, int, bool) {
+	j := k
+	on := monthDayOnAt(tokens, j, v)
+	j += on
+	art := phraseAt(tokens, j, v.OrdinalArticles)
+	j += art
+	dayUnit := 0
+	if v.CardinalMonthDays {
+		dayUnit = phraseAt(tokens, j, v.Units.Day)
+	}
+	j += dayUnit
+	allowBare := v.CardinalMonthDays && (on > 0 || art > 0 || dayUnit > 0)
+	n, day, ok := monthDayNumberAt(tokens, j, v, ctx, allowBare)
+	if !ok {
+		return 0, 0, false
+	}
+	return j + n - k, day, true
+}
+
+// leadingMonthDayAt reads a leading day-of-month phrase with a recurring "of
+// every month" tail ("on the 15th of every month", "le 15 de chaque mois").
+func leadingMonthDayAt(tokens []token, i int, v *Vocab, ctx *dateCtx) (int, int, bool) {
+	j := i
+	j += monthDayOnAt(tokens, j, v)
+	j += phraseAt(tokens, j, v.OrdinalArticles)
+	if v.CardinalMonthDays {
+		j += phraseAt(tokens, j, v.Units.Day)
+	}
+	n, day, ok := monthDayNumberAt(tokens, j, v, ctx, v.CardinalMonthDays)
+	if !ok {
+		return 0, 0, false
+	}
+	ofm := phraseAt(tokens, j+n, v.recurringOfMonth)
+	if ofm == 0 {
+		return 0, 0, false
+	}
+	return j + n + ofm - i, day, true
+}
+
 func ordinalAt(tokens []token, i int, v *Vocab) (int, int, bool) {
 	t := tok(tokens, i)
 	if t == nil {
 		return 0, 0, false
 	}
-	if !digitsRE.MatchString(t.norm) {
-		if d := dayNumber(t); d > 0 {
-			return 1, d, true
-		}
+	if d := dayOrdinal(t); d > 0 {
+		return 1, d, true
 	}
 	if n, val, ok := lookupAt(tokens, i, v.Ordinals); ok {
 		return n, val, true
@@ -132,7 +245,7 @@ func daySuffix(n int) string {
 	return "th"
 }
 
-func patternAt(tokens []token, k int, v *Vocab) *recPattern {
+func patternAt(tokens []token, k int, v *Vocab, ctx *dateCtx) *recPattern {
 	if all := phraseAt(tokens, k, v.WeekdayAll); all > 0 {
 		return &recPattern{all, "weekday", false}
 	}
@@ -151,6 +264,11 @@ func patternAt(tokens []token, k int, v *Vocab) *recPattern {
 		skip = 1
 	}
 	if un, unit := recUnitAt(tokens, k+skip, v); un > 0 {
+		if count == 0 && unit == "day" && v.CardinalMonthDays {
+			if mn, day, ok := monthDayNumberAt(tokens, k+un, v, ctx, true); ok && monthDayEndsAt(tokens, k+un+mn, v, ctx) {
+				return &recPattern{un + mn, dayPattern(day), true}
+			}
+		}
 		n, text := skip+un, unit
 		if count > 0 && count != 1 {
 			text = fmt.Sprintf("%d %ss", count, unit)
@@ -188,9 +306,12 @@ func patternAt(tokens []token, k int, v *Vocab) *recPattern {
 			return nil
 		}
 		if t := tokens[k].norm; t != "" && t[0] >= '0' && t[0] <= '9' && val >= 1 && val <= 31 {
-			return &recPattern{on, fmt.Sprintf("%d%s", val, daySuffix(val)), true}
+			return &recPattern{on + monthDaySuffixAt(tokens, j, v), dayPattern(val), true}
 		}
 		return nil
+	}
+	if mn, day, ok := monthDayNumberAt(tokens, k, v, ctx, v.CardinalMonthDays); ok {
+		return &recPattern{mn, dayPattern(day), true}
 	}
 	if n, days := weekdayListAt(tokens, k, v); n > 0 {
 		return &recPattern{n, days, false}
@@ -422,7 +543,17 @@ func ruleAt(tokens []token, i int, ctx *dateCtx) *recMatch {
 		if n, pattern := everyOtherAt(tokens, i, v); n > 0 {
 			consider(pattern, i+n)
 		}
+		if n, day, ok := leadingMonthDayAt(tokens, i, v, ctx); ok {
+			consider(dayPattern(day), i+n)
+		}
 		if n, p, ok := lookupAt(tokens, i, v.EveryOne); ok {
+			if p == "month" {
+				if tn, day, ok := monthDayTailAt(tokens, i+n, v, ctx); ok {
+					end := i + n + tn
+					consider(dayPattern(day), end+ofMonthAt(tokens, end, ctx))
+					continue
+				}
+			}
 			consider(p, i+n)
 			continue
 		}
@@ -430,12 +561,19 @@ func ruleAt(tokens []token, i int, ctx *dateCtx) *recMatch {
 		if ev == 0 {
 			continue
 		}
-		p := patternAt(tokens, i+ev, v)
+		p := patternAt(tokens, i+ev, v, ctx)
 		if p == nil {
 			if n := countWeekdayAt(tokens, i+ev, v); n > 0 && (best == nil || i+ev+n > best.to) {
 				best = &recMatch{from: i, to: i + ev + n, literal: true}
 			}
 			continue
+		}
+		if p.text == "month" {
+			if tn, day, ok := monthDayTailAt(tokens, i+ev+p.n, v, ctx); ok {
+				end := i + ev + p.n + tn
+				consider(dayPattern(day), end+ofMonthAt(tokens, end, ctx))
+				continue
+			}
 		}
 		k := i + ev + p.n
 		if p.monthly {
@@ -461,4 +599,18 @@ func ofAMonth(tokens []token, k int, v *Vocab, p *recPattern) *recPattern {
 		return p
 	}
 	return &recPattern{p.n + of + 1, p.text + " of " + monthEN[month], false}
+}
+
+// monthDayEndsAt reports whether "every day <N>" ("cada día 15", "todo dia 15") can end
+// at token k, so that N is a day of the month: the end of the text, a non-word token, a
+// clock "at", "of the month" or "until". "cada día 15 flexiones" stays "every day".
+func monthDayEndsAt(tokens []token, k int, v *Vocab, ctx *dateCtx) bool {
+	if k >= len(tokens) || tokens[k].quoted {
+		return true
+	}
+	if r, _ := utf8.DecodeRuneInString(tokens[k].norm); !unicode.IsLetter(r) {
+		return true
+	}
+	return phraseAt(tokens, k, v.AtWords) > 0 || phraseAt(tokens, k, v.OfMonthWords) > 0 ||
+		anyPhraseAt(tokens, k, ctx, func(w *Vocab) []string { return w.UntilWords }) > 0
 }

@@ -159,6 +159,66 @@ describe('the phone drawer at 390 px', () => {
   })
 })
 
+// android-back-opens-sidebar: the Android shell asks the page what Back on its first screen does,
+// with the script of the shared fixture `root-back.json` (a cancelable event; cancelled = handled).
+describe('Back on the first screen of the Android app', () => {
+  const rootBack = () => !window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))
+  const androidShell = (capabilities: string[]) => { window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities } as never }
+  afterEach(() => { delete window.opentodoShell })
+
+  it('the first Back opens the drawer without a history entry; Back with that drawer open closes it and lets the app leave', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    await waitFor(() => !!menuButton())
+    let handled = false
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(true)
+    await waitFor(() => !aside().className.includes('-translate-x-full'), 'the drawer open')
+    // No marker entry: the shell still cannot go back, so the next Back asks the page again.
+    expect((history.state as { overlay?: number } | null)?.overlay).toBeUndefined()
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(false)
+    await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed behind the app')
+    expect(location.pathname).toBe('/today')
+    await r.unmount()
+  })
+
+  it('the menu button\'s drawer keeps its history entry, so Back closes it as before', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    await click(menuButton()!)
+    await waitFor(() => (history.state as { overlay?: number } | null)?.overlay === 1, 'the drawer entry')
+    await act(async () => history.back())
+    await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer closed')
+    await r.unmount()
+  })
+
+  it('a shell without the capability, or a dialog open, keeps today\'s Back: the page does not take it', async () => {
+    androidShell([])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    let handled = true
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(false)
+    await r.unmount()
+    androidShell(['root-back'])
+    const r2 = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    const dialog = document.body.appendChild(Object.assign(document.createElement('div'), { role: 'dialog' }))
+    dialog.setAttribute('aria-modal', 'true')
+    await act(async () => { handled = rootBack() })
+    expect(handled).toBe(false)
+    expect(document.querySelector('aside[data-sidebar]')!.className).toContain('-translate-x-full')
+    dialog.remove()
+    await r2.unmount()
+  })
+})
+
 describe('the sidebar at 1280 px', () => {
   it('stays a persistent column: neither inert nor hidden from assistive technology', async () => {
     window.matchMedia = ((q: string) => ({

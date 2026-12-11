@@ -45,6 +45,28 @@ func TestWriteFeed(t *testing.T) {
 	}
 }
 
+// A repeat's UNTIL has the value type of DTSTART (RFC 5545 §3.3.10, GitHub
+// issue 2643): a timed event ends its rule with a date-time, in UTC when the
+// event has a zone; a whole-day event keeps the date.
+func TestWriteFeedUntilMatchesDTSTART(t *testing.T) {
+	now := time.Date(2026, 10, 15, 9, 0, 0, 0, time.UTC)
+	tasks := []FeedTask{
+		{ID: "t-floating", Title: "Floating", Date: "2026-10-16", Time: new("23:00"), RRULE: "FREQ=DAILY;UNTIL=20270105"},
+		{ID: "t-zoned", Title: "Zoned", Date: "2026-10-19", Time: new("09:30"), TZ: new("Europe/Berlin"), RRULE: "FREQ=WEEKLY;BYDAY=MO;UNTIL=20261102"},
+		{ID: "t-day", Title: "Day", Date: "2026-10-20", RRULE: "FREQ=DAILY;UNTIL=20261030"},
+	}
+	out := string(WriteFeed(tasks, FeedOptions{Now: now}))
+	for _, want := range []string{
+		"RRULE:FREQ=DAILY;UNTIL=20270105T230000\r\n",
+		"RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20261102T083000Z\r\n",
+		"RRULE:FREQ=DAILY;UNTIL=20261030\r\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("feed lacks %q:\n%s", want, out)
+		}
+	}
+}
+
 // The feed shares the CalDAV zone definition (issue #1028): a zoned event's
 // VTIMEZONE comes before the events and follows the zone's yearly rules, so a
 // weekly event keeps its wall time after the year's last transition.

@@ -62,6 +62,8 @@ final class ShellController: NSObject, ObservableObject {
     private var webViewStart = false
     /// Takes the status bar tap for the page (status-bar-scroll-top).
     let scrollTopDecoy = ScrollTopDecoy()
+    /// The native frame (native-chrome-ios): on an iPhone with iOS 17, around the web view.
+    private(set) var frame: FrameController?
 
     init(origin: URL) {
         self.origin = origin
@@ -74,7 +76,8 @@ final class ShellController: NSObject, ObservableObject {
         let bridge = Bridge(origin: origin, actions: BridgeHost(interactive: true))
         bridge.install(into: config.userContentController,
                        app: Version.app,
-                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available))
+                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available,
+                                                         frame: FrameController.available))
         WebLocation.install(into: config.userContentController, allowing: origin)
         let port = ChannelPort(origin: origin)
         port.install(into: config.userContentController)
@@ -86,6 +89,12 @@ final class ShellController: NSObject, ObservableObject {
         super.init()
         let theme = self.theme
         port.channel.on("theme") { theme.receive($0) }
+        if FrameController.available {
+            let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            frame = FrameController(webView: web, channel: port.channel, settings: Prefs.shared,
+                                    cold: ColdStart(dir: support, store: Prefs.shared.frameCold, build: Version.app),
+                                    server: Origin.signature(origin), theme: theme)
+        }
         // Hidden over the launch colour until the page has drawn its first frame, or has loaded
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
         // page with no empty web view between them.
@@ -315,7 +324,12 @@ final class ShellController: NSObject, ObservableObject {
     private func showSite(_ url: URL?) {
         guard let url, SignInFlow.originOf(url) != nil else { return }
         foreignHost = allowed(url) ? nil : SignInFlow.hostOf(url)
+        // Over a sign-in page of another origin the frame steps aside, and its site bar stays (D1).
+        frame?.serverPage(foreignHost == nil)
     }
+
+    /// The view that goes on screen: the frame around the web view, or the web view itself.
+    var pageView: UIView { frame?.view ?? webView }
 
     private func record(_ error: Error) {
         let nsError = error as NSError
@@ -561,8 +575,9 @@ extension ShellController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         provisional = false
         cacheLoad = false
-        // Another document: the channel waits for it to speak.
+        // Another document: the channel waits for it to speak, and the frame's screens start over.
         channelPort.pageChanged()
+        frame?.pageChanged()
         showSite(webView.url)
         // Another page: the shell's pull to refresh is back until this page takes it over.
         pull.pageLoaded()
@@ -692,7 +707,7 @@ struct ShellView: View {
         VStack(spacing: 0) {
             // The web view has no address bar: a page of another origin (a sign-in page) is named.
             if let host = shell.foreignHost { SiteBar(host: host) { shell.leaveSignIn() } }
-            WebViewContainer(webView: shell.webView)
+            WebViewContainer(view: shell.pageView)
                 .ignoresSafeArea(edges: shell.foreignHost == nil ? .all : .bottom)
         }
         // The launch screen's colour, behind the web view until it shows (shell-first-paint).
@@ -703,6 +718,8 @@ struct ShellView: View {
         // onChange does not fire for a path set before the view appeared (a cold start).
         .onAppear {
             guard shell.webView.url == nil else { return }
+            // The last list's picture while the page loads (native-chrome-ios D6).
+            shell.frame?.coldStart()
             shell.load(path: model.pendingPath)
             model.pendingPath = nil
         }
@@ -824,7 +841,7 @@ final class ScrollTopDecoy: UIScrollView, UIScrollViewDelegate {
 }
 
 struct WebViewContainer: UIViewRepresentable {
-    let webView: WKWebView
-    func makeUIView(context: Context) -> WKWebView { webView }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    let view: UIView
+    func makeUIView(context: Context) -> UIView { view }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }

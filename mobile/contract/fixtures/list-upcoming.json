@@ -42,15 +42,23 @@
         "title": "Tomorrow",
         "rows": 2,
         "folded": false,
-        "events": 1
+        "events": 1,
+        "add": null
       },
       {
         "id": "2026-10-25",
         "title": "Sunday 25 October",
         "rows": 1,
         "folded": false,
-        "events": 0
+        "events": 0,
+        "add": null
       }
-    ]
+    ],
+    "primary": null,
+    "mark": null,
+    "menu": [
+      "select"
+    ],
+    "folds": []
   }
 }

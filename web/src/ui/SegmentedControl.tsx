@@ -18,6 +18,10 @@ export interface SegmentOption<T extends string> {
   label: string
   /** Shown before the label; required with `labels="selected"`. */
   icon?: IconName
+  /** A quiet count after the label (the timeline filter's comments, task-panel-timeline D3). */
+  count?: number
+  /** The accessible name when it says more than the label ("Comments, 4 comments"). */
+  name?: string
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -87,12 +91,13 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
       {options.map((o, i) => {
         const on = o.id === value
         return (
-          <button key={o.id} ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
+          <button key={o.id} ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.name} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
             data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
             className={`touch-target min-h-6 min-w-0 ${wrap ? 'whitespace-normal leading-tight text-balance' : 'truncate'} rounded-chip ${fill ? 'px-2' : 'px-2.5'} py-0.5 text-meta font-medium outline-none transition duration-(--duration-ui)
               focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
               ${on ? 'bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'text-muted pointer-fine:hover:text-default'}`}>
             {o.label}
+            {o.count != null && <span className="ms-1.5 tabular-nums text-faint" aria-hidden={o.name ? true : undefined}>{o.count}</span>}
           </button>
         )
       })}

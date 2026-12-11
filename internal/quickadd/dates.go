@@ -232,9 +232,10 @@ func monthAt(tokens []token, i int, v *Vocab, allowAbbr bool) int {
 }
 
 var (
-	dayRE  = regexp.MustCompile(`^(\d{1,2})(?:st|nd|rd|th|er|o|a|º|°|ª|\.)?$`)
-	yearRE = regexp.MustCompile(`^(\d{4})$`)
-	numRE  = regexp.MustCompile(`^\d{1,3}$`)
+	dayRE        = regexp.MustCompile(`^(\d{1,2})(?:st|nd|rd|th|er|o|a|º|°|ª|\.)?$`)
+	ordinalDayRE = regexp.MustCompile(`^(\d{1,2})(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.|-(?:го|его|ьего|е|ое|ье)|'(?:s?[iıu](?:nd[ae])?))$`)
+	yearRE       = regexp.MustCompile(`^(\d{4})$`)
+	numRE        = regexp.MustCompile(`^\d{1,3}$`)
 )
 
 func tok(tokens []token, i int) *token {
@@ -249,6 +250,23 @@ func dayNumber(t *token) int {
 		return 0
 	}
 	m := dayRE.FindStringSubmatch(t.norm)
+	if m == nil {
+		return 0
+	}
+	d, _ := strconv.Atoi(m[1])
+	if d >= 1 && d <= 31 {
+		return d
+	}
+	return 0
+}
+
+// dayOrdinal reads a day number (1–31) with an explicit ordinal or locative day
+// suffix ("15th", "15e", "15de", "15.", "15-го", "15'inde").
+func dayOrdinal(t *token) int {
+	if t == nil {
+		return 0
+	}
+	m := ordinalDayRE.FindStringSubmatch(t.norm)
 	if m == nil {
 		return 0
 	}
@@ -455,7 +473,7 @@ func weekdayPhraseAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int
 
 // ordinalRE is a number from 1 to 4 with an ordinal suffix: dayRE's suffixes plus
 // the French e, ème and re. Used only before a weekday; a bare number is a count.
-var ordinalRE = regexp.MustCompile(`^([1-4])(?:st|nd|rd|th|er|re|eme|e|o|a|º|°|ª|\.)$`)
+var ordinalRE = regexp.MustCompile(`^([1-4])(?:st|nd|rd|th|er|re|eme|e|de|ste|o|a|º|°|ª|\.)$`)
 
 // weekdayOrdinalAt reads an ordinal directly before a weekday at i: an ordinal
 // word, a word of OrdinalsBeforeWeekday (Portuguese "segunda"), or a suffixed
@@ -488,7 +506,7 @@ func weekdayOrdinalAt(tokens []token, i int, v *Vocab, isWeekday func(int) bool)
 // literal as a unit. It returns the token count, or 0.
 func ordinalOutOfRangeAt(tokens []token, i int, ctx *dateCtx) int {
 	t := tok(tokens, i)
-	if t == nil || digitsRE.MatchString(t.norm) || dayNumber(t) <= 4 || strings.HasSuffix(t.text, ",") || strings.HasSuffix(t.text, ";") {
+	if t == nil || dayOrdinal(t) <= 4 || strings.HasSuffix(t.text, ",") || strings.HasSuffix(t.text, ";") {
 		return 0
 	}
 	for _, v := range ctx.vocabs {

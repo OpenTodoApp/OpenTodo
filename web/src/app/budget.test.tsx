@@ -276,6 +276,22 @@ describe('visible properties', () => {
     await r.unmount()
   })
 
+  it('an empty task in the panel shows no more facet lines than before the timeline: Where, When and How (task-panel-timeline D7)', async () => {
+    await createTask({ title: 'Blank' })
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => r.container.textContent!.includes('Blank'))
+    r.container.querySelector<HTMLElement>('[data-task-id] button.min-w-0')!.click()
+    await waitFor(() => !!document.querySelector('[data-detail-for] [data-facets] [data-facet]'))
+    const lines = [...document.querySelectorAll('[data-detail-for] [data-facets] [data-facet]')].map((e) => e.getAttribute('data-facet'))
+    expect(lines).toEqual(['where', 'when', 'how'])
+    // No Labels line without a label, no tracked part without time; the timeline replaced the tab row.
+    expect(document.querySelector('[data-detail-for] [data-part="tracked"]')).toBeNull()
+    expect(document.querySelector('[data-detail-for] [role="tablist"]')).toBeNull()
+    expect(document.querySelectorAll('[data-detail-for] [data-timeline-bar]')).toHaveLength(1)
+    await r.unmount()
+  })
+
   it('a busy row in Today shows at most five property items, its time in the column, the project in its cell and the counts beside the title', async () => {
     const project = await createProject({ name: 'Home' })
     const labels = [await createLabel({ name: 'errand' }), await createLabel({ name: 'call' }), await createLabel({ name: 'home' })]

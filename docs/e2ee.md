@@ -11,7 +11,7 @@ order: 70
 
 Optional, per account, off by default (OpenSpec change `e2ee`). When it is on, your devices encrypt the *content* of your tasks before it is synced, so the server, its backups and every server-side integration hold only ciphertext for it. Sync, offline use and conflict-free merging keep working because ciphertext travels through the unchanged operation log as an ordinary string value.
 
-Turn it on in **Settings → Account → End-to-end encryption**.
+Turn it on in **Settings → Account → Security → End-to-end encryption**.
 
 [Automation rules](automations.md) work with encryption: their conditions and actions use ids and dates. Only the comment action is unavailable.
 
@@ -150,7 +150,7 @@ In the [Android app](android-app.md), on a phone with a fingerprint or face unlo
 
 Workspace names, members and groups are server data in plaintext, like project members; with encryption on you can create [workspaces](workspaces.md) and move things between them, but not add members, groups or invite links yet.
 
-**Routines.** A [routine](routines.md#encrypted-accounts) with a step that reads or writes text, or an AI step, runs on one of your devices with **Run my routines on this device** turned on (Settings → Account → End-to-end encryption → **Run my routines**): the server sends the run's ids over the device relay, the device plans it on its decrypted copy and commits ciphertext, and an AI result waits as a proposal encrypted on the device. Routines that only use ids, dates, numbers and conditions keep running on the server.
+**Routines.** A [routine](routines.md#encrypted-accounts) with a step that reads or writes text, or an AI step, runs on one of your devices with **Run my routines on this device** turned on (Settings → Account → Security → End-to-end encryption → **Run my routines**): the server sends the run's ids over the device relay, the device plans it on its decrypted copy and commits ciphertext, and an AI result waits as a proposal encrypted on the device. Routines that only use ids, dates, numbers and conditions keep running on the server.
 
 The server cannot decrypt. Each feature that needs content degrades explicitly:
 

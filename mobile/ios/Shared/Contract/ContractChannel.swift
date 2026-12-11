@@ -295,11 +295,14 @@ public struct ShellChrome: Codable, Equatable, Sendable, ContractValidating {
     public var shown: Bool
     public var minimised: Bool
     public var add: Bool
+    /// The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).
+    public var addTask: Bool?
 
-    public init(shown: Bool, minimised: Bool, add: Bool) {
+    public init(shown: Bool, minimised: Bool, add: Bool, addTask: Bool? = nil) {
         self.shown = shown
         self.minimised = minimised
         self.add = add
+        self.addTask = addTask
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -342,7 +345,7 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
@@ -362,8 +365,10 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
     public var sheet: ShellSheet?
     /// `sheet`: the list the sheet is for (`display`, `select`).
     public var view: String?
+    /// `layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names.
+    public var layout: String?
 
-    public init(action: String, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, open: Bool? = nil, route: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil) {
+    public init(action: String, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, open: Bool? = nil, route: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil, layout: String? = nil) {
         self.action = action
         self.ids = ids
         self.date = date
@@ -375,6 +380,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         self.after = after
         self.sheet = sheet
         self.view = view
+        self.layout = layout
     }
 
     enum CodingKeys: String, CodingKey {
@@ -389,6 +395,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         case after
         case sheet
         case view
+        case layout
     }
 
     public init(from decoder: Decoder) throws {
@@ -404,6 +411,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         after = try values.decodeIfPresent(String.self, forKey: .after)
         sheet = try values.decodeIfPresent(String.self, forKey: .sheet).flatMap(ShellSheet.init(rawValue:))
         view = try values.decodeIfPresent(String.self, forKey: .view)
+        layout = try values.decodeIfPresent(String.self, forKey: .layout)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -432,6 +440,9 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         }
         if let v = view {
             guard v.utf16.count <= 40 else { throw ContractError.invalid("ShellTaskIntent.view") }
+        }
+        if let v = layout {
+            guard v.utf16.count <= 20 else { throw ContractError.invalid("ShellTaskIntent.layout") }
         }
     }
 }
@@ -526,18 +537,20 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var priority: Int
     public var depth: Int?
     public var contextual: Bool?
+    public var fold: ShellRowFold?
     public var facts: [ShellRowFact]
     public var actions: [ShellRowAction]
     public var route: String
     public var a11y: String
 
-    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, facts: [ShellRowFact], actions: [ShellRowAction], route: String, a11y: String) {
+    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], actions: [ShellRowAction], route: String, a11y: String) {
         self.id = id
         self.title = title
         self.done = done
         self.priority = priority
         self.depth = depth
         self.contextual = contextual
+        self.fold = fold
         self.facts = facts
         self.actions = actions
         self.route = route
@@ -549,6 +562,9 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellRowView.id") }
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellRowView.id") }
         guard title.utf16.count <= 2000 else { throw ContractError.invalid("ShellRowView.title") }
+        if let v = fold {
+            try v.validate()
+        }
         guard facts.count <= 5 else { throw ContractError.invalid("ShellRowView.facts") }
         for item in facts {
             try item.validate()
@@ -559,6 +575,25 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         }
         guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellRowView.route") }
         guard a11y.utf16.count <= 3000 else { throw ContractError.invalid("ShellRowView.a11y") }
+    }
+}
+
+/// A row's subtasks as the list folds them (native-lists-polish D2): whether they are shown, and the chevron's name while they are (`collapse`) and while they are not (`expand`); its tap sends `fold-row`.
+public struct ShellRowFold: Codable, Equatable, Sendable, ContractValidating {
+    public var open: Bool
+    public var collapse: String
+    public var expand: String
+
+    public init(open: Bool, collapse: String, expand: String) {
+        self.open = open
+        self.collapse = collapse
+        self.expand = expand
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard collapse.utf16.count <= 100 else { throw ContractError.invalid("ShellRowFold.collapse") }
+        guard expand.utf16.count <= 100 else { throw ContractError.invalid("ShellRowFold.expand") }
     }
 }
 
@@ -580,8 +615,10 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var hint: String?
     /// Upcoming's day: the calendar's events of that day while they are shown, drawn above its rows.
     public var events: [ShellListEvent]?
+    /// The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`.
+    public var add: String?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil) {
         self.id = id
         self.title = title
         self.count = count
@@ -595,6 +632,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         self.tone = tone
         self.hint = hint
         self.events = events
+        self.add = add
     }
 
     enum CodingKeys: String, CodingKey {
@@ -611,6 +649,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case tone
         case hint
         case events
+        case add
     }
 
     public init(from decoder: Decoder) throws {
@@ -628,6 +667,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
         hint = try values.decodeIfPresent(String.self, forKey: .hint)
         events = try values.decodeIfPresent([ShellListEvent].self, forKey: .events)
+        add = try values.decodeIfPresent(String.self, forKey: .add)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -661,6 +701,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
             for item in v {
                 try item.validate()
             }
+        }
+        if let v = add {
+            guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.add") }
         }
     }
 }
@@ -843,8 +886,11 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     public var strip: [ShellListStripDay]?
     /// false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows.
     public var native: Bool?
+    public var primary: ShellListButton?
+    /// A project's colour, for the dot before its title (native-lists-polish D3).
+    public var mark: String?
 
-    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil) {
+    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil, primary: ShellListButton? = nil, mark: String? = nil) {
         self.view = view
         self.title = title
         self.subtitle = subtitle
@@ -858,6 +904,8 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         self.hue = hue
         self.strip = strip
         self.native = native
+        self.primary = primary
+        self.mark = mark
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -896,6 +944,35 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
                 try item.validate()
             }
         }
+        if let v = primary {
+            try v.validate()
+        }
+        if let v = mark {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellListView.mark") }
+        }
+    }
+}
+
+/// The header's button before its menu (native-lists-polish D1, the Inbox's Process): its label, its icon and the route it opens.
+public struct ShellListButton: Codable, Equatable, Sendable, ContractValidating {
+    public var label: String
+    public var icon: String?
+    public var route: String
+
+    public init(label: String, icon: String? = nil, route: String) {
+        self.label = label
+        self.icon = icon
+        self.route = route
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard label.utf16.count <= 60 else { throw ContractError.invalid("ShellListButton.label") }
+        if let v = icon {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListButton.icon") }
+        }
+        guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellListButton.route") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellListButton.route") }
     }
 }
 
@@ -954,6 +1031,334 @@ public struct ShellListRef: Codable, Equatable, Sendable, ContractValidating {
     public func validate() throws {
         guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellListRef.route") }
         guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellListRef.route") }
+    }
+}
+
+/// A part of a quick-add line, by character offsets (UTF-16, as the field counts them).
+public struct ShellQuickAddRange: Codable, Equatable, Sendable, ContractValidating {
+    public var start: Int
+    public var end: Int
+
+    public init(start: Int, end: Int) {
+        self.start = start
+        self.end = end
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+    }
+}
+
+/// The native quick-add sheet's line (native-quick-add D1): its text, the caret, the route of the list it was opened over (for that list's defaults) and the parts whose chips the person dismissed, kept as words.
+public struct ShellQuickAddLine: Codable, Equatable, Sendable, ContractValidating {
+    public var text: String
+    public var caret: Int?
+    public var route: String
+    public var dismissed: [ShellQuickAddRange]?
+    /// The section the sheet was opened for (native-lists-polish D4): the task goes in it unless the line names another project.
+    public var section: String?
+
+    public init(text: String, caret: Int? = nil, route: String, dismissed: [ShellQuickAddRange]? = nil, section: String? = nil) {
+        self.text = text
+        self.caret = caret
+        self.route = route
+        self.dismissed = dismissed
+        self.section = section
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard text.utf16.count <= 4000 else { throw ContractError.invalid("ShellQuickAddLine.text") }
+        guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellQuickAddLine.route") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellQuickAddLine.route") }
+        if let v = dismissed {
+            guard v.count <= 50 else { throw ContractError.invalid("ShellQuickAddLine.dismissed") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = section {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellQuickAddLine.section") }
+        }
+    }
+}
+
+/// Words of the line the parse understood, tinted in the field; `kind` is the attribute (due, project, label, priority…).
+public struct ShellQuickAddSpan: Codable, Equatable, Sendable, ContractValidating {
+    public var start: Int
+    public var end: Int
+    public var kind: String
+    /// The colour of the span's chip (native-lists-polish D7), which the field tints softly.
+    public var color: String?
+
+    public init(start: Int, end: Int, kind: String, color: String? = nil) {
+        self.start = start
+        self.end = end
+        self.kind = kind
+        self.color = color
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard kind.utf16.count <= 20 else { throw ContractError.invalid("ShellQuickAddSpan.kind") }
+        if let v = color {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellQuickAddSpan.color") }
+        }
+    }
+}
+
+/// One understood attribute under the field, in the web sheet's order: its words, its field's name for a screen reader, the parts of the line it came from (dismissing adds them to the line's `dismissed`) and the dismiss button's name.
+public struct ShellQuickAddChip: Codable, Equatable, Sendable, ContractValidating {
+    public var key: String
+    public var kind: String
+    public var text: String
+    public var field: String
+    public var spans: [ShellQuickAddRange]
+    public var dismiss: String
+    public var color: String?
+
+    public init(key: String, kind: String, text: String, field: String, spans: [ShellQuickAddRange], dismiss: String, color: String? = nil) {
+        self.key = key
+        self.kind = kind
+        self.text = text
+        self.field = field
+        self.spans = spans
+        self.dismiss = dismiss
+        self.color = color
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard key.utf16.count >= 1 else { throw ContractError.invalid("ShellQuickAddChip.key") }
+        guard key.utf16.count <= 100 else { throw ContractError.invalid("ShellQuickAddChip.key") }
+        guard kind.utf16.count <= 20 else { throw ContractError.invalid("ShellQuickAddChip.kind") }
+        guard text.utf16.count <= 300 else { throw ContractError.invalid("ShellQuickAddChip.text") }
+        guard field.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddChip.field") }
+        guard spans.count <= 10 else { throw ContractError.invalid("ShellQuickAddChip.spans") }
+        for item in spans {
+            try item.validate()
+        }
+        guard dismiss.utf16.count <= 400 else { throw ContractError.invalid("ShellQuickAddChip.dismiss") }
+        if let v = color {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellQuickAddChip.color") }
+        }
+    }
+}
+
+/// A token the parse could not place (a project no one has), with why it stays in the title.
+public struct ShellQuickAddMiss: Codable, Equatable, Sendable, ContractValidating {
+    public var start: Int
+    public var end: Int
+    public var text: String
+
+    public init(start: Int, end: Int, text: String) {
+        self.start = start
+        self.end = end
+        self.text = text
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard text.utf16.count <= 400 else { throw ContractError.invalid("ShellQuickAddMiss.text") }
+    }
+}
+
+/// A choice of a tool or a dashed date chip. Choosing it either puts `insert` in place of its tool's `range`, the caret after it, or makes `line` the whole line with the caret at `caret`. The sheet does nothing else with it.
+public struct ShellQuickAddOption: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var label: String
+    public var insert: String?
+    public var line: String?
+    public var caret: Int?
+    public var color: String?
+
+    public init(id: String, label: String, insert: String? = nil, line: String? = nil, caret: Int? = nil, color: String? = nil) {
+        self.id = id
+        self.label = label
+        self.insert = insert
+        self.line = line
+        self.caret = caret
+        self.color = color
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellQuickAddOption.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellQuickAddOption.id") }
+        guard label.utf16.count <= 300 else { throw ContractError.invalid("ShellQuickAddOption.label") }
+        if let v = insert {
+            guard v.utf16.count <= 400 else { throw ContractError.invalid("ShellQuickAddOption.insert") }
+        }
+        if let v = line {
+            guard v.utf16.count <= 4000 else { throw ContractError.invalid("ShellQuickAddOption.line") }
+        }
+        if let v = color {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellQuickAddOption.color") }
+        }
+    }
+}
+
+/// Which tool: the date menu, priority, project or label.
+public enum ShellQuickAddToolId: String, Codable, CaseIterable, Sendable {
+    case date
+    case priority
+    case project
+    case label
+}
+
+/// A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.
+public struct ShellQuickAddTool: Codable, Equatable, Sendable, ContractValidating {
+    public var id: ShellQuickAddToolId
+    public var label: String
+    public var range: ShellQuickAddRange?
+    public var options: [ShellQuickAddOption]
+
+    public init(id: ShellQuickAddToolId, label: String, range: ShellQuickAddRange? = nil, options: [ShellQuickAddOption]) {
+        self.id = id
+        self.label = label
+        self.range = range
+        self.options = options
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard label.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddTool.label") }
+        if let v = range {
+            try v.validate()
+        }
+        guard options.count <= 500 else { throw ContractError.invalid("ShellQuickAddTool.options") }
+        for item in options {
+            try item.validate()
+        }
+    }
+}
+
+/// The native sheet's words that no part carries.
+public struct ShellQuickAddWords: Codable, Equatable, Sendable, ContractValidating {
+    public var placeholder: String
+    public var send: String
+    public var more: String
+    public var understood: String
+    public var tools: String
+    public var close: String
+    public var undo: String
+
+    public init(placeholder: String, send: String, more: String, understood: String, tools: String, close: String, undo: String) {
+        self.placeholder = placeholder
+        self.send = send
+        self.more = more
+        self.understood = understood
+        self.tools = tools
+        self.close = close
+        self.undo = undo
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard placeholder.utf16.count <= 200 else { throw ContractError.invalid("ShellQuickAddWords.placeholder") }
+        guard send.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.send") }
+        guard more.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.more") }
+        guard understood.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.understood") }
+        guard tools.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.tools") }
+        guard close.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.close") }
+        guard undo.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddWords.undo") }
+    }
+}
+
+/// A dashed chip under the field: the tool it opens and its words.
+public struct ShellQuickAddPlaceholder: Codable, Equatable, Sendable, ContractValidating {
+    public var tool: ShellQuickAddToolId
+    public var label: String
+
+    public init(tool: ShellQuickAddToolId, label: String) {
+        self.tool = tool
+        self.label = label
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard label.utf16.count <= 60 else { throw ContractError.invalid("ShellQuickAddPlaceholder.label") }
+    }
+}
+
+/// The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead.
+public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValidating {
+    public var parsing: Bool
+    public var locked: Bool
+    public var spans: [ShellQuickAddSpan]
+    public var chips: [ShellQuickAddChip]
+    public var unmatched: [ShellQuickAddMiss]
+    public var dates: [ShellQuickAddOption]
+    public var tools: [ShellQuickAddTool]
+    public var words: ShellQuickAddWords
+    /// Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool.
+    public var placeholders: [ShellQuickAddPlaceholder]?
+
+    public init(parsing: Bool, locked: Bool, spans: [ShellQuickAddSpan], chips: [ShellQuickAddChip], unmatched: [ShellQuickAddMiss], dates: [ShellQuickAddOption], tools: [ShellQuickAddTool], words: ShellQuickAddWords, placeholders: [ShellQuickAddPlaceholder]? = nil) {
+        self.parsing = parsing
+        self.locked = locked
+        self.spans = spans
+        self.chips = chips
+        self.unmatched = unmatched
+        self.dates = dates
+        self.tools = tools
+        self.words = words
+        self.placeholders = placeholders
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard spans.count <= 60 else { throw ContractError.invalid("ShellQuickAddPreview.spans") }
+        for item in spans {
+            try item.validate()
+        }
+        guard chips.count <= 30 else { throw ContractError.invalid("ShellQuickAddPreview.chips") }
+        for item in chips {
+            try item.validate()
+        }
+        guard unmatched.count <= 20 else { throw ContractError.invalid("ShellQuickAddPreview.unmatched") }
+        for item in unmatched {
+            try item.validate()
+        }
+        guard dates.count <= 6 else { throw ContractError.invalid("ShellQuickAddPreview.dates") }
+        for item in dates {
+            try item.validate()
+        }
+        guard tools.count <= 4 else { throw ContractError.invalid("ShellQuickAddPreview.tools") }
+        for item in tools {
+            try item.validate()
+        }
+        try words.validate()
+        if let v = placeholders {
+            guard v.count <= 4 else { throw ContractError.invalid("ShellQuickAddPreview.placeholders") }
+            for item in v {
+                try item.validate()
+            }
+        }
+    }
+}
+
+/// The `quick-add` intent (native-quick-add D2): adds the line, or each of `lines` (pasted), as the web sheet adds it. With `open`, adds nothing and opens the web sheet with the line instead (More options).
+public struct ShellQuickAdd: Codable, Equatable, Sendable, ContractValidating {
+    public var line: ShellQuickAddLine
+    public var lines: [String]?
+    public var open: Bool?
+
+    public init(line: ShellQuickAddLine, lines: [String]? = nil, open: Bool? = nil) {
+        self.line = line
+        self.lines = lines
+        self.open = open
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        try line.validate()
+        if let v = lines {
+            guard v.count <= 100 else { throw ContractError.invalid("ShellQuickAdd.lines") }
+            for item in v {
+                guard item.utf16.count <= 4000 else { throw ContractError.invalid("ShellQuickAdd.lines") }
+            }
+        }
     }
 }
 

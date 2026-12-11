@@ -263,7 +263,8 @@ func (s *Service) SetRole(ctx context.Context, actorID, targetID, role string) (
 }
 
 // Deactivate blocks an account's sign-in and, in the same transaction, deletes
-// all its sessions and API tokens and revokes its pending invitations and
+// all its sessions and API tokens, disables its agent accounts and deletes
+// their tokens, and revokes its pending invitations and
 // unused reset links (design D3). Its data is kept. The caller closes the
 // account's open event streams after it returns.
 func (s *Service) Deactivate(ctx context.Context, actorID, targetID string) (*AdminUser, error) {
@@ -280,6 +281,11 @@ func (s *Service) Deactivate(ctx context.Context, actorID, targetID string) (*Ad
 			{`INSERT INTO user_status(user_id, deactivated_at) VALUES(?, ?)
 				ON CONFLICT(user_id) DO UPDATE SET deactivated_at = excluded.deactivated_at`, []any{target.ID, now}},
 			{"DELETE FROM api_tokens WHERE user_id = ?", []any{target.ID}},
+			// Its agent accounts stop with it: disabled, their tokens gone,
+			// so nothing it handed out keeps working (agent-accounts).
+			{`INSERT INTO user_status(user_id, deactivated_at) SELECT user_id, ? FROM agent_accounts WHERE owner_id = ?
+				ON CONFLICT(user_id) DO UPDATE SET deactivated_at = COALESCE(user_status.deactivated_at, excluded.deactivated_at)`, []any{now, target.ID}},
+			{"DELETE FROM api_tokens WHERE user_id IN (SELECT user_id FROM agent_accounts WHERE owner_id = ?)", []any{target.ID}},
 			// Signed-in apps too (app-sign-in); their access tokens went above.
 			{"DELETE FROM app_sign_in_grant WHERE user_id = ?", []any{target.ID}},
 			// CalDAV app passwords are revoked too (OpenSpec `caldav`).
@@ -353,11 +359,18 @@ func (s *Service) DeleteUser(ctx context.Context, actorID, targetID, confirmEmai
 		if !strings.EqualFold(strings.TrimSpace(confirmEmail), target.Email) {
 			return ErrConfirmationMismatch
 		}
+		if agentNotify, err := s.deleteOwnedAgentsTx(ctx, tx, target.ID); err != nil {
+			return err
+		} else {
+			notify = append(notify, agentNotify...)
+		}
 		if s.beforeDelete != nil {
 			var err error
-			if notify, err = s.beforeDelete(ctx, tx, target.ID); err != nil {
+			var userNotify []string
+			if userNotify, err = s.beforeDelete(ctx, tx, target.ID); err != nil {
 				return err
 			}
+			notify = append(notify, userNotify...)
 		}
 		// Recorded before the cascade deletes them, so its devices remove their
 		// local copy on next contact (revoked-device-wipe).
@@ -406,6 +419,11 @@ func (s *Service) IssuePasswordReset(ctx context.Context, actorID, targetID stri
 }
 
 func (s *Service) issueResetTx(ctx context.Context, tx *sql.Tx, actorID string, target *account, ttl time.Duration) (*PasswordReset, string, error) {
+	if isAgent, err := isAgentAccountQ(ctx, tx, target.ID); err != nil {
+		return nil, "", err
+	} else if isAgent {
+		return nil, "", ErrAgentAccount
+	}
 	if target.deactivated() {
 		return nil, "", ErrAccountDeactivated
 	}
@@ -448,6 +466,11 @@ func (s *Service) RequestPasswordReset(ctx context.Context, email string) (*User
 		return nil, nil, "", err
 	}
 	if a.deactivated() {
+		return nil, nil, "", nil
+	}
+	if isAgent, err := isAgentAccountQ(ctx, tx, a.ID); err != nil {
+		return nil, nil, "", err
+	} else if isAgent {
 		return nil, nil, "", nil
 	}
 	pr, secret, err := s.issueResetTx(ctx, tx, "", a, DefaultResetTTL)

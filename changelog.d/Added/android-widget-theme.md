@@ -1,1 +1,0 @@
-- Android home-screen widgets now support per-widget theme selection (System, Always light, Always dark) in widget settings, defaulting to System.

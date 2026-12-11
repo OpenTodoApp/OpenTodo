@@ -79,7 +79,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [AI assistant](assistant.md) | Plan and change your tasks by talking, with a model provider your server owner chooses. Every change is proposed for review and can be undone. |
 | &nbsp;&nbsp;↳ [Ask, review and undo](assistant-ask.md) | Open the assistant, ask a question, review the changes it proposes, apply the ones you want and undo them in one step. |
 | &nbsp;&nbsp;↳ [Skills, pasted notes and safety](assistant-skills.md) | The assistant's ready-made jobs, how pasted text is kept apart from instructions, and what the assistant can never do on its own. |
-| &nbsp;&nbsp;↳ [Assistant settings](assistant-settings.md) | Your part of Settings → Integrations → Assistant, using your own Anthropic, OpenAI or Gemini key instead of the server's, and letting small changes skip the review. |
+| &nbsp;&nbsp;↳ [Assistant settings](assistant-settings.md) | Your part of Settings → AI → Assistant, using your own Anthropic, OpenAI or Gemini key instead of the server's, and letting small changes skip the review. |
 | &nbsp;&nbsp;↳ [Suggest after adding](assistant-suggest-after-add.md) | Have the assistant propose a clearer title, a project and subtasks right after you add a task, always for your review. |
 | &nbsp;&nbsp;↳ [What the assistant sends and keeps](assistant-privacy.md) | What is sent to the model provider and when you agree to it, where conversations live, how tokens are counted, and why encrypted accounts have no assistant. |
 | &nbsp;&nbsp;↳ [Set up the assistant](assistant-setup.md) | For the server owner, allow one or more model providers, enter models and keys, test the connection and turn the assistant on for everyone. |
@@ -103,7 +103,8 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Settings: You](settings-you.md) | The Account and Appearance sections of Settings, your profile, session, password, two-factor authentication, passkeys, encryption, and the mode, theme, density and sidebar. |
 | &nbsp;&nbsp;↳ [Your own accent colour](custom-accent.md) | A custom accent from a swatch or a hex code, kept readable in light and dark and away from the red of errors. |
 | &nbsp;&nbsp;↳ [Settings: App](settings-app.md) | The General, Notifications and Capture sections of Settings, the start view, date and time formats, the calendar grid, keyboard options, quick add, voice and email to task. |
-| &nbsp;&nbsp;↳ [Settings: Data](settings-data.md) | The Integrations and Data sections of Settings, CalDAV, calendar feeds, webhooks, API tokens, the assistant and MCP, export, import, attachments and archived projects. |
+| &nbsp;&nbsp;↳ [Settings: AI](settings-ai.md) | The AI section of Settings: the assistant, AI apps, agent accounts, routines and memory, and what AI may do. |
+| &nbsp;&nbsp;↳ [Settings: Data](settings-data.md) | The Integrations and Data sections of Settings, CalDAV, calendar feeds, webhooks, API tokens, export, import, attachments and archived projects. |
 | &nbsp;&nbsp;↳ [Settings: Server](settings-server.md) | The People and Server sections of Settings, for the owner and admins. Users, invitations, the two-factor policy, single sign-on, backups, attachment limits and the audit log. |
 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the usual hiccups, from a task that seems to be missing to reminders that don't arrive, and answers to common questions. |
 | &nbsp;&nbsp;↳ [Sync, sign-in and sharing problems](troubleshooting-sync.md) | What to check when a task seems to be missing, a change doesn't reach your other device, you can't sign in, or a shared project won't let you in. |
@@ -179,6 +180,7 @@ The full list of environment variables is in the [configuration reference](self-
 | [Issue import](issue-import.md) | GitHub and GitLab issues assigned to you as tasks that follow the issue: tokens, filters, what follows, limits |
 | [AI assistants (MCP)](mcp.md) | Enabling the MCP endpoint, read-only and assistant tokens, read and write tools, limits, prompt-injection safety |
 | [OAuth clients for AI assistants](mcp-oauth.md) | Connecting an app that requires OAuth instead of a token (Google Gemini), scopes, refresh and revocation |
+| [Delegate tasks to an A2A agent](a2a.md) | Connecting a remote agent to an agent account, what is sent and not sent (encrypted projects never), results as comments, stopping a delegation, limits and audit |
 
 ## Internals
 

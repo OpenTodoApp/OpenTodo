@@ -90,8 +90,9 @@ export function partRank(task: Pick<Task, 'evening' | 'day_part' | 'due'>): numb
  * Due date order with the part of the day (day-parts "Part of the day in the due order"):
  * the date, then the part, then the time and the usual tie-breaks. `desc` reverses the
  * date, part and time, as Due date descending does, and keeps the tie-breaks ascending.
+ * `slotStart` gives a task without a time its calendar slot's start (slot-list-order D2).
  */
-export function compareDueWithParts(desc = false): (a: Task, b: Task) => number {
+export function compareDueWithParts(desc = false, slotStart?: (task: Task) => string | null): (a: Task, b: Task) => number {
   const sign = desc ? -1 : 1
   // Each row's date, part and time, worked out once per sort.
   const keys = new WeakMap<Task, { date: string | null; part: number; time: string }>()
@@ -101,7 +102,9 @@ export function compareDueWithParts(desc = false): (a: Task, b: Task) => number 
       const due = task.due ? localDueOf(task.due) : null
       const time = due?.time
       const own = dayPartOf(task)
-      key = { date: due?.date ?? null, part: PART_RANK[own ?? (time ? partOfTime(time) : 'none')], time: time ?? '99:99' }
+      // A slotted task keeps the part of its own fields and sorts at its slot's start within it (slot-list-order D2).
+      const slotted = due && !time ? slotStart?.(task) : null
+      key = { date: due?.date ?? null, part: PART_RANK[own ?? (time ? partOfTime(time) : 'none')], time: time ?? slotted ?? '99:99' }
       keys.set(task, key)
     }
     return key

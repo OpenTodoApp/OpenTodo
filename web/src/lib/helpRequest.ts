@@ -28,7 +28,7 @@ export const useHelpRequest = store.use
 export const LEGACY_HELP_SCREENS: Readonly<Record<string, string>> = {
   'settings/session': 'settings/account', 'settings/sessions': 'settings/account', 'settings/password': 'settings/account',
   'settings/two-factor': 'settings/account', 'settings/security': 'settings/account', 'settings/linked-accounts': 'settings/account',
-  'settings/encryption': 'settings/account', 'settings/activity': 'settings/account',
+  'settings/encryption': 'settings/account',
   'settings/appearance': 'settings/appearance',
   'settings/preferences': 'settings/general', 'settings/start-view': 'settings/general', 'settings/date-time': 'settings/general',
   'settings/calendar': 'settings/general', 'settings/keyboard': 'settings/general',

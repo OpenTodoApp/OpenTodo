@@ -177,8 +177,8 @@ describe('one page rhythm (page-rhythm-tokens D1–D3)', () => {
   })
 })
 
-/** Bleeds of an element's own padding, not the page gutter: the conversation tabs span their section's 16 px padding (task panel and task page alike). */
-const OWN_PADDING_BLEEDS = ['sticky z-5 -mx-4 [&>[role=tablist]]:px-4']
+/** Bleeds of an element's own padding, not the page gutter: the timeline's bar spans its section's 16 px padding (task panel and task page alike, task-panel-timeline D3). */
+const OWN_PADDING_BLEEDS = ['sticky z-5 -mx-4 flex min-h-11 items-center gap-3 px-4 py-1.5']
 
 /**
  * Class strings that set a page's padding or bleed into its gutter by hand (page-rhythm-tokens D5): a page-scale side

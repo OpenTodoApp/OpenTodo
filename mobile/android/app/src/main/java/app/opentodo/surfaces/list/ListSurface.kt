@@ -76,6 +76,13 @@ class ListSurface(
         return true
     }
 
+    /** Parents folded (false) or opened (true) here, until a view shows them so (native-lists-polish D2). */
+    var rowFolds by mutableStateOf(emptyMap<String, Boolean>())
+        private set
+
+    /** A section's add: the frame opens the quick-add sheet over this list for [section] (native-lists-polish D4). */
+    var addWanted: (section: String) -> Unit = {}
+
     /** Sections a drag reordered, in their new order, until a view after the web app's answer. */
     var order by mutableStateOf(emptyMap<String, List<String>>())
         private set
@@ -135,6 +142,11 @@ class ListSurface(
         val folded = v.sections.associate { it.id to (it.folded == true) }
         opened = opened.filterTo(HashSet()) { folded[it] == true }
         closed = closed.filterTo(HashSet()) { folded[it] == false }
+        if (rowFolds.isNotEmpty()) {
+            val shown = HashMap<String, Boolean>()
+            for (s in v.sections) for (r in s.rows) r.fold?.let { shown[r.id] = it.open }
+            rowFolds = rowFolds.filter { (id, open) -> shown[id]?.let { it != open } == true }
+        }
         if (orderAnswered) {
             order = emptyMap()
             orderAnswered = false
@@ -251,6 +263,14 @@ class ListSurface(
         if (folded) opened = if (open) opened - section else opened + section
         else closed = if (open) closed + section else closed - section
         channel?.intent(TASK, ShellTaskIntent(action = "fold", ids = emptyList(), section = section, open = !open, route = route).toJson()) {}
+    }
+
+    /** A parent's chevron: its subtasks fold or show at once, and the web app keeps the fold where its lists keep it. */
+    fun foldRow(row: app.opentodo.contract.ShellRowView) {
+        val f = row.fold ?: return
+        val open = !(rowFolds[row.id] ?: f.open)
+        rowFolds = rowFolds + (row.id to open)
+        channel?.intent(TASK, ShellTaskIntent(action = "fold-row", ids = listOf(row.id), open = open).toJson()) {}
     }
 
     /** Drops overlay entries that timed out; called on a timer while shown. */

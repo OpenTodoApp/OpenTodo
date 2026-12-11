@@ -17,9 +17,12 @@ import { Shell } from '../Shell'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
-const today = logicalToday()
+// Noon, so the entry 20 minutes back is on the same day whenever the suite runs.
+const NOON = new Date('2026-06-15T12:00:00Z')
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(NOON)
   await db.delete()
   await db.open()
   window.matchMedia = ((q: string) => ({
@@ -28,11 +31,12 @@ beforeEach(async () => {
   })) as typeof window.matchMedia
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
 })
-afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
+afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('Today header link on a phone', () => {
   it('a tap on the tracked total opens Statistics on Today with the day\'s entries; Back returns to Today', async () => {
     await setCurrentUserId(user.id)
+    const today = logicalToday()
     const a = await createTask({ title: 'Write the report', due: { date: today }, estimate_minutes: 120 })
     await logTime(a, Date.now() - 20 * 60_000, Date.now() - 2 * 60_000, 'first draft')
     navigate({ view: 'today' })

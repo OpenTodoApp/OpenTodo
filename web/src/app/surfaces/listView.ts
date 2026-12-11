@@ -2,7 +2,7 @@
 // D2): Inbox, Upcoming, a project in its List layout and a label as the native list draws
 // them, worked out from what the phone list draws (PhoneList over useListModel) with the
 // parts Today uses (listParts.ts). Nothing here decides what a list holds.
-import type { ShellListCard, ShellListSection, ShellListStripDay, ShellListView, ShellRowAction } from '../../generated/bridge'
+import type { ShellListButton, ShellListCard, ShellListSection, ShellListStripDay, ShellListView, ShellRowAction } from '../../generated/bridge'
 import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { flatRow, type ListGroup } from '../../lib/listGroups'
@@ -29,6 +29,14 @@ export interface ListInput extends SectionInput {
   note?: { title: string; route: string }
   /** The Inbox's routines since the last visit (RoutinesInboxSlot), when it shows some. */
   routines?: { title: string; summary?: string; route: string }
+  /** The header's button before the menu: the Inbox's Process (native-lists-polish D1). */
+  primary?: ShellListButton
+  /** A project's colour, for the dot before its title (D3). */
+  mark?: string | null
+  /** The menu offers the web list's display options (D5). */
+  displayOptions?: boolean
+  /** A project's menu offers its other layouts (D5). */
+  layouts?: boolean
   /** The words of the empty list, when the phone shows them. */
   empty?: string
   locked: boolean
@@ -54,6 +62,13 @@ function completedSection(c: NonNullable<ListInput['completed']>, input: ListInp
   return { ...s, a11y, reorderable: false, ...(c.open ? {} : { folded: true }) }
 }
 
+/** A project's layouts other than List, with the web menu's words and icons (ListChrome's LAYOUT_LABEL). */
+const OTHER_LAYOUTS = [
+  { id: 'board', label: () => t('Board'), icon: 'kanban' },
+  { id: 'timeline', label: () => t('Timeline'), icon: 'calendar-range' },
+  { id: 'calendar', label: () => t('Calendar'), icon: 'calendar-days' },
+] as const
+
 /** A route the native list does not draw: its title alone, and the page shows (design D5). */
 export function notNative(title: string): ShellListView {
   return { view: 'list', title, menu: [], tiles: [], cards: [], sections: [], words: listWords(), locked: false, native: false }
@@ -62,7 +77,8 @@ export function notNative(title: string): ShellListView {
 /** The `list` view (design D1). Locked: the title alone. */
 export function listView(input: ListInput): ShellListView {
   const hue = hueHex(input.color)
-  const base = { view: 'list', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}), words: listWords(), ...(hue ? { hue } : {}), native: true }
+  const mark = hueHex(input.mark)
+  const base = { view: 'list', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}), words: listWords(), ...(hue ? { hue } : {}), ...(mark ? { mark } : {}), native: true }
   if (input.locked) return { ...base, menu: [], tiles: [], cards: [], sections: [], locked: true }
   const sections = input.groups.slice(0, SECTIONS_MAX).map((g) => sectionOf(g, input))
   const done = input.completed && completedSection(input.completed, input)
@@ -72,8 +88,12 @@ export function listView(input: ListInput): ShellListView {
   if (input.routines) cards.push({ kind: 'routines', title: input.routines.title, ...(input.routines.summary ? { summary: input.routines.summary } : {}), end: true, route: input.routines.route })
   // Selection is web (native-today-android D5): the web list in selection mode, over which the frame shows the page.
   const menu: ShellRowAction[] = input.readOnly ? [] : [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: input.list }) }]
+  if (input.displayOptions) menu.push({ id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: input.list }) })
+  // The layouts the native list does not draw: choosing one shows the page in it (D5).
+  if (input.layouts) for (const layout of OTHER_LAYOUTS) menu.push({ id: `layout:${layout.id}`, label: layout.label(), icon: layout.icon, task: intent('layout', [], { layout: layout.id, route: input.route }) })
   return {
     ...base,
+    ...(input.primary ? { primary: input.primary } : {}),
     menu,
     tiles: [],
     cards,

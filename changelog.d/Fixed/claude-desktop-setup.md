@@ -1,0 +1,1 @@
+- **Connecting Claude Desktop works from the copied configuration.** Settings → AI → AI apps gave Claude Desktop an entry with a URL, which `claude_desktop_config.json` skips; it now gives the `ot mcp` bridge with your server and token, and says that Claude Desktop can add OpenTodo as a custom connector instead ([#2745](https://github.com/OpenTodoApp/OpenTodo/issues/2745)).

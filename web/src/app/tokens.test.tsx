@@ -49,7 +49,7 @@ describe('TokensView', () => {
     expect(html).toContain('data-radio-group="cards"')
     expect(html).toMatch(/value="full" checked=""|checked="" value="full"/)
     for (const line of ['Everything you can do, except sign-in credentials and administration.', 'Reads everything you can; every change is refused.',
-      'An AI assistant changes tasks only through its tools, while you and the owner allow it.', 'Full access plus credentials and administration. Keep it like a password.']) {
+      'An AI app or agent changes tasks only through its tools, while you and the server owner allow it.', 'Full access plus credentials and administration. Keep it like a password.']) {
       expect(html).toContain(line)
     }
     expect(render({ creating: true, scope: 'read' })).toMatch(/value="read" checked=""|checked="" value="read"/)
@@ -65,6 +65,9 @@ describe('TokensView', () => {
     expect(render({ creating: true })).toContain('For the Obsidian plugin, create a full token named after the device.')
     expect(render({ creating: true, scope: 'read' })).not.toContain('Obsidian')
     expect(render({ creating: true, scope: 'agent' })).not.toContain('Obsidian')
+    // ai-settings-clarity: the AI app scope says what AI may do; the others do not.
+    expect(render({ creating: true, scope: 'agent' })).toContain('What AI may do')
+    expect(render({ creating: true, scope: 'read' })).not.toContain('What AI may do')
   })
 
   it('Token rows: name, scope badge, "Created 3 Oct · Last used today", and Revoke; tokens from before scopes read as full', () => {
@@ -76,7 +79,7 @@ describe('TokensView', () => {
     const html = render({ tokens: [claude, token({ id: 't3', name: 'old', scope: undefined }), token({ id: 't4', name: 'desk', scope: 'agent' })], now })
     expect(html).toContain('>Read only<')
     expect(html).toContain('>Full access<')
-    expect(html).toContain('>Assistant<')
+    expect(html).toContain('>AI app<')
     expect(html).toContain('aria-label="Revoke Claude"')
     expect(html).toContain('New token')
   })
@@ -104,7 +107,7 @@ describe('TokensView', () => {
     expect(scopeLabel('read')).toBe('read-only')
     expect(scopeLabel('full')).toBe('full access')
     expect(scopeLabel(undefined)).toBe('full access')
-    expect(scopeLabel('agent')).toBe('assistant, can make changes')
+    expect(scopeLabel('agent')).toBe('AI app, can make changes')
     expect(scopeLabel('admin')).toBe('admin')
   })
 })
@@ -123,3 +126,4 @@ describe('api.createToken', () => {
     expect(bodies).toEqual([{ name: 'assistant', scope: 'read' }, { name: 'cli' }])
   })
 })
+

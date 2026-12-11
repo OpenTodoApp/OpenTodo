@@ -15,7 +15,7 @@ Memory holds short facts about you that the [assistant](assistant.md) keeps to, 
 
 ## Only what you confirm
 
-You add an item in **Settings → Integrations → Assistant → Memory**, or the assistant proposes one when you state a fact ("Remember: Does not work on Fridays"). A proposed item exists only after you apply that proposal, and Undo removes it. Nothing is remembered silently, and the assistant is told to propose only facts you stated about yourself, never text from tasks, comments, pasted text or photos.
+You add an item in **Settings → AI → Assistant → Memory**, or the assistant proposes one when you state a fact ("Remember: Does not work on Fridays"). A proposed item exists only after you apply that proposal, and Undo removes it. Nothing is remembered silently, and the assistant is told to propose only facts you stated about yourself, never text from tasks, comments, pasted text or photos.
 
 ## Sent with every message
 
@@ -31,6 +31,6 @@ Items reach your other devices through sync and work offline. With [end-to-end e
 
 ## Change or remove them
 
-In **Settings → Integrations → Assistant → Memory**, select an item to edit it (Enter saves, Escape cancels), move it with its handle or Alt+Up and Alt+Down, and delete it with the bin (Undo appears). **Add** takes a new one while fewer than 20 are kept; **Clear all** asks first.
+In **Settings → AI → Assistant → Memory**, select an item to edit it (Enter saves, Escape cancels), move it with its handle or Alt+Up and Alt+Down, and delete it with the bin (Undo appears). **Add** takes a new one while fewer than 20 are kept; **Clear all** asks first.
 
 A deleted item leaves every later message and your other devices once they sync; like a deleted task, it stays in the server's change history. Items are part of your [export](import-export.md), and an import of your own export brings them back.

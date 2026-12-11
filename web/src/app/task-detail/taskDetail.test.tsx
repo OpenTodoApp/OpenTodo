@@ -15,13 +15,13 @@ const moveTaskToSection = (id: string, section: string | null) => sectionMoveUnd
 setupTaskDetailTests()
 
 describe('panel order (task-panel-notes-below 1.1, GitHub issue 444)', () => {
-  it('the properties, subtasks and attachments come first, then the notes, then the tabs', async () => {
+  it('the properties, subtasks and attachments come first, then the notes, then the timeline', async () => {
     const id = await createTask({ title: 'Plan', description: 'Bring the ladder.\n\nAnd the paint.' })
     await createSubtask(id, 'Buy brushes')
     const { container, unmount } = await open(id)
     const body = () => container.querySelector('[data-panel-body]')!
     await waitFor(() => !!body().querySelector('.notes-host') && !!body().querySelector('[data-subtasks] li'), 'the notes and the subtask')
-    const parts = ['[data-facets]', '[data-subtasks]', '[data-testid="attachments-row"]', '.notes-host', '[data-conversation]']
+    const parts = ['[data-facets]', '[data-subtasks]', '[data-testid="attachments-row"]', '.notes-host', '[data-timeline]']
       .map((sel) => body().querySelector(sel))
     parts.forEach((el, i) => expect(el, `part ${i} rendered`).toBeTruthy())
     for (let i = 1; i < parts.length; i++) {

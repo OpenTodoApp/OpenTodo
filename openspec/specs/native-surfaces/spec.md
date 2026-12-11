@@ -139,3 +139,74 @@ Moving between native lists by the tab bar or the drawer SHALL draw the list's l
 #### Scenario: Cold start on a project
 - **WHEN** the person leaves the app on the native list of the project "Home", with "Last used" as the start view, and opens it again
 - **THEN** the project's rows are the first thing drawn
+
+### Requirement: Native quick add on Android
+With Native screens on, the frame's add button and the Inbox hold SHALL open a native quick-add sheet on Android. The sheet SHALL:
+- rise with the keyboard;
+- tint the recognised words and show the chips as the person types;
+- offer date, priority, project and label menus that insert the web app's tokens;
+- add the task through the web app;
+- stay open and empty for the next task.
+
+The words, chips and tokens SHALL come from the web app. The add button in Notes and the parts the native sheet does not offer (notes, voice, files, Log a win) SHALL keep the web sheet, which "More options" opens with the line as typed.
+
+#### Scenario: Add from a native list
+- **WHEN** the person taps the add button over the native Today and types "Water the plants"
+- **THEN** the sheet is up with the keyboard, send adds the task for today, the toast offers Undo, and the field is empty and focused
+
+#### Scenario: A tool inserts a token
+- **WHEN** the person opens Project in the tool row and picks "Home"
+- **THEN** the project's token goes in the line, in place of the project the line named if any, and the Home chip appears
+
+#### Scenario: More options
+- **WHEN** the person types "Plan the trip" and chooses More options
+- **THEN** the web sheet opens with "Plan the trip" in its field
+
+### Requirement: Native lists offer what the phone's lists offer
+With Native screens on, the native lists on Android SHALL offer:
+- the Inbox's Process while the Inbox holds tasks;
+- a chevron that folds and opens a row's subtasks, where the list nests them;
+- a project's dot and its header line (progress, members, Read-only, In maintenance);
+- a "+" on each section the person can add to, opening the native quick-add sheet for that section;
+- Display options in the header's menu;
+- a project's other layouts in its menu.
+
+The words, the folds and what each does SHALL come from the web app.
+
+#### Scenario: Process from the native Inbox
+- **WHEN** the native Inbox holds three tasks and the person taps Process
+- **THEN** triage opens, as it does from the web Inbox
+
+#### Scenario: A fold both lists share
+- **WHEN** the person folds a parent's subtasks in a native project list and then opens the same project with Native screens off
+- **THEN** the web list shows the parent folded
+
+#### Scenario: Add to a section
+- **WHEN** the person taps "+" on the section "Errands" of the native project "Home" and adds "Buy stamps"
+- **THEN** "Buy stamps" is in "Home", in "Errands"
+
+#### Scenario: Another layout
+- **WHEN** the person chooses Board from a native project's menu
+- **THEN** the project's board shows, and the web project page shows it as a board too
+
+### Requirement: Tab names share one size
+At any font size the native tab bar on Android SHALL draw all tab names at one size: the largest at which every name fits its tab on one line, and no larger than the bar's cap.
+
+#### Scenario: 200% font
+- **WHEN** the system font is at 200%
+- **THEN** "Inbox", "Today", "Upcoming" and "Search" are drawn at the same size, each on one line
+
+### Requirement: The native quick-add sheet tints and suggests as the web sheet
+The native quick-add sheet SHALL:
+- tint each recognised part of the line in its chip's colour;
+- offer dashed Project and Label chips while the line names neither, each opening its tool.
+
+A keystroke SHALL redraw the field once, and the preview that follows it SHALL redraw the field once more.
+
+#### Scenario: Colours per kind
+- **WHEN** the person types "Call Sam tomorrow p1 #Home"
+- **THEN** "tomorrow", "p1" and "#Home" are tinted in the colours of their date, priority and project chips
+
+#### Scenario: A dashed Project chip
+- **WHEN** the line is "Call Sam" and the person taps the dashed Project chip
+- **THEN** the project menu opens, and choosing "Home" puts its token in the line

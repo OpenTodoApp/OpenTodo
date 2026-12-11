@@ -50,13 +50,14 @@ describe('OAuth clients', () => {
   it('creates a ChatGPT client by platform, named after the app unless a name is typed', async () => {
     const posted = serve([])
     const r = await render(<OAuthClients disabled={false} />)
-    await waitFor(() => !!r.container.querySelector('[data-oauth-client-app]'), 'the App choice')
-    const app = r.container.querySelector<HTMLSelectElement>('[data-oauth-client-app]')!
+    await click(r.container.querySelector<HTMLButtonElement>('[data-mcp-oauth-open]')!)
+    await waitFor(() => !!document.querySelector('[data-oauth-client-app]'), 'the App choice')
+    const app = document.querySelector<HTMLSelectElement>('[data-oauth-client-app]')!
     expect([...app.options].map((o) => o.textContent)).toEqual(['Gemini', 'ChatGPT', 'Claude', 'Other app'])
     await choose(app, 'openai')
-    expect(r.container.querySelector<HTMLInputElement>('[data-oauth-client-name]')!.placeholder).toBe('ChatGPT')
-    expect(r.container.querySelector('[data-oauth-client-redirect]')).toBeNull()
-    await click(r.container.querySelector('[data-oauth-create]')!)
+    expect(document.querySelector<HTMLInputElement>('[data-oauth-client-name]')!.placeholder).toBe('ChatGPT')
+    expect(document.querySelector('[data-oauth-client-redirect]')).toBeNull()
+    await click(document.querySelector('[data-oauth-create]')!)
     await waitFor(() => posted.length === 1, 'the create request')
     expect(posted[0]).toEqual({ name: 'ChatGPT', scope: 'read', platform: 'openai' })
   })
@@ -64,16 +65,17 @@ describe('OAuth clients', () => {
   it('Other app needs the exact address and sends it as the only redirect', async () => {
     const posted = serve([])
     const r = await render(<OAuthClients disabled={false} />)
-    await waitFor(() => !!r.container.querySelector('[data-oauth-client-app]'), 'the App choice')
-    await choose(r.container.querySelector<HTMLSelectElement>('[data-oauth-client-app]')!, 'custom')
-    const field = r.container.querySelector<HTMLInputElement>('[data-oauth-client-redirect]')!
+    await click(r.container.querySelector<HTMLButtonElement>('[data-mcp-oauth-open]')!)
+    await waitFor(() => !!document.querySelector('[data-oauth-client-app]'), 'the App choice')
+    await choose(document.querySelector<HTMLSelectElement>('[data-oauth-client-app]')!, 'custom')
+    const field = document.querySelector<HTMLInputElement>('[data-oauth-client-redirect]')!
     expect(field).toBeTruthy()
-    await click(r.container.querySelector('[data-oauth-create]')!)
+    await click(document.querySelector('[data-oauth-create]')!)
     expect(posted).toHaveLength(0)
-    expect(r.container.textContent).toContain('Enter the address the app returns to after you sign in.')
-    await type(r.container.querySelector<HTMLInputElement>('[data-oauth-client-name]')!, 'Desk')
+    expect(document.body.textContent).toContain('Enter the address the app returns to after you sign in.')
+    await type(document.querySelector<HTMLInputElement>('[data-oauth-client-name]')!, 'Desk')
     await type(field, ' https://assistant.example/oauth/callback ')
-    await click(r.container.querySelector('[data-oauth-create]')!)
+    await click(document.querySelector('[data-oauth-create]')!)
     await waitFor(() => posted.length === 1, 'the create request')
     expect(posted[0]).toEqual({ name: 'Desk', scope: 'read', redirect_uris: ['https://assistant.example/oauth/callback'] })
   })
@@ -84,8 +86,9 @@ describe('OAuth clients', () => {
       client({ id: 'b', name: 'Desk', redirect_uris: ['https://assistant.example/cb'] }),
     ])
     const r = await render(<OAuthClients disabled={false} />)
-    await waitFor(() => r.container.querySelectorAll('[data-oauth-client-for]').length === 2, 'the client rows')
-    expect([...r.container.querySelectorAll('[data-oauth-client-for]')].map((e) => e.textContent)).toEqual(['ChatGPT', 'assistant.example'])
+    await click(r.container.querySelector<HTMLButtonElement>('[data-mcp-oauth-open]')!)
+    await waitFor(() => document.querySelectorAll('[data-oauth-client-for]').length === 2, 'the client rows')
+    expect([...document.querySelectorAll('[data-oauth-client-for]')].map((e) => e.textContent)).toEqual(['ChatGPT', 'assistant.example'])
   })
 })
 

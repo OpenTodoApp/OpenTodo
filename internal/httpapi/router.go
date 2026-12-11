@@ -141,6 +141,7 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerCalendarFeedRoutes(mux)
 	// Issue import (OpenSpec `issue-connections`); before MCP, whose resource reads it.
 	s.registerIssueRoutes(mux)
+	s.registerA2ARoutes(mux)
 	// Calendar sync (OpenSpec change calendar-two-way), after calendar feeds, whose event store it shares.
 	s.registerCalendarSyncRoutes(mux)
 	s.speech.Register(mux)
@@ -168,6 +169,7 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerEncryptionRoutes(mux)
 	// Read-only MCP endpoint and its owner toggle (OpenSpec `mcp-server`).
 	s.registerMCPRoutes(mux)
+	s.registerAgentAccountRoutes(mux)
 	// Device relay for encrypted accounts' MCP calls (OpenSpec `mcp-device-relay`).
 	s.registerRelayRoutes(mux)
 	s.registerAppSignInRoutes(mux)

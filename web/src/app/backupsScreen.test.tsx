@@ -131,9 +131,9 @@ describe('Settings → Backups', () => {
     expect(render({ offline: true, status: null })).toContain('No status fetched yet')
   })
 
-  it('summarizes the settings as rows until "Change settings" opens the form', () => {
+  it('summarizes the settings as rows until "Configure…" opens the dialog', () => {
     const html = render({ editing: false, flags: { hasS3SecretKey: false, hasWebdavPassword: false, hasPassphrase: true } })
-    expect(html).toContain('Change settings')
+    expect(html).toContain('Configure…')
     expect(html).toContain('Folder on the server')
     expect(html).toContain('Keep the last 7')
     expect(html).toContain('Encrypted with your passphrase')

@@ -1,0 +1,34 @@
+{
+  "description": "The quick-add view (native-quick-add D1): a line with a title alone: the dashed dates offered.",
+  "view": "quick-add",
+  "line": "{\"text\":\"Water the plants\",\"caret\":16,\"route\":\"/\"}",
+  "data": "{\"parsing\":true,\"locked\":false,\"spans\":[],\"chips\":[],\"unmatched\":[],\"dates\":[{\"id\":\"today\",\"label\":\"Today\",\"line\":\"Water the plants today\",\"caret\":22},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"line\":\"Water the plants tomorrow\",\"caret\":25},{\"id\":\"next-week\",\"label\":\"Next week\",\"line\":\"Water the plants Mon 26 Oct\",\"caret\":27}],\"tools\":[{\"id\":\"date\",\"label\":\"When\",\"options\":[{\"id\":\"today\",\"label\":\"Today\",\"line\":\"Water the plants today\",\"caret\":22},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"line\":\"Water the plants tomorrow\",\"caret\":25},{\"id\":\"weekend\",\"label\":\"This weekend\",\"line\":\"Water the plants Sat 24 Oct\",\"caret\":27},{\"id\":\"next-week\",\"label\":\"Next week\",\"line\":\"Water the plants Mon 26 Oct\",\"caret\":27}]},{\"id\":\"priority\",\"label\":\"Priority\",\"range\":{\"start\":16,\"end\":16},\"options\":[{\"id\":\"p1\",\"label\":\"Priority 1\",\"insert\":\" p1\"},{\"id\":\"p2\",\"label\":\"Priority 2\",\"insert\":\" p2\"},{\"id\":\"p3\",\"label\":\"Priority 3\",\"insert\":\" p3\"},{\"id\":\"p4\",\"label\":\"No priority\",\"insert\":\" p4\"}]},{\"id\":\"project\",\"label\":\"Project\",\"range\":{\"start\":16,\"end\":16},\"options\":[{\"id\":\"home\",\"label\":\"Home\",\"insert\":\" #Home\",\"color\":\"#2563eb\"},{\"id\":\"work\",\"label\":\"Work\",\"insert\":\" #Work\"}]},{\"id\":\"label\",\"label\":\"Label\",\"range\":{\"start\":16,\"end\":16},\"options\":[{\"id\":\"l1\",\"label\":\"errand\",\"insert\":\" @errand\",\"color\":\"#16a34a\"}]}],\"words\":{\"placeholder\":\"Add a task…\",\"send\":\"Add task\",\"more\":\"More options\",\"understood\":\"Understood\",\"tools\":\"Add details\",\"close\":\"Close\",\"undo\":\"Undo\"},\"placeholders\":[{\"tool\":\"project\",\"label\":\"Project\"},{\"tool\":\"label\",\"label\":\"Label\"}]}",
+  "expect": {
+    "parsing": true,
+    "chips": [],
+    "spans": 0,
+    "dates": [
+      "today",
+      "tomorrow",
+      "next-week"
+    ],
+    "tools": [
+      {
+        "id": "date",
+        "options": 4
+      },
+      {
+        "id": "priority",
+        "options": 4
+      },
+      {
+        "id": "project",
+        "options": 2
+      },
+      {
+        "id": "label",
+        "options": 1
+      }
+    ]
+  }
+}

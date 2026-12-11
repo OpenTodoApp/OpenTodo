@@ -32,12 +32,15 @@ export function SettingsOverview({ section, user }: { section: SettingsSection; 
         {pages.map((p) => {
           const href = routePath({ view: 'settings', section: section.id, page: p.id })
           return (
-            <li key={p.id}>
+            <li key={p.id} className={p.apart ? 'mt-6 border-t border-soft' : undefined}>
               <a href={href} data-settings-subpage={p.id}
                 className="flex min-h-11 items-center gap-3 rounded-control px-1 py-2 text-body hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                 onClick={(e) => followLink(e, { view: 'settings', section: section.id, page: p.id })}>
                 <span className="shrink-0 text-muted"><Icon name={p.icon} /></span>
-                <span className="min-w-0 flex-1 font-medium text-default">{p.label}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-default">{p.label}</span>
+                  {p.line && <span className="block text-meta text-muted" data-settings-subpage-line>{p.line()}</span>}
+                </span>
                 {status[p.id] && (status[p.id].tone
                   ? <span className="flex max-w-[45%] min-w-0 justify-end" data-settings-status><StatusIndicator tone={status[p.id].tone!}>{status[p.id].text}</StatusIndicator></span>
                   : <span className="user-text max-w-[45%] truncate text-meta text-muted" data-settings-status>{status[p.id].text}</span>)}

@@ -122,11 +122,14 @@ describe('the Habits screen', () => {
     await r.unmount()
   })
 
-  it('shows three starters when there is no habit, each opening New habit filled in', async () => {
+  it('shows starter cards when there is no habit, each opening New habit filled in', async () => {
     await setHabitsOn(true)
     const r = await render(<HabitsScreen />)
     await waitFor(() => !!document.querySelector('[data-habit-starters]'), 'the starters')
-    expect([...document.querySelectorAll('[data-habit-starters] button')].map((b) => b.textContent)).toEqual(['Drink water', 'Read 10 minutes', 'Walk after lunch'])
+    const texts = [...document.querySelectorAll('[data-habit-starters] button')].map((b) => b.textContent ?? '')
+    expect(texts.some((t) => t.includes('Drink water'))).toBe(true)
+    expect(texts.some((t) => t.includes('Read 10 minutes'))).toBe(true)
+    expect(texts.some((t) => t.includes('Walk after lunch'))).toBe(true)
     await r.unmount()
   })
 
@@ -258,7 +261,8 @@ describe('habits-polish', () => {
     const r = await render(<HabitFormDialog req={{ taskId: read }} task={(await db.tasks.get(read))!} />)
     expect(document.querySelector('[data-testid="habit-form"]')?.textContent ?? document.body.textContent).toContain('Edit habit')
     const hints = [...document.querySelectorAll<HTMLElement>('[data-field-hint]')].map((h) => h.getAttribute('aria-label'))
-    expect(hints).toEqual(['The two-minute version that still counts on a bad day', 'The routine this habit follows, like "After dinner"'])
+    expect(hints.some((h) => h?.includes('Tie this habit to something you already do'))).toBe(true)
+    expect(hints.some((h) => h?.includes('2-minute fallback'))).toBe(true)
     const title = document.querySelector<HTMLInputElement>('[data-habit-title]')!
     await type(title, 'Read a book')
     await click(document.querySelector<HTMLElement>('[data-habit-colour="#22c55e"]')!)
