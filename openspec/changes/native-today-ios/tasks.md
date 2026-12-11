@@ -17,4 +17,4 @@ iOS tasks run `make ios` on the CI's macOS runner (the project has no Mac). The 
 - [x] 3.1 A 200-row Today renders within its budget in the simulator (`ListScreenTests.testTwoHundredRows`). Verified by the test's measure.
 - [ ] 3.2 Device check rows in `mobile/AUDIT.md`, on the owner's iPhone through TestFlight: complete by swipe and by circle, Undo, schedule, the hold menu, reorder, Reschedule on Earlier, a card, Select, pull to sync, a cold start, a locked account, VoiceOver and the largest text size, a fling of 200 rows. Needs `ios-distribution` 4.7. Verified by each row's result.
 - [x] 3.3 `docs/ios-app.md`: Today in Native screens. `mobile/README.md`: the iOS list surface. `mobile/contract/parity.json`: Today's iOS entry. Changelog fragment `changelog.d/Added/native-today-ios.md`. Verified by `make docs-check` and `make repo-check`.
-- [ ] 3.4 `make openspec-validate`, `make repo-check` and `make check` pass, with the full CI run including iOS. Verified by their exit codes.
+- [x] 3.4 `make openspec-validate`, `make repo-check` and `make check` pass, with the full CI run including iOS. Verified by their exit codes.
