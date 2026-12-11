@@ -363,3 +363,15 @@ describe('firstLinkOf', () => {
     expect([...m]).toEqual([['t', { url: 'https://first.example/', name: 'First' }]])
   })
 })
+
+describe('isInlineType', () => {
+  it('shows one plain media type and never a list a browser reads as HTML', async () => {
+    const { isInlineType } = await import('./attachments')
+    for (const ok of ['video/mp4', 'audio/mpeg', 'video/x-matroska', 'image/png', 'application/pdf', 'text/plain']) {
+      expect(isInlineType(ok), ok).toBe(true)
+    }
+    for (const no of ['video/x,text/html', 'audio/mpeg,text/html', 'video/x text/html', 'text/html', 'image/svg+xml', 'video/']) {
+      expect(isInlineType(no), no).toBe(false)
+    }
+  })
+})
