@@ -254,6 +254,9 @@ func (s *Server) memberByEmail(w http.ResponseWriter, r *http.Request, myRole, e
 		s.internal(w, err)
 		return nil
 	}
+	if !s.agentAddable(ctx, w, actor.ID, target) {
+		return nil
+	}
 	closed, err := s.sync.InClosedWorkspace(ctx, r.PathValue("id"))
 	if err != nil {
 		s.internal(w, err)
@@ -495,6 +498,25 @@ func (s *Server) ownAgentOrMemberTarget(r *http.Request, actorID, userID string)
 		return nil, err
 	}
 	return s.memberTarget(r, userID)
+}
+
+// agentAddable answers 404 and reports false when target is an agent account
+// someone other than the caller owns: only its owner adds an agent anywhere,
+// by id or by its address (agent-accounts).
+func (s *Server) agentAddable(ctx context.Context, w http.ResponseWriter, actorID string, target *auth.User) bool {
+	if target == nil {
+		return true
+	}
+	owner, err := s.auth.AgentOwnerID(ctx, target.ID)
+	switch {
+	case errors.Is(err, auth.ErrNotFound) || (err == nil && owner == actorID):
+		return true
+	case err != nil:
+		s.internal(w, err)
+	default:
+		writeError(w, http.StatusNotFound, "user_not_found", "no account with this address can be added")
+	}
+	return false
 }
 
 func (s *Server) memberTarget(r *http.Request, userID string) (*auth.User, error) {

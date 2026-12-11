@@ -131,3 +131,33 @@ func TestOthersAgentNotAddedInACreatedWorkspace(t *testing.T) {
 	// A person in the directory is still added by id.
 	se.bob.expect("POST", "/api/v1/projects/"+theirs+"/members", map[string]any{"userId": se.ids["alice"], "role": "editor"}, http.StatusCreated, "")
 }
+
+// Another person's agent is not added by its address either: not to a project
+// of a created workspace, not to a project of someone who already shares one
+// with it, and not to a workspace.
+func TestOthersAgentNotAddedByEmail(t *testing.T) {
+	se := newShareEnv(t)
+	agentID := se.alice.expect("POST", "/api/v1/agents", map[string]any{"name": "Chore manager"}, http.StatusCreated, "")["id"].(string)
+	agentEmail := "agent+" + agentID + "@agent.local"
+	se.share(se.alice, "bob@example.com", "editor")
+	se.alice.expect("POST", "/api/v1/projects/"+se.project+"/members", map[string]any{"userId": agentID, "role": "editor"}, http.StatusCreated, "")
+
+	// Bob shares Home with the agent, so an add by address would be at once.
+	resp, out := se.bob.do("POST", "/api/v1/projects", map[string]any{"name": "Bob's plans"})
+	se.bob.mustStatus(resp, 201, out)
+	theirs := out["id"].(string)
+	se.bob.expect("POST", "/api/v1/projects/"+theirs+"/members", map[string]any{"email": agentEmail, "role": "editor"}, http.StatusNotFound, "user_not_found")
+
+	// Bob's own workspace.
+	ws := createWorkspace(se.bob, "Bob's team")
+	se.bob.expect("POST", "/api/v1/workspaces/"+ws+"/members", map[string]any{"email": agentEmail}, http.StatusNotFound, "user_not_found")
+
+	// A project of that created workspace, with the agent made a member of it the only other way there is.
+	se.bob.expect("PATCH", "/api/v1/projects/"+theirs, map[string]any{"workspace_id": ws}, http.StatusOK, "")
+	se.bob.expect("POST", "/api/v1/projects/"+theirs+"/members", map[string]any{"email": agentEmail, "role": "editor"}, http.StatusNotFound, "user_not_found")
+
+	// Its owner still adds it by address.
+	resp, out = se.alice.do("POST", "/api/v1/projects", map[string]any{"name": "Errands"})
+	se.alice.mustStatus(resp, 201, out)
+	se.alice.expect("POST", "/api/v1/projects/"+out["id"].(string)+"/members", map[string]any{"email": agentEmail, "role": "editor"}, http.StatusCreated, "")
+}
