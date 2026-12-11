@@ -1,0 +1,1 @@
+- **Tasks in a calendar slot sort at the slot's start.** Ordered by Due date, Today and Upcoming list a slot's tasks at its start, the time their rows show, so an 08:00 slot's tasks no longer appear below a 13:30 slot's (#2608).
