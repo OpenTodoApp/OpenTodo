@@ -204,24 +204,34 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             WindowInsetsCompat.CONSUMED
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            private var leftSwipe = false
+
             // With the frame, the predictive back gesture previews the screen below (native-chrome-android D1).
-            override fun handleOnBackStarted(backEvent: BackEventCompat) { frame?.backStarted() }
-            override fun handleOnBackProgressed(backEvent: BackEventCompat) { frame?.backProgress(backEvent.progress) }
-            override fun handleOnBackCancelled() { frame?.backCancelled() }
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                leftSwipe = backEvent.swipeEdge == BackEventCompat.EDGE_LEFT
+                if (!leftSwipe) frame?.backStarted()
+            }
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                if (!leftSwipe) frame?.backProgress(backEvent.progress)
+            }
+            override fun handleOnBackCancelled() {
+                if (!leftSwipe) frame?.backCancelled()
+                leftSwipe = false
+            }
             override fun handleOnBackPressed() {
+                val openDrawer = leftSwipe
+                leftSwipe = false
                 when {
                     // On a sign-in page reached from the app: back to the server. Reached at start
                     // (the wall answered the first page), back leaves the app as usual.
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
                     frame?.closeSheet() == true -> {}
-                    siteBar.visibility != View.VISIBLE && frame?.canGoBack() == true -> frame?.back()
-                    siteBar.visibility != View.VISIBLE && ::web.isInitialized && web.canGoBack() -> web.goBack()
-                    // The first screen of the app: the page may take Back (it opens the drawer,
-                    // android-back-opens-sidebar); else to the background, as the system does
-                    // for a launcher activity. The callback stays on, so Back works again when
-                    // the app is shown again (shell-repairs D4).
-                    siteBar.visibility != View.VISIBLE && ::web.isInitialized -> askPageAtFirstScreen()
-                    else -> moveTaskToBack(true)
+                    // Give the phone drawer the gesture before traversing native or web history.
+                    siteBar.visibility != View.VISIBLE && ::web.isInitialized -> {
+                        val script = if (openDrawer) Bridge.ROOT_LEFT_SWIPE_SCRIPT else Bridge.CLOSE_PHONE_DRAWER_SCRIPT
+                        askPageToHandleBack(script)
+                    }
+                    else -> backInHistory()
                 }
             }
         })
@@ -801,20 +811,26 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         return (0 until list.currentIndex).any { i -> list.getItemAtIndex(i)?.url?.let { SignInFlow.originOf(it) } == origin }
     }
 
-    /**
-     * android-back-opens-sidebar: Back on the first screen asks the page first. It stays only on
-     * the page's clear yes; a no, an older page or no answer within [Bridge.ROOT_BACK_WAIT_MS]
-     * sends the app to the background as before, so Back can never be stuck.
-     */
-    private fun askPageAtFirstScreen() {
+    private fun backInHistory() {
+        when {
+            siteBar.visibility != View.VISIBLE && frame?.canGoBack() == true -> frame?.back()
+            siteBar.visibility != View.VISIBLE && ::web.isInitialized && web.canGoBack() -> web.goBack()
+            else -> moveTaskToBack(true)
+        }
+    }
+
+    /** Let the page handle the phone drawer, then fall back to ordinary Back if it declines. */
+    private fun askPageToHandleBack(script: String) {
         var decided = false
-        val leave = Runnable { if (!decided) { decided = true; moveTaskToBack(true) } }
-        web.postDelayed(leave, Bridge.ROOT_BACK_WAIT_MS)
-        web.evaluateJavascript(Bridge.ROOT_BACK_SCRIPT) { answer ->
+        val fallback = Runnable { if (!decided) { decided = true; backInHistory() } }
+        web.postDelayed(fallback, Bridge.ROOT_BACK_WAIT_MS)
+        web.evaluateJavascript(script) { answer ->
             if (decided) return@evaluateJavascript
-            decided = true
-            web.removeCallbacks(leave)
-            if (!Bridge.rootBackHandled(answer)) moveTaskToBack(true)
+            web.removeCallbacks(fallback)
+            if (Bridge.rootBackHandled(answer)) {
+                decided = true
+                frame?.backCancelled()
+            } else fallback.run()
         }
     }
 

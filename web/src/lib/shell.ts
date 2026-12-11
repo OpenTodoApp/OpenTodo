@@ -351,17 +351,27 @@ export function takeOverPull(): boolean {
 
 /** android-back-opens-sidebar: what the Android shell dispatches, cancelable, when Back is pressed on its first screen. */
 export const ROOT_BACK_EVENT = 'opentodo:root-back'
+export const ROOT_LEFT_SWIPE_EVENT = 'opentodo:root-left-swipe'
+export const CLOSE_PHONE_DRAWER_EVENT = 'opentodo:close-phone-drawer'
 
 /**
  * In a shell that lists `root-back`, `handler` decides Back on the first screen: true takes
  * it (the event is cancelled and the app stays), false lets the app leave. Elsewhere nothing
  * listens and the shell does what it did before. Returns the way to stop listening.
  */
-export function onRootBack(handler: () => boolean): () => void {
+export function onRootBack(handler: (leftSwipe: boolean) => boolean, dismissDrawer: () => boolean): () => void {
   if (!has('root-back')) return () => {}
-  const listen = (e: Event) => { if (handler()) e.preventDefault() }
-  window.addEventListener(ROOT_BACK_EVENT, listen)
-  return () => window.removeEventListener(ROOT_BACK_EVENT, listen)
+  const back = (e: Event) => { if (handler(false)) e.preventDefault() }
+  const leftSwipe = (e: Event) => { if (handler(true)) e.preventDefault() }
+  window.addEventListener(ROOT_BACK_EVENT, back)
+  const closeDrawer = (e: Event) => { if (dismissDrawer()) e.preventDefault() }
+  window.addEventListener(ROOT_LEFT_SWIPE_EVENT, leftSwipe)
+  window.addEventListener(CLOSE_PHONE_DRAWER_EVENT, closeDrawer)
+  return () => {
+    window.removeEventListener(ROOT_BACK_EVENT, back)
+    window.removeEventListener(ROOT_LEFT_SWIPE_EVENT, leftSwipe)
+    window.removeEventListener(CLOSE_PHONE_DRAWER_EVENT, closeDrawer)
+  }
 }
 
 let paintAnnounced = false
