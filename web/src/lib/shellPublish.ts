@@ -120,7 +120,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       overdue,
     }
   })
-  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on'] }
+  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on'], snoozeUntil: true }
 }
 
 /**

@@ -106,6 +106,11 @@ class Prefs(context: Context) {
         get() = p.getString("widgetPending", null)
         set(v) = p.edit().apply { if (v == null) remove("widgetPending") else putString("widgetPending", v) }.apply()
 
+    /** android-notification-actions D1: device-local list of 1..3 reminder notification action wire keys. */
+    var notificationActions: String?
+        get() = p.getString("notificationActions", null)
+        set(v) = p.edit().apply { if (v == null) remove("notificationActions") else putString("notificationActions", v) }.apply()
+
     /** The month a Calendar widget shows, counted from the current one (android-upcoming-calendar-widgets D4); 0 removes it. */
     fun calendarOffset(widgetId: Int): Int = p.getInt("calendarOffset:$widgetId", 0)
 

@@ -119,4 +119,11 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
+    <string name="action_snooze_30m">Dans 30 min</string>
+    <string name="action_snooze_1h">Dans 1 heure</string>
+    <string name="action_snooze_3h">Dans 3 heures</string>
+    <string name="action_snooze_tomorrow">Demain 9h00</string>
+    <string name="notif_actions_title">Actions de notification</string>
+    <string name="notif_actions_configure">Configurer</string>
+    <string name="notif_actions_preview">Boutons sélectionnés (%1$d/%2$d)</string>
 </resources>
