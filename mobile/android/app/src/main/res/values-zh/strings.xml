@@ -118,4 +118,18 @@
     <string name="widget_menu_refreshing">正在刷新小组件…</string>
     <string name="widget_menu_configure">小组件设置</string>
     <string name="widget_menu_open">在 OpenTodo 中打开</string>
+    <string name="swipe_actions_title">滑动操作</string>
+    <string name="swipe_actions_configure">配置</string>
+    <string name="swipe_actions_right">向右滑动</string>
+    <string name="swipe_actions_left">向左滑动</string>
+    <string name="swipe_actions_off">关闭</string>
+    <string name="swipe_actions_selected">已选操作 (%1$d/%2$d)</string>
+    <string name="swipe_action_schedule">日程</string>
+    <string name="swipe_action_next_week">下周</string>
+    <string name="swipe_action_edit_title">编辑标题</string>
+    <string name="swipe_action_priority">优先级</string>
+    <string name="swipe_action_move">移动</string>
+    <string name="swipe_action_labels">标签</string>
+    <string name="swipe_action_duplicate">复制</string>
+    <string name="swipe_action_delete">删除</string>
 </resources>

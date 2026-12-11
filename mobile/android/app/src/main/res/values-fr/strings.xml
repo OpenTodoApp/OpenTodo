@@ -119,4 +119,18 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
+    <string name="swipe_actions_title">Actions de balayage</string>
+    <string name="swipe_actions_configure">Configurer</string>
+    <string name="swipe_actions_right">Vers la droite</string>
+    <string name="swipe_actions_left">Vers la gauche</string>
+    <string name="swipe_actions_off">Désactivé</string>
+    <string name="swipe_actions_selected">Actions sélectionnées (%1$d/%2$d)</string>
+    <string name="swipe_action_schedule">Planifier</string>
+    <string name="swipe_action_next_week">Semaine prochaine</string>
+    <string name="swipe_action_edit_title">Modifier le titre</string>
+    <string name="swipe_action_priority">Priorité</string>
+    <string name="swipe_action_move">Déplacer</string>
+    <string name="swipe_action_labels">Étiquettes</string>
+    <string name="swipe_action_duplicate">Dupliquer</string>
+    <string name="swipe_action_delete">Supprimer</string>
 </resources>

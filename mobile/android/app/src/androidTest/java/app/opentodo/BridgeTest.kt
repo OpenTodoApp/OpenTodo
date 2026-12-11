@@ -135,6 +135,36 @@ class BridgeTest {
         web.waitForJs("window.__channelSent.join(',')", "\"event:frame,subscribe:counts,subscribe:lag,event:hidden,event:visible\"")
     }
 
+    @Test fun cancellingAnArmedSwipeRestoresTheRowWithoutCompletingIt() {
+        server.rootPage = """<ul><li data-task-id="t" data-swipeable><span data-row-controls><button>Done</button></span></li></ul>"""
+        val (_, web) = open()
+        val setup = """
+            (() => {
+              window.__opentodoSwipeUpdate(JSON.stringify({ custom: true, right: [{ id: 'complete', tone: 'success', label: 'Done' }], left: [] }), '');
+              const row = document.querySelector('li'), controls = row.firstElementChild;
+              let completions = 0;
+              controls.querySelector('button').onclick = () => completions++;
+              const fire = (type, x, id = 1) => row.dispatchEvent(new PointerEvent(type, {
+                pointerType: 'touch', pointerId: id, clientX: x, clientY: 40, bubbles: true, cancelable: true
+              }));
+              fire('pointerdown', 50);
+              fire('pointermove', 150);
+              const armed = controls.style.transform;
+              fire('pointercancel', 150, 2);
+              const otherPointer = controls.style.transform;
+              fire('pointercancel', 150);
+              fire('pointerup', 150);
+              const cancelled = completions;
+              fire('pointerdown', 50);
+              fire('pointermove', 150);
+              fire('pointerup', 150);
+              return [armed, otherPointer, controls.style.transform, cancelled, completions].join(',');
+            })()
+        """.trimIndent()
+        assertEquals("\"translateX(100px),translateX(100px),,0,1\"", web.js(setup))
+        web.waitForJs("document.querySelectorAll('[data-ot-swipe-tray]').length", "0")
+    }
+
     @Test fun theBridgeIsThereOnTheServersOrigin() {
         val (_, web) = open()
         web.waitForJs("typeof window.opentodoShell", "\"object\"")

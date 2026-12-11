@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import app.opentodo.Bridge
 import app.opentodo.Prefs
+import app.opentodo.SwipeActionsConfig
 import app.opentodo.SurfaceChannel
 import app.opentodo.contract.ContractException
 import app.opentodo.contract.ShellChrome
@@ -72,6 +73,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
     /** The native Today (native-today-android): over the page while the frame shows Today. */
     val today = ListSurface()
+    // Hosted rows handle custom device actions and multi-action trays.
+    private var customSwipes = !SwipeActionsConfig.parse(prefs.swipeActions).isDefault()
     /** The other native lists by route, the most recent last (native-lists-android D6): their last views draw at once on return. */
     private val lists = LinkedHashMap<String, ListSurface>()
     /** The native list on screen now, if any; the layer draws it. */
@@ -224,6 +227,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** The window's width or the setting changed: work out the frame again, and tell the page. */
     fun update(force: Boolean = false) {
+        customSwipes = !SwipeActionsConfig.parse(prefs.swipeActions).isDefault()
         val now = NavStack.framed(prefs.nativeScreens, activity.resources.configuration.screenWidthDp, onServerPage)
         val changed = now != hosted
         hosted = now
@@ -271,7 +275,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         this.server = server
         coldRoute = cold.route
         hosted = true
-        val kept = cold.loadView(server)?.let { try { JSONObject(it) } catch (e: org.json.JSONException) { null } }
+        val nativeView = if (customSwipes) null else cold.loadView(server)
+        val kept = nativeView?.let { try { JSONObject(it) } catch (e: org.json.JSONException) { null } }
         if (kept != null) {
             // The native list itself, from its kept view: it takes touches at once, and the
             // intents wait in the channel for the page (2.4); a list's view is kept with its route.
@@ -341,6 +346,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** The native list for the screen on top: Today on Today, a list's own for a route the page says is a list (D5). */
     private fun wantedList(): ListSurface? {
+        if (customSwipes) return null
         coldList?.let { return it }
         val top = stack.top ?: return null
         if (!hosted || !onServerPage || top.depth != 0L || peek == top.route) return null

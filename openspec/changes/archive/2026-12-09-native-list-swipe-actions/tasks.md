@@ -1,0 +1,2 @@
+- [x] Keep list rendering consistent with the saved swipe configuration on launch, navigation and return from settings.
+- [x] Verify custom and default gesture configurations on the frame's Today and Inbox routes.

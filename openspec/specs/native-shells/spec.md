@@ -1019,3 +1019,38 @@ A line MAY carry a section. When it does, the `quick-add` intent SHALL add the t
 #### Scenario: Another project wins
 - **WHEN** the same line is "Buy stamps #Work"
 - **THEN** the task is in "Work", with no section
+
+### Requirement: Configurable task swipe actions on Android
+The Android shell SHALL let users configure 0 to 3 left-swipe actions and 0 to 3 right-swipe actions on task rows (`Complete`, `Schedule`, `Today`, `Tomorrow`, `Next week`, `Edit title`, `Priority`, `Move to project`, `Labels`, `Duplicate`, `Delete`).
+
+#### Scenario: Configuring single or multiple actions per swipe side
+- **WHEN** the user opens Swipe actions from in-app Settings and picks actions for Swipe right and Swipe left
+- **THEN** swiping a task row in the configured direction displays the chosen action(s) immediately without restarting the app
+- **AND** when multiple actions are configured on a side, a short swipe reveals a tappable action tray while a full swipe executes the primary action
+
+#### Scenario: Disabling one swipe side
+- **WHEN** the user clears all actions for a swipe direction
+- **THEN** swiping a task row in that direction performs no action
+
+### Requirement: Cancel interrupted row swipes
+
+When the platform cancels a row swipe at any distance, the shell SHALL restore the row without dispatching its action.
+
+#### Scenario: Android cancels a swipe after the commit threshold
+
+- **WHEN** the pointer is cancelled
+- **THEN** the row returns to its original position and the task is unchanged
+
+### Requirement: Honor device swipe actions on native list routes
+
+The Android frame SHALL show hosted task rows on its list routes while either swipe direction differs from the defaults. It SHALL retain the native navigation bar and quick-add sheet, and allow native lists again when both directions return to the defaults.
+
+#### Scenario: Choosing multiple actions or disabling one side
+
+- **WHEN** a person saves custom swipe actions, including an empty direction, and returns to a list with Native screens enabled
+- **THEN** the hosted list handles the configured row gestures, including after relaunch
+
+#### Scenario: Restoring the default gestures
+
+- **WHEN** a person restores both directions to their defaults
+- **THEN** the current list can draw natively again
