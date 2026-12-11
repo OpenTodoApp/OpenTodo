@@ -158,6 +158,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             reorderable = item.reorderable,
                             open = item.open,
                             onFold = { surface.foldRow(item.row) },
+                            selected = surface.openRoute == item.row.route,
                             onDrop = { steps ->
                                 val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
                                 ListModel.moved(ids, item.row.id, steps)?.let { next ->
@@ -235,6 +236,8 @@ private fun SwipeRow(
     onDrop: (Int) -> Unit,
     onLift: () -> Unit,
     open: Boolean? = null,
+    /** The task shown in the tablet's detail pane (native-tablet-android D3). */
+    selected: Boolean = false,
     onFold: () -> Unit = {},
 ) {
     val kit = Kit.current
@@ -318,7 +321,7 @@ private fun SwipeRow(
         }
         val card = cardColor()
         val hairline = kit.color("borderSoft")
-        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
+        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held || selected) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
             // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
