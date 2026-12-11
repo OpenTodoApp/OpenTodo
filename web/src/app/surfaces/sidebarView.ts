@@ -6,10 +6,10 @@ import type { Favourite } from '../../lib/favourites'
 import { t } from '../../lib/i18n'
 import type { ProjectNode, ProjectTree } from '../../lib/projects'
 import type { Label, View } from '../../lib/types'
-import { hueFor } from '../../ui'
 import { BUILTIN_VIEW_ICON, builtinViewName } from '../builtinViews'
 import { routePath, type Route } from '../router'
 import { openTasksLabel } from '../useSidebarCounts'
+import { hueHex } from './listParts'
 
 /** A destination as `useDestinations` gives it. */
 export interface SidebarDestination { id: string; route: Route; label: string; icon: string; count?: number }
@@ -63,7 +63,7 @@ function projectEntries(tree: ProjectTree, collapsed: ReadonlySet<string>, count
     const parent = n.children.length > 0
     const folded = parent && collapsed.has(n.id)
     out.push(entry(`project:${n.id}`, routePath({ view: 'project', id: n.id } as Route), n.item.name,
-      { icon: 'hash', hue: n.item.color ? hueFor(n.item.color) : undefined, count: counts.get(n.id), depth: n.depth, folded: parent ? folded : undefined }))
+      { icon: 'hash', hue: n.item.color ? hueHex(n.item.color) : undefined, count: counts.get(n.id), depth: n.depth, folded: parent ? folded : undefined }))
     if (!folded) for (const c of n.children) walk(c)
   }
   for (const r of tree.roots) walk(r)
@@ -73,13 +73,13 @@ function projectEntries(tree: ProjectTree, collapsed: ReadonlySet<string>, count
 function favouriteEntry(f: Favourite, i: SidebarInput): ShellSidebarEntry | null {
   switch (f.kind) {
     case 'project': return entry(`fav:project:${f.id}`, routePath({ view: 'project', id: f.id } as Route), f.item.name,
-      { icon: 'hash', hue: f.item.color ? hueFor(f.item.color) : undefined, count: i.projectCounts.get(f.id) })
+      { icon: 'hash', hue: f.item.color ? hueHex(f.item.color) : undefined, count: i.projectCounts.get(f.id) })
     case 'label': return entry(`fav:label:${f.id}`, routePath({ view: 'label', id: f.id } as Route), f.item.name,
-      { icon: 'tag', hue: f.item.color ? hueFor(f.item.color) : undefined, count: i.labelCounts.get(f.id) })
+      { icon: 'tag', hue: f.item.color ? hueHex(f.item.color) : undefined, count: i.labelCounts.get(f.id) })
     case 'view': {
       const c = i.viewCounts.get(f.id)
       return entry(`fav:view:${f.id}`, routePath({ view: 'view', id: f.id } as Route), f.item.name,
-        { icon: 'filter', hue: f.item.color ? hueFor(f.item.color) : undefined, count: c?.ok ? c.count : undefined })
+        { icon: 'filter', hue: f.item.color ? hueHex(f.item.color) : undefined, count: c?.ok ? c.count : undefined })
     }
     case 'list': return entry(`fav:list:${f.id}`, routePath({ view: f.id } as Route), builtinViewName(f.id), { icon: BUILTIN_VIEW_ICON[f.id] })
     default: return null // pinned notes are the Notes space's
@@ -101,10 +101,10 @@ export function sidebarView(i: SidebarInput): ShellSidebarView {
   groups.push({ id: 'projects', title: t('Projects'), folded: !i.open.projects, entries: projectEntries(i.tree, i.collapsed, i.projectCounts) })
   if (i.labels.length) groups.push({ id: 'labels', title: t('Labels'), folded: !i.open.labels,
     entries: i.labels.slice(0, MAX_ENTRIES).map((l) => entry(`label:${l.id}`, routePath({ view: 'label', id: l.id } as Route), l.name,
-      { icon: 'tag', hue: l.color ? hueFor(l.color) : undefined, count: i.labelCounts.get(l.id) })) })
+      { icon: 'tag', hue: l.color ? hueHex(l.color) : undefined, count: i.labelCounts.get(l.id) })) })
   if (i.views.length) groups.push({ id: 'filters', title: t('Views'), folded: !i.open.filters,
     entries: i.views.slice(0, MAX_ENTRIES).map((v) => { const c = i.viewCounts.get(v.id); return entry(`view:${v.id}`, routePath({ view: 'view', id: v.id } as Route), v.name,
-      { icon: 'filter', hue: v.color ? hueFor(v.color) : undefined, count: c?.ok ? c.count : undefined }) }) })
+      { icon: 'filter', hue: v.color ? hueHex(v.color) : undefined, count: c?.ok ? c.count : undefined }) }) })
   const all = [...destinations, ...groups.flatMap((g) => g.entries)]
   const selected = all.find((e) => e.route === i.route)?.route
   return { destinations, groups, menu, ...(selected ? { selected } : {}) }

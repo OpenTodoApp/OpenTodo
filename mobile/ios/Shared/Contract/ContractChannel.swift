@@ -1025,7 +1025,7 @@ public struct ShellListEvent: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// An entry of the native sidebar (native-tablet-android D2): the route it opens, its title and icon as the web sidebar draws them, a project's or label's colour (`hue`), its open-task count and the count's words, its depth in the project tree, whether it has children folded under it (`folded`, absent for a leaf), and the name a screen reader reads.
+/// An entry of the native sidebar (native-tablet-android D2): the route it opens, its title and icon as the web sidebar draws them, a project's, label's or view's colour (`hue`, `#rrggbb`, as a list's), its open-task count and the count's words, its depth in the project tree, whether it has children folded under it (`folded`, absent for a leaf), and the name a screen reader reads.
 public struct ShellSidebarEntry: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var route: String
