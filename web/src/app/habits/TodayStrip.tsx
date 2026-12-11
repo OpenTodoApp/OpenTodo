@@ -103,7 +103,8 @@ export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[];
   const shown = grid ? cards.slice(0, grid.shown) : cards
   const more = cards.length - shown.length
   const stacked = grid?.stacked ?? false
-  // Titles line up: while any shown card has a measure, every wide card keeps its line.
+  // Titles line up: while any shown card has a measure, every wide card's text is at least
+  // a title and a measure tall, so a title on two lines fills that space instead of adding a row.
   const measured = !stacked && shown.some((c) => cardMeasure(c.stats, c.task.habit_unit))
   const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
   return (
@@ -157,7 +158,7 @@ function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task:
         className={`touch-target relative z-1 flex shrink-0 items-center justify-center rounded-full ${kept ? '[&>span]:ring-2 [&>span]:ring-surface' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&>[data-ring=due]]:hover:bg-hue-soft`}>
         <DayMark state={mark} later={false} share={share} size="lg" />
       </button>
-      <div className={`flex min-w-0 flex-col ${stacked ? 'w-full items-center text-center' : 'flex-1'}`}>
+      <div className={`flex min-w-0 flex-col ${stacked ? 'w-full items-center text-center' : `flex-1 ${measured ? 'min-h-9' : ''}`}`}>
         {/* The card's own target: the title's button stretches over it (the mark sits above). */}
         <button type="button" onClick={() => navigate({ view: 'habits', id: task.id })} data-strip-open
           className={`min-w-0 max-w-full rounded-card text-default after:absolute after:inset-0 after:rounded-card max-md:after:rounded-phone-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus
@@ -166,8 +167,7 @@ function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task:
           <span className="line-clamp-2 break-words">{title}</span>
         </button>
         {/* The measure is never cut (#2682): the card is at least as wide as it. */}
-        {measure ? <span className={stacked ? 'sr-only' : 'whitespace-nowrap text-hint text-muted tabular-nums'} data-strip-measure>{measure}</span>
-          : measured && <span aria-hidden className="text-hint">{'\u00a0'}</span>}
+        {measure && <span className={stacked ? 'sr-only' : 'whitespace-nowrap text-hint text-muted tabular-nums'} data-strip-measure>{measure}</span>}
       </div>
     </li>
   )
