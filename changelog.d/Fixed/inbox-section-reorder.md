@@ -1,0 +1,1 @@
+- **Tasks in an Inbox section can be reordered.** Dragging a task within one of the Inbox's sections did nothing, and Add task below put the new task under No section; both now work as they do in a project.
