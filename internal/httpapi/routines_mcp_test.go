@@ -133,3 +133,49 @@ func TestSharedRoutineMCPTools(t *testing.T) {
 		t.Fatal("a viewer's agent turned a shared routine off")
 	}
 }
+
+// agent-project-exclusion: a routine runs as the person over all their data, so
+// while a project is kept away an assistant cannot create, change, turn on or
+// run one (nor test it, whose preview names tasks), and a kept-away project's
+// routines are left out of its results.
+func TestRoutineMCPToolsWhileKeptAway(t *testing.T) {
+	e := rulesEnv(t, nil)
+	e.allowWrites(true)
+	e.allowMyAssistants(true)
+	_, secret := e.namedToken("Desk assistant", "agent")
+	c := e.bearerClient()
+	steps := `[{"id":"a","kind":"find_tasks","in":{"condition":{"literal":{}}}},{"id":"b","kind":"count","in":{"list":{"ref":"a"}}}]`
+	mine := c.mustTool(secret, "create_routine", map[string]any{"name": "Count", "trigger": `{"kind":"manual"}`, "steps": steps})
+	id := mine["results"].([]any)[0].(map[string]any)["id"].(string)
+	private := e.newProject(map[string]any{"name": "Private Health"})
+	e.newTask(map[string]any{"title": "Zanzibar biopsy results", "project_id": private})
+	resp, out := e.do("POST", "/api/v1/rules", map[string]any{"name": "Health review", "trigger": map[string]any{"kind": "manual"},
+		"steps": json.RawMessage(steps), "project_id": private})
+	e.mustStatus(resp, 201, out)
+	e.keepAway(private, true)
+
+	for _, call := range []struct {
+		name string
+		args map[string]any
+	}{
+		{"create_routine", map[string]any{"name": "Sneaky", "trigger": `{"kind":"manual"}`, "steps": steps}},
+		{"update_routine", map[string]any{"routine": id, "name": "Renamed"}},
+		{"set_routine_enabled", map[string]any{"routine": id, "enabled": true}},
+		{"run_routine", map[string]any{"routine": id}},
+		{"run_routine", map[string]any{"routine": id, "test": true}},
+	} {
+		if res, isErr := c.toolCall(secret, call.name, call.args); !isErr || res["error"] != "unavailable" {
+			t.Fatalf("%s %v while a project is kept away: %v", call.name, call.args, res)
+		}
+	}
+	list := c.mustTool(secret, "list_routines", map[string]any{})
+	if b, _ := json.Marshal(list); strings.Contains(string(b), "Health review") || strings.Contains(string(b), private) {
+		t.Fatalf("list_routines shows the kept-away project's routine: %s", b)
+	}
+	if res, isErr := c.toolCall(secret, "get_routine", map[string]any{"routine": "Health review"}); !isErr {
+		t.Fatalf("get_routine of a kept-away project's routine: %v", res)
+	}
+	// Turning one off, and trashing, stay open: they reach nothing.
+	c.mustTool(secret, "set_routine_enabled", map[string]any{"routine": id, "enabled": false})
+	c.mustTool(secret, "trash_routine", map[string]any{"routine": id})
+}
