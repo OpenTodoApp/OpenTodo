@@ -2402,6 +2402,7 @@
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": "في الملاحظات والتعليقات: قائمة الأوامر (عناوين، قوائم، جدول، اقتباس، شيفرة، رابط، صورة، تاريخ، إشارة)؛ ↑ / ↓ للتنقل، وEnter يطبّق، وEsc يغلق",
   "In the notes: bullet, numbered, check list; Ctrl+Enter ticks a check item; Tab / Shift+Tab indent": "في الملاحظات: قائمة نقطية، مرقّمة، قائمة تحقق؛ Ctrl+Enter يحدّد عنصر تحقق؛ Tab / Shift+Tab للمسافة البادئة",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "في الملاحظات: الانتقال إلى مخطط العناوين؛ ↑ / ↓ للتنقل، وHome / End للقفز، وEnter يذهب إلى العنوان، وEsc يعود إلى الملاحظة",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "في الملاحظات والتعليقات: لصق كنص عادي، دون قراءته كـ Markdown",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "في الملاحظات: عرض مصدر Markdown للملاحظة كنص عادي، أو العودة إلى النص المنسّق",
   "In the query of New view: recall recent queries on this device": "في استعلام طريقة عرض جديدة: استدعاء الاستعلامات الأخيرة على هذا الجهاز",
   "In the routine editor: add a step below the focused step; Delete asks to delete it": "في محرر الروتين: إضافة خطوة أسفل الخطوة المحدّدة؛ Delete يسأل عن حذفها",

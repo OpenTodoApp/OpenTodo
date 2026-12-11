@@ -15,7 +15,7 @@ import { checkLinesIn, linesToLinks, mentionIds, sameIds } from '../lib/editorNo
 import { planLineHabits, planLineTasks, type NoteTaskHome } from '../lib/noteTasks'
 import { foldNote, mutateMany, saveNote, type Change, type PushTiming } from '../lib/ops'
 import { activeBody, activeBodyName, decodeDoc, docBytes, encodeDoc, MAX_DOC_CHARS, renderMarkdown, toModel, WARN_DOC_CHARS } from '../lib/richtext'
-import { appLinkStops, applyBody, createState, insertBlocks, linkHrefAt, linkSpaceKey, markdownSlice, pmToModel, remoteKey, schema, writeBody, type EditorHooks } from '../lib/richtextEditor'
+import { appLinkStops, applyBody, createState, insertBlocks, linkHrefAt, linkSpaceKey, pastedText, pmToModel, remoteKey, schema, writeBody, type EditorHooks } from '../lib/richtextEditor'
 import { pushPendingNotes } from '../lib/sync'
 import { useMe } from '../lib/timeEntries'
 import type { Suggest } from '../lib/editorSuggest'
@@ -404,7 +404,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       decorations: (state) => (readOnly ? readOnlyStops(state.doc) : null),
       attributes: { 'aria-label': t('Notes'), 'aria-multiline': 'true', role: 'textbox', class: 'notes-editor' },
       nodeViews: { ...imageViews(imageParent), ...refViews, ...codeViews },
-      clipboardTextParser: (text) => markdownSlice(text),
+      clipboardTextParser: (text, _context, plain) => pastedText(text, plain),
       ...(imageParent && !readOnly ? imageHandlers(imageParent) : {}),
       handleClickOn: (_view, _pos, node, nodePos, event) => {
         // A click on a check item's box (before its text, at the line's start edge) toggles it.

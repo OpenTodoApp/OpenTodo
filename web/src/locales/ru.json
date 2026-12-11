@@ -2358,6 +2358,7 @@
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": "В заметках и комментариях: меню команд (заголовки, списки, таблица, цитата, код, ссылка, изображение, дата, упоминание); ↑ / ↓ перемещают, Enter применяет, Esc закрывает",
   "In the notes: bullet, numbered, check list; Ctrl+Enter ticks a check item; Tab / Shift+Tab indent": "В заметках: маркированный, нумерованный список, чек-лист; Ctrl+Enter отмечает пункт чек-листа; Tab / Shift+Tab меняют отступ",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "В заметках: перейти к оглавлению заголовков; ↑ / ↓ перемещают, Home / End переходят в начало и конец, Enter переходит к заголовку, Esc возвращает к заметке",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "В заметках и комментариях: вставить как обычный текст, не читая его как Markdown",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "В заметках: показать исходный Markdown заметки как обычный текст или вернуться к форматированному",
   "In the query of New view: recall recent queries on this device": "В запросе нового вида: вызвать недавние запросы на этом устройстве",
   "In the routine editor: add a step below the focused step; Delete asks to delete it": "В редакторе процедур: добавить шаг под выбранным; Delete предлагает его удалить",

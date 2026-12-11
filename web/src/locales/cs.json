@@ -2471,6 +2471,7 @@
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": "V poznámkách a komentářích: nabídka příkazů (nadpisy, seznamy, tabulka, citace, kód, odkaz, obrázek, datum, zmínka); ↑ / ↓ posouvají, Enter použije, Esc zavře",
   "In the notes: bullet, numbered, check list; Ctrl+Enter ticks a check item; Tab / Shift+Tab indent": "V poznámkách: odrážkový, číslovaný, kontrolní seznam; Ctrl+Enter zaškrtne položku; Tab / Shift+Tab odsazují",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "V poznámkách: přejít na osnovu nadpisů; ↑ / ↓ posouvají, Home / End skáčou, Enter přejde na nadpis, Esc se vrátí do poznámky",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "V poznámkách a komentářích: vložit jako prostý text, bez čtení jako Markdown",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "V poznámkách: zobrazit zdroj poznámky v Markdownu jako prostý text, nebo zpět na formátovaný text",
   "In the query of New view: recall recent queries on this device": "V dotazu Nového pohledu: vyvolat nedávné dotazy na tomto zařízení",
   "In the routine editor: add a step below the focused step; Delete asks to delete it": "V editoru rutiny: přidat krok pod zaměřený krok; Delete se zeptá na jeho smazání",

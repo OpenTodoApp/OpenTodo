@@ -983,31 +983,87 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
     placeholder:text-faint focus:min-h-28 focus:border-input focus:bg-surface focus:outline-none focus:ring-2 focus:ring-focus/30 dark:focus:bg-raised;
 }
 .notes-editor h1 { @apply text-h2 font-semibold; }
-.notes-editor h2 { @apply text-h3 font-semibold; }
-.notes-editor h3, .notes-editor h4, .notes-editor h5, .notes-editor h6 { @apply font-semibold; }
+.notes-editor h2 { @apply font-semibold; font-size: 1.0625rem; line-height: 1.5rem; letter-spacing: -0.005em; }
+.notes-editor h3 { @apply text-title; }
+.notes-editor h4, .notes-editor h5, .notes-editor h6 { @apply font-semibold; }
+/* notes-writing D7: a heading belongs to what follows it, so more room above than below;
+   balanced heading lines and no lone last word in a paragraph. */
+.notes-editor > :is(h1, h2):not(:first-child) { margin-block-start: 1.25rem; }
+.notes-editor > :is(h3, h4, h5, h6):not(:first-child) { margin-block-start: 1rem; }
+.notes-editor :is(h1, h2, h3, h4, h5, h6) { position: relative; text-wrap: balance; }
+.notes-editor p { text-wrap: pretty; }
+.notes-editor { caret-color: var(--ot-accent-text); }
+.notes-editor ::selection { background: var(--ot-accent-soft); }
+.notes-editor li::marker { color: var(--ot-muted); }
 .notes-editor :is(p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
 .notes-editor ul { @apply list-disc space-y-1 ps-5; }
 .notes-editor ol { @apply list-decimal space-y-1 ps-5; }
 .notes-editor li > * + * { @apply mt-1; }
-.notes-editor ul:has(> li.task-item) { @apply ps-0; }
+.notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
 .notes-editor li.task-item::before {
-  @apply absolute top-0.5 inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
+  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
   content: "";
+  /* Centred on the first line at any body size. */
+  top: calc(0.5lh - 0.4375rem);
 }
 .notes-editor li.task-item[data-checked="true"]::before {
   @apply border-success bg-success;
   content: "✓";
 }
 .notes-editor li.task-item[data-checked="true"] > p { @apply text-faint line-through; }
-.notes-editor code { @apply rounded-chip bg-sunken px-1 font-mono text-meta; }
-.notes-editor a:not(.note-ref) { @apply text-accent underline; }
-.notes-editor .ProseMirror-gapcursor { @apply hidden; }
+.notes-editor code { @apply rounded-chip font-mono; font-size: 0.875em; padding: 0.125em 0.3em; background: color-mix(in oklab, var(--ot-text) 8%, transparent); }
+.notes-editor a:not(.note-ref) { @apply text-accent underline decoration-1 underline-offset-3; }
+@media (hover: hover) { .notes-editor a:not(.note-ref):hover { @apply decoration-2; } }
+/* notes-writing D6: the caret beside a table, an image or a code block, and where a drag lands. */
+.notes-editor .ProseMirror-gapcursor { @apply pointer-events-none absolute hidden; }
+.notes-editor .ProseMirror-gapcursor::after { @apply absolute block w-5 border-t-2 border-accent; content: ""; top: -2px; }
+.notes-editor.ProseMirror-focused .ProseMirror-gapcursor { @apply block; }
+.editor-dropcursor { @apply pointer-events-none rounded-full bg-accent; }
+/* notes-writing D1: the Markdown markers of the span under the caret, drawn and never stored,
+   shown only while the note is being written. */
+.notes-editor .md-marker { @apply hidden font-normal not-italic text-faint no-underline select-none; font-size: 0.8em; letter-spacing: -0.06em; }
+.notes-editor.ProseMirror-focused[contenteditable="true"] .md-marker { @apply inline; }
+.notes-editor .md-marker--heading { @apply me-1.5 text-meta; }
+@media (min-width: 640px) {
+  .notes-editor .md-marker--heading { @apply absolute top-0; inset-inline-end: 100%; line-height: inherit; }
+}
 .notes-editor .ProseMirror-hideselection *::selection { background: transparent; }
 /* editor-everywhere: quotes, code blocks, tables (scrolling in their own box), images, mentions. */
-.notes-editor blockquote { @apply space-y-2 border-s-2 border-input ps-2 text-muted; }
+.notes-editor blockquote { @apply space-y-2 border-s-[3px] border-strong ps-4; }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
-.notes-editor pre code { @apply bg-transparent p-0; }
+/* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
+   button over its top corner (on hover where there is one) instead of a row of its own,
+   and the colours of four kinds of words. */
+.notes-editor .md-code { @apply relative dark:bg-sunken; }
+.notes-editor .md-code > pre { @apply p-3; font-size: 0.8125rem; line-height: 1.25rem; padding-inline-end: 2.75rem; }
+.notes-editor .md-code__bar { @apply absolute top-0 inset-e-0 z-raised rounded-control p-0; background: inherit; }
+@media (hover: none) { .notes-editor .md-code > pre { @apply min-h-12; } }
+@media (hover: hover) {
+  .notes-editor .md-code__bar { @apply opacity-0 transition-opacity duration-(--duration-ui); }
+  .notes-editor .md-code:is(:hover, :focus-within) .md-code__bar { @apply opacity-100; }
+}
+.notes-editor {
+  --code-keyword: var(--ot-hue-violet-text);
+  --code-string: var(--ot-hue-green-text);
+  --code-comment: var(--ot-muted);
+  --code-name: var(--ot-hue-blue-text);
+}
+.notes-editor pre :is(.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type, .hljs-selector-tag, .hljs-doctag) { color: var(--code-keyword); }
+.notes-editor pre :is(.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-char, .hljs-addition, .hljs-template-tag) { color: var(--code-string); }
+.notes-editor pre :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-deletion) { color: var(--code-comment); }
+.notes-editor pre :is(.hljs-number, .hljs-title, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-property, .hljs-params, .hljs-name, .hljs-selector-class, .hljs-selector-id, .hljs-section, .hljs-bullet, .hljs-link) { color: var(--code-name); }
+/* notes-writing D7: a standalone note (its page, or docked beside the list) is read as a
+   page: a larger body in a reading column, paragraphs 12 px apart, words hyphenated in
+   the app's language. The task panel and the composer keep the compact text. */
+[data-note-form] .notes-editor { @apply space-y-3; font-size: 1rem; line-height: 1.625rem; max-inline-size: 42rem; hyphens: auto; }
+[data-note-form] .notes-editor h1 { font-size: 1.375rem; line-height: 1.875rem; font-weight: 650; letter-spacing: -0.015em; }
+[data-note-form] .notes-editor h2 { font-size: 1.1875rem; line-height: 1.75rem; }
+[data-note-form] .notes-editor h3 { font-size: 1.0625rem; line-height: 1.625rem; }
+[data-note-form] .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
+[data-note-form] .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
+@media (max-width: 639px) { [data-note-form] .notes-editor { font-size: 1.0625rem; } }
+.notes-editor pre code { @apply bg-transparent p-0; font-size: inherit; }
 .notes-editor .tableWrapper { @apply max-w-full overflow-x-auto; }
 .notes-editor table, .md-table { @apply border-collapse text-meta; }
 .notes-editor td, .notes-editor th { @apply min-w-16 border border-default px-2 py-1 align-top; }

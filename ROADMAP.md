@@ -248,6 +248,7 @@ Notes that link to each other, a calm home for them, and a picture of what is co
 | [`note-outline`](openspec/changes/archive/2026-11-13-note-outline/) | An outline of a long note's headings | |
 | [`note-templates`](openspec/changes/archive/2026-11-13-note-templates/) | Start a note from a template, with built-in ones and a routine step | |
 | [`daily-notes`](openspec/changes/archive/2026-11-14-daily-notes/) | One note per day, opened from Today, that routines can add to | |
+| [`notes-writing`](openspec/changes/archive/2026-12-11-notes-writing/) | Markdown markers around the caret, Backspace undoes a shortcut, smart typography, coloured code, plain paste, a reading column | |
 | [`note-public-links`](openspec/changes/archive/2026-11-14-note-public-links/) | A read-only public link for one note | |
 | [`note-webhooks`](openspec/changes/archive/2026-11-13-note-webhooks/) | Opt-in note events for webhooks | |
 | [`vault-notes`](openspec/changes/archive/2026-11-14-vault-notes/) | Standalone notes as Markdown files in `ot vault` | |

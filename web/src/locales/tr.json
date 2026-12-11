@@ -2362,6 +2362,7 @@
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": "Notlarda ve yorumlarda: komut menüsü (başlıklar, listeler, tablo, alıntı, kod, bağlantı, görsel, tarih, bahsetme); ↑ / ↓ taşır, Enter uygular, Esc kapatır",
   "In the notes: bullet, numbered, check list; Ctrl+Enter ticks a check item; Tab / Shift+Tab indent": "Notlarda: madde işaretli, numaralı, onay listesi; Ctrl+Enter onay öğesini işaretler; Tab / Shift+Tab girintiler",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "Notlarda: başlık taslağına git; ↑ / ↓ hareket eder, Home / End atlar, Enter başlığa gider, Esc nota döner",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "Notlarda ve yorumlarda: Markdown olarak okumadan düz metin olarak yapıştır",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "Notlarda: notun Markdown kaynağını düz metin olarak göster veya zengin metne dön",
   "In the query of New view: recall recent queries on this device": "Yeni görünümün sorgusunda: bu cihazdaki son sorguları geri çağır",
   "In the routine editor: add a step below the focused step; Delete asks to delete it": "Rutin düzenleyicisinde: odaktaki adımın altına bir adım ekle; Delete silmek için onay ister",

@@ -539,6 +539,7 @@
   "In full": "Por completo",
   "In quick add: write notes under the title; Enter adds the task with them": "Na adição rápida: escrever notas sob o título; Enter adiciona a tarefa com elas",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "Nas notas: ir ao esquema dos títulos; ↑ / ↓ movem, Home / End saltam, Enter vai ao título, Esc volta à nota",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "Nas notas e comentários: colar como texto simples, sem o ler como Markdown",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "Nas notas: mostrar o código Markdown da nota como texto simples, ou voltar ao texto formatado",
   "Last changed": "Última alteração",
   "Later days": "Dias seguintes",

@@ -1655,6 +1655,7 @@
   ],
   "All labels": [
     "web/src/app/Sidebar.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "All locations": [
@@ -1679,6 +1680,7 @@
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "All runs": [
@@ -6913,7 +6915,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Favourites": [
-    "web/src/app/FavouritesGroup.tsx"
+    "web/src/app/FavouritesGroup.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Features": [
     "web/src/app/WorkspaceFeatures.tsx",
@@ -8760,6 +8763,9 @@
   "In the notes and comments: heading 1–3 / normal text": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In the notes and comments: paste as plain text, without reading it as Markdown": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9388,6 +9394,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -10637,7 +10644,8 @@
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/wordPicker.tsx",
-    "web/src/app/sidebarDestinations.tsx"
+    "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "More actions": [
     "web/src/app/TaskRow.tsx",
@@ -14589,6 +14597,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
@@ -16863,6 +16872,7 @@
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/palette/index.ts",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Settings search: clear the query, then return focus to the navigation pane": [
@@ -22245,6 +22255,7 @@
     "web/src/app/palette/entries.ts",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/app/views/ViewsCrumb.tsx",
     "web/src/lib/shortcuts.ts"
   ],

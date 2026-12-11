@@ -2210,6 +2210,7 @@
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": "在备注和评论中：命令菜单（标题、列表、表格、引用、代码、链接、图片、日期、提及）；↑ / ↓ 移动，Enter 应用，Esc 关闭",
   "In the notes: bullet, numbered, check list; Ctrl+Enter ticks a check item; Tab / Shift+Tab indent": "在备注中：无序列表、有序列表、核对清单；Ctrl+Enter 勾选清单项；Tab / Shift+Tab 调整缩进",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "在笔记中：转到标题大纲；↑ / ↓ 移动，Home / End 跳转，Enter 转到标题，Esc 返回笔记",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "在笔记和评论中：作为纯文本粘贴，不按 Markdown 解析",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "在笔记中：以纯文本显示笔记的 Markdown 源文本，或返回富文本",
   "In the query of New view: recall recent queries on this device": "在新建视图的查询框中：调出此设备上的近期查询",
   "In the routine editor: add a step below the focused step; Delete asks to delete it": "在例行流程编辑器中：在当前聚焦步骤下方添加步骤；按 Delete 键询问是否删除",

@@ -2210,6 +2210,7 @@
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": "メモとコメントで：コマンドメニュー（見出し、リスト、表、引用、コード、リンク、画像、日付、メンション）。↑ / ↓ で移動、Enter で適用、Esc で閉じる",
   "In the notes: bullet, numbered, check list; Ctrl+Enter ticks a check item; Tab / Shift+Tab indent": "メモで：箇条書き、番号付き、チェックリスト。Ctrl+Enter でチェック項目にチェック、Tab / Shift+Tab でインデント",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "メモで：見出しのアウトラインへ移動。↑ / ↓ で移動、Home / End でジャンプ、Enter で見出しへ、Esc でノートに戻る",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "ノートとコメントで：Markdown として読み込まずにプレーンテキストとして貼り付け",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "メモで：ノートの Markdown ソースをプレーンテキストで表示、またはリッチテキストに戻す",
   "In the query of New view: recall recent queries on this device": "新しいビューのクエリで：この端末の最近のクエリを呼び出す",
   "In the routine editor: add a step below the focused step; Delete asks to delete it": "ルーティンエディタで：フォーカス中のステップの下にステップを追加。Delete で削除を確認",

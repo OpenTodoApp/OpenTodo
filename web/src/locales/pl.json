@@ -2360,6 +2360,7 @@
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": "W notatkach i komentarzach: menu poleceń (nagłówki, listy, tabela, cytat, kod, link, obraz, data, wzmianka); ↑ / ↓ przesuwają, Enter stosuje, Esc zamyka",
   "In the notes: bullet, numbered, check list; Ctrl+Enter ticks a check item; Tab / Shift+Tab indent": "W notatkach: lista punktowana, numerowana, kontrolna; Ctrl+Enter odhacza pozycję; Tab / Shift+Tab zmieniają wcięcie",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "W notatkach: przejdź do konspektu nagłówków; ↑ / ↓ przesuwają, Home / End skaczą, Enter przechodzi do nagłówka, Esc wraca do notatki",
+  "In the notes and comments: paste as plain text, without reading it as Markdown": "W notatkach i komentarzach: wklej jako zwykły tekst, bez odczytywania go jako Markdown",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "W notatkach: pokaż źródło Markdown notatki jako zwykły tekst albo wróć do tekstu sformatowanego",
   "In the query of New view: recall recent queries on this device": "W zapytaniu Nowego widoku: przywołaj ostatnie zapytania z tego urządzenia",
   "In the routine editor: add a step below the focused step; Delete asks to delete it": "W edytorze rutyny: dodaj krok pod wyróżnionym krokiem; Delete pyta o jego usunięcie",
