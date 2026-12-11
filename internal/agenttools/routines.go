@@ -255,7 +255,56 @@ func (r *Registry) listRoutineRuns(ctx context.Context, userID string, a args) (
 	if err != nil {
 		return nil, err
 	}
+	if runs, err = r.runsWhileKeptAway(ctx, userID, runs); err != nil {
+		return nil, err
+	}
 	return map[string]any{"runs": runs}, nil
+}
+
+// runItemKeys are the parts of a run record that name or hold items: the task
+// or note it ran on, its changes, its Ask AI blocks and proposal, its reason.
+var runItemKeys = []string{"task_id", "note_id", "changes", "blocks", "proposal", "reason"}
+
+// runsWhileKeptAway keeps a run record (one run, or a list of them) to counts
+// and codes while any project is kept away from AI assistants: a routine runs
+// over all the person's data, so its records can name items of a kept-away
+// project (agent-project-exclusion).
+func (r *Registry) runsWhileKeptAway(ctx context.Context, userID string, v any) (any, error) {
+	kept, err := r.userKeptAway(ctx, userID)
+	if err != nil || len(kept) == 0 || v == nil {
+		return v, err
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil, err
+	}
+	var out any
+	if err := json.Unmarshal(b, &out); err != nil {
+		return nil, err
+	}
+	strip := func(run any) {
+		m, ok := run.(map[string]any)
+		if !ok {
+			return
+		}
+		for _, k := range runItemKeys {
+			delete(m, k)
+		}
+		steps, _ := m["steps"].([]any)
+		for _, st := range steps {
+			if sm, ok := st.(map[string]any); ok {
+				delete(sm, "ids")
+			}
+		}
+	}
+	if list, ok := out.([]any); ok {
+		for _, run := range list {
+			strip(run)
+		}
+	} else {
+		strip(out)
+	}
+	return out, nil
 }
 
 func (r *Registry) getRoutineRun(ctx context.Context, userID string, a args) (map[string]any, error) {
@@ -280,6 +329,9 @@ func (r *Registry) getRoutineRun(ctx context.Context, userID string, a args) (ma
 	}
 	if !ok {
 		return nil, notFound("run", []string{runID})
+	}
+	if run, err = r.runsWhileKeptAway(ctx, userID, run); err != nil {
+		return nil, err
 	}
 	return map[string]any{"run": run}, nil
 }

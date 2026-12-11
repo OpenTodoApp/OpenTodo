@@ -179,3 +179,41 @@ func TestRoutineMCPToolsWhileKeptAway(t *testing.T) {
 	c.mustTool(secret, "set_routine_enabled", map[string]any{"routine": id, "enabled": false})
 	c.mustTool(secret, "trash_routine", map[string]any{"routine": id})
 }
+
+// A run's records name the items it went over; while a project is kept away an
+// assistant reads them as counts and codes only (agent-project-exclusion).
+func TestRoutineRunRecordsWhileKeptAway(t *testing.T) {
+	e := rulesEnv(t, nil)
+	e.allowWrites(true)
+	e.allowMyAssistants(true)
+	_, secret := e.namedToken("Desk assistant", "agent")
+	c := e.bearerClient()
+	private := e.newProject(map[string]any{"name": "Private Health"})
+	task := e.newTask(map[string]any{"title": "Zanzibar biopsy results", "project_id": private})
+	steps := `[{"id":"a","kind":"find_tasks","in":{"condition":{"literal":{}}}},{"id":"b","kind":"count","in":{"list":{"ref":"a"}}}]`
+	c.mustTool(secret, "create_routine", map[string]any{"name": "Count", "trigger": `{"kind":"manual"}`, "steps": steps})
+	c.mustTool(secret, "run_routine", map[string]any{"routine": "Count"})
+	runs := c.mustTool(secret, "list_routine_runs", map[string]any{"routine": "Count"})
+	runID := runs["runs"].([]any)[0].(map[string]any)["run_id"].(string)
+	before, _ := json.Marshal(c.mustTool(secret, "get_routine_run", map[string]any{"routine": "Count", "run_id": runID}))
+	if !strings.Contains(string(before), task) {
+		t.Fatalf("the run's step records should name the task it found: %s", before)
+	}
+	e.keepAway(private, true)
+	for _, got := range []map[string]any{
+		c.mustTool(secret, "list_routine_runs", map[string]any{"routine": "Count"}),
+		c.mustTool(secret, "get_routine_run", map[string]any{"routine": "Count", "run_id": runID}),
+	} {
+		b, _ := json.Marshal(got)
+		if strings.Contains(string(b), task) || strings.Contains(string(b), `"changes"`) {
+			t.Fatalf("a run record names a kept-away item: %s", b)
+		}
+		if !strings.Contains(string(b), `"outcome"`) {
+			t.Fatalf("the run's outcome is gone too: %s", b)
+		}
+	}
+	one := c.mustTool(secret, "get_routine_run", map[string]any{"routine": "Count", "run_id": runID})
+	if n := len(one["run"].(map[string]any)["steps"].([]any)); n != 2 {
+		t.Fatalf("steps %d", n)
+	}
+}
