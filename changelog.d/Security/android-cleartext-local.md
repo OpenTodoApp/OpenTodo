@@ -1,0 +1,1 @@
+- **Android: plain http only on the home network.** A page reached over http on a public host, for example a sign-in redirect, now opens in the system browser instead of the app, as on iPhone. Before, the app's web view loaded plain http from any host.
