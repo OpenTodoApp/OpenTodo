@@ -47,10 +47,15 @@ class ListsUiTest {
     private fun data(name: String) = JSONObject(javaClass.classLoader!!.getResource("fixtures/$name")!!.readText()).getString("data")
     private fun intents() = sent.filter { it.optString("kind") == "intent" && it.optString("name") == "task" }.map { it.getJSONObject("args") }
 
+    private var inputMode: androidx.compose.ui.input.InputModeManager? = null
+
     private fun show(route: String, fixture: String): ListSurface {
         val surface = ListSurface(route).apply { attach(channel) }
         surface.start()
-        compose.setContent { ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp) } }
+        compose.setContent {
+            inputMode = androidx.compose.ui.platform.LocalInputModeManager.current
+            ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp) }
+        }
         compose.runOnIdle { surface.received(JSONObject(data(fixture))) }
         compose.waitForIdle()
         return surface
@@ -88,10 +93,12 @@ class ListsUiTest {
     }
 
     /** A hardware keyboard on a focused row (native-tablet-android D4): Space completes, Delete deletes. */
-    @OptIn(ExperimentalTestApi::class)
+    @OptIn(ExperimentalTestApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
     @Test
     fun aFocusedRowTakesSpaceAndDelete() {
         val surface = show("/project/home", "list-project.json")
+        // A hardware keyboard leaves touch mode, where a row can take the focus.
+        compose.runOnIdle { inputMode!!.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
         val row = surface.view!!.sections.first().rows.first()
         val node = compose.onNodeWithContentDescription(row.a11y, substring = true)
         node.requestFocus()
