@@ -503,6 +503,13 @@ test("What's New is the version's changelog section as plain text, at most 4000 
   assert.throws(() => whatsNew(changelog, '9.9.9'), /no section for 9\.9\.9/)
 })
 
+test("What's New has no angle brackets, which Apple refuses as markup (1.18.0)", () => {
+  const changelog = '## [1.18.0]\n\n- A form opens at `/f/<token>`, and `a < b > c` stays readable.\n'
+  const notes = whatsNew(changelog, '1.18.0')
+  assert.equal(notes, '• A form opens at /f/‹token›, and a ‹ b › c stays readable.')
+  assert.doesNotMatch(whatsNew(readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8'), '1.18.0'), /[<>]/)
+})
+
 test('submit: a later editable version is never moved back by an older tag run again', async () => {
   const s = store({ versions: [released, { id: 'v17', attributes: { versionString: '1.7.0', appVersionState: 'PREPARE_FOR_SUBMISSION', releaseType: 'AFTER_APPROVAL' } }] })
   await assert.rejects(submitForReview(s.call, { version: '1.6.0', build: '10600', notes: 'x', log: quiet }), /1\.7\.0 is open for editing and is not older than 1\.6\.0/)
