@@ -29,11 +29,17 @@ object WidgetStore {
         val before = prefs.widget
         prefs.widget = json
         // android-widget-list D2: a completion the publication confirms (the row is gone) is done.
+        val now = System.currentTimeMillis()
         val pending = WidgetPending.parse(prefs.widgetPending)
-        val pruned = WidgetPending.prune(pending, model, System.currentTimeMillis())
+        val pruned = WidgetPending.prune(pending, model, now)
         prefs.widgetPending = WidgetPending.toJson(pruned)
+        // android-habit-widget D3: prune habit toggles confirmed by the publication.
+        val habitModel = HabitModel.parse(json)
+        val habitPending = HabitPending.parse(prefs.habitPending)
+        val habitPruned = HabitPending.prune(habitPending, habitModel, now)
+        prefs.habitPending = HabitPending.toJson(habitPruned)
         // The web app republishes on every local change; the same content within the minute shown changes no pixel.
-        if (pruned == pending && sameWithinAMinute(before, json)) return
+        if (pruned == pending && habitPruned == habitPending && sameWithinAMinute(before, json)) return
         redraw(context)
     }
 
@@ -51,9 +57,11 @@ object WidgetStore {
         val prefs = Prefs(context)
         prefs.widget = null
         prefs.widgetPending = null
+        prefs.habitPending = null
         prefs.clearCalendarOffsets()
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()
+        prefs.clearWidgetHabits()
         redraw(context)
     }
 
@@ -73,9 +81,58 @@ object WidgetStore {
         if (calendar.isNotEmpty()) CalendarWidget.draw(context, m, calendar)
         val quickAdd = m.getAppWidgetIds(ComponentName(context, QuickAddWidget::class.java))
         if (quickAdd.isNotEmpty()) QuickAddWidget.draw(context, m, quickAdd)
-        // Day headings, the calendar's ring and the rows' deadline countdowns move at the start of the
-        // app's next day (D7, widget-rows-like-app D2).
-        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty()) CalendarWidget.scheduleNextDay(context)
+        val habit = m.getAppWidgetIds(ComponentName(context, HabitWidget::class.java))
+        if (habit.isNotEmpty()) HabitWidget.draw(context, m, habit)
+        val habitsList = m.getAppWidgetIds(ComponentName(context, HabitsListWidget::class.java))
+        if (habitsList.isNotEmpty()) HabitsListWidget.draw(context, m, habitsList)
+        // Day headings, the calendar's ring, habit check-in state and the rows' deadline countdowns move at the start of the
+        // app's next day (D7, widget-rows-like-app D2, android-habit-widget D4).
+        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty() || habit.isNotEmpty() || habitsList.isNotEmpty()) CalendarWidget.scheduleNextDay(context)
+    }
+
+    /**
+     * Habit widget toggle (android-habit-widget D3): optimistically flips today's check-in state
+     * and queues the action for the web app in a background run. Never writes ops here.
+     */
+    fun toggleHabit(context: Context, habitId: String, allowUpgradeFromTiny: Boolean = false) {
+        val prefs = Prefs(context)
+        val model = HabitModel.parse(prefs.widget) ?: return
+        val habit = model.habit(habitId) ?: return
+        if (!model.canCheck || model.locked) return
+        val now = System.currentTimeMillis()
+        val today = model.logicalToday()
+        val todayIso = today.toString()
+        val pending = HabitPending.parse(prefs.habitPending)
+        val effective = HabitPending.apply(habit, today, pending, now)
+        val op = HabitPending.nextOp(effective, allowUpgradeFromTiny)
+        val amount = if (habit.isAmount && op == HabitPending.OP_CHECK) (effective.amount ?: 0.0) + (habit.step ?: 1.0) else null
+        prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, todayIso, op, habit.isAmount, now, amount))
+        val wire = HabitPending.wireEntry(habitId, todayIso, op)
+        val entry = if (amount != null) "$wire~$amount" else wire
+        prefs.queueHabitAction(entry)
+        redraw(context)
+        HiddenRun.enqueueWidgetRun(context)
+    }
+
+    /**
+     * Tiny-habit check-in button on a single-Habit widget: logs the tiny version for today
+     * (or unchecks if today is already logged as tiny) and queues it for the web app.
+     */
+    fun toggleHabitTiny(context: Context, habitId: String) {
+        val prefs = Prefs(context)
+        val model = HabitModel.parse(prefs.widget) ?: return
+        val habit = model.habit(habitId) ?: return
+        if (!model.canCheck || model.locked || habit.isAmount) return
+        val now = System.currentTimeMillis()
+        val today = model.logicalToday()
+        val todayIso = today.toString()
+        val pending = HabitPending.parse(prefs.habitPending)
+        val effective = HabitPending.apply(habit, today, pending, now)
+        val op = HabitPending.nextTinyOp(effective)
+        prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, todayIso, op, false, now))
+        prefs.queueHabitAction(HabitPending.wireEntry(habitId, todayIso, op), coalesce = true)
+        redraw(context)
+        HiddenRun.enqueueWidgetRun(context)
     }
 
     /**
@@ -95,15 +152,17 @@ object WidgetStore {
         HiddenRun.enqueueWidgetRun(context)
     }
 
-    /**
-     * The address one background run completes every queued task at (shared fixture
-     * bridge/actions.json `completePaths`), and empties the queue so each is sent once;
-     * null when nothing is queued (an earlier run of the chain took them).
-     */
-    fun takeCompletePath(context: Context): String? = Prefs(context).takeWidgetQueue().takeIf { it.isNotEmpty() }?.let { completePath(it) }
-
     fun completePath(taskIds: List<String>): String =
         "/?" + taskIds.joinToString("&") { "complete=" + java.net.URLEncoder.encode(it, "UTF-8") }
+
+    fun widgetActionPath(taskIds: List<String>, habitEntries: List<String>): String? {
+        if (taskIds.isEmpty() && habitEntries.isEmpty()) return null
+        val parts = ArrayList<String>(taskIds.size + habitEntries.size)
+        for (id in taskIds) parts += "complete=" + java.net.URLEncoder.encode(id, "UTF-8")
+        for (entry in habitEntries) parts += "habit=" + java.net.URLEncoder.encode(entry, "UTF-8")
+        val base = if (taskIds.isEmpty() && habitEntries.isNotEmpty()) "/habits?" else "/?"
+        return base + parts.joinToString("&")
+    }
 
     /** The completions hidden now. */
     fun pending(context: Context): Set<String> =
@@ -620,6 +679,8 @@ sealed interface WidgetAction {
     data class Open(val path: String) : WidgetAction
     /** [date]: the Upcoming day the row was ticked under, null in Today (android-upcoming-calendar-widgets D3). */
     data class Complete(val taskId: String, val date: String? = null) : WidgetAction
+    /** Toggles today's check-in of a habit from [HabitsListWidget] (android-habit-widget). */
+    data class ToggleHabit(val habitId: String) : WidgetAction
 
     companion object {
         const val EXTRA_KIND = "kind"
@@ -629,16 +690,20 @@ sealed interface WidgetAction {
         const val KIND_OPEN_UPCOMING = "upcoming"
         const val KIND_OPEN_INBOX = "inbox"
         const val KIND_OPEN_PROJECT = "project"
+        const val KIND_OPEN_HABIT = "habit"
         const val KIND_COMPLETE = "complete"
+        const val KIND_HABIT_TOGGLE = "habit-toggle"
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
-        /** `open` opens the task, or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id]; `complete` needs a task; anything else is nothing. */
+        /** `open` opens the task, or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id], `habit` the habit [id]; `complete` needs a task; `habit-toggle` toggles today's check-in; anything else is nothing. */
         fun route(kind: String?, id: String?, date: String? = null): WidgetAction? = when (kind) {
             KIND_OPEN -> Open(if (id.isNullOrEmpty()) "/today" else ReminderSchedule.taskPath(id))
             KIND_OPEN_UPCOMING -> Open("/upcoming")
             KIND_OPEN_INBOX -> Open("/inbox")
             KIND_OPEN_PROJECT -> if (id.isNullOrEmpty()) null else Open(projectPath(id))
+            KIND_OPEN_HABIT -> if (id.isNullOrEmpty()) Open("/habits") else Open(HabitWidget.habitPath(id))
             KIND_COMPLETE -> if (id.isNullOrEmpty()) null else Complete(id, date?.takeIf { DATE.matches(it) })
+            KIND_HABIT_TOGGLE -> if (id.isNullOrEmpty()) null else ToggleHabit(id)
             else -> null
         }
 
@@ -657,6 +722,8 @@ sealed interface WidgetAction {
         fun fillOpenUpcoming(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_UPCOMING)
         fun fillOpenInbox(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_INBOX)
         fun fillOpenProject(projectId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_PROJECT).putExtra(EXTRA_ID, projectId)
+        fun fillOpenHabit(habitId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_HABIT).putExtra(EXTRA_ID, habitId)
+        fun fillToggleHabit(habitId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_HABIT_TOGGLE).putExtra(EXTRA_ID, habitId)
 
         /** The app's address of a project (android-project-widget D4). */
         fun projectPath(projectId: String): String = "/project/" + java.net.URLEncoder.encode(projectId, "UTF-8")
@@ -676,6 +743,7 @@ class WidgetActionActivity : Activity() {
         when (val action = WidgetAction.route(intent?.getStringExtra(WidgetAction.EXTRA_KIND), intent?.getStringExtra(WidgetAction.EXTRA_ID), intent?.getStringExtra(WidgetAction.EXTRA_DATE))) {
             is WidgetAction.Open -> startActivity(WidgetStore.openIntent(this, action.path))
             is WidgetAction.Complete -> WidgetStore.complete(this, action.taskId, action.date)
+            is WidgetAction.ToggleHabit -> WidgetStore.toggleHabit(this, action.habitId)
             null -> {}
         }
         finish()

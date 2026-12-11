@@ -256,6 +256,136 @@ public struct ShellWidgetProject: Codable, Equatable, Sendable, ContractValidati
     }
 }
 
+/// One day's state in the Habit widget's history grid (android-habit-widget D1).
+public enum ShellWidgetHabitDayState: String, Codable, CaseIterable, Sendable {
+    case blank
+    case done
+    case tiny
+    case partial
+    case skipped
+    case missed
+    case rest
+    case pending
+    case upcoming
+}
+
+/// One day cell of a Habit widget's 28-day history.
+public struct ShellWidgetHabitDay: Codable, Equatable, Sendable, ContractValidating {
+    public var day: String
+    public var state: ShellWidgetHabitDayState
+
+    public init(day: String, state: ShellWidgetHabitDayState) {
+        self.day = day
+        self.state = state
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard day.utf16.count <= 10 else { throw ContractError.invalid("ShellWidgetHabitDay.day") }
+    }
+}
+
+/// Where a habit's current occurrence stands today.
+public enum ShellWidgetHabitState: String, Codable, CaseIterable, Sendable {
+    case kept
+    case due
+    case later
+}
+
+/// One habit for the Habit widget (android-habit-widget D1). Locked: id, checked and streak only, no title, unit or days.
+public struct ShellWidgetHabit: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String?
+    public var checked: Bool
+    public var state: ShellWidgetHabitState?
+    public var streak: Int
+    public var best: Int?
+    public var amount: Double?
+    public var goal: Double?
+    public var step: Double?
+    public var unit: String?
+    public var target: Int?
+    public var period: String?
+    public var kept: Int?
+    public var color: String?
+    public var days: [ShellWidgetHabitDay]?
+
+    public init(id: String, title: String? = nil, checked: Bool, state: ShellWidgetHabitState? = nil, streak: Int, best: Int? = nil, amount: Double? = nil, goal: Double? = nil, step: Double? = nil, unit: String? = nil, target: Int? = nil, period: String? = nil, kept: Int? = nil, color: String? = nil, days: [ShellWidgetHabitDay]? = nil) {
+        self.id = id
+        self.title = title
+        self.checked = checked
+        self.state = state
+        self.streak = streak
+        self.best = best
+        self.amount = amount
+        self.goal = goal
+        self.step = step
+        self.unit = unit
+        self.target = target
+        self.period = period
+        self.kept = kept
+        self.color = color
+        self.days = days
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case checked
+        case state
+        case streak
+        case best
+        case amount
+        case goal
+        case step
+        case unit
+        case target
+        case period
+        case kept
+        case color
+        case days
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        title = try values.decodeIfPresent(String.self, forKey: .title)
+        checked = try values.decode(Bool.self, forKey: .checked)
+        state = try values.decodeIfPresent(String.self, forKey: .state).flatMap(ShellWidgetHabitState.init(rawValue:))
+        streak = try values.decode(Int.self, forKey: .streak)
+        best = try values.decodeIfPresent(Int.self, forKey: .best)
+        amount = try values.decodeIfPresent(Double.self, forKey: .amount)
+        goal = try values.decodeIfPresent(Double.self, forKey: .goal)
+        step = try values.decodeIfPresent(Double.self, forKey: .step)
+        unit = try values.decodeIfPresent(String.self, forKey: .unit)
+        target = try values.decodeIfPresent(Int.self, forKey: .target)
+        period = try values.decodeIfPresent(String.self, forKey: .period)
+        kept = try values.decodeIfPresent(Int.self, forKey: .kept)
+        color = try values.decodeIfPresent(String.self, forKey: .color)
+        days = try values.decodeIfPresent([ShellWidgetHabitDay].self, forKey: .days)
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetHabit.id") }
+        if let v = unit {
+            guard v.utf16.count <= 40 else { throw ContractError.invalid("ShellWidgetHabit.unit") }
+        }
+        if let v = period {
+            guard v.utf16.count <= 10 else { throw ContractError.invalid("ShellWidgetHabit.period") }
+        }
+        if let v = color {
+            guard v.utf16.count <= 40 else { throw ContractError.invalid("ShellWidgetHabit.color") }
+        }
+        if let v = days {
+            guard v.count <= 28 else { throw ContractError.invalid("ShellWidgetHabit.days") }
+            for item in v {
+                try item.validate()
+            }
+        }
+    }
+}
+
 /// The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.
 public struct ShellWidgetBadge: Codable, Equatable, Sendable, ContractValidating {
     public var counts: [String: Int]
@@ -269,10 +399,11 @@ public struct ShellWidgetBadge: Codable, Equatable, Sendable, ContractValidating
     }
 }
 
-/// What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`.
+/// What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `habit-check` opens `/?habit=<id>@<date>:check|uncheck`.
 public enum ShellWidgetAction: String, Codable, CaseIterable, Sendable {
     case complete
     case completeOn = "complete-on"
+    case habitCheck = "habit-check"
 }
 
 /// The argument of `publishWidget`: everything every widget and the badge draw, on every change.
@@ -292,11 +423,12 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
     public var calendar: ShellWidgetCalendar?
     public var inbox: ShellWidgetInbox?
     public var projects: [ShellWidgetProject]?
+    public var habits: [ShellWidgetHabit]?
     /// The account shows deadlines as dates (deadline-dates D1); absent when off.
     public var deadlineDates: Bool?
     public var badge: ShellWidgetBadge?
 
-    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
+    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, habits: [ShellWidgetHabit]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
         self.updatedAt = updatedAt
         self.locked = locked
         self.count = count
@@ -310,6 +442,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         self.calendar = calendar
         self.inbox = inbox
         self.projects = projects
+        self.habits = habits
         self.deadlineDates = deadlineDates
         self.badge = badge
     }
@@ -328,6 +461,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         case calendar
         case inbox
         case projects
+        case habits
         case deadlineDates
         case badge
     }
@@ -347,6 +481,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         calendar = try values.decodeIfPresent(ShellWidgetCalendar.self, forKey: .calendar)
         inbox = try values.decodeIfPresent(ShellWidgetInbox.self, forKey: .inbox)
         projects = try values.decodeIfPresent([ShellWidgetProject].self, forKey: .projects)
+        habits = try values.decodeIfPresent([ShellWidgetHabit].self, forKey: .habits)
         deadlineDates = (try? values.decodeIfPresent(Bool.self, forKey: .deadlineDates)) == true ? true : nil
         badge = try values.decodeIfPresent(ShellWidgetBadge.self, forKey: .badge)
     }
@@ -377,6 +512,12 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         }
         if let v = projects {
             guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetData.projects") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = habits {
+            guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetData.habits") }
             for item in v {
                 try item.validate()
             }

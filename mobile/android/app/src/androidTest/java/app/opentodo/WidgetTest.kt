@@ -140,6 +140,22 @@ class WidgetTest {
         assertEquals(requests, server.paths.size)
     }
 
+    @Test fun retriedBatchAlsoSendsNewTapsAndSupersedesAnOlderAmount() {
+        val prefs = Prefs(context)
+        val first = "water@2026-10-22:check~2.0"
+        val latest = "water@2026-10-22:check~4.0"
+        val other = "read@2026-10-21:tiny"
+        prefs.queueHabitAction(first)
+        prefs.queueHabitAction(other)
+        assertEquals(listOf(first, other), prefs.widgetBatch(null).second)
+        prefs.queueHabitAction(latest)
+        prefs.queueWidgetCompletion("new-task")
+        assertEquals(listOf("new-task") to listOf(latest, other), prefs.widgetBatch(null))
+        prefs.acknowledgeHabit(latest)
+        prefs.acknowledgeWidgetTasks()
+        assertEquals(emptyList<String>() to listOf(other), prefs.widgetBatch(null))
+    }
+
     @Test fun anOlderWebAppGetsNoCircles() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":1,"tasks":[{"id":"a","title":"Pay rent"}]}""")
         assertEquals(listOf(Line("Pay rent")), lines())

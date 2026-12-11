@@ -135,6 +135,51 @@ class BridgeTest {
         web.waitForJs("window.__channelSent.join(',')", "\"event:frame,subscribe:counts,subscribe:lag,event:hidden,event:visible\"")
     }
 
+    @Test fun olderServerPublishesFullHabitStreakBeyondOneYear() {
+        val (scenario, web) = open()
+        scenario.use {
+            web.js(
+                """(() => {
+                    const request = indexedDB.open('opentodo');
+                    request.onupgradeneeded = () => request.result.createObjectStore('tasks', { keyPath: 'id' });
+                    request.onsuccess = () => {
+                        const db = request.result;
+                        const tx = db.transaction('tasks', 'readwrite');
+                        const tasks = tx.objectStore('tasks');
+                        tasks.put({ id: 'read', habit: true });
+                        const today = '2026-12-07';
+                        tasks.put({ id: 'walk', habit: true, recurrence: 'every mon, wed, fri', due: { date: today } });
+                        for (const date of ['2026-11-27', '2026-12-02', '2026-12-04']) {
+                            tasks.put({ id: 'walk-' + date, series_id: 'walk', occurrence_date: date, completed_at: Date.parse(date) });
+                        }
+                        // Today is pending. One skip bridges the 1,000 check-ins, then a gap ends the streak.
+                        for (let ago = 1; ago <= 1003; ago++) {
+                            if (ago === 1002) continue;
+                            const day = new Date(Date.parse(today) - ago * 86400000).toISOString();
+                            tasks.put({ id: day, series_id: 'read', occurrence_date: day.slice(0, 10),
+                                completed_at: day, skipped: ago === 500, tiny: ago === 750 });
+                        }
+                        tx.oncomplete = () => {
+                            db.close();
+                            window.opentodoNative.postMessage(JSON.stringify({
+                                method: 'publishWidget', args: [JSON.stringify({ today })]
+                            }));
+                        };
+                    };
+                })()""".trimIndent(),
+            )
+            val prefs = Prefs(context)
+            waitUntil("compatibility widget publication") { HabitModel.parse(prefs.widget)?.habit("read") != null }
+            val habit = HabitModel.parse(prefs.widget)!!.habit("read")!!
+            assertEquals(1000, habit.streak)
+            assertEquals(28, habit.days.size)
+            val scheduled = HabitModel.parse(prefs.widget)!!.habit("walk")!!
+            assertEquals(2, scheduled.streak)
+            assertEquals("blank", scheduled.days.first { it.day == "2026-12-06" }.state)
+            assertEquals("missed", scheduled.days.first { it.day == "2026-11-30" }.state)
+        }
+    }
+
     @Test fun theBridgeIsThereOnTheServersOrigin() {
         val (_, web) = open()
         web.waitForJs("typeof window.opentodoShell", "\"object\"")

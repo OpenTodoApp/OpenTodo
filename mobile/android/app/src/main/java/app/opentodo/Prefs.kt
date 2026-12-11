@@ -132,6 +132,36 @@ class Prefs(context: Context) {
     /** Every widget's theme override (WidgetStore.clear). */
     fun clearWidgetThemes() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetTheme:") }.forEach { remove(it) } }.apply()
 
+    /** The habit a Habit widget tracks (android-habit-widget D2): this home screen's choice, never synced; null removes it. */
+    fun widgetHabit(widgetId: Int): String? = p.getString("widgetHabit:$widgetId", null)
+
+    fun setWidgetHabit(widgetId: Int, habitId: String?) =
+        p.edit().apply { if (habitId == null) remove("widgetHabit:$widgetId") else putString("widgetHabit:$widgetId", habitId) }.apply()
+
+    /** Whether a single-Habit widget shows the optional lower-right tiny-habit button (off by default). */
+    fun widgetHabitTiny(widgetId: Int): Boolean = p.getBoolean("widgetHabitTiny:$widgetId", false)
+
+    fun setWidgetHabitTiny(widgetId: Int, enabled: Boolean) =
+        p.edit().apply { if (enabled) putBoolean("widgetHabitTiny:$widgetId", true) else remove("widgetHabitTiny:$widgetId") }.apply()
+
+    /** Every Habit widget's choice (WidgetStore.clear: signing out). */
+    fun clearWidgetHabits() = p.edit().apply {
+        p.all.keys.filter { it.startsWith("widgetHabit:") || it.startsWith("widgetHabitTiny:") }.forEach { remove(it) }
+    }.apply()
+
+    /** Optimistic Habit widget toggles not yet confirmed by a publication (HabitPending). */
+    var habitPending: String?
+        get() = p.getString("habitPending", null)
+        set(v) = p.edit().apply { if (v == null) remove("habitPending") else putString("habitPending", v) }.apply()
+
+    /** Adds a habit toggle (`<id>@<YYYY-MM-DD>:check|uncheck`) to the queue for the next background run (android-habit-widget D3). */
+    fun queueHabitAction(entry: String, coalesce: Boolean = true) = synchronized(LOCK) {
+        val key = entry.substringBeforeLast(":")
+        val existing = queueOf(p.getString("habitQueue", null))
+        val queue = if (coalesce) existing.filterNot { it.substringBeforeLast(":") == key } else existing
+        p.edit().putString("habitQueue", org.json.JSONArray(queue + entry).toString()).commit()
+    }
+
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()
 
@@ -141,16 +171,48 @@ class Prefs(context: Context) {
         if (taskId !in queue) p.edit().putString("widgetQueue", org.json.JSONArray(queue + taskId).toString()).commit()
     }
 
-    /** The queued ids, removed from the queue at once, so each is sent to the web app once. */
-    fun takeWidgetQueue(): List<String> = synchronized(LOCK) {
-        val queue = queueOf(p.getString("widgetQueue", null))
-        if (queue.isNotEmpty()) p.edit().remove("widgetQueue").commit()
-        queue
+    /** Moving both queues to a durable batch keeps later taps separate from a worker's acknowledgements. */
+    fun widgetBatch(model: HabitModel?): Pair<List<String>, List<String>> = synchronized(LOCK) {
+        val activeTasks = queueOf(p.getString("activeWidgetQueue", null))
+        val activeHabits = queueOf(p.getString("activeHabitQueue", null))
+        val tasks = (queueOf(p.getString("widgetQueue", null)) + activeTasks).distinct()
+        val waiting = queueOf(p.getString("habitQueue", null))
+        // A later absolute target supersedes an unconfirmed target for the same habit and day.
+        // Other pending taps get their turn even if an old server cannot handle one of the dates.
+        val changed = waiting.mapTo(mutableSetOf()) { it.substringBeforeLast(":") }
+        val habits = waiting + activeHabits.filterNot { it.substringBeforeLast(":") in changed }
+        val totals = mutableMapOf<Pair<String, String>, Double>()
+        val batch = habits.take(WidgetModel.MAX_ROWS).map { entry ->
+            val action = HabitCompat.parseWireEntry(entry) ?: return@map entry
+            val habit = model?.habit(action.id)
+            if (habit?.isAmount != true) return@map entry
+            val key = action.id to action.date
+            val baseline = if (model.today == action.date) habit.amount ?: 0.0 else 0.0
+            val total = action.amount ?: if (action.op == HabitPending.OP_UNCHECK) 0.0 else (totals[key] ?: baseline) + (habit.step ?: 1.0)
+            totals[key] = total
+            entry.substringBefore("~") + "~" + total
+        }
+        val sending = tasks.take(WidgetModel.MAX_ROWS)
+        check(p.edit().putString("activeWidgetQueue", org.json.JSONArray(sending).toString())
+            .putString("activeHabitQueue", org.json.JSONArray(batch).toString())
+            .putString("widgetQueue", org.json.JSONArray(tasks.drop(sending.size)).toString())
+            .putString("habitQueue", org.json.JSONArray(habits.drop(batch.size)).toString()).commit())
+        sending to batch
+    }
+
+    fun acknowledgeHabit(entry: String) = synchronized(LOCK) {
+        val active = queueOf(p.getString("activeHabitQueue", null)).toMutableList()
+        active.remove(entry)
+        check(p.edit().putString("activeHabitQueue", org.json.JSONArray(active).toString()).commit())
+    }
+
+    fun acknowledgeWidgetTasks() = synchronized(LOCK) {
+        check(p.edit().remove("activeWidgetQueue").commit())
     }
 
     private fun queueOf(json: String?): List<String> = try {
         val a = org.json.JSONArray(json ?: "[]")
-        (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.take(WidgetModel.MAX_ROWS)
+        (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }
     } catch (e: Exception) { emptyList() }
 
     /**

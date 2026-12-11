@@ -119,4 +119,23 @@
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
     <string name="widget_menu_open">Openen in OpenTodo</string>
+    <string name="widget_habit">Gewoonte</string>
+    <string name="widget_habit_description">Volg één gewoonte en vink voor vandaag af</string>
+    <string name="widget_habit_pick">Kies een gewoonte</string>
+    <string name="widget_habit_choose">Kies een gewoonte.</string>
+    <string name="widget_habit_none">Nog geen actieve gewoontes.</string>
+    <string name="widget_habit_unlock">Ontgrendel OpenTodo om een gewoonte te kiezen.</string>
+    <string name="widget_habit_locked">Vergrendeld · %1$dd reeks</string>
+    <string name="widget_habit_streak">%1$dd reeks</string>
+    <string name="widget_habit_done_today">Vandaag voltooid</string>
+    <string name="widget_habit_check">Afvinken: %1$s</string>
+    <string name="widget_habit_uncheck">Ongedaan maken: %1$s</string>
+    <string name="widget_habits">Gewoontes</string>
+    <string name="widget_habits_description">Al je actieve gewoontes met status van vandaag en reeks</string>
+    <string name="widget_habits_locked">Vergrendeld · Gewoontes: %1$d</string>
+    <string name="widget_habit_server_update">Werk je OpenTodo-server bij voor gewoonte-widgets.</string>
+    <string name="widget_habit_tiny">Kleine gewoonte</string>
+    <string name="widget_habit_tiny_check">Kleine versie registreren: %1$s</string>
+    <string name="widget_habit_show_tiny">Knop voor kleine gewoonte</string>
+    <string name="widget_habit_show_tiny_desc">Toon rechtsonder een tweede knop om de kleine versie te registreren</string>
 </resources>

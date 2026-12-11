@@ -121,4 +121,23 @@
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
     <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="widget_habit">Nawyk</string>
+    <string name="widget_habit_description">Śledź jeden nawyk i odhaczaj na dziś</string>
+    <string name="widget_habit_pick">Wybierz nawyk</string>
+    <string name="widget_habit_choose">Wybierz nawyk.</string>
+    <string name="widget_habit_none">Brak aktywnych nawyków.</string>
+    <string name="widget_habit_unlock">Odblokuj OpenTodo, aby wybrać nawyk.</string>
+    <string name="widget_habit_locked">Zablokowano · seria %1$dd</string>
+    <string name="widget_habit_streak">Seria %1$dd</string>
+    <string name="widget_habit_done_today">Zrobione dziś</string>
+    <string name="widget_habit_check">Odhacz: %1$s</string>
+    <string name="widget_habit_uncheck">Cofnij: %1$s</string>
+    <string name="widget_habits">Nawyki</string>
+    <string name="widget_habits_description">Wszystkie aktywne nawyki z dzisiejszym statusem i serią</string>
+    <string name="widget_habits_locked">Zablokowano · Nawyki: %1$d</string>
+    <string name="widget_habit_server_update">Zaktualizuj serwer OpenTodo, aby korzystać z widżetów nawyków.</string>
+    <string name="widget_habit_tiny">Mały nawyk</string>
+    <string name="widget_habit_tiny_check">Zapisz małą wersję: %1$s</string>
+    <string name="widget_habit_show_tiny">Przycisk małego nawyku</string>
+    <string name="widget_habit_show_tiny_desc">Pokaż drugi przycisk w prawym dolnym rogu, aby zapisać małą wersję</string>
 </resources>

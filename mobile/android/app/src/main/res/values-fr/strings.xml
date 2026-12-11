@@ -119,4 +119,23 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
+    <string name="widget_habit">Habitude</string>
+    <string name="widget_habit_description">Suivre une habitude et la valider aujourd\'hui</string>
+    <string name="widget_habit_pick">Choisir une habitude</string>
+    <string name="widget_habit_choose">Choisissez une habitude.</string>
+    <string name="widget_habit_none">Aucune habitude active.</string>
+    <string name="widget_habit_unlock">Déverrouillez OpenTodo pour choisir une habitude.</string>
+    <string name="widget_habit_locked">Verrouillé · série de %1$dj</string>
+    <string name="widget_habit_streak">Série de %1$dj</string>
+    <string name="widget_habit_done_today">Fait aujourd\'hui</string>
+    <string name="widget_habit_check">Valider : %1$s</string>
+    <string name="widget_habit_uncheck">Annuler : %1$s</string>
+    <string name="widget_habits">Habitudes</string>
+    <string name="widget_habits_description">Toutes vos habitudes actives avec validation du jour et série</string>
+    <string name="widget_habits_locked">Verrouillé · Habitudes : %1$d</string>
+    <string name="widget_habit_server_update">Mettez à jour votre serveur OpenTodo pour les widgets d\'habitudes.</string>
+    <string name="widget_habit_tiny">Version minimale</string>
+    <string name="widget_habit_tiny_check">Valider la version minimale : %1$s</string>
+    <string name="widget_habit_show_tiny">Bouton version minimale</string>
+    <string name="widget_habit_show_tiny_desc">Afficher un second bouton en bas à droite pour la version minimale</string>
 </resources>

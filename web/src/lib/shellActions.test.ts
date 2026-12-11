@@ -8,6 +8,8 @@ import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
 import { afterFirstSync, applyReminderAction, handleShellUrl, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
+import { createHabit } from './habitActions'
+import { addDaysISO, logicalToday } from './dates'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -303,5 +305,40 @@ describe('shell address actions', () => {
     expect(takeQuickAddDraft()).toBeNull()
     expect(location.search).toBe('')
     expect(await db.tasks.count()).toBe(0)
+  })
+
+  it('habit toggle checks in and unchecks today only in a background run (android-habit-widget D3)', async () => {
+    const today = logicalToday()
+    const created = await createHabit({ title: 'Meditate', rule: 'every day', tiny: '', anchor: '', part: null })
+    const id = created!.id
+    // Visible app ignores habit toggles (any app could open the address).
+    history.replaceState(null, '', `/?habit=${id}@${today}:check`)
+    await handleShellUrl(() => false)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).length).toBe(0)
+
+    // Background run checks in, then unchecks idempotently.
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '0.25.0', capabilities: ['background'] }
+    history.replaceState(null, '', `/?habit=${id}@${today}:check`)
+    const checkAction = await handleShellUrl(() => false)
+    expect(checkAction).toEqual({ kind: 'habit', entries: [{ id, date: today, op: 'check' }] })
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && r.completed_at != null)).toBe(true)
+
+    history.replaceState(null, '', `/?habit=${id}@${today}:uncheck`)
+    await handleShellUrl(() => false)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
+
+    // A delayed action cannot backdate a newly-created habit.
+    history.replaceState(null, '', `/?habit=${id}@2020-01-01:check`)
+    await handleShellUrl(() => false)
+    expect(await db.tasks.get(occurrenceId(id, '2020-01-01'))).toBeUndefined()
+    const yesterday = addDaysISO(today, -1)
+    await mutate('task', id, { due: { date: yesterday } })
+    // Log the original date and advance the occurrence that was due when the widget was tapped.
+    history.replaceState(null, '', `/?habit=${id}@${yesterday}:check`)
+    await handleShellUrl(() => false)
+    expect((await db.tasks.get(occurrenceId(id, yesterday)))?.completed_at).toBeTruthy()
+    expect((await db.tasks.get(id))?.due?.date).toBe(today)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
+    delete (window as { opentodoShell?: unknown }).opentodoShell
   })
 })

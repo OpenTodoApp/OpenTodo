@@ -3,9 +3,10 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellHabits, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { occurrenceId } from './ids'
 import { progressMap } from './subtasks'
-import type { Reminder, Task, Workspace } from './types'
+import type { HabitTally, Reminder, Task, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -111,7 +112,7 @@ describe('the widgets\' Today list', () => {
   it('names the project and an overdue task\'s date, and says the widget may complete (android-widget-list D3, D4)', () => {
     const inProject = tasks.map((t) => (t.id === 'late' ? { ...t, project_id: 'p1' } : t))
     const w = shellWidget(inProject, today, NOW, false, null, [{ id: 'p1', name: 'Home' }])
-    expect(w.actions).toEqual(['complete', 'complete-on'])
+    expect(w.actions).toEqual(['complete', 'complete-on', 'habit-check'])
     expect(w.tasks.find((r) => r.id === 'late')).toMatchObject({ project: 'Home', date: '2026-10-20', overdue: true })
     // The Inbox has no project name; a task due today carries no date.
     const now = w.tasks.find((r) => r.id === 'now')!
@@ -431,6 +432,32 @@ describe('the Calendar widget (android-upcoming-calendar-widgets D1)', () => {
 
   it('locked: how to draw and open the days, no days', () => {
     expect(shellCalendar(tasks, projects, today, true, 0, false)).toEqual({ weekStart: 0, dayView: false })
+  })
+})
+
+describe('habits for the Habit widget (android-habit-widget D1)', () => {
+  const today = '2026-10-22'
+
+  it('publishes active habits with today state, streak, amount progress and 28-day history, excluding graduated', () => {
+    const read = task('h-read', { title: 'Read', habit: true, recurrence: 'every day', due: { date: '2026-10-23' }, position: 1 })
+    const readRec1 = task(occurrenceId('h-read', '2026-10-21'), { series_id: 'h-read', occurrence_date: '2026-10-21', completed_at: NOW - 86_400_000 })
+    const readRec2 = task(occurrenceId('h-read', '2026-10-22'), { series_id: 'h-read', occurrence_date: '2026-10-22', completed_at: NOW - HOUR })
+    const water = task('h-water', { title: 'Water', habit: true, recurrence: 'every day', due: { date: today }, habit_amount: 8, habit_step: 2, habit_unit: 'cups', position: 2 })
+    const grad = task('h-grad', { title: 'Old', habit: true, recurrence: 'every day', due: { date: today }, habit_graduated_at: NOW - HOUR, position: 3 })
+    const tallies: HabitTally[] = [{ id: 't1', series_id: 'h-water', date: today, count: 4, deleted_at: null } as HabitTally]
+
+    const list = shellHabits([read, readRec1, readRec2, water, grad], tallies, today, false, 1)
+    expect(list.map((h) => h.id)).toEqual(['h-read', 'h-water'])
+    expect(list[0]).toMatchObject({ id: 'h-read', title: 'Read', checked: true, state: 'kept', streak: 2 })
+    expect(list[0].days).toHaveLength(28)
+    expect(list[0].days?.at(-1)).toEqual({ day: today, state: 'done' })
+    expect(list[1]).toMatchObject({ id: 'h-water', title: 'Water', checked: false, state: 'due', amount: 4, goal: 8, step: 2, unit: 'cups' })
+
+    const locked = shellHabits([read, readRec1, readRec2, water, grad], tallies, today, true, 1)
+    expect(locked).toEqual([
+      { id: 'h-read', checked: true, streak: 2 },
+      { id: 'h-water', checked: false, streak: 1 },
+    ])
   })
 })
 
