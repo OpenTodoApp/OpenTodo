@@ -27,6 +27,7 @@ import { useMembershipMap, useProjects } from '../lib/localData'
 import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
 import { hrefOf, refOf } from '../lib/noteLinks'
 import { linkTaps } from '../lib/linkTap'
+import { checkBoxAt, checkTaps, toggleCheck } from './checkTaps'
 import { safeHref } from '../lib/markdown'
 import { APP_HREF, isAppLink, openAppLink } from '../lib/appLinks'
 import { planNote } from '../lib/noteOps'
@@ -52,7 +53,6 @@ import type { ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
 import { messageOf } from '../lib/errorText'
-import { isRtl } from '../lib/direction'
 
 /**
  * Debounce between the last keystroke and saving the note on the device (design D3).
@@ -409,12 +409,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       handleClickOn: (_view, _pos, node, nodePos, event) => {
         // A click on a check item's box (before its text, at the line's start edge) toggles it.
         if (node.type.name !== 'list_item' || node.attrs.checked === null || readOnly) return false
-        const li = (event.target as HTMLElement).closest('li')
-        if (!li) return false
-        const r = li.getBoundingClientRect()
-        const fromStart = isRtl(li) ? r.right - event.clientX : event.clientX - r.left
-        if (fromStart > parseFloat(getComputedStyle(li).paddingInlineStart)) return false
-        v.dispatch(v.state.tr.setNodeMarkup(nodePos, undefined, { checked: !node.attrs.checked }))
+        if (checkBoxAt(v, event.target, event.clientX) !== nodePos) return false
+        toggleCheck(v, nodePos)
         return true
       },
       handleDOMEvents: { ...linkTapHandlers(),
@@ -567,9 +563,12 @@ function NoteStatus({ size, error }: { size: string | null; error: string | null
 /** The editor's touch handlers: a tap on a link opens it; the caret and the keyboard stay away. */
 function linkTapHandlers() {
   const taps = linkTaps()
+  const checks = checkTaps()
   return {
-    touchstart: (pv: EditorView, event: TouchEvent) => { if (pv.editable) taps.start(event); return false },
+    touchstart: (pv: EditorView, event: TouchEvent) => { if (pv.editable) { taps.start(event); checks.start(pv, event) } return false },
     touchend: (pv: EditorView, event: TouchEvent) => {
+      // A tap on a check item's box ticks it before the editor takes focus (#2621).
+      if (pv.editable && checks.end(pv, event)) return true
       const a = pv.editable ? taps.end(event) : null
       if (!a) return false
       event.preventDefault()
