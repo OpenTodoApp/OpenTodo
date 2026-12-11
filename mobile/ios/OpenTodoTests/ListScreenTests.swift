@@ -1,0 +1,120 @@
+import SwiftUI
+import UIKit
+import XCTest
+@testable import OpenTodo
+
+/// The native Today's screen (native-today-ios 1.2, 3.1): a row carries the view's words to
+/// VoiceOver, 200 rows draw within their budget, and photographs of Today in light and dark at
+/// the default and the largest accessibility text size, written beside the kit gallery's
+/// (mobile/ios/build/kit-gallery, uploaded by the CI `ios` job). The screen is a system list,
+/// which `ImageRenderer` does not draw: it is put in a window and its layer drawn.
+@MainActor
+final class ListScreenTests: XCTestCase {
+    private final class NoStore: ThemeStore {
+        func load() -> String? { nil }
+        func save(_ json: String) {}
+    }
+
+    private let fixtures = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("contract/fixtures")
+
+    private func raw(_ name: String) throws -> ContractRaw {
+        let f = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: fixtures.appendingPathComponent(name))) as? [String: Any], name)
+        return try Contract.decode(ContractRaw.self, from: try XCTUnwrap(f["data"] as? String))
+    }
+
+    private func surface(_ name: String, opened: [String] = []) throws -> ListSurface {
+        let s = ListSurface()
+        s.received(try raw(name))
+        for id in opened { s.toggle(id, folded: true, open: false) }
+        return s
+    }
+
+    /// The screen in a window of an iPhone's size, laid out and drawn.
+    private func host(_ s: ListSurface, dark: Bool = false, size: DynamicTypeSize = .large) -> (UIWindow, UIView) {
+        let theme = KitTheme(store: NoStore())
+        let root = ListScreen(surface: s, bottom: FrameBar.room)
+            .environment(\.kit, KitValues(theme: theme, systemDark: dark))
+            .environment(\.colorScheme, dark ? .dark : .light)
+            .environment(\.dynamicTypeSize, size)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.overrideUserInterfaceStyle = dark ? .dark : .light
+        let controller = UIHostingController(rootView: root)
+        window.rootViewController = controller
+        window.isHidden = false
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        return (window, controller.view)
+    }
+
+    func testARowCarriesTheViewsWordsAndActions() throws {
+        let s = try surface("today-seeded.json")
+        let call = try XCTUnwrap(s.view?.sections[1].rows[0])
+        let model = ListLook.rowModel(call)
+        XCTAssertEqual(model.accessibleName, call.a11y)
+        XCTAssertEqual(model.checkLabel, call.actions.first { $0.id == "complete" }?.label)
+        XCTAssertEqual(model.actions.map(\.id), call.actions.map(\.id))
+        XCTAssertEqual(model.facts.map(\.text), call.facts.map(\.text))
+        XCTAssertEqual(model.readOnly, call.contextual == true)
+        XCTAssertEqual(ListLook.more(try XCTUnwrap(s.view?.words), 50), s.view?.words.more.replacingOccurrences(of: "{count}", with: "50"))
+    }
+
+    /// Earlier's card and Today's, one after the other, keep apart; a heading already parts them.
+    func testTwoGroupsCardsKeepApart() throws {
+        let s = try surface("today-seeded.json")
+        XCTAssertEqual(ListScreen.apart(ListModel.blocks(s.items)), ["rows:today"])
+    }
+
+    func testAHueIsReadFromItsHex() {
+        XCTAssertNotNil(ListLook.hue("#64748b"))
+        XCTAssertNil(ListLook.hue(nil))
+        XCTAssertNil(ListLook.hue("64748b"))
+        XCTAssertNil(ListLook.hue("#zzzzzz"))
+    }
+
+    /// 3.1: a Today of 200 rows (Earlier opened) is on screen within its budget.
+    func testTwoHundredRows() throws {
+        let s = try surface("today-paged.json", opened: ["earlier"])
+        XCTAssertEqual(s.items.filter { if case .row = $0 { return true } else { return false } }.count, 200)
+        let start = CACurrentMediaTime()
+        let (window, view) = host(s)
+        let first = CACurrentMediaTime() - start - 0.3
+        XCTAssertLessThan(first, 1.0, "first layout of 200 rows took \(first) s")
+        measure(metrics: [XCTClockMetric()]) {
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+        }
+        window.isHidden = true
+    }
+
+    func testTodayShots() throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("build/kit-gallery")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let states: [(String, String, [String])] = [
+            ("today", "today-seeded.json", []),
+            ("today-empty", "today-empty.json", []),
+            ("today-earlier", "today-paged.json", ["earlier"]),
+        ]
+        var written = 0
+        for (name, fixture, opened) in states {
+            for dark in [false, true] {
+                for (sizeName, size) in [("large", DynamicTypeSize.large), ("accessibility3", .accessibility3)] {
+                    let (window, view) = host(try surface(fixture, opened: opened), dark: dark, size: size)
+                    let format = UIGraphicsImageRendererFormat()
+                    format.scale = 2
+                    let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { _ in
+                        _ = view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+                    }
+                    let png = try XCTUnwrap(image.pngData(), name)
+                    try png.write(to: dir.appendingPathComponent("\(name)-iphone-\(dark ? "dark" : "light")-\(sizeName).png"))
+                    window.isHidden = true
+                    written += 1
+                }
+            }
+        }
+        XCTAssertEqual(written, states.count * 4)
+    }
+}

@@ -184,6 +184,25 @@ final class ColdStartTests: XCTestCase {
         wait(for: [written], timeout: 2)
     }
 
+    /// D4: the native Today's view is read back only with its picture's server and build, and goes with it.
+    func testTheKeptViewFollowsThePicturesRules() throws {
+        let c = cold()
+        keep(c)
+        c.keepView(Data("{}".utf8))
+        c.flush()
+        XCTAssertEqual(c.loadView(server: "https://todo.example"), Data("{}".utf8))
+        XCTAssertNil(c.loadView(server: "https://other.example"))
+        XCTAssertNil(cold(build: "1.3.0").loadView(server: "https://todo.example"))
+        c.keepView(nil)
+        c.flush()
+        XCTAssertNil(c.loadView(server: "https://todo.example"))
+        c.keepView(Data("{}".utf8))
+        c.forget()
+        c.flush()
+        XCTAssertNil(c.loadView(server: "https://todo.example"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent(ColdStart.viewFile).path))
+    }
+
     func testAPictureIsReadBackForItsServerAndBuild() throws {
         let c = cold()
         keep(c)
@@ -399,6 +418,98 @@ final class FrameControllerTests: XCTestCase {
         page("ready")
         page("locked")
         XCTAssertNil(store.server)
+    }
+
+    // MARK: - The native Today (native-today-ios)
+
+    private func fixture(_ name: String) throws -> String {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contract/fixtures").appendingPathComponent(name)
+        let f = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        return try XCTUnwrap(f["data"] as? String)
+    }
+
+    private var todaySub: String? { sent.last { $0["kind"] as? String == "subscribe" && $0["name"] as? String == "today" }?["id"] as? String }
+
+    /// D3: on Today the native list stands in for the page, steps aside while the page covers it,
+    /// and a row's tap is the web app's `navigate`.
+    func testTodayIsDrawnNativelyUntilThePageCoversIt() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let sub = try XCTUnwrap(todaySub)
+        // Waiting for its first view, the list's canvas shows rather than the page.
+        XCTAssertTrue(frame.listShown)
+        let data = try fixture("today-seeded.json")
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+        XCTAssertTrue(frame.listShown)
+        XCTAssertNotNil(frame.today.view)
+
+        page("covered", #"{"covered":true}"#)
+        XCTAssertFalse(frame.listShown)
+        page("covered", #"{"covered":false}"#)
+        XCTAssertTrue(frame.listShown)
+
+        frame.today.open("/task/call")
+        XCTAssertEqual(lastIntent?["name"] as? String, "navigate")
+        XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["route"] as? String, "/task/call")
+        page("navigated", #"{"route":"/task/call","canGoBack":true,"depth":1,"step":"push"}"#)
+        XCTAssertFalse(frame.listShown)
+        XCTAssertTrue(sent.contains { $0["kind"] as? String == "unsubscribe" && $0["id"] as? String == sub })
+        // Back on Today it shows again, with the view it had.
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"pop"}"#)
+        XCTAssertTrue(frame.listShown)
+    }
+
+    func testALockedTodayLeavesThePage() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let sub = try XCTUnwrap(todaySub)
+        let data = try fixture("today-locked.json")
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+        XCTAssertFalse(frame.listShown)
+    }
+
+    func testAnotherTabHasNoNativeList() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/upcoming","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertFalse(frame.listShown)
+        XCTAssertNil(todaySub)
+    }
+
+    /// D4: a launch draws the kept Today, and a complete made before the page is up is sent once it is.
+    func testALaunchDrawsTheKeptTodayAndItsIntentsWaitForThePage() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/today"
+        store.day = ColdStart.day()
+        store.counts = #"{"inbox":2,"today":3,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        let kept = try fixture("today-seeded.json")
+        try Data(kept.utf8).write(to: dir.appendingPathComponent(ColdStart.viewFile))
+
+        channel.disconnect()
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertTrue(frame.listShown)
+        XCTAssertFalse(frame.coldShowing, "the list itself, not its picture")
+        XCTAssertTrue(frame.ui.shown)
+        let call = try XCTUnwrap(frame.today.view?.sections[1].rows[0])
+        frame.today.act(try XCTUnwrap(call.actions.first { $0.id == "complete" }), section: "today")
+        XCTAssertFalse(frame.today.items.contains { $0.id == "row:call" })
+
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertEqual(sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == "task" }.count, 1)
+        XCTAssertTrue(frame.listShown)
     }
 
     func testNoColdStartWithoutAPictureOrTheSetting() {

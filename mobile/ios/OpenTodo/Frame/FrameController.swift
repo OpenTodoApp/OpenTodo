@@ -11,7 +11,8 @@ protocol FrameSettings: AnyObject {
 extension Prefs: FrameSettings {}
 
 /// The layers of the frame around the one web view (native-chrome-ios): the picture of the screen
-/// below, the page, the picture of the screen leaving (or of the last launch), and the tab bar.
+/// below, the page, the native list over it (native-today-ios), the picture of the screen leaving
+/// (or of the last launch), and the tab bar.
 final class FrameHostView: UIView {
     let under = FrameHostView.makeLayer()
     let over = FrameHostView.makeLayer()
@@ -20,6 +21,14 @@ final class FrameHostView: UIView {
         didSet {
             oldValue?.removeFromSuperview()
             if let bar { addSubview(bar) }
+            setNeedsLayout()
+        }
+    }
+    /// The native list, over the page and under the pictures.
+    var list: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            if let list { insertSubview(list, aboveSubview: page) }
             setNeedsLayout()
         }
     }
@@ -47,7 +56,7 @@ final class FrameHostView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         // Bounds and centre, not frames: the layers move by their transforms.
-        for v in [under, page, over] {
+        for v in [under, page, over] + (list.map { [$0] } ?? []) {
             v.bounds = CGRect(origin: .zero, size: bounds.size)
             v.center = CGPoint(x: bounds.midX, y: bounds.midY)
         }
@@ -121,6 +130,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private let reduceMotion: () -> Bool
     private let kit: KitModel
     private var host: UIHostingController<AnyView>?
+    private var listHost: UIHostingController<AnyView>?
+    /// The native Today (native-today-ios): over the page while the frame shows Today.
+    let today: ListSurface
+    /// The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside.
+    private var covered = false
+    /// The launch drew the native Today from its kept view; it stays until the page says where it is.
+    private var coldList = false
+    private var listWaitDue: Task<Void, Never>?
     private let stack = NavStack<UIImage>(pictures: FrameController.pictures)
     private var counts: ShellCounts?
     private var countsSub: String?
@@ -153,6 +170,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var coldShowing: Bool { coldShown }
     /// The screens the frame holds, top last (for the tests).
     var screens: Int { stack.count }
+    /// The native Today is on screen.
+    var listShown: Bool { !(view.list?.isHidden ?? true) }
+
+    /// Every this many views, the native Today's view is kept (D4).
+    static let keepEvery = 10
 
     init(webView: WKWebView, channel: SurfaceChannel, settings: FrameSettings, cold: ColdStart, server: String, theme: KitTheme,
          reduceMotion: @escaping () -> Bool = { UIAccessibility.isReduceMotionEnabled }) {
@@ -164,6 +186,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.reduceMotion = reduceMotion
         self.kit = KitModel(theme: theme)
         self.view = FrameHostView(page: webView)
+        self.today = ListSurface()
         super.init()
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.sendFrame(force: false) }
@@ -185,6 +208,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         hosting.view.isHidden = true
         host = hosting
         view.bar = hosting.view
+        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [today] in
+            ListScreen(surface: today, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
+        }))
+        list.view.backgroundColor = .clear
+        list.view.isHidden = true
+        listHost = list
+        view.list = list.view
+        wireToday()
         listen()
         observeLifecycle()
     }
@@ -212,6 +243,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             guard let self, let n = Self.read(d, ShellNavigated.self) else { return }
             self.navigated(n)
         }
+        channel.on("covered") { [weak self] d in
+            guard let self else { return }
+            self.covered = Self.read(d, ShellCovered.self)?.covered == true
+            self.showToday()
+        }
         // A locked or signed-out account leaves no picture of its pages behind (D6).
         for name in ["locked", "signed-out"] {
             channel.on(name) { [weak self] _ in
@@ -219,8 +255,22 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.forgetPictures()
                 self.cold.forget()
                 self.endColdStart()
+                self.coldList = false
+                self.showToday()
             }
         }
+    }
+
+    /// The native Today's callbacks into the frame.
+    private func wireToday() {
+        today.attach(channel)
+        today.changed = { [weak self] in
+            guard let self else { return }
+            self.showToday()
+            // Every tenth view is kept too, so a crash does not lose the day.
+            if self.today.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
+        }
+        today.leaving = { [weak self] in self?.capture(force: true) }
     }
 
     private func observeLifecycle() {
@@ -275,6 +325,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         }
         follow(now)
         showChrome()
+        showToday()
         sendFrame(force: changed || force)
     }
 
@@ -323,6 +374,23 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let (picture, last) = kept
         coldRoute = cold.route
         hosted = true
+        chrome = ShellChrome(shown: true, minimised: false, add: true)
+        if let last {
+            ui.inbox = last.inbox
+            ui.today = last.today
+            ui.tabs = last.tabs ?? FrameUi.defaultTabs
+        }
+        // The native Today itself, from its kept view: it takes touches at once, and its intents
+        // wait in the channel for the page (D4).
+        if let data = cold.loadView(server: server), let raw = try? JSONDecoder().decode(ContractRaw.self, from: data) {
+            today.restore(raw)
+            if today.view != nil {
+                coldList = true
+                showChrome()
+                showToday()
+                return true
+            }
+        }
         view.over.image = picture
         view.over.transform = .identity
         view.over.alpha = 1
@@ -331,12 +399,6 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         view.over.isHidden = false
         coldShown = true
         coldDue = later(Self.coldMax) { [weak self] in self?.endColdStart() }
-        chrome = ShellChrome(shown: true, minimised: false, add: true)
-        if let last {
-            ui.inbox = last.inbox
-            ui.today = last.today
-            ui.tabs = last.tabs ?? FrameUi.defaultTabs
-        }
         showChrome()
         return true
     }
@@ -367,6 +429,42 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         if topLaunch == false { return cold.forget() }
         let day = FrameUi.tabOf(top.route) == .today ? ColdStart.day() : nil
         cold.keep(picture, server: server, counts: counts, route: top.route, day: day)
+        keepToday()
+    }
+
+    /// The native Today's view, kept with the picture while it is the screen shown; else none (D4).
+    private func keepToday() {
+        guard let top = stack.top else { return cold.keepView(nil) }
+        let shown = listShown && topLaunch != false && ColdStart.mayKeep(hosted: hosted, depth: top.depth, counts: counts)
+        cold.keepView(shown ? today.view.flatMap { try? JSONEncoder().encode($0) } : nil)
+    }
+
+    // MARK: - The native Today
+
+    /// Whether the screen on top is Today, with nothing over it, in the frame.
+    private var wantsToday: Bool {
+        if coldList { return true }
+        guard hosted, onServerPage, let top = stack.top, top.depth == 0 else { return false }
+        return FrameUi.tabOf(top.route) == .today
+    }
+
+    /// The native Today stands in for the web Today while the frame is hosted, the page is on
+    /// Today with nothing above it, and the web app sends its view (not locked, drawn natively).
+    /// It steps aside while the page covers its list (a sheet, a dialog, selection), which it then
+    /// shows. The web view under it is hidden from VoiceOver meanwhile (D3).
+    func showToday() {
+        let wanted = wantsToday
+        if wanted { today.start() } else { today.stop() }
+        let waiting = wanted && today.waiting
+        let shown = wanted && (today.drawable || waiting) && !covered
+        // Still waiting for its first view: the page shows if none comes in time.
+        listWaitDue?.cancel()
+        listWaitDue = nil
+        if waiting {
+            listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
+        }
+        view.list?.isHidden = !shown
+        webView.accessibilityElementsHidden = shown
     }
 
     /// `memory-low`, a lock, a sign-out: the pictures go, the screens stay.
@@ -406,6 +504,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         coldRoute = nil
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        coldList = false
+        showToday()
         if n.painted == true {
             // The page has drawn in the web app; WebKit shows it a frame or two later (D3).
             afterWebDraw { [weak self] in
@@ -615,6 +715,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         if !force && now - lastCapture < Self.captureEvery { return }
         lastCapture = now
         guard let route = stack.top?.route, webView.bounds.width > 0 else { return }
+        // The native Today is what shows: its picture is the layer's, drawn at half the scale.
+        if let list = view.list, !list.isHidden {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = max(list.window?.screen.scale ?? 2, 1) / 2
+            let image = UIGraphicsImageRenderer(bounds: list.bounds, format: format).image { _ in
+                _ = list.drawHierarchy(in: list.bounds, afterScreenUpdates: false)
+            }
+            stack.keep(image)
+            return
+        }
         let config = WKSnapshotConfiguration()
         config.snapshotWidth = NSNumber(value: Double(webView.bounds.width / 2))
         webView.takeSnapshot(with: config) { [weak self] image, _ in
