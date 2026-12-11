@@ -67,7 +67,7 @@ export function setFrameOut(o: typeof out): () => void {
   return () => { if (out === o) out = null }
 }
 
-/** What the frame's tab bar shows, by the web app's rules: the bar, minimised, the add button. */
+/** The phone chrome sent over the bridge. The minimised field is retained for older shells. */
 /** `addTask`: the add button adds a task here, not a note (native-quick-add D4). */
 export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean }
 

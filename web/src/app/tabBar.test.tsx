@@ -16,7 +16,6 @@ import { openTaskPanel, resetPanel } from './panel'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { navigate } from './router'
 import { Shell } from './Shell'
-import { RESTORE_AFTER_MS } from './useScrollDirection'
 
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -175,7 +174,6 @@ describe('the tab bar while the list scrolls', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     return r
   }
-  const elapse = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
   // Dispatched inside act, so React commits the bar's new state before this returns
   // (outside act the update was left to the scheduler and could land after the assertion).
   async function scrollTo(y: number) {
@@ -185,45 +183,26 @@ describe('the tab bar while the list scrolls', () => {
     el.scrollTop = y
     await act(async () => { el.dispatchEvent(new Event('scroll')) })
   }
-  const add = () => document.querySelector('[data-add-button]')!
+  const add = () => document.querySelector<HTMLButtonElement>('[data-add-button]')!
 
-  it('scrolling down more than 24 px drops the labels and slides the add button out; scrolling up restores both', async () => {
+  it('keeps task labels and Add task visible through down and up scroll', async () => {
     const r = await renderScrolling()
-    await scrollTo(10)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    await scrollTo(60)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    expect(tab('today').className).toContain('min-h-10')
-    expect(tab('today').querySelector('[data-tab-label]')!.className).toContain('sr-only')
-    expect(tab('today').textContent).toBe('Today')
-    expect(add().getAttribute('data-away')).toBe('true')
-    expect(add().getAttribute('tabindex')).toBe('-1')
-    await scrollTo(40)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    expect(tab('today').className).toContain('min-h-14')
-    expect(add().hasAttribute('data-away')).toBe(false)
+    const frame = bar()!.className
+    for (const y of [100, 50, 180, 2400]) {
+      await scrollTo(y)
+      expect(tab('today').className).toContain('min-h-14')
+      expect(tab('today').querySelector('[data-tab-label]')!.className).not.toContain('sr-only')
+      expect(add().getAttribute('aria-hidden')).toBeNull()
+      expect(add().getAttribute('tabindex')).toBeNull()
+      expect(bar()!.className).toBe(frame)
+    }
+    await act(async () => { add().click() })
+    await waitFor(() => !!document.querySelector('[role="dialog"]'), 'quick add open')
     await r.unmount()
   })
 
-  it('comes back 600 ms after the scroll stops, and at the end of the list', async () => {
-    const r = await renderScrolling()
-    await scrollTo(100)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    // Restored by the quiet timer (600 ms), with no further scroll; not a moment before.
-    expect(RESTORE_AFTER_MS).toBe(600)
-    await elapse(RESTORE_AFTER_MS - 1)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    await elapse(1)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    await scrollTo(200)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    await scrollTo(2400)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    await r.unmount()
-  })
-
-  it('the room under the content follows the bar as it minimises and returns (#1908)', async () => {
-    // The bar's box as the browser lays it out: 56 px tabs, 44 px minimised on a touch screen, 34 px of safe area.
+  it('the room under the content follows the full bar when its layout changes (#1908)', async () => {
+    // The bar box as measured by the browser, including its bottom clearance.
     // Only the observers watching the bar are called back, as a browser would.
     const observers: { cb: () => void; targets: Element[] }[] = []
     vi.stubGlobal('ResizeObserver', class {
@@ -233,9 +212,10 @@ describe('the tab bar while the list scrolls', () => {
       unobserve() {}
       disconnect() { this.entry.targets = [] }
     })
+    let height = 91
     // Restored by the describe's afterEach, also when an assertion fails half-way.
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      const h = this.hasAttribute('data-tab-bar') ? (this.hasAttribute('data-minimised') ? 44 : 56) + 1 + 34 : 0
+      const h = this.hasAttribute('data-tab-bar') ? height : 0
       // The bar floats: the room is measured from its top to the bottom of the screen.
       const top = h ? innerHeight - h : 0
       return { height: h, width: 0, top, left: 0, right: 0, bottom: top + h, x: 0, y: 0, toJSON() {} } as DOMRect
@@ -245,12 +225,11 @@ describe('the tab bar while the list scrolls', () => {
     const r = await renderScrolling()
     expect(document.querySelector<HTMLElement>('#content')!.style.paddingBottom).toContain('var(--tab-bar-h')
     expect(room()).toBe('91px')
-    await scrollTo(60)
-    await resized()
-    expect(room()).toBe('79px')
-    await scrollTo(40)
-    await resized()
+    await scrollTo(100)
     expect(room()).toBe('91px')
+    height = 110
+    await resized()
+    expect(room()).toBe('110px')
     await r.unmount()
     // Without the bar the shell falls back to its full height again.
     expect(room()).toBe('')
@@ -270,7 +249,7 @@ describe('the tab bar while the list scrolls', () => {
     await scrollTo(100)
     await scrollTo(300)
     expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    expect(add().hasAttribute('data-away')).toBe(false)
+    expect(add().getAttribute('aria-hidden')).toBeNull()
     await r.unmount()
   })
 
@@ -285,12 +264,18 @@ describe('the tab bar while the list scrolls', () => {
     await r.unmount()
   })
 
-  it('on the Notes page the add button starts a note (notes-home: the one add of that phone screen)', async () => {
-    const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await act(async () => { navigate({ view: 'notes' }) })
-    const add = () => document.querySelector<HTMLElement>('[data-add-button]')
+  it('keeps labels and New note visible through down and up scroll on Notes', async () => {
+    navigate({ view: 'notes' })
+    const r = await renderScrolling()
     await waitFor(() => add()?.getAttribute('aria-label') === 'New note', 'the New note button')
-    await act(async () => { add()!.click() })
+    const frame = bar()!.className
+    for (const y of [100, 50]) {
+      await scrollTo(y)
+      expect(tab('today').querySelector('[data-tab-label]')!.className).not.toContain('sr-only')
+      expect(bar()!.className).toBe(frame)
+      expect(add().getAttribute('aria-hidden')).toBeNull()
+    }
+    await act(async () => { add().click() })
     await waitFor(() => location.pathname === '/notes' && location.search === '?new=1' || location.pathname.startsWith('/notes/'), 'a new note started')
     await r.unmount()
   })
@@ -417,7 +402,7 @@ describe('hosted in the native frame', () => {
     expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('64px')
 
 
-    // The page's scroll still decides when the bar minimises; the frame is told.
+    // Scrolling changes neither the native chrome's size nor the add action.
     const el = document.querySelector<HTMLElement>('#content')!
     Object.defineProperty(el, 'scrollHeight', { value: 3000, configurable: true })
     Object.defineProperty(el, 'clientHeight', { value: 600, configurable: true })
@@ -425,7 +410,7 @@ describe('hosted in the native frame', () => {
     await act(async () => { el.dispatchEvent(new Event('scroll')) })
     // On a list the add button adds a task, so the frame may open its own sheet (native-quick-add D4).
     expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true })
-    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true, addTask: true })
+    expect(chrome).toEqual([{ shown: true, minimised: false, add: true, addTask: true }])
     await act(async () => { frameActions()!.tab('today', false) })
     await waitFor(() => location.pathname === '/today', 'Today open')
     await act(async () => { frameActions()!.openQuickAdd() })

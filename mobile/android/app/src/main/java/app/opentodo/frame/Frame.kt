@@ -210,7 +210,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
         bar.setContent {
             ProvideKit(b.theme) {
-                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() })
+                FrameTabBar(ui, onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() })
             }
         }
     }
@@ -384,7 +384,6 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     private fun showChrome() {
         ui.shown = hosted && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
-        ui.minimised = chrome.minimised
         ui.add = chrome.add
     }
 

@@ -1,8 +1,5 @@
 package app.opentodo.frame
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -13,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -69,7 +65,6 @@ import app.opentodo.kit.Tokens
 class FrameUi {
     /** The frame draws the chrome and the page wants its bar (`chrome.shown`). */
     var shown by mutableStateOf(false)
-    var minimised by mutableStateOf(false)
     var add by mutableStateOf(false)
     var tabs by mutableStateOf(DEFAULT_TABS)
     var inbox by mutableLongStateOf(0L)
@@ -106,13 +101,12 @@ const val TAB_BAR_ROOM_DP = 72
 /**
  * The native tab bar (app-shell "Phone navigation", as `web/src/app/TabBar.tsx` draws it):
  * a capsule 12 dp in from the sides and 8 dp above the bottom, the current tab on a pill,
- * one accent dot where a list has open tasks, the names dropped while minimised, and the add
- * button beside it where the page offers quick add. Under reduced motion nothing minimises.
+ * one accent dot where a list has open tasks, names at a shared size, and the add button
+ * beside it where the page offers quick add. The bar stays full while scrolling.
  */
 @Composable
 fun FrameTabBar(
     ui: FrameUi,
-    reduceMotion: Boolean,
     onTap: (ShellTab) -> Unit,
     onHold: (ShellTab) -> Unit,
     onAdd: () -> Unit,
@@ -120,7 +114,6 @@ fun FrameTabBar(
 ) {
     if (!ui.shown) return
     val kit = Kit.current
-    val minimised = ui.minimised && !reduceMotion
     val barName = stringResource(R.string.frame_tabs)
     val tabs = FrameUi.order(ui.tabs)
     // Every name at one size: the largest at which each fits its tab (native-lists-polish D6).
@@ -143,10 +136,10 @@ fun FrameTabBar(
                 val active = tab == ui.current
                 // The current tab's screen lists its tasks: no count there.
                 val count = if (active) 0L else when (tab) { ShellTab.INBOX -> ui.inbox; ShellTab.TODAY -> ui.today; else -> 0L }
-                Tab(tab, active, count, minimised, reduceMotion, labelSize, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
+                Tab(tab, active, count, labelSize, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
             }
         }
-        if (ui.add && !minimised) {
+        if (ui.add) {
             Spacer(Modifier.width(8.dp))
             AddButton(onAdd)
         }
@@ -154,16 +147,15 @@ fun FrameTabBar(
 }
 
 @Composable
-private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean, reduceMotion: Boolean, labelSize: TextUnit, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
+private fun Tab(tab: ShellTab, active: Boolean, count: Long, labelSize: TextUnit, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
     val kit = Kit.current
     val haptic = LocalHapticFeedback.current
-    val height by animateDpAsState(if (minimised) 40.dp else 56.dp, if (reduceMotion) snap() else tween(Tokens.Duration.UI), label = "tab")
     val label = stringResource(labelOf(tab))
     val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
     val tint = kit.color(if (active) "textStrong" else "muted")
     Column(
         // At least its height, taller under a large font scale so the name is never clipped.
-        modifier.heightIn(min = height)
+        modifier.heightIn(min = 56.dp)
             .clip(CircleShape)
             .then(if (active) Modifier.background(kit.color("selected")) else Modifier)
             .combinedClickable(
@@ -184,15 +176,13 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
         }
-        if (!minimised) {
-            // The names grow with the font up to 1.5×, all at the size the bar chose; TalkBack reads
-            // the whole name whatever the scale.
-            val d = LocalDensity.current
-            val style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center, fontSize = labelSize)
-            CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(MAX_LABEL_SCALE))) {
-                // Inside the pill's round ends, which would cut the first and last letters and the descenders.
-                BasicText(label, Modifier.padding(horizontal = LABEL_INSET), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+        // The names grow with the font up to 1.5×, all at the size the bar chose. TalkBack reads
+        // the whole name whatever the scale.
+        val d = LocalDensity.current
+        val style = kit.text(Tokens.Type.HINT, if (active) "textStrong" else "muted").copy(textAlign = TextAlign.Center, fontSize = labelSize)
+        CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(MAX_LABEL_SCALE))) {
+            // Inside the pill's round ends, which would cut the first and last letters and the descenders.
+            BasicText(label, Modifier.padding(horizontal = LABEL_INSET), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

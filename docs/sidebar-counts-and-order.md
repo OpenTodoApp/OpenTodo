@@ -38,6 +38,8 @@ Switch a More destination on to show it next to Inbox and Today; it takes its pl
 
 On a phone the tab bar shows Inbox, Today and Upcoming in this same order, with Search last. The drawer lists the other destinations in that order and does not repeat the three. With nothing reordered, the bar is Inbox, Today, Upcoming, Search, and the drawer lists Anytime, Calendar and Views. The order is the same in every [How you work](method/set-up.md) choice. When two devices change the order offline, the one written last wins, whole.
 
+The tab bar keeps its icons and labels while you scroll. The add button stays beside it where offered. It opens Quick Add on task screens and starts a note in Notes.
+
 ## Fold the sidebar to icons
 
 From 1024 px, a small round button on the sidebar's edge, by the workspace name, folds it to a column of icons and back; press <kbd>[</kbd> for the same. With a mouse it shows while you point at the sidebar; on a touch screen and while folded it is always there. The width you dragged the edge to comes back when it opens.
