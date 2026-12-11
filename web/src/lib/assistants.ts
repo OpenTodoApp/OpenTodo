@@ -130,6 +130,19 @@ export function connectionSnippet(endpoint: string, token?: string | null): stri
   }, null, 2)
 }
 
+/**
+ * Claude Desktop's claude_desktop_config.json starts only local commands and
+ * skips an entry with a URL (#2745): the entry runs the `ot mcp` bridge, given
+ * the server and the token through its environment (docs/mcp.md).
+ */
+export function desktopSnippet(endpoint: string, token?: string | null): string {
+  return JSON.stringify({
+    mcpServers: {
+      opentodo: { command: 'ot', args: ['mcp'], env: { OPENTODO_URL: endpoint.replace(/\/mcp\/?$/, ''), OPENTODO_TOKEN: token || '<your token>' } },
+    },
+  }, null, 2)
+}
+
 export function describeAssistantsError(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 403 && err.code === 'insufficient_scope') return t('Only you can change this, signed in to the app.')

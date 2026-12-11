@@ -68,6 +68,8 @@ Clients that take a JSON server entry (Settings has a copy button that fills in 
 
 Menus differ between assistants; look for "add custom connector", "remote MCP server" or "HTTP server".
 
+**Claude Desktop** skips a URL entry in `claude_desktop_config.json` ("Skipped … for having a URL and no command"): that file starts only local commands. Either add the endpoint as a custom connector, which signs in with OAuth ([Connecting Claude](mcp-oauth.md#connecting-claude-claudeai)), or put the `ot mcp` bridge below in the file; Settings → AI → AI apps → Connect an app → Claude Desktop copies it with your server and token.
+
 Clients that only speak stdio can launch the bundled CLI bridge. Create a
 read-only token (or an `agent` token for an assistant that may make changes),
 store it with `ot auth set-token`, then configure the client to run `ot mcp`
