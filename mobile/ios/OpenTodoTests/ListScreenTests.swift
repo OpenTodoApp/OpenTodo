@@ -61,6 +61,12 @@ final class ListScreenTests: XCTestCase {
         XCTAssertEqual(ListLook.more(try XCTUnwrap(s.view?.words), 50), s.view?.words.more.replacingOccurrences(of: "{count}", with: "50"))
     }
 
+    /// Earlier's card and Today's, one after the other, keep apart; a heading already parts them.
+    func testTwoGroupsCardsKeepApart() throws {
+        let s = try surface("today-seeded.json")
+        XCTAssertEqual(ListScreen.apart(ListModel.blocks(s.items)), ["rows:today"])
+    }
+
     func testAHueIsReadFromItsHex() {
         XCTAssertNotNil(ListLook.hue("#64748b"))
         XCTAssertNil(ListLook.hue(nil))

@@ -27,11 +27,16 @@ struct ListScreen: View {
                     .onDisappear { titleShown = false }
                     .plainRow(insets: EdgeInsets())
                     .id("title")
+                let apart = Self.apart(blocks)
                 ForEach(blocks) { block in
                     switch block {
                     case .item(let item):
                         part(item, view: view, blocks: blocks, proxy: proxy)
                     case .rows(let section, let reorderable, let rows):
+                        // Two groups' cards one after the other keep apart.
+                        if apart.contains(block.id) {
+                            Color.clear.frame(height: 12).plainRow().accessibilityHidden(true)
+                        }
                         ForEach(rows) { item in row(item) }
                             .onMove(perform: reorderable ? { (from: IndexSet, to: Int) in drop(section: section, ids: block.rowIds, from: from, to: to) } : nil)
                     }
@@ -68,6 +73,15 @@ struct ListScreen: View {
     }
 
     static let space = "list"
+
+    /// The runs of rows that follow another run directly (no heading between their cards).
+    static func apart(_ blocks: [ListBlock]) -> Set<String> {
+        var out = Set<String>()
+        for (i, b) in blocks.enumerated() where i > 0 {
+            if case .rows = b, case .rows = blocks[i - 1] { out.insert(b.id) }
+        }
+        return out
+    }
 
     /// The bar frosts once the large title has scrolled under it.
     private var barShown: Bool { !titleShown || titleBottom < 8 }

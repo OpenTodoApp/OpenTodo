@@ -176,11 +176,14 @@ private struct SmallCard: View {
                         Image(systemName: "exclamationmark.circle").font(.system(size: 20, weight: .semibold)).foregroundColor(kit.color("onAccent"))
                             .frame(width: 48, height: 48).background(Circle().fill(kit.color("danger")))
                         Text(tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle).foregroundColor(kit.color("danger")).lineLimit(1)
+                            // A long count shrinks before it is cut ("250", not "2…").
+                            .minimumScaleFactor(0.5).layoutPriority(1)
                     } else {
                         Ring(done: tile.done ?? 0, total: tile.total ?? 0).frame(width: 48, height: 48)
                         HStack(alignment: .lastTextBaseline, spacing: 0) {
                             Text(tile.total != nil ? "\(tile.done ?? 0)" : tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle)
                                 .foregroundColor(kit.color("textStrong")).lineLimit(1)
+                                .minimumScaleFactor(0.5)
                             if let total = tile.total {
                                 Text("/\(total)").kitFont(Tokens.TypeScale.h2, tabular: true).foregroundColor(kit.color("faint")).lineLimit(1)
                             }
