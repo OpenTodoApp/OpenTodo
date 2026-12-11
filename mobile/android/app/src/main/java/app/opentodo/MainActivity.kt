@@ -313,8 +313,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
      * work beside the tablet's native sidebar and lists as in a browser (native-tablet-android D4).
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // On a tablet a key with Ctrl, Alt or Meta, and every key a native view leaves, is the web
+        // app's: its shortcut registry is the one list of shortcuts (native-tablet-android D4).
+        val toWeb = frame?.tablet == true && ::web.isInitialized && !web.hasFocus()
+        if (toWeb && (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed)) return web.dispatchKeyEvent(event)
         if (super.dispatchKeyEvent(event)) return true
-        return frame?.tablet == true && ::web.isInitialized && !web.hasFocus() && web.dispatchKeyEvent(event)
+        return toWeb && web.dispatchKeyEvent(event)
     }
 
     /** The frame's left-edge swipe comes first; the page gets a cancel for a touch the frame took. */

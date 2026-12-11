@@ -44,6 +44,15 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -204,6 +213,15 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     }
 }
 
+/** The keys a focused native row acts on itself, beyond Enter and the arrows (native-tablet-android D4). */
+internal object RowKeys {
+    fun action(key: Key): String? = when (key) {
+        Key.Spacebar -> "complete"
+        Key.Delete, Key.Backspace -> "delete"
+        else -> null
+    }
+}
+
 /** The row as the kit draws it, from the view's row. */
 internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     id = row.id,
@@ -284,6 +302,18 @@ private fun SwipeRow(
                         if (held && reorderable && start != null) lift = y - start
                     }
                 }
+            }
+            // A hardware keyboard on a focused row (native-tablet-android D4): Space completes, Delete
+            // is the menu's delete; Enter opens (the row's click) and Up and Down move the focus.
+            // Anything else, and any key with a modifier, goes on to the web app's shortcuts.
+            .onPreviewKeyEvent { e ->
+                if (e.isCtrlPressed || e.isAltPressed || e.isMetaPressed || e.isShiftPressed) return@onPreviewKeyEvent false
+                val id = RowKeys.action(e.key) ?: return@onPreviewKeyEvent false
+                val action = row.actions.firstOrNull { it.id == id } ?: return@onPreviewKeyEvent false
+                if (e.type == KeyEventType.KeyUp) {
+                    if (id == "complete") onCheck(if (row.done) Check.Ask.REOPEN else Check.Ask.COMPLETE) else onAction(action.id)
+                }
+                true
             }
             .clip(shape)
             .draggable(
