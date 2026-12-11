@@ -1,0 +1,5 @@
+{
+  "reason": "The accessibility rules of the workbench's panel (preview.tsx) and of the CI gate (scripts/ui-check/a11y.mjs). One file, so the two cannot disagree (design-workbench-hardening D4).",
+  "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "impacts": ["serious", "critical"]
+}

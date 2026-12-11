@@ -10,7 +10,7 @@ export const ENCRYPTED_MESSAGE = msg('The assistant can’t read end-to-end encr
 export function EncryptionOffHint() {
   return (
     <span data-assistant-encryption-hint>
-      {t.rich('To use the assistant, you can turn encryption off in <a>Settings → Account → Encryption</a>; your tasks are then stored on the server without end-to-end encryption.', { a: (chunks) => <a className="underline" href="/settings/account/encryption" onClick={(e) => { e.preventDefault(); navigate({ view: 'settings', section: 'account', page: 'encryption' }) }}>{chunks}</a> })}
+      {t.rich('To use the assistant, you can turn encryption off in <a>Settings → Account → Encryption</a>; your tasks are then stored on the server without end-to-end encryption.', { a: (chunks) => <a className="underline" href="/settings/account/security" onClick={(e) => { e.preventDefault(); navigate({ view: 'settings', section: 'account', page: 'security' }) }}>{chunks}</a> })}
     </span>
   )
 }

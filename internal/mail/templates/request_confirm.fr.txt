@@ -1,0 +1,9 @@
+Confirmez votre demande
+
+Ceci est une confirmation de demande d'OpenTodo.
+
+Quelqu'un a envoyé une demande avec cette adresse par un formulaire sur {{.Origin}}. Pour l'envoyer à l'équipe, ouvrez ce lien :
+
+{{.Link}}
+
+Le lien expire dans {{.Expiry}}. Si vous ne l'avez pas envoyée, vous pouvez ignorer ce message : rien ne parvient à l'équipe.

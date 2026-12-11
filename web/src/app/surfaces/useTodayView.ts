@@ -1,0 +1,85 @@
+// The live `today` view (native-today-android D1): the phone Today's own list model, its
+// briefing, glance and day state, handed to todayView(). Mounted by the channel host only
+// while a surface subscribes, so a shell that never asks for it pays nothing.
+import { useCallback, useMemo } from 'react'
+import { withoutLate } from '../../lib/briefing'
+import { useEncryption } from '../../lib/e2ee'
+import { formatInstant } from '../../lib/dates'
+import { useHabitsEnabled } from '../../lib/habitPrefs'
+import { dayOrderRows, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
+import { useReviewRow } from '../../lib/localData'
+import { dayClosed } from '../../lib/review'
+import { useCurrentUserId } from '../../lib/sharing'
+import type { Task } from '../../lib/types'
+import { t } from '../../lib/i18n'
+import { glanceOf } from '../../phone/components/TodayGlance'
+import { useCollapsedGroups } from '../collapsedGroups'
+import { useTodayAgenda } from '../calendar/TodayAgenda'
+import { formatTime as hhmmOf } from '../../lib/calendar'
+import { useDayBriefing } from '../task-list/useListReady'
+import { useListModel } from '../task-list/useListModel'
+import { groupFold } from '../task-list/groupFold'
+import { useTodayLead } from '../task-list/useTodayLead'
+import type { ShellListView } from '../../generated/bridge'
+import { todayView, type TodayEvent } from './todayView'
+
+const TODAY = { view: 'today' } as const
+
+export interface LiveToday {
+  /** The view, or null until the tasks and the briefing are read. */
+  view: ShellListView | null
+  /** The day order's tasks, for a reorder (day-manual-order). */
+  dayOrder: readonly Task[]
+  /** Every live task, for an intent's ids. */
+  tasks: readonly Task[]
+  /** Opens (true) or folds (false) a group, where the web Today stores the fold (native-lists-android D3). */
+  fold: (section: string, open: boolean) => boolean
+}
+
+export function useTodayView(now: number): LiveToday {
+  const userId = useCurrentUserId() ?? undefined
+  const m = useListModel(TODAY, userId)
+  const briefing = useDayBriefing(TODAY)
+  const collapsedGroups = useCollapsedGroups()
+  const enc = useEncryption()
+  const habits = useHabitsEnabled()
+  const review = useReviewRow()
+  const locked = enc.enabled && !enc.unlocked
+  const { groups, today } = m
+  const late = (() => { const e = groups.find((g) => g.key === 'earlier'); return e ? e.count ?? e.rows.length : 0 })()
+  const listed = useMemo(() => m.ownRows.map((r) => r.task), [m.ownRows])
+  const byProject = m.display?.groupBy === 'project'
+  const closed = dayClosed(review, today)
+  const agenda = useTodayAgenda(true, today, m.zone)
+  const events = useMemo((): TodayEvent[] => (!agenda.toggle ? [] : [
+    ...agenda.cal.allDay.map((e) => ({ id: e.id, title: e.summary || t('Busy'), when: t('All day') })),
+    ...agenda.cal.timed.map((b) => ({ id: b.id, title: b.event.summary || t('Busy'), when: `${m.dt.formatTime(hhmmOf(b.start))}–${m.dt.formatTime(hhmmOf(b.end))}` })),
+  ]), [agenda, m.dt])
+  const lead = useTodayLead(true, today, m.dt.formatDate(today, 'heading'), listed, m.closed)
+  const ready = m.loaded && briefing !== undefined
+  const view = useMemo(() => (!ready && !locked ? null : todayView({
+    title: t('Today'),
+    subtitle: [lead.text, lead.tracked].filter(Boolean).join(' · '),
+    groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden,
+    collapsedGroups,
+    reorderable: (g: ListGroup) => g.key !== 'done' && (byProject ? isTodayProjectGroup(g) : !!g.daySlot),
+    glance: glanceOf(listed, m.allTasks, late, today, now), now,
+    formatTime: m.dt.formatTime,
+    briefing: withoutLate(briefing ?? null),
+    events,
+    habits: m.todayHabits && habits,
+    ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
+    locked,
+  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, closed, review])
+  const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
+  const { toggleCollapsed } = m
+  const fold = useCallback((section: string, open: boolean): boolean => {
+    const g = groups.find((x) => x.key === section)
+    if (!g) return false
+    const f = groupFold(g, { view: 'today', collapsedGroups, sectioned: false, onToggleSection: () => {}, toggleCollapsed })
+    if (!f.foldable) return false
+    f.setOpen(open)
+    return true
+  }, [groups, collapsedGroups, toggleCollapsed])
+  return { view, dayOrder, tasks: m.allTasks, fold }
+}

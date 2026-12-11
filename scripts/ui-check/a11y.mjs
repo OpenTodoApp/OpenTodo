@@ -15,13 +15,18 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { loadPlaywright, RELOAD, restyle, serveStatic, storyIds, storyPath, waitForStory, watchStory } from './serve.mjs'
+import { loadPlaywright, indexEntries, reloadIds, restyle, serveStatic, storyIds, storyPath, waitForStory, watchStory } from './serve.mjs'
+import { focusExemptProblems } from './exempt.mjs'
 import { focusWalk, installHelpers } from '../ux-audit/audit-measures.mjs'
 
 const repo = fileURLToPath(new URL('../../', import.meta.url))
 const root = process.env.STORYBOOK_DIR ?? `${repo}web/storybook-static`
 const AXE = readFileSync(createRequire(`${repo}web/package.json`).resolve('axe-core/axe.min.js'), 'utf8')
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+// The rules the workbench's accessibility panel reads too (web/.storybook/a11y-rules.json).
+const RULES = JSON.parse(readFileSync(`${repo}web/.storybook/a11y-rules.json`, 'utf8'))
+const TAGS = RULES.tags
+// Stories tagged `reload-per-theme` (their story files say why) load fresh for each theme.
+const RELOAD = reloadIds(await indexEntries(root))
 
 const { chromium } = await loadPlaywright()
 const server = await serveStatic(root)
@@ -32,7 +37,9 @@ const ids = (await storyIds(root)).filter((id) => !only || only.has(id)).filter(
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 const failures = []
 // Elements of the first focus run, each fixed by a follow-up that removes it from the list.
-const FOCUS_EXEMPT = JSON.parse(readFileSync(`${repo}scripts/ux-audit/focus-exempt.json`, 'utf8')).elements
+const EXEMPT_FILE = JSON.parse(readFileSync(`${repo}scripts/ux-audit/focus-exempt.json`, 'utf8'))
+failures.push(...focusExemptProblems(EXEMPT_FILE))
+const FOCUS_EXEMPT = EXEMPT_FILE.elements ?? []
 let exempted = 0
 const queue = [...ids]
 const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY ?? 4))
@@ -43,13 +50,13 @@ async function check(id) {
   let page = null
   for (const theme of ['light', 'dark']) {
     if (!(page = await show(page, id, theme))) return
-    const violations = await page.evaluate(async (tags) => {
+    const violations = await page.evaluate(async ({ tags, impacts }) => {
       // The only axe pass on the page: storyPath keeps the a11y addon's own pass off.
       // eslint-disable-next-line no-undef
       const r = await axe.run('#storybook-root', { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
-      return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      return r.violations.filter((v) => impacts.includes(v.impact))
         .map((v) => `${v.impact} ${v.id}: ${v.help} (${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')})`)
-    }, TAGS)
+    }, { tags: TAGS, impacts: RULES.impacts })
     for (const v of violations) failures.push(`${id} [${theme}]: ${v}`)
   }
   // The focus walk runs once, in light: no focus style has a dark-only outline, ring or shadow
@@ -112,4 +119,4 @@ if (failures.length) {
   console.error(`UI a11y check: ${failures.length} problem(s)\n${failures.map((f) => `  - ${f}`).join('\n')}`)
   process.exit(1)
 }
-console.log(`UI a11y check${shards > 1 ? ` (shard ${shard}/${shards})` : ''}: ${ids.length} stories × 2 themes, no serious or critical violations; focus ring on every element of the Screens stories (${exempted} listed in scripts/ux-audit/focus-exempt.json)`)
+console.log(`UI a11y check${shards > 1 ? ` (shard ${shard}/${shards})` : ''}: ${ids.length} stories × 2 themes, no ${RULES.impacts.join(' or ')} violations; focus ring on every element of the Screens stories (${exempted} exempted; ${FOCUS_EXEMPT.length} listed in scripts/ux-audit/focus-exempt.json, max ${EXEMPT_FILE.max ?? 'unset'})`)

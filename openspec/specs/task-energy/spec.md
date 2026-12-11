@@ -29,7 +29,7 @@ A task SHALL have an optional energy, one of `deep`, `medium` or `low`, stored a
 - **THEN** the operation carries `low` in clear, while the title stays encrypted
 
 ### Requirement: Energy levels switch
-Settings › Account › How you work SHALL have an **Energy levels** row with a switch, stored as the synced additive preference `user_prefs.energy` (`on`; empty or unknown reads as off and is not rewritten), off by default in every mode. While it is off, the task page, the docked panel and the row menu SHALL NOT offer Energy, and quick add SHALL NOT parse or suggest the energy token. A task that has an energy SHALL still show it where set, with a way to clear it, whatever the switch, and the filter terms SHALL work whatever the switch. The preference SHALL be written offline and converge by last-writer-wins.
+Settings › General › Features SHALL have an **Energy levels** row with a switch, stored as the synced additive preference `user_prefs.energy` (`on`; empty or unknown reads as off and is not rewritten), off by default in every mode. While it is off, the task page, the docked panel and the row menu SHALL NOT offer Energy, and quick add SHALL NOT parse or suggest the energy token. A task that has an energy SHALL still show it where set, with a way to clear it, whatever the switch, and the filter terms SHALL work whatever the switch. The preference SHALL be written offline and converge by last-writer-wins.
 
 #### Scenario: Simple lists see nothing new
 - **WHEN** a user in Lists only mode, who never turned the switch on, opens a task's Add menu and types `Call ~low` in quick add

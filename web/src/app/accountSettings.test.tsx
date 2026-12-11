@@ -191,9 +191,9 @@ describe('ProfileSection', () => {
   it('Single sign-on only: the email is read-only and names the provider', async () => {
     calls.profile.mockResolvedValue(prof({ emailManagedBy: 'https://id.example.com' }))
     const r = await render(<ProfileSection user={me} />)
-    await waitFor(() => !!document.querySelector('[data-setting-row="profile-email"]')?.textContent?.includes('Your sign-in provider manages it'), 'the provider named')
+    await waitFor(() => !!document.querySelector('#profile-email')?.textContent?.includes('Your sign-in provider manages it'), 'the provider named')
     expect(edit('email')).toBeNull()
-    expect(document.querySelector('[data-setting-row="profile-email"]')?.textContent).toContain('Your sign-in provider manages it: https://id.example.com.')
+    expect(document.querySelector('#profile-email')?.textContent).toContain('Your sign-in provider manages it: https://id.example.com.')
     await r.unmount()
   })
 

@@ -20,5 +20,7 @@ struct OpenTodoApp: App {
                     if let url = activity.webpageURL { model.handle(url: url) }
                 }
         }
+        // The iPad's shortcut overlay (tablet-shells D1).
+        .commands { ShellKeyCommands() }
     }
 }

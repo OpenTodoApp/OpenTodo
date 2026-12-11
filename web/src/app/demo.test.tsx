@@ -122,7 +122,8 @@ describe('Settings', () => {
   it('shows every card on a demo instance, disabling the refused ones under one note, and disables Import', () => {
     setDemo(info)
     const page = (section: 'account' | 'general' | 'data', sub?: string) => renderToStaticMarkup(<SettingsView user={user} onLogout={() => {}} section={section} page={sub} />)
-    expect(page('account').match(/data-testid="demo-restricted"/g)).toHaveLength(1)
+    // From 1024 px the section opens on Profile, which refuses nothing; the note sits on the pages that do.
+    expect(page('account')).not.toContain('demo-restricted')
     const account = page('account', 'security')
     expect(account.match(/data-testid="demo-restricted"/g)).toHaveLength(1)
     expect(account).toContain('id="password-heading"')

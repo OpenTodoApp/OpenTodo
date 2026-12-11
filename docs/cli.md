@@ -19,7 +19,41 @@ Command names, flags, exit codes and the `--json` output are part of the v1 surf
 
 ## Install
 
-Release assets are published for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`, with `SHA256SUMS`); download one, make it executable and put it on your `PATH`. Or build from source (Go 1.27+, no other dependency):
+Install `ot` on the machine you type on with your package manager. The package is called `opentodo-cli` everywhere, and the command it installs is `ot`. Each one installs the release's own binary, checked against the release's `SHA256SUMS`, and updates with the rest of your system.
+
+| System | Install |
+| --- | --- |
+| macOS, Linux (Homebrew) | `brew install opentodoapp/tap/opentodo-cli` |
+| Windows (winget) | `winget install OpenTodoApp.OpenTodoCLI` |
+| Windows (Scoop) | `scoop bucket add opentodo https://github.com/OpenTodoApp/scoop-bucket`, then `scoop install opentodo-cli` |
+| Windows (Chocolatey) | `choco install opentodo-cli` |
+| Debian, Ubuntu | the APT repository below, then `sudo apt install opentodo-cli` |
+| Fedora, RHEL, openSUSE | the RPM repository below, then `sudo dnf install opentodo-cli` (or `zypper install`) |
+| Arch Linux | `opentodo-cli-bin` from the AUR, for example `yay -S opentodo-cli-bin` |
+
+Homebrew, the Linux packages and the AUR package also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
+
+**APT (Debian, Ubuntu).** Add the repository's signing key and the repository once:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://opentodoapp.github.io/packages/opentodo.asc | sudo gpg --dearmor -o /etc/apt/keyrings/opentodo.gpg
+echo "deb [signed-by=/etc/apt/keyrings/opentodo.gpg] https://opentodoapp.github.io/packages/deb stable main" | sudo tee /etc/apt/sources.list.d/opentodo.list
+sudo apt update && sudo apt install opentodo-cli
+```
+
+**DNF (Fedora, RHEL).** The repository file names the same key, and DNF asks you to accept it on the first install:
+
+```bash
+sudo dnf config-manager addrepo --from-repofile=https://opentodoapp.github.io/packages/opentodo.repo
+sudo dnf install opentodo-cli
+```
+
+On openSUSE, `sudo zypper addrepo https://opentodoapp.github.io/packages/opentodo.repo`, then `sudo zypper install opentodo-cli`. On Alpine, download `opentodo-cli_<version>-r1_<arch>.apk` from the release and install it with `apk add --allow-untrusted`.
+
+**Release assets.** Every release also has the bare binaries for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`), the `.deb`, `.rpm` and `.apk` packages, and `SHA256SUMS`: download one, check it, make it executable and put it on your `PATH`.
+
+**From source** (Go 1.27+, no other dependency):
 
 ```bash
 go install github.com/OpenTodoApp/opentodo/cmd/ot@latest   # into $(go env GOPATH)/bin; or @vX.Y.Z for a release
@@ -27,7 +61,9 @@ go install github.com/OpenTodoApp/opentodo/cmd/ot@latest   # into $(go env GOPAT
 make cli                                              # -> bin/ot
 ```
 
-`go install` works from a clean `GOPATH` with the module path as declared (`github.com/OpenTodoApp/opentodo`, the repository name in lower case); an older local Go downloads the required toolchain itself. There is no Homebrew tap or Scoop bucket yet: release assets and `go install` are the supported ways (package manager manifests may follow later).
+`go install` works from a clean `GOPATH` with the module path as declared (`github.com/OpenTodoApp/opentodo`, the repository name in lower case); an older local Go downloads the required toolchain itself.
+
+Updating `ot` keeps your configuration file and profiles. `ot` never checks for updates by itself: your package manager does.
 
 The server container image does not include `ot`; it belongs on the machine you type on.
 
@@ -179,7 +215,7 @@ ot edit bins --no-rotate                             # stop taking turns
 | `--sector <when>` | The [time sector](time-sectors.md): `this-week`, `next-week`, `this-month`, `next-month`, `this-quarter` or `next-quarter` (weeks start on Monday), or a period such as `2026-W45`, `2026-11` or `2026-Q4`; `none` (edit) clears it. Written as sent: the due date is kept. Another word exits 2 naming it, before any request. `ot list --sector` takes the same words or `carried` |
 | `--blocked-by <ref>` | Repeatable: a task this one waits for, by id or unique id prefix (an ambiguous prefix exits 1 listing the candidates, before any write). With `ot edit` the list is replaced; `none` clears it |
 | `--location <where>` | A saved location's name (case-insensitive) or id, sent with its current name, address and coordinates; or `lat,lon`; `none` (edit) clears it. An unknown name exits 1 before any write |
-| `--remind <phrase>` | `ot add` only, repeatable: a reminder without the reminder word, either an offset (`"30 min before"`, `"1 day before"`, `"2 hours after"`) or a moment (`"at 9"`, `"tomorrow at 9"`, `"20 Oct at 9"`). It is resolved like a quick-add reminder: relative to the task's due time (09:00 for a date-only due), or absolute in your local time zone when the task has no due date. An offset on an undated task waits for a due date, and the command says so |
+| `--remind <phrase>` | `ot add` only, repeatable: a reminder without the reminder word, either an offset (`"30 min before"`, `"1 day before"`, `"2 hours after"`), a due-time phrase (`"at due time"`) or a moment (`"at 9"`, `"tomorrow at 9"`, `"20 Oct at 9"`). It is resolved like a quick-add reminder: relative to the task's due time (09:00 for a date-only due), or absolute in your local time zone when the task has no due date. An offset on an undated task waits for a due date, and the command says so |
 | `--natural` | `ot add` only: read the title like the app's [quick add](quick-add.md): dates and times, `#project`, `@label`, `p1`–`p4`, `+30m`, `30m/2h` (time spent and an estimate), `every …` rules and `remind me …` reminders, in nine languages, and `~deep`, `~medium`, `~low` while your account has Energy levels on; an `http` or `https` address is attached to the task as a link and leaves the title. Explicit flags win over what the line says; an unknown `#name` stays in the title |
 | `--done` | `ot add` only: [log a win](today-limit.md#log-a-win), a task created already completed now by you in the one request, so it counts in Completed and your statistics like any completion. `--repeat` and `--remind` are usage errors with it (a win does not repeat or remind), and with `--natural` a rule or reminder phrase in the title is left out |
 | `--lang <codes>` | Languages for `--natural` and `--remind`, e.g. `de,en`. Default: the language of `LC_ALL`, `LC_MESSAGES` or `LANG`; English is always active |
@@ -440,7 +476,7 @@ It exits 1 with `audit_chain_broken` and names the first broken event when an ev
 
 ## Tokens and export
 
-`--limit-to <workspace>` (a name or id, repeatable) limits the token to those workspaces ([token-workspaces](api.md#token-scopes)): it reads and changes only them, and routes over the whole account refuse it. `--scope` is `full` (the default), `read` or `agent`; anything else exits with code 2 before a request is sent. Creating a token is a [credential route](api.md#token-scopes): `ot token create` needs an `admin` token in the profile (the token `ot login` stores is `full`, so run `ot login` again to mint a new one, or create it in Settings → Integrations → API tokens). An `admin` token can only be created in the web app, from a recently confirmed session; with it, scripts can also manage second factors, other tokens, app passwords, accounts and server secrets. A `full` token gets exit 5 (`insufficient_scope`) on those routes. An `agent` token is for an [AI assistant](mcp.md#letting-an-assistant-make-changes): it reads everything and can create and edit tasks, projects, sections, labels, comments, reminders and time entries (through the MCP write tools or `ot`, see [Using ot from an agent](#using-ot-from-an-agent)), and only while both assistant switches are on (the owner's and yours, in Settings → Integrations → AI assistants).
+`--limit-to <workspace>` (a name or id, repeatable) limits the token to those workspaces ([token-workspaces](api.md#token-scopes)): it reads and changes only them, and routes over the whole account refuse it. `--scope` is `full` (the default), `read` or `agent`; anything else exits with code 2 before a request is sent. Creating a token is a [credential route](api.md#token-scopes): `ot token create` needs an `admin` token in the profile (the token `ot login` stores is `full`, so run `ot login` again to mint a new one, or create it in Settings → Integrations → API tokens). An `admin` token can only be created in the web app, from a recently confirmed session; with it, scripts can also manage second factors, other tokens, app passwords, accounts and server secrets. A `full` token gets exit 5 (`insufficient_scope`) on those routes. An `agent` token is for an [AI assistant](mcp.md#letting-an-assistant-make-changes): it reads everything and can create and edit tasks, projects, sections, labels, comments, reminders and time entries (through the MCP write tools or `ot`, see [Using ot from an agent](#using-ot-from-an-agent)), and only while both assistant switches are on (the owner's and yours, in Settings → AI → AI apps).
 
 ```bash
 ot token list                           # with each token's scope
@@ -607,7 +643,7 @@ Or add a reminder task every Monday morning:
 
 `ot` is a dependable tool for coding agents and automation harnesses. The short version, which the skill file below spells out for the agent itself:
 
-1. **Give the agent an `agent` token**, not a full one: create it in Settings → Integrations → API tokens (or `ot token create "my assistant" --scope agent` with an admin token in your profile), then on the agent's machine `ot auth set-token <token> --server <url>`. Turn on **Assistants may make changes** (owner) and **Changes to my tasks** (you) in Settings → Integrations → AI assistants. With that token `ot` can list everything and create and edit tasks, projects, labels and comments, archive projects (`ot project archive`), track time (`ot time start`, `stop`, `log`; `ot time start` exits 1 with `timer_running` while another of your timers runs, so it never takes over a Focus session), complete and reopen tasks, and move to the Trash only tasks the same token created. Writes carry the device `agent:<token-id>`, show in history as "AI assistant (*token name*)", are audited as `agent.write` and share the token's [limits](mcp.md#limits) with MCP. Tokens, settings, sharing, members, encryption, imports and backups stay out of reach (exit 5). `ot auth status` shows the scope and whether writes are allowed right now. A `full` token works too, with everything that implies; a `read` token for an agent that only looks.
+1. **Give the agent an `agent` token**, not a full one: create it in Settings → Integrations → API tokens (or `ot token create "my assistant" --scope agent` with an admin token in your profile), then on the agent's machine `ot auth set-token <token> --server <url>`. Turn on **AI may change tasks** (owner) and **Let AI apps and agents change my tasks** (you) in Settings → AI → AI apps. With that token `ot` can list everything and create and edit tasks, projects, labels and comments, archive projects (`ot project archive`), track time (`ot time start`, `stop`, `log`; `ot time start` exits 1 with `timer_running` while another of your timers runs, so it never takes over a Focus session), complete and reopen tasks, and move to the Trash only tasks the same token created. Writes carry the device `agent:<token-id>`, show in history as "AI assistant (*token name*)", are audited as `agent.write` and share the token's [limits](mcp.md#limits) with MCP. Tokens, settings, sharing, members, encryption, imports and backups stay out of reach (exit 5). `ot auth status` shows the scope and whether writes are allowed right now. A `full` token works too, with everything that implies; a `read` token for an agent that only looks.
 2. **Use `--json`** everywhere, and `ot schema` to discover commands and output shapes.
 3. **Use `--dry-run`** before a write that touches more than one task, and **`--idempotency-key`** on creates.
 4. **Handle exit codes:** stop and ask on 3, do not retry 5, retry 4 later.

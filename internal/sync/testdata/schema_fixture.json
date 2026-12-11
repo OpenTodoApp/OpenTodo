@@ -27,7 +27,8 @@
       "mentions",
       "page_id",
       "parent_id",
-      "task_id"
+      "task_id",
+      "visibility"
     ],
     "field": [
       "created_at",
@@ -38,6 +39,20 @@
       "project_id",
       "type",
       "workspace_id"
+    ],
+    "form": [
+      "attachments",
+      "confirm_email",
+      "confirmation",
+      "created_at",
+      "deleted_at",
+      "fields",
+      "name",
+      "origins",
+      "position",
+      "presets",
+      "project_id",
+      "redirect_url"
     ],
     "frame": [
       "color",
@@ -52,6 +67,44 @@
       "until_date",
       "weekdays"
     ],
+    "goal": [
+      "color",
+      "counts_towards_parent",
+      "created_at",
+      "deleted_at",
+      "done_at",
+      "icon",
+      "metric_direction",
+      "metric_kind",
+      "metric_start",
+      "metric_target",
+      "metric_unit",
+      "metric_window_weeks",
+      "parent_id",
+      "pinned_to_today",
+      "position",
+      "start_date",
+      "target_date",
+      "title"
+    ],
+    "goal_link": [
+      "created_at",
+      "deleted_at",
+      "goal_id",
+      "position",
+      "target_id",
+      "target_kind",
+      "weight"
+    ],
+    "goal_metric_entry": [
+      "created_at",
+      "date",
+      "deleted_at",
+      "goal_id",
+      "note",
+      "position",
+      "value"
+    ],
     "habit_tally": [
       "count",
       "created_at",
@@ -65,6 +118,7 @@
       "created_at",
       "deleted_at",
       "group_by",
+      "hidden_props",
       "manual_order",
       "name",
       "position",
@@ -105,6 +159,7 @@
       "created_at",
       "deleted_at",
       "geo",
+      "managed_by",
       "name",
       "position"
     ],
@@ -116,6 +171,7 @@
       "created_at",
       "deleted_at",
       "description",
+      "desk",
       "flow_mode",
       "icon",
       "name",
@@ -131,6 +187,7 @@
       "card_notes",
       "feed_seen_at",
       "group_by",
+      "hidden_props",
       "review_every",
       "reviewed_at",
       "row_layout",
@@ -238,6 +295,8 @@
       "priority",
       "project_id",
       "recurrence",
+      "request_status",
+      "requester",
       "rotation",
       "sample",
       "section_id",
@@ -272,6 +331,7 @@
     ],
     "user_prefs": [
       "add_position",
+      "all_workspaces_hidden",
       "app_link_schemes",
       "away",
       "bento_order",
@@ -295,6 +355,7 @@
       "focus_alert",
       "focus_auto_start",
       "focus_break_after_minutes",
+      "focus_flow_ratio",
       "focus_long_break_every",
       "focus_long_break_minutes",
       "focus_mode",
@@ -307,9 +368,11 @@
       "focus_work_minutes",
       "formatting_toggle",
       "full_titles",
+      "goals",
       "habits",
       "haptics",
       "inbox_group_by",
+      "inbox_hidden_props",
       "inbox_row_layout",
       "inbox_sort_by",
       "inbox_sort_dir",
@@ -317,6 +380,7 @@
       "maps",
       "method_mode",
       "objectives",
+      "priority_circle_style",
       "priority_name_1",
       "priority_name_2",
       "priority_name_3",
@@ -345,13 +409,16 @@
       "today_done",
       "today_events",
       "today_group_by",
+      "today_hidden_props",
       "today_limit",
       "today_manual_order",
       "today_row_layout",
       "today_sort_by",
       "today_sort_dir",
       "today_subtasks",
+      "unlinked_mentions",
       "upcoming_events",
+      "upcoming_hidden_props",
       "upcoming_later",
       "upcoming_row_layout",
       "upcoming_sort_by",
@@ -412,8 +479,20 @@
       "name",
       "options"
     ],
+    "form": [
+      "confirmation",
+      "fields",
+      "name"
+    ],
     "frame": [
       "title"
+    ],
+    "goal": [
+      "metric_unit",
+      "title"
+    ],
+    "goal_metric_entry": [
+      "note"
     ],
     "label": [
       "name"
@@ -461,6 +540,7 @@
       "location",
       "notes_doc",
       "origin",
+      "requester",
       "title"
     ],
     "time_entry": [

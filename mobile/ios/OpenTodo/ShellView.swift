@@ -33,6 +33,11 @@ final class ShellController: NSObject, ObservableObject {
     /// The first load's deadline: a server that has not answered at all counts as unreachable (#2297).
     private var answers = AnswerWatch()
     private var bridge: Bridge?
+    /// The version 2 channel's port (bridge-contract D4).
+    let channelPort: ChannelPort
+    /// native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events.
+    let theme = KitTheme(store: DefaultsThemeStore())
+    private var lifeObservers: [NSObjectProtocol] = []
     private let refresher = UIRefreshControl()
     /// Whether that control is on, or the page handles the pull itself (pull-to-sync D4).
     private var pull = PullRefresh()
@@ -57,6 +62,8 @@ final class ShellController: NSObject, ObservableObject {
     private var webViewStart = false
     /// Takes the status bar tap for the page (status-bar-scroll-top).
     let scrollTopDecoy = ScrollTopDecoy()
+    /// The native frame (native-chrome-ios): on an iPhone with iOS 17, around the web view.
+    private(set) var frame: FrameController?
 
     init(origin: URL) {
         self.origin = origin
@@ -69,11 +76,25 @@ final class ShellController: NSObject, ObservableObject {
         let bridge = Bridge(origin: origin, actions: BridgeHost(interactive: true))
         bridge.install(into: config.userContentController,
                        app: Version.app,
-                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available))
+                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available,
+                                                         frame: FrameController.available))
         WebLocation.install(into: config.userContentController, allowing: origin)
-        self.webView = WKWebView(frame: .zero, configuration: config)
+        let port = ChannelPort(origin: origin)
+        port.install(into: config.userContentController)
+        let web = WKWebView(frame: .zero, configuration: config)
+        self.webView = web
         self.bridge = bridge
+        self.channelPort = port
+        port.webView = web
         super.init()
+        let theme = self.theme
+        port.channel.on("theme") { theme.receive($0) }
+        if FrameController.available {
+            let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            frame = FrameController(webView: web, channel: port.channel, settings: Prefs.shared,
+                                    cold: ColdStart(dir: support, store: Prefs.shared.frameCold, build: Version.app),
+                                    server: Origin.signature(origin), theme: theme)
+        }
         // Hidden over the launch colour until the page has drawn its first frame, or has loaded
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
         // page with no empty web view between them.
@@ -122,6 +143,30 @@ final class ShellController: NSObject, ObservableObject {
         #if DEBUG
         webView.isInspectable = true
         #endif
+        if port != nil { observeLifecycle() }
+    }
+
+    /// The shell's events on the channel (bridge-contract D7): `visible` and `hidden` with the
+    /// app's activity, `memory-low` with the system's warning; only once the page has spoken.
+    private func observeLifecycle() {
+        let center = NotificationCenter.default
+        lifeObservers = [
+            center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("visible") }
+            },
+            center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("hidden") }
+            },
+            center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.channelEvent("memory-low") }
+            },
+        ]
+    }
+
+    private func channelEvent(_ name: String) {
+        let channel = channelPort.channel
+        guard channel.connected else { return }
+        channel.event(name)
     }
 
     /// The theme's bar colour behind the page: the status bar area, the first frame and the
@@ -305,7 +350,12 @@ final class ShellController: NSObject, ObservableObject {
     private func showSite(_ url: URL?) {
         guard let url, SignInFlow.originOf(url) != nil else { return }
         foreignHost = allowed(url) ? nil : SignInFlow.hostOf(url)
+        // Over a sign-in page of another origin the frame steps aside, and its site bar stays (D1).
+        frame?.serverPage(foreignHost == nil)
     }
+
+    /// The view that goes on screen: the frame around the web view, or the web view itself.
+    var pageView: UIView { frame?.view ?? webView }
 
     private func record(_ error: Error) {
         let nsError = error as NSError
@@ -551,6 +601,9 @@ extension ShellController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         provisional = false
         cacheLoad = false
+        // Another document: the channel waits for it to speak, and the frame's screens start over.
+        channelPort.pageChanged()
+        frame?.pageChanged()
         showSite(webView.url)
         // Another page: the shell's pull to refresh is back until this page takes it over.
         pull.pageLoaded()
@@ -682,7 +735,7 @@ struct ShellView: View {
         VStack(spacing: 0) {
             // The web view has no address bar: a page of another origin (a sign-in page) is named.
             if let host = shell.foreignHost { SiteBar(host: host) { shell.leaveSignIn() } }
-            WebViewContainer(webView: shell.webView)
+            WebViewContainer(view: shell.pageView)
                 .ignoresSafeArea(edges: shell.foreignHost == nil ? .all : .bottom)
         }
         // The launch screen's colour, behind the web view until it shows (shell-first-paint).
@@ -693,6 +746,8 @@ struct ShellView: View {
         // onChange does not fire for a path set before the view appeared (a cold start).
         .onAppear {
             guard shell.webView.url == nil else { return }
+            // The last list's picture while the page loads (native-chrome-ios D6).
+            shell.frame?.coldStart()
             shell.load(path: model.pendingPath)
             model.pendingPath = nil
         }
@@ -701,6 +756,8 @@ struct ShellView: View {
             shell.open(path: path)
             model.pendingPath = nil
         }
+        // The key commands of the iPad's shortcut overlay reach the page (tablet-shells D1).
+        .focusedSceneValue(\.shortcutSender, { [channel = shell.channelPort.channel] id in KeyCommands.send(channel, id: id) })
     }
 }
 
@@ -814,7 +871,7 @@ final class ScrollTopDecoy: UIScrollView, UIScrollViewDelegate {
 }
 
 struct WebViewContainer: UIViewRepresentable {
-    let webView: WKWebView
-    func makeUIView(context: Context) -> WKWebView { webView }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    let view: UIView
+    func makeUIView(context: Context) -> UIView { view }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }

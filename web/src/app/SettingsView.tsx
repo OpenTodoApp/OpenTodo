@@ -3,17 +3,18 @@ import { PersonAvatar } from './PersonAvatar'
 import { Badge, Icon, type IconName, Input, LearnMore, PageBody, PageHeader, SettingsPageProvider, TruncatedText, useMediaQuery, useSettingsPageLead, Kbd } from '../ui'
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '../lib/types'
-import { LEGACY_SETTINGS_IDS, navigate, routePath, type SettingsSectionId } from './router'
+import { LEGACY_SETTINGS_IDS, SETTINGS_TWO_COLUMN_QUERY, navigate, routePath, type SettingsSectionId } from './router'
 import { firstSection, groupedSections, resolvePage, resolveSection, scopeOf, soleVisiblePage, visiblePages, type SettingsPage, type SettingsScope, type SettingsSection } from './settingsSections'
-import { anchorTarget, entryRoute, openSetting, requestSettingsFocus, searchSettings, takeSettingsFocus, type SettingsHit } from './settingsIndex'
+import { anchorTarget, entryRoute, openSetting, requestSettingsFocus, searchSettingsRanked, takeSettingsFocus, type RankedSettingHit } from './settingsIndex'
 import { ConfigWarningsNotice } from './ConfigWarnings'
 import { msg, t } from '../lib/i18n'
-import { cardIcon } from '../lib/settingsCopy'
+import { cardIcon, SETTINGS_SEARCH_SUGGESTIONS } from '../lib/settingsCopy'
 import { ACCOUNT_ROLE_LABEL } from '../lib/roleNames'
 import { useShortcutScope } from './shortcuts'
 import { keysOf } from '../lib/shortcuts'
 import { followLink } from './settingsLinks'
 import { SettingsOverview } from './SettingsOverview'
+import { SettingsHome } from './SettingsHome'
 import { SectionDemoNote, SettingsPageContent } from './settingsPages'
 import { useServerVersion } from '../lib/serverVersion'
 import { useNewsDot } from '../lib/whatsNew'
@@ -24,13 +25,12 @@ export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', language: 'settings/language',
-  notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', integrations: 'settings/integrations', data: 'settings/data',
+  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features', language: 'settings/language',
+  notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', ai: 'settings/assistant', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
 
-/** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
-export const SETTINGS_TWO_COLUMN_QUERY = '(min-width: 64rem)'
+export { SETTINGS_TWO_COLUMN_QUERY }
 
 /** How long a setting opened from search or a link stays highlighted (settings-subpages D3). */
 export const HIGHLIGHT_MS = 1600
@@ -83,16 +83,32 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const requested = parts[2]
   const requestedPage = parts[3]
   const hash = typeof location !== 'undefined' ? decodeURIComponent(location.hash.slice(1)) : ''
-  // The page shown: the section, or the first one when the list alone would be empty beside it.
-  const shown: SettingsSection | null = current ?? ((twoColumn || (requested && requested !== 'import')) ? first : null)
-  const sub: SettingsPage | null = shown && current ? resolvePage(user, shown, pageId) : null
+  // The page shown: the section, or the first one for an unknown section; on wide screens `/settings` shows the Settings home.
+  const isHome = twoColumn && !section && (!requested || requested === 'import')
+  const shown: SettingsSection | null = current ?? (!isHome && (twoColumn || (requested && requested !== 'import')) ? first : null)
+  const pages = shown ? visiblePages(user, shown) : []
+  const hasOverview = pages.length > 0
+  const resolvedSub: SettingsPage | null = shown && current ? resolvePage(user, shown, pageId) : null
+  // settings-calm D1: from 1024 px, opening a section with sub-pages opens its first sub-page directly instead of a duplicate overview,
+  // unless the section's overview says more than the pane (ai-settings-clarity D1).
+  const skipsOverview = twoColumn && hasOverview && shown?.overview !== 'always'
+  const sub: SettingsPage | null = resolvedSub ?? (skipsOverview ? pages[0] : null)
   const sole = shown ? soleVisiblePage(user, shown) : null
-  const hasOverview = !!shown && visiblePages(user, shown).length > 0
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
+  const paneRef = useRef<HTMLElement>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
+  const rankedHits = useMemo(() => searchSettingsRanked(searchQuery, user), [searchQuery, user])
   const shownId = shown?.id
   const subId = sub?.id
+  const onSearchChange = (next: string) => { setSearchQuery(next); setActiveIndex(0) }
+  const openRanked = (hit: RankedSettingHit) => {
+    setSearchQuery('')
+    setActiveIndex(0)
+    openSetting(user, { section: hit.entry.section, page: hit.entry.page, anchor: hit.entry.anchor })
+  }
   // Focus follows navigation: the setting a link or the search asked for, the row of the
   // sub-page just left (back to its overview), else the page heading.
   useEffect(() => {
@@ -114,23 +130,22 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   // Address repair, in place so Back leaves Settings (settings-navigation "Legacy settings addresses").
   // After the focus effect, so a setting it asks the next page to focus is not taken here.
   useEffect(() => {
-    if (!requested || requested === 'import') {
-      if (twoColumn && !section) navigate({ view: 'settings', section: first.id }, { replace: true })
-      return
-    }
+    if (!requested || requested === 'import') return
     if (!current) { navigate({ view: 'settings', section: first.id }, { replace: true }); return }
-    // An anchor of an earlier layout (/settings/integrations#webhooks) opens the page that holds it.
-    const moved = hash && !pageId ? anchorTarget(user, current.id, hash) : null
-    if (moved && (moved.section !== current.id || moved.page)) {
+    // An anchor of an earlier layout (/settings/integrations#webhooks, /settings/account/profile#habits) opens the page that holds it.
+    const moved = hash ? anchorTarget(user, current.id, hash) : null
+    if (moved && (moved.section !== current.id || (moved.page && moved.page !== pageId))) {
       if (moved.anchor) requestSettingsFocus(moved.anchor)
       navigate({ view: 'settings', section: moved.section, ...(moved.page ? { page: moved.page } : {}) }, { replace: true })
       return
     }
     const canonical = { view: 'settings' as const, section: current.id, ...(sub ? { page: sub.id } : {}) }
-    if (requested in LEGACY_SETTINGS_IDS || (requestedPage && !sub)) navigate(canonical, { replace: true })
-  }, [requested, requestedPage, section, pageId, current, sub, twoColumn, first.id, hash, user])
+    // A moved sub-page (LEGACY_SUBPAGES: /settings/ai/mcp → /settings/ai/apps) shows its new address too.
+    const relocated = requested !== current.id || (!!requestedPage && !!resolvedSub && requestedPage !== resolvedSub.id)
+    if (requested in LEGACY_SETTINGS_IDS || relocated || (requestedPage && !resolvedSub) || (skipsOverview && !resolvedSub)) navigate(canonical, { replace: true })
+  }, [requested, requestedPage, section, pageId, current, sub, resolvedSub, skipsOverview, first.id, hash, user])
 
-  if (!shown) {
+  if (!shown && !isHome) {
     return (
       <PageBody width="form" className="space-y-6" data-settings-overview>
         <PageHeader title={t('Settings')} titleRef={headingRef} titleTabIndex={-1} help="settings" sticky={false} />
@@ -138,6 +153,32 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
       </PageBody>
     )
   }
+  if (isHome) {
+    return (
+      <div ref={pageRef} className="outline-none" data-settings-section="home">
+        <div className="px-page-gutter">
+          <PageHeader title={t('Settings')} titleRef={headingRef} titleTabIndex={-1} help="settings" sticky={false} />
+        </div>
+        <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
+            <SettingsList user={user} compact
+              query={searchQuery} onQueryChange={onSearchChange} hits={rankedHits}
+              activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}
+              onEscapeEmpty={() => paneRef.current?.querySelector<HTMLElement>('[data-settings-link]')?.focus()} />
+          </aside>
+          <div className="min-w-0 space-y-8 px-page-gutter pt-page-section pb-10 lg:max-w-[59rem]" data-settings-width="wide">
+            {searchQuery.trim() ? (
+              <SettingsSearchResults user={user} query={searchQuery} hits={rankedHits} activeIndex={activeIndex}
+                onActiveIndexChange={setActiveIndex} onOpen={openRanked} onSuggest={onSearchChange} />
+            ) : (
+              <SettingsHome user={user} />
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (!shown) return null
   const title = sub?.label ?? shown.label
   const toSection = { view: 'settings' as const, section: shown.id }
   // precision-settings D1–D3: from 1024 px the header is a breadcrumb across the surface,
@@ -146,7 +187,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const crumb = twoColumn && (
     <span className="flex min-w-0 shrink items-center gap-1 text-h3 font-normal text-muted" data-settings-crumb>
       <a href={routePath({ view: 'settings' })} className="shrink-0 rounded-control pointer-coarse:-my-3 pointer-coarse:py-3 hover:text-default focus-visible:outline-2 focus-visible:outline-focus"
-        onClick={(e) => followLink(e, { view: 'settings', section: first.id })}>{t('Settings')}</a>
+        onClick={(e) => followLink(e, { view: 'settings' })}>{t('Settings')}</a>
       <Icon name="chevron-right" size="xs" />
       {sub && (
         <>
@@ -167,23 +208,31 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
         <PageHeader title={title} leading={crumb} titleRef={headingRef} titleTabIndex={-1} help={sub?.help ?? PAGE_HELP_SCREENS[shown.id]} sticky={false}
           back={twoColumn && sub ? undefined : back} />
       </div>
-      <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         {twoColumn && (
-          <aside className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
-            <SettingsList user={user} current={shown.id} page={sub?.id} inPage={!!sub} compact />
+          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-4 lg:py-5" aria-label={t('Settings')} data-settings-pane>
+            <SettingsList user={user} current={shown.id} page={sub?.id} inPage={!!sub} compact
+              query={searchQuery} onQueryChange={onSearchChange} hits={rankedHits}
+              activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}
+              onEscapeEmpty={() => paneRef.current?.querySelector<HTMLElement>('[data-settings-link]')?.focus()} />
           </aside>
         )}
         {/* workspaces-settings-v2 D2: the Workspaces page's two panes need 56 rem; every other section keeps 45 (precision-settings D3). */}
-        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-10 ${wide ? 'lg:max-w-[59rem]' : 'lg:max-w-[48rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
-          <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
-            <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
-              lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : shown.description(user)} />
-            <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
-              {hasOverview && !sub
-                ? <SettingsOverviewPage section={shown} user={user} />
-                : <SettingsPageContent section={shown} page={sub} sole={sole} user={user} onLogout={onLogout} />}
-            </SettingsPendingGate>
-          </SettingsPageProvider>
+        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-16 lg:ps-8 ${wide ? 'lg:max-w-[60rem]' : 'lg:max-w-[49rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
+          {twoColumn && searchQuery.trim() ? (
+            <SettingsSearchResults user={user} query={searchQuery} hits={rankedHits} activeIndex={activeIndex}
+              onActiveIndexChange={setActiveIndex} onOpen={openRanked} onSuggest={onSearchChange} />
+          ) : (
+            <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
+              <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
+                lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : PAGE_LEADS[shown.id] ? t(PAGE_LEADS[shown.id]) : shown.description(user)} />
+              <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
+                {hasOverview && !sub
+                  ? <SettingsOverviewPage section={shown} user={user} />
+                  : <SettingsPageContent section={shown} page={sub} sole={sole} user={user} onLogout={onLogout} />}
+              </SettingsPendingGate>
+            </SettingsPageProvider>
+          )}
         </div>
       </div>
     </div>
@@ -197,15 +246,24 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
  * Kept here, in the lazy Settings chunk, not in the copy table the shell loads.
  */
 const PAGE_LEADS: Readonly<Record<string, string>> = {
+  // settings-features-section D3: the section's list line names features; its page says what a switch does.
+  features: msg('Optional features you can turn on or off. Turning one off keeps your data.'),
   'account/profile': msg('Who you are on this server, and how much of the method the app shows.'),
+  // Two sections (the assistant and the agent accounts), so the page leads with its own line.
+  'ai/apps': msg('Apps such as Claude or ChatGPT that use your tasks, and what they may do.'),
+  'ai/routines': msg('Routines that use an AI step, and what the assistant keeps about you to answer better.'),
+  'ai/agents': msg('An AI with its own account: it works in the projects you choose and takes the tasks you assign it.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
   'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),
   'capture/quick-add': msg('How quick add reads what you type, and where new tasks go.'),
   'people/users': msg('Accounts and pending invitations.'),
   'people/access-policies': msg('Rules for signing in and inviting people that apply to every account.'),
-  'integrations/assistant': msg('The assistant inside OpenTodo: its provider, your consent and what it may do.'),
+  'ai/assistant': msg('The assistant inside OpenTodo: its provider, your consent and what it may do.'),
+  'integrations/tokens': msg('Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.'),
   'server/backups': msg('Copies of the whole server, where they go, and how to restore one.'),
+  'appearance/layout': msg('The sidebar you navigate with, and how a task opens.'),
+  'server/defaults': msg('What every account starts with: the map provider and what a click on a task does.'),
 }
 
 /**
@@ -227,7 +285,7 @@ function SettingsPageHead({ title, showTitle, lead, scope }: { title: string; sh
         </p>
       )}
       {scope && (
-        <p className="mt-2 flex items-center gap-1.5 text-meta text-muted" data-settings-scope={scope}>
+        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-soft bg-surface px-2.5 py-0.5 text-meta text-muted" data-settings-scope={scope}>
           <Icon name={scope === 'server' ? 'users' : 'monitor'} size="xs" />
           {scope === 'server' ? t('Applies to everyone on this server') : t('This device only')}
         </p>
@@ -251,14 +309,56 @@ function SettingsOverviewPage({ section, user }: { section: SettingsSection; use
  * the groups as labelled lists, the free-software footer. `compact` is the column
  * beside a section page.
  */
-export function SettingsList({ user, current, page, inPage = false, compact = false }: { user: User; current?: SettingsSectionId; page?: string; inPage?: boolean; compact?: boolean }) {
+interface SettingsListProps {
+  user: User
+  current?: SettingsSectionId
+  page?: string
+  inPage?: boolean
+  compact?: boolean
+  query?: string
+  onQueryChange?: (q: string) => void
+  hits?: RankedSettingHit[]
+  activeIndex?: number
+  onActiveIndexChange?: (i: number) => void
+  onOpenResult?: (hit: RankedSettingHit) => void
+  onEscapeEmpty?: () => void
+}
+
+export function SettingsList({
+  user, current, page, inPage = false, compact = false,
+  query: controlledQuery, onQueryChange, hits: controlledHits,
+  activeIndex: controlledActive, onActiveIndexChange, onOpenResult, onEscapeEmpty,
+}: SettingsListProps) {
   // The About row's What's new dot (OpenSpec whats-new): one marker, read live.
   const newsDot = useNewsDot(useServerVersion())
+  const controlled = controlledQuery !== undefined && !!onQueryChange
+  const [localQuery, setLocalQuery] = useState('')
+  const [localActive, setLocalActive] = useState(0)
+  const query = controlled ? controlledQuery : localQuery
+  const setQuery = (next: string) => {
+    if (controlled) onQueryChange(next)
+    else { setLocalQuery(next); setLocalActive(0) }
+  }
+  const activeIndex = controlled ? (controlledActive ?? 0) : localActive
+  const setActiveIndex = (i: number) => {
+    if (controlled && onActiveIndexChange) onActiveIndexChange(i)
+    else setLocalActive(i)
+  }
+  const hits = useMemo(() => controlledHits ?? searchSettingsRanked(query, user), [controlledHits, query, user])
+  const open = (hit: RankedSettingHit) => {
+    if (onOpenResult) onOpenResult(hit)
+    else {
+      setQuery('')
+      openSetting(user, { section: hit.entry.section, page: hit.entry.page, anchor: hit.entry.anchor })
+    }
+  }
   return (
     <div className={compact ? 'space-y-4' : 'space-y-6'} data-settings-list>
       {/* The pane beside a page (precision-settings D2) keeps only search and the groups. */}
       {!compact && <ProfileCard user={user} />}
-      <SettingsSearch user={user} compact={compact} />
+      <SettingsSearch user={user} compact={compact} query={query} onQueryChange={setQuery}
+        hits={hits} activeIndex={activeIndex} onActiveIndexChange={setActiveIndex}
+        onOpen={open} onEscapeEmpty={onEscapeEmpty} showInlineResults={!controlled} />
       {!compact && <ConfigWarningsNotice user={user} />}
       <nav aria-label={t('Settings sections')} className={compact ? 'space-y-4' : 'space-y-6'}>
         {groupedSections(user).map(({ group, sections }) => (
@@ -310,7 +410,7 @@ function PanePages({ user, section, page }: { user: User; section: SettingsSecti
   const pages = visiblePages(user, section)
   if (pages.length === 0) return null
   return (
-    <ul className="mt-0.5 mb-1 space-y-0.5 ps-6" aria-label={section.label} data-settings-pane-pages={section.id}>
+    <ul className="mt-1 mb-1.5 ms-3.5 space-y-0.5 border-s border-soft ps-2.5" aria-label={section.label} data-settings-pane-pages={section.id}>
       {pages.map((p) => {
         const on = p.id === page
         return (
@@ -328,69 +428,122 @@ function PanePages({ user, section, page }: { user: User; section: SettingsSecti
   )
 }
 
-/** The search field (settings-navigation "Settings search"): rows under their section, Enter opens the first. */
-function SettingsSearch({ user, compact = false }: { user: User; compact?: boolean }) {
-  const [query, setQuery] = useState('')
-  const hits = useMemo(() => searchSettings(query, user), [query, user])
-  const listRef = useRef<HTMLUListElement>(null)
+/** The search field (settings-navigation "Settings search"): ranked results, keyboard navigation, empty-state suggestions. */
+function SettingsSearch({
+  user, compact = false, query, onQueryChange, hits, activeIndex, onActiveIndexChange, onOpen, onEscapeEmpty, showInlineResults,
+}: {
+  user: User
+  compact?: boolean
+  query: string
+  onQueryChange: (q: string) => void
+  hits: RankedSettingHit[]
+  activeIndex: number
+  onActiveIndexChange: (i: number) => void
+  onOpen: (hit: RankedSettingHit) => void
+  onEscapeEmpty?: () => void
+  showInlineResults: boolean
+}) {
   const inputRef = useRef<HTMLInputElement>(null)
   // `/` focuses the field from anywhere on a Settings page (precision-settings D2).
   useShortcutScope('view', { 'settings.search': () => inputRef.current?.focus() }, { view: 'settings' })
   const slash = keysOf('settings.search')
-  const open = (section: SettingsSectionId, entry?: { page?: string; anchor: string }) => {
-    setQuery('')
-    openSetting(user, { section, page: entry?.page, anchor: entry?.anchor })
-  }
-  const first = hits[0]
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!first) return
-    open(first.section.id, first.entries[0])
+    const target = hits[activeIndex] ?? hits[0]
+    if (target) onOpen(target)
   }
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (composing(e)) return
-    if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); listRef.current?.querySelector<HTMLElement>('a')?.focus() }
-    if (e.key === 'Escape' && query) { e.preventDefault(); setQuery('') }
+    if (e.key === 'ArrowDown' && hits.length) {
+      e.preventDefault()
+      onActiveIndexChange(Math.min(activeIndex + 1, hits.length - 1))
+    } else if (e.key === 'ArrowUp' && hits.length) {
+      e.preventDefault()
+      onActiveIndexChange(Math.max(activeIndex - 1, 0))
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      if (query) onQueryChange('')
+      else onEscapeEmpty?.()
+    }
   }
   return (
     <form role="search" onSubmit={submit} className="space-y-2" data-settings-search>
       <div className="relative">
         <span className="pointer-events-none absolute top-1/2 inset-s-2.5 -translate-y-1/2 text-faint"><Icon name="search" size="sm" /></span>
-        <Input ref={inputRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey}
+        <Input ref={inputRef} type="search" value={query} onChange={(e) => onQueryChange(e.target.value)} onKeyDown={onKey}
           placeholder={t('Search settings')} aria-label={t('Search settings')} autoComplete="off" aria-keyshortcuts={slash}
           className={compact ? 'min-h-8 py-1 pe-8 ps-8 text-body' : 'ps-8'} />
         {!query && slash && <Kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 inset-e-2 -translate-y-1/2" k={slash} only />}
       </div>
-      {query.trim() && (
-        <ul ref={listRef} className="rounded-card border border-default bg-surface p-1 shadow-1" aria-label={t('Matching settings')} data-settings-results>{/* surface-lint-allow: search results, not a section */}
-          {hits.length === 0 && <li className="px-2 py-2 text-meta text-muted">{t('No setting matches “{trim}”.', { trim: query.trim() })}</li>}
-          {hits.map((h: SettingsHit) => (
-            <li key={h.section.id}>
-              <ResultLink section={h.section} onOpen={() => open(h.section.id)} />
-              {h.entries.map((en) => (
-                <a key={en.anchor + en.label} href={routePath(entryRoute(user, en))} data-settings-result={`${h.section.id}:${en.anchor}`}
-                  className="flex min-h-9 items-center gap-2 rounded-control px-2 py-1 ps-7 text-body hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus dark:hover:bg-raised"
-                  onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); open(h.section.id, en) }}>
-                  {cardIcon(en.anchor) ? <Icon name={cardIcon(en.anchor) as IconName} size="xs" className="-ms-5 text-muted" /> : null}
-                  <span className="min-w-0 flex-1 truncate">{en.label}</span>
-                  <span className="truncate text-meta text-muted">{en.description}</span>
-                </a>
-              ))}
-            </li>
-          ))}
-        </ul>
+      {showInlineResults && query.trim() && (
+        <SettingsSearchResults user={user} query={query} hits={hits} activeIndex={activeIndex}
+          onActiveIndexChange={onActiveIndexChange} onOpen={onOpen} onSuggest={onQueryChange} />
       )}
     </form>
   )
 }
 
-function ResultLink({ section, onOpen }: { section: SettingsSection; onOpen: () => void }) {
+/** Full-width ranked search results and empty-state suggestions (settings-navigation "Settings search"). */
+function SettingsSearchResults({
+  user, query, hits, activeIndex, onActiveIndexChange, onOpen, onSuggest,
+}: {
+  user: User
+  query: string
+  hits: RankedSettingHit[]
+  activeIndex: number
+  onActiveIndexChange: (i: number) => void
+  onOpen: (hit: RankedSettingHit) => void
+  onSuggest: (q: string) => void
+}) {
+  const trimmed = query.trim()
+  if (hits.length === 0) {
+    return (
+      <div className="space-y-3 py-2" data-settings-results>
+        <p className="text-body text-muted">{t('No setting matches “{trim}”.', { trim: trimmed })}</p>
+        <div className="flex flex-wrap gap-2" data-settings-suggestions>
+          {SETTINGS_SEARCH_SUGGESTIONS.map((s) => {
+            const label = t(s)
+            return (
+              <button key={s} type="button" data-settings-suggestion={s}
+                className="rounded-control border border-default bg-surface px-2.5 py-1 text-meta text-default hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
+                onClick={() => onSuggest(label)}>
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
   return (
-    <a href={routePath({ view: 'settings', section: section.id })} data-settings-result={section.id}
-      className="flex min-h-9 items-center gap-2 rounded-control px-2 py-1 text-body font-medium hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus dark:hover:bg-raised"
-      onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onOpen() }}>
-      <span className="text-muted"><Icon name={section.icon} /></span>{section.label}
-    </a>
+    <ul className="divide-y divide-(--ot-border)" aria-label={t('Matching settings')} data-settings-results>
+      {hits.map((hit, i) => {
+        const en = hit.entry
+        const active = i === activeIndex
+        const icon = cardIcon(en.anchor)
+        return (
+          <li key={`${en.section}:${en.cardId}:${en.rowKey ?? 'card'}`}>
+            <a href={routePath(entryRoute(user, en))}
+              data-settings-result={`${en.section}:${en.anchor}`}
+              data-settings-result-index={i}
+              data-active={active ? 'true' : undefined}
+              aria-current={active ? 'true' : undefined}
+              className={`flex min-h-11 items-start gap-3 rounded-control px-3 py-2.5 text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${active ? 'bg-selected' : 'hover:bg-hover'}`}
+              onMouseEnter={() => onActiveIndexChange(i)}
+              onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onOpen(hit) }}>
+              {icon ? <span className="mt-0.5 text-muted"><Icon name={icon as IconName} size="sm" /></span> : null}
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="font-medium text-strong">{en.label}</span>
+                  <span className="text-meta text-muted">{hit.path}</span>
+                </span>
+                {en.description && <span className="mt-0.5 block text-meta text-muted">{en.description}</span>}
+              </span>
+            </a>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

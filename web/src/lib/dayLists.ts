@@ -8,16 +8,24 @@ import { compareByPosition, compareDueThenPriority } from './ordering'
 import type { Project, Task } from './types'
 import { inToday, inUpcoming, overdueInToday, upcomingDate } from './views'
 
+/** The ids of the archived projects, whose tasks the cross-project views leave out. */
+export function archivedIds(projects: readonly Pick<Project, 'id' | 'archived'>[]): ReadonlySet<string> {
+  return new Set(projects.filter((p) => p.archived).map((p) => p.id))
+}
+
 /**
- * The tasks the cross-project views consider: tasks of archived projects stay
- * out, except in the archived project's own list (`keepProject`), and graduated
- * habits stay out of every list (habits-home D7).
+ * Whether the lists show `task`: a graduated habit is in no list (habits-home D7), and
+ * a task of an archived project is only in that project's own list (`keepProject`).
+ * The sidebar counts and the app badge count by the same rule, so they match the lists.
  */
+export function listed(task: Pick<Task, 'project_id' | 'habit_graduated_at'>, archived?: ReadonlySet<string>, keepProject?: string): boolean {
+  return task.habit_graduated_at == null && (!task.project_id || !archived?.has(task.project_id) || task.project_id === keepProject)
+}
+
+/** The tasks the cross-project views consider: the ones `listed` keeps. */
 export function withoutArchived(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], keepProject?: string): Task[] {
-  const hidden = new Set(projects.filter((p) => p.archived).map((p) => p.id))
-  // A graduated habit is in no list (habits-home D7) whatever its project.
-  if (hidden.size === 0) return tasks.some((t) => t.habit_graduated_at != null) ? tasks.filter((t) => t.habit_graduated_at == null) : [...tasks]
-  return tasks.filter((t) => t.habit_graduated_at == null && (!t.project_id || !hidden.has(t.project_id) || t.project_id === keepProject))
+  const archived = archivedIds(projects)
+  return tasks.filter((t) => listed(t, archived, keepProject))
 }
 
 /**
@@ -82,8 +90,9 @@ export function partRank(task: Pick<Task, 'evening' | 'day_part' | 'due'>): numb
  * Due date order with the part of the day (day-parts "Part of the day in the due order"):
  * the date, then the part, then the time and the usual tie-breaks. `desc` reverses the
  * date, part and time, as Due date descending does, and keeps the tie-breaks ascending.
+ * `slotStart` gives a task without a time its calendar slot's start (slot-list-order D2).
  */
-export function compareDueWithParts(desc = false): (a: Task, b: Task) => number {
+export function compareDueWithParts(desc = false, slotStart?: (task: Task) => string | null): (a: Task, b: Task) => number {
   const sign = desc ? -1 : 1
   // Each row's date, part and time, worked out once per sort.
   const keys = new WeakMap<Task, { date: string | null; part: number; time: string }>()
@@ -93,7 +102,9 @@ export function compareDueWithParts(desc = false): (a: Task, b: Task) => number 
       const due = task.due ? localDueOf(task.due) : null
       const time = due?.time
       const own = dayPartOf(task)
-      key = { date: due?.date ?? null, part: PART_RANK[own ?? (time ? partOfTime(time) : 'none')], time: time ?? '99:99' }
+      // A slotted task keeps the part of its own fields and sorts at its slot's start within it (slot-list-order D2).
+      const slotted = due && !time ? slotStart?.(task) : null
+      key = { date: due?.date ?? null, part: PART_RANK[own ?? (time ? partOfTime(time) : 'none')], time: time ?? slotted ?? '99:99' }
       keys.set(task, key)
     }
     return key

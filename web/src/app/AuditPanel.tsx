@@ -52,6 +52,7 @@ export function AuditPanel() {
   const [confirmErase, setConfirmErase] = useState(false)
   const [ipError, setIpError] = useState<string | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [keepOpen, setKeepOpen] = useState(false)
   const exportLink = useRef<HTMLAnchorElement>(null)
 
   const fail = useCallback((err: unknown) => {
@@ -163,6 +164,22 @@ export function AuditPanel() {
   const exportHref = auditExportUrl(applied)
   return (
     <>
+      {!offline && settings && (
+        <div className="space-y-3">
+          <Button variant="ghost" size="sm" icon="settings" aria-expanded={keepOpen} aria-controls="audit-keep"
+            onClick={() => setKeepOpen(!keepOpen)} data-audit-keep-toggle>{cardCopy('audit-settings').title}</Button>
+          {keepOpen && (
+            <div id="audit-keep">
+              <SettingsSection {...cardCopy('audit-settings')} testId="audit-settings">
+                <RetentionRow days={settings.retentionDays} onSave={(retentionDays) => saveSettings({ retentionDays })} />
+                <SettingRow label={rowCopy('audit', 'addresses').label}
+                  description={ipError ? <ErrorText inline size="inherit" data-audit-ip-error>{ipError}</ErrorText> : rowCopy('audit', 'addresses').description}
+                  control={<Switch checked={settings.logIp} onChange={toggleAddresses} label={t('Record client addresses (IP)')} hideLabel />} />
+              </SettingsSection>
+            </div>
+          )}
+        </div>
+      )}
       <SettingsSection {...cardCopy('audit')} testId="audit-panel">
         {offline ? (
           <NeedsConnection what={t('audit log')} />
@@ -188,14 +205,6 @@ export function AuditPanel() {
           </div>
         )}
       </SettingsSection>
-      {!offline && settings && (
-        <SettingsSection {...cardCopy('audit-settings')} testId="audit-settings">
-          <RetentionRow days={settings.retentionDays} onSave={(retentionDays) => saveSettings({ retentionDays })} />
-          <SettingRow label={rowCopy('audit', 'addresses').label}
-            description={ipError ? <ErrorText inline size="inherit" data-audit-ip-error>{ipError}</ErrorText> : rowCopy('audit', 'addresses').description}
-            control={<Switch checked={settings.logIp} onChange={toggleAddresses} label={t('Record client addresses (IP)')} hideLabel />} />
-        </SettingsSection>
-      )}
       {confirmErase && (
         <ConfirmDialog
           title={t('Turn off address logging?')}
@@ -313,7 +322,8 @@ export function AuditTable({ status, events, onKeyDown }: { status: LogStatus; e
   if (status === 'offline') return <NeedsConnection what={t('audit log')} />
   const now = Date.now()
   return (
-    <div className="rounded-control border border-default focus-visible:outline-2 focus-visible:outline-focus"
+    // The log scrolls in its own region, so the page stays under a screen and a half (settings-calm D4).
+    <div className="max-h-[60vh] overflow-y-auto rounded-control border border-default focus-visible:outline-2 focus-visible:outline-focus"
       tabIndex={0} onKeyDown={onKeyDown} role="region" aria-label={t('Audit events (press e to export)')}>
       <ul className="divide-y divide-(--ot-border)" data-audit-list>
         {events.map((ev) => {

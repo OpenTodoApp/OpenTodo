@@ -1,0 +1,1 @@
+- **Selected text shows on the docs site.** The selection colour was a faint tint of the page and could hardly be seen, for example when copying a compose example ([#2659](https://github.com/OpenTodoApp/OpenTodo/issues/2659)).

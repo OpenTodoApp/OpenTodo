@@ -194,6 +194,19 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
   )
 }
 
+/** From this height a task block shows its time line under the title. */
+export const BLOCK_TIME_LINE_FROM = 30
+
+/**
+ * Title lines a task block of `height` px holds: after its 4 px of padding and the
+ * time line when it has one, at the title's line height (text-meta, 18 px). Counted
+ * at 16 px a long title took more room than it was given and pushed the time line
+ * out of the block while it was extended (GitHub issue 2753).
+ */
+export function blockTitleLines(height: number): number {
+  return Math.max(1, Math.floor((height - 4 - (height >= BLOCK_TIME_LINE_FROM ? 16 : 0)) / 18))
+}
+
 /** The re-plan preview on a day (replan-the-day D4): ghosts at the new places, the originals faint. */
 export interface ReplanGhosts {
   ghosts: (Preview & { hue?: string })[]
@@ -353,8 +366,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
   // At least one title line tall; the layout gives such blocks their own lane (issue 526).
   const height = Math.max(MIN_BLOCK_MINUTES * PX_PER_MIN, (b.end - b.start) * PX_PER_MIN)
   const ghost = dragging ? 'opacity-40' : '' // tone-lint-allow: the dragged block's ghost
-  // Title lines the block holds: 16 px each, after its padding and, from 30 px, the time line.
-  const lines = Math.max(1, Math.floor((height - 4 - (height >= 30 ? 16 : 0)) / 16))
+  const lines = blockTitleLines(height)
   return (
     <div data-drag-id="calendar-block"
       data-cal-id={b.id}
@@ -393,7 +405,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
         {task.deadline === date && !task.completed_at && <DeadlineDiamond past={past} className="mt-1" />}
         {b.overlap && <span data-overlap-marker className="shrink-0 text-warning" aria-hidden>⧉</span>}
       </div>
-      {height >= 30 && (
+      {height >= BLOCK_TIME_LINE_FROM && (
         <div aria-hidden dir="ltr" className="truncate text-hint tabular-nums rtl:text-end">
           <span className="tabular-nums">{formatTime(block.start)}–{formatTime(block.end === DAY_MINUTES ? DAY_MINUTES - 1 : block.end)}</span>
           {block.estimated && <span className="ms-1">{formatMinutes(task.estimate_minutes!)}</span>}

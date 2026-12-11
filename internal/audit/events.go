@@ -51,6 +51,13 @@ const (
 	IssueConnectionCreatedName Name = "issue_connection.created"
 	IssueConnectionUpdatedName Name = "issue_connection.updated"
 	IssueConnectionDeletedName Name = "issue_connection.deleted"
+	// A2A delegation connections (OpenSpec change a2a-dispatch): per agent account;
+	// never the card, the endpoint, the credential or any task text.
+	AgentConnectionCreatedName Name = "agent_connection.created"
+	AgentConnectionUpdatedName Name = "agent_connection.updated"
+	AgentConnectionDeletedName Name = "agent_connection.deleted"
+	// AgentDelegationClosedName: a task delegated to an agent account ended (a2a-dispatch).
+	AgentDelegationClosedName Name = "agent_delegation.closed"
 	// Calendar sync connections (OpenSpec change calendar-two-way): never the
 	// server address, username, password, token or a calendar's name.
 	CalendarConnectionCreatedName Name = "calendar_connection.created"
@@ -91,14 +98,17 @@ const (
 	// Task pages (OpenSpec `task-pages`).
 	TaskPagePublishedName Name = "task_page.published"
 	TaskPageRevokedName   Name = "task_page.revoked"
-	RoleChangedName       Name = "role.changed"
-	SettingsChangedName   Name = "settings.changed"
-	IdentityLinkedName    Name = "identity.linked"
-	IdentityUnlinkedName  Name = "identity.unlinked"
-	ExportRequestedName   Name = "export.requested"
-	AuditExportedName     Name = "audit.exported"
-	BackupCreatedName     Name = "backup.created"
-	BackupRestoredName    Name = "backup.restored"
+	// Request form links (OpenSpec change desk-forms).
+	FormLinkCreatedName  Name = "form_link.created"
+	FormLinkRevokedName  Name = "form_link.revoked"
+	RoleChangedName      Name = "role.changed"
+	SettingsChangedName  Name = "settings.changed"
+	IdentityLinkedName   Name = "identity.linked"
+	IdentityUnlinkedName Name = "identity.unlinked"
+	ExportRequestedName  Name = "export.requested"
+	AuditExportedName    Name = "audit.exported"
+	BackupCreatedName    Name = "backup.created"
+	BackupRestoredName   Name = "backup.restored"
 	// Web restore (backup-restore-web).
 	BackupRestoreRequestedName  Name = "backup.restore_requested"
 	BackupRestoreFailedName     Name = "backup.restore_failed"
@@ -158,6 +168,12 @@ const (
 	MemberInvitationAcceptedName  Name = "member_invitation.accepted"
 	MemberInvitationDeclinedName  Name = "member_invitation.declined"
 	MemberInvitationCancelledName Name = "member_invitation.cancelled"
+	// Agent accounts (OpenSpec change agent-accounts): ids only.
+	AgentCreatedName     Name = "agent.created"
+	AgentRenamedName     Name = "agent.renamed"
+	AgentDisabledName    Name = "agent.disabled"
+	AgentReactivatedName Name = "agent.reactivated"
+	AgentDeletedName     Name = "agent.deleted"
 )
 
 // Names lists the whole catalogue in a stable order (used by the API docs, the
@@ -171,6 +187,7 @@ var Names = []Name{
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
+	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
 	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName,
 	MCPOAuthClientCreatedName, MCPOAuthClientDeletedName, MCPOAuthGrantedName, MCPOAuthRevokedName, MCPOAuthRefreshReusedName, MCPOAuthDisconnectedName,
 	NotificationChannelCreatedName, NotificationChannelUpdatedName, NotificationChannelDeletedName,
@@ -179,6 +196,7 @@ var Names = []Name{
 	PublicLinkCreatedName, PublicLinkRevokedName,
 	ProjectAgentAccessName,
 	TaskPagePublishedName, TaskPageRevokedName,
+	FormLinkCreatedName, FormLinkRevokedName,
 	RoleChangedName, SettingsChangedName,
 	IdentityLinkedName, IdentityUnlinkedName,
 	ExportRequestedName, AuditExportedName,
@@ -199,6 +217,7 @@ var Names = []Name{
 	ProjectGrantAddedName, ProjectGrantChangedName, ProjectGrantRemovedName,
 	WorkspaceInviteCreatedName, WorkspaceInviteAcceptedName, WorkspaceInviteRevokedName,
 	MemberInvitationCreatedName, MemberInvitationAcceptedName, MemberInvitationDeclinedName, MemberInvitationCancelledName,
+	AgentCreatedName, AgentRenamedName, AgentDisabledName, AgentReactivatedName, AgentDeletedName,
 }
 
 // PersonalNames are the events a user sees about themselves in
@@ -212,6 +231,7 @@ var PersonalNames = []Name{
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
+	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
 	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName,
 	NotificationChannelCreatedName, NotificationChannelUpdatedName, NotificationChannelDeletedName,
 	MCPOAuthDisconnectedName,
@@ -275,6 +295,8 @@ var allowedDetailKeys = map[string]bool{
 	"to":                true, // new value of a setting or role
 	"provider":          true, // identity provider name, or github | gitlab for an issue connection
 	"connection_id":     true, // id of an issue or calendar connection (never its host, username or secret)
+	"delegation_id":     true, // id of an A2A delegation (its message id; never the task text)
+	"state":             true, // end state of an A2A delegation, or a reason code
 	"event_action":      true, // updated | deleted | undone, for an event of a connected calendar (calendar-event-edits)
 	// OAuth clients (mcp-oauth): the client's id, never its secret or a token it
 	// was given, and never a client name it chose for itself.
@@ -292,6 +314,10 @@ var allowedDetailKeys = map[string]bool{
 	"public_link_id":          true, // id of a public link (never its secret)
 	"link_rights":             true, // view | tick; view | reply | tick for a task page
 	"task_page_id":            true, // id of a task page (never its secret, label or share key)
+	// A request form's link and its form (desk-forms): ids only, never the
+	// secret, the form's name or its fields. Not "form_id", an op field name.
+	"form_link_id": true,
+	"link_form_id": true,
 	// The project whose "Keep away from AI assistants" switch changed (never its name).
 	"access_project_id": true,
 	// Sign out everywhere (route-authorization-policy): how much it ended.
@@ -503,6 +529,29 @@ func IssueConnectionDeleted(userID, connID, provider string) Event {
 	return ev(IssueConnectionDeletedName, Success, userID, "", "connection_id", connID, "provider", provider)
 }
 
+// AgentConnectionCreated records an owner connecting an agent account to an A2A agent.
+func AgentConnectionCreated(userID, agentID string) Event {
+	return ev(AgentConnectionCreatedName, Success, userID, "", "connection_id", agentID)
+}
+
+// AgentConnectionUpdated records a change of an agent account's A2A connection: setting
+// names what changed ("card", "token").
+func AgentConnectionUpdated(userID, agentID, setting string) Event {
+	return ev(AgentConnectionUpdatedName, Success, userID, "", "connection_id", agentID, "setting", setting)
+}
+
+// AgentDelegationClosed records a task delegated to an agent account ending: the state it
+// ended in (completed, failed, canceled, ...) or a reason code. The task's title and
+// description never reach the log.
+func AgentDelegationClosed(agentID, delegationID, state string) Event {
+	return ev(AgentDelegationClosedName, Success, agentID, "", "delegation_id", delegationID, "state", state)
+}
+
+// AgentConnectionDeleted records an owner removing an agent account's A2A connection.
+func AgentConnectionDeleted(userID, agentID string) Event {
+	return ev(AgentConnectionDeletedName, Success, userID, "", "connection_id", agentID)
+}
+
 // ---- calendar sync connections ----
 
 // CalendarConnectionCreated records a new calendar connection: its id and
@@ -646,6 +695,13 @@ func ProjectAgentAccess(actorID, projectID, from, to string) Event {
 // RoleChanged records actor changing target's role.
 func RoleChanged(actorID, targetID, from, to string) Event {
 	return ev(RoleChangedName, Success, actorID, targetID, "from", from, "to", to)
+}
+
+// ProjectRoleChanged is RoleChanged for a membership of one project: from and
+// to are project role labels ("project.editor", "none"), and the project is
+// named, since one change can reach a project and its sub-projects.
+func ProjectRoleChanged(actorID, targetID, projectID, from, to string) Event {
+	return ev(RoleChangedName, Success, actorID, targetID, "shared_project_id", projectID, "from", from, "to", to)
 }
 
 // SettingsChanged records a server setting change. Values must be setting values
@@ -793,6 +849,20 @@ func TaskPagePublished(actorID, pageID, rights string) Event {
 // TaskPageRevoked records a task page being revoked (or replaced by a new one).
 func TaskPageRevoked(actorID, pageID string) Event {
 	return ev(TaskPageRevokedName, Success, actorID, "", "task_page_id", pageID)
+}
+
+// ---- request form links (desk-forms) ----
+
+// FormLinkCreated records a request form's link being created; never the
+// secret, the form's name or its fields.
+func FormLinkCreated(actorID, linkID, formID, projectID string) Event {
+	return ev(FormLinkCreatedName, Success, actorID, "", "form_link_id", linkID, "link_form_id", formID, "shared_project_id", projectID)
+}
+
+// FormLinkRevoked records a request form's link being revoked, by hand or by
+// the link that replaces it.
+func FormLinkRevoked(actorID, linkID, formID, projectID string) Event {
+	return ev(FormLinkRevokedName, Success, actorID, "", "form_link_id", linkID, "link_form_id", formID, "shared_project_id", projectID)
 }
 
 // ---- profile (settings-refresh D10) ----
@@ -952,4 +1022,29 @@ func MemberInvitationDeclined(inviteeID, inviterID, id, kind, targetID, role str
 // invitation; the invitee, if any, is the target.
 func MemberInvitationCancelled(actorID, inviteeID, id, kind, targetID, role string) Event {
 	return ev(MemberInvitationCancelledName, Success, actorID, inviteeID, memberInvitationDetails(id, kind, targetID, role)...)
+}
+
+// AgentCreated records a human owner creating an agent account.
+func AgentCreated(ownerID, agentID string) Event {
+	return ev(AgentCreatedName, Success, ownerID, agentID)
+}
+
+// AgentRenamed records a human owner renaming an agent account.
+func AgentRenamed(ownerID, agentID string) Event {
+	return ev(AgentRenamedName, Success, ownerID, agentID)
+}
+
+// AgentDisabled records a human owner disabling an agent account.
+func AgentDisabled(ownerID, agentID string) Event {
+	return ev(AgentDisabledName, Success, ownerID, agentID)
+}
+
+// AgentReactivated records a human owner reactivating an agent account.
+func AgentReactivated(ownerID, agentID string) Event {
+	return ev(AgentReactivatedName, Success, ownerID, agentID)
+}
+
+// AgentDeleted records a human owner deleting an agent account.
+func AgentDeleted(ownerID, agentID string) Event {
+	return ev(AgentDeletedName, Success, ownerID, agentID)
 }

@@ -516,15 +516,15 @@ The Favourites group of the Tasks space SHALL list the user's pinned projects, l
 - **THEN** the Tasks space's Favourites group does not list it, the Notes space's Pinned group shows "Home Wi-Fi" after sync, and the favourites list still holds the note for other clients
 
 ### Requirement: Sidebar header row
-The top of the sidebar SHALL be one header row holding the workspace control on the left (the current workspace's picture and name, see "Workspace picture") and the search and commands button on the right. The instance's mark and name SHALL be in the brand line at the sidebar's end, not in the header (see "Brand line in the sidebar footer"). The header row SHALL keep its left part a slot holding the workspace control, while the search button and everything below the row stay unchanged. On the icon rail the row SHALL show the workspace's picture alone, centred, with the workspace's name as its tooltip and accessible name. The workspace's name SHALL be set in the interface typeface at the body size with the strong text tone. The header row SHALL be rendered from local data only and SHALL look the same offline.
+The top of the sidebar SHALL be one header row holding the workspace control on the left (the current workspace's picture and name, see "Workspace picture"), then the search and commands button, then, in the Tasks space, the Add task button at the row's end (see "Add task in the sidebar"). The instance's mark and name SHALL be in the brand line at the sidebar's end, not in the header (see "Brand line in the sidebar footer"). The header row SHALL keep its left part a slot holding the workspace control, while its buttons and everything below the row stay unchanged. On the icon rail the row SHALL show the workspace's picture alone, centred, with the workspace's name as its tooltip and accessible name, and SHALL be followed at the top of the rail by Search and Add task (in the Tasks space), in that order, each as its mark alone with its name in the tooltip. The workspace's name SHALL be set in the interface typeface at the body size with the strong text tone. The header row SHALL be rendered from local data only and SHALL look the same offline.
 
 #### Scenario: Header at rest
 - **WHEN** a user opens the app on a 1280×800 screen in light and in dark
-- **THEN** the sidebar starts with the workspace's 20 px picture, its name and the search button in one row of 40 px or less, and no tick-in-a-square image and no app mark is in the header
+- **THEN** the sidebar starts with the workspace's 20 px picture, its name, the search button and the Add task button in one row of 40 px or less, and no tick-in-a-square image and no app mark is in the header
 
 #### Scenario: Icon rail
 - **WHEN** the user collapses the sidebar with `[`
-- **THEN** the header row shows the workspace's picture alone, hovering or focusing it reads the workspace's name, and the search button moves to the footer as before
+- **THEN** the top of the rail shows the workspace's picture, then Search, then Add task; hovering or focusing the picture reads the workspace's name, and the footer holds no Search button
 
 #### Scenario: Branded header
 - **WHEN** the owner set a logo and the name "Acme Tasks"
@@ -532,7 +532,15 @@ The top of the sidebar SHALL be one header row holding the workspace control on 
 
 #### Scenario: Replaceable left part
 - **WHEN** the workspace control renders in the header's left part
-- **THEN** the search button keeps its place and shortcut, the primary destinations start at the same vertical position, and the sidebar's tests for the destinations, groups and footer pass unchanged
+- **THEN** the Add task and search buttons keep their place and shortcuts, the primary destinations start at the same vertical position, and the sidebar's tests for the destinations, groups and footer pass unchanged
+
+#### Scenario: A long workspace name
+- **WHEN** the workspace is named "Household and garden projects 2027" in the 256 px sidebar
+- **THEN** the name ends with an ellipsis before the search button, the full name is the control's tooltip, and both buttons keep their size
+
+#### Scenario: Notes space
+- **WHEN** the Notes space is shown
+- **THEN** the header row holds the workspace control and Search only, and Search stays where it is in the Tasks space
 
 ### Requirement: Sidebar tones
 Sidebar rows SHALL use three tones. An inactive row and its icon SHALL use the quiet text tone (the step below `muted` in the tone scale); while hovered or focused the row SHALL raise its label and icon to the default text tone over the sunken surface; the active row SHALL be a pill on the neutral selected surface with the strong text tone, its icon in the same tone and its count in the muted tone (precision-shell D5: colour is kept for state). Group headers SHALL use the quiet tone at the hint size, uppercase. Counts SHALL use the quiet tone and tabular figures. Every tone on every sidebar surface SHALL meet 4.5:1 for text and 3:1 for icons, measured by the token contrast test in both themes, on the sidebar surface and the selected surface. The tones are tokens, so a theme or accent change switches them without a reload.
@@ -831,15 +839,23 @@ The sidebar SHALL end with one quiet line under the footer row: the instance's m
 - **THEN** "Offline" takes the line's place at the same height while offline, and the mark and "OpenTodo 0.22.0" return once the sync lands
 
 ### Requirement: Sidebar spaces
-The sidebar SHALL have two spaces, Tasks and Notes, chosen with a two-option control under the workspace control, which is not a destination and does not count against the six primary destinations. In the Tasks space the sidebar SHALL be as "Sidebar structure" describes. In the Notes space the primary destinations and the groups SHALL be replaced by **All notes** (opening `/notes`), a **Pinned** group listing the user's pinned standalone notes of the current workspace in the favourites order, and a **Recent** group listing the five most recently changed standalone notes that are not pinned; each note row SHALL show the note icon and the title ("Untitled note" when empty) and open the note. The workspace control, search, the schedule and the footer SHALL be the same in both spaces. Choosing a space SHALL open its home (Tasks: the device's start view; Notes: `/notes`); choosing the space already shown SHALL do nothing. The space SHALL be kept on the device only, never synced; when storage is unavailable it SHALL hold for the visit. Opening the Notes page or a note, by any means, SHALL show the Notes space; opening a task, a project, a label, a view or any other task screen SHALL show the Tasks space; Settings, Help, Import, the theme editor, the Assistant page and the Trash SHALL keep the space as it was. In the icon rail the control SHALL be two icons named in their tooltips; in the phone drawer it SHALL be at the top, under the workspace control; the phone tab bar SHALL be the same in both spaces. The Notes space reads local data only, so it works offline, and its rows follow pins, renames and new notes from other devices after sync.
+The sidebar SHALL have up to three spaces, Tasks, Notes and Habits, in that order, each shown only while its feature is on (Tasks always), chosen with the space switch under the workspace control, which is not a destination and does not count against the six primary destinations; with fewer than two spaces on, the switch SHALL NOT be shown. In the Tasks space the sidebar SHALL be as "Sidebar structure" describes. In the Notes space the primary destinations and the groups SHALL be replaced by **All notes** (opening `/notes`), a **Pinned** group listing the user's pinned standalone notes of the current workspace in the favourites order, and a **Recent** group listing the five most recently changed standalone notes that are not pinned; each note row SHALL show the note icon and the title ("Untitled note" when empty) and open the note. In the Habits space they SHALL be replaced by **Habits** (opening `/habits`), one group per part of the day that has an open habit (Morning, Afternoon, This Evening, then Any time), and a folded **Graduated** group when a habit has graduated; each habit row SHALL show the habit's colour, its title on one line and a mark for today's check-in (done, or due today, or nothing when today has no occurrence), and SHALL open the habit's page. The workspace control, search, the schedule and the footer SHALL be the same in every space. Choosing a space SHALL open its home (Tasks: the device's start view; Notes: `/notes`; Habits: `/habits`); choosing the space already shown SHALL do nothing. The space SHALL be kept on the device only, never synced; when storage is unavailable it SHALL hold for the visit, and a stored space that is off SHALL read as Tasks. Opening the Notes page or a note, by any means, SHALL show the Notes space; opening the Habits screen or a habit's page SHALL show the Habits space; opening a task, a project, a label, a view or any other task screen SHALL show the Tasks space; Settings, Help, Import, the theme editor, the Assistant page and the Trash SHALL keep the space as it was. In the icon rail the switch SHALL be one icon per space, stacked and named in their tooltips; in the phone drawer it SHALL be at the top, under the workspace control; the phone tab bar SHALL be the same in every space. Every space reads local data only, so it works offline, and its rows follow pins, renames, new notes, new habits and check-ins from other devices after sync.
 
 #### Scenario: Switch to Notes
-- **WHEN** the user in Today selects Notes in the sidebar's control
+- **WHEN** the user in Today selects Notes in the sidebar's switch
 - **THEN** the Notes page opens, the sidebar shows All notes, Pinned and Recent instead of the task destinations and projects, and the workspace control and footer stay where they were
 
 #### Scenario: Back to Tasks
 - **WHEN** the user whose start view is Today selects Tasks while a note is open
 - **THEN** Today opens and the sidebar shows the task destinations and groups as before
+
+#### Scenario: Switch to Habits
+- **WHEN** the user has "Run" (Morning, done today), "Read" (This Evening, due today) and a graduated "Floss", and selects Habits in the switch
+- **THEN** the Habits screen opens, and the sidebar shows Habits, a Morning group with Run marked done, a This Evening group with Read marked due, and a folded Graduated group with Floss
+
+#### Scenario: A habit from the sidebar
+- **WHEN** the user in the Habits space selects Read in the sidebar
+- **THEN** Read's habit page opens and the Habits space stays shown
 
 #### Scenario: A link to a task
 - **WHEN** the user in the Notes space follows a link in a note to a task
@@ -849,25 +865,37 @@ The sidebar SHALL have two spaces, Tasks and Notes, chosen with a two-option con
 - **WHEN** the user in the Tasks space opens a note from the search and command palette
 - **THEN** the note opens and the sidebar shows the Notes space
 
+#### Scenario: A habit in a task list
+- **WHEN** the user in the Tasks space checks in a habit from Today's habits strip
+- **THEN** the sidebar still shows the Tasks space
+
 #### Scenario: Settings keeps the space
-- **WHEN** the user in the Notes space opens Settings
-- **THEN** the sidebar still shows the Notes space
+- **WHEN** the user in the Habits space opens Settings
+- **THEN** the sidebar still shows the Habits space
 
 #### Scenario: Remembered on the device
 - **WHEN** the user leaves the app in the Notes space on a laptop and reloads it at `/settings`
 - **THEN** the sidebar shows the Notes space on the laptop, and the user's phone keeps its own space
 
+#### Scenario: A stored space that is off
+- **WHEN** the device stored the Habits space and the user then turned Habits off
+- **THEN** the sidebar shows the Tasks space and the switch has no Habits option
+
 #### Scenario: Pinned and recent
 - **WHEN** the user has pinned "Wi-Fi" and "Packing list" and edited "Trip" a minute ago
 - **THEN** the Notes space lists "Wi-Fi" and "Packing list" under Pinned in the pinned order and "Trip" first under Recent, and a pin made on another device appears after sync
 
+#### Scenario: A check-in on another device
+- **WHEN** the user checks in Read on the phone while the laptop shows the Habits space
+- **THEN** Read's row on the laptop shows the done mark after sync
+
 #### Scenario: Phone drawer
 - **WHEN** the user on a 390 px phone opens the drawer
-- **THEN** the control is at the top of the drawer under the workspace control, and the tab bar below the page reads Inbox, Today, Upcoming and Search in both spaces
+- **THEN** the switch is at the top of the drawer under the workspace control, and the tab bar below the page reads Inbox, Today, Upcoming and Search in every space
 
 #### Scenario: Offline
-- **WHEN** the device is offline and the user switches to Notes
-- **THEN** the Notes space and the Notes page show from local data with no request
+- **WHEN** the device is offline and the user switches to Notes, then to Habits
+- **THEN** each space and its home show from local data with no request
 
 ### Requirement: Edge swipe goes back or opens the phone menu
 On a phone, a touch that starts within 20 pixels of the left edge and moves right past the reveal distance of the row swipes (64 pixels), or flicks right, SHALL go back exactly as the bar's Back does when the page has one (a task, a note, a nested page), and SHALL otherwise open the closed menu drawer, unless a dialog is open. A swipe that turns into a scroll or moves left SHALL do nothing, a mouse SHALL never start it, and a task or note row SHALL never take a press that starts in that strip. The iOS shell SHALL not offer the web view's history back gesture. The installed web app on an iPhone or iPad (Safari's standalone mode) SHALL not watch the edge, so the system's own back swipe is the only edge gesture there. The gesture changes nothing stored, works offline and has nothing to converge.
@@ -1143,7 +1171,7 @@ Below 768 px, while the app does not yet know the account, the loading skeleton 
 - **THEN** the skeleton shows rows and no bar or tab bar
 
 ### Requirement: Destinations of features that are off
-The sidebar (its primary destinations, the More group or menu, the phone drawer and the Notes space switch) and Settings → Appearance → Sidebar SHALL leave out every destination of a feature the current workspace has off (`workspaces` "Workspace features"): Notes, Calendar, Habits, Focus, Routines, Review and Statistics, and Locations. A promoted destination of such a feature SHALL be left out without changing the stored promotion, and SHALL come back in its place when the feature is turned on or another workspace is current. This works offline from the cached workspace.
+The sidebar (its primary destinations, the More group or menu, the phone drawer and the space switch) and Settings → Appearance → Sidebar SHALL leave out every destination of a feature the current workspace has off (`workspaces` "Workspace features"): Notes, Calendar, Habits, Focus, Routines, Review and Statistics, and Locations. The space switch SHALL leave out the Notes space while Notes is off and the Habits space while Habits is off for the user. A promoted destination of such a feature SHALL be left out without changing the stored promotion, and SHALL come back in its place when the feature is turned on or another workspace is current. This works offline from the cached workspace.
 
 #### Scenario: Calendar off
 - **WHEN** the current workspace has Calendar off
@@ -1154,11 +1182,15 @@ The sidebar (its primary destinations, the More group or menu, the phone drawer 
 - **THEN** Focus is not in the sidebar nor in Appearance → Sidebar, and switching back shows it promoted again
 
 #### Scenario: Notes off
-- **WHEN** the current workspace has Notes off
-- **THEN** the sidebar shows no Tasks and Notes switch, and the Tasks space is shown
+- **WHEN** the current workspace has Notes off and Habits is on
+- **THEN** the space switch shows Tasks and Habits, and no Notes option
+
+#### Scenario: Notes and Habits off
+- **WHEN** the current workspace has Notes off and the user has Habits off
+- **THEN** the sidebar shows no space switch, and the Tasks space is shown
 
 ### Requirement: Add task in the sidebar
-From 768 px, the sidebar SHALL show an "Add task" item in the Tasks space, under the workspace row and the space switch and above the primary destinations, in the row's quiet tone with the phone add button's mark (a plus on the accent). With "Show shortcut hints" on, it SHALL print the quick add key (`q`) at its end; its tooltip SHALL name the key in every case, and it SHALL be a button named "Add task" that announces the key. In the icon rail it SHALL show the mark alone, its name in the tooltip. Activating it SHALL do exactly what the quick add key does on that screen outside a text field: on a list screen with a quick add, focus that quick add, whose task takes the view's defaults (the project of a project, today in Today, tomorrow in Upcoming, the label of a label, the location of a location, parked in Someday, assigned to the user in Assigned to me); elsewhere, open the command bar in Add mode, which takes the defaults of "Add mode". It SHALL NOT be shown in the phone drawer, where the add button is, nor in the Notes space. The phone's floating add button SHALL carry the same name, "Add task". Adding works offline through the same local operation as every quick add.
+From 768 px, the sidebar SHALL show an "Add task" button at the end of the header row of the Tasks space, after Search, as a plus icon button of the same size and tone as Search. Its tooltip SHALL name the quick add key (`q`) in every case, and it SHALL be a button named "Add task" that announces the key. In the icon rail it SHALL show the plus alone under Search, its name in the tooltip. Activating it SHALL do exactly what the quick add key does on that screen outside a text field: on a list screen with a quick add, focus that quick add, whose task takes the view's defaults (the project of a project, today in Today, tomorrow in Upcoming, the label of a label, the location of a location, parked in Someday, assigned to the user in Assigned to me); elsewhere, open the command bar in Add mode, which takes the defaults of "Add mode". It SHALL NOT be shown in the phone drawer, where the add button is, nor in the Notes space. The phone's floating add button SHALL carry the same name, "Add task". Adding works offline through the same local operation as every quick add.
 
 #### Scenario: Today
 - **WHEN** the user is in Today and clicks Add task
@@ -1173,12 +1205,16 @@ From 768 px, the sidebar SHALL show an "Add task" item in the Tasks space, under
 - **THEN** the command bar opens in Add mode with its field focused, and a task added there goes to the Inbox
 
 #### Scenario: Keyboard
-- **WHEN** the user tabs to Add task and presses Enter
-- **THEN** the same happens as on a click, and the button is announced as "Add task" with the key `q`
+- **WHEN** the user tabs from the workspace control
+- **THEN** the next stop is Search, then Add task; Enter on Add task does the same as a click, and the button is announced as "Add task" with the key `q`
+
+#### Scenario: No row of its own
+- **WHEN** the Tasks space is shown at 1280 px
+- **THEN** no Add task row is under the space switch, and the first primary destination starts directly under the switch
 
 #### Scenario: Phone
 - **WHEN** the screen is narrower than 768 px and the user opens the menu
-- **THEN** the drawer has no Add task item and the floating add button, named "Add task", stays the way to add
+- **THEN** the drawer has no Add task button and the floating add button, named "Add task", stays the way to add
 
 ### Requirement: One page rhythm
 Every page SHALL follow one rhythm, defined once as spacing tokens and applied by the page template, so no view sets its own page padding: the side gutter (16 px below 768 px, 24 px from 768 px), the room above the header (8 px), the compact header row (40 px), and the room between the header and the content (12 px; a day page's head ends 16 px above the content, since it has no hairline). The room above the header SHALL belong to the sticky header, so a page that scrolls under it shows no content above it. A page with a navigation pane (Settings from 1024 px) SHALL start its pane's controls and its page column at the same gutter. The safe areas stay with the shell: the content surface keeps its distance from the window and the notch, and the gutter is measured inside it. This is presentation only: it reads nothing from the server and behaves the same offline.
@@ -1231,15 +1267,23 @@ From 1024 px the sidebar SHALL have one toggle on the boundary between the sideb
 - **THEN** neither the sidebar's edge nor any page header shows a sidebar toggle
 
 ### Requirement: The sidebar keeps its width between spaces
-The sidebar's rows and the space switch SHALL keep their size and place when the user switches between the Tasks and Notes spaces, whether or not one space's content needs a scrollbar: where scrollbars take room, the expanded sidebar SHALL keep that room in both spaces, and the icon rail SHALL draw no scrollbar and keep scrolling. The switch's two options SHALL be equal halves of the row in every language; a label longer than its half SHALL be cut in its half with its full name still announced, never widening its half.
+The sidebar's rows and the space switch SHALL keep their size and place when the user switches between spaces, whether or not one space's content needs a scrollbar: where scrollbars take room, the expanded sidebar SHALL keep that room in every space, and the icon rail SHALL draw no scrollbar and keep scrolling. The switch SHALL fill the row in every space and language: each unselected option SHALL be its icon alone at the control's square size, and the selected option SHALL take the rest of the row with its icon and name; a name longer than its room SHALL end with an ellipsis, with its full name still announced. Every option SHALL be named in its tooltip and accessible name. With reduced motion the change of widths SHALL be immediate.
 
 #### Scenario: Switch spaces with scrollbars shown
 - **WHEN** a user on Windows with twenty projects switches from Tasks to Notes and back on a 1280 px screen
-- **THEN** the switch's two halves keep the same width and position, and the rows above the groups do not move
+- **THEN** the switch keeps its width and position, and the rows above the groups do not move
 
 #### Scenario: A long translation
-- **WHEN** the interface is in German ("Aufgaben" and "Notizen")
-- **THEN** the switch's two halves are equally wide in both spaces
+- **WHEN** the interface is in German and Tasks, Notes and Habits are on
+- **THEN** the switch shows "Aufgaben" with its icon and two icons, then after choosing Habits it shows two icons and "Gewohnheiten" with its icon, in the same row width
+
+#### Scenario: Names of the icons
+- **WHEN** a pointer rests on the Notes icon, and a screen reader user moves to it
+- **THEN** the tooltip reads "Notes", and the option is announced as "Notes", one of three, not selected
+
+#### Scenario: Two spaces
+- **WHEN** only Tasks and Notes are on
+- **THEN** the switch shows the selected space's icon and name and the other space's icon, and fills the row
 
 ### Requirement: Two actions in a page header
 A page header SHALL hold its title, at most two visible actions, its overflow menu and Help (interface guide rule 2); a page's other actions SHALL be items of its menus. Nothing a page header leaves out SHALL become a row between the header and the content (rule 4). The interface budget SHALL check it: on every layout of a project (list, board, timeline) at most the header and the quick add above the content, rows a layout draws above its own grid included, and at most two shown actions in the header besides its menus and Help. Titles SHALL carry no decorative icon before them; a project's, label's or view's own mark stays. This is presentation only: it reads and writes no data and works offline.
@@ -1323,3 +1367,90 @@ While any notification other than an unanswered membership invitation is unread,
 #### Scenario: An invitation waits
 - **WHEN** the list also holds an unanswered invitation and the user chooses Mark all as read
 - **THEN** the invitation stays unread with its Accept and Decline
+
+### Requirement: Hosted in a native frame
+When the web app runs inside an app whose native frame draws the tab bar and Back, the web app SHALL leave out its own tab bar, its add button, its page transitions and its edge swipe, SHALL keep the room the native bar takes under the last row of every list, and SHALL keep every page header, sheet, dialog, menu, row gesture and the menu drawer as specified elsewhere. In a browser, in the installed web app and in an app without the frame, nothing changes. This is presentation only; every action stays the same local operation offline.
+
+#### Scenario: Hosted Today
+- **WHEN** the web app runs hosted in the Android app's frame
+- **THEN** Today shows its header and its rows, and neither the web tab bar nor the web add button
+
+#### Scenario: In a browser
+- **WHEN** the same web app runs in a phone's browser
+- **THEN** the web tab bar, the add button, the page transitions and the edge swipe work as before
+
+### Requirement: Sidebar destination scroll position
+
+Selecting a different destination in the Tasks sidebar, including the phone drawer, SHALL open the destination at the top of the main content scroll region. Reselecting the current destination SHALL keep the scroll position. Returning from a task to its originating list SHALL keep the existing list position restoration. The rule applies offline and changes no synced data.
+
+#### Scenario: Switch between long lists
+- **WHEN** the user scrolls down in Today and selects a project from the sidebar
+- **THEN** the project opens at the top even when it contains enough tasks to scroll
+
+#### Scenario: Reselect the current destination
+- **WHEN** the user scrolls down and selects that same destination again in the sidebar
+- **THEN** the list stays at its current scroll position
+
+#### Scenario: Return from a task page
+- **WHEN** the user opens a task as a page from a scrolled list and closes the task page
+- **THEN** the originating list returns to its prior scroll position with the task selected
+
+### Requirement: A project row's end yields to the name with a mouse
+With a fine pointer from 768 px, a sidebar project row's menu button, hover count and members mark SHALL take no width at rest. They SHALL show over the end of the name, on the row's background, while the row is hovered or focused, while its menu is open and on the project on screen; the name SHALL NOT move. Touch, the rail and every count on are unchanged. "Shared project" and the count stay in the row's accessible name. It is the same offline.
+
+#### Scenario: A long shared name with a mouse
+- **WHEN** the shared project "Home renovation with a rather long project name", with 7 open tasks, is shown in the 256 px sidebar at 1280 px with a mouse and the pointer elsewhere
+- **THEN** no members mark, count or menu button is painted on its row, and its name runs to within the row's end padding
+
+#### Scenario: Hover and focus
+- **WHEN** the pointer rests on that row, and on another visit the user tabs to it
+- **THEN** the members mark, the count and the menu button show over the end of the name, and the name's text stays where it was at rest
+
+#### Scenario: The menu
+- **WHEN** the user moves the pointer from the row's name to its menu button and opens the menu
+- **THEN** the row keeps its hover background and its trail while the pointer is on the button and while the menu is open
+
+#### Scenario: The project on screen
+- **WHEN** the user opens that project
+- **THEN** its row shows the members mark and the count at rest, over the end of its name
+
+#### Scenario: Unread changes
+- **WHEN** the project has unread changes
+- **THEN** its dot shows at rest after the name, as before
+
+#### Scenario: Screen reader
+- **WHEN** a screen reader user moves to the row
+- **THEN** it is announced with its name, "Shared project" and "7 open tasks", whatever the row shows
+
+#### Scenario: Touch and every count on
+- **WHEN** the same sidebar is shown at 768 px on a touch screen, and on another visit with every count on and a mouse
+- **THEN** the row is as before this change: on touch the mark and count show at rest, and with every count on the count shows at rest and the menu takes its place on hover
+
+### Requirement: Contextual phone task capture
+Below 768 px, task-list section and board-column header and footer add actions SHALL open the same quick-add sheet as the floating Add task button, with the initiating project and section as defaults, including an explicit No section. Existing edit permissions and Completed/request-status column restrictions SHALL remain, and desktop section/board actions SHALL keep inline entry. An explicit project chosen in the input SHALL override the initiating project; when it differs, the initiating section SHALL NOT be applied. Defaults SHALL apply to single tasks and every line of a pasted batch. Adding SHALL use the existing local operations, work offline, and converge through sync as ordinary task creation does.
+
+The sheet SHALL keep its initiating context while adding successive tasks, retain the visible send control when the software keyboard is dismissed, and clear its contextual defaults when closed or when the page changes. A new opening from the floating Add task button SHALL use only the current view's ordinary defaults. Existing native text prefill, preferred placement, reusable-list behavior, Undo, and view defaults SHALL remain available.
+
+#### Scenario: Repeated section capture
+- **WHEN** a person taps Doing's plus on a phone and submits two tasks without closing the sheet
+- **THEN** the sheet stays open after each add and both tasks are saved in Doing's project and section
+
+#### Scenario: Project override and pasted tasks
+- **WHEN** a pasted batch opened from Doing contains one task without a project and one with an explicit different project
+- **THEN** the first task belongs to Doing and the second belongs to the chosen project without Doing's section
+
+#### Scenario: Context does not leak
+- **WHEN** the person closes a section's sheet and opens quick add from the floating button, or navigates to another page
+- **THEN** the old section default is cleared and subsequent capture uses the new opening's view defaults
+
+#### Scenario: No section
+- **WHEN** a person adds through a phone board's No section control
+- **THEN** the sheet saves the task to that project with no section
+
+#### Scenario: Offline section capture
+- **WHEN** an offline phone creates a task from a section and reconnects
+- **THEN** the task appears in that section immediately and another device receives the same project and section through sync
+
+#### Scenario: Keyboard dismissed
+- **WHEN** the person types in the sheet and dismisses the phone keyboard
+- **THEN** the sheet's send control remains available and adds the typed task without opening a competing inline draft

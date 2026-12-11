@@ -1,10 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { t } from '../lib/i18n'
-import { useFieldDefs, useLiveSections } from '../lib/localData'
-import { taskIndexOf, useLiveTasks, useOpenTasks } from '../lib/liveTasks'
+import { useArchivedIds, useFieldDefs, useLiveSections } from '../lib/localData'
+import { useLiveTasks, useOpenTasks } from '../lib/liveTasks'
 import { rollUpCounts, type ProjectTree } from '../lib/projects'
-import { patchSidebarCounts, sidebarCounts, type CountLookups, type SidebarCounts } from '../lib/sidebarCounts'
-import { liveProgress } from '../lib/subtasks'
+import { countLookups, patchSidebarCounts, sidebarCounts, type SidebarCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import { useTrackedTotals } from '../lib/timeEntries'
 import type { Label, Project, Task, View } from '../lib/types'
@@ -19,9 +18,6 @@ import { useAssigneeDirectory, useToday, useViewerZone } from './useViews'
  * hover; filter and label rows show none.
  */
 export const openTasksLabel = (n: number | undefined): string | undefined => (n ? t('{n, plural, one {# open task} other {# open tasks}}', { n }) : undefined)
-
-/** The parents and subtasks of a snapshot, for the Inbox count. */
-const lookups = (tasks: readonly Task[]): CountLookups => ({ parentOf: (id) => taskIndexOf(tasks).get(id), hasChildren: (id) => liveProgress(tasks).has(id) })
 
 /**
  * Every saved view with its live open-task count over the sidebar's open tasks, in
@@ -57,11 +53,12 @@ export function useSidebarCounts({ userId, tree, collapsed, views, labels, allPr
   // Worked out from the rows each write changed (incremental-list-updates D2); deferred and
   // parked tasks are not counted (someday-and-evening D2). The Inbox looks up parents among every live task.
   const live = liveTasks ?? openTasks
-  const countsOf = useRef(new Derived<SidebarCounts, [string, string, string]>(
-    (tasks, today, _zone, userId) => sidebarCounts(tasks, today, userId, lookups(tasks)),
-    (prev, changes, tasks, today, _zone, userId) => patchSidebarCounts(prev, changes, tasks, today, userId, lookups(tasks)),
+  const archived = useArchivedIds()
+  const countsOf = useRef(new Derived<SidebarCounts, [string, string, string, ReadonlySet<string>]>(
+    (tasks, today, _zone, userId, archived) => sidebarCounts(tasks, today, userId, countLookups(tasks, archived)),
+    (prev, changes, tasks, today, _zone, userId, archived) => patchSidebarCounts(prev, changes, tasks, today, userId, countLookups(tasks, archived)),
   )).current
-  const own = countsOf.get(live, today, zone, userId)
+  const own = countsOf.get(live, today, zone, userId, archived)
   const counts = useMemo(() => ({ inbox: own.inbox.size, today: own.today, assigned: own.assigned, byProject: rollUpCounts(own.own, tree, collapsed) }), [own, tree, collapsed])
   // Every saved view with its live open-task count (the Filters group lists them all,
   // sidebar-favourites): each list view's compiled query runs over the open tasks this

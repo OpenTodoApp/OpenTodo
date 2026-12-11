@@ -63,6 +63,8 @@ const IDLE: Snapshot = { state: 'idle', pending: 0, lastSyncedAt: null, error: n
 const status = createStore<Snapshot>('syncStatus', IDLE)
 let running = false
 let again = false
+/** Progress of the active exchange, so leader pings reflect sync-loop health. */
+let activeExchangeProgress: { at: number } | null = null
 let debounce: ReturnType<typeof setTimeout> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let started = false
@@ -239,7 +241,7 @@ function isSyncResponse(v: unknown): v is SyncResponse {
  * device's own and is not reserved.
  */
 export function reservedDevice(device: string): boolean {
-  return device === 'server' || device.startsWith('server:') || /^(agent|caldav|public|issues|page|rule|calsync):/.test(device)
+  return device === 'server' || device.startsWith('server:') || /^(agent|caldav|public|issues|page|rule|calsync|a2a):/.test(device)
 }
 
 /** Releases the live data a long pull holds (holdLiveSnapshots). */
@@ -259,15 +261,16 @@ async function runOnce(): Promise<void> {
   // exchange runs, so one hung step never stops this tab's sync (sync-exchange-watchdog D1).
   let abandoned = false
   // Elapsed time, not the wall clock: a clock change neither cuts a healthy exchange nor hides a stalled one.
-  let progressAt = performance.now()
+  const progress = { at: performance.now() }
+  activeExchangeProgress = progress
   const alive = () => {
     if (abandoned || localEpoch() !== epoch) throw new SessionEnded()
-    progressAt = performance.now()
+    progress.at = performance.now()
   }
   let watch: ReturnType<typeof setInterval> | undefined
   const stalled = new Promise<never>((_, reject) => {
     watch = setInterval(() => {
-      if (performance.now() - progressAt < EXCHANGE_STALL.ms) return
+      if (performance.now() - progress.at < EXCHANGE_STALL.ms) return
       abandoned = true
       reject(new ExchangeStalled())
     }, EXCHANGE_STALL.checkMs)
@@ -277,6 +280,7 @@ async function runOnce(): Promise<void> {
       await Promise.race([withDeferredActivity(() => exchange(alive, signal), () => localEpoch() === epoch), stalled])
     } finally {
       clearInterval(watch)
+      if (activeExchangeProgress === progress) activeExchangeProgress = null
       // A long pull held the screen's live data (exchange); it shows the end state now.
       liveHold?.()
       liveHold = null
@@ -953,7 +957,7 @@ export const EXCHANGE_STALL = { ms: 120_000, checkMs: 10_000 }
 type Message =
   | { type: 'sync'; id?: string }
   | { type: 'done'; id: string }
-  // Is the leader still there (sync-leader-takeover D1)? It answers at once, outside any exchange.
+  // Is the leader still there (sync-leader-takeover D1)? An active exchange must also be progressing.
   | { type: 'ping'; id: string }
   | { type: 'pong'; id: string }
   | { type: 'status'; snapshot: Snapshot }
@@ -981,6 +985,8 @@ function onMessage(msg: Message): void {
     return
   }
   if (leader && msg.type === 'ping') {
+    const progress = activeExchangeProgress
+    if (running && progress && performance.now() - progress.at >= EXCHANGE_STALL.ms) return
     post({ type: 'pong', id: msg.id })
     return
   }

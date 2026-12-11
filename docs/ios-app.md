@@ -112,6 +112,10 @@ Completing a task gives the phone's success tap, and adding a task or picking up
 
 Tapping does not flash, holding a button or a tab does not select its label, and holding a link does not lift a preview of it. Text in tasks, notes and comments is selected and copied the usual way: hold a word. Pulling a list past its top no longer drags or reloads the app. Pinch to zoom works everywhere, unless you turn it off for this device in **Settings → Appearance → Allow pinch zoom**. The app's text follows Dynamic Type (**Settings → Accessibility → Display & Text Size → Larger Text** on the iPhone); **Settings → Appearance → Text size** in the app overrides it. Tap the status bar to scroll back to the top of a list, a note or the calendar, or of an open sheet or panel.
 
+## iPad with a keyboard and trackpad
+
+With a hardware keyboard, the [keyboard shortcuts](keyboard.md) work as they do in a browser. Hold **⌘** to see the main ones: **⌘N** new task, **⌘K** search, and **⌘1**, **⌘2** and **⌘3** for Today, Inbox and Upcoming. A trackpad or mouse shows hover states as on a computer. The app runs in Split View, Slide Over and Stage Manager windows of any size, and keeps what you were doing when you resize them.
+
 ## Face ID unlock
 
 On a phone with Face ID or Touch ID, the [encrypted account](e2ee.md) offers **Unlock with Face ID next time**. After you unlock with the passphrase, the app keeps a copy of the account key encrypted by the Secure Enclave under a key that opens only with your face or finger, and the unlock screen offers that from then on; the passphrase still works.
@@ -121,6 +125,18 @@ The copy never leaves the phone. It is deleted when you sign out, reset the pass
 ## Voice notes and photos
 
 The web app records voice notes and can attach a photo taken with the camera. iOS ends an app that asks for either without declaring it first, so the app declares both and the system's question comes from the app; as everywhere else, only your server is ever loaded, so no other page can ask. The Android app declares the microphone and asks the first time you dictate. It does not declare the camera, so taking a photo from the page stays iOS-only.
+
+## Native screens (beta)
+
+**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same.
+
+Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
+
+Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
+
+The **add button** opens the app's own quick add, with the keyboard already up. The words it understands are tinted in their chip's colour and shown as chips (tap a chip's × to keep its words as text), and the buttons below add a date, a priority, a project or a label. Send adds the task to the list you are on, with Undo, and the field stays open for the next one; pasting several lines adds them all. The **+** beside a section adds into that section, and holding the Inbox tab opens quick add over the Inbox. **More options** opens the page's own quick add with your line, for notes, voice and files. In Notes the add button still adds a note, and a locked account opens the page's quick add.
+
+It is off at first and applies to this iPhone only, at once. On an iPad the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
 
 ## Building it
 

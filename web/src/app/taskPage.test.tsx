@@ -7,6 +7,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
+import { createView } from '../lib/views'
 import { todayISO } from '../lib/dates'
 import type { User } from '../lib/types'
 import { click, key, render, waitFor } from '../ui/test-utils'
@@ -143,6 +144,18 @@ describe('the task page', () => {
     await r.unmount()
   })
 
+  it('a task opened from a saved view names it with a space after "Views"', async () => {
+    await createTask({ title: 'Call the bank', priority: 1 })
+    const view = await createView({ name: 'Calls', query: 'p1' })
+    navigate({ view: 'view', id: view })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => r.container.textContent!.includes('Call the bank'))
+    await click(rowOpen('Call the bank'))
+    await waitFor(() => !!page())
+    expect(page()!.querySelector('[data-crumb="origin"]')!.textContent).toBe('Views Calls')
+    await r.unmount()
+  })
+
   it('opened from its own project, the project is the first crumb and leads back', async () => {
     const { project, ids } = await projectOfThree()
     navigate({ view: 'project', id: project })
@@ -236,6 +249,28 @@ describe('the task page', () => {
     // Esc went back to the list's own entry: Back leaves the list rather than reopening a task.
     await act(async () => history.back())
     await waitFor(() => location.pathname === '/', 'Back goes to the page before the list')
+    await r.unmount()
+  })
+
+  it('a subtask opened from a parent the list did not hold steps through its siblings (#2135)', async () => {
+    const project = await createProject({ name: 'Work' })
+    const budget = await createTask({ title: 'Draft the budget', project_id: project })
+    const gather = await createTask({ title: 'Gather numbers', project_id: project, parent_id: budget })
+    const check = await createTask({ title: 'Check last year', project_id: project, parent_id: budget })
+    navigate({ view: 'task', id: budget })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => title() === 'Draft the budget', 'the parent page')
+    expect(position()).toBeUndefined()
+    const subtask = () => [...page()!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Gather numbers')
+    await waitFor(() => !!subtask(), 'the subtask row')
+    await click(subtask()!)
+    await waitFor(() => location.pathname === `/task/${gather}` && position() === '1 / 2', 'its place among the siblings')
+    expect(document.querySelector<HTMLButtonElement>('[data-task-prev]')!.disabled).toBe(true)
+    await key(document.body, 'j')
+    await waitFor(() => location.pathname === `/task/${check}` && position() === '2 / 2', 'the next sibling')
+    expect(document.querySelector<HTMLButtonElement>('[data-task-next]')!.disabled).toBe(true)
+    await act(async () => history.back())
+    await waitFor(() => location.pathname === `/task/${budget}` && title() === 'Draft the budget', 'Back shows the parent')
     await r.unmount()
   })
 

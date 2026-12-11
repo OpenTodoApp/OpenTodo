@@ -1,7 +1,7 @@
 // A task as a phone row (OpenSpec change phone-ui-trial, "Phone task rows"): the one
 // line of facts, in a fixed order, at most four, in the words the app uses elsewhere.
 import { describe, expect, it } from 'vitest'
-import type { Project, Task } from '../lib/types'
+import type { Label, Project, Task } from '../lib/types'
 import { MAX_ROW_FACTS } from './components/PhoneRow'
 import { factsOf, rowOf, shownTitle } from './rowModel'
 
@@ -12,6 +12,16 @@ const full = { ...of, project: work, progress: { done: 1, total: 3 } }
 const task = (patch: Partial<Task>) => ({ id: 't', title: 'Send the invoice', priority: 4, ...patch }) as Task
 
 describe('a phone row', () => {
+  it('a web address in the title reads short, the full title as its description (inbox-row-polish D3)', () => {
+    const long = 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x'
+    const row = rowOf(task({ title: long }), undefined, { today: '2026-12-07' })
+    expect(row.title).toBe('Read example.com/…/segmentsegmentsegmentseg…')
+    expect(row.fullTitle).toBe(long)
+    const plain = rowOf(task({ title: 'Water the plants' }), undefined, { today: '2026-12-07' })
+    expect(plain.title).toBe('Water the plants')
+    expect(plain.fullTitle).toBeUndefined()
+  })
+
   it('orders its facts: when, subtasks, repeat, project', () => {
     const facts = factsOf(task({ due: { date: '2026-10-12' }, recurrence: 'every month', project_id: work.id }), undefined, full)
     expect(facts.map((f) => f.id)).toEqual(['due', 'subtasks', 'repeat', 'project'])
@@ -45,5 +55,32 @@ describe('a phone row', () => {
     expect(factsOf(task({ due: { date: '2026-10-13', time: '09:30' } }), undefined, of)[0]).toMatchObject({ id: 'due', text: 'Yesterday 09:30', tone: 'danger' })
     expect(factsOf(task({ due: { date: '2026-10-13' } }), undefined, of)[0]).toMatchObject({ text: 'Yesterday' })
     expect(factsOf(task({ due: { date: '2026-10-12' } }), undefined, of)[0].text).not.toBe('Yesterday')
+  })
+
+  describe('labels and Show on rows (phone-row-labels)', () => {
+    const lbl = (id: string, name: string, deleted_at: number | null = null) => ({ id, name, deleted_at }) as Label
+    const labels = [lbl('l1', 'store'), lbl('l2', 'gone', 5), lbl('l3', 'errand')]
+
+    it('end the facts with the labels as one fact, without deleted ones', () => {
+      const facts = factsOf(task({ due: { date: '2026-10-20' }, project_id: work.id }), undefined, { ...of, project: work, labels })
+      expect(facts.map((f) => f.id)).toEqual(['due', 'project', 'labels'])
+      expect(facts[2]).toMatchObject({ text: 'store, errand', icon: 'tag' })
+    })
+
+    it('leave out the label whose page is open', () => {
+      expect(factsOf(task({}), undefined, { ...of, labels, omitLabel: 'l1' }).map((f) => f.text)).toEqual(['errand'])
+      expect(factsOf(task({}), undefined, { ...of, labels: [labels[0]], omitLabel: 'l1' })).toEqual([])
+    })
+
+    it('follow the list\'s Show on rows for the date, the project and the labels', () => {
+      const t = task({ due: { date: '2026-10-20' }, project_id: work.id })
+      expect(factsOf(t, undefined, { ...of, project: work, labels, hidden: ['labels'] }).map((f) => f.id)).toEqual(['due', 'project'])
+      expect(factsOf(t, undefined, { ...of, project: work, labels, hidden: ['date', 'project'] }).map((f) => f.id)).toEqual(['labels'])
+    })
+
+    it('drop the labels first when the row already has four facts', () => {
+      const facts = factsOf(task({ due: { date: '2026-10-12' }, recurrence: 'every month', project_id: work.id }), undefined, { ...full, labels })
+      expect(facts.map((f) => f.id)).toEqual(['due', 'subtasks', 'repeat', 'project'])
+    })
   })
 })

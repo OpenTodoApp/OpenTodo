@@ -10,12 +10,13 @@ import type { IconName } from '../ui'
 import type { SettingsSectionId } from './router'
 import { t, msg, translatedList, currentLanguage, currentLocale } from '../lib/i18n'
 
-export type SettingsGroupId = 'you' | 'app' | 'data' | 'server'
+export type SettingsGroupId = 'you' | 'app' | 'connections' | 'data' | 'server'
 
 /** The list's groups, in order. */
 export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; label: string }[] = translatedList([
   { id: 'you' as const, label: msg('You') },
   { id: 'app' as const, label: msg('App') },
+  { id: 'connections' as const, label: msg('Connections') },
   { id: 'data' as const, label: msg('Data') },
   { id: 'server' as const, label: msg('Server') },
 ], 'label')
@@ -35,6 +36,10 @@ export interface SettingsPage {
   anchors?: readonly string[]
   /** Whom the page's settings apply to beyond the viewer's account (settings-foundation D4); the section's when absent. */
   scope?: SettingsScope
+  /** What the page is for, in one line under its name on the overview (ai-settings-clarity D1). */
+  line?: () => string
+  /** Set apart below the rows before it on the overview, by a gap (ai-settings-clarity D1). */
+  apart?: boolean
 }
 
 /**
@@ -59,6 +64,8 @@ export interface SettingsSection {
   pages?: readonly SettingsPage[]
   /** Whom its pages apply to; the Server group's sections apply to everyone on the server. */
   scope?: SettingsScope
+  /** Show the overview at every width, instead of the first sub-page from 1024 px (ai-settings-clarity D1). */
+  overview?: 'always'
 }
 
 const owner = (u: User) => u.role === 'owner'
@@ -72,12 +79,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     description: () => t('Profile, security, invitations, sessions and encryption'),
     pages: pages([
       page({ id: 'profile', label: msg('Profile'), icon: 'user-round', help: 'settings/account', anchors: ['profile', 'how-you-work'] }),
-      page({ id: 'security', label: msg('Security'), icon: 'shield-check', help: 'settings/security', anchors: ['security', 'session'],
-        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts')] }),
-      page({ id: 'activity', label: msg('Recent activity'), icon: 'history', help: 'settings/activity', anchors: ['sessions'] }),
+      // Security holds the sign-in settings, end-to-end encryption, the sessions and the recent activity (settings-calm D2).
+      page({ id: 'security', label: msg('Security'), icon: 'shield-check', help: 'settings/security', anchors: ['security', 'session', 'sessions', 'encryption', 'activity'],
+        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')] }),
       // Invitations to join a project or workspace (member-add-consent).
       page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'] }),
-      page({ id: 'encryption', label: msg('End-to-end encryption'), icon: 'lock', help: 'settings/encryption', anchors: ['encryption'], demo: [msg('end-to-end encryption')] }),
     ]),
   },
   // workspaces: the account's workspaces, their members, groups and invite links.
@@ -90,9 +96,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'appearance', label: msg('Appearance'), group: 'you', icon: 'palette', description: () => t('Light or dark, colour theme, density, the sidebar and how tasks open'),
     pages: pages([
       page({ id: 'theme', label: msg('Theme and density'), icon: 'palette' }),
-      page({ id: 'sidebar', label: msg('Sidebar'), icon: 'panel-left-open' }),
-      // task-side-panel D1: as a page or in a side panel.
-      page({ id: 'task-details', label: msg('Task details'), icon: 'panel-right', help: 'settings/appearance' }),
+      // The sidebar and task details, in one page (settings-calm D2); task-side-panel D1 sets how tasks open.
+      page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance' }),
     ]),
   },
   {
@@ -110,12 +115,16 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
     ]),
   },
+  // settings-features-section D1: the optional features, a section of their own after General.
+  {
+    id: 'features', label: msg('Features'), group: 'app', icon: 'sliders-horizontal',
+    description: () => t('Habits, Goals, Time sectors, Billing and other optional features'),
+  },
   {
     id: 'language', label: msg('Language and region'), group: 'app', icon: 'languages', description: () => t('Language, date and time formats, the first day of the week and the calendar grid'),
+    // One page (settings-calm D2): the language, the date and time formats and the calendar grid.
     pages: pages([
-      page({ id: 'language', label: msg('Language'), icon: 'languages', help: 'settings/language' }),
-      page({ id: 'date-time', label: msg('Date and time'), icon: 'clock', help: 'settings/date-time' }),
-      page({ id: 'calendar', label: msg('Calendar grid'), icon: 'calendar-days', help: 'settings/calendar', scope: 'device' }),
+      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language' }),
     ]),
   },
   {
@@ -140,19 +149,35 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
   },
   // welcome-note: the version, docs, website, feedback and support links.
   { id: 'about', label: msg('About'), group: 'app', icon: 'heart', description: () => t('Version, documentation, website, feedback and support') },
+  // The AI section (settings-ai D1, ai-settings-clarity D1–D2): an overview that starts from what you want
+  // to do, the three ways to use AI, then routines and memory. API tokens are under Integrations.
   {
-    id: 'integrations', label: msg('Integrations'), group: 'data', icon: 'link',
-    description: () => t('Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks, API tokens, the assistant and AI assistants (MCP)'),
+    id: 'ai', label: msg('AI'), group: 'connections', icon: 'sparkles', overview: 'always',
+    description: () => t('The assistant, AI apps that use your tasks, and agent accounts'),
     pages: pages([
-      page({ id: 'caldav', label: msg('Calendar apps (CalDAV)'), icon: 'calendar-sync', help: 'settings/caldav', demo: [msg('calendar apps (CalDAV)')] }),
-      page({ id: 'calendar-feeds', label: msg('Calendar feeds'), icon: 'rss', help: 'settings/calendar-feeds', demo: [msg('calendar feeds')] }),
-      page({ id: 'calendar-sync', label: msg('Calendar sync'), icon: 'calendar-check', help: 'settings/calendar-sync', demo: [msg('calendar sync')] }),
+      // The built-in assistant: who answers, whether you accept it, and this device's switches.
+      page({ id: 'assistant', label: msg('Assistant'), icon: 'sparkles', help: 'settings/assistant', anchors: ['ai'], demo: [msg('the assistant')],
+        line: () => t('Chat with AI inside OpenTodo') }),
+      // External AI apps that connect to your tasks.
+      page({ id: 'apps', label: msg('AI apps'), icon: 'bot', help: 'settings/assistants', demo: [msg('AI apps')],
+        line: () => t('Let Claude, ChatGPT or another app use your tasks') }),
+      page({ id: 'agents', label: msg('Agent accounts'), icon: 'users', help: 'settings/assistants', demo: [msg('agent accounts')],
+        line: () => t('Give an AI its own account to assign tasks to') }),
+      page({ id: 'routines', label: msg('Routines and memory'), icon: 'rotate-ccw', help: 'settings/assistant', demo: [msg('the assistant')], apart: true }),
+    ]),
+  },
+  {
+    id: 'integrations', label: msg('Integrations'), group: 'connections', icon: 'link',
+    description: () => t('Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks, links to other apps and API tokens'),
+    pages: pages([
+      // CalDAV apps, feeds and sync in one page with tabs (settings-calm D2).
+      page({ id: 'calendars', label: msg('Calendars'), icon: 'calendar-sync', help: 'settings/caldav',
+        demo: [msg('calendar apps (CalDAV)'), msg('calendar feeds'), msg('calendar sync')] }),
       page({ id: 'issues', label: msg('Issues'), icon: 'git-pull-request', help: 'settings/issues' }),
       page({ id: 'webhooks', label: msg('Webhooks'), icon: 'webhook', help: 'settings/webhooks', demo: [msg('webhooks')] }),
-      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
-      page({ id: 'assistant', label: msg('Assistant'), icon: 'sparkles', help: 'settings/assistant', anchors: ['ai'], demo: [msg('the assistant')] }),
-      page({ id: 'mcp', label: msg('AI assistants (MCP)'), icon: 'bot', help: 'settings/assistants', demo: [msg('AI assistants (MCP)')] }),
       page({ id: 'app-links', label: msg('Links to other apps'), icon: 'external-link', help: 'settings/app-links' }),
+      // Keys for scripts, the command line and AI apps (account-access "API tokens in Settings").
+      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
     ]),
   },
   { id: 'data', label: msg('Data'), group: 'data', icon: 'download', description: () => t('Export, import, sync status and archived projects') },
@@ -177,9 +202,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'attachments', label: msg('Attachments'), icon: 'paperclip', help: 'settings/attachments', visible: ownsServer }),
       page({ id: 'outgoing-email', label: msg('Outgoing email'), icon: 'mail', help: 'settings/outgoing-email', visible: ownsServer, demo: [msg('outgoing email')] }),
       page({ id: 'branding', label: msg('Branding'), icon: 'palette', help: 'settings/branding' }),
-      page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/server' }),
-      // click-default D2: what a click on a task does for accounts that have not chosen.
-      page({ id: 'task-lists', label: msg('Task lists'), icon: 'list-checks', help: 'settings/server' }),
+      // Maps and task lists: the owner's defaults for everyone (settings-calm D2); click-default D2 sets what a click on a task does.
+      page({ id: 'defaults', label: msg('Defaults'), icon: 'sliders-horizontal', help: 'settings/server' }),
       page({ id: 'automations', label: msg('Automations'), icon: 'zap', help: 'settings/server' }),
       page({ id: 'speech', label: msg('Speech to text'), icon: 'audio-lines', help: 'settings/server', visible: ownsServer }),
       page({ id: 'audit', label: msg('Audit log'), icon: 'scroll-text', help: 'settings/server', anchors: ['audit-log'] }),

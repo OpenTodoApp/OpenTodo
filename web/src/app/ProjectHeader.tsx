@@ -14,8 +14,8 @@ import { t } from '../lib/i18n'
 import { inMaintenance } from '../lib/reviewCadence'
 import { useLiveTasks, useOpenTaskCount } from '../lib/liveTasks'
 import { percentOf, projectProgressOf, shareOf, showsProgress } from '../lib/progress'
-import { useProjectViewMode, useShowCompletedPref } from '../lib/liveData'
-import { saveShowCompleted } from '../lib/sections'
+import { useCompletedInPlacePref, useProjectViewMode, useShowCompletedPref } from '../lib/liveData'
+import { saveCompletedInPlace, saveShowCompleted } from '../lib/sections'
 import { isReusable } from '../lib/reusable'
 import { printItems } from './menus/printItem'
 import { composing } from '../lib/composeKey'
@@ -23,6 +23,7 @@ import { useProjects } from '../lib/localData'
 import { projectAncestors } from '../lib/projects'
 import { navigate } from './router'
 import { TaskPath } from './task-detail/TaskPath'
+import { projectLine } from './projectLine'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -68,10 +69,14 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const layoutMode = useProjectViewMode(project.id)
   const completedLayout = layoutMode === 'list' || layoutMode === 'board'
   const showCompleted = useShowCompletedPref(project.id)
+  // In the list layout, shown completed tasks may stay under their parent and in their section (completed-in-place D2).
+  const inPlace = useCompletedInPlacePref(project.id)
+  const inPlaceItem = layoutMode === 'list' && showCompleted
+    ? [{ kind: 'check' as const, id: 'completed-in-place', label: t('Keep completed tasks in place'), icon: 'list-checks' as const, checked: inPlace, onSelect: () => saveCompletedInPlace(project.id, !inPlace) }] : []
   // The whole project menu, shared with the sidebar row (sidebar-project-menu).
   const menu = useProjectMenu(project, { userId, rename: () => setNameEdit({ projectId: project.id, value: project.name }), page: {
     // A reusable list always shows its ticked items (reusable-lists D7), so it offers no switch.
-    before: completedLayout && !isReusable(project) ? [{ kind: 'check', id: 'show-completed', label: t('Show completed tasks'), icon: 'circle-check-big', checked: showCompleted, onSelect: () => saveShowCompleted(project.id, !showCompleted) }] : [],
+    before: completedLayout && !isReusable(project) ? [{ kind: 'check', id: 'show-completed', label: t('Show completed tasks'), icon: 'circle-check-big', checked: showCompleted, onSelect: () => saveShowCompleted(project.id, !showCompleted) }, ...inPlaceItem] : [],
     after: print ? printItems() : [], extra: extraGroups, openTasks, onPublicLinks: setPublicLinks,
   } })
   const { membership, role, editable } = menu
@@ -155,14 +160,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   // members and the public links open from Share in the project menu, and 44 px controls
   // there would make the bar grow when the membership arrives. A narrow header's own row
   // shows the same text as its lead line, whole or not at all (tablet-header-room).
-  const phoneMeta = [
-    percent === null ? '' : t('{n}% done', { n: percent }),
-    // The count by name; the person's own role matters only as Read-only (phone-ease D7).
-    membership ? t('{n, plural, one {# member} other {# members}}', { n: membership.members.length }) : '',
-    role === 'viewer' ? t('Read-only') : '',
-    inMaintenance(project) ? t('In maintenance') : '',
-    isPublic ? t('Public') : '',
-  ].filter(Boolean).join(' · ')
+  const phoneMeta = projectLine({ percent, members: membership?.members.length, viewer: role === 'viewer', maintenance: inMaintenance(project), isPublic })
 
   return (
     <>

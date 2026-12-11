@@ -1,0 +1,159 @@
+// The live `list` view of one route (native-lists-android D1, D2): the phone list's own model
+// (useListModel), Upcoming's calm days and events, a project's completed tasks and note, the
+// Inbox's routines, handed to listView(). Mounted by the channel host only while a surface
+// subscribes to the route. `fold` applies a fold where the web list stores it (D3).
+import { useCallback, useMemo } from 'react'
+import type { ShellListView } from '../../generated/bridge'
+import { act } from '../actionError'
+import { briefingHead } from '../Briefing'
+import { useEncryption } from '../../lib/e2ee'
+import { formatInstant } from '../../lib/dates'
+import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/progress'
+import { inMaintenance } from '../../lib/reviewCadence'
+import { projectLine } from '../projectLine'
+import { t } from '../../lib/i18n'
+import { completedOpenKey } from '../../lib/listGroups'
+import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
+import { useHasRoutines } from '../../lib/rules/hasRoutines'
+import { useRules } from '../../lib/rules/store'
+import { setSectionCollapsed } from '../../lib/sections'
+import { useCurrentUserId } from '../../lib/sharing'
+import { formatTime as hhmmOf } from '../../lib/calendar'
+import { useCollapsedGroups } from '../collapsedGroups'
+import { useUpcomingAgenda, useUpcomingList } from '../calendar/UpcomingAgenda'
+import { parseRoute, routePath, type Route } from '../router'
+import { useInboxCount } from '../tabCounts'
+import { emptyTitle } from '../task-list/ListChrome'
+import { useCalmUpcoming } from '../task-list/ListGroups'
+import { groupFold, type FoldContext } from '../task-list/groupFold'
+import { useListModel, type ListRoute } from '../task-list/useListModel'
+import { useDayBriefing } from '../task-list/useListReady'
+import { COMPLETED_SECTION, listView, notNative, type NativeList } from './listView'
+
+export interface LiveList {
+  /** The view, or null until the tasks are read. */
+  view: ShellListView | null
+  /** Opens (true) or folds (false) a section of the list, where the web list stores the fold. */
+  fold: (section: string, open: boolean) => boolean
+}
+
+const NATIVE: readonly string[] = ['inbox', 'upcoming', 'project', 'label'] satisfies NativeList[]
+const INBOX: ListRoute = { view: 'inbox' }
+
+/** The list route a path names, or null when the `list` view does not draw it (D5). */
+export function nativeListRoute(path: string): ListRoute | null {
+  const r: Route = parseRoute(path)
+  return NATIVE.includes(r.view) ? (r as ListRoute) : null
+}
+
+export function useListView(path: string): LiveList {
+  const userId = useCurrentUserId() ?? undefined
+  const known = nativeListRoute(path)
+  const route = known ?? INBOX
+  const list = route.view as NativeList
+  const m = useListModel(route, userId)
+  const enc = useEncryption()
+  const locked = enc.enabled && !enc.unlocked
+  const collapsedGroups = useCollapsedGroups()
+  const upcoming = list === 'upcoming'
+  const upcomingCal = useUpcomingList(upcoming, m.groups, m.today, m.upcomingThrough, m.zone, m.dt.resolved)
+  const cal = useUpcomingAgenda(upcoming, m.today, m.upcomingThrough, m.zone)
+  const groups = upcomingCal.groups
+  const { summarised } = useCalmUpcoming(upcoming, groups, m.rows, !!m.display?.laterInFull, collapsedGroups)
+  const inboxCount = useInboxCount(list === 'inbox')
+  // Upcoming's lead line, as the phone header's brief briefing opens (phone-ease D3).
+  const briefing = useDayBriefing(route)
+  const routines = useInboxRoutines(list === 'inbox')
+  const project = m.currentProject
+  const sectioned = (list === 'project' && !!project) || list === 'inbox'
+  // A project's line under its title, as the phone's header reads it (native-lists-polish D3); Public needs the server and stays web.
+  const projectMeta = useMemo(() => {
+    if (list !== 'project' || !project) return ''
+    const share = showsProgress(project) ? shareOf(projectProgressOf(m.allTasks).get(project.id)) : null
+    const members = m.memberMap.get(project.id)?.members.length
+    return projectLine({ percent: share === null ? null : percentOf(share), members, viewer: m.projectReadOnly, maintenance: inMaintenance(project) })
+  }, [list, project, m.allTasks, m.memberMap, m.projectReadOnly])
+  const foldCtx = useMemo(() => ({ view: route.view, collapsedGroups, summarised, sectioned }), [route.view, collapsedGroups, summarised, sectioned])
+
+  const eventsFor = useMemo(() => {
+    if (!cal.toggle) return undefined
+    return (key: string) => {
+      const day = cal.days.get(key)
+      if (!day) return undefined
+      return [
+        ...day.allDay.map((e) => ({ title: e.summary || t('Busy'), when: t('All day') })),
+        ...day.timed.map((b) => ({ title: b.event.summary || t('Busy'), when: `${m.dt.formatTime(hhmmOf(b.start))}–${m.dt.formatTime(hhmmOf(b.end))}` })),
+      ]
+    }
+  }, [cal, m.dt])
+
+  const view = useMemo((): ShellListView | null => {
+    const title = list === 'project' ? project?.name ?? t('Project') : list === 'label' ? m.currentLabel?.name ?? t('Label') : list === 'inbox' ? t('Inbox') : t('Upcoming')
+    // A board, a timeline, a gone project or label, or a route that is no list: the page shows.
+    if (!known || (list === 'project' && (!project || m.board || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
+    if (!m.loaded && !locked) return null
+    const filtered = !!(m.duration || m.queryFilter?.query)
+    const quiet = m.ownRows.length === 0 && !upcomingCal.hasEvents && !groups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0
+    const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
+    return listView({
+      list, route: path, title,
+      subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
+      groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden,
+      readOnly: m.projectReadOnly,
+      folds: m.treeView,
+      sectionAdd: m.sectionsEditable,
+      // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
+      ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),
+      ...(list === 'project' && project ? { mark: project.color, layouts: true } : {}),
+      displayOptions: true,
+      // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
+      showProject: list === 'upcoming',
+      ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
+      fold: foldCtx,
+      // Reordering in these lists stays in the web list for now (the `reorder` intent moves Today's day order).
+      reorderable: () => false,
+      earlierActions: !!m.upcomingToday,
+      eventsFor,
+      color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
+      ...(m.showCompleted && project ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
+      ...(note && project ? { note: { title: note.replace(/^#+\s*/, ''), route: routePath({ view: 'project', id: project.id }) } } : {}),
+      ...(routines ? { routines } : {}),
+      ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
+      locked,
+    })
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta])
+
+  const fold = useCallback((section: string, open: boolean): boolean => {
+    if (section === COMPLETED_SECTION && m.projectId) {
+      if (open !== m.completedOpen) m.toggleCollapsed(completedOpenKey(m.projectId))
+      return true
+    }
+    const g = groups.find((x) => x.key === section)
+    if (!g) return false
+    const ctx: FoldContext = {
+      ...foldCtx,
+      onToggleSection: (key) => { if (m.sectionHome !== null) act(setSectionCollapsed(m.sectionHome, key, !m.collapsedSections.includes(key))) },
+      toggleCollapsed: m.toggleCollapsed,
+    }
+    const f = groupFold(g, ctx)
+    if (!f.foldable) return false
+    f.setOpen(open)
+    return true
+  }, [m, groups, foldCtx])
+
+  return { view, fold }
+}
+
+/** The Inbox's routines since the last visit, as its slot shows them from the kept answer. */
+function useInboxRoutines(on: boolean): { title: string; summary?: string; route: string } | undefined {
+  const has = useHasRoutines()
+  const seen = useRoutinesSeen()
+  const rules = useRules()
+  return useMemo(() => {
+    if (!on || !has || !seen) return undefined
+    const runs = (cachedInbox()?.runs ?? []).filter((r) => !(seen.hide && r.kind === 'success' && !r.ai_auto))
+    const lines = inboxLines(runs, rules, (at) => formatInstant(at, 'datetime'))
+    if (!lines.length) return undefined
+    return { title: t('Routines since your last visit'), summary: lines.slice(0, 3).map((l) => l.name).join(', '), route: routePath({ view: 'rules' }) }
+  }, [on, has, seen, rules])
+}

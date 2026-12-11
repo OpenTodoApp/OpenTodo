@@ -11,7 +11,7 @@ import { applyOps, resetDeviceId } from '../lib/ops'
 import { click, render, waitFor } from '../ui/test-utils'
 import { AppearanceProvider } from './AppearanceProvider'
 import { AppearanceSection } from './AppearanceSection'
-import { searchSettings } from './settingsIndex'
+import { searchSettingsRanked } from './settingsIndex'
 import css from '../index.css?raw'
 import row from './TaskRow.tsx?raw'
 import noteRow from './notes/NoteRow.tsx?raw'
@@ -92,7 +92,7 @@ describe('preference', () => {
   it('is found by the settings search', () => {
     const user = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'member' as const, createdAt: 1 }
     for (const q of ['full task titles', 'truncate', 'wrap']) {
-      const hits = searchSettings(q, user as never).flatMap((h) => h.entries)
+      const hits = searchSettingsRanked(q, user as never).map((h) => h.entry)
       expect(hits.some((e) => e.anchor === 'appearance-titles' && e.page === 'theme')).toBe(true)
     }
   })

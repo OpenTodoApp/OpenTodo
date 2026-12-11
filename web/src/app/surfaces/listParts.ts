@@ -1,0 +1,144 @@
+// The parts every native list's view is made of (native-today-android D1, native-lists-android
+// D1): a row as the phone row draws it, the hold menu's actions with their `task` intents ready,
+// a group as a section with its fold, and the words no part carries. The `today` and `list`
+// views both build from these, so a row reads the same in every native list.
+import type { ShellListSection, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellTaskIntent } from '../../generated/bridge'
+import { dateOfPick } from '../../lib/bulk'
+import type { ResolvedDateTime } from '../../lib/dates'
+import { t } from '../../lib/i18n'
+import type { ListGroup, ListRow } from '../../lib/listGroups'
+import { priorityName } from '../../lib/priority'
+import type { Progress } from '../../lib/subtasks'
+import type { Label, Project, RowProperty, Task } from '../../lib/types'
+import { HUES, hueFor } from '../../ui'
+import { factsOf, shownTitle } from '../../phone/rowModel'
+import { groupFold, type FoldContext } from '../task-list/groupFold'
+import { routePath } from '../router'
+
+/** Rows a section sends at most; the rest are counted in `more` (native-today-android, risks: large Todays). */
+export const SECTION_PAGE = 200
+
+/** Sections a view sends at most (the contract's 60): a longer Upcoming ends there. */
+export const SECTIONS_MAX = 60
+
+/** What a row is drawn from: the list model's maps and the person's settings. */
+export interface RowInput {
+  today: string
+  zone?: string
+  dateTime?: ResolvedDateTime
+  projectMap: ReadonlyMap<string, Project>
+  labelMap: ReadonlyMap<string, Label>
+  progress: ReadonlyMap<string, Progress>
+  hidden?: readonly RowProperty[]
+  /** The rows carry no write (a project the person only views): open is their one action. */
+  readOnly?: boolean
+  /** The row names its project (not in a project's own list, a label's or the Inbox, as the phone list). */
+  showProject?: boolean
+  /** The label whose list this is: its rows leave its name out. */
+  omitLabel?: string
+  /** The list nests subtasks foldably (the list model's tree): a parent row carries its fold (native-lists-polish D2). */
+  folds?: boolean
+}
+
+/** What a section is drawn from: rows, folds, and which groups take a reorder. */
+export interface SectionInput extends RowInput {
+  /** The list's folds (groupFold), without the writes: the view reads them, the fold intent writes. */
+  fold: Omit<FoldContext, 'onToggleSection' | 'toggleCollapsed'>
+  reorderable: (group: ListGroup) => boolean
+  /** Earlier's Reschedule (Today, and Upcoming when it starts with Today). */
+  earlierActions: boolean
+  /** Done today's Log a win (Today). */
+  logWin?: boolean
+  /** A section's heading takes an add (a project's or the Inbox's sections, while the person can edit; native-lists-polish D4). */
+  sectionAdd?: boolean
+  /** A day's calendar events, while shown (Upcoming). */
+  eventsFor?: (key: string) => readonly { title: string; when: string }[] | undefined
+}
+
+export const intent = (action: ShellTaskIntent['action'], ids: string[], extra: Partial<ShellTaskIntent> = {}): ShellTaskIntent => ({ action, ids, ...extra })
+
+/** A project's or a label's colour as the light and the row's dot draw it. */
+export const hueHex = (color: string | null | undefined): string | undefined => {
+  if (!color) return undefined
+  const name = hueFor(color)
+  return HUES.find((h) => h.name === name)?.hex
+}
+
+/** The hold menu's and the swipes' actions (native-today-android D3): `complete` swipes right, `schedule` left. */
+export function rowActions(task: Task): ShellRowAction[] {
+  const id = task.id, done = !!task.completed_at
+  const actions: ShellRowAction[] = [
+    done
+      ? { id: 'complete', label: t('Reopen'), icon: 'rotate-ccw', task: intent('reopen', [id]) }
+      : { id: 'complete', label: t('Complete'), icon: 'check', task: intent('complete', [id]) },
+  ]
+  if (done) return [...actions, { id: 'delete', label: t('Move to Trash'), icon: 'trash', destructive: true, task: intent('delete', [id]) }]
+  actions.push({ id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', task: intent('sheet', [id], { sheet: 'date' }) })
+  for (const p of [1, 2, 3, 4] as const) {
+    if (p !== task.priority) actions.push({ id: `priority:${p}`, label: priorityName(p), icon: 'flag', task: intent('priority', [id], { priority: p }) })
+  }
+  // The row menu's project picker, over the list (native-lists-android D4).
+  actions.push({ id: 'move', label: t('Move to project'), icon: 'folder-input', task: intent('sheet', [id], { sheet: 'move' }) })
+  actions.push({ id: 'delete', label: t('Move to Trash'), icon: 'trash', destructive: true, task: intent('delete', [id]) })
+  return actions
+}
+
+export function rowView(r: ListRow, input: RowInput): ShellRowView {
+  const task = r.task
+  const project = task.project_id ? input.projectMap.get(task.project_id) : undefined
+  const labels = (task.labels ?? []).map((id) => input.labelMap.get(id)).filter((l): l is Label => !!l)
+  const color = hueHex(project?.color)
+  const facts: ShellRowFact[] = factsOf(task, r.implied, {
+    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden,
+  }).map((f) => ({
+    kind: f.id, text: f.text,
+    ...(f.tone === 'danger' || f.tone === 'accent' ? { tone: f.tone } : {}),
+    ...(f.id === 'project' && color ? { color } : {}),
+  }))
+  const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
+  const title = shownTitle(task)
+  const a11y = [title, ...facts.map((f) => f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
+  return {
+    id: task.id, title, done: !!task.completed_at, priority, facts, actions: input.readOnly ? [] : rowActions(task),
+    route: routePath({ view: 'task', id: task.id }), a11y,
+    ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
+    ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, collapse: t('Collapse subtasks'), expand: t('Expand subtasks') } } : {}),
+  }
+}
+
+/** Earlier's Reschedule, as the phone's pill offers it (phone-calm D5): Today first. */
+function earlierActions(ids: string[], today: string): ShellRowAction[] {
+  return [
+    { id: 'today', label: t('Today'), icon: 'calendar-check', task: intent('reschedule', ids, { date: dateOfPick('today', today) }) },
+    { id: 'tomorrow', label: t('Tomorrow'), icon: 'calendar-days', task: intent('reschedule', ids, { date: dateOfPick('tomorrow', today) }) },
+    { id: 'next-week', label: t('Next week'), icon: 'calendar-range', task: intent('reschedule', ids, { date: dateOfPick('next-week', today) }) },
+  ]
+}
+
+const noFoldWrites = { onToggleSection: () => {}, toggleCollapsed: () => {} }
+
+/** A heading as the web heading reads (ListGroupHeader): its title, then its count in words. */
+export const headingA11y = (title: string, count: number, counted = t('{n, plural, one {# open task} other {# open tasks}}', { n: count })): string => `${title}, ${counted}`
+
+export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
+  const rows = g.rows.slice(0, SECTION_PAGE).map((r) => rowView(r, input))
+  const count = g.count ?? g.rows.filter((r) => !r.task.completed_at && !r.contextual).length
+  const earlier = g.key === 'earlier' && input.earlierActions
+  const fold = groupFold(g, { ...input.fold, ...noFoldWrites })
+  const events = input.eventsFor?.(g.key)?.slice(0, 6)
+  const title = g.heading ?? (g.section !== undefined && input.fold.sectioned ? t('No section') : undefined)
+  return {
+    id: g.key, rows, reorderable: !input.readOnly && input.reorderable(g),
+    ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
+    ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
+    ...(fold.collapsed ? { folded: true } : {}),
+    ...(earlier && !input.readOnly ? { tone: 'danger' as const, actionsLabel: t('Reschedule'), actions: earlierActions(g.rows.filter((r) => !r.contextual).map((r) => r.task.id), input.today) } : {}),
+    ...(g.key === 'done' && input.logWin ? { actions: [{ id: 'win', label: t('Log a win'), icon: 'plus', task: intent('sheet', [], { sheet: 'win' }) }] } : {}),
+    ...(g.hint ? { hint: g.hint } : {}),
+    ...(events?.length ? { events: events.map((e) => ({ title: e.title, when: e.when })) } : {}),
+    ...(input.sectionAdd && !input.readOnly && g.section !== undefined && title ? { add: t('Add a task to {title}', { title }) } : {}),
+  }
+}
+
+/** The words a native list draws that no part carries (ShellListWords). */
+export const listWords = (): ShellListWords => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…'), drawer: t('Open menu') })

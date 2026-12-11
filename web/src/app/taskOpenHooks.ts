@@ -1,6 +1,6 @@
 // Every way a task opens (`openTaskPanel`, `openTaskPage`) calls `taskOpening()` first,
 // so state meant for one open can expire on the next (OpenSpec change
-// statistics-time-entries, design D4: the one-shot tab of task-detail/taskTab.ts).
+// statistics-time-entries, design D4: the one-shot dialog of task-detail/taskDialogs.ts).
 // A module of its own, so panel.ts and taskTrail.ts need not import the task panel.
 
 /** Registered once by the modules that keep per-open state, at import: never reset. */

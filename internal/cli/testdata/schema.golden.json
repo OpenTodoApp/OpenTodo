@@ -133,12 +133,12 @@
         {
           "name": "remind",
           "type": "string_list",
-          "description": "reminder without the reminder word: \"30 min before\", \"at 9\", \"tomorrow at 9\" (repeatable)"
+          "description": "reminder without the reminder word: \"30 min before\", \"at due time\", \"at 9\", \"tomorrow at 9\" (repeatable)"
         },
         {
           "name": "natural",
           "type": "bool",
-          "description": "parse the title like the app's quick add: dates, #project, @label, p1, +30m, every …, remind me …"
+          "description": "parse the title like the app's quick add: dates, #project, @label, &name, p1, +30m, every …, remind me …"
         },
         {
           "name": "lang",

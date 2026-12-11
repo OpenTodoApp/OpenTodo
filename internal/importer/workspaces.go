@@ -91,7 +91,8 @@ func (s *Service) mapWorkspaces(ctx context.Context, uid string, parsed *Parsed,
 			continue
 		}
 		var id string
-		if json.Unmarshal(raw, &id) != nil || id == "" {
+		if json.Unmarshal(raw, &id) != nil || id == "" || id == opsync.AllWorkspaces {
+			// "*" is a global field's, in every workspace (global-fields D6).
 			continue
 		}
 		target, known := mapping[id]

@@ -12,15 +12,17 @@ export interface LearnMoreProps {
   /** What it is about, for the accessible name ("Learn more: Passkeys"); the text alone when absent. */
   topic?: string
   className?: string
+  /** Inside a row's line among several (settings-features-section D2): the line's own colour, underlined, so the names lead. */
+  quiet?: boolean
   /** Extra data attributes kept for tests and scripts. */
   dataAttrs?: Record<string, string | boolean>
 }
 
-export function LearnMore({ screen, topic, className = '', dataAttrs }: LearnMoreProps) {
+export function LearnMore({ screen, topic, className = '', quiet, dataAttrs }: LearnMoreProps) {
   return (
     <button type="button" data-help-screen={screen} data-learn-more aria-haspopup="dialog"
       aria-label={topic ? t('Learn more: {topic}', { topic }) : undefined}
-      className={`ot-learn-more text-accent underline underline-offset-2 hover:decoration-2 ${className}`}
+      className={`ot-learn-more ${quiet ? 'text-muted hover:text-default' : 'text-accent'} underline underline-offset-2 hover:decoration-2 pointer-coarse:-my-3.5 pointer-coarse:py-3.5 ${className}`}
       onClick={(e) => openHelp(screen, e.currentTarget)} {...dataAttrs}>
       {t('Learn more')}
     </button>

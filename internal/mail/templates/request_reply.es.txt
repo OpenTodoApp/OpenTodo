@@ -1,0 +1,11 @@
+Nueva respuesta a tu solicitud: {{.Title}}
+
+El equipo de {{.Origin}} respondió a tu solicitud «{{.Title}}»:
+
+{{.Text}}
+
+Para responder, abre la página de la solicitud:
+
+{{.Link}}
+
+El enlace no caduca. Las respuestas a este mensaje no se leen.

@@ -15,13 +15,13 @@ Every change to a task is kept, so you can see what happened and put any value b
 
 ## See what changed on a task
 
-Open a task and select the **History** tab below its details. Changes are grouped into versions, newest first: everything one person changed from one device within a few minutes is one version, with a one-line summary such as "Renamed and rescheduled", who made it, where (this device, another device, the API, a calendar app, a public link, or an AI assistant) and when. The task's creation is one line, "Created by *name*". Select another version to see each change: the old value struck through and the new one next to it, shown the way the task shows them (dates in your date format, priorities, labels, project and section names). A change marked **not applied** arrived after a newer one and never took effect; you can still restore it. Changes made by an [AI assistant](mcp.md#letting-an-assistant-make-changes) read "AI assistant (*token name*)" for your own assistants and "AI assistant" for someone else's in a shared project, and can be restored like any other change. Ticks made through a [public link](public-links.md) read "Public link (*link name*)" for the project's owner and admins and "Public link" for everyone else; they are written as the link's creator, but the version names the link, not them.
+Choose **Version history** in a task's **⋯** menu. Changes are grouped into versions, newest first: everything one person changed from one device within a few minutes is one version, with a one-line summary such as "Renamed and rescheduled", who made it, where (this device, another device, the API, a calendar app, a public link, or an AI assistant) and when. The task's creation is one line, "Created by *name*". Select another version to see each change: the old value struck through and the new one next to it, shown the way the task shows them (dates in your date format, priorities, labels, project and section names). A change marked **not applied** arrived after a newer one and never took effect; you can still restore it. Changes made by an [AI assistant](mcp.md#letting-an-assistant-make-changes) read "AI assistant (*token name*)" for your own assistants and "AI assistant" for someone else's in a shared project, and can be restored like any other change. Ticks made through a [public link](public-links.md) read "Public link (*link name*)" for the project's owner and admins and "Public link" for everyone else; they are written as the link's creator, but the version names the link, not them.
 
 Projects have a **History** too: open it from the **⋯** menu in the project's header; it opens beside the list.
 
 Notes keep every version for 30 days; for older edits the server keeps the last version of each day (in UTC), and the list says so in one line above the first older note version. Other fields keep every change.
 
-History is loaded from your server, so it needs a connection. Offline, the tab says so instead of showing anything out of date.
+History is loaded from your server, so it needs a connection. Offline, Version history says so instead of showing anything out of date.
 
 ## Bring back an earlier value
 
@@ -33,4 +33,4 @@ Right after you act, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> to undo a
 
 ## Activity on a task
 
-The **Activity** tab of a task shows who created it, completed it, moved it or changed the date, newest first. Quick changes by one person within ten minutes are grouped into one line, such as "You changed the due date and priority"; select it to see each change. Comments appear as one short line that opens the comment. Activity works offline; your changes that are not synced yet are marked pending. In shared projects this includes everyone's changes. See [Sharing and comments](sharing.md#see-what-others-changed).
+A task's **Activity**, under its details, shows who created it, completed it, moved it or changed the date, oldest first, among its comments. Quick changes by one person within ten minutes are grouped into one line, such as "You changed the due date and priority"; select it to see each change. Each comment appears once, as its thread. Activity works offline; your changes that are not synced yet are marked pending. In shared projects this includes everyone's changes. See [Sharing and comments](sharing.md#see-what-others-changed).

@@ -1,0 +1,11 @@
+Nouvelle réponse à votre demande : {{.Title}}
+
+L'équipe de {{.Origin}} a répondu à votre demande « {{.Title}} » :
+
+{{.Text}}
+
+Pour répondre, ouvrez la page de la demande :
+
+{{.Link}}
+
+Le lien n'expire pas. Les réponses à ce message ne sont pas lues.

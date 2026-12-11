@@ -1,10 +1,34 @@
-# OpenTodo native shells
+# OpenTodo apps: native shells and native surfaces
 
 Thin apps around the OpenTodo web app (OpenSpec change `native-shells`). A shell never bundles the web app: it loads it from the user's own server, so sessions, IndexedDB, the service worker and the capture screen work exactly as in the installed web app, and the shell needs no release when the web app changes. What only a native app can do (reminders without a push service, the share menu, widgets, biometric unlock) goes through a small, versioned bridge.
 
 - `android/`: the Android app (Kotlin, one `app` module, AndroidX only; OpenSpec change `native-shells`).
 - `ios/`: the iOS app (Swift, one app target and two extensions, no third-party code; OpenSpec change `ios-shell`).
 - Desktop (`desktop-shell`) is a separate change.
+
+## Architecture: one engine, native surfaces
+
+The plan for these apps is the umbrella OpenSpec change [`native-surfaces`](../openspec/changes/native-surfaces/). The web app stays the only **engine**: IndexedDB, `mutate()` and the op log, sync, end-to-end encryption, the quick-add parser, recurrence, rules and translations. The apps add a **native frame** (tab bar, add button, navigation, back) and **native surfaces**, the screens used every day, drawn in Compose and SwiftUI. Every other page is the web app, **hosted** inside the frame. Watches are companions of the phone app.
+
+```
+native frame (shell) ── native surfaces ◄─ views ─┐
+        │                    │                    │  bridge v2 (mobile/contract)
+        └── hosted web pages └── intents ─────────►  engine = the web app in its web view ── /api/v1/sync ── server
+```
+
+What goes where:
+
+| Belongs in | What |
+| --- | --- |
+| The engine (`web/`) | Anything about tasks: what a list contains, its order and groups, dates and deadline words, which actions a row allows, every write (through `mutate()`), parsing, encryption and every translated text a row shows |
+| A surface (`android/…/surfaces`, `ios/OpenTodo/Surfaces`) | Drawing a view, gestures, animation, haptics, optimistic drawing and sending intents |
+| The shell (`android/`, `ios/`) | The frame, the web view, the bridge, notifications, widgets, background runs, biometrics and anything the system offers only to apps |
+
+The rule: **no task semantics in Swift or Kotlin.** If a surface needs a decision, the view carries it. A surface never reads the database, never calls the server and never holds the account key. Until the native frame ships, the apps are the shells described below. Each step of the plan updates this section.
+
+### Working on the apps from a home computer
+
+Android work goes fastest with Android Studio and its emulators (phone, tablet and Wear OS) on a computer, plus a real phone for the device checks. Connect a phone with USB once, or without a cable (Android 11 and later): on the phone, open Developer options, then Wireless debugging, then Pair device with pairing code, and run `adb pair <ip>:<port>` and `adb connect <ip>:<port>` on the computer. Then `cd mobile/android && ./gradlew :app:installDebug` installs a debug build. iOS needs no cable: the iPhone gets builds through TestFlight from CI ([below](#the-ios-app-testflight-from-ci)).
 
 ## Building the Android app
 
@@ -15,7 +39,7 @@ The release build is reproducible (OpenSpec change `play-production`): the same 
 | Tool | Version | Pinned in |
 | --- | --- | --- |
 | JDK | Temurin 21.0.13+9 (F-Droid: its build server's default, Debian's OpenJDK 21) | `java-version` in `.github/workflows/ci.yml` and `android-repro.yml` |
-| Gradle | 9.9.2 | `distributionUrl` and `distributionSha256Sum` in `android/gradle/wrapper/gradle-wrapper.properties` |
+| Gradle | 9.9.3 | `distributionUrl` and `distributionSha256Sum` in `android/gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.5.3 (Kotlin 2.4.21) | `android/build.gradle.kts` |
 | Build tools | 36.0.0 | `buildToolsVersion` in `android/app/build.gradle.kts`; the SDK step in CI |
 
@@ -33,6 +57,8 @@ make android          # unit tests, lint, the checks below, debug APK and the in
 cd mobile/android && ./gradlew :app:assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Debug builds use `applicationIdSuffix = ".debug"` (`app.opentodo.debug`, launcher label **OpenTodo Debug**) so they can be installed side by side with the signed release app (`app.opentodo`). Release builds remain `app.opentodo`.
 
 Without a local SDK, the image CI's tooling is closest to works too:
 
@@ -149,6 +175,56 @@ The iOS shell reports `platform: "ios"` and the same members; `scheduleReminders
 The iOS shell reports `platform: "ios"` and the same members; `scheduleReminders` answers `"granted"` or `"denied"` (iOS has no exact-alarm permission, so never `"exact-denied"`), `widgets`, `share`, `links` and — with Face ID or Touch ID enrolled — `biometric`.
 
 Addresses the shell opens in the web app: `/?task=<id>` (a notification tap or the widget's row), `/?reminder=<id>&action=snooze|dismiss` (a notification action; `done|dismiss` for a location reminder), `/?add=<text>`, `/?complete=<id>` (the Today widget's circle; applied only in a background run, never in the visible app, which any app can open at an address), `/today` and `/share?title=…&text=…&url=…[&files=1]` (shares; files follow as the `opentodo-files` message, the same one the browser extension posts — the extension's own per-file check is `ShareMap`, at most 10 files, 20 MB each, 25 MB in all). The same addresses arrive as links: `opentodo://task/<id>`, `opentodo://reminder/<id>?action=snooze|dismiss`, `opentodo://add?text=…` and `opentodo://share`. The Focus notification opens `/focus`, and its Pause and Resume open `/focus?action=pause|resume`, which the web app applies as Space does and removes from the address. Every value is percent-encoded when it goes into the path, and only `snooze` and `dismiss` survive as actions (and, from an Android location reminder's notification, `done`).
+
+## The bridge contract and the channel, version 2
+
+Every JSON payload that crosses the bridge is defined once in [`mobile/contract`](contract/README.md) and generated into TypeScript, Kotlin and Swift (`make bridge-contract`); the shared fixtures in `mobile/contract/fixtures` are written by the web app's tests and read by both apps' tests. A shell reports the contract version it was generated from as `schema`.
+
+The version 2 **channel** carries what native surfaces need: views, intents and events, as envelopes `{v: 2, id, kind, name?, args?, data?, seq?, error?}` (bridge-contract D4 to D8). A shell that lists `surfaces` and sets `schema` gets it; the web app opens it only then (`web/src/lib/shellChannel.ts`, loaded lazily) and serves it while signed in (`web/src/app/ShellChannelHost.tsx`).
+
+| Side | Where | What it does |
+| --- | --- | --- |
+| Web app | `web/src/lib/shellChannel.ts` | checks every envelope, answers a bad request `invalid`, runs the view providers and intent handlers, sends a subscription's first value as its answer and then at most one push per 16 ms, only on change, remembers intent ids for 10 minutes, at most 16 subscriptions and 512 KB a message, and leaves out what is newer than the shell's `schema` |
+| Android | `app/…/Channel.kt` (`SurfaceChannel`) | the listener `opentodoShellChannel` on the configured origin; keeps the top frame's reply proxy, holds what it sends until the page speaks, sends the subscriptions again on `ready`, drops stale pushes |
+| iOS | `OpenTodo/Channel.swift` (`SurfaceChannel`, `ChannelPort`) | the handler `opentodoChannel` in the page world, `callAsyncJavaScript` to `window.__opentodoChannel.receive`, the same behaviour as Android |
+
+Views today: `counts` (`{inbox, today, nextTimedToday?: {id, title?, time}, locked}`). Events from the page: `ready`, `locked`, `unlocked`, `signed-out`, `navigated` (`{route, title?, canGoBack}`), `server-upgraded`; from the shell: `visible`, `hidden`, `memory-low`. Settings → About shows the channel's state and the messages it dropped.
+
+**Adding a view.** 1. Define its data (and arguments, if any) in a schema file of `mobile/contract/schema` and name it under `x-channel.views` with the `since` of the next contract version, raising `mobile/contract/VERSION` if needed; run `make bridge-contract`. 2. Register a provider in the web app (`channel.view(name, emit => stop)`), computed from the same functions the web screens use. 3. Add a fixture from the real provider in `shellBridge.fixture.test.ts` and read it in `ContractFixtureTest.kt` and `ContractFixtureTests.swift`. 4. Subscribe from the surface with `SurfaceChannel.subscribe(name)` and decode the data with the generated type. **Adding an intent** is the same with `x-channel.intents` and `channel.intent(name, handler)`, whose handler calls the function the web screen calls and answers `applied` (with an undo token), `queued` or a refusal code.
+
+## The native kit
+
+The kit (`app/…/kit/` on Android, `OpenTodo/Kit/` on iOS) is the small set of components every native surface draws with. It decides only how things look and feel; words, states and actions come from the web app's views (native-kit D4), and an action goes back as an intent.
+
+- **Theme.** The web app sends `theme` with the 81 resolved colour roles for each side, the radius, the density and the typeface (`web/src/lib/nativeRoles.ts`). `KitTheme` keeps the last one (so a cold start draws it before the page loads), picks the side the person or the system chose, and falls back to the generated OpenTodo table. `ProvideKit` hands it to the components as `Kit.current` (Compose) or `\.kit` (SwiftUI).
+- **Tokens and type.** Sizes, durations and easings are generated from the web app's CSS (`Tokens.kt`, `Tokens.swift`, `make tokens-native`). Inter ships in both apps as the variable font decoded from the web app's file (`scripts/fonts-native.sh`).
+- **Components.** `PriorityCircle` (the check, with its pop and the `success` haptic), `TaskRow`, `SectionHeader`, `EmptyState`, `UndoToast` (Undo sends the `undo` intent with the change's token), `PageHeader`, `Sheet` (drag to dismiss with the web app's numbers), `PullToSync` and the haptics. Their rules live in plain objects (`Check`, `RowLook`, `Undo`, `Gestures`) with unit tests on both platforms.
+- **Compose without Material.** The Android kit uses `foundation`, `ui` and `animation` only, with the ripple from `material-ripple`, so the app is about 0.8 MB larger.
+
+**The gallery.** Every component state is a gallery state: `KitGallery.kt` (debug source set, `KitGalleryActivity`) and `KitGallery.swift` (debug builds). `KitGalleryShots` photographs each state in light and dark at two text sizes; CI uploads the PNGs as the `kit-gallery-android` and `kit-gallery-ios` artifacts. To add a state, add an entry to `GALLERY_ROWS` (Android) and to the list in `KitGallery.swift` with the same name, then compare the two artifacts side by side: the same name must look like the same thing. Each artifact holds `contact-sheet.png` (`scripts/contact-sheet.mjs`): one row per state, one column per variant in the order the job summary lists them, on grey, so a transparent edge shows.
+
+## The native frame (Android)
+
+With **Native screens** on (`Prefs.nativeScreens`, set from the web app's Settings through `frame-setting`) and a window under 600 dp, `frame/Frame.kt` draws the tab bar (`frame/TabBar.kt`, Compose, over the web view) and moves between screens itself (native-chrome-android). The web app is told with the shell event `frame { setting, hosted, insetBottom }` and, while hosted, leaves out its own tab bar, add button, page transitions and edge swipe (`web/src/app/nativeFrame.ts`).
+
+- **What the bar shows** comes from the page: `counts` (the counts and the person's tab order), and `chrome { shown, minimised, add }`, sent when the page would show, minimise or hide its own bar. A tap or a hold is the `tab` intent, so the web app's own tap and hold code runs; the add button is `open-quick-add`.
+- **Screens.** There is one web view. `frame/NavStack.kt` mirrors the web history from `navigated` (`step` push, pop or replace, `depth`) and keeps a picture of each screen (`frame/Snapshot.kt`: `PixelCopy` at half scale, at most eight, dropped on `memory-low`, a lock and a sign-out). A push slides the page in over the old picture once `navigated` says `painted` (or after 250 ms); a pop slides the leaving picture off. Back, its predictive preview and the 20 dp left-edge swipe show the picture below while they move, then send `back`; the swipe at a root sends `open-drawer`.
+- **Cold start.** On stop, the list on screen is kept as a picture with its counts (`frame/ColdStart.kt`); the next launch draws it with the bar in place of the launch screen and fades it into the page on `painted`. Never for an encrypted account (`counts.encrypted`), deleted on a lock, a sign-out and a server change.
+- The frame's rules are plain functions (`NavStack.framed`, `NavStack.move`) with JVM tests; the bar has Compose UI tests (`FrameTabBarTest`) and the gallery state `frame-tab-bar`.
+
+## The native frame (iPhone)
+
+The same frame on an iPhone with iOS 17 or later (native-chrome-ios): the app lists `frame` only there, and an iPad keeps the web chrome. `Frame/FrameController.swift` puts its layers around the one `WKWebView` (`FrameHostView`: the picture below, the page, the picture leaving, the SwiftUI tab bar of `Frame/TabBar.swift`) and follows the same events and intents as on Android. `insetBottom` is the bar's 72 pt and the home indicator's area. Over a sign-in page of another origin the frame steps aside.
+
+- **Screens.** `Frame/NavStack.swift` is the Android stack's port. Pictures come from `WKWebView.takeSnapshot` at half width, at most eight, dropped on `memory-low`, a lock and a sign-out. A push waits for `painted` and two display frames (400 ms at most). The left-edge swipe (`UIScreenEdgePanGestureRecognizer`) drags the page's picture over the one below and sends `back` past half the width or on a flick; at a root it sends `open-drawer`. Under Reduce Motion nothing slides.
+- **Cold start.** `Frame/ColdStart.swift`: the JPEG in Application Support, its server, build, route, day and counts in `UserDefaults` (`frame.cold.*`), with the Android rules.
+- **Today.** `Surfaces/List/` (native-today-ios) is the Android list surface in Swift: `ListSurface` (an `ObservableObject`: the `today` subscription, the overlay with its 10-second restore, the toast, the folds and the intents as the view prepared them) and `ListModel`, with `ListScreen` drawing them in the system `List`. Its swipe actions complete and schedule, its context menu holds the row's actions, `onMove` reorders within a section, and `.refreshable` sends `sync`. The frame shows it as a `UIHostingController` layer over the page on Today at depth 0, steps it aside on `covered`, waits 400 ms for the first view, hides the web view from VoiceOver meanwhile, and takes a push's picture from the layer. The view is kept beside the cold start's picture (`frame-list.json`) and drawn at the next launch, its intents waiting in the channel.
+- **Lists.** The same `ListSurface` with a `route` draws Inbox, Upcoming and a project from the `list` view (native-lists-ios), when the page's `navigated` says `list: true`. The frame keeps the last four lists' surfaces by route (`ListLayer` holds the one shown), so going back draws a list at once; a list's own page (`pageWanted`) shows over it until the route changes, and a launch draws the kept view by its `view` field. `WeekStrip` is Upcoming's strip; the project's `hue` tints the glow and its `mark` sits by the title.
+- **iPad keys.** `KeyCommands.swift` (tablet-shells): the scene's `.commands` list New Task, Search, Today, Inbox and Upcoming in the Cmd-hold overlay, each sending the `shortcut` intent with the web registry's id, which the page runs with `runShortcut`. Other keys reach the page as they are.
+- **Quick add.** `Surfaces/Add/` (native-quick-add-ios) is the Android sheet in Swift: `QuickAddSurface` (the line, the `quick-add` query at most every 30 ms with stale answers dropped, the spans and dismissed parts moved with each edit in UTF-16 offsets, the `quick-add` intent, the draft) and `QuickAddSheet`, whose field is a `UITextView` so the spans can be tinted. The frame hosts it in its own layer over everything, opens it from the add button where `chrome.addTask` is true, from the Inbox hold and from a section's `+`, and falls back to `open-quick-add`.
+- Tests: `OpenTodoTests/FrameTests.swift` (the stack, the bar's order and names, the cold start, the controller driven over the channel, the native Today in the frame); `ListSurfaceTests` (the Android `ListModelTest` cases and the surface's intents); `ListScreenTests` (a row's words, 200 rows, the Today shots in the `kit-gallery-ios` artifact); the gallery state `tab-bar`.
+
+**Parity.** `mobile/contract/parity.json` lists, per native surface, the web requirements it mirrors and the date it was last brought in line; `make repo-check` fails on an unknown requirement and warns when a mirrored one changed since (`scripts/native-parity.mjs`).
 
 ## Testing
 

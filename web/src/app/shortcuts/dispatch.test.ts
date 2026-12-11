@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chordsOf, SHORTCUTS, type Shortcut, type ShortcutScope } from '../../lib/shortcuts'
 import { isCharacterKey, setSingleKeys } from './singleKeys'
-import { armGPrefix, clearPrefix, dispatch, holdPrefix, installShortcutDispatcher, isActivationTarget, isPrefixPending, pendingContinuations, pendingPrefix, registerShortcutScope, resetShortcutScopes, type ScopeFrame, subscribePrefix } from './dispatch'
+import { armGPrefix, clearPrefix, dispatch, holdPrefix, installShortcutDispatcher, isActivationTarget, isPrefixPending, pendingContinuations, pendingPrefix, registerShortcutScope, resetShortcutScopes, runShortcut, type ScopeFrame, subscribePrefix } from './dispatch'
 
 type Mods = Pick<KeyboardEventInit, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'code' | 'isComposing'>
 
@@ -525,5 +525,40 @@ describe('undo and redo guards (#1488)', () => {
     press('z', { ctrlKey: true })
     expect(ran).toEqual(['undo'])
     off()
+  })
+})
+
+describe('runShortcut (tablet-shells D1)', () => {
+  it('runs the innermost frame with a handler for the id, as its key would', () => {
+    const ran: string[] = []
+    registerShortcutScope({ scope: 'global', handlers: { 'go.today': () => { ran.push('global') } } })
+    expect(runShortcut('go.today')).toBe(true)
+    expect(ran).toEqual(['global'])
+    expect(isPrefixPending()).toBe(false)
+  })
+
+  it('falls through a handler that declines and reports an id nothing runs', () => {
+    const ran: string[] = []
+    registerShortcutScope({ scope: 'global', handlers: { 'go.inbox': () => { ran.push('first') } } })
+    registerShortcutScope({ scope: 'global', handlers: { 'go.inbox': () => false } })
+    expect(runShortcut('go.inbox')).toBe(true)
+    expect(ran).toEqual(['first'])
+    expect(runShortcut('go.upcoming')).toBe(false)
+    expect(runShortcut('no.such-id')).toBe(false)
+  })
+
+  it('keeps the dialog rules: undo does not run behind a modal', () => {
+    const ran: string[] = []
+    registerShortcutScope({ scope: 'global', handlers: { 'global.undo': () => { ran.push('undo') }, 'global.palette': () => { ran.push('palette') } } })
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    document.body.appendChild(dialog)
+    try {
+      expect(runShortcut('global.undo')).toBe(false)
+      expect(runShortcut('global.palette')).toBe(true)
+      expect(ran).toEqual(['palette'])
+    } finally {
+      dialog.remove()
+    }
   })
 })

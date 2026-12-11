@@ -2,6 +2,7 @@
 // (OpenSpec change display-mode, task 1.1): pure functions over task rows.
 import { describe, expect, it } from 'vitest'
 import { completedOn, earlierIds, groupToday, groupUpcoming, nextDays, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
+import { countLookups, sidebarCounts } from './sidebarCounts'
 import type { Task } from './types'
 
 const TODAY = '2026-10-14'
@@ -70,10 +71,23 @@ describe('day lists', () => {
     expect(projectOpenList(withoutArchived([a, b, c], projects, 'p1'), 'p1').map((t) => t.title)).toEqual(['Archived'])
   })
 
+  it('the sidebar counts leave out what the lists leave out: a graduated habit, a task of an archived project', () => {
+    const projects = [{ id: 'p1', archived: true }]
+    const habit = task({ title: 'Habit', due: { date: TODAY }, habit_graduated_at: 1 })
+    const archived = task({ title: 'Archived', project_id: 'p1', due: { date: TODAY } })
+    const loose = task({ title: 'Loose', habit_graduated_at: 1 })
+    const live = task({ title: 'Live', due: { date: TODAY } })
+    const unplaced = task({ title: 'Unplaced' })
+    const all = [habit, archived, loose, live, unplaced]
+    const c = sidebarCounts(all, TODAY, 'me', countLookups(all, new Set(['p1'])))
+    expect(todayList(withoutArchived(all, projects), TODAY).map((t) => t.title)).toEqual(['Live'])
+    expect([c.today, [...c.inbox]]).toEqual([1, [unplaced.id]])
+  })
+
   // OpenSpec change multi-day-tasks, D5 and the modified start-dates scenarios.
   it('Upcoming lists a span once under its first day, before it; Today lists it during it', () => {
     const trip = task({ title: 'Trip', start: '2026-11-03', due: { date: '2026-11-05' }, span: true })
-    const chore = task({ title: 'Chore', start: '2026-11-03', due: { date: '2026-11-05' } })
+    const chore = task({ title: 'Chore', project_id: 'p', start: '2026-11-03', due: { date: '2026-11-05' } })
     const before = '2026-11-01'
     expect(upcomingList([trip, chore], before).map((t) => t.title)).toEqual(['Trip'])
     expect(groupUpcoming(upcomingList([trip, chore], before), before)).toEqual([{ date: '2026-11-03', tasks: [trip] }])
@@ -110,7 +124,7 @@ describe('day lists', () => {
   })
 
   it('a flag without a valid range lists as a plain task', () => {
-    const odd = task({ title: 'Odd', start: '2026-11-05', due: { date: '2026-11-05' }, span: true })
+    const odd = task({ title: 'Odd', project_id: 'p', start: '2026-11-05', due: { date: '2026-11-05' }, span: true })
     expect(groupUpcoming(upcomingList([odd], '2026-11-01'), '2026-11-01')).toEqual([])
     expect(todayList([odd], '2026-11-05').map((t) => t.title)).toEqual(['Odd'])
   })

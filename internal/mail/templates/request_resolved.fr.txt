@@ -1,0 +1,7 @@
+Demande résolue : {{.Title}}
+
+L'équipe de {{.Origin}} a marqué votre demande « {{.Title}} » comme résolue. S'il manque quelque chose, répondez sur sa page dans les 14 jours et elle sera rouverte :
+
+{{.Link}}
+
+Le lien n'expire pas.

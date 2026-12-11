@@ -16,7 +16,7 @@ beforeEach(() => {
 describe('focus preferences', () => {
   it('Defaults: Pomodoro, 25, 5 and 15 minutes, a long break every 4, no auto-start, reminder and sound off', () => {
     expect(focusPrefs(null)).toEqual(FOCUS_DEFAULTS)
-    expect(FOCUS_DEFAULTS).toEqual({ mode: 'pomodoro', workMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15, longBreakEvery: 4, autoStartBreaks: false, autoStartWork: false, breakAfterMinutes: 0, sound: false, alert: 'short', presets: [10, 20, 40], noise: 'off' })
+    expect(FOCUS_DEFAULTS).toEqual({ mode: 'pomodoro', workMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15, longBreakEvery: 4, autoStartBreaks: false, autoStartWork: false, breakAfterMinutes: 0, sound: false, alert: 'short', presets: [10, 20, 40], noise: 'off', flowRatio: 5 })
     expect(focusPrefs({ focus_mode: '', focus_work_minutes: 0, focus_auto_start: '' })).toEqual(FOCUS_DEFAULTS)
   })
 

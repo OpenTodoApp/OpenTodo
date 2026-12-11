@@ -549,7 +549,7 @@ The last-use time of an API token or an app password SHALL be updated when it is
 - **THEN** its last-use time is set at once
 
 ### Requirement: API tokens in Settings
-Settings → Integrations SHALL list the user's API tokens as rows: the name, a scope badge (Full access, Read only, Assistant, Admin), "Created" and "Last used" dates in the user's date format (coarse, as recorded), and a Revoke action that asks for confirmation. Creating a token SHALL use one dialog with the name, the scope as described choices (one line each saying what the scope allows) and the expiry, and SHALL show the new token once in a monospace box with Copy and a line saying it will not be shown again. The list SHALL have an empty state naming what a token is for. Revoking or creating SHALL need a connection; offline the list shows its last loaded state with actions disabled.
+Settings → Integrations → API tokens SHALL list the user's API tokens as rows: the name, a scope badge (Full access, Read only, AI app, Admin), "Created" and "Last used" dates in the user's date format (coarse, as recorded), and a Revoke action that asks for confirmation. Creating a token SHALL use one dialog with the name, the scope as described choices (one line each saying what the scope allows) and the expiry. While the AI app scope is chosen, the dialog SHALL show the What AI may do line (ai-settings). It SHALL show the new token once in a monospace box with Copy and a line saying it will not be shown again. The list SHALL have an empty state naming what a token is for. Revoking or creating SHALL need a connection; offline the list shows its last loaded state with actions disabled.
 
 #### Scenario: Token rows
 - **WHEN** a user has a read-only token "Claude" created on 3 October and last used today
@@ -558,6 +558,10 @@ Settings → Integrations SHALL list the user's API tokens as rows: the name, a 
 #### Scenario: Shown once
 - **WHEN** the user creates a token
 - **THEN** the token is shown in a monospace box with Copy, the dialog says it will not be shown again, and after closing it the list shows the new row without the secret
+
+#### Scenario: AI app scope says what it may do
+- **WHEN** a user whose own change switch is off chooses the AI app scope in the token dialog
+- **THEN** the dialog reads "Read your tasks" with the user's switch, and creating the token still works
 
 ### Requirement: A revoked device removes its local copy
 When sessions are ended by **Sign out everywhere**, by deactivating the account or by deleting it, the server SHALL keep, for a year, a record of each ended session that holds only its token hash and its wipe key. `GET /api/v1/auth/status` SHALL return `wipeKey` (a per-session random key) to a signed-in cookie session, and SHALL answer the cookie of a recorded session with `authenticated: false` and `revoked: {proof}`, the HMAC-SHA256 of `opentodo device revoked v1` under that session's key. An expired session, and sessions ended by a password change, a password reset or the device's own sign-out, SHALL get no proof. The web app SHALL keep the key in its local database and, only when a proof matches it, SHALL remove everything sign-out removes (the local database with the outbox and the stored encryption key, the native shell's reminders, geofences, widget and biometric key, and the HTTP cache), end the cookie and show the sign-in screen with "This device was signed out and its data was removed." Device relay opt-ins of the ended sessions SHALL end with them. Unsynced changes on the device are lost. The wipe happens on the device's next contact with the server; a device that never connects again keeps its copy. The wipe removes only a local copy: the server's data and the other devices' convergence are unaffected.

@@ -14,7 +14,7 @@ import { chainCommands, exitCode, newlineInCode, setBlockType, toggleMark, baseK
 import { closeHistory, history, redo, undo, undoDepth } from 'prosemirror-history'
 import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules'
 import { keymap } from 'prosemirror-keymap'
-import { type Mark, type MarkType, type Node as PMNode, Schema, Slice, Fragment } from 'prosemirror-model'
+import { Mark, type MarkType, type Node as PMNode, Schema, Slice, Fragment } from 'prosemirror-model'
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list'
 import { type Command, EditorState, Plugin, PluginKey, type Transaction } from 'prosemirror-state'
 import { tableNodes } from 'prosemirror-tables'
@@ -125,7 +125,9 @@ export const schema = new Schema({
     strong: { parseDOM: [{ tag: 'strong' }, { tag: 'b' }], toDOM: () => ['strong', 0] },
     em: { parseDOM: [{ tag: 'em' }, { tag: 'i' }], toDOM: () => ['em', 0] },
     strike: { parseDOM: [{ tag: 's' }, { tag: 'del' }, { tag: 'strike' }], toDOM: () => ['s', 0] },
-    code: { excludes: '_', parseDOM: [{ tag: 'code' }], toDOM: () => ['code', 0] },
+    // Inline code keeps bold, italic, strike-through and a link around it, as the
+    // Markdown it is written from and to does (`**`0.6.5`**`, GitHub issue 2765).
+    code: { parseDOM: [{ tag: 'code' }], toDOM: () => ['code', 0] },
   },
 })
 
@@ -197,9 +199,11 @@ function inline(runs: Run[] | undefined): PMNode[] {
       out.push(schema.nodes.ref.create({ href, label }))
       continue
     }
+    // addToSet orders the marks and drops one the schema cannot hold with another
+    // (a mention takes no other mark), so a run never fails the document's check.
     const marks = Object.entries(r.marks)
       .filter(([name]) => name in schema.marks)
-      .map(([name, attrs]) => schema.marks[name].create(name === 'link' || name === 'mention' ? attrs : null))
+      .reduce<readonly Mark[]>((set, [name, attrs]) => schema.marks[name].create(name === 'link' || name === 'mention' ? attrs : null).addToSet(set), Mark.none)
     r.text.split('\n').forEach((part, i) => {
       if (i > 0) out.push(schema.nodes.hard_break.create())
       if (part) out.push(schema.text(part, marks))

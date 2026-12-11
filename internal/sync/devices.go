@@ -58,11 +58,27 @@ func PageDevice(pageID string) string { return PageDevicePrefix + pageID }
 // IsPageDevice reports whether device is a task page's.
 func IsPageDevice(device string) bool { return strings.HasPrefix(device, PageDevicePrefix) }
 
+// FormDevicePrefix marks the ops a request form's submission writes (OpenSpec
+// change desk-forms, design D5): form:<form-id>, applied by the server as the
+// form's creator. Reserved like page:.
+const FormDevicePrefix = "form:"
+
+// FormDevice is the device id of a request form's writes.
+func FormDevice(formID string) string { return FormDevicePrefix + formID }
+
 // AgentDevice is the device id of the ops an AI assistant's token writes.
 func AgentDevice(tokenID string) string { return AgentDevicePrefix + tokenID }
 
 // IsAgentDevice reports whether device is an AI assistant's.
 func IsAgentDevice(device string) bool { return strings.HasPrefix(device, AgentDevicePrefix) }
+
+// A2ADevicePrefix marks the ops an A2A delegation's results write (OpenSpec change
+// a2a-dispatch, design D4): a2a:<connection-id>, applied by the server as the agent
+// account. Reserved like issues:.
+const A2ADevicePrefix = "a2a:"
+
+// A2ADevice is the device id of an agent account's A2A connection writes.
+func A2ADevice(connectionID string) string { return A2ADevicePrefix + connectionID }
 
 // ReservedDevice reports whether a device id may only be written by the server.
 // The server's own device (REST writes, attachment uploads: uploaded_at is
@@ -70,8 +86,8 @@ func IsAgentDevice(device string) bool { return strings.HasPrefix(device, AgentD
 func ReservedDevice(device string) bool {
 	return IsServerDevice(device) || strings.HasPrefix(device, AgentDevicePrefix) || strings.HasPrefix(device, CaldavDevicePrefix) ||
 		IsPublicDevice(device) || strings.HasPrefix(device, IssuesDevicePrefix) ||
-		IsPageDevice(device) || strings.HasPrefix(device, RuleDevicePrefix) ||
-		strings.HasPrefix(device, CalsyncDevicePrefix)
+		IsPageDevice(device) || strings.HasPrefix(device, FormDevicePrefix) || strings.HasPrefix(device, RuleDevicePrefix) ||
+		strings.HasPrefix(device, CalsyncDevicePrefix) || strings.HasPrefix(device, A2ADevicePrefix)
 }
 
 // CreatedBy returns the device of the first stored created_at op of an entity

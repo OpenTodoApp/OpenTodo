@@ -1,0 +1,9 @@
+Solicitud recibida
+
+Esta es una confirmación de OpenTodo.
+
+El equipo de {{.Origin}} recibió tu solicitud «{{.Title}}». Síguela y responde al equipo en su página:
+
+{{.Link}}
+
+El enlace no caduca. Guárdalo para ti: cualquiera que lo tenga puede leer la solicitud y responder.

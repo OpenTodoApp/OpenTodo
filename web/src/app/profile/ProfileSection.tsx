@@ -10,7 +10,7 @@ import { errorMessage, t } from '../../lib/i18n'
 import { useOnline } from '../../lib/online'
 import { cardCopy, noticeCopy, rowCopy } from '../../lib/settingsCopy'
 import type { Profile, User } from '../../lib/types'
-import { Button, Dialog, DialogFooter, Field, Input, Notice, SettingRow, SettingsSection } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, Input, Notice, SettingsSection } from '../../ui'
 import { PersonAvatar } from '../PersonAvatar'
 import { ACCOUNT_CHANGED_EVENT } from '../accountChanged'
 import { PictureDialog } from './PictureDialog'
@@ -100,18 +100,25 @@ export function ProfileSection({ user }: { user: User }) {
   }
   return (
     <SettingsSection {...cardCopy('profile')} testId="profile-card">
-      {!online && <Notice tone="info">{noticeCopy('profile', 'offline')}</Notice>}
-      {error && <Notice tone="danger">{error}</Notice>}
-      <SettingRow {...rowCopy('profile', 'picture')} id="profile-picture"
-        status={<PersonAvatar id={me.id} name={me.name || me.email} size="lg" />}
-        control={<Button variant="secondary" size="sm" disabled={!online} onClick={() => setEditing('picture')} data-profile-edit="picture">
-          {profile.avatarVersion > 0 ? t('Change picture') : t('Add a picture')}</Button>} />
-      <SettingRow {...rowCopy('profile', 'name')} id="profile-name"
-        status={<span className="user-text" data-profile-value="name">{me.name || t('No name')}</span>}
-        control={<Button variant="secondary" size="sm" disabled={!online} onClick={() => setEditing('name')} data-profile-edit="name">{t('Change name')}</Button>} />
-      <SettingRow {...rowCopy('profile', 'email', { variant: emailVariant, values: { provider: managed ?? '' } })} id="profile-email"
-        status={<span className="user-text" data-profile-value="email">{me.email}</span>}
-        control={managed ? undefined : <Button variant="secondary" size="sm" disabled={!online} onClick={() => setEditing('email')} data-profile-edit="email">{t('Change email')}</Button>} />
+      {!online && <div className="py-2"><Notice tone="info">{noticeCopy('profile', 'offline')}</Notice></div>}
+      {error && <div className="py-2"><Notice tone="danger">{error}</Notice></div>}
+      <div className="flex flex-wrap items-center gap-4 py-3.5" id="profile-picture" data-profile-identity>
+        <PersonAvatar id={me.id} name={me.name || me.email} size="lg" />
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center gap-2" id="profile-name">
+            <span className="user-text truncate text-body font-semibold text-strong" data-profile-value="name">{me.name || t('No name')}</span>
+            <Button variant="ghost" size="sm" disabled={!online} onClick={() => setEditing('name')} data-profile-edit="name">{t('Edit')}</Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2" id="profile-email">
+            <span className="user-text truncate text-meta text-muted" data-profile-value="email">{me.email}</span>
+            {!managed && <Button variant="ghost" size="sm" disabled={!online} onClick={() => setEditing('email')} data-profile-edit="email">{t('Change email')}</Button>}
+            {managed && <span className="text-hint text-faint">{rowCopy('profile', 'email', { variant: emailVariant, values: { provider: managed } }).description}</span>}
+          </div>
+        </div>
+        <Button variant="ghost" size="sm" disabled={!online} onClick={() => setEditing('picture')} data-profile-edit="picture" className="shrink-0">
+          {profile.avatarVersion > 0 ? t('Change picture') : t('Add a picture')}
+        </Button>
+      </div>
       {profile.emailByLink && profile.emailVerified === false && !profile.pendingEmail && (
         <Notice tone="info" action={<Button variant="secondary" size="sm" disabled={!online} onClick={() => void confirmCurrent()} data-profile-confirm-email>{t('Send a confirmation link')}</Button>}>
           <span data-profile-unconfirmed>{noticeCopy('profile', 'unconfirmed')}</span>

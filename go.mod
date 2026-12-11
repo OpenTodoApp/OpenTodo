@@ -2,7 +2,7 @@ module github.com/OpenTodoApp/opentodo
 
 go 1.26.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 // Multipath TCP stays off on every listener and dialer (Go turns it on for
 // Linux listeners by default): OpenTodo gains nothing from it, and it widens
@@ -15,9 +15,9 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/crypto v0.59.0
-	golang.org/x/net v0.62.0
+	golang.org/x/net v0.63.0
 	golang.org/x/text v0.44.0
-	modernc.org/sqlite v1.62.0
+	modernc.org/sqlite v1.63.0
 )
 
 require (

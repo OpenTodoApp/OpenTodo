@@ -13,9 +13,9 @@ order: 15
 
 The **Notes** page lists your notes, such as a packing list, and your projects' notes; type `kind:task` in its search field to add tasks' notes. Switch the sidebar to **Notes** with the control under the workspace name, or press `g` then `e`.
 
-## Tasks and Notes in the sidebar
+## Spaces in the sidebar
 
-The control at the top of the sidebar switches it between **Tasks** (Inbox, Today, projects, labels) and **Notes**: **All notes**, your pinned notes and the five changed last. Choosing a side opens its home. Opening a note shows Notes, opening a task or task view shows Tasks; Settings and Help leave it as it is. Each device remembers its side; on a phone the control tops the menu and the tab bar stays.
+The switch at the top of the sidebar shows **Tasks** (Inbox, Today, projects, labels), **Notes** (**All notes**, your pinned notes and the five changed last) or, with [Habits](habits.md) on, **Habits**. Choosing one opens its home. Opening a note shows Notes, a habit shows Habits, a task or task view shows Tasks; Settings and Help leave it as it is. Each device remembers its space; on a phone the control tops the menu and the tab bar stays.
 
 ## The list
 
@@ -28,6 +28,8 @@ Narrow the list with tokens such as `in:Renovation` or `@errand`: see [Narrow no
 ## Writing a note
 
 **New note** (or `q` on the page) creates a standalone note, as does typing a title in the search field and pressing <kbd>Enter</kbd> when no note matches. Give it a title, format it like a task note, and choose a project and labels below it. A note without a title reads "Untitled note". See [Note templates](note-templates.md) and [Daily notes](daily-notes.md). Notes save as you type and sync like everything else, offline included. On a computer, resize the note beside the list by its left edge: drag it, click it (widest, then back), or focus it or press ← or →; each device keeps its width.
+
+On phones, Back finishes a note.
 
 There are no folders: projects and labels organise notes. A note in a shared project is shared with that project: editors can change it and viewers can read it. Alone, a note is shared only as a [note page](note-pages.md). Moving a note into a project that is shared differently makes a copy and removes the original, as for tasks.
 

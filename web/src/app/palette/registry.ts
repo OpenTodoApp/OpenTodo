@@ -3,6 +3,7 @@
 // running through the same function as the button, key or menu item it stands for.
 // Object commands (project, saved view, label, section) are built from the menus'
 // own item lists, so the two cannot drift; a guard test checks it.
+import { openTaskDialog } from '../task-detail/taskDialogs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { logicalToday } from '../../lib/dates'
 import { createLabel } from '../../lib/labels'
@@ -33,6 +34,7 @@ import { setVimEnabled } from '../vim/prefs'
 import { requestNewWorkspace } from '../NewWorkspaceDialog'
 import { requestAway } from '../away/AwayMenu'
 import { switchWorkspace, workspaceLabel } from '../workspaceNav'
+import { ALL_WORKSPACES } from '../../lib/workspaces'
 import { viewMenuGroups } from '../ViewsView'
 import type { Entry, Step } from './entries'
 import { runBulk } from '../bulk/BulkActions'
@@ -81,7 +83,7 @@ export interface PaletteContext {
   query: string
   vimEnabled: boolean
   /** The account's workspaces and the device's current one (workspaces D6); absent in older tests. */
-  workspaces?: { list: Workspace[]; current: string }
+  workspaces?: { list: Workspace[]; current: string; all?: boolean }
   showShortcuts: () => void
   /** Focus quick add on this screen; false when it has none. */
   focusQuickAdd: () => boolean
@@ -262,6 +264,12 @@ function connectionsCommand(kind: 'task' | 'project' | 'note', id: string, title
 }
 
 /** Every command available in this context, in registry order. */
+/** "Switch to All workspaces" (all-workspaces D8): with two or more workspaces, while not in it; no key. */
+function allWorkspacesCommand(ctx: PaletteContext): Command[] {
+  if ((ctx.workspaces?.list.length ?? 0) < 2 || ctx.workspaces?.all) return []
+  return [{ id: 'workspace:switch:all', label: t('Switch to All workspaces'), icon: 'layers', keywords: 'workspace all combined every', run: () => switchWorkspace(ALL_WORKSPACES, ctx.route, true) }]
+}
+
 export function commands(ctx: PaletteContext): Command[] {
   const out: Command[] = []
   // A feature the current workspace has off offers none of its commands (workspace-feature-switches D4).
@@ -295,6 +303,8 @@ export function commands(ctx: PaletteContext): Command[] {
     out.push({ id: 'task:open', label: t('Open {title}', { title }), icon: 'chevron-right', shortcut: keysOf('list.open'), run: () => list.open(tk.id) })
     // Show connections (notes-graph D3): while the task links with something.
     if (connectedNow('task', tk.id)) out.push(connectionsCommand('task', tk.id, title))
+    // Version history (task-panel-timeline D4): the task opens with the dialog over it, for viewers too.
+    out.push({ id: 'task:history', label: t('Version history of {title}', { title }), icon: 'history', keywords: 'history versions restore undo changes', run: () => openTaskDialog(tk.id, 'history') })
     out.push(...todayCommands(ctx, tk, title))
     if (writable) {
       out.push(
@@ -458,10 +468,11 @@ export function commands(ctx: PaletteContext): Command[] {
     ...ROUTES.filter((r) => on(ROUTE_FEATURES[r.route.view])).map((r): Command => ({ id: `go:${r.route.view}${'step' in r.route && r.route.step ? `:${r.route.step}` : ''}`, label: r.label, icon: r.icon, shortcut: r.shortcut, keywords: r.keywords, run: () => navigate(r.route) })),
     ...(ctx.user ? visibleSections(ctx.user) : []).map((s): Command => ({ id: `go:settings:${s.id}`, label: t('Open Settings: {section}', { section: s.label }), icon: s.icon, run: () => navigate({ view: 'settings', section: s.id }) })),
     // Workspaces (workspaces D6): one switch command per other workspace and New workspace; no keys.
-    ...(ctx.workspaces?.list ?? []).filter((w) => w.id !== ctx.workspaces?.current).map((w): Command => ({
+    ...(ctx.workspaces?.list ?? []).filter((w) => ctx.workspaces?.all || w.id !== ctx.workspaces?.current).map((w): Command => ({
       id: `workspace:switch:${w.id}`, label: t('Switch to workspace: {name}', { name: workspaceLabel(w.name, w.default) }), icon: 'layers', keywords: 'workspace',
       run: () => switchWorkspace(w.id, ctx.route, true),
     })),
+    ...allWorkspacesCommand(ctx),
     { id: 'workspace:new', label: t('New workspace'), icon: 'plus', keywords: 'workspace add create', run: () => requestNewWorkspace() },
     // Away (away-periods D4): opens the dialog on Today, where its line and End now live.
     { id: 'away:set', label: t('Away…'), icon: 'plane', keywords: 'away holiday vacation ill sick pause skip repeating habits reminders',
@@ -501,7 +512,7 @@ export function commands(ctx: PaletteContext): Command[] {
       run: () => navigate({ view: 'rules', describe: true }) })
   } else if (st && st.reason !== 'demo' && /describ/i.test(ctx.query)) {
     out.push({ id: 'routine:describe-setup', label: t('Set up the assistant to describe a routine'), icon: 'settings', keywords: 'routine describe draft ai assistant',
-      run: () => navigate({ view: 'settings', section: 'integrations', page: 'assistant' }) })
+      run: () => navigate({ view: 'settings', section: 'ai', page: 'assistant' }) })
   }
   if (ctx.query.trim()) {
     const q = ctx.query.trim()

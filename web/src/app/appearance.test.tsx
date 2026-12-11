@@ -8,6 +8,7 @@ import { setPromoted } from '../lib/appearance'
 import { setMethodMode } from '../lib/method/mode'
 import { click, flush, key, render, type, waitFor } from '../ui/test-utils'
 import { AppearanceProvider } from './AppearanceProvider'
+import { setFrameOut, setFrameState } from './nativeFrame'
 import { AppearanceSection, SidebarSection } from './AppearanceSection'
 
 beforeEach(async () => {
@@ -16,6 +17,7 @@ beforeEach(async () => {
   resetDeviceId()
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.removeAttribute('data-accent')
+  document.documentElement.removeAttribute('data-priority-circles-outline')
   document.documentElement.removeAttribute('style')
   localStorage.clear()
 })
@@ -24,6 +26,27 @@ const root = () => document.documentElement
 const tile = (id: string) => document.querySelector<HTMLButtonElement>(`[data-theme-tile="${id}"]`)!
 
 describe('Appearance panel', () => {
+  it('defaults to Filled and switches the synced priority circles by keyboard', async () => {
+    const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
+    const group = r.container.querySelector('[data-testid="appearance-priority-circles"]')!
+    const [filled, outline] = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+    expect(filled.getAttribute('aria-checked')).toBe('true')
+    expect(root().hasAttribute('data-priority-circles-outline')).toBe(false)
+
+    filled.focus()
+    await key(filled, 'ArrowRight')
+    await waitFor(() => outline.getAttribute('aria-checked') === 'true', 'outline selected')
+    expect(document.activeElement).toBe(outline)
+    expect(root().hasAttribute('data-priority-circles-outline')).toBe(true)
+    const ops = await db.outbox.toArray()
+    expect(ops.map(({ entity, field, value }) => [entity, field, value]))
+      .toEqual([['user_prefs', 'priority_circle_style', 'outline']])
+
+    await click(filled)
+    await waitFor(() => !root().hasAttribute('data-priority-circles-outline'), 'filled restored')
+    await r.unmount()
+  })
+
   it('arrow keys move through the themes and select; the root follows at once, through one op each', async () => {
     let renders = 0
     function Probe() { renders++; return null }
@@ -61,7 +84,7 @@ describe('Custom accent', () => {
   it('by keyboard: the tile opens the picker, arrows move through the swatches, Space picks one batch, Escape returns to the tile', async () => {
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
     await waitFor(() => !!tile('custom'), 'the Custom tile')
-    expect(tile('custom').textContent).toContain('Choose a colour')
+    expect(tile('custom').textContent).toContain('Custom')
     // From Graphite, the arrow moves onto Custom without selecting it (no colour yet).
     await click(tile('graphite'))
     await waitFor(() => tile('graphite').getAttribute('aria-checked') === 'true', 'graphite')
@@ -178,6 +201,19 @@ describe('Appearance → Sidebar', () => {
     await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!)
     await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash', 'completed removed')
     expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('trash')
+    await r.unmount()
+  })
+})
+
+describe('Appearance → Sidebar after habits-space (D6)', () => {
+  it('A promoted Habits from before: no Habits switch, Focus stays promoted, and nothing is written', async () => {
+    await db.userPrefs.put({ id: 'me', sidebar_destinations: 'focus,habits', habits: 'on' } as never)
+    const r = await render(<SidebarSection />)
+    await waitFor(() => document.querySelector('#sidebar-switch-focus')?.getAttribute('aria-checked') === 'true', 'Focus promoted')
+    expect(document.querySelector('[data-destination-row="habits"]')).toBeNull()
+    expect(document.querySelector('#sidebar-switch-habits')).toBeNull()
+    expect(await db.outbox.count()).toBe(0)
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('focus,habits')
     await r.unmount()
   })
 })
@@ -309,5 +345,35 @@ describe('Appearance → Text size (text-size 1.4)', () => {
     } finally {
       await r.unmount()
     }
+  })
+})
+
+describe('Appearance → Native screens (native-chrome-android 1.4)', () => {
+  afterEach(() => setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 }))
+
+  it('is hidden unless the app offers the native frame', async () => {
+    const r = await render(<AppearanceSection />)
+    await waitFor(() => r.container.textContent !== '', 'the section')
+    await flush()
+    expect(document.querySelector('#appearance-native-screens-switch')).toBeNull()
+    await r.unmount()
+  })
+
+  it('in an app with the frame it is off by default; turning it on asks the app, which answers with the new state', async () => {
+    const asked: boolean[] = []
+    const off = setFrameOut({ chrome: () => {}, setting: (on) => void asked.push(on) })
+    setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 })
+    const r = await render(<AppearanceSection />)
+    await waitFor(() => !!document.querySelector('#appearance-native-screens-switch'), 'the Native screens switch')
+    const sw = () => document.querySelector<HTMLButtonElement>('#appearance-native-screens-switch')!
+    expect(sw().getAttribute('aria-checked')).toBe('false')
+    await click(sw())
+    expect(asked).toEqual([true])
+    // Stored by the app, on this device only: nothing is synced.
+    expect((await db.outbox.toArray()).filter((o) => o.entity === 'user_prefs')).toEqual([])
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    await waitFor(() => sw().getAttribute('aria-checked') === 'true', 'the switch on')
+    off()
+    await r.unmount()
   })
 })

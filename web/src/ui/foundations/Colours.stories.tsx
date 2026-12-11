@@ -159,7 +159,8 @@ function HighContrast() {
 
 const meta: Meta<typeof Colours> = { title: 'Foundations/Colours', component: Colours }
 export default meta
-export const Default: StoryObj<typeof Colours> = {}
+// Reads the token values it lists when it mounts, so it reloads per theme.
+export const Default: StoryObj<typeof Colours> = { tags: ['reload-per-theme'] }
 /** The a11y gate checks it; it has no screenshot baseline (tag no-visual). */
 export const AccentThemes: StoryObj = { render: () => <Accents />, tags: ['no-visual'] }
 /** High contrast and no motion on the root (display-mode); a11y-checked, no screenshot baseline (tag no-visual). */

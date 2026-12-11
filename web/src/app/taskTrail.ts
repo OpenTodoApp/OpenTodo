@@ -47,6 +47,9 @@ function content(): HTMLElement | null {
 function pageLabel(): string {
   if (typeof document === 'undefined') return ''
   const el = document.querySelector<HTMLElement>('[data-page-title]') ?? document.querySelector<HTMLElement>('[data-phone-title]')
+  // A view's heading is "Views" and the name in separate elements: keep a space between them.
+  const crumb = el?.querySelector<HTMLElement>('[data-views-crumb]')
+  if (crumb) return [...crumb.children].map((c) => c.textContent?.trim()).filter(Boolean).join(' ')
   return el?.textContent?.trim() ?? ''
 }
 

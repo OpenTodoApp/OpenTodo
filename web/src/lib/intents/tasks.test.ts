@@ -1,0 +1,152 @@
+// The `task` and `undo` intents (native-today-android task 1.3) against a real local
+// database: each action writes what the web row writes, a repeating task moves on, a
+// gone task or a locked account is refused, an answer while offline says queued, and
+// the answer's token undoes it.
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { db, useDatabase } from '../db'
+import { publishEncryption } from '../e2ee'
+import { createTask, deleteTask, resetDeviceId } from '../ops'
+import type { Task } from '../types'
+import { runTaskIntent, runUndo, type IntentContext } from './tasks'
+
+const TODAY = '2026-10-30'
+let n = 0
+const sheets: unknown[][] = []
+const ctx = (order: readonly Task[] = []): IntentContext => ({
+  tasks: () => all,
+  dayOrder: () => order,
+  openSheet: (...a) => void sheets.push(a),
+  fold: (...a) => { folds.push(a); return a[1] !== 'gone' },
+  foldRow: (...a) => void rowFolds.push(a),
+  layout: (...a) => { layouts.push(a); return a[1] !== 'gone' },
+})
+const rowFolds: unknown[][] = []
+const layouts: unknown[][] = []
+const folds: unknown[][] = []
+let all: Task[] = []
+const refresh = async () => { all = await db.tasks.toArray() }
+const task = (id: string) => db.tasks.get(id) as Promise<Task>
+
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 9, 30, 9, 0))
+  useDatabase(`task-intents-${Date.now()}-${n++}`)
+  resetDeviceId()
+  sheets.length = 0
+  folds.length = 0
+  rowFolds.length = 0
+  layouts.length = 0
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  publishEncryption({ enabled: false, unlocked: false })
+})
+
+describe('the task intent', () => {
+  it('completes, and the answer undoes it', async () => {
+    const id = await createTask({ title: 'Call Ada', due: { date: TODAY } })
+    await refresh()
+    const r = await runTaskIntent({ action: 'complete', ids: [id] }, ctx())
+    expect(r).toMatchObject({ status: 'applied' })
+    expect((await task(id)).completed_at).toBeTruthy()
+    const token = (r as { undo?: string }).undo!
+    expect(token).toBeTruthy()
+    expect(await runUndo({ token })).toEqual({ status: 'applied' })
+    expect((await task(id)).completed_at).toBeFalsy()
+    // Undone already: nothing left to reverse.
+    expect(await runUndo({ token })).toEqual({ error: 'not-found' })
+  })
+
+  it('moves a repeating task to its next occurrence', async () => {
+    const id = await createTask({ title: 'Water plants', due: { date: TODAY }, recurrence: 'every day' })
+    await refresh()
+    await runTaskIntent({ action: 'complete', ids: [id] }, ctx())
+    const after = await task(id)
+    expect(after.completed_at).toBeFalsy()
+    expect(after.due?.date).toBe('2026-10-31')
+  })
+
+  it('reschedules, clears the date, sets the priority and trashes several tasks at once', async () => {
+    const a = await createTask({ title: 'A', due: { date: '2026-10-29' } })
+    const b = await createTask({ title: 'B', due: { date: '2026-10-29' } })
+    await refresh()
+    const r = await runTaskIntent({ action: 'reschedule', ids: [a, b], date: TODAY }, ctx())
+    expect(r).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect([(await task(a)).due?.date, (await task(b)).due?.date]).toEqual([TODAY, TODAY])
+    await runTaskIntent({ action: 'clear-date', ids: [a] }, ctx())
+    expect((await task(a)).due).toBeFalsy()
+    await runTaskIntent({ action: 'priority', ids: [a, b], priority: 2 }, ctx())
+    expect([(await task(a)).priority, (await task(b)).priority]).toEqual([2, 2])
+    await runTaskIntent({ action: 'delete', ids: [a, b] }, ctx())
+    expect([(await task(a)).deleted_at, (await task(b)).deleted_at].every(Boolean)).toBe(true)
+  })
+
+  it('refuses what it cannot do: a gone task, a locked account, a missing argument', async () => {
+    const id = await createTask({ title: 'Gone', due: { date: TODAY } })
+    await deleteTask(id)
+    await refresh()
+    expect(await runTaskIntent({ action: 'complete', ids: [id] }, ctx())).toEqual({ error: 'not-found' })
+    expect(await runTaskIntent({ action: 'complete', ids: ['nope'] }, ctx())).toEqual({ error: 'not-found' })
+    const live = await createTask({ title: 'Live', due: { date: TODAY } })
+    await refresh()
+    expect(await runTaskIntent({ action: 'reschedule', ids: [live] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'priority', ids: [live], priority: 7 }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [live], before: 'x' }, ctx())).toMatchObject({ error: 'invalid' })
+    // An action from a later web app than the one answering.
+    expect(await runTaskIntent({ action: 'snooze', ids: [live] }, ctx())).toMatchObject({ error: 'invalid' })
+    publishEncryption({ enabled: true, unlocked: false })
+    expect(await runTaskIntent({ action: 'complete', ids: [live] }, ctx())).toEqual({ error: 'locked' })
+    expect((await task(live)).completed_at).toBeFalsy()
+  })
+
+  it('answers queued while offline, the write waiting in the outbox', async () => {
+    const id = await createTask({ title: 'Offline', due: { date: TODAY } })
+    await refresh()
+    vi.stubGlobal('navigator', { ...navigator, onLine: false })
+    const before = await db.outbox.count()
+    expect(await runTaskIntent({ action: 'complete', ids: [id] }, ctx())).toMatchObject({ status: 'queued' })
+    expect(await db.outbox.count()).toBeGreaterThan(before)
+  })
+
+  it('reorders among the day order, and opens a sheet', async () => {
+    const a = await createTask({ title: 'A', due: { date: TODAY } })
+    const b = await createTask({ title: 'B', due: { date: TODAY } })
+    await refresh()
+    const order = [await task(a), await task(b)]
+    const r = await runTaskIntent({ action: 'reorder', ids: [b], before: a }, ctx(order))
+    expect(r).toMatchObject({ status: 'applied' })
+    const prefs = await db.userPrefs.toArray()
+    expect(JSON.stringify(prefs)).toContain(b)
+
+    expect(await runTaskIntent({ action: 'sheet', ids: [a], sheet: 'date' }, ctx())).toEqual({ status: 'applied' })
+    expect(await runTaskIntent({ action: 'sheet', ids: [], sheet: 'select', view: 'today' }, ctx())).toEqual({ status: 'applied' })
+    expect(sheets).toEqual([['date', [a], undefined], ['select', [], 'today']])
+  })
+
+  it('folds a list section through the list, and opens the project picker', async () => {
+    const id = await createTask({ title: 'Call Ada' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'later', open: false, route: '/project/p1' }, ctx())).toEqual({ status: 'applied' })
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'earlier', open: true }, ctx())).toEqual({ status: 'applied' })
+    expect(folds).toEqual([['/project/p1', 'later', false], [undefined, 'earlier', true]])
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'gone', open: true, route: '/' }, ctx())).toEqual({ error: 'not-found' })
+    expect(await runTaskIntent({ action: 'fold', ids: [], section: 'later' }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'sheet', ids: [id], sheet: 'move' }, ctx())).toEqual({ status: 'applied' })
+    expect(sheets).toEqual([['move', [id], undefined]])
+  })
+
+  it('folds a row\'s subtasks and saves a project\'s layout (native-lists-polish D2, D5)', async () => {
+    const id = await createTask({ title: 'Plan the trip' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'fold-row', ids: [id], open: false }, ctx())).toEqual({ status: 'applied' })
+    expect(rowFolds).toEqual([[id, false]])
+    expect(await runTaskIntent({ action: 'fold-row', ids: [id] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'fold-row', ids: ['gone'], open: true }, ctx())).toEqual({ error: 'not-found' })
+    expect(await runTaskIntent({ action: 'layout', ids: [], layout: 'board', route: '/project/p1' }, ctx())).toEqual({ status: 'applied' })
+    expect(layouts).toEqual([['/project/p1', 'board']])
+    expect(await runTaskIntent({ action: 'layout', ids: [], layout: 'gone', route: '/project/p1' }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'layout', ids: [] }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+})

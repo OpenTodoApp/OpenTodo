@@ -202,6 +202,8 @@ export function obsidianNoteName(id: string): string {
 export function originLabel(origin: Origin): string {
   if (origin.kind === 'import') return importApp(origin.provider)
   if (origin.kind === 'obsidian') return origin.title || obsidianNoteName(origin.id ?? '')
+  // A request form reads as its name (desk-forms D5).
+  if (origin.kind === 'form' && origin.title) return origin.title
   if (origin.kind === 'email') return origin.url && origin.provider ? origin.provider.charAt(0).toUpperCase() + origin.provider.slice(1) : ''
   if (origin.id) return origin.id
   // A link into another app reads as its app's scheme, "Zotero" (app-links D5).

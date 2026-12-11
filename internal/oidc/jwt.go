@@ -7,6 +7,7 @@ import (
 	"crypto/elliptic"
 	"crypto/rsa"
 	"crypto/sha256"
+	_ "crypto/sha512" // registers SHA-384 and SHA-512 for crypto.Hash.New
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -28,8 +29,20 @@ const Leeway = 60 * time.Second
 // maxTokenSize bounds what is parsed at all.
 const maxTokenSize = 16 << 10
 
+// rsaHash is the digest of each accepted RSA algorithm (RFC 7518 sections 3.3
+// and 3.5). Some providers sign with SHA-384 or SHA-512, for example ZITADEL
+// with an RS512 web key.
+var rsaHash = map[string]crypto.Hash{
+	"RS256": crypto.SHA256, "RS384": crypto.SHA384, "RS512": crypto.SHA512,
+	"PS256": crypto.SHA256, "PS384": crypto.SHA384, "PS512": crypto.SHA512,
+}
+
 // Supported signature algorithms.
-var supportedAlgs = map[string]bool{"RS256": true, "PS256": true, "ES256": true, "EdDSA": true}
+var supportedAlgs = map[string]bool{
+	"RS256": true, "RS384": true, "RS512": true,
+	"PS256": true, "PS384": true, "PS512": true,
+	"ES256": true, "EdDSA": true,
+}
 
 // ErrInvalidToken wraps every verification failure; the wrapped text names the
 // failed step for logs and is never shown to users.
@@ -110,17 +123,20 @@ func (k JWK) publicKey() (crypto.PublicKey, error) {
 
 // verifySignature checks sig over signingInput with key for alg.
 func verifySignature(alg string, key crypto.PublicKey, signingInput, sig []byte) error {
-	switch alg {
-	case "RS256", "PS256":
+	if hash, ok := rsaHash[alg]; ok {
 		pub, ok := key.(*rsa.PublicKey)
 		if !ok {
 			return errors.New("key type does not match alg")
 		}
-		h := sha256.Sum256(signingInput)
-		if alg == "RS256" {
-			return rsa.VerifyPKCS1v15(pub, crypto.SHA256, h[:], sig)
+		hh := hash.New()
+		hh.Write(signingInput)
+		h := hh.Sum(nil)
+		if strings.HasPrefix(alg, "RS") {
+			return rsa.VerifyPKCS1v15(pub, hash, h, sig)
 		}
-		return rsa.VerifyPSS(pub, crypto.SHA256, h[:], sig, &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash})
+		return rsa.VerifyPSS(pub, hash, h, sig, &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash})
+	}
+	switch alg {
 	case "ES256":
 		pub, ok := key.(*ecdsa.PublicKey)
 		if !ok || pub.Curve != elliptic.P256() {
@@ -156,9 +172,10 @@ func keyMatchesAlg(k JWK, alg string) bool {
 	if k.Alg != "" && k.Alg != alg {
 		return false
 	}
-	switch alg {
-	case "RS256", "PS256":
+	if _, ok := rsaHash[alg]; ok {
 		return k.Kty == "RSA"
+	}
+	switch alg {
 	case "ES256":
 		return k.Kty == "EC"
 	case "EdDSA":

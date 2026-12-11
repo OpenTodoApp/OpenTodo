@@ -1,0 +1,54 @@
+{
+  "description": "The list view (native-lists-android D1): a project: its colour and dot, a plain group with a parent and its subtask, a folded section, both taking an add, its completed tasks folded, its note, and its layouts in the menu.",
+  "view": "list",
+  "data": "{\"view\":\"list\",\"title\":\"Zuhause\",\"subtitle\":\"50% done\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\"},\"hue\":\"#64748b\",\"mark\":\"#64748b\",\"native\":true,\"menu\":[{\"id\":\"select\",\"label\":\"Select\",\"icon\":\"check-square\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"select\",\"view\":\"project\"}},{\"id\":\"display\",\"label\":\"Display options\",\"icon\":\"sliders-horizontal\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"display\",\"view\":\"project\"}},{\"id\":\"layout:board\",\"label\":\"Board\",\"icon\":\"kanban\",\"task\":{\"action\":\"layout\",\"ids\":[],\"layout\":\"board\",\"route\":\"/project/home\"}},{\"id\":\"layout:timeline\",\"label\":\"Timeline\",\"icon\":\"calendar-range\",\"task\":{\"action\":\"layout\",\"ids\":[],\"layout\":\"timeline\",\"route\":\"/project/home\"}},{\"id\":\"layout:calendar\",\"label\":\"Calendar\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"layout\",\"ids\":[],\"layout\":\"calendar\",\"route\":\"/project/home\"}}],\"tiles\":[],\"cards\":[{\"kind\":\"note\",\"title\":\"Moving checklist\",\"route\":\"/project/home\"}],\"sections\":[{\"id\":\"section:\",\"rows\":[{\"id\":\"call\",\"title\":\"Call the plumber ☎\",\"done\":false,\"priority\":1,\"facts\":[{\"kind\":\"due\",\"text\":\"Today 09:30\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"call\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"call\"],\"sheet\":\"date\"}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":3}},{\"id\":\"priority:4\",\"label\":\"No priority\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"call\"],\"priority\":4}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"call\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"call\"]}}],\"route\":\"/task/call\",\"a11y\":\"Call the plumber ☎, Today 09:30, Priority 1\",\"fold\":{\"open\":true,\"collapse\":\"Collapse subtasks\",\"expand\":\"Expand subtasks\"}},{\"id\":\"late\",\"title\":\"Überweisung «Miete»\",\"done\":false,\"priority\":2,\"facts\":[{\"kind\":\"due\",\"text\":\"Oct 20\",\"tone\":\"danger\"},{\"kind\":\"subtasks\",\"text\":\"1/2\"},{\"kind\":\"project\",\"text\":\"Zuhause\",\"color\":\"#64748b\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"late\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"late\"],\"sheet\":\"date\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":1}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":3}},{\"id\":\"priority:4\",\"label\":\"No priority\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"late\"],\"priority\":4}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"late\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"late\"]}}],\"route\":\"/task/late\",\"a11y\":\"Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2\",\"depth\":1}],\"reorderable\":false,\"title\":\"No section\",\"count\":2,\"a11y\":\"No section, 2 open tasks\",\"add\":\"Add a task to No section\"},{\"id\":\"section:s-later\",\"rows\":[{\"id\":\"plain\",\"title\":\"Water the plants\",\"done\":false,\"priority\":4,\"facts\":[{\"kind\":\"due\",\"text\":\"Today\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"plain\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"date\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":1}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":3}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"move\"}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"plain\"]}}],\"route\":\"/task/plain\",\"a11y\":\"Water the plants, Today\"}],\"reorderable\":false,\"title\":\"Later\",\"count\":1,\"a11y\":\"Later, 1 open task\",\"folded\":true,\"add\":\"Add a task to Later\"},{\"id\":\"completed\",\"rows\":[],\"reorderable\":false,\"title\":\"Completed\",\"count\":1,\"a11y\":\"Completed, 1 completed task\",\"folded\":true}],\"locked\":false}",
+  "expect": {
+    "native": true,
+    "hue": "#64748b",
+    "strip": [],
+    "cards": [
+      "note"
+    ],
+    "sections": [
+      {
+        "id": "section:",
+        "title": "No section",
+        "rows": 2,
+        "folded": false,
+        "events": 0,
+        "add": "Add a task to No section"
+      },
+      {
+        "id": "section:s-later",
+        "title": "Later",
+        "rows": 1,
+        "folded": true,
+        "events": 0,
+        "add": "Add a task to Later"
+      },
+      {
+        "id": "completed",
+        "title": "Completed",
+        "rows": 0,
+        "folded": true,
+        "events": 0,
+        "add": null
+      }
+    ],
+    "primary": null,
+    "mark": "#64748b",
+    "menu": [
+      "select",
+      "display",
+      "layout:board",
+      "layout:timeline",
+      "layout:calendar"
+    ],
+    "folds": [
+      {
+        "id": "call",
+        "open": true
+      }
+    ]
+  }
+}

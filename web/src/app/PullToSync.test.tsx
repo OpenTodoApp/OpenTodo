@@ -6,7 +6,7 @@ import { createRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, waitFor } from '../ui/test-utils'
 import { actionToast, hideActionToast } from './bulk/toastStore'
-import { PULL } from './pullToSync'
+import { PULL } from './pullGesture'
 
 const sync = vi.hoisted(() => ({
   calls: 0,

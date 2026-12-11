@@ -1,25 +1,40 @@
-// The sidebar's space (OpenSpec change notes-space, design D1 to D3): Tasks or Notes,
-// kept on this device only (never synced, never an op). The route decides it where
-// the screen clearly belongs to one; neutral screens keep the last one.
+// The sidebar's space (OpenSpec changes notes-space D1 to D3, habits-space D3, D4):
+// Tasks, Notes or Habits, kept on this device only (never synced, never an op). The
+// route decides it where the screen clearly belongs to one; neutral screens keep the
+// last one. A space that is switched off reads as Tasks, without writing.
 import { readString, writeString } from './deviceStorage'
+import { useFeatures } from './features'
+import { useGoalsEnabled } from './goalPrefs'
+import { useHabitsEnabled } from './habitPrefs'
+import { useWorkspaceState } from './localData'
 import { resettable } from './moduleState'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 
-export type Space = 'tasks' | 'notes'
+export type Space = 'tasks' | 'notes' | 'habits' | 'goals'
+
+const SPACES: readonly string[] = ['tasks', 'notes', 'habits', 'goals']
 
 export const SPACE_KEY = 'ot.sidebar.space'
 
 /** Screens that keep the space as it was: they hold neither tasks nor notes, or both (the Trash). */
 const NEUTRAL = new Set(['settings', 'help', 'import', 'theme-editor', 'ask', 'trash', 'invite', 'project-invite', 'workspace-invite', 'reset', 'confirm-email', 'forgot', 'verify', 'public', 'share', 'display'])
 
-/** The space a screen belongs to, or null for a neutral one (D3). */
+/** The space a screen belongs to, or null for a neutral one (D3); the Habits screen and a habit's page are Habits (habits-space D4). */
 export function spaceOfView(view: string): Space | null {
-  return view === 'notes' ? 'notes' : NEUTRAL.has(view) ? null : 'tasks'
+  return view === 'notes' ? 'notes' : view === 'habits' ? 'habits' : view === 'goals' ? 'goals' : NEUTRAL.has(view) ? null : 'tasks'
+}
+
+/** The stored space, or Tasks for anything else. */
+const stored = (): Space => { const s = readString(SPACE_KEY); return s && SPACES.includes(s) ? s as Space : 'tasks' }
+
+/** `space` if it is on, else Tasks (habits-space D3): a device that stored a space now off falls back without writing. */
+export function readSpace(space: Space, on: readonly Space[]): Space {
+  return on.includes(space) ? space : 'tasks'
 }
 
 const listeners = new Set<() => void>()
-let space: Space = readString(SPACE_KEY) === 'notes' ? 'notes' : 'tasks'
-resettable('sidebarSpace', () => { space = readString(SPACE_KEY) === 'notes' ? 'notes' : 'tasks' })
+let space: Space = stored()
+resettable('sidebarSpace', () => { space = stored() })
 
 /** The space shown now. */
 export const currentSpace = (): Space => space
@@ -44,9 +59,23 @@ export function useSpace(): Space {
   return useSyncExternalStore(subscribe, currentSpace, currentSpace)
 }
 
-/** The space shown with the screen `view`: its own, else the chosen one; the choice follows the screen. */
+/**
+ * The spaces that are on (habits-space D3): Tasks, then Notes with the workspace's
+ * Notes on, then Habits with Habits on; none in All workspaces.
+ */
+export function useSpaces(): Space[] {
+  const on = useFeatures()
+  const habits = useHabitsEnabled()
+  const goals = useGoalsEnabled()
+  const all = !!useWorkspaceState().all
+  const notes = on('notes')
+  return useMemo(() => all ? [] : (['tasks', notes && 'notes', habits && 'habits', goals && 'goals'] as const).filter((s): s is Space => !!s), [all, notes, habits, goals])
+}
+
+/** The space shown with the screen `view`: its own, else the chosen one, read as Tasks when off; the choice follows the screen. */
 export function useShownSpace(view: string): Space {
   const chosen = useSpace()
+  const on = useSpaces()
   useEffect(() => followView(view), [view])
-  return spaceOfView(view) ?? chosen
+  return readSpace(spaceOfView(view) ?? chosen, on)
 }

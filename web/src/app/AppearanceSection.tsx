@@ -12,7 +12,6 @@
 // for a fixed mode, a Light and a Dark list under System, one op per choice. While
 // the side shown has a theme other than OpenTodo's, the accent comes from that theme
 // and the tiles are not offered (D7).
-import { useHabitsEnabled } from '../lib/habitPrefs'
 import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
@@ -32,12 +31,14 @@ import { deadlineDatesOn, setDeadlineDates } from '../lib/deadlineDates'
 import { fullTitlesOn, setFullTitles } from '../lib/fullTitles'
 import { canVibrate } from './motion'
 import { canSetZoom, setAllowZoom, useAllowZoom } from '../lib/touchZoom'
+import { requestFrameSetting, useFrameState } from './nativeFrame'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
 import { readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
+import { PRIORITY_CIRCLE_STYLES, readPriorityCircleStyle, setPriorityCircleStyle, type PriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { readThemeChoices } from '../lib/theme/choice'
 import { useInstanceThemes } from '../lib/theme/choice'
 import { knownThemes, useCatalogue, type ThemeSettingsProps } from './themeCatalogue'
@@ -49,12 +50,13 @@ import { inlineKey } from '../lib/direction'
 const MODE_LABEL = translatedMap<ThemeModePref>({ system: msg('System'), light: msg('Light'), dark: msg('Dark') })
 const DENSITY_LABEL = translatedMap<Density>({ comfortable: msg('Comfortable'), compact: msg('Compact') })
 const TEXT_SIZE_LABEL = translatedMap<TextSize>({ default: msg('Default'), large: msg('Large'), larger: msg('Larger'), largest: msg('Largest') })
+const PRIORITY_CIRCLE_LABEL = translatedMap<PriorityCircleStyle>({ filled: msg('Filled'), outline: msg('Outline only') })
 const TASK_OPEN: readonly TaskOpenPref[] = ['page', 'panel']
 const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), panel: msg('In a side panel') })
 
 /** The destinations of the sidebar's More group, as the switches name them (app-shell "Sidebar structure"). */
 export const PROMOTABLE_LABEL = translatedMap<Promotable>({
-  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'), habits: msg('Habits'),
+  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'),
 })
 
 export interface AppearanceViewProps {
@@ -67,6 +69,7 @@ export interface AppearanceViewProps {
   onDensity?: (d: Density) => void
   /** The account's task row layout (row-layouts D4): every list without its own choice. */
   rows?: { value: RowLayout; onChange: (r: RowLayout) => void }
+  priorityCircles?: { value: PriorityCircleStyle; onChange: (style: PriorityCircleStyle) => void }
   /** Full task titles (full-task-titles D1): wrap titles instead of cutting them. */
   titles?: { on: boolean; onChange: (on: boolean) => void }
   /** Deadlines as dates (deadline-dates D1): the date in rows instead of the countdown. */
@@ -76,6 +79,8 @@ export interface AppearanceViewProps {
   completionSound?: { on: boolean; onChange: (on: boolean) => void }
   /** The pinch-zoom switch, only on a touch device (design-system "Fields never zoom the screen on touch", #1386). */
   zoom?: { on: boolean; onChange: (on: boolean) => void }
+  /** Native screens (native-chrome-android D3), only in an app that offers the native frame; this device only. */
+  nativeScreens?: { on: boolean; onChange: (on: boolean) => void }
   /** This device's text size (text-size, #1414): Default follows the device. */
   textSize?: { value: TextSize; onChange: (v: TextSize) => void }
   /** The theme of each side (theme-engine D14): the lists to show and writing a choice. */
@@ -114,25 +119,7 @@ function Segmented<T extends string>({ label, items, labels, value, onChange, te
   )
 }
 
-/** The tile drawing: the theme's accent on the current mode (a sidebar with a soft item, a surface with a button). */
-function TilePreview() {
-  return (
-    <span className="flex h-12 w-full overflow-hidden rounded-control border border-default" aria-hidden="true">
-      <span className="flex w-1/3 flex-col gap-1 bg-canvas p-1">
-        <span className="h-1.5 w-full rounded-full bg-accent-soft" />
-        <span className="h-1.5 w-3/4 rounded-full bg-sunken" />
-      </span>
-      <span className="flex flex-1 flex-col justify-between bg-surface p-1">
-        <span className="h-1.5 w-2/3 rounded-full bg-sunken" />
-        <span className="h-3 w-1/2 rounded-full bg-accent" />
-      </span>
-    </span>
-  )
-}
-
-const TILE = 'flex min-w-0 flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
-
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, titles, deadlineDates, haptics, completionSound, zoom, textSize, themes }: AppearanceViewProps) {
+export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -146,39 +133,34 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       <SettingRow id="appearance-mode" {...rowCopy('appearance', 'mode')}
         control={<span data-appearance-mode><Segmented label={t('Mode')} items={THEME_MODES} labels={MODE_LABEL} value={value.mode} onChange={onMode} testId="appearance-mode" /></span>} />
       {themes && <Suspense fallback={<Skeleton count={2} />}><ThemeSettings {...themes} /></Suspense>}
-      <div className="py-3" id="appearance-theme" tabIndex={-1} data-setting-row="appearance-theme">
-        <p id="appearance-theme-label" className="mb-2 text-body font-medium text-default">{rowCopy('appearance', 'theme').label}</p>
+      <div className="py-3.5" id="appearance-theme" tabIndex={-1} data-setting-row="appearance-theme">
+        <p id="appearance-theme-label" className="mb-2.5 text-body font-medium text-default">{rowCopy('appearance', 'theme').label}</p>
         {themes?.accentFromTheme ? <p className="text-meta text-muted" data-accent-from-theme>{t('From the theme')}</p> : (
         <div role="radiogroup" aria-labelledby="appearance-theme-label" data-appearance-themes
-          className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          className="flex flex-wrap gap-2">
           {ACCENTS.map((a, i) => {
             const on = value.accent === a.id
             return (
               <button key={a.id} ref={(el) => { tileRefs.current[i] = el }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
                 data-accent={a.id} data-theme-tile={a.id}
-                className={`${TILE} ${on ? 'border-accent ring-2 ring-accent' : 'border-default'}`}
+                className={`inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-control border bg-surface px-3 py-1.5 text-meta font-medium text-default outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent ring-2 ring-accent' : 'border-default hover:bg-hover'}`}
                 onClick={() => onAccent(a.id)}
                 onKeyDown={(e) => roving(e, ids, a.id, choose, (n) => tileRefs.current[n]?.focus())}>
-                <TilePreview />
-                <span className="text-meta font-medium text-default">{accentName(a.label)}</span>
+                <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{accentName(a.label)}</span>
               </button>
             )
           })}
           {custom && (
             <button ref={(el) => { tileRefs.current[ACCENTS.length] = el; customRef.current = el }} type="button" role="radio" aria-checked={customOn} tabIndex={customOn ? 0 : -1}
               data-accent={swatch ? CUSTOM_ACCENT : undefined} style={swatch ? customAccentStyle(swatch) : undefined} data-theme-tile={CUSTOM_ACCENT}
-              className={`${TILE} ${customOn ? 'border-accent ring-2 ring-accent' : 'border-default'}`}
+              className={`inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-control border bg-surface px-3 py-1.5 text-meta font-medium text-default outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus ${customOn ? 'border-accent ring-2 ring-accent' : 'border-default hover:bg-hover'}`}
               onClick={() => { if (value.custom && !customOn) onAccent(CUSTOM_ACCENT); setPicking(true) }}
               onKeyDown={(e) => roving(e, ids, CUSTOM_ACCENT, choose, (n) => tileRefs.current[n]?.focus())}>
-              {swatch ? <TilePreview /> : (
-                <span className="flex h-12 w-full items-center justify-center rounded-control border border-dashed border-input text-muted" aria-hidden="true">
-                  <Icon name="plus" />
-                </span>
-              )}
-              <span className="text-meta font-medium text-default">
-                {t('Custom')}
-                <span className="block font-normal text-muted">{value.custom ? <span className="font-mono">{value.custom}</span> : t('Choose a colour')}</span>
-              </span>
+              {swatch
+                ? <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                : <Icon name="plus" size="xs" className="text-muted" />}
+              <span>{t('Custom')}{value.custom ? <span className="ms-1 font-mono font-normal text-muted">{value.custom}</span> : null}</span>
             </button>
           )}
         </div>
@@ -206,6 +188,10 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
         <SettingRow id="appearance-rows" {...rowCopy('appearance', 'rows')}
           control={<Segmented label={t('Task rows')} items={ROW_LAYOUTS} labels={ROW_LAYOUT_LABEL} value={rows.value} onChange={rows.onChange} testId="appearance-rows" />} />
       )}
+      {priorityCircles && (
+        <SettingRow id="appearance-priority-circles" {...rowCopy('appearance', 'priorityCircles')}
+          control={<Segmented label={t('Priority circles')} items={PRIORITY_CIRCLE_STYLES} labels={PRIORITY_CIRCLE_LABEL} value={priorityCircles.value} onChange={priorityCircles.onChange} testId="appearance-priority-circles" />} />
+      )}
       {titles && (
         <SettingRow id="appearance-titles" {...rowCopy('appearance', 'titles')} htmlFor="appearance-titles-switch"
           control={<Switch id="appearance-titles-switch" checked={titles.on} onChange={titles.onChange} label={t('Show full task titles')} hideLabel />} />
@@ -225,6 +211,10 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       {zoom && (
         <SettingRow id="appearance-zoom" {...rowCopy('appearance', 'zoom')} htmlFor="appearance-zoom-switch"
           control={<Switch id="appearance-zoom-switch" checked={zoom.on} onChange={zoom.onChange} label={t('Allow pinch zoom')} hideLabel />} />
+      )}
+      {nativeScreens && (
+        <SettingRow id="appearance-native-screens" {...rowCopy('appearance', 'nativeScreens')} htmlFor="appearance-native-screens-switch"
+          control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens (beta)')} hideLabel />} />
       )}
     </SettingsSection>
   )
@@ -293,7 +283,7 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
       <div className="py-3" id="sidebar-destinations" tabIndex={-1} data-setting-row="sidebar-destinations">
         <p id="sidebar-destinations-label" className="text-body font-medium text-default">{rowCopy('sidebar', 'destinations').label}</p>
         <p className="mt-0.5 mb-2 text-meta text-muted">{rowCopy('sidebar', 'destinations').description}</p>
-        <ul ref={listRef} aria-labelledby="sidebar-destinations-label" className="divide-y divide-default rounded-card border border-default" data-destination-list>
+        <ul ref={listRef} aria-labelledby="sidebar-destinations-label" className="divide-y divide-soft" data-destination-list>
           {order.map((id, i) => {
             const name = destinationLabel(id)
             const promotable = (PROMOTABLE as readonly string[]).includes(id)
@@ -301,7 +291,7 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
             return (
               <li data-drag-id="nav-destination" key={id} id={promotable ? `sidebar-${id}` : undefined} data-setting-row={promotable ? `sidebar-${id}` : undefined} data-destination-row={id}
                 tabIndex={promotable ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
-                className={`flex items-center gap-2 px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
+                className={`flex items-center gap-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
                 {onMove && (
                   <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
                 )}
@@ -350,6 +340,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
   const row = usePrefsRow()
   const value = readAppearance(row)
   const allowZoom = useAllowZoom()
+  const frame = useFrameState()
   const textSize = useTextSize()
   const values = useCustomValues(value.custom)
   const catalogue = useCatalogue()
@@ -361,11 +352,13 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
     custom={{ values, onPick: (hex) => act(setCustomAccent(hex)) }} themes={themes}
     onDensity={(d) => act(setAppearance('density', d))}
     rows={{ value: accountRowLayout(row), onChange: (r) => act(setAccountRowLayout(r)) }}
+    priorityCircles={{ value: readPriorityCircleStyle(row), onChange: (style) => act(setPriorityCircleStyle(style)) }}
     titles={{ on: fullTitlesOn(row), onChange: (on) => act(setFullTitles(on)) }}
     deadlineDates={{ on: deadlineDatesOn(row), onChange: (on) => act(setDeadlineDates(on)) }}
     haptics={canVibrate() ? { on: hapticsPrefOn(row), onChange: (on) => act(setHapticsPref(on)) } : undefined}
     completionSound={canPlayCompletionSound() ? { on: completionSoundOn(row), onChange: (on) => act(setCompletionSound(on)) } : undefined}
     zoom={canSetZoom() ? { on: allowZoom, onChange: setAllowZoom } : undefined}
+    nativeScreens={frame.available ? { on: frame.setting, onChange: requestFrameSetting } : undefined}
     textSize={{ value: textSize, onChange: setTextSize }} />
 }
 
@@ -374,13 +367,11 @@ export function SidebarSection() {
   const loaded = useUserPrefsRow() !== undefined
   const row = usePrefsRow()
   const value = readAppearance(row)
-  // Off means off (habits-home D2): no Habits destination to arrange while Habits is not on.
-  const habits = useHabitsEnabled()
-  // Nor a destination of a feature the current workspace has off (workspace-feature-switches D4).
+  // No destination of a feature the current workspace has off (workspace-feature-switches D4).
   const on = useFeatures()
   return <SidebarView promoted={value.sidebar ?? []} onPromote={(id, on) => act(setPromoted(row, id, on))}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
-    order={destinationsIn(destinationOrder(row), on).filter((id) => habits || id !== 'habits')} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
+    order={destinationsIn(destinationOrder(row), on)} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }
 
 /** Settings → Appearance → Task details (task-side-panel D1): the synced choice, written through ops. */

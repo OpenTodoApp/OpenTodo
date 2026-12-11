@@ -1,0 +1,9 @@
+Confirme o seu pedido
+
+Esta é uma confirmação de pedido do OpenTodo.
+
+Alguém enviou um pedido com este endereço através de um formulário em {{.Origin}}. Para o enviar à equipa, abra este link:
+
+{{.Link}}
+
+O link expira em {{.Expiry}}. Se não foi você que o enviou, pode ignorar esta mensagem: nada chega à equipa.

@@ -39,6 +39,18 @@ describe('voice capture UI', () => {
     expect(quickAdd()).not.toContain('data-voice-button')
   })
 
+  // GitHub issue 2469: the Android app's web view names the constructor but cannot recognise.
+  it('hides the button in the Android app with the browser recogniser chosen', () => {
+    g.SpeechRecognition = FakeRecognition
+    g.opentodoShell = { bridge: 1, platform: 'android', app: '1.0.0', capabilities: ['microphone'] }
+    store.set('opentodo.voice', JSON.stringify({ enabled: true, lang: null }))
+    try {
+      expect(quickAdd()).not.toContain('data-voice-button')
+    } finally {
+      delete g.opentodoShell
+    }
+  })
+
   it('disables the switch with an explanation when the browser has no recognition', () => {
     const html = renderToStaticMarkup(<VoiceSettingsSection />)
     expect(html).toMatch(/<button[^>]*role="switch"[^>]*disabled=""/)

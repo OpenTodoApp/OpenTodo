@@ -34,17 +34,14 @@ afterEach(() => { window.matchMedia = original; vi.restoreAllMocks(); vi.unstubA
 
 
 describe('from 1024 px', () => {
-  it('/settings opens Account beside the list and the address becomes /settings/account', async () => {
+  it('/settings opens the Settings home beside the list and keeps the address', async () => {
     width = 1280
-    const replace = vi.spyOn(history, 'replaceState')
     const r = await render(<SettingsView user={member} onLogout={() => {}} />)
-    await waitFor(() => r.container.querySelector('[data-settings-section]')?.getAttribute('data-settings-section') === 'account', 'Account open')
-    expect(r.container.querySelector('[data-settings-section]')?.getAttribute('data-settings-section')).toBe('account')
+    await waitFor(() => r.container.querySelector('[data-settings-section]')?.getAttribute('data-settings-section') === 'home', 'Settings home open')
+    expect(r.container.querySelector('[data-settings-home="true"]')).not.toBeNull()
     expect(r.container.querySelector('aside [data-settings-list]')).toBeTruthy()
-    expect(r.container.querySelector('aside a[aria-current="page"]')?.getAttribute('href')).toBe('/settings/account')
-    expect(replace).toHaveBeenCalledWith(null, '', '/settings/account')
-    expect(location.pathname).toBe('/settings/account')
-    expect(document.activeElement?.tagName).toBe('H1')
+    expect(r.container.querySelector('aside a[aria-current="page"]')).toBeNull()
+    expect(location.pathname).toBe('/settings')
     await r.unmount()
   })
 
@@ -53,10 +50,27 @@ describe('from 1024 px', () => {
     const r = await render(<SettingsView user={member} onLogout={() => {}} section="general" />)
     await waitFor(() => !!r.container.querySelector('aside h2'), 'the list column')
     const aside = r.container.querySelector('aside')!
-    expect([...aside.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['You', 'App', 'Data'])
+    expect([...aside.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['You', 'App', 'Connections', 'Data'])
     expect([...aside.querySelectorAll('section[aria-labelledby] a[data-settings-link]')].map((a) => a.getAttribute('data-settings-link')))
-      .toEqual(['account', 'workspaces', 'appearance', 'general', 'language', 'notifications', 'capture', 'about', 'integrations', 'data'])
+      .toEqual(['account', 'workspaces', 'appearance', 'general', 'features', 'language', 'notifications', 'capture', 'about', 'ai', 'integrations', 'data'])
     await r.unmount()
+  })
+
+  // OpenSpec change ai-settings-clarity, ai-settings "AI overview": the AI section opens its overview at every width.
+  it('opens the AI overview at 1280 px and keeps the address; a moved page shows its new address', async () => {
+    width = 1280
+    history.replaceState(null, '', '/settings/ai')
+    const r = await render(<SettingsView user={member} onLogout={() => {}} section="ai" />)
+    await waitFor(() => !!r.container.querySelector('[data-settings-overview-list="ai"]'), 'the AI overview')
+    expect([...r.container.querySelectorAll('[data-settings-overview-list] [data-settings-subpage]')].map((a) => a.getAttribute('data-settings-subpage')))
+      .toEqual(['assistant', 'apps', 'agents', 'routines'])
+    expect(location.pathname).toBe('/settings/ai')
+    await r.unmount()
+    history.replaceState(null, '', '/settings/ai/mcp')
+    const m = await render(<SettingsView user={member} onLogout={() => {}} section="ai" page="apps" />)
+    await waitFor(() => location.pathname === '/settings/ai/apps', 'the new address')
+    await m.unmount()
+    navigate({ view: 'settings' })
   })
 
   // OpenSpec settings-tree: the open section's sub-pages sit under its row in the pane.
@@ -68,14 +82,14 @@ describe('from 1024 px', () => {
     await waitFor(() => !!r.container.querySelector('aside [data-settings-pane-page="webhooks"]'), 'the pane pages')
     const aside = r.container.querySelector('aside')!
     const pane = [...aside.querySelectorAll<HTMLAnchorElement>('[data-settings-pane-pages="integrations"] a[data-settings-pane-page]')]
-    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['caldav', 'calendar-feeds', 'calendar-sync', 'issues', 'webhooks', 'tokens', 'assistant', 'mcp', 'app-links'])
+    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['calendars', 'issues', 'webhooks', 'app-links', 'tokens'])
     expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'webhooks')?.getAttribute('aria-current')).toBe('page')
     expect(aside.querySelector('a[data-settings-link="integrations"]')?.getAttribute('aria-current')).toBe('true')
     // Only the open section lists its pages.
     expect(aside.querySelectorAll('[data-settings-pane-pages]')).toHaveLength(1)
-    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'tokens')?.getAttribute('href')).toBe('/settings/integrations/tokens')
-    await click(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'tokens')!)
-    expect(location.pathname).toBe('/settings/integrations/tokens')
+    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'app-links')?.getAttribute('href')).toBe('/settings/integrations/app-links')
+    await click(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'app-links')!)
+    expect(location.pathname).toBe('/settings/integrations/app-links')
     await r.unmount()
     navigate({ view: 'settings' })
   })
@@ -124,7 +138,7 @@ describe('below 1024 px', () => {
     expect(r.container.querySelector('[data-settings-section]')).toBeNull()
     expect(location.pathname).toBe('/settings')
     const entries = [...r.container.querySelectorAll<HTMLAnchorElement>('a[data-settings-link]')]
-    expect(entries.map((a) => a.getAttribute('data-settings-link'))).toEqual(['account', 'workspaces', 'appearance', 'general', 'language', 'notifications', 'capture', 'about', 'integrations', 'data'])
+    expect(entries.map((a) => a.getAttribute('data-settings-link'))).toEqual(['account', 'workspaces', 'appearance', 'general', 'features', 'language', 'notifications', 'capture', 'about', 'ai', 'integrations', 'data'])
     expect(entries.every((a) => /min-h-14/.test(a.className))).toBe(true)
 
     await click(entries.find((a) => a.getAttribute('data-settings-link') === 'capture')!)

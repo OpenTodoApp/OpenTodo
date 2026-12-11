@@ -79,6 +79,8 @@ export type Route =
   | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
   | { view: 'habits'; id?: string }
+  // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
+  | { view: 'goals'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
   // Focus (focus-mode D7): one task and a timer; /focus takes the first task of today's focus.
@@ -105,7 +107,7 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
   'confirm-email': false, forgot: false, verify: false, public: false, share: false,
-  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false,
+  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false,
 }
 
 /**
@@ -117,16 +119,21 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
  */
 export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'review') return r.step === 'monthly'
+  if (r.view === 'notes') return !r.id && !r.day
   return VIEW_QUICK_ADD[r.view]
 }
 
-/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region). */
+/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region, settings-features-section Features). */
 export const SETTINGS_SECTION_IDS = [
   'account', 'workspaces', 'appearance',
-  'general', 'language', 'notifications', 'capture', 'about',
-  'integrations', 'data',
+  'general', 'features', 'language', 'notifications', 'capture', 'about',
+  'ai', 'integrations', 'data',
   'people', 'server',
 ] as const
+
+/** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
+export const SETTINGS_TWO_COLUMN_QUERY = '(min-width: 64rem)'
+
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
 
 /**
@@ -136,14 +143,37 @@ export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
  */
 export const LEGACY_SETTINGS_IDS: Readonly<Record<string, { section: SettingsSectionId; page?: string; anchor?: string }>> = {
   security: { section: 'account', page: 'security' },
-  encryption: { section: 'account', page: 'encryption' },
-  activity: { section: 'account', page: 'activity' },
+  encryption: { section: 'account', page: 'security', anchor: 'encryption' },
+  activity: { section: 'account', page: 'security', anchor: 'sessions' },
   preferences: { section: 'general' },
   projects: { section: 'data', anchor: 'projects' },
-  ai: { section: 'integrations', page: 'assistant' },
   admin: { section: 'people' },
   access: { section: 'people', page: 'access-policies' },
   backups: { section: 'server', page: 'backups' },
+}
+
+/**
+ * Sub-pages folded into one another (settings-calm D2): the old `<section>/<page>` address
+ * opens the page that now holds its cards, and the address is replaced in place.
+ */
+export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
+  'appearance/sidebar': 'appearance/layout',
+  'appearance/task-details': 'appearance/layout',
+  'language/date-time': 'language/language',
+  'language/calendar': 'language/language',
+  'integrations/caldav': 'integrations/calendars',
+  'integrations/calendar-feeds': 'integrations/calendars',
+  'integrations/calendar-sync': 'integrations/calendars',
+  'server/maps': 'server/defaults',
+  'server/task-lists': 'server/defaults',
+  'account/activity': 'account/security',
+  'account/encryption': 'account/security',
+  'integrations/assistant': 'ai/assistant',
+  // ai-settings-clarity D2: four AI pages; tokens back under Integrations, this device's rows on the Assistant page.
+  'integrations/mcp': 'ai/apps',
+  'ai/mcp': 'ai/apps',
+  'ai/device': 'ai/assistant#assistant-device',
+  'ai/tokens': 'integrations/tokens',
 }
 
 function isSettingsSection(s: string | undefined): s is SettingsSectionId {
@@ -194,6 +224,13 @@ export function parseRoute(pathname: string): Route {
       if (parts[1] === 'import') return { view: 'import' }
       if (parts[1] && parts[1] in LEGACY_SETTINGS_IDS) { const l = LEGACY_SETTINGS_IDS[parts[1]]; return { view: 'settings', section: l.section, ...(l.page ? { page: l.page } : {}), ...(l.anchor ? { anchor: l.anchor } : {}) } }
       // A sub-page id is checked against the section table by the Settings screen (settings-subpages).
+      // General → Features became its own section (settings-features-section D4).
+      if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features' }
+      if (parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) {
+        const [target, anchor] = LEGACY_SUBPAGES[`${parts[1]}/${parts[2]}`].split('#')
+        const [s, p] = target.split('/')
+        return { view: 'settings', section: s as SettingsSectionId, page: p, ...(anchor ? { anchor } : {}) }
+      }
       if (!isSettingsSection(parts[1])) return { view: 'settings' }
       if (parts[1] === 'appearance' && parts[2] === 'themes' && parts[3] && /^[a-z0-9-]{1,64}$/.test(parts[3])) return { view: 'theme-editor', id: parts[3] }
       return parts[2] && /^[a-z][a-z-]*$/.test(parts[2]) ? { view: 'settings', section: parts[1], page: parts[2] } : { view: 'settings', section: parts[1] }
@@ -303,6 +340,8 @@ export function parseRoute(pathname: string): Route {
     case 'habits':
       // /habits/<id>: a habit's own page (habits-polish D3).
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
+    case 'goals':
+      return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'goals', id: parts[1] } : { view: 'goals' }
     case 'focus':
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
@@ -330,6 +369,8 @@ export function canonicalPath(pathname: string): string | null {
   if (parts[0] === 'filter') return '/views/new'
   if (parts[0] === 'view') return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] && parts[1] in LEGACY_SETTINGS_IDS) return routePath(parseRoute(path))
+  if (parts[0] === 'settings' && parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) return routePath(parseRoute(path))
+  if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features'
   return null
 }
 
@@ -411,6 +452,8 @@ export function routePath(r: Route): string {
       return r.id ? `/focus/${encodeURIComponent(r.id)}` : '/focus'
     case 'habits':
       return r.id ? `/habits/${r.id}` : '/habits'
+    case 'goals':
+      return r.id ? `/goals/${r.id}` : '/goals'
     case 'notes': {
       const graph = r.graph ?? readString(NOTES_VIEW_KEY) === 'graph'
       if (r.day) return `/notes/day/${r.day}${graph ? '?view=graph' : ''}`
@@ -483,6 +526,15 @@ export function routeBeforeFocus(): Route {
   return parseRoute(beforeFocus)
 }
 
+// How the current route was reached (native-chrome-android D3): the native frame mirrors history with it.
+let step: 'push' | 'pop' | 'replace' = 'replace'
+resettable('routeStep', () => { step = 'replace' })
+
+/** How the current route was reached: a new history entry, a step back through history, or the entry replaced. */
+export function routeStep(): 'push' | 'pop' | 'replace' {
+  return step
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
     // The browser's Back already left the page: put its address back and ask (D4). An
@@ -495,6 +547,7 @@ if (typeof window !== 'undefined') {
     }
     const from = current
     track(addressOf(location))
+    if (from !== current) step = 'pop'
     // An overlay's marker entry shares the page's address: stepping over it changes no page.
     if (from === current) emit()
     else show(emit, from, current, true)
@@ -502,7 +555,7 @@ if (typeof window !== 'undefined') {
 }
 
 /** Go to a route; `replace` swaps the current history entry (the start view on launch, leaving the capture screen). */
-export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
+export function navigate(r: Route, opts: { replace?: boolean; resetScroll?: boolean } = {}): void {
   // A closed overlay's history.go() is still on its way: it would step back over the new entry.
   if (afterOverlayPops(() => navigate(r, opts))) return
   const path = routePath(r)
@@ -514,9 +567,19 @@ export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
   const onMarker = ((history.state as { overlay?: number } | null)?.overlay ?? 0) > 0
   if (opts.replace || onMarker) history.replaceState(null, '', path)
   else history.pushState(null, '', path)
+  step = opts.replace ? 'replace' : 'push'
   const from = current
   track(path)
-  show(emit, from, path, false)
+  show(opts.resetScroll ? () => {
+    const scroller = document.querySelector<HTMLElement>('[data-main-scroller]')
+    if (scroller) scroller.scrollTop = 0
+    emit()
+  } : emit, from, path, false)
+}
+
+/** A different sidebar destination starts at the top of the shared content scroller. */
+export function navigateFromSidebar(route: Route): void {
+  navigate(route, { resetScroll: true })
 }
 
 export function useRoute(): Route {

@@ -1,0 +1,53 @@
+{
+  "description": "Reminders scheduled on the device (native-shells \"Reminders scheduled on the device\").",
+  "$defs": {
+    "ShellReminder": {
+      "description": "One reminder handed to the shell: the next 7 days, title and due text only when allowed.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "taskId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fireAt": {
+          "type": "integer",
+          "description": "Milliseconds since the epoch, device clock."
+        },
+        "title": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string",
+          "description": "The notification's body, the due as of the firing day (\"Today 14:00\"), sent with the title (push-due-date D4)."
+        },
+        "urgent": {
+          "const": true,
+          "description": "Only on an urgent reminder, which the iPhone and Android apps ring as an alarm (ios-urgent-alarms D3, android-urgent-alarms)."
+        }
+      },
+      "required": [
+        "id",
+        "taskId",
+        "fireAt"
+      ],
+      "additionalProperties": false,
+      "x-since": 0
+    },
+    "ShellReminderSchedule": {
+      "description": "The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ShellReminder"
+      },
+      "maxItems": 10000,
+      "x-since": 0
+    }
+  },
+  "x-methods": {
+    "scheduleReminders": "ShellReminderSchedule"
+  }
+}

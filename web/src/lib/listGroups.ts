@@ -3,11 +3,12 @@
 // headings (dates, projects, sections, Later, Blocked, the logbook's days), and the
 // tree positions assistive technology announces. TaskListView only wires these to
 // the live data; tests call them directly.
+import { REQUEST_STATUSES, requestStatusOf, type RequestStatus } from './requests'
 import { nextWaiting, waitingTimeSensitive } from './closedList'
 import { formatDateHeading, formatTime, type ResolvedDateTime } from './dates'
 import type { Projection } from './occurrences'
 import { inboxTasks, isInboxTask, isPlaced, type InboxParentOf } from './inbox'
-import { assignedToSomeoneElse, compareDueWithParts, groupToday, partRank, groupUpcoming, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
+import { archivedIds, assignedToSomeoneElse, compareDueWithParts, groupToday, partRank, groupUpcoming, listed, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
 import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
 import { t } from './i18n'
@@ -181,6 +182,8 @@ export interface ListColumn {
   folded?: boolean
   /** The board's Completed column (board-completed-column): the project's completed tasks, newest first. */
   completed?: boolean
+  /** A desk board's column of one request status (desk-forms D2); '' holds the tasks that are not requests. */
+  status?: RequestStatus | ''
 }
 
 /**
@@ -280,10 +283,9 @@ export interface ViewPatchContext {
 export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], scope: ListScope, projects: readonly Project[], today: string, ctx: ViewPatchContext,
   userId?: string, upcomingToday = false, othersShown = false): Task[] | null {
   const me = othersShown ? undefined : userId
-  const hidden = new Set(projects.filter((p) => p.archived).map((p) => p.id))
+  const archived = archivedIds(projects)
   const keepProject = scope.view === 'project' ? scope.id : undefined
-  // withoutArchived's rule, a task at a time. inbox-rule-ok: tasks of archived projects, not the Inbox.
-  const shown = (task: Task) => task.habit_graduated_at == null && (!task.project_id || !hidden.has(task.project_id) || task.project_id === keepProject) // inbox-rule-ok: as above
+  const shown = (task: Task) => listed(task, archived, keepProject)
   const byDone = (a: Task, b: Task) => (b.completed_at ?? 0) - (a.completed_at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   switch (scope.view) {
     case 'inbox': {
@@ -329,9 +331,13 @@ export interface TreeParts {
   buckets: SectionBucket[] | null
 }
 
-/** TreeParts in full (what useListModel derives for a project or the Inbox). */
-export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[]): TreeParts {
-  const split = treeView && !board ? splitLater(tasks, today) : null
+/**
+ * TreeParts in full (what useListModel derives for a project or the Inbox). `noLater`: the
+ * Inbox, whose own tasks are never deferred, keeps a row scheduled from it in place
+ * (inbox-scheduled-held D2), not in a Later group.
+ */
+export function treeParts(tasks: readonly Task[], treeView: boolean, board: boolean, today: string, projectId: string | null, sections: Section[], noLater = false): TreeParts {
+  const split = treeView && !board && !noLater ? splitLater(tasks, today) : null
   const tree = treeView ? buildTaskTree((split?.later.length ? split.active : tasks) as Task[]) : null
   return { split, tree, buckets: sectionBuckets(projectId, tree, sections) }
 }
@@ -420,7 +426,8 @@ export function splitLater(tasks: readonly Task[], today: string): { active: Tas
 
 /** Top-level tasks of the project bucketed by section: list headings and board columns. */
 export function sectionBuckets(projectId: string | null, tree: Tree<Task> | null, sections: Section[]): SectionBucket[] | null {
-  if (!projectId || !tree) return null
+  // null: a list without sections; '' is the Inbox's (inbox-sections D2).
+  if (projectId === null || !tree) return null
   const byId = new Map(tree.roots.map((n) => [n.id, n]))
   return groupBySection(projectId, tree.roots.map((n) => n.item), sections).map((g) => ({
     ...g, roots: g.tasks.map((task) => byId.get(task.id) as TreeNode<Task>),
@@ -434,6 +441,20 @@ export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonl
     .map((g) => ({ key: g.key, section: g.section, cards: g.tasks, ...(folded.has(g.key) ? { folded: true } : {}) }))
   // With "Show completed tasks" on, the Completed column ends the board, folded unless opened (board-completed-column D2).
   if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(folded.has(COMPLETED_COLUMN) ? {} : { folded: true }) })
+  return cols
+}
+
+/**
+ * A desk's board by request status (desk-forms D2): the tasks that are not requests
+ * first while there are any, then one column per status in workflow order; the
+ * cards keep the sections' order. Keys are `request:<status>`, never a section id.
+ */
+export function requestColumns(buckets: SectionBucket[] | null, collapsed: readonly string[] = [], completed?: readonly Task[] | null): ListColumn[] {
+  const cards = (buckets ?? []).flatMap((g) => g.tasks)
+  const other = cards.filter((tk) => requestStatusOf(tk) === null)
+  const cols: ListColumn[] = other.length ? [{ key: 'request:', section: null, cards: other, status: '' }] : []
+  for (const s of REQUEST_STATUSES) cols.push({ key: `request:${s}`, section: null, cards: cards.filter((tk) => requestStatusOf(tk) === s), status: s })
+  if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(collapsed.includes(COMPLETED_COLUMN) ? {} : { folded: true }) })
   return cols
 }
 
@@ -501,6 +522,11 @@ export interface GroupInput {
   todayContextFilter?: { me: string | null; matches: (task: Task) => boolean }
   /** A project's list layout with sub-projects (subproject-inline): the Sub-projects group and the tasks of the open ones. */
   subProjectList?: SubProjectList
+  /**
+   * The start (`HH:MM`) of the calendar slot that shows a task without a due time, else null
+   * (calendar-slots D8). Today's and Upcoming's Due date order sorts the task at it (slot-list-order D1).
+   */
+  slotStart?: (task: Task) => string | null
 }
 
 /** A project's sub-projects as its list shows them (subproject-inline D1). */
@@ -554,18 +580,45 @@ function nodeRow(p: GroupInput): (n: TreeNode<Task>) => ListRow {
  * Today's and Upcoming's chosen order (builtin-view-options D2), or null for their own: due, then
  * priority. While day parts are on, Due date ranks a day's tasks by part (day-manual-order D4).
  * Manual order is the shared day order, the rest by Due date (D1); `rank` absent, Today's default.
+ * A task in a calendar slot sorts at the slot's start under Due date (slot-list-order D1, D2).
  */
 function dayOrder(p: GroupInput, d: ListDisplay | undefined, rank?: ReadonlyMap<string, number>): ((a: Task, b: Task) => number) | null {
   const parts = !!p.dayParts
+  const slotTimed = slotTimedOf(p.slotStart)
+  const byDue = parts ? compareDueWithParts(false, p.slotStart) : slotTimed ? viaSlot(slotTimed, compareDueThenPriority) : compareDueThenPriority
   if (d?.sortBy === 'position' && rank) {
-    const asc = compareManual(rank, parts ? compareDueWithParts() : compareDueThenPriority)
+    const asc = compareManual(rank, byDue)
     return d.sortDir === 'desc' ? (a, b) => asc(b, a) : asc
   }
   if (d && d.sortBy !== 'due' && d.sortBy !== 'position') return displayOrder(d, undefined, p.projects, p.fields, p.score, p.fieldPlacement)
   const desc = d?.sortBy === 'due' && d.sortDir === 'desc'
-  if (parts) return compareDueWithParts(desc)
-  return desc ? displayOrder(d, undefined) : null
+  if (parts) return compareDueWithParts(desc, p.slotStart)
+  if (desc) {
+    const order = displayOrder(d, undefined)
+    return order && slotTimed ? viaSlot(slotTimed, order) : order
+  }
+  return slotTimed ? byDue : null
 }
+
+/**
+ * A task as the Due date order reads it (slot-list-order D1): with its slot's start as its due
+ * time when it has none of its own. Nothing is written; the copy only feeds the comparator.
+ */
+function slotTimedOf(slotStart: GroupInput['slotStart']): ((task: Task) => Task) | null {
+  if (!slotStart) return null
+  const timed = new WeakMap<Task, Task>()
+  return (task) => {
+    let out = timed.get(task)
+    if (!out) {
+      const start = task.due && !task.due.time ? slotStart(task) : null
+      out = start ? { ...task, due: { ...task.due!, time: start } } : task
+      timed.set(task, out)
+    }
+    return out
+  }
+}
+
+const viaSlot = (timed: (task: Task) => Task, order: (a: Task, b: Task) => number) => (a: Task, b: Task) => order(timed(a), timed(b))
 
 /**
  * A group's rows in Today or Upcoming (builtin-view-options D3, D5): in the chosen order;
@@ -1046,6 +1099,18 @@ export const completedOpenKey = (projectId: string) => `project:${projectId}:com
 /** Every completed task of a project, most recently completed first, for its Completed group (project-completed-section). */
 export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
   return [...bySection.values()].flat().sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
+}
+
+/**
+ * A project's open tasks with its completed ones added, for a list that keeps them in
+ * place (completed-in-place D1): the tree then puts each under its parent and in its
+ * section by position, as if it were open. `keep` is the view's query and duration
+ * filters. The open list itself when the project has no completed task to add.
+ */
+export function withCompletedInPlace(open: readonly Task[], allTasks: readonly Task[], projectId: string, keep: ((task: Task) => boolean) | null): readonly Task[] {
+  const done = allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
+    && task.habit_graduated_at == null && (!keep || keep(task)))
+  return done.length ? [...open, ...done] : open
 }
 
 /**

@@ -189,3 +189,33 @@ The day an instant belongs to (a completion, a creation, a finished Daily check)
 #### Scenario: Completion after the day start
 - **WHEN** the day start is `04:00` and a task has `completed_at` at 04:00 on Thursday 15 October
 - **THEN** its logical day is Thursday 15 October
+
+### Requirement: API clients read the time format
+`GET /api/v1/me` SHALL carry `time_format`, the account's time format: `"12h"`, `"24h"`, or `"system"` when the account follows its language, has never chosen, or holds a value the server does not know. The field is read-only here; the preference is written through sync like every preference, so a change on one device is in the answer as soon as the server has the op. It needs the same credentials as the rest of the answer.
+
+#### Scenario: A chosen 12-hour clock
+- **WHEN** the user chose the 12-hour time format on any device and a REST client calls `GET /api/v1/me`
+- **THEN** the answer carries `"time_format": "12h"`
+
+#### Scenario: Never chosen
+- **WHEN** the account has never set a time format
+- **THEN** the answer carries `"time_format": "system"`
+
+#### Scenario: Without credentials
+- **WHEN** a request to `GET /api/v1/me` has no session or token
+- **THEN** it is answered `401 unauthorized` and carries no preference
+
+### Requirement: Quick-add preview chips follow the time format
+A due chip that `POST /api/v1/quick-add/parse` returns SHALL write its time on the account's clock: `"9:00 PM"` when the time format is `"12h"`, `HH:MM` when it is `"24h"`, and on `"system"` or unset the clock of the account's language (12-hour for English), as the server's other texts do. The parsed `fields.due.time` stays `HH:MM`.
+
+#### Scenario: A 12-hour account previews an evening time
+- **WHEN** an account with the 12-hour time format parses `Do the thing tomorrow 9pm`
+- **THEN** the due chip's text ends in `9:00 PM` and `fields.due.time` is `"21:00"`
+
+#### Scenario: A 24-hour account
+- **WHEN** an account with the 24-hour time format parses the same line
+- **THEN** the due chip's text ends in `21:00`
+
+#### Scenario: An account on the system format
+- **WHEN** an account with no time format chosen parses the same line in German
+- **THEN** the due chip's text ends in `21:00`, and in English it ends in `9:00 PM`

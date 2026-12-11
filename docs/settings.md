@@ -13,15 +13,15 @@ card: settings
 
 <picture><source srcset="images/settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-light.webp" alt="Settings on a wide screen: the list of sections with the profile card and the search field on the left, the Account section open on the right."></picture>
 
-Open **Settings** from the menu of your name at the bottom of the sidebar, or press <kbd>g</kbd> then <kbd>s</kbd>. On a wide screen the sections are listed on the left with **Account** open beside it; on a phone each level is its own page with a back link. The list starts with your profile card and **Search settings**, then the sections grouped under **You**, **App**, **Data** and, for the people who run the server, **Server**.
+Open **Settings** from the menu of your name at the bottom of the sidebar, or press <kbd>g</kbd> then <kbd>s</kbd>. On a wide screen `/settings` opens a home beside the navigation pane; on a phone each level is its own page with a back link.
 
-Longer sections open as a short list of their pages, each row with its state in a word ("Webhooks · 2", "Calendar feeds · Off"). A row opens its page, such as **Integrations › Webhooks**.
+Longer sections open as a short list of their pages, each with its state in a word, such as "Webhooks · 2". A row opens its page.
 
-**Search settings** finds a setting by name or by what it does; matches are listed under their section, and Enter opens the page that holds the first one, scrolled to it and briefly highlighted. The command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) searches the same index: "passkey" lists **Account › Passkeys**.
+**Search settings** (<kbd>/</kbd>) and the command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) search every row: "passkey" lists **Settings › Account › Security › Passkeys**.
 
 Every section and page has its own address, such as `/settings/integrations/webhooks`, to bookmark or share. Older links still work.
 
-On a page, each group of settings leads with a heading and one sentence, then rows: label and description on the left, the control on the right (below it on a narrow screen). Forms open from a button; removing something asks you to confirm first.
+Each group of settings has a heading, one sentence and rows. Forms open from a button; removing something asks you to confirm first.
 
 Some settings follow your account to every device; others belong to the device you're on, marked "this device", so your phone and laptop can differ. Each page's **Help** button opens its part of this guide beside it.
 
@@ -33,11 +33,11 @@ Your account and how the app looks for you: [Settings: You](settings-you.md).
 
 ### Account
 
-[Account](settings-you.md#account): **Profile**; **Security** with your password, two-factor authentication, passkeys, linked accounts and **Sign out here**; **Recent activity**; **Invitations** waiting for you; and **End-to-end encryption**.
+[Account](settings-you.md#account): **Profile**; **Security** with your password, two-factor authentication, passkeys, linked accounts, **End-to-end encryption**, your sessions and **Recent activity**; and **Invitations** waiting for you.
 
 ### Appearance
 
-[Appearance](settings-you.md#appearance): **Theme and density** (System, Light or Dark, a built-in or your own theme, accent, density), **Sidebar** (which **More** destinations it shows) and **Task details** (page or side panel), all following your account.
+[Appearance](settings-you.md#appearance): **Theme and density** (System, Light or Dark, a theme, accent, density), **Layout** (the sidebar, which **More** destinations it shows, and **Task details** as a page or a side panel), all following your account.
 
 ### Workspaces
 
@@ -49,7 +49,11 @@ How the app behaves: [Settings: App](settings-app.md).
 
 ### General
 
-[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities** and **Maps**.
+[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities**, **Tasks**, **Notes** and **Maps**.
+
+### Features
+
+[Features](settings-features.md): the optional features, each with its switch and a link to its guide.
 
 ### Language and region
 
@@ -67,15 +71,19 @@ How the app behaves: [Settings: App](settings-app.md).
 
 [About](feedback-and-support.md#settings--about): version, docs, feedback and support.
 
-## Data
+## Connections
 
-Connections to other tools, and your data: [Settings: Data](settings-data.md).
+Connections to AI and other tools: [Settings: AI](settings-ai.md) and [Settings: Data](settings-data.md).
+
+### AI
+
+[AI](settings-ai.md): an overview of the three ways to use AI — the in-app **Assistant**, **AI apps** such as Claude or ChatGPT, and **Agent accounts** — then **Routines and memory**.
 
 ### Integrations
 
-[Integrations](settings-data.md#integrations): one page each for calendar apps (CalDAV), calendar feeds, calendar sync, issues, webhooks, API tokens, the in-app assistant and AI assistants over MCP.
+[Integrations](settings-data.md#integrations): **Calendars** (CalDAV apps, feeds and sync, as tabs), **Issues**, **Webhooks**, **Links to other apps** and **API tokens**.
 
-### Data
+## Data
 
 [Data](settings-data.md#data): export and import, attachments, the sync status of this device, and archiving and restoring projects.
 

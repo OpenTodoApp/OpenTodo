@@ -10,6 +10,7 @@ import { t } from '../../lib/i18n'
 import { Icon, Kbd, KeySequence, Switch } from '../../ui'
 import { HelpLink } from '../help/HelpLink'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
+import { QUICK_ADD_DRAFT_KEYS } from '../quickadd/draft'
 import { openAssistantWith } from '../../lib/assistantStatus'
 import { MODE_LABEL, type BarMode } from './modes'
 import { inlineKey } from '../../lib/direction'
@@ -73,8 +74,10 @@ export function BarFooter() {
  * Add mode: the quick-add palette (field rows, the title and the keys). Enter adds and
  * keeps the field, empty and focused; Shift+Enter adds and opens the task.
  */
-export function AddPanel({ onAdd, onAddMany, onAddAndOpen, initial, escape, win }: {
+export function AddPanel({ onAdd, onAddMany, onAddAndOpen, initial, escape, win, projectId = null }: {
   onAdd: (input: QuickAddInput) => Promise<unknown>
+  /** The project a line without a #project lands in (the list the bar was opened from): `&name` names its members (quick-add-assignee). */
+  projectId?: string | null
   /** A pasted list confirmed as one task per line (paste-to-tasks). */
   onAddMany?: (inputs: QuickAddInput[]) => Promise<unknown>
   onAddAndOpen: (input: QuickAddInput) => Promise<unknown>
@@ -96,8 +99,8 @@ export function AddPanel({ onAdd, onAddMany, onAddAndOpen, initial, escape, win 
   const logging = logDone && win
   return (
     <div data-bar-add data-log-done={logging ? '' : undefined}>
-      <QuickAdd layout="palette" autoFocus hideHint initialValue={initial} placeholder={logging ? t('What did you get done?') : t('Add a task…')} label={logging ? t('Log a win') : t('Add a task')}
-        projects={writable} labels={labels} logDone={!!logging}
+      <QuickAdd layout="palette" autoFocus hideHint initialValue={initial} draftKey={!logging && initial === undefined ? QUICK_ADD_DRAFT_KEYS.palette : undefined} placeholder={logging ? t('What did you get done?') : t('Add a task…')} label={logging ? t('Log a win') : t('Add a task')}
+        projects={writable} labels={labels} logDone={!!logging} projectId={projectId}
         onAdd={async (input) => { await (logging ? logging.onLog(input, false) : onAdd(input)) }}
         onAddMany={!logging && onAddMany ? (async (inputs) => { await onAddMany(inputs) }) : undefined}
         onAddAndOpen={async (input) => { await (logging ? logging.onLog(input, true) : onAddAndOpen(input)) }} escape={escape} />

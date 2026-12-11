@@ -37,6 +37,15 @@ export interface SidebarItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
   countLabel?: string
   /** A badge (unread changes) or a small marker (shared), before the count. */
   badge?: ReactNode
+  /** Marks shown only with the row's trail (the shared mark), after `badge`. */
+  reveal?: ReactNode
+  /**
+   * Where `reveal` and the count go (sidebar-room D4). `inline` (default): after the name,
+   * in the row. `room`: in a trail laid over the end of the name with a fine pointer,
+   * shown on hover, focus, an open menu and the current row (`ui-room-trail`, the row
+   * `ui-room-row`), so the name has the whole row at rest; inline on touch.
+   */
+  trail?: 'inline' | 'room'
   active?: boolean
   /** Tree depth; indentation is applied by the row that owns the item, this only keeps the slot. */
   depth?: number
@@ -46,10 +55,13 @@ export interface SidebarItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
 
 /** A destination or an entity in the sidebar: icon or leading, label, badge, count. */
 export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(function SidebarItem(
-  { label, icon, leading, count, countMode = 'always', countLabel, badge, active = false, depth, collapsed = false, className, type = 'button', ...rest },
+  { label, icon, leading, count, countMode = 'always', countLabel, badge, reveal, trail = 'inline', active = false, depth, collapsed = false, className, type = 'button', ...rest },
   ref,
 ) {
-  const quiet = countMode === 'hover' ? ' ui-reveal' : countMode === 'hidden' ? ' sr-only' : countMode === 'swap' ? ' ui-swap-count' : ''
+  const room = trail === 'room' && countMode !== 'swap'
+  // In the room trail the trail decides when the count shows, so it is not a reveal of its own.
+  const quiet = countMode === 'hover' ? (room ? '' : ' ui-reveal') : countMode === 'hidden' ? ' sr-only' : countMode === 'swap' ? ' ui-swap-count' : ''
+  const countEl = count ? <span className={`text-meta tabular-nums ${active ? 'text-muted' : 'text-faint'}${quiet}`} data-count data-open-count={count} aria-hidden={countLabel ? true : undefined}>{count}</span> : null
   const button = (
     <button ref={ref} type={type} aria-current={active ? 'page' : undefined} data-sidebar-item data-depth={depth} data-tone={active ? 'active' : 'quiet'}
       className={`flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control py-1.5 text-start text-body transition-[transform,box-shadow] duration-(--duration-emphasis) ease-calm press-selected pointer-fine:min-h-8 pointer-fine:py-1 ${collapsed ? 'justify-center px-0' : 'px-2'} ${active ? ACTIVE : IDLE}${className ? ` ${className}` : ''}`}
@@ -57,7 +69,10 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
       {icon ? <span className="flex w-5 shrink-0 justify-center" aria-hidden="true"><Icon name={icon} /></span> : leading ? <span className="flex w-5 shrink-0 items-center justify-center">{leading}</span> : null}
       <span className={collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'}>{label}</span>
       {!collapsed && badge}
-      {!collapsed && count ? <span className={`text-meta tabular-nums ${active ? 'text-muted' : 'text-faint'}${quiet}`} data-count data-open-count={count} aria-hidden={countLabel ? true : undefined}>{count}</span> : !collapsed && countMode === 'swap' ? <span className="ui-swap-count" aria-hidden="true" /> : null}
+      {!collapsed && !room && reveal}
+      {!collapsed && room ? (
+        <span className="ui-room-trail flex shrink-0 items-center gap-2" data-row-trail data-empty={!reveal && !countEl ? '' : undefined}>{reveal}{countEl}</span>
+      ) : !collapsed && countEl ? countEl : !collapsed && countMode === 'swap' ? <span className="ui-swap-count" aria-hidden="true" /> : null}
       {count && countLabel ? <span className="sr-only">{`, ${countLabel}`}</span> : null}
     </button>
   )
@@ -134,23 +149,52 @@ export interface SidebarHeaderProps {
   rail: ReactNode
   railLabel: string
   collapsed?: boolean
-  /** Opens search and commands; the button sits at the right of the row (not in the rail, whose footer has it). */
+  /**
+   * Add task (sidebar-room D1): a plain plus after search, at the row's end; in the rail,
+   * under search. Absent where the space offers no Add task.
+   */
+  onAdd?: () => void
+  addLabel?: string
+  addShortcut?: string
+  /** Keep Add task's place empty where it is absent (the Notes space), so search does not move between spaces. */
+  addSlot?: boolean
+  /** Opens search and commands: after the left slot, and in the rail under the workspace's picture (sidebar-room D3). */
   onSearch?: () => void
   searchLabel?: string
   searchShortcut?: string
 }
 
-/** The sidebar's first row (sidebar-v2 D1): a slot on the left, search and commands on the right. */
-export function SidebarHeader({ left, rail, railLabel, collapsed = false, onSearch, searchLabel, searchShortcut }: SidebarHeaderProps) {
+/**
+ * The sidebar's first row (sidebar-v2 D1, sidebar-room D1, D3): a slot on the left, then
+ * search and commands and, at the row's end, Add task; in the icon rail the workspace's
+ * picture, search and Add task stacked in the same order, so each keeps its place.
+ */
+export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd, addLabel, addShortcut, addSlot = false, onSearch, searchLabel, searchShortcut }: SidebarHeaderProps) {
+  const add = onAdd && addLabel ? onAdd : undefined
+  const search = onSearch && searchLabel ? onSearch : undefined
+  if (collapsed) {
+    return (
+      <div data-sidebar-header className="mb-2 flex flex-col items-stretch gap-0.5 pointer-fine:mb-1">
+        <div className="flex min-h-9 items-center justify-center pointer-fine:min-h-8">
+          <Tooltip label={railLabel} side="right"><span role="img" aria-label={railLabel} className="flex">{rail}</span></Tooltip>
+        </div>
+        {search && <SidebarItem icon="search" label={searchLabel!} collapsed onClick={search} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />}
+        {add && <SidebarItem icon="plus" label={addLabel!} collapsed onClick={add} aria-keyshortcuts={addShortcut} data-add-task-button />}
+      </div>
+    )
+  }
   return (
-    <div data-sidebar-header className={`mb-2 flex min-h-9 items-center gap-2 pointer-fine:mb-1 pointer-fine:min-h-8 ${collapsed ? 'justify-center' : 'px-1'}`}>
-      {collapsed
-        ? <Tooltip label={railLabel} side="right"><span role="img" aria-label={railLabel} className="flex">{rail}</span></Tooltip>
-        : <div className="flex min-w-0 flex-1 items-center gap-2">{left}</div>}
-      {!collapsed && onSearch && searchLabel && (
-        <IconButton icon="search" label={searchLabel} shortcut={searchShortcut} size="sm" onClick={onSearch}
+    <div data-sidebar-header className="mb-2 flex min-h-9 items-center gap-1 px-1 pointer-fine:mb-1 pointer-fine:min-h-8">
+      <div className="me-1 flex min-w-0 flex-1 items-center gap-2">{left}</div>
+      {search && (
+        <IconButton icon="search" label={searchLabel!} shortcut={searchShortcut} size="sm" onClick={search}
           aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />
       )}
+      {add && (
+        <IconButton icon="plus" label={addLabel!} shortcut={addShortcut} size="sm" onClick={add}
+          aria-keyshortcuts={addShortcut} data-add-task-button />
+      )}
+      {!add && addSlot && <span aria-hidden="true" className="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm invisible" data-add-slot />}
     </div>
   )
 }

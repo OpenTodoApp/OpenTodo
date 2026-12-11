@@ -31,12 +31,13 @@ const LINES: { id: FacetId; icon: IconName; name: () => string }[] = [
   { id: 'when', icon: 'calendar-days', name: () => t('When') },
   { id: 'where', icon: 'folder', name: () => t('Where') },
   { id: 'how', icon: 'flag', name: () => t('How') },
+  { id: 'labels', icon: 'tag', name: () => t('Labels') },
   { id: 'who', icon: 'users', name: () => t('Who') },
 ]
 
-/** The parts a facet line shows in the details: set values only, and no default priority. */
+/** The parts a facet line shows in the details: set values only, no default priority, and no tracked time (the row shows it). */
 export function shownParts(parts: FacetPart[]): FacetPart[] {
-  return parts.filter((p) => !p.empty && !(p.id === 'priority' && p.text === 'P4'))
+  return parts.filter((p) => !p.empty && p.id !== 'tracked' && !(p.id === 'priority' && p.text === 'P4'))
 }
 
 export interface RowDetailsProps {

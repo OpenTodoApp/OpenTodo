@@ -80,14 +80,17 @@
   "frequency": "daily",
   "core": true,
   "layoutCheck": null,
-  "layoutCheckReason": "a tab of the panel, opened by the tour after task-detail",
+  "layoutCheckReason": "the timeline filter of the panel, opened by the tour after task-detail",
   "story": "Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
    "steps": [
     {
-     "click": "[data-conversation] [role=\"tab\"][id$=\"-tab-comments\"]"
+     "clickIfVisible": "[data-toast-region] button:has-text(\"Dismiss\")"
+    },
+    {
+     "click": "[data-timeline-filter] [data-segment=\"comments\"]"
     }
    ]
   }
@@ -100,14 +103,17 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": null,
-  "layoutCheckReason": "a tab of the panel, opened by the tour after task-detail",
+  "layoutCheckReason": "the timeline of the panel, opened by the tour after task-detail",
   "story": "Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
    "steps": [
     {
-     "click": "[data-conversation] [role=\"tab\"][id$=\"-tab-activity\"]"
+     "clickIfVisible": "[data-toast-region] button:has-text(\"Dismiss\")"
+    },
+    {
+     "click": "[data-timeline-filter] [data-segment=\"all\"]"
     }
    ]
   }
@@ -131,14 +137,17 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": null,
-  "layoutCheckReason": "a tab of the panel, opened by the tour after task-detail",
+  "layoutCheckReason": "a dialog from the panel's menu, opened by the tour after task-detail",
   "story": "Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
    "steps": [
     {
-     "click": "[data-conversation] [role=\"tab\"][id$=\"-tab-time\"]"
+     "click": "[data-detail-for] button[aria-label=\"Task actions\"]"
+    },
+    {
+     "click": "[role=\"menuitem\"][data-open-time]"
     }
    ]
   }
@@ -530,6 +539,18 @@
   "core": false,
   "layoutCheck": "habit",
   "story": "Screens/Habits"
+ },
+ {
+  "id": "goals",
+  "route": "goals",
+  "kind": "screen",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": null,
+  "layoutCheckReason": "a new screen (goals); added to the tour, not yet to the layout check",
+  "path": "/goals",
+  "ready": "main h1"
  },
  {
   "id": "completed",

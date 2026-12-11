@@ -1,0 +1,39 @@
+{
+  "description": "The quick-add view (native-quick-add D1): a German line with a date and a label.",
+  "view": "quick-add",
+  "line": "{\"text\":\"Zahnarzt anrufen morgen @errand\",\"caret\":31,\"route\":\"/\"}",
+  "data": "{\"parsing\":true,\"locked\":false,\"spans\":[{\"start\":17,\"end\":23,\"kind\":\"due\",\"color\":\"#8b5cf6\"},{\"start\":24,\"end\":31,\"kind\":\"label\",\"color\":\"#06b6d4\"}],\"chips\":[{\"key\":\"due:17\",\"kind\":\"due\",\"text\":\"Oct 23\",\"field\":\"When\",\"spans\":[{\"start\":17,\"end\":23}],\"dismiss\":\"Keep “morgen” as text\"},{\"key\":\"label:24\",\"kind\":\"label\",\"text\":\"errand\",\"field\":\"Label\",\"spans\":[{\"start\":24,\"end\":31}],\"dismiss\":\"Keep “@errand” as text\"}],\"unmatched\":[],\"dates\":[],\"tools\":[{\"id\":\"date\",\"label\":\"When\",\"options\":[{\"id\":\"today\",\"label\":\"Today\",\"line\":\"Zahnarzt anrufen @errand heute\",\"caret\":30},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"line\":\"Zahnarzt anrufen @errand morgen\",\"caret\":31},{\"id\":\"weekend\",\"label\":\"This weekend\",\"line\":\"Zahnarzt anrufen @errand Sonnabend 24 Okt\",\"caret\":41},{\"id\":\"next-week\",\"label\":\"Next week\",\"line\":\"Zahnarzt anrufen @errand Mo. 26 Okt\",\"caret\":35},{\"id\":\"none\",\"label\":\"No date\",\"line\":\"Zahnarzt anrufen @errand\",\"caret\":24}]},{\"id\":\"priority\",\"label\":\"Priority\",\"range\":{\"start\":31,\"end\":31},\"options\":[{\"id\":\"p1\",\"label\":\"Priority 1\",\"insert\":\" p1\"},{\"id\":\"p2\",\"label\":\"Priority 2\",\"insert\":\" p2\"},{\"id\":\"p3\",\"label\":\"Priority 3\",\"insert\":\" p3\"},{\"id\":\"p4\",\"label\":\"No priority\",\"insert\":\" p4\"}]},{\"id\":\"project\",\"label\":\"Project\",\"range\":{\"start\":31,\"end\":31},\"options\":[{\"id\":\"home\",\"label\":\"Home\",\"insert\":\" #Home\",\"color\":\"#2563eb\"},{\"id\":\"work\",\"label\":\"Work\",\"insert\":\" #Work\"}]},{\"id\":\"label\",\"label\":\"Label\",\"range\":{\"start\":31,\"end\":31},\"options\":[]}],\"words\":{\"placeholder\":\"Add a task…\",\"send\":\"Add task\",\"more\":\"More options\",\"understood\":\"Understood\",\"tools\":\"Add details\",\"close\":\"Close\",\"undo\":\"Undo\"},\"placeholders\":[{\"tool\":\"project\",\"label\":\"Project\"}]}",
+  "expect": {
+    "parsing": true,
+    "chips": [
+      {
+        "kind": "due",
+        "text": "Oct 23"
+      },
+      {
+        "kind": "label",
+        "text": "errand"
+      }
+    ],
+    "spans": 2,
+    "dates": [],
+    "tools": [
+      {
+        "id": "date",
+        "options": 5
+      },
+      {
+        "id": "priority",
+        "options": 4
+      },
+      {
+        "id": "project",
+        "options": 2
+      },
+      {
+        "id": "label",
+        "options": 0
+      }
+    ]
+  }
+}
