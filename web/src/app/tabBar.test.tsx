@@ -440,4 +440,16 @@ describe('hosted in the native frame', () => {
     offOut()
     await r.unmount()
   })
+
+  it('leaves out its own sidebar beside the native tablet frame\'s, and keeps the page usable (native-tablet-android D1)', async () => {
+    width = 1024
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-app-frame]'), 'the page')
+    expect(document.querySelector('#sidebar')).toBeNull()
+    expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
+    await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }) })
+    await waitFor(() => !!document.querySelector('#sidebar'), 'the web sidebar back')
+    await r.unmount()
+  })
 })

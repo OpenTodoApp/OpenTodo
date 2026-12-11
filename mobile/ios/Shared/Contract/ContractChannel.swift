@@ -278,9 +278,12 @@ public struct ShellTabPress: Codable, Equatable, Sendable, ContractValidating {
 /// The `navigate` intent: open a route of the web app, a path as `navigated` reports it.
 public struct ShellNavigate: Codable, Equatable, Sendable, ContractValidating {
     public var route: String
+    /// Replace the current history entry instead of adding one (native-tablet-android D3): a second task opened in the detail pane takes the first one's place.
+    public var replace: Bool?
 
-    public init(route: String) {
+    public init(route: String, replace: Bool? = nil) {
         self.route = route
+        self.replace = replace
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -315,11 +318,14 @@ public struct ShellFrame: Codable, Equatable, Sendable, ContractValidating {
     public var setting: Bool
     public var hosted: Bool
     public var insetBottom: Int?
+    /// The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar.
+    public var sidebar: Bool?
 
-    public init(setting: Bool, hosted: Bool, insetBottom: Int? = nil) {
+    public init(setting: Bool, hosted: Bool, insetBottom: Int? = nil, sidebar: Bool? = nil) {
         self.setting = setting
         self.hosted = hosted
         self.insetBottom = insetBottom
+        self.sidebar = sidebar
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -1016,6 +1022,109 @@ public struct ShellListEvent: Codable, Equatable, Sendable, ContractValidating {
     public func validate() throws {
         guard title.utf16.count <= 300 else { throw ContractError.invalid("ShellListEvent.title") }
         guard when.utf16.count <= 60 else { throw ContractError.invalid("ShellListEvent.when") }
+    }
+}
+
+/// An entry of the native sidebar (native-tablet-android D2): the route it opens, its title and icon as the web sidebar draws them, a project's or label's colour (`hue`), its open-task count and the count's words, its depth in the project tree, whether it has children folded under it (`folded`, absent for a leaf), and the name a screen reader reads.
+public struct ShellSidebarEntry: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var route: String
+    public var title: String
+    public var icon: String?
+    public var hue: String?
+    public var count: Int?
+    public var depth: Int?
+    public var folded: Bool?
+    public var a11y: String
+
+    public init(id: String, route: String, title: String, icon: String? = nil, hue: String? = nil, count: Int? = nil, depth: Int? = nil, folded: Bool? = nil, a11y: String) {
+        self.id = id
+        self.route = route
+        self.title = title
+        self.icon = icon
+        self.hue = hue
+        self.count = count
+        self.depth = depth
+        self.folded = folded
+        self.a11y = a11y
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellSidebarEntry.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellSidebarEntry.id") }
+        guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellSidebarEntry.route") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellSidebarEntry.route") }
+        guard title.utf16.count <= 300 else { throw ContractError.invalid("ShellSidebarEntry.title") }
+        if let v = icon {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellSidebarEntry.icon") }
+        }
+        if let v = hue {
+            guard v.utf16.count <= 40 else { throw ContractError.invalid("ShellSidebarEntry.hue") }
+        }
+        guard a11y.utf16.count <= 600 else { throw ContractError.invalid("ShellSidebarEntry.a11y") }
+    }
+}
+
+/// A group of the native sidebar: More, Favourites, Projects, Labels or Views, with its title, whether it is folded on this device (absent: it does not fold), and its entries in the web sidebar's order (a folded project's children left out).
+public struct ShellSidebarGroup: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String
+    public var folded: Bool?
+    public var entries: [ShellSidebarEntry]
+
+    public init(id: String, title: String, folded: Bool? = nil, entries: [ShellSidebarEntry]) {
+        self.id = id
+        self.title = title
+        self.folded = folded
+        self.entries = entries
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellSidebarGroup.id") }
+        guard id.utf16.count <= 60 else { throw ContractError.invalid("ShellSidebarGroup.id") }
+        guard title.utf16.count <= 120 else { throw ContractError.invalid("ShellSidebarGroup.title") }
+        guard entries.count <= 2000 else { throw ContractError.invalid("ShellSidebarGroup.entries") }
+        for item in entries {
+            try item.validate()
+        }
+    }
+}
+
+/// The `sidebar` view (native-tablet-android D2): the primary destinations in the person's order, the groups below them, the selected entry's route, and the menu's entries (New project, Settings). With an encrypted account locked, `locked` is true and only the destinations and their counts are given.
+public struct ShellSidebarView: Codable, Equatable, Sendable, ContractValidating {
+    public var destinations: [ShellSidebarEntry]
+    public var groups: [ShellSidebarGroup]
+    public var selected: String?
+    public var menu: [ShellSidebarEntry]
+    public var locked: Bool?
+
+    public init(destinations: [ShellSidebarEntry], groups: [ShellSidebarGroup], selected: String? = nil, menu: [ShellSidebarEntry], locked: Bool? = nil) {
+        self.destinations = destinations
+        self.groups = groups
+        self.selected = selected
+        self.menu = menu
+        self.locked = locked
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard destinations.count <= 20 else { throw ContractError.invalid("ShellSidebarView.destinations") }
+        for item in destinations {
+            try item.validate()
+        }
+        guard groups.count <= 8 else { throw ContractError.invalid("ShellSidebarView.groups") }
+        for item in groups {
+            try item.validate()
+        }
+        if let v = selected {
+            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellSidebarView.selected") }
+        }
+        guard menu.count <= 8 else { throw ContractError.invalid("ShellSidebarView.menu") }
+        for item in menu {
+            try item.validate()
+        }
     }
 }
 

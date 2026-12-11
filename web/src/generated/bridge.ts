@@ -88,6 +88,8 @@ export interface ShellTabPress {
 /** The `navigate` intent: open a route of the web app, a path as `navigated` reports it. */
 export interface ShellNavigate {
   route: string
+  /** Replace the current history entry instead of adding one (native-tablet-android D3): a second task opened in the detail pane takes the first one's place. */
+  replace?: boolean
 }
 
 /** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
@@ -104,6 +106,8 @@ export interface ShellFrame {
   setting: boolean
   hosted: boolean
   insetBottom?: number
+  /** The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar. */
+  sidebar?: boolean
 }
 
 /** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */
@@ -294,6 +298,36 @@ export interface ShellListStripDay {
 export interface ShellListEvent {
   title: string
   when: string
+}
+
+/** An entry of the native sidebar (native-tablet-android D2): the route it opens, its title and icon as the web sidebar draws them, a project's or label's colour (`hue`), its open-task count and the count's words, its depth in the project tree, whether it has children folded under it (`folded`, absent for a leaf), and the name a screen reader reads. */
+export interface ShellSidebarEntry {
+  id: string
+  route: string
+  title: string
+  icon?: string
+  hue?: string
+  count?: number
+  depth?: number
+  folded?: boolean
+  a11y: string
+}
+
+/** A group of the native sidebar: More, Favourites, Projects, Labels or Views, with its title, whether it is folded on this device (absent: it does not fold), and its entries in the web sidebar's order (a folded project's children left out). */
+export interface ShellSidebarGroup {
+  id: string
+  title: string
+  folded?: boolean
+  entries: ShellSidebarEntry[]
+}
+
+/** The `sidebar` view (native-tablet-android D2): the primary destinations in the person's order, the groups below them, the selected entry's route, and the menu's entries (New project, Settings). With an encrypted account locked, `locked` is true and only the destinations and their counts are given. */
+export interface ShellSidebarView {
+  destinations: ShellSidebarEntry[]
+  groups: ShellSidebarGroup[]
+  selected?: string
+  menu: ShellSidebarEntry[]
+  locked?: boolean
 }
 
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
@@ -736,6 +770,7 @@ export interface ChannelViews {
   "counts": { args: undefined; data: ShellCounts }
   "today": { args: undefined; data: ShellListView }
   "list": { args: ShellListRef; data: ShellListView }
+  "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
 }
 
@@ -806,6 +841,9 @@ export const SINCE = {
   ShellListButton: 1,
   ShellListStripDay: 1,
   ShellListEvent: 1,
+  ShellSidebarEntry: 1,
+  ShellSidebarGroup: 1,
+  ShellSidebarView: 1,
   ShellListRef: 1,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,

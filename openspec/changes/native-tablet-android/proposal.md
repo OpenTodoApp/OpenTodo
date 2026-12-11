@@ -9,7 +9,7 @@ With Native screens on, the frame steps aside at 600 dp (`NavStack.framed`): a t
 ## What Changes
 
 - **The tablet frame.** From 600 dp of window width, with Native screens on, the frame draws a native sidebar in place of the tab bar and the drawer, and the native list beside it. From 900 dp it adds a detail pane that hosts the web task page beside the list. Below 600 dp nothing changes.
-- **A `sidebar` view.** The web app gives the sidebar as a view: the destinations in the person's order with their counts, the favourites, the projects with their folders and colours, the labels and the filters, built from the sidebar's own model (`useSidebarGroups`, `useSidebarCounts`). Tapping an entry navigates as the web sidebar does. Editing the sidebar (reorder, new project, rename) opens the web sidebar's own dialogs.
+- **A `sidebar` view.** The web app gives the sidebar as a view: the destinations in the person's order with their counts, the favourites, the projects with their folders and colours, the labels and the filters, built from the sidebar's own model (`useSidebarGroups`, `useSidebarCounts`). Tapping an entry navigates as the web sidebar does. Editing the sidebar (new project, rename, reorder) happens on the web pages its menu opens: All projects, All labels and Settings.
 - **List and detail.** From 900 dp, opening a task from a native list shows the task page in the detail pane, keeps the list and its scroll where they are, and marks the open row. Below 900 dp the task opens over the list as on a phone, with the sidebar still beside it.
 - **Hardware keyboard.** Key presses the native surfaces don't use go to the web app, so the shortcut registry works as in the browser. Up and down arrows move through a native list's rows, Enter opens the row, and Space completes it.
 - **Resize and fold.** Crossing 600 or 900 dp (rotation, fold, split screen, a freeform window) keeps the route, the open task and the list's scroll, building on `tablet-shells`' `resizeableActivity`.
@@ -41,5 +41,5 @@ None.
 ## Impact
 
 - New: `web/src/app/surfaces/sidebarView.ts`, `useSidebarView.ts`, `SidebarViewHost.tsx`; `mobile/android/app/src/main/java/app/opentodo/surfaces/sidebar/`, `frame/TabletFrame.kt`.
-- Changed: the contract (`sidebar` view and `ShellSidebar*` types, `navigated` gains `pane`), `NavStack.framed` (the width rule), `Frame` (one frame chooses the phone or tablet layout), `ListScreen` (keyboard focus and the selected row), the quick-add host (dialog on tablets), `docs/android-app.md`.
+- Changed: the contract (`sidebar` view and `ShellSidebar*` types, `frame` gains `sidebar`, `navigate` gains `replace`), `NavStack.framed` (the width rule), `Frame` (one frame chooses the phone or tablet layout), `ListScreen` (keyboard focus and the selected row), the quick-add host (dialog on tablets), `docs/android-app.md`.
 - Size: the provider is in the lazy channel chunk, so the web first load is unchanged. Android: about 0.1 MB.

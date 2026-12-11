@@ -16,7 +16,7 @@ import { reportSelecting } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import { registerShortcutScope } from './shortcuts/dispatch'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
 let sent: ShellChannelMessage[] = []
@@ -240,6 +240,34 @@ describe('the channel host', () => {
 
     await r.unmount()
     expect(frameState().hosted).toBe(false)
+  })
+
+  it('serves the sidebar view, folds its groups, and takes the tablet frame\'s sidebar and a replacing navigate (native-tablet-android 1.2 to 1.4)', async () => {
+    asShell(['surfaces', 'frame'])
+    await createTask({ title: 'Inbox task' })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' })
+    const sidebar = () => [...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined
+    await waitFor(() => sidebar() !== undefined, 'sidebar view')
+    expect(sidebar()!.destinations.map((d) => d.id).slice(0, 3)).toEqual(['inbox', 'today', 'upcoming'])
+    expect(sidebar()!.destinations[0].count).toBe(1)
+    const projects = () => sidebar()!.groups.find((g) => g.id === 'projects')!
+    expect(projects().folded).toBe(false)
+    fromShell({ id: 'f', kind: 'intent', name: 'task', args: { action: 'fold', ids: [], section: 'projects', open: false, route: 'sidebar' } })
+    await waitFor(() => projects().folded === true, 'projects folded')
+
+    fromShell({ id: 'fr', kind: 'event', name: 'frame', data: { setting: true, hosted: true, sidebar: true } })
+    expect(frameState().sidebar).toBe(true)
+
+    const navs = () => sent.filter((m) => m.name === 'navigated').map((m) => m.data as { route: string; step: string })
+    fromShell({ id: 'n1', kind: 'intent', name: 'navigate', args: { route: '/task/a' } })
+    await waitFor(() => navs().some((n) => n.route === '/task/a'), 'task a')
+    fromShell({ id: 'n2', kind: 'intent', name: 'navigate', args: { route: '/task/b', replace: true } })
+    await waitFor(() => navs().some((n) => n.route === '/task/b'), 'task b')
+    expect(navs().find((n) => n.route === '/task/b')).toMatchObject({ step: 'replace' })
+    fromShell({ id: 'sb', kind: 'unsubscribe' })
+    await r.unmount()
   })
 
   it('serves the today view and applies a task intent once, even sent twice (native-today-android)', async () => {
