@@ -369,7 +369,7 @@ The phone apps stay web-view shells and are made to feel like apps, in the order
 
 ### Native surfaces
 
-One engine, native screens: the web app stays the only engine (sync, encryption, the parser, the rules), and the screens people use every day are drawn natively on Android and iOS phones, tablets and watches. Everything else stays web inside the same app. The plan, its calendar and the rules every step follows are in [`native-surfaces`](openspec/changes/native-surfaces/). Each step ships behind **Native screens (beta)** until it passes its parity and device checks. Changes without a link are written when the phase before them reaches its milestone.
+One engine, native screens: the web app stays the only engine (sync, encryption, the parser, the rules), and the screens people use every day are drawn natively on Android and iOS phones and tablets, and on the Apple Watch. Everything else stays web inside the same app. The plan, its calendar and the rules every step follows are in [`native-surfaces`](openspec/changes/native-surfaces/). Each step ships behind **Native screens (beta)** until it passes its parity and device checks. Changes without a link are written when the phase before them reaches its milestone.
 
 | Change | What | Issues |
 | --- | --- | --- |
@@ -383,7 +383,6 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-quick-add`](openspec/changes/archive/2026-12-08-native-quick-add/) | **Shipped.** The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS: `native-quick-add-ios` | |
 | [`tablet-shells`](openspec/changes/tablet-shells/) | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | |
-| `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | |
 | [`native-chrome-ios`](openspec/changes/native-chrome-ios/) | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | |
 | [`native-today-ios`](openspec/changes/native-today-ios/) | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
 | [`native-lists-ios`](openspec/changes/native-lists-ios/) | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | |

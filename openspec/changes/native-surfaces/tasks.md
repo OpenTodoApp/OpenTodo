@@ -29,27 +29,26 @@ This is an umbrella change. Its own tasks are planning, docs and checks. Each st
 ## 4. Phase 1: foundations
 
 - [ ] 4.1 `bridge-contract` archived. Verified by its tasks and M1's first half: the v1 payloads come from the schema and the apps behave as before.
-- [ ] 4.2 `native-kit` archived. Verified by M1's second half: the component screenshots in CI for Compose and SwiftUI, and the APK size recorded.
+- [x] 4.2 `native-kit` archived. Verified by M1's second half: the component screenshots in CI for Compose and SwiftUI, and the APK size recorded.
 
 ## 5. Phase 2: the Android frame and Today
 
-- [ ] 5.1 `native-chrome-android` archived. Verified by its device check on both Android phones.
-- [ ] 5.2 `native-today-android` archived. Verified by its device check and the cold-start and scroll budgets in its design.
-- [ ] 5.3 Milestone M2 in a release: Native screens (beta) on Android. Verified by the release notes naming it and the setting appearing in the Play internal track build.
+- [x] 5.1 `native-chrome-android` archived. Verified by its device check on both Android phones.
+- [x] 5.2 `native-today-android` archived. Verified by its device check and the cold-start and scroll budgets in its design.
+- [x] 5.3 Milestone M2 in a release: Native screens (beta) on Android. Verified by the release notes naming it and the setting appearing in the Play internal track build.
 
 ## 6. Phase 3: the Android daily set
 
-- [ ] 6.1 Write `native-lists-android` and `native-quick-add` from design D9 and what phase 2 taught. Verified by `make openspec-validate`.
-- [ ] 6.2 `native-lists-android` archived. Verified by its device check.
-- [ ] 6.3 `native-quick-add` (Android half) done. Verified by its device check.
+- [x] 6.1 Write `native-lists-android` and `native-quick-add` from design D9 and what phase 2 taught. Verified by `make openspec-validate`.
+- [x] 6.2 `native-lists-android` archived. Verified by its device check.
+- [x] 6.3 `native-quick-add` (Android half) done. Verified by its device check.
 - [ ] 6.4 First tester round with D12's script on Android. Ratings recorded in `mobile/AUDIT.md`. Verified by the recorded table.
 
-## 7. Phase 4: Android tablets and Wear OS
+## 7. Phase 4: Android tablets
 
-- [ ] 7.1 Decide the Wear OS channel with the owner (design D8) and write `native-tablet-android` and `wear-companion`. Verified by the decision recorded in `wear-companion`'s design and `make openspec-validate`.
+- [ ] 7.1 Decide the Wear OS channel with the owner (design D8) and write `native-tablet-android`. Decided 2026-12-11: no Wear OS app, recorded in D8. Verified by D8 and `make openspec-validate`.
 - [ ] 7.2 `tablet-shells` (Android half) done. Verified by its device check (emulator or tablet, recorded).
 - [ ] 7.3 `native-tablet-android` archived. Verified by its device check.
-- [ ] 7.4 `wear-companion` archived and the Wear OS app in Play's internal track. Verified by its device check and the Play Console listing the watch build.
 
 ## 8. Phase 5: iPhone and iPad
 
