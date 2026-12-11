@@ -580,6 +580,82 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.coldShowing)
     }
 
+    // MARK: - The native quick add (native-quick-add-ios)
+
+    private func intents(_ name: String) -> [[String: Any]] { sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == name } }
+    private var addQueries: [[String: Any]] { sent.filter { $0["kind"] as? String == "query" && $0["name"] as? String == "quick-add" } }
+
+    /// D4: the add button opens the native sheet where it adds a task, and the web sheet elsewhere.
+    func testTheAddButtonOpensTheNativeSheetWhereItAddsATask() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.add()
+        XCTAssertTrue(frame.quickAdd.shown)
+        XCTAssertFalse(frame.ui.shown, "the bar steps aside for the sheet")
+        XCTAssertEqual((addQueries.last?["args"] as? [String: Any])?["route"] as? String, "/project/home")
+        XCTAssertTrue(intents("open-quick-add").isEmpty)
+        frame.quickAdd.close()
+        XCTAssertTrue(frame.ui.shown)
+
+        // Notes: the add button adds a note, in the web sheet.
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":false}"#)
+        frame.add()
+        XCTAssertFalse(frame.quickAdd.shown)
+        XCTAssertEqual(intents("open-quick-add").count, 1)
+    }
+
+    /// D4: the Inbox hold goes to the Inbox and opens the sheet over it; an older web app keeps the hold.
+    func testTheInboxHoldOpensTheSheetOverTheInbox() {
+        settings.nativeScreens = true
+        page("ready")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        frame.hold(.inbox)
+        XCTAssertEqual((intents("tab").last?["args"] as? [String: Any])?["hold"] as? Bool, true)
+        XCTAssertFalse(frame.quickAdd.shown)
+
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.hold(.inbox)
+        XCTAssertNil((intents("tab").last?["args"] as? [String: Any])?["hold"])
+        XCTAssertTrue(frame.quickAdd.shown)
+        XCTAssertEqual((addQueries.last?["args"] as? [String: Any])?["route"] as? String, "/")
+    }
+
+    /// D4: a locked answer gives way to the web sheet, and a lock drops the line.
+    func testALockedAccountsAddOpensTheWebSheet() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.add()
+        let q = try XCTUnwrap(addQueries.last?["id"] as? String)
+        let data = try fixture("quick-add-plain.json").replacingOccurrences(of: #""locked":false"#, with: #""locked":true"#)
+        channel.receive(#"{"v":2,"id":"\#(q)","kind":"answer","data":\#(data)}"#)
+        XCTAssertFalse(frame.quickAdd.shown)
+        XCTAssertEqual(intents("open-quick-add").count, 1)
+
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.add()
+        frame.quickAdd.edit(text: "Secret", caret: 6)
+        page("locked")
+        XCTAssertFalse(frame.quickAdd.shown)
+        XCTAssertEqual(frame.quickAdd.text, "")
+    }
+
+    /// D4: a section's "+" in a native list opens the sheet for that section.
+    func testASectionsPlusOpensTheSheetForItsSection() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        let list = try XCTUnwrap(frame.currentList)
+        let add = try XCTUnwrap(list.addWanted)
+        add("section:s-later")
+        XCTAssertTrue(frame.quickAdd.shown)
+        let args = try XCTUnwrap(addQueries.last?["args"] as? [String: Any])
+        XCTAssertEqual(args["route"] as? String, "/project/home")
+        XCTAssertEqual(args["section"] as? String, "section:s-later")
+    }
+
     func testNoColdStartWithoutAPictureOrTheSetting() {
         XCTAssertFalse(frame.coldStart())
         settings.nativeScreens = true

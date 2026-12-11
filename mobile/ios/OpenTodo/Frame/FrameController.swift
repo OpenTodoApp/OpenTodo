@@ -32,6 +32,14 @@ final class FrameHostView: UIView {
             setNeedsLayout()
         }
     }
+    /// The native quick-add sheet, over everything while it is open.
+    var sheet: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            if let sheet { addSubview(sheet) }
+            setNeedsLayout()
+        }
+    }
     /// A touch starts somewhere in the frame (a tap may push a screen: the page's picture is taken first).
     var onTouchDown: () -> Void = {}
     /// The size or the safe area changed: the room the bar takes may be another.
@@ -56,7 +64,7 @@ final class FrameHostView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         // Bounds and centre, not frames: the layers move by their transforms.
-        for v in [under, page, over] + (list.map { [$0] } ?? []) {
+        for v in [under, page, over] + (list.map { [$0] } ?? []) + (sheet.map { [$0] } ?? []) {
             v.bounds = CGRect(origin: .zero, size: bounds.size)
             v.center = CGPoint(x: bounds.midX, y: bounds.midY)
         }
@@ -65,6 +73,7 @@ final class FrameHostView: UIView {
             bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
             bringSubviewToFront(bar)
         }
+        if let sheet { bringSubviewToFront(sheet) }
         onLayout()
     }
 
@@ -131,6 +140,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private let kit: KitModel
     private var host: UIHostingController<AnyView>?
     private var listHost: UIHostingController<AnyView>?
+    private var sheetHost: UIHostingController<AnyView>?
+    /// The native quick-add sheet (native-quick-add-ios).
+    let quickAdd: QuickAddSurface
     /// The native Today (native-today-ios): over the page while the frame shows Today.
     let today: ListSurface
     /// The other native lists by route, least recently used first (native-lists-ios D1).
@@ -203,6 +215,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.view = FrameHostView(page: webView)
         self.today = ListSurface()
         self.layer = ListLayer()
+        self.quickAdd = QuickAddSurface()
         super.init()
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.sendFrame(force: false) }
@@ -214,8 +227,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         webView.scrollView.panGestureRecognizer.require(toFail: edge)
         let bar = AnyView(ProvideKit(model: kit) { [ui] in
             FrameTabBar(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
-                        onHold: { [weak self] in self?.tab($0, hold: true) },
-                        onAdd: { [weak self] in self?.intent("open-quick-add") })
+                        onHold: { [weak self] in self?.hold($0) },
+                        onAdd: { [weak self] in self?.add() })
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(.keyboard)
         })
@@ -231,6 +244,20 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         list.view.isHidden = true
         listHost = list
         view.list = list.view
+        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd] in
+            QuickAddSheet(surface: quickAdd)
+        }))
+        sheet.view.backgroundColor = .clear
+        sheet.view.isHidden = true
+        sheetHost = sheet
+        view.sheet = sheet.view
+        quickAdd.attach(channel)
+        quickAdd.changed = { [weak self] in
+            guard let self else { return }
+            self.sheetHost?.view.isHidden = !self.quickAdd.shown
+            self.showChrome()
+        }
+        quickAdd.fallback = { [weak self] in self?.intent("open-quick-add") }
         wire(today)
         listen()
         observeLifecycle()
@@ -272,6 +299,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.cold.forget()
                 self.endColdStart()
                 self.coldList = nil
+                self.quickAdd.forget()
                 self.showToday()
             }
         }
@@ -287,6 +315,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             if s === self.layer.current && s.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
         }
         s.leaving = { [weak self] in self?.capture(force: true) }
+        // A section's "+": the native sheet over this list, adding into the section (D4).
+        s.addWanted = { [weak self, weak s] section in
+            guard let self, let s, self.channel.connected else { return }
+            self.quickAdd.open(route: s.route ?? "/today", section: section)
+        }
         // The list's own page (its note, its completed tasks in full) shows over it until the route changes.
         s.pageWanted = { [weak self, weak s] in
             guard let self, let s else { return }
@@ -362,6 +395,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             _ = later(Double(Tokens.Duration.emphasis) / 1000) { [weak self] in self?.captureSoon() }
         }
         follow(now)
+        if now { quickAdd.warm() } else { quickAdd.close() }
         showChrome()
         showToday()
         sendFrame(force: changed || force)
@@ -383,6 +417,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 guard let self, let c = try? d.decode(ShellCounts.self) else { return }
                 self.counts = c
                 if c.encrypted == true { self.cold.forget() }
+                // An encrypted account's line is not kept beyond the open sheet (D4).
+                self.quickAdd.keepDraft = c.encrypted != true
                 self.ui.inbox = c.inbox
                 self.ui.today = c.today
                 self.ui.tabs = c.tabs ?? FrameUi.defaultTabs
@@ -395,7 +431,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && chrome.shown
+        ui.shown = hosted && chrome.shown && !quickAdd.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -538,6 +574,19 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         channel.intent("tab", args: args) { _ in }
     }
 
+    /// The add button: the native sheet over the screen where it adds a task, else the web app's own (D4).
+    func add() {
+        guard chrome.addTask == true, channel.connected else { return intent("open-quick-add") }
+        quickAdd.open(route: stack.top?.route ?? "/")
+    }
+
+    /// The Inbox hold: to the Inbox, with the native sheet over it, on a web app that has the sheet's view (D4).
+    func hold(_ t: ShellTab) {
+        guard t == .inbox, chrome.addTask != nil, channel.connected else { return tab(t, hold: true) }
+        tab(t, hold: false)
+        quickAdd.open(route: "/")
+    }
+
     private func intent(_ name: String) {
         capture(force: true)
         guard channel.connected else { return }
@@ -643,7 +692,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !coldShown
+        hosted && !coldShown && !quickAdd.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {

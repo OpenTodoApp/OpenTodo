@@ -387,7 +387,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-chrome-ios`](openspec/changes/native-chrome-ios/) | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | |
 | [`native-today-ios`](openspec/changes/native-today-ios/) | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
 | [`native-lists-ios`](openspec/changes/native-lists-ios/) | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | |
-| `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | |
+| [`native-quick-add-ios`](openspec/changes/native-quick-add-ios/) | The native quick-add sheet on iPhone, and a section's "+" | |
 | `native-tablet-ios` | The same native set on iPad | |
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |

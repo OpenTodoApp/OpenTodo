@@ -130,6 +130,8 @@ Today is drawn by the app too. Swipe a task to the right to complete it, or to t
 
 Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
 
+The **add button** opens the app's own quick add, with the keyboard already up. The words it understands are tinted in their chip's colour and shown as chips (tap a chip's × to keep its words as text), and the buttons below add a date, a priority, a project or a label. Send adds the task to the list you are on, with Undo, and the field stays open for the next one; pasting several lines adds them all. The **+** beside a section adds into that section, and holding the Inbox tab opens quick add over the Inbox. **More options** opens the page's own quick add with your line, for notes, voice and files. In Notes the add button still adds a note, and a locked account opens the page's quick add.
+
 It is off at first and applies to this iPhone only, at once. On an iPad the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
 
 ## Building it

@@ -43,5 +43,18 @@
       "app-shell#Pull down to sync on a touch device"
     ],
     "hosted": []
+  },
+  "quick-add-ios": {
+    "updated": "2026-12-11",
+    "mirrors": [
+      "natural-language-capture#Quick add tools on a phone",
+      "natural-language-capture#Pasting several lines into quick add",
+      "natural-language-capture#Quick add keeps its draft",
+      "undo-history#Adding a task with quick add is a step"
+    ],
+    "hosted": [
+      "voice-capture#Dictation into quick add",
+      "natural-language-capture#Pasting files into quick add"
+    ]
   }
 }
