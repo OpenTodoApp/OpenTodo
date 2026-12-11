@@ -119,4 +119,10 @@
     <string name="widget_menu_refreshing">Refreshing widget…</string>
     <string name="widget_menu_configure">Widget settings</string>
     <string name="widget_menu_open">Open in OpenTodo</string>
+    <string name="widget_view">View</string>
+    <string name="widget_view_description">Tasks from any workspace and view</string>
+    <string name="widget_view_choose">Choose view</string>
+    <string name="widget_view_workspace">Workspace</string>
+    <string name="widget_view_all_workspaces">All workspaces</string>
+    <string name="widget_view_section">View</string>
 </resources>

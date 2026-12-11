@@ -54,6 +54,7 @@ object WidgetStore {
         prefs.clearCalendarOffsets()
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()
+        prefs.clearWidgetViews()
         redraw(context)
     }
 
@@ -69,13 +70,15 @@ object WidgetStore {
         if (inbox.isNotEmpty()) InboxWidget.draw(context, m, inbox)
         val project = m.getAppWidgetIds(ComponentName(context, ProjectWidget::class.java))
         if (project.isNotEmpty()) ProjectWidget.draw(context, m, project)
+        val view = m.getAppWidgetIds(ComponentName(context, ViewWidget::class.java))
+        if (view.isNotEmpty()) ViewWidget.draw(context, m, view)
         val calendar = m.getAppWidgetIds(ComponentName(context, CalendarWidget::class.java))
         if (calendar.isNotEmpty()) CalendarWidget.draw(context, m, calendar)
         val quickAdd = m.getAppWidgetIds(ComponentName(context, QuickAddWidget::class.java))
         if (quickAdd.isNotEmpty()) QuickAddWidget.draw(context, m, quickAdd)
         // Day headings, the calendar's ring and the rows' deadline countdowns move at the start of the
         // app's next day (D7, widget-rows-like-app D2).
-        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty()) CalendarWidget.scheduleNextDay(context)
+        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || view.isNotEmpty() || calendar.isNotEmpty()) CalendarWidget.scheduleNextDay(context)
     }
 
     /**

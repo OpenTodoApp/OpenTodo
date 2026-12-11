@@ -121,4 +121,10 @@
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
     <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="widget_view">Widok</string>
+    <string name="widget_view_description">Zadania z dowolnej przestrzeni roboczej i widoku</string>
+    <string name="widget_view_choose">Wybierz widok</string>
+    <string name="widget_view_workspace">Przestrzeń robocza</string>
+    <string name="widget_view_all_workspaces">Wszystkie przestrzenie</string>
+    <string name="widget_view_section">Widok</string>
 </resources>

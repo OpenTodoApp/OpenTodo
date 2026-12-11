@@ -119,4 +119,10 @@
     <string name="widget_menu_refreshing">Aggiornamento widget…</string>
     <string name="widget_menu_configure">Impostazioni widget</string>
     <string name="widget_menu_open">Apri in OpenTodo</string>
+    <string name="widget_view">Vista</string>
+    <string name="widget_view_description">Attività da qualsiasi spazio di lavoro e vista</string>
+    <string name="widget_view_choose">Scegli vista</string>
+    <string name="widget_view_workspace">Spazio di lavoro</string>
+    <string name="widget_view_all_workspaces">Tutti gli spazi</string>
+    <string name="widget_view_section">Vista</string>
 </resources>
