@@ -1,0 +1,1 @@
+- **A task added from the app icon's Add task or the quick-add widget lands in the Inbox.** It took the date of the page the app opened on, so with Today as the start view it was due today ([#2636](https://github.com/OpenTodoApp/OpenTodo/issues/2636)).
