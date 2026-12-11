@@ -18,13 +18,14 @@ import { effectiveSide } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
 import { showUndoToast } from './bulk/toastStore'
 import { openDraft } from './themes/openEditor'
+import { hasPendingThemeLink } from '../lib/theme/pendingLink'
 import { CustomThemeMenu, docSwatches, lowContrastBadge, useThemeMeasures, YourThemes, type ThemeCardActions } from './themes/YourThemes'
 import { downloadThemeTemplate } from './themes/downloadTemplate'
 import type { CatalogueTheme } from '../lib/theme/builtin/index'
 import type { ThemeDocument } from '../lib/theme/format'
 import { msg, t, translatedMap } from '../lib/i18n'
 import { rowCopy } from '../lib/settingsCopy'
-import { Button, Icon, IconButton, Menu, MenuItem, ThemeList, type ThemeCardData } from '../ui'
+import { Badge, Button, Dialog, Icon, IconButton, Menu, MenuItem, SettingRow, ThemeList, type ThemeCardData } from '../ui'
 import { act } from './actionError'
 import { knownThemes, type CatalogueModule, type ThemeSettingsProps } from './themeCatalogue'
 
@@ -169,6 +170,8 @@ export default function ThemeSettings({ mode, catalogue, author = '' }: ThemeSet
     const from = served ? doc.name : themeName(doc.id, catalogue)
     await downloadThemeTemplate(customiseDocument(simplifyDocument(doc), author), from)
   }
+  // A theme link waiting on this device is handled in Your themes, so the dialog opens for it.
+  const [customOpen, setCustomOpen] = useState(() => hasPendingThemeLink())
   return (
     <>
       <ThemeRow
@@ -194,7 +197,14 @@ export default function ThemeSettings({ mode, catalogue, author = '' }: ThemeSet
         } : undefined}
         creditsUrl={catalogue?.creditsUrl}
       />
-      <YourThemes themes={list} lowContrast={low} resolved={resolved} actions={cardActions} takenNames={taken} side={effectiveSide(mode)} prefs={prefs} onNew={() => act(onNew())} onTemplate={() => act(onTemplate())} />
+      <SettingRow id="appearance-custom-themes" {...rowCopy('appearance', 'customThemes')}
+        status={list.length > 0 ? <Badge hue="slate">{t('{n, plural, one {# custom theme} other {# custom themes}}', { n: list.length })}</Badge> : undefined}
+        control={<Button variant="secondary" size="sm" onClick={() => setCustomOpen(true)} data-customize-themes>{t('Customize themes…')}</Button>} />
+      {customOpen && (
+        <Dialog title={t('Your themes')} onClose={() => setCustomOpen(false)} size="lg">
+          <YourThemes themes={list} lowContrast={low} resolved={resolved} actions={cardActions} takenNames={taken} side={effectiveSide(mode)} prefs={prefs} onNew={() => { setCustomOpen(false); act(onNew()) }} onTemplate={() => act(onTemplate())} />
+        </Dialog>
+      )}
     </>
   )
 }
@@ -232,15 +242,31 @@ export function serverCards(side: Side, inst: InstanceThemes, c: CatalogueModule
   return [first, ...own, ...served]
 }
 
-/** The Theme row: one list, or a Light and a Dark list under System. */
+/** The Theme row: one list at a time, with a Light / Dark switch under System (settings-calm D3). */
 export function ThemeRow({ lists, onChoose, offer, creditsUrl, menuFor }: ThemeChoiceProps) {
   const label = rowCopy('appearance', 'themes').label
   const [about, setAbout] = useState<CatalogueTheme | null>(null)
+  const [activeSide, setActiveSide] = useState<Side>('light')
+  const visible = lists.length > 1 ? lists.filter((l) => l.side === activeSide) : lists
+  const shown = visible.length > 0 ? visible : lists.slice(0, 1)
   return (
-    <div className="py-3" id="appearance-themes" tabIndex={-1} data-setting-row="appearance-themes">
-      {lists.length > 1 && <p className="mb-2 text-body font-medium text-default">{label}</p>}
+    <div className="py-3.5" id="appearance-themes" tabIndex={-1} data-setting-row="appearance-themes">
+      {lists.length > 1 && (
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-body font-medium text-default">{label}</p>
+          <div role="tablist" aria-label={label} className="inline-flex rounded-control border border-input bg-surface p-0.5" data-theme-side-tabs>
+            {lists.map((l) => (
+              <button key={l.side} type="button" role="tab" aria-selected={activeSide === l.side}
+                className={`rounded-control px-3 py-1 text-meta touch-target ${activeSide === l.side ? 'bg-accent text-on-accent' : 'text-default hover:bg-sunken dark:hover:bg-raised'}`}
+                onClick={() => setActiveSide(l.side)}>
+                {SIDE_LABEL[l.side]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="flex flex-col gap-3">
-        {lists.map((l) => (
+        {shown.map((l) => (
           <div key={l.side}>
             <ThemeList data-theme-side={l.side} label={lists.length > 1 ? SIDE_LABEL[l.side] : label}
               themes={l.cards} value={l.value} onChange={(id) => onChoose(l.side, id)} note={STATUS_NOTE[l.status]?.()} menuFor={menuFor} />

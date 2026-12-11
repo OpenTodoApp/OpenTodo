@@ -124,7 +124,7 @@ export function NotificationChannelEditor({ draft: d, busy, connected, encrypted
   const set = (patch: Partial<ChannelDraft>) => onChange({ ...d, ...patch })
   const toggle = (e: ChannelEvent, on: boolean) => set({ events: CHANNEL_EVENTS.filter((x) => (x === e ? on : d.events.includes(x))) })
   return (
-    <Dialog title={d.id ? t('Edit delivery channel') : t('Add delivery channel')} onClose={onClose} size="lg" testId="channel-editor">
+    <Dialog title={d.id ? t('Edit delivery channel') : t('Add delivery channel')} onClose={onClose} size="lg" placement="side" testId="channel-editor">
       <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); onSave() }} noValidate>
         <div role="radiogroup" aria-label={t('Service')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {CHANNEL_KINDS.map((k) => (

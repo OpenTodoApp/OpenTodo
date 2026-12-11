@@ -119,24 +119,6 @@ function Segmented<T extends string>({ label, items, labels, value, onChange, te
   )
 }
 
-/** The tile drawing: the theme's accent on the current mode (a sidebar with a soft item, a surface with a button). */
-function TilePreview() {
-  return (
-    <span className="flex h-12 w-full overflow-hidden rounded-control border border-default" aria-hidden="true">
-      <span className="flex w-1/3 flex-col gap-1 bg-canvas p-1">
-        <span className="h-1.5 w-full rounded-full bg-accent-soft" />
-        <span className="h-1.5 w-3/4 rounded-full bg-sunken" />
-      </span>
-      <span className="flex flex-1 flex-col justify-between bg-surface p-1">
-        <span className="h-1.5 w-2/3 rounded-full bg-sunken" />
-        <span className="h-3 w-1/2 rounded-full bg-accent" />
-      </span>
-    </span>
-  )
-}
-
-const TILE = 'flex min-w-0 flex-col gap-2 rounded-card border bg-surface p-2 text-start outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
-
 export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
@@ -151,39 +133,34 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       <SettingRow id="appearance-mode" {...rowCopy('appearance', 'mode')}
         control={<span data-appearance-mode><Segmented label={t('Mode')} items={THEME_MODES} labels={MODE_LABEL} value={value.mode} onChange={onMode} testId="appearance-mode" /></span>} />
       {themes && <Suspense fallback={<Skeleton count={2} />}><ThemeSettings {...themes} /></Suspense>}
-      <div className="py-3" id="appearance-theme" tabIndex={-1} data-setting-row="appearance-theme">
-        <p id="appearance-theme-label" className="mb-2 text-body font-medium text-default">{rowCopy('appearance', 'theme').label}</p>
+      <div className="py-3.5" id="appearance-theme" tabIndex={-1} data-setting-row="appearance-theme">
+        <p id="appearance-theme-label" className="mb-2.5 text-body font-medium text-default">{rowCopy('appearance', 'theme').label}</p>
         {themes?.accentFromTheme ? <p className="text-meta text-muted" data-accent-from-theme>{t('From the theme')}</p> : (
         <div role="radiogroup" aria-labelledby="appearance-theme-label" data-appearance-themes
-          className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          className="flex flex-wrap gap-2">
           {ACCENTS.map((a, i) => {
             const on = value.accent === a.id
             return (
               <button key={a.id} ref={(el) => { tileRefs.current[i] = el }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
                 data-accent={a.id} data-theme-tile={a.id}
-                className={`${TILE} ${on ? 'border-accent ring-2 ring-accent' : 'border-default'}`}
+                className={`inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-control border bg-surface px-3 py-1.5 text-meta font-medium text-default outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent ring-2 ring-accent' : 'border-default hover:bg-hover'}`}
                 onClick={() => onAccent(a.id)}
                 onKeyDown={(e) => roving(e, ids, a.id, choose, (n) => tileRefs.current[n]?.focus())}>
-                <TilePreview />
-                <span className="text-meta font-medium text-default">{accentName(a.label)}</span>
+                <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{accentName(a.label)}</span>
               </button>
             )
           })}
           {custom && (
             <button ref={(el) => { tileRefs.current[ACCENTS.length] = el; customRef.current = el }} type="button" role="radio" aria-checked={customOn} tabIndex={customOn ? 0 : -1}
               data-accent={swatch ? CUSTOM_ACCENT : undefined} style={swatch ? customAccentStyle(swatch) : undefined} data-theme-tile={CUSTOM_ACCENT}
-              className={`${TILE} ${customOn ? 'border-accent ring-2 ring-accent' : 'border-default'}`}
+              className={`inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-control border bg-surface px-3 py-1.5 text-meta font-medium text-default outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus ${customOn ? 'border-accent ring-2 ring-accent' : 'border-default hover:bg-hover'}`}
               onClick={() => { if (value.custom && !customOn) onAccent(CUSTOM_ACCENT); setPicking(true) }}
               onKeyDown={(e) => roving(e, ids, CUSTOM_ACCENT, choose, (n) => tileRefs.current[n]?.focus())}>
-              {swatch ? <TilePreview /> : (
-                <span className="flex h-12 w-full items-center justify-center rounded-control border border-dashed border-input text-muted" aria-hidden="true">
-                  <Icon name="plus" />
-                </span>
-              )}
-              <span className="text-meta font-medium text-default">
-                {t('Custom')}
-                <span className="block font-normal text-muted">{value.custom ? <span className="font-mono">{value.custom}</span> : t('Choose a colour')}</span>
-              </span>
+              {swatch
+                ? <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                : <Icon name="plus" size="xs" className="text-muted" />}
+              <span>{t('Custom')}{value.custom ? <span className="ms-1 font-mono font-normal text-muted">{value.custom}</span> : null}</span>
             </button>
           )}
         </div>
@@ -306,7 +283,7 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
       <div className="py-3" id="sidebar-destinations" tabIndex={-1} data-setting-row="sidebar-destinations">
         <p id="sidebar-destinations-label" className="text-body font-medium text-default">{rowCopy('sidebar', 'destinations').label}</p>
         <p className="mt-0.5 mb-2 text-meta text-muted">{rowCopy('sidebar', 'destinations').description}</p>
-        <ul ref={listRef} aria-labelledby="sidebar-destinations-label" className="divide-y divide-default rounded-card border border-default" data-destination-list>
+        <ul ref={listRef} aria-labelledby="sidebar-destinations-label" className="divide-y divide-soft" data-destination-list>
           {order.map((id, i) => {
             const name = destinationLabel(id)
             const promotable = (PROMOTABLE as readonly string[]).includes(id)
@@ -314,7 +291,7 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
             return (
               <li data-drag-id="nav-destination" key={id} id={promotable ? `sidebar-${id}` : undefined} data-setting-row={promotable ? `sidebar-${id}` : undefined} data-destination-row={id}
                 tabIndex={promotable ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
-                className={`flex items-center gap-2 px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
+                className={`flex items-center gap-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
                 {onMove && (
                   <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
                 )}

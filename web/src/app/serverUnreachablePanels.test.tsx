@@ -30,7 +30,7 @@ const panels: [string, ReactNode, string, number][] = [
   ['OutgoingEmail', <OutgoingEmailPanel />, 'Outgoing email settings need a connection', 1],
   ['Webhooks', <WebhooksPanel isOwner />, 'Offline: changing or testing webhooks needs a connection', 2],
   ['CalendarFeeds', <CalendarFeedsPanel isOwner />, 'Changing calendar feeds needs a connection', 1],
-  ['Assistants', <AssistantsPanel isOwner />, 'Offline: these settings live on the server', 4],
+  ['Assistants', <AssistantsPanel isOwner />, 'Offline: these settings live on the server', 2],
 ]
 const hook: Webhook = {
   id: 'w1', url: 'https://n8n.example.com/x', events: ['task.completed'], projectId: null,

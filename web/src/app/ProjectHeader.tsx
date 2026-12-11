@@ -23,6 +23,7 @@ import { useProjects } from '../lib/localData'
 import { projectAncestors } from '../lib/projects'
 import { navigate } from './router'
 import { TaskPath } from './task-detail/TaskPath'
+import { projectLine } from './projectLine'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -159,14 +160,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   // members and the public links open from Share in the project menu, and 44 px controls
   // there would make the bar grow when the membership arrives. A narrow header's own row
   // shows the same text as its lead line, whole or not at all (tablet-header-room).
-  const phoneMeta = [
-    percent === null ? '' : t('{n}% done', { n: percent }),
-    // The count by name; the person's own role matters only as Read-only (phone-ease D7).
-    membership ? t('{n, plural, one {# member} other {# members}}', { n: membership.members.length }) : '',
-    role === 'viewer' ? t('Read-only') : '',
-    inMaintenance(project) ? t('In maintenance') : '',
-    isPublic ? t('Public') : '',
-  ].filter(Boolean).join(' · ')
+  const phoneMeta = projectLine({ percent, members: membership?.members.length, viewer: role === 'viewer', maintenance: inMaintenance(project), isPublic })
 
   return (
     <>

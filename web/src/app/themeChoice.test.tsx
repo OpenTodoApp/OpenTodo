@@ -53,6 +53,13 @@ beforeEach(async () => {
 
 const root = () => document.documentElement
 const list = (side: string) => document.querySelector<HTMLElement>(`[data-theme-side="${side}"]`)
+// Under System the Light and Dark lists take turns behind a tab switch (settings-calm D3).
+const tab = (side: string) => [...document.querySelectorAll<HTMLButtonElement>('[data-theme-side-tabs] [role="tab"]')].find((b) => b.textContent === (side === 'light' ? 'Light' : 'Dark'))
+const showSide = async (side: string) => {
+  await waitFor(() => !!list('light') || !!list('dark'), 'a theme list')
+  if (!list(side) && tab(side)) await click(tab(side)!)
+  await waitFor(() => !!list(side), `the ${side} list`)
+}
 const card = (side: string, id: string) => list(side)!.querySelector<HTMLButtonElement>(`[data-theme-card="${id}"]`)!
 const fields = async () => (await db.outbox.toArray()).map((o) => `${o.field}=${o.value}`)
 const bars = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.content, m.getAttribute('media') ?? ''])
@@ -60,14 +67,19 @@ const bars = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[nam
 describe('Settings › Appearance › Theme', () => {
   it('under System shows a Light and a Dark list, each named with its selected theme', async () => {
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
-    await waitFor(() => !!list('dark'), 'the two lists')
+    await showSide('light')
+    const tabs = [...document.querySelectorAll('[data-theme-side-tabs] [role="tab"]')].map((b) => b.textContent)
+    expect(tabs).toEqual(['Light', 'Dark'])
     const group = (side: string) => list(side)!.querySelector('[role="radiogroup"]')!
     expect(document.getElementById(group('light').getAttribute('aria-labelledby')!)!.textContent).toBe('Light')
-    expect(document.getElementById(group('dark').getAttribute('aria-labelledby')!)!.textContent).toBe('Dark')
     expect(card('light', 'opentodo-light').getAttribute('aria-checked')).toBe('true')
-    expect(card('dark', 'opentodo-dark').getAttribute('aria-checked')).toBe('true')
     expect(card('light', 'opentodo-light').textContent).toContain('OpenTodo Light')
     expect(card('light', 'opentodo-light').textContent).toContain('by OpenTodo contributors')
+    // The other side is one tab away, and its selected theme is marked there.
+    expect(list('dark')).toBeNull()
+    await showSide('dark')
+    expect(document.getElementById(group('dark').getAttribute('aria-labelledby')!)!.textContent).toBe('Dark')
+    expect(card('dark', 'opentodo-dark').getAttribute('aria-checked')).toBe('true')
     // Choosing the theme already chosen writes nothing.
     await click(card('dark', 'opentodo-dark'))
     expect(await fields()).toEqual([])
@@ -112,7 +124,7 @@ describe('Settings › Appearance › Theme', () => {
 
   it('under System follows the operating system between OpenTodo Light and a dark theme', async () => {
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
-    await waitFor(() => !!list('dark'), 'the lists')
+    await showSide('dark')
     await click(card('dark', 'test-night'))
     await waitFor(async () => (await fields()).includes('theme_dark=builtin:test-night'), 'the op')
     // A light system: OpenTodo Light, exactly as without a theme, with the dark side's bar for later.
@@ -133,6 +145,7 @@ describe('Settings › Appearance › Theme', () => {
     const { applyOps } = await import('../lib/ops')
     await applyOps([{ id: 'n1', entity: 'user_prefs', entityId: 'me', field: 'theme_dark', value: 'builtin:from-the-future', ts: '0000001:0000:dev', device: 'phone' }] as never)
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
+    await showSide('dark')
     await waitFor(() => !!list('dark')?.textContent?.includes('Made with a newer version of OpenTodo'), 'the note')
     expect(card('dark', 'opentodo-dark').getAttribute('aria-checked')).toBe('true')
     expect(root().hasAttribute('data-ot-theme')).toBe(false)

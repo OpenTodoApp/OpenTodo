@@ -5,6 +5,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { click, render, waitFor } from '../ui/test-utils'
 import { AuditPanel } from './AuditPanel'
 
+/** The retention and addresses card sits behind its toggle above the log (settings-calm D3). */
+async function openKeep(container: HTMLElement) {
+  await click(container.querySelector('[data-audit-keep-toggle]')!)
+  await waitFor(() => !!container.querySelector('[data-testid="audit-settings"]'), 'the retention card')
+}
+
 const api = vi.hoisted(() => ({
   listAudit: vi.fn(async () => ({ events: [], cursor: null })),
   getAuditSettings: vi.fn(async () => ({ retentionDays: 90, logIp: true })),
@@ -16,13 +22,14 @@ vi.mock('../lib/online', () => ({ useOnline: () => true }))
 describe('AuditPanel', () => {
   it('keeps filters and table in its card and confirms before erasing addresses', async () => {
     const { container, unmount } = await render(<AuditPanel />)
-    await waitFor(() => !!container.querySelector('[data-testid="audit-panel"]')?.textContent?.includes('No events match') && !!container.querySelector('[role="switch"]'), 'the panel loaded')
+    await waitFor(() => !!container.querySelector('[data-testid="audit-panel"]')?.textContent?.includes('No events match'), 'the panel loaded')
     const card = container.querySelector('[data-testid="audit-panel"]')!
     expect(card.querySelector('h2')?.textContent).toBe('Audit log')
     expect(card.querySelector('[aria-label="Audit log filters"]')).not.toBeNull()
     expect(card.textContent).toContain('No events match')
-    // Retention and addresses are their own card under the log.
+    // Retention and addresses are their own card, behind a toggle above the log.
     expect(card.querySelector('[role="switch"]')).toBeNull()
+    await openKeep(container)
     const settingsCard = container.querySelector('[data-testid="audit-settings"]')!
     expect(settingsCard.querySelector('h2')?.textContent).toBe('Audit settings')
     const toggle = settingsCard.querySelector('[role="switch"]')!
@@ -42,6 +49,7 @@ describe('AuditPanel', () => {
   it('Save bar on a form: the retention shows Save and Discard only once it changed (settings-foundation D8)', async () => {
     api.updateAuditSettings.mockClear()
     const { container, unmount } = await render(<AuditPanel />)
+    await openKeep(container)
     await waitFor(() => !!container.querySelector('[data-testid="audit-settings"] [data-number-input] input'), 'the settings')
     const settingsCard = container.querySelector('[data-testid="audit-settings"]')!
     expect(settingsCard.querySelector('[data-save-bar]')).toBeNull()
@@ -62,6 +70,7 @@ describe('AuditPanel', () => {
     api.updateAuditSettings.mockRejectedValueOnce(new ApiError(500, 'internal', 'The audit store is read-only') as never)
     api.getAuditSettings.mockResolvedValueOnce({ retentionDays: 90, logIp: false })
     const { container, unmount } = await render(<AuditPanel />)
+    await openKeep(container)
     await waitFor(() => !!container.querySelector('[data-testid="audit-settings"] [role="switch"]'), 'the settings')
     const toggle = container.querySelector('[data-testid="audit-settings"] [role="switch"]')!
     await click(toggle)

@@ -127,7 +127,7 @@ export function offersQuickAdd(r: Route): boolean {
 export const SETTINGS_SECTION_IDS = [
   'account', 'workspaces', 'appearance',
   'general', 'features', 'language', 'notifications', 'capture', 'about',
-  'integrations', 'data',
+  'ai', 'integrations', 'data',
   'people', 'server',
 ] as const
 
@@ -143,14 +143,37 @@ export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
  */
 export const LEGACY_SETTINGS_IDS: Readonly<Record<string, { section: SettingsSectionId; page?: string; anchor?: string }>> = {
   security: { section: 'account', page: 'security' },
-  encryption: { section: 'account', page: 'encryption' },
-  activity: { section: 'account', page: 'activity' },
+  encryption: { section: 'account', page: 'security', anchor: 'encryption' },
+  activity: { section: 'account', page: 'security', anchor: 'sessions' },
   preferences: { section: 'general' },
   projects: { section: 'data', anchor: 'projects' },
-  ai: { section: 'integrations', page: 'assistant' },
   admin: { section: 'people' },
   access: { section: 'people', page: 'access-policies' },
   backups: { section: 'server', page: 'backups' },
+}
+
+/**
+ * Sub-pages folded into one another (settings-calm D2): the old `<section>/<page>` address
+ * opens the page that now holds its cards, and the address is replaced in place.
+ */
+export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
+  'appearance/sidebar': 'appearance/layout',
+  'appearance/task-details': 'appearance/layout',
+  'language/date-time': 'language/language',
+  'language/calendar': 'language/language',
+  'integrations/caldav': 'integrations/calendars',
+  'integrations/calendar-feeds': 'integrations/calendars',
+  'integrations/calendar-sync': 'integrations/calendars',
+  'server/maps': 'server/defaults',
+  'server/task-lists': 'server/defaults',
+  'account/activity': 'account/security',
+  'account/encryption': 'account/security',
+  'integrations/assistant': 'ai/assistant',
+  // ai-settings-clarity D2: four AI pages; tokens back under Integrations, this device's rows on the Assistant page.
+  'integrations/mcp': 'ai/apps',
+  'ai/mcp': 'ai/apps',
+  'ai/device': 'ai/assistant#assistant-device',
+  'ai/tokens': 'integrations/tokens',
 }
 
 function isSettingsSection(s: string | undefined): s is SettingsSectionId {
@@ -203,6 +226,11 @@ export function parseRoute(pathname: string): Route {
       // A sub-page id is checked against the section table by the Settings screen (settings-subpages).
       // General → Features became its own section (settings-features-section D4).
       if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features' }
+      if (parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) {
+        const [target, anchor] = LEGACY_SUBPAGES[`${parts[1]}/${parts[2]}`].split('#')
+        const [s, p] = target.split('/')
+        return { view: 'settings', section: s as SettingsSectionId, page: p, ...(anchor ? { anchor } : {}) }
+      }
       if (!isSettingsSection(parts[1])) return { view: 'settings' }
       if (parts[1] === 'appearance' && parts[2] === 'themes' && parts[3] && /^[a-z0-9-]{1,64}$/.test(parts[3])) return { view: 'theme-editor', id: parts[3] }
       return parts[2] && /^[a-z][a-z-]*$/.test(parts[2]) ? { view: 'settings', section: parts[1], page: parts[2] } : { view: 'settings', section: parts[1] }
@@ -341,6 +369,7 @@ export function canonicalPath(pathname: string): string | null {
   if (parts[0] === 'filter') return '/views/new'
   if (parts[0] === 'view') return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] && parts[1] in LEGACY_SETTINGS_IDS) return routePath(parseRoute(path))
+  if (parts[0] === 'settings' && parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features'
   return null
 }

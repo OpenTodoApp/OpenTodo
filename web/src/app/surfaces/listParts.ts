@@ -36,6 +36,8 @@ export interface RowInput {
   showProject?: boolean
   /** The label whose list this is: its rows leave its name out. */
   omitLabel?: string
+  /** The list nests subtasks foldably (the list model's tree): a parent row carries its fold (native-lists-polish D2). */
+  folds?: boolean
 }
 
 /** What a section is drawn from: rows, folds, and which groups take a reorder. */
@@ -47,6 +49,8 @@ export interface SectionInput extends RowInput {
   earlierActions: boolean
   /** Done today's Log a win (Today). */
   logWin?: boolean
+  /** A section's heading takes an add (a project's or the Inbox's sections, while the person can edit; native-lists-polish D4). */
+  sectionAdd?: boolean
   /** A day's calendar events, while shown (Upcoming). */
   eventsFor?: (key: string) => readonly { title: string; when: string }[] | undefined
 }
@@ -98,6 +102,7 @@ export function rowView(r: ListRow, input: RowInput): ShellRowView {
     id: task.id, title, done: !!task.completed_at, priority, facts, actions: input.readOnly ? [] : rowActions(task),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
+    ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, collapse: t('Collapse subtasks'), expand: t('Expand subtasks') } } : {}),
   }
 }
 
@@ -131,6 +136,7 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
     ...(g.key === 'done' && input.logWin ? { actions: [{ id: 'win', label: t('Log a win'), icon: 'plus', task: intent('sheet', [], { sheet: 'win' }) }] } : {}),
     ...(g.hint ? { hint: g.hint } : {}),
     ...(events?.length ? { events: events.map((e) => ({ title: e.title, when: e.when })) } : {}),
+    ...(input.sectionAdd && !input.readOnly && g.section !== undefined && title ? { add: t('Add a task to {title}', { title }) } : {}),
   }
 }
 

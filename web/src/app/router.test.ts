@@ -166,3 +166,14 @@ describe('Statistics on a period (statistics-time-entries D7)', () => {
     expect(STATS_PERIODS).toEqual(PERIOD_KINDS)
   })
 })
+
+// OpenSpec change ai-settings-clarity, ai-settings "AI pages": the old addresses open the new pages.
+describe('AI pages', () => {
+  it('opens the four AI pages and API tokens under Integrations from the old addresses', () => {
+    expect(parseRoute('/settings/ai/mcp')).toEqual({ view: 'settings', section: 'ai', page: 'apps' })
+    expect(parseRoute('/settings/integrations/mcp')).toEqual({ view: 'settings', section: 'ai', page: 'apps' })
+    expect(parseRoute('/settings/ai/device')).toEqual({ view: 'settings', section: 'ai', page: 'assistant', anchor: 'assistant-device' })
+    expect(parseRoute('/settings/ai/tokens')).toEqual({ view: 'settings', section: 'integrations', page: 'tokens' })
+    expect(parseRoute('/settings/ai')).toEqual({ view: 'settings', section: 'ai' })
+  })
+})

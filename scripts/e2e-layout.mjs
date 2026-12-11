@@ -700,7 +700,8 @@ async function touchInput(p, base) {
     await target.tap()
     await p.waitForTimeout(100)
     const after = await ring()
-    if (after) out.push(`a tapped ${name} shows a focus ring (${after})`)
+    // "nothing focused" is the expected state after a tap (WebKit does not focus a tapped button); only a drawn ring fails.
+    if (after && !after.startsWith('nothing')) out.push(`a tapped ${name} shows a focus ring (${after})`)
     if (twice) await target.tap()
     await p.keyboard.press('Tab')
     await p.waitForTimeout(100)

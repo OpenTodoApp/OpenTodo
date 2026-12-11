@@ -87,7 +87,7 @@ export const ROUTE_FEATURES: Partial<Record<Route['view'], FeatureId>> = {
  * equal to SETTINGS_SECTIONS.
  */
 export const SETTINGS_SCREENS: readonly string[] = [
-  'settings/about', 'settings/access', 'settings/account', 'settings/activity', 'settings/app-links', 'settings/appearance',
+  'settings/about', 'settings/access', 'settings/account', 'settings/ai', 'settings/app-links', 'settings/appearance',
   'settings/assistant', 'settings/assistants', 'settings/attachments', 'settings/backups', 'settings/branding',
   'settings/caldav', 'settings/calendar', 'settings/calendar-feeds', 'settings/calendar-sync', 'settings/capture',
   'settings/data', 'settings/date-time', 'settings/default-reminders', 'settings/digest', 'settings/email', 'settings/encryption', 'settings/features', 'settings/focus',

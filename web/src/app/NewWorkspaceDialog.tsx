@@ -41,12 +41,12 @@ export function WorkspaceColours({ value, onPick }: { value: string; onPick: (he
   )
 }
 
-/** The dialog itself; `onDone` closes it (stories and tests render it directly). */
-export function NewWorkspaceForm({ onDone }: { onDone: () => void }) {
+/** The form's fields and buttons, shared by the dialog and the inline form on Settings → Workspaces. */
+export function NewWorkspaceFields({ onDone, autoFocus = true }: { onDone: () => void; autoFocus?: boolean }) {
   const online = useOnline()
   const [name, setName] = useState('')
   const [color, setColor] = useState('')
-  // Busy until the dialog closes on success; a failure ends it and shows under the name.
+  // Busy until the form closes on success; a failure ends it and shows under the name.
   const { busy, error, setError, run } = useAction({ describe: actionErrorMessage, holdOnSuccess: true })
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -59,21 +59,28 @@ export function NewWorkspaceForm({ onDone }: { onDone: () => void }) {
     })
   }
   return (
+    <form onSubmit={submit} className="space-y-3" data-new-workspace-form>
+      <p className="text-meta text-muted">{t('A workspace has its own projects, labels and views, and its own people. Projects stay private until you share them.')}</p>
+      <Field label={t('Name')} error={error ?? undefined}>
+        <input className="ui-input" autoFocus={autoFocus} maxLength={60} value={name} disabled={!online} onChange={(e) => { setName(e.target.value); setError(null) }} />
+      </Field>
+      <Field label={t('Colour')}>
+        <WorkspaceColours value={color} onPick={setColor} />
+      </Field>
+      {!online && <p role="status" className="text-meta text-muted" data-offline-note>{t('Creating a workspace needs a connection to your server.')}</p>}
+      <DialogFooter>
+        <Button variant="ghost" className="text-body" onClick={onDone}>{t('Cancel')}</Button>
+        <Button variant="primary" type="submit" className="text-body" disabled={!online || busy}>{t('Create')}</Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+/** The dialog itself; `onDone` closes it (stories and tests render it directly). */
+export function NewWorkspaceForm({ onDone }: { onDone: () => void }) {
+  return (
     <Dialog title={t('New workspace')} onClose={onDone} testId="new-workspace">
-      <form onSubmit={submit} className="space-y-3">
-        <p className="text-meta text-muted">{t('A workspace has its own projects, labels and views, and its own people. Projects stay private until you share them.')}</p>
-        <Field label={t('Name')} error={error ?? undefined}>
-          <input className="ui-input" autoFocus maxLength={60} value={name} disabled={!online} onChange={(e) => { setName(e.target.value); setError(null) }} />
-        </Field>
-        <Field label={t('Colour')}>
-          <WorkspaceColours value={color} onPick={setColor} />
-        </Field>
-        {!online && <p role="status" className="text-meta text-muted" data-offline-note>{t('Creating a workspace needs a connection to your server.')}</p>}
-        <DialogFooter>
-          <Button variant="ghost" className="text-body" onClick={onDone}>{t('Cancel')}</Button>
-          <Button variant="primary" type="submit" className="text-body" disabled={!online || busy}>{t('Create')}</Button>
-        </DialogFooter>
-      </form>
+      <NewWorkspaceFields onDone={onDone} />
     </Dialog>
   )
 }

@@ -53,17 +53,22 @@ export function HowYouWorkSection() {
   const demo = useDemo()
   return (
     // Copy: SETTINGS_COPY['how-you-work']; no Learn more, "Learn the method" is the line's link (settings-copy D7).
-    <SettingsSection {...cardCopy('how-you-work')} testId="how-you-work">
-      <div className="py-3 first:pt-0"><MethodModeChooser value={mode} /></div>
-      <DailyFocusRows style={readFocusStyle(prefs)} order={readBentoOrder(prefs)}
-        onStyle={(s) => act(setFocusStyle(s))} onOrder={(o) => act(setBentoOrder(o))} />
-      <SettingRow {...rowCopy('how-you-work', 'features')} id="how-you-work-features"
-        control={<Button variant="secondary" size="sm" onClick={() => navigate({ view: 'settings', section: 'features' })} data-open-features>{t('Manage features')}</Button>} />
-      {!demo && (
-        <SettingRow {...rowCopy('how-you-work', 'guide')} id="start-guide"
-          status={prefs === undefined ? null : <span data-start-guide-state>{firstRunDone(prefs) ? t('Finished') : t('Not finished')}</span>}
-          control={<Button variant="secondary" size="sm" onClick={openStartGuideInInbox} data-start-guide-again>{t('Open the start guide')}</Button>} />
-      )}
-    </SettingsSection>
+    <>
+      <SettingsSection {...cardCopy('how-you-work')} testId="how-you-work">
+        <div className="py-3 first:pt-0"><MethodModeChooser value={mode} /></div>
+      </SettingsSection>
+      {/* The day-to-day settings get their own card, so the method choice above reads alone. */}
+      <SettingsSection {...cardCopy('your-day')} testId="your-day">
+        <DailyFocusRows style={readFocusStyle(prefs)} order={readBentoOrder(prefs)}
+          onStyle={(s) => act(setFocusStyle(s))} onOrder={(o) => act(setBentoOrder(o))} />
+        <SettingRow {...rowCopy('how-you-work', 'features')} id="how-you-work-features"
+          control={<Button variant="secondary" size="sm" onClick={() => navigate({ view: 'settings', section: 'features' })} data-open-features>{t('Manage features')}</Button>} />
+        {!demo && (
+          <SettingRow {...rowCopy('how-you-work', 'guide')} id="start-guide"
+            status={prefs === undefined ? null : <span data-start-guide-state>{firstRunDone(prefs) ? t('Finished') : t('Not finished')}</span>}
+            control={<Button variant="secondary" size="sm" onClick={openStartGuideInInbox} data-start-guide-again>{t('Open the start guide')}</Button>} />
+        )}
+      </SettingsSection>
+    </>
   )
 }

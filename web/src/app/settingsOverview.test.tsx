@@ -67,3 +67,52 @@ describe('Warning on the overview', () => {
     expect(await pageStatus(owner, 'server', 'backups')).toBeNull()
   })
 })
+
+// OpenSpec change ai-settings-clarity, ai-settings "AI overview".
+describe('AI overview', () => {
+  type Mcp = Awaited<ReturnType<typeof api.getMcpSettings>>
+  type Mine = Awaited<ReturnType<typeof api.getMyAssistant>>
+  const mcp = (over: Partial<Mcp>) => ({ enabled: false, writes_enabled: false, endpoint: '', ...over }) as Mcp
+  const mine = (over: Partial<Mine>) => ({ available: false, enabled: false, reason: 'disabled', consented: false, ...over }) as Mine
+
+  it('a fresh server: the three ways read Off, Off and None, each with its line, then routines and memory', async () => {
+    vi.spyOn(api, 'getMyAssistant').mockResolvedValue(mine({}))
+    vi.spyOn(api, 'getMcpSettings').mockResolvedValue(mcp({}))
+    vi.spyOn(api, 'getAgentAccess').mockResolvedValue({ allow_writes: false, owner_allows_writes: true })
+    vi.spyOn(api, 'listAgents').mockResolvedValue({ agents: [] })
+    const r = await render(<SettingsOverview section={section('ai')} user={owner} />)
+    await waitFor(() => !!row(r.container, 'agents'), 'the states')
+    const ids = [...r.container.querySelectorAll('[data-settings-subpage]')].map((a) => a.getAttribute('data-settings-subpage'))
+    expect(ids).toEqual(['assistant', 'apps', 'agents', 'routines'])
+    expect(row(r.container, 'assistant')?.text).toBe('Off')
+    expect(row(r.container, 'apps')?.text).toBe('Off')
+    expect(row(r.container, 'agents')?.text).toBe('None')
+    const lines = [...r.container.querySelectorAll('[data-settings-subpage-line]')].map((l) => l.textContent)
+    expect(lines).toEqual(['Chat with AI inside OpenTodo', 'Let Claude, ChatGPT or another app use your tasks', 'Give an AI its own account to assign tasks to'])
+  })
+
+  it('AI apps read only until both change switches are on; agents count the ones not disabled', async () => {
+    vi.spyOn(api, 'getMcpSettings').mockResolvedValue(mcp({ enabled: true, writes_enabled: true }))
+    vi.spyOn(api, 'getAgentAccess').mockResolvedValueOnce({ allow_writes: false, owner_allows_writes: true })
+    expect(await pageStatus(owner, 'ai', 'apps')).toEqual({ text: 'Read only' })
+    vi.spyOn(api, 'getAgentAccess').mockResolvedValueOnce({ allow_writes: true, owner_allows_writes: true })
+    expect(await pageStatus(owner, 'ai', 'apps')).toEqual({ text: 'Read and change' })
+    vi.spyOn(api, 'listAgents').mockResolvedValue({ agents: [{ id: 'a' }, { id: 'b', disabledAt: 5 }] } as Awaited<ReturnType<typeof api.listAgents>>)
+    expect(await pageStatus(owner, 'ai', 'agents')).toEqual({ text: '1' })
+    vi.spyOn(api, 'getMyAssistant').mockResolvedValueOnce(mine({ enabled: true, available: true, reason: '' }))
+    expect(await pageStatus(owner, 'ai', 'assistant')).toEqual({ text: 'Needs your consent' })
+    vi.spyOn(api, 'getMyAssistant').mockResolvedValueOnce(mine({ enabled: true, available: true, reason: '', consented: true }))
+    expect(await pageStatus(owner, 'ai', 'assistant')).toEqual({ text: 'On' })
+  })
+
+  it('offline: the rows are listed without states', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    window.dispatchEvent(new Event('offline'))
+    const spy = vi.spyOn(api, 'getMcpSettings')
+    const r = await render(<SettingsOverview section={section('ai')} user={owner} />)
+    expect(r.container.querySelectorAll('[data-settings-subpage]')).toHaveLength(4)
+    expect(r.container.querySelector('[data-settings-status]')).toBeNull()
+    expect(spy).not.toHaveBeenCalled()
+    window.dispatchEvent(new Event('online'))
+  })
+})

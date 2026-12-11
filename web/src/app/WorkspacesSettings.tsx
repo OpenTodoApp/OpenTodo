@@ -14,7 +14,7 @@ import { useWorkspaceMembers, useWorkspaceState } from '../lib/localData'
 import { useOnline } from '../lib/online'
 import { roleLabel, roleName } from '../lib/roleNames'
 import type { User, Workspace } from '../lib/types'
-import { requestNewWorkspace } from './NewWorkspaceDialog'
+import { NewWorkspaceFields } from './NewWorkspaceDialog'
 import { WorkspaceMark } from './WorkspaceControl'
 import { workspaceLabel } from './workspaceNav'
 import { cardCopy } from '../lib/settingsCopy'
@@ -44,9 +44,11 @@ export function WorkspacesSettings({ user }: { user: User }) {
     setDrilled(false)
     requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus())
   }
-  const open = (w: Workspace) => { setSelected(w.id); setDrilled(true) }
-  const showList = twoPanes || !drilled
-  const showDetail = twoPanes || drilled
+  // "New workspace" opens its form in the detail pane, not in a dialog; picking a workspace closes it.
+  const [creating, setCreating] = useState(false)
+  const open = (w: Workspace) => { setSelected(w.id); setDrilled(true); setCreating(false) }
+  const showList = twoPanes || (!drilled && !creating)
+  const showDetail = twoPanes || drilled || creating
   const copy = cardCopy('workspaces-list')
   return (
     <div className="space-y-4" data-workspaces-settings>
@@ -62,14 +64,30 @@ export function WorkspacesSettings({ user }: { user: User }) {
                 <WorkspaceListItem key={w.id} ws={w} current={w.id === ws?.id && (twoPanes || drilled)} onOpen={() => open(w)} />
               ))}
             </ul>
-            <Button icon="plus" variant="ghost" onClick={requestNewWorkspace} disabled={!online || demo} data-settings-new-workspace className="w-full justify-start">{t('New workspace')}</Button>
+            <Button icon="plus" variant="ghost" onClick={() => { setCreating(true); setDrilled(false) }} disabled={!online || demo} data-settings-new-workspace className="w-full justify-start">{t('New workspace')}</Button>
           </nav>
         )}
-        {showDetail && ws && (
+        {showDetail && creating && (
+          <NewWorkspaceInline onBack={twoPanes ? undefined : () => setCreating(false)} onDone={() => setCreating(false)} />
+        )}
+        {showDetail && !creating && ws && (
           <WorkspaceDetail key={ws.id} ws={ws} user={user} online={online && !demo} encrypted={encrypted} onBack={twoPanes ? undefined : back} />
         )}
       </div>
     </div>
+  )
+}
+
+/** New workspace in the detail pane: the dialog's fields with no dialog around them. */
+function NewWorkspaceInline({ onBack, onDone }: { onBack?: () => void; onDone: () => void }) {
+  return (
+    <section aria-labelledby="new-workspace-heading" className="min-w-0 space-y-4" data-new-workspace-inline>
+      {onBack && (
+        <Button variant="ghost" icon="chevron-left" onClick={onBack} className="-ms-2">{t('Workspaces')}</Button>
+      )}
+      <h2 id="new-workspace-heading" className="text-title font-semibold text-default">{t('New workspace')}</h2>
+      <NewWorkspaceFields onDone={onDone} />
+    </section>
   )
 }
 

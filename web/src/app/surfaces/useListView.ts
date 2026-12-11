@@ -8,6 +8,9 @@ import { act } from '../actionError'
 import { briefingHead } from '../Briefing'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
+import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/progress'
+import { inMaintenance } from '../../lib/reviewCadence'
+import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
 import { completedOpenKey } from '../../lib/listGroups'
 import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
@@ -63,6 +66,13 @@ export function useListView(path: string): LiveList {
   const routines = useInboxRoutines(list === 'inbox')
   const project = m.currentProject
   const sectioned = (list === 'project' && !!project) || list === 'inbox'
+  // A project's line under its title, as the phone's header reads it (native-lists-polish D3); Public needs the server and stays web.
+  const projectMeta = useMemo(() => {
+    if (list !== 'project' || !project) return ''
+    const share = showsProgress(project) ? shareOf(projectProgressOf(m.allTasks).get(project.id)) : null
+    const members = m.memberMap.get(project.id)?.members.length
+    return projectLine({ percent: share === null ? null : percentOf(share), members, viewer: m.projectReadOnly, maintenance: inMaintenance(project) })
+  }, [list, project, m.allTasks, m.memberMap, m.projectReadOnly])
   const foldCtx = useMemo(() => ({ view: route.view, collapsedGroups, summarised, sectioned }), [route.view, collapsedGroups, summarised, sectioned])
 
   const eventsFor = useMemo(() => {
@@ -87,9 +97,15 @@ export function useListView(path: string): LiveList {
     const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
     return listView({
       list, route: path, title,
-      subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : briefing ? briefingHead(briefing) : undefined,
+      subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
       groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden,
       readOnly: m.projectReadOnly,
+      folds: m.treeView,
+      sectionAdd: m.sectionsEditable,
+      // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
+      ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),
+      ...(list === 'project' && project ? { mark: project.color, layouts: true } : {}),
+      displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
       showProject: list === 'upcoming',
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
@@ -105,7 +121,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {

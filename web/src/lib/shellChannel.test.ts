@@ -89,6 +89,20 @@ describe('shell channel', () => {
     expect(sent).toHaveLength(2)
   })
 
+  it('starts a subscription over when the shell sends its id again (its resend on every `ready`)', () => {
+    const { ch, sent, frame, req } = harness()
+    const src = source(counts(0))
+    ch.view('counts', src.provider)
+    req({ id: 's', kind: 'subscribe', name: 'counts' })
+    src.set(counts(1))
+    req({ id: 's', kind: 'subscribe', name: 'counts' })
+    frame()
+    // The first answer, then the same subscription answered afresh: no error, no stale push.
+    expect(sent).toEqual([{ v: 2, id: 's', kind: 'answer', seq: 0, data: counts(0) }, { v: 2, id: 's', kind: 'answer', seq: 0, data: counts(1) }])
+    expect(src.listeners).toBe(1)
+    expect(ch.subscriptions).toBe(1)
+  })
+
   it('answers a query once and stops its provider', () => {
     const { ch, sent, req } = harness()
     const src = source(counts(2))

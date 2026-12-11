@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, useEffect, useState } from 'react'
 import { Skeleton, Dialog, DialogFooter, Menu, StatusIndicator, toneForHue, Kbd, useCopy } from '../ui'
 import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { errorText } from '../lib/errorText'
@@ -41,7 +41,8 @@ const STATUS: Record<InvitationStatus, { label: string; hue: HueName }> = {
  * revoke pending ones. Invitations live on the server only, so the panel is
  * read-only while offline and shows the last fetched list.
  */
-export function MembersPanel() {
+/** `inviteSignal` counts the `Invite someone` presses above the view: each one opens the new-invitation form. */
+export function MembersPanel({ inviteSignal = 0 }: { inviteSignal?: number }) {
   const online = useOnline()
   const [error, setError] = useState<string | null>(null)
   const { data: invitations, error: loadError, reload } = useLoaded<Invitation[] | null>(async () => {
@@ -56,6 +57,11 @@ export function MembersPanel() {
   // Links are only ever known in the session that created them (the server keeps a hash).
   const [links, setLinks] = useState<Record<string, string>>({})
   const [creating, setCreating] = useState<{ id: string | null } | null>(null)
+  useEffect(() => {
+    if (inviteSignal > 0) { setDialogError(null); setCreating({ id: null }) }
+    // Only a press opens the form; the first render does not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inviteSignal])
   const { copy: copyLink, copied: anyCopied, target } = useCopy({ resetMs: 1500 })
   const copied = anyCopied ? target : null
   const [revoking, setRevoking] = useState<Invitation | null>(null)

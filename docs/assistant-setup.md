@@ -15,7 +15,7 @@ The [assistant](assistant.md) is off until the server owner turns it on here. Me
 
 ## Turn it on
 
-**Settings → Integrations → Assistant** shows the owner whether the assistant is on, the provider and model everyone uses, the providers allowed (flagging one without a key), the monthly limit and whether members may bring their own key. Select **Configure** (owner only) to change them:
+**Settings → AI → Assistant** shows the owner whether the assistant is on, the provider and model everyone uses, the providers allowed (flagging one without a key), the monthly limit and whether members may bring their own key. Select **Configure** (owner only) to change them:
 
 1. Tick **Allow this provider** for one or more providers and enter the model and key.
 2. Choose the **Provider everyone uses**.
