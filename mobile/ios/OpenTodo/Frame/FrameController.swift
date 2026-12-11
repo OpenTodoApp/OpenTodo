@@ -133,10 +133,18 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var listHost: UIHostingController<AnyView>?
     /// The native Today (native-today-ios): over the page while the frame shows Today.
     let today: ListSurface
+    /// The other native lists by route, least recently used first (native-lists-ios D1).
+    private var lists: [(route: String, surface: ListSurface)] = []
+    /// The list the layer draws.
+    private let layer: ListLayer
+    /// The page says its route is a list the `list` view draws.
+    private var topList = false
+    /// The route whose own page the person asked for over its native list: the page shows until the route changes.
+    private var peek: String?
     /// The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside.
     private var covered = false
-    /// The launch drew the native Today from its kept view; it stays until the page says where it is.
-    private var coldList = false
+    /// The launch drew a native list from its kept view; it stays until the page says where it is.
+    private var coldList: ListSurface?
     private var listWaitDue: Task<Void, Never>?
     private let stack = NavStack<UIImage>(pictures: FrameController.pictures)
     private var counts: ShellCounts?
@@ -172,6 +180,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var screens: Int { stack.count }
     /// The native Today is on screen.
     var listShown: Bool { !(view.list?.isHidden ?? true) }
+    /// The native list on screen, by its route ("today" for Today), if any (for the tests).
+    var shownList: String? { listShown ? layer.current.map { $0.route ?? "today" } : nil }
+    /// The native list the layer draws now, shown or not (for the tests).
+    var currentList: ListSurface? { layer.current }
+
+    /// Native lists kept besides Today, with their last views.
+    static let keptLists = 4
 
     /// Every this many views, the native Today's view is kept (D4).
     static let keepEvery = 10
@@ -187,6 +202,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.kit = KitModel(theme: theme)
         self.view = FrameHostView(page: webView)
         self.today = ListSurface()
+        self.layer = ListLayer()
         super.init()
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.sendFrame(force: false) }
@@ -208,14 +224,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         hosting.view.isHidden = true
         host = hosting
         view.bar = hosting.view
-        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [today] in
-            ListScreen(surface: today, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
+        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer] in
+            ListLayerView(layer: layer, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
         }))
         list.view.backgroundColor = .clear
         list.view.isHidden = true
         listHost = list
         view.list = list.view
-        wireToday()
+        wire(today)
         listen()
         observeLifecycle()
     }
@@ -255,22 +271,44 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.forgetPictures()
                 self.cold.forget()
                 self.endColdStart()
-                self.coldList = false
+                self.coldList = nil
                 self.showToday()
             }
         }
     }
 
-    /// The native Today's callbacks into the frame.
-    private func wireToday() {
-        today.attach(channel)
-        today.changed = { [weak self] in
-            guard let self else { return }
+    /// A native list's callbacks into the frame.
+    private func wire(_ s: ListSurface) {
+        s.attach(channel)
+        s.changed = { [weak self, weak s] in
+            guard let self, let s else { return }
             self.showToday()
             // Every tenth view is kept too, so a crash does not lose the day.
-            if self.today.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
+            if s === self.layer.current && s.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
         }
-        today.leaving = { [weak self] in self?.capture(force: true) }
+        s.leaving = { [weak self] in self?.capture(force: true) }
+        // The list's own page (its note, its completed tasks in full) shows over it until the route changes.
+        s.pageWanted = { [weak self, weak s] in
+            guard let self, let s else { return }
+            self.peek = s.route
+            self.showToday()
+        }
+    }
+
+    /// The surface of the list at `route`, made on first use; the least recent beyond `keptLists` go.
+    private func listFor(_ route: String) -> ListSurface {
+        if let at = lists.firstIndex(where: { $0.route == route }) {
+            let kept = lists.remove(at: at)
+            lists.append(kept)
+            return kept.surface
+        }
+        let s = ListSurface(route: route)
+        wire(s)
+        lists.append((route, s))
+        while lists.count > Self.keptLists, let at = lists.firstIndex(where: { $0.surface !== layer.current }) {
+            lists.remove(at: at).surface.stop()
+        }
+        return s
     }
 
     private func observeLifecycle() {
@@ -380,12 +418,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             ui.today = last.today
             ui.tabs = last.tabs ?? FrameUi.defaultTabs
         }
-        // The native Today itself, from its kept view: it takes touches at once, and its intents
-        // wait in the channel for the page (D4).
-        if let data = cold.loadView(server: server), let raw = try? JSONDecoder().decode(ContractRaw.self, from: data) {
-            today.restore(raw)
-            if today.view != nil {
-                coldList = true
+        // The native list itself, from its kept view: it takes touches at once, and its intents
+        // wait in the channel for the page (native-today-ios D4); a list's view is kept with its route.
+        if let data = cold.loadView(server: server), let raw = try? JSONDecoder().decode(ContractRaw.self, from: data),
+           let s = Self.coldSurface(raw, route: coldRoute, list: listFor, today: today) {
+            s.restore(raw)
+            if s.view != nil {
+                coldList = s
                 showChrome()
                 showToday()
                 return true
@@ -432,31 +471,45 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         keepToday()
     }
 
-    /// The native Today's view, kept with the picture while it is the screen shown; else none (D4).
+    /// The native list's view, kept with the picture while it is the screen shown; else none (D4).
     private func keepToday() {
         guard let top = stack.top else { return cold.keepView(nil) }
         let shown = listShown && topLaunch != false && ColdStart.mayKeep(hosted: hosted, depth: top.depth, counts: counts)
-        cold.keepView(shown ? today.view.flatMap { try? JSONEncoder().encode($0) } : nil)
+        cold.keepView(shown ? layer.current?.view.flatMap { try? JSONEncoder().encode($0) } : nil)
     }
 
-    // MARK: - The native Today
-
-    /// Whether the screen on top is Today, with nothing over it, in the frame.
-    private var wantsToday: Bool {
-        if coldList { return true }
-        guard hosted, onServerPage, let top = stack.top, top.depth == 0 else { return false }
-        return FrameUi.tabOf(top.route) == .today
+    /// The surface a kept view is drawn by: Today's for the `today` view, the kept route's for a list's.
+    private static func coldSurface(_ raw: ContractRaw, route: String?, list: (String) -> ListSurface, today: ListSurface) -> ListSurface? {
+        guard case .object(let o) = raw, case .string(let name)? = o["view"] else { return nil }
+        if name == ListSurface.viewName { return today }
+        guard name == ListSurface.listName, let route else { return nil }
+        return list(route)
     }
 
-    /// The native Today stands in for the web Today while the frame is hosted, the page is on
-    /// Today with nothing above it, and the web app sends its view (not locked, drawn natively).
+    // MARK: - The native lists
+
+    /// The native list for the screen on top: Today on Today, a list's own for a route the page
+    /// says is a list (native-lists-ios D1), none on a page or under the list's own page.
+    private var wantedList: ListSurface? {
+        if let coldList { return coldList }
+        guard hosted, onServerPage, let top = stack.top, top.depth == 0, peek != top.route else { return nil }
+        if FrameUi.tabOf(top.route) == .today { return today }
+        return topList ? listFor(top.route) : nil
+    }
+
+    /// A native list stands in for the web list while the frame is hosted, the page is on the
+    /// list with nothing above it, and the web app sends its view (not locked, drawn natively).
     /// It steps aside while the page covers its list (a sheet, a dialog, selection), which it then
-    /// shows. The web view under it is hidden from VoiceOver meanwhile (D3).
+    /// shows. The web view under it is hidden from VoiceOver meanwhile (D3). Only the list shown
+    /// follows its view; the others keep their last one for a return.
     func showToday() {
-        let wanted = wantsToday
-        if wanted { today.start() } else { today.stop() }
-        let waiting = wanted && today.waiting
-        let shown = wanted && (today.drawable || waiting) && !covered
+        let wanted = wantedList
+        if wanted !== today { today.stop() }
+        for kept in lists where kept.surface !== wanted { kept.surface.stop() }
+        wanted?.start()
+        if let wanted, layer.current !== wanted { layer.current = wanted }
+        let waiting = wanted?.waiting == true
+        let shown = wanted.map { ($0.drawable || waiting) && !covered } ?? false
         // Still waiting for its first view: the page shows if none comes in time.
         listWaitDue?.cancel()
         listWaitDue = nil
@@ -504,7 +557,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         coldRoute = nil
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
-        coldList = false
+        coldList = nil
+        topList = n.list == true
+        if peek != n.route { peek = nil }
         showToday()
         if n.painted == true {
             // The page has drawn in the web app; WebKit shows it a frame or two later (D3).
@@ -822,5 +877,23 @@ private final class DisplayFrames: NSObject {
         link?.invalidate()
         link = nil
         block()
+    }
+}
+
+/// The list the frame's layer draws (native-lists-ios D1).
+@MainActor
+final class ListLayer: ObservableObject {
+    @Published var current: ListSurface?
+}
+
+/// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
+struct ListLayerView: View {
+    @ObservedObject var layer: ListLayer
+    let bottom: CGFloat
+
+    var body: some View {
+        if let s = layer.current {
+            ListScreen(surface: s, bottom: bottom).id(ObjectIdentifier(s))
+        }
     }
 }

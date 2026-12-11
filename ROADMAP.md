@@ -380,13 +380,15 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-today-android`](openspec/changes/archive/2026-12-08-native-today-android/) | **Shipped.** Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
 | [`native-lists-android`](openspec/changes/archive/2026-12-08-native-lists-android/) | **Shipped.** Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | |
 | [`native-lists-polish`](openspec/changes/archive/2026-12-09-native-lists-polish/) | **Shipped.** The native lists on Android gain the Inbox's Process, subtask folding, a project's dot and progress, a section's +, Display options and layouts in the menu, and one tab-label size; the quick-add sheet tints each kind and shows dashed Project and Label chips (Settings → Native screens, beta) | |
-| [`native-quick-add`](openspec/changes/archive/2026-12-08-native-quick-add/) | **Shipped.** The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS with `native-lists-ios` | |
+| [`native-quick-add`](openspec/changes/archive/2026-12-08-native-quick-add/) | **Shipped.** The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS: `native-quick-add-ios` | |
 | [`tablet-shells`](openspec/changes/tablet-shells/) | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | |
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | |
 | [`native-chrome-ios`](openspec/changes/native-chrome-ios/) | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | |
 | [`native-today-ios`](openspec/changes/native-today-ios/) | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
-| `native-lists-ios`, `native-tablet-ios` | The same native set on iPhone and iPad | |
+| [`native-lists-ios`](openspec/changes/native-lists-ios/) | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | |
+| `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | |
+| `native-tablet-ios` | The same native set on iPad | |
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
 | `native-default` | Native screens on by default | |

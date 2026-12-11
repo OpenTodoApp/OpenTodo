@@ -128,6 +128,8 @@ The web app records voice notes and can attach a photo taken with the camera. iO
 
 Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
 
+Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
+
 It is off at first and applies to this iPhone only, at once. On an iPad the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
 
 ## Building it

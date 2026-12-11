@@ -446,6 +446,55 @@ struct DayEvents: View {
     }
 }
 
+/// Upcoming's week (WeekStrip): seven pills sharing the width, each its weekday, its date and up to
+/// three dots for its tasks. A day with tasks scrolls the list to it; a day without is drawn but
+/// cannot be chosen. A pill is named by the view's words (its weekday and date, then its tasks).
+struct WeekStrip: View {
+    let days: [ShellListStripDay]
+    let onDay: (ShellListStripDay) -> Void
+    @Environment(\.kit) private var kit
+
+    /// Past this text size "Wed" no longer fits a seventh of the width: the pills' words stop
+    /// growing there, while each pill's name, the days' headings and the rows grow in full.
+    static let largest: DynamicTypeSize = .xxLarge
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(days, id: \.id) { d in pill(d) }
+        }
+        .dynamicTypeSize(...Self.largest)
+        .padding(.bottom, 20)
+    }
+
+    @ViewBuilder
+    private func pill(_ d: ShellListStripDay) -> some View {
+        let on = d.count > 0
+        let shape = RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard, style: .continuous)
+        let content = VStack(spacing: 4) {
+            Text(d.label).kitFont(Tokens.TypeScale.hint).foregroundColor(kit.color("muted")).lineLimit(1)
+            Text(d.day).kitFont(Tokens.TypeScale.title, tabular: true).foregroundColor(kit.color(on ? "textStrong" : "faint")).lineLimit(1)
+            HStack(spacing: 2) {
+                ForEach(0..<min(d.count, 3), id: \.self) { _ in Circle().fill(kit.color("accent")).frame(width: 6, height: 6) }
+            }
+            .frame(height: 6)
+        }
+        .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget)
+        .padding(.vertical, 10)
+        .background(on ? AnyView(shape.fill(ListLook.card(kit)).shadow(color: kit.color("scrim").opacity(0.25), radius: 2, y: 1)) : AnyView(Color.clear))
+        .contentShape(shape)
+        Group {
+            if on {
+                Button { onDay(d) } label: { content }.buttonStyle(CardPress())
+                    .accessibilityAddTraits(.isButton)
+            } else {
+                content
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(d.a11y)
+    }
+}
+
 /// A parent's chevron (PhoneRow's fold): down while its subtasks show, right while folded; its name says what a tap does.
 struct FoldButton: View {
     let open: Bool

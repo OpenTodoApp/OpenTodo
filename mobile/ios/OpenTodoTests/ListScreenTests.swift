@@ -97,6 +97,9 @@ final class ListScreenTests: XCTestCase {
             ("today", "today-seeded.json", []),
             ("today-empty", "today-empty.json", []),
             ("today-earlier", "today-paged.json", ["earlier"]),
+            ("list-inbox", "list-inbox.json", []),
+            ("list-upcoming", "list-upcoming.json", []),
+            ("list-project", "list-project.json", []),
         ]
         var written = 0
         for (name, fixture, opened) in states {

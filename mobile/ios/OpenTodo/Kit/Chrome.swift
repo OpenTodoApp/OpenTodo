@@ -11,6 +11,8 @@ func playHaptic(_ kind: String) {
 /// The light at the top of a phone list (phone-modern-look D3): two soft washes behind the
 /// title, the accent from the top start and info from the top end, fading out before the rows.
 struct PageGlow: View {
+    /// A list's own colour (a project's, a label's) for the first wash; the accent when nil.
+    var hue: Color?
     @Environment(\.kit) private var kit
 
     var body: some View {
@@ -26,7 +28,7 @@ struct PageGlow: View {
                 c.fill(Path(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2)),
                        with: .radialGradient(gradient, center: .zero, startRadius: 0, endRadius: radius))
             }
-            wash(kit.color("accent"), Gestures.Header.glowAccent, 0.12, 0, 0.7, 0.6)
+            wash(hue ?? kit.color("accent"), Gestures.Header.glowAccent, 0.12, 0, 0.7, 0.6)
             wash(kit.color("info"), Gestures.Header.glowInfo, 0.95, 0.08, 0.6, 0.5)
         }
         .frame(height: Gestures.Header.glowHeight)
@@ -40,12 +42,17 @@ struct PageGlow: View {
 struct PageTitle: View {
     let title: String
     var lead: String?
+    /// A project's colour, as a dot before the title.
+    var mark: Color?
     @Environment(\.kit) private var kit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).foregroundColor(kit.color("textStrong"))
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                if let mark { Circle().fill(mark).frame(width: 12, height: 12).accessibilityHidden(true) }
+                Text(title).kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).foregroundColor(kit.color("textStrong"))
+                    .accessibilityAddTraits(.isHeader)
+            }
             if let lead { Text(lead).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("muted")) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
