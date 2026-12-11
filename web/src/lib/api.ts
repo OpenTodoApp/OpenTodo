@@ -18,7 +18,7 @@ import type {
   SpeechSettingsInput,
   ConfigWarning,
   AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
-  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
+  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, DeviceOccurrenceUpload, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
   MemberInvitation, PendingAnswer, SubprojectsResult,
   Webhook, WebhookDelivery, WebhookEvent, WebhookInput, IssueActionResult, IssueConnection, IssueConnectionInput,
   CalendarConnection, CalendarConnectionPatch, CalendarEventPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
@@ -610,10 +610,12 @@ export const api = {
   // Calendar feeds (OpenSpec calendar-feeds).
   calendarFeedsSwitch: ownerSwitch('calendar-feeds'),
   calendarSubscriptions: () => request<{ subscriptions: CalendarSubscription[] }>('GET', '/api/v1/calendar-feeds/subscriptions'),
-  createCalendarSubscription: (body: { url: string; name?: string; color?: string }) =>
+  createCalendarSubscription: (body: { url: string; name?: string; color?: string } | { device: { id: string; name: string; calendarId: string }; name?: string; color?: string; busyOnly?: boolean }) =>
     request<{ subscription: CalendarSubscription }>('POST', '/api/v1/calendar-feeds/subscriptions', body),
-  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean }) =>
+  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean; busyOnly?: boolean; stoppedReason?: string }) =>
     request<{ subscription: CalendarSubscription }>('PATCH', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`, body),
+  uploadCalendarOccurrences: (id: string, body: { deviceId: string; from: string; to: string; hash: string; truncated?: boolean; occurrences: DeviceOccurrenceUpload[] }) =>
+    request<{ subscription: CalendarSubscription; changed: boolean }>('PUT', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}/occurrences`, body),
   deleteCalendarSubscription: (id: string) => request<void>('DELETE', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`),
   refreshCalendarSubscription: (id: string) =>
     request<{ subscription: CalendarSubscription }>('POST', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}/refresh`),

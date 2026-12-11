@@ -8060,5 +8060,21 @@
   "e.g. Chore manager": "z. B. Haushaltsmanager",
   "AI may change tasks": "KI darf Aufgaben ändern",
   "Agents may forward tasks": "Agenten dürfen Aufgaben übergeben",
-  "Your server switch “AI may change tasks” is off.": "Dein Server-Schalter „KI darf Aufgaben ändern“ ist aus."
+  "Your server switch “AI may change tasks” is off.": "Dein Server-Schalter „KI darf Aufgaben ändern“ ist aus.",
+  "Add calendars from this device": "Kalender von diesem Gerät hinzufügen",
+  "Add calendars from this iPhone": "Kalender von diesem iPhone hinzufügen",
+  "Busy only": "Nur belegt",
+  "Calendars as of {wallTime} · {device}": "Kalender, Stand {wallTime} · {device}",
+  "Calendars on this device": "Kalender auf diesem Gerät",
+  "Calendars on this iPhone": "Kalender auf diesem iPhone",
+  "From {device} · {ago}": "Von {device} · {ago}",
+  "No calendars on this device.": "Keine Kalender auf diesem Gerät.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo kann die Kalender auf diesem Gerät nicht lesen. Erlaube vollen Zugriff unter Einstellungen → OpenTodo → Kalender.",
+  "Phone": "Telefon",
+  "The calendar is no longer on {device}": "Der Kalender ist nicht mehr auf {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Titel von Kalendern, die nicht „Nur belegt“ sind, werden unverschlüsselt auf deinem Server gespeichert.",
+  "Waiting for {device}": "Warte auf {device}",
+  "a device": "einem Gerät",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} erlaubt das Lesen der Kalender nicht mehr"
 }

@@ -2,8 +2,9 @@
 // mode in Day and Week, or how fresh the subscribed calendars are. Day, Week and the
 // Plan (planner-view D1) import it from here.
 import { formatTime as toHHMM } from '../../lib/calendar'
-import type { eventsStatus } from '../../lib/calendarFeeds'
-import { formatTime as formatWallTime } from '../../lib/dates'
+import { staleDevice, type eventsStatus } from '../../lib/calendarFeeds'
+import { formatInstant, formatTime as formatWallTime, logicalDay, logicalToday } from '../../lib/dates'
+import { useCalendarSubscriptions } from '../../lib/liveData'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { formatTime, minutesOf, type Placement } from './grid'
@@ -18,6 +19,7 @@ export function CalendarStatus({ placing = null, placingTask, placingSlot, statu
   online: boolean
   fetchedAt?: number
 }) {
+  const subs = useCalendarSubscriptions()
   if (placing) {
     return (
       <span role="status" className="rounded-control bg-success-soft px-2 py-0.5 text-meta text-on-success-soft">
@@ -25,6 +27,12 @@ export function CalendarStatus({ placing = null, placingTask, placingSlot, statu
         {placingSlot && <span data-placing-slot> · {t('Shift+Enter: add to {slot}', { slot: placingSlot })}</span>}
       </span>
     )
+  }
+  // A device calendar the phone has not uploaded for 12 hours (device-calendars D8).
+  const device = status === null ? null : staleDevice(subs)
+  if (device) {
+    const at = formatInstant(device.at, logicalDay(device.at) === logicalToday() ? 'time' : 'datetime')
+    return <span data-calendars-status="device" className="text-meta text-muted">{device.device ? t('Calendars as of {wallTime} · {device}', { wallTime: at, device: device.device }) : t('Calendars as of {wallTime}', { wallTime: at })}</span>
   }
   if (status === 'missing' && !online) return <span data-calendars-status="missing" className="text-meta text-muted">{t('Calendars unavailable offline for these days')}</span>
   if (fetchedAt !== undefined && (status === 'stale' || (status === 'fresh' && !online))) {

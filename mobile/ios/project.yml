@@ -57,6 +57,11 @@ targets:
         # Urgent reminders as alarms (ios-urgent-alarms, AlarmKit on iOS 26): iOS shows it when the
         # first urgent reminder asks; without it scheduling an alarm fails. Translated in InfoPlist.xcstrings.
         NSAlarmKitUsageDescription: OpenTodo rings your urgent reminders as alarms.
+        # Calendars from this iPhone (device-calendars D5, DeviceCalendars): asked only when the person
+        # adds calendars in Settings. Full access on iOS 17 and later, the one prompt before it.
+        # Translated in InfoPlist.xcstrings.
+        NSCalendarsFullAccessUsageDescription: OpenTodo shows the calendars you choose on your other devices, through your own server.
+        NSCalendarsUsageDescription: OpenTodo shows the calendars you choose on your other devices, through your own server.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         # native-shells "Quick actions on the app icon": the titles are translated in

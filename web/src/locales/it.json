@@ -8060,5 +8060,21 @@
   "e.g. Chore manager": "ad es. Gestore delle faccende",
   "AI may change tasks": "L’IA può modificare le attività",
   "Agents may forward tasks": "Gli agenti possono passare attività",
-  "Your server switch “AI may change tasks” is off.": "Il tuo interruttore del server “L’IA può modificare le attività” è disattivato."
+  "Your server switch “AI may change tasks” is off.": "Il tuo interruttore del server “L’IA può modificare le attività” è disattivato.",
+  "Add calendars from this device": "Aggiungi calendari da questo dispositivo",
+  "Add calendars from this iPhone": "Aggiungi calendari da questo iPhone",
+  "Busy only": "Solo occupato",
+  "Calendars as of {wallTime} · {device}": "Calendari alle {wallTime} · {device}",
+  "Calendars on this device": "Calendari su questo dispositivo",
+  "Calendars on this iPhone": "Calendari su questo iPhone",
+  "From {device} · {ago}": "Da {device} · {ago}",
+  "No calendars on this device.": "Nessun calendario su questo dispositivo.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo non può leggere i calendari di questo dispositivo. Consenti l’accesso completo in Impostazioni → OpenTodo → Calendari.",
+  "Phone": "Telefono",
+  "The calendar is no longer on {device}": "Il calendario non è più su {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "I titoli dei calendari non impostati su solo occupato sono salvati sul tuo server senza cifratura.",
+  "Waiting for {device}": "In attesa di {device}",
+  "a device": "un dispositivo",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} non consente più di leggere i calendari"
 }

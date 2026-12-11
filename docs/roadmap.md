@@ -69,6 +69,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `routines-shared-notify` | A "members" recipient for Notify me in shared routines, mutable per routine | Planned |
 | `telegram-channel` | Telegram as a notification channel (postponed by the owner on 2026-11-10) | Planned |
 | `desktop-shell` | Desktop app for macOS and Windows: the embedded server plus a window, a tray icon and native notifications | Planned |
+| `device-calendars` | Calendars from the iPhone: the app uploads the calendars you pick (or only when you are busy), so every device shows calendars only the phone can read | In progress (17 of 21) |
 
 ## 0.17 "Calm constraints"
 

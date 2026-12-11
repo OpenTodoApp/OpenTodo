@@ -8060,5 +8060,21 @@
   "e.g. Chore manager": "例：家事マネージャー",
   "AI may change tasks": "AI にタスクの変更を許可",
   "Agents may forward tasks": "エージェントにタスクの受け渡しを許可",
-  "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。"
+  "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。",
+  "Add calendars from this device": "このデバイスのカレンダーを追加",
+  "Add calendars from this iPhone": "このiPhoneのカレンダーを追加",
+  "Busy only": "予定ありのみ",
+  "Calendars as of {wallTime} · {device}": "カレンダー（{wallTime}時点）· {device}",
+  "Calendars on this device": "このデバイスのカレンダー",
+  "Calendars on this iPhone": "このiPhoneのカレンダー",
+  "From {device} · {ago}": "{device}から · {ago}",
+  "No calendars on this device.": "このデバイスにカレンダーはありません。",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodoはこのデバイスのカレンダーを読み取れません。設定 → OpenTodo → カレンダーでフルアクセスを許可してください。",
+  "Phone": "電話",
+  "The calendar is no longer on {device}": "カレンダーは{device}にもうありません",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "「予定ありのみ」でないカレンダーのタイトルは、暗号化されずにサーバーに保存されます。",
+  "Waiting for {device}": "{device}を待っています",
+  "a device": "デバイス",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device}はカレンダーの読み取りを許可していません"
 }

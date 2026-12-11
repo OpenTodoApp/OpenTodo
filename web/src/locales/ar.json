@@ -8060,5 +8060,21 @@
   "e.g. Chore manager": "مثل مدير الأعمال المنزلية",
   "AI may change tasks": "يمكن للذكاء الاصطناعي تغيير المهام",
   "Agents may forward tasks": "يمكن للوكلاء تسليم المهام",
-  "Your server switch “AI may change tasks” is off.": "مفتاح الخادم لديك “يمكن للذكاء الاصطناعي تغيير المهام” متوقف."
+  "Your server switch “AI may change tasks” is off.": "مفتاح الخادم لديك “يمكن للذكاء الاصطناعي تغيير المهام” متوقف.",
+  "Add calendars from this device": "إضافة تقويمات من هذا الجهاز",
+  "Add calendars from this iPhone": "إضافة تقويمات من هذا الـiPhone",
+  "Busy only": "مشغول فقط",
+  "Calendars as of {wallTime} · {device}": "التقويمات حتى {wallTime} · {device}",
+  "Calendars on this device": "التقويمات على هذا الجهاز",
+  "Calendars on this iPhone": "التقويمات على هذا الـiPhone",
+  "From {device} · {ago}": "من {device} · {ago}",
+  "No calendars on this device.": "لا توجد تقويمات على هذا الجهاز.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "لا يستطيع OpenTodo قراءة التقويمات على هذا الجهاز. اسمح بالوصول الكامل في الإعدادات ← OpenTodo ← التقويمات.",
+  "Phone": "الهاتف",
+  "The calendar is no longer on {device}": "لم يعد التقويم موجودًا على {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "تُحفظ عناوين التقويمات غير المضبوطة على «مشغول فقط» على خادمك دون تشفير.",
+  "Waiting for {device}": "بانتظار {device}",
+  "a device": "جهاز",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "لم يعد {device} يسمح بقراءة التقويمات"
 }

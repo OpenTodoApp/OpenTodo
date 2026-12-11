@@ -59,7 +59,21 @@ type Subscription struct {
 	EventCount      int      `json:"eventCount"`
 	CreatedAt       int64    `json:"createdAt"`
 	UpdatedAt       int64    `json:"updatedAt"`
+	// Source is "url", or "device" for a calendar a device uploads
+	// (device-calendars D1); the Device fields are set for a device source only.
+	Source           string `json:"source"`
+	DeviceID         string `json:"deviceId,omitempty"`
+	DeviceName       string `json:"deviceName,omitempty"`
+	DeviceCalendarID string `json:"deviceCalendarId,omitempty"`
+	BusyOnly         bool   `json:"busyOnly"`
+	UploadHash       string `json:"uploadHash,omitempty"`
 }
+
+// Source values of a subscription.
+const (
+	SourceURL    = "url"
+	SourceDevice = "device"
+)
 
 // Store keeps subscriptions, occurrences and feed tokens in SQLite.
 type Store struct {
@@ -72,18 +86,35 @@ func NewStore(db *sql.DB) *Store { return &Store{db: db, now: time.Now} }
 
 const subColumns = `id, user_id, url, name, color, enabled, etag, last_modified, refresh_seconds, interval_seconds, next_fetch_at,
 	last_fetch_at, last_success_at, last_error, COALESCE(stopped_reason,''), warnings, event_count, created_at, updated_at,
-	EXISTS(SELECT 1 FROM calendar_feed_browser_agents b WHERE b.subscription_id = calendar_subscriptions.id)`
+	EXISTS(SELECT 1 FROM calendar_feed_browser_agents b WHERE b.subscription_id = calendar_subscriptions.id),
+	` + deviceColumns
+
+// deviceColumns read a subscription's device source (device-calendars D1);
+// NULL for a URL subscription.
+const deviceColumns = `(SELECT d.device_id FROM calendar_device_sources d WHERE d.subscription_id = calendar_subscriptions.id),
+	(SELECT d.device_name FROM calendar_device_sources d WHERE d.subscription_id = calendar_subscriptions.id),
+	(SELECT d.device_calendar_id FROM calendar_device_sources d WHERE d.subscription_id = calendar_subscriptions.id),
+	(SELECT d.busy_only FROM calendar_device_sources d WHERE d.subscription_id = calendar_subscriptions.id),
+	(SELECT d.upload_hash FROM calendar_device_sources d WHERE d.subscription_id = calendar_subscriptions.id)`
 
 func scanSub(row interface{ Scan(...any) error }) (Subscription, error) {
 	var s Subscription
 	var enabled int
 	var warns string
-	var refresh, lastFetch, lastSuccess sql.NullInt64
+	var refresh, lastFetch, lastSuccess, busy sql.NullInt64
+	var devID, devName, devCal, hash sql.NullString
 	if err := row.Scan(&s.ID, &s.UserID, &s.URL, &s.Name, &s.Color, &enabled, &s.ETag, &s.LastModified, &refresh, &s.IntervalSeconds, &s.NextFetchAt,
-		&lastFetch, &lastSuccess, &s.LastError, &s.StoppedReason, &warns, &s.EventCount, &s.CreatedAt, &s.UpdatedAt, &s.BrowserAgent); err != nil {
+		&lastFetch, &lastSuccess, &s.LastError, &s.StoppedReason, &warns, &s.EventCount, &s.CreatedAt, &s.UpdatedAt, &s.BrowserAgent,
+		&devID, &devName, &devCal, &busy, &hash); err != nil {
 		return Subscription{}, err
 	}
 	s.Enabled = enabled == 1
+	s.Source = SourceURL
+	if devID.Valid {
+		s.Source = SourceDevice
+		s.DeviceID, s.DeviceName, s.DeviceCalendarID = devID.String, devName.String, devCal.String
+		s.BusyOnly, s.UploadHash = busy.Int64 == 1, hash.String
+	}
 	if refresh.Valid {
 		s.RefreshSeconds = &refresh.Int64
 	}
@@ -132,6 +163,36 @@ func (s *Store) byID(ctx context.Context, id string) (*Subscription, error) {
 
 // Create adds a subscription, due at once; ErrLimit beyond MaxSubscriptions.
 func (s *Store) Create(ctx context.Context, userID, url, name, color string) (*Subscription, error) {
+	return s.create(ctx, userID, url, name, color, nil)
+}
+
+// Device names a device source when a subscription is created.
+type Device struct {
+	ID         string
+	Name       string
+	CalendarID string
+	BusyOnly   bool
+}
+
+// CreateDevice adds a device subscription (device-calendars D1), or returns the
+// one this device already has for the calendar. It counts toward
+// MaxSubscriptions and is never fetched.
+func (s *Store) CreateDevice(ctx context.Context, userID, name, color string, d Device) (sub *Subscription, created bool, err error) {
+	var existing string
+	err = s.db.QueryRowContext(ctx, `SELECT subscription_id FROM calendar_device_sources WHERE user_id = ? AND device_id = ? AND device_calendar_id = ?`,
+		userID, d.ID, d.CalendarID).Scan(&existing)
+	if err == nil {
+		sub, err = s.Get(ctx, userID, existing)
+		return sub, false, err
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return nil, false, err
+	}
+	sub, err = s.create(ctx, userID, "", name, color, &d)
+	return sub, err == nil, err
+}
+
+func (s *Store) create(ctx context.Context, userID, url, name, color string, d *Device) (*Subscription, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -150,6 +211,12 @@ func (s *Store) Create(ctx context.Context, userID, url, name, color string) (*S
 		VALUES(?,?,?,?,?,1,?,?,?,?)`, id, userID, url, name, color, int64(DefaultInterval/time.Second), now, now, now); err != nil {
 		return nil, err
 	}
+	if d != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO calendar_device_sources(subscription_id,user_id,device_id,device_name,device_calendar_id,busy_only)
+			VALUES(?,?,?,?,?,?)`, id, userID, d.ID, d.Name, d.CalendarID, d.BusyOnly); err != nil {
+			return nil, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -162,6 +229,10 @@ type Patch struct {
 	Name    *string
 	Color   *string
 	Enabled *bool
+	// BusyOnly and StoppedReason apply to a device subscription only
+	// (device-calendars D4, D7); "" clears a stop.
+	BusyOnly      *bool
+	StoppedReason *string
 }
 
 // Update applies a patch. A new URL clears the cache validators and makes the
@@ -193,9 +264,18 @@ func (s *Store) Update(ctx context.Context, userID, id string, p Patch) (*Subscr
 			args = append(args, now, int64(DefaultInterval/time.Second))
 		}
 	}
+	if p.StoppedReason != nil {
+		set = append(set, "stopped_reason = NULLIF(?, '')")
+		args = append(args, *p.StoppedReason)
+	}
 	args = append(args, id, userID)
 	if _, err := s.db.ExecContext(ctx, `UPDATE calendar_subscriptions SET `+strings.Join(set, ", ")+` WHERE id = ? AND user_id = ?`, args...); err != nil {
 		return nil, err
+	}
+	if p.BusyOnly != nil { // the next upload replaces the stored titles, so it must not be skipped
+		if _, err := s.db.ExecContext(ctx, `UPDATE calendar_device_sources SET busy_only = ?, upload_hash = '' WHERE subscription_id = ?`, *p.BusyOnly, id); err != nil {
+			return nil, err
+		}
 	}
 	if p.URL != nil { // a new address starts over with the OpenTodo User-Agent
 		if _, err := s.db.ExecContext(ctx, `DELETE FROM calendar_feed_browser_agents WHERE subscription_id = ?`, id); err != nil {
@@ -240,18 +320,8 @@ func (s *Store) Success(ctx context.Context, id string, r *Result) error {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM calendar_events WHERE subscription_id = ?`, id); err != nil {
 			return err
 		}
-		stmt, err := tx.PrepareContext(ctx, `INSERT OR REPLACE INTO calendar_events(subscription_id,uid,instance,summary,location,start_date,start_time,start_tz,end_date,end_time,end_tz,all_day,free,start_ms,end_ms)
-			VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-		if err != nil {
+		if err := insertOccurrences(ctx, tx, id, r.Occurrences); err != nil {
 			return err
-		}
-		defer stmt.Close()
-		for _, o := range r.Occurrences {
-			sd, st, sz := pointParts(o.Start)
-			ed, et, ez := pointParts(o.End)
-			if _, err := stmt.ExecContext(ctx, id, o.UID, o.Instance, o.Summary, o.Location, sd, st, sz, ed, et, ez, o.AllDay, o.Free, pointMs(o.Start), pointMs(o.End)); err != nil {
-				return err
-			}
 		}
 		if err := writeRefs(ctx, tx, id, r); err != nil {
 			return err
@@ -310,7 +380,8 @@ func (s *Store) Failure(ctx context.Context, id, reason string) error {
 // Due lists the subscriptions to fetch now: enabled, not stopped, next_fetch_at passed.
 func (s *Store) Due(ctx context.Context, limit int) ([]Subscription, error) {
 	return store.AppendRows(ctx, s.db, nil, scanSub, `SELECT `+subColumns+` FROM calendar_subscriptions
-		WHERE enabled = 1 AND stopped_reason IS NULL AND next_fetch_at <= ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY next_fetch_at LIMIT ?`, s.now().UnixMilli(), limit)
+		WHERE enabled = 1 AND stopped_reason IS NULL AND next_fetch_at <= ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars)
+		AND id NOT IN (SELECT subscription_id FROM calendar_device_sources) ORDER BY next_fetch_at LIMIT ?`, s.now().UnixMilli(), limit)
 }
 
 func nonNil(l []string) []string {

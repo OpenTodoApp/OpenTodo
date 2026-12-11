@@ -45,6 +45,7 @@ func (s *Server) registerCalendarFeedRoutes(mux *routes) {
 	mux.handle("PATCH /api/v1/calendar-feeds/subscriptions/{id}", signedIn.DemoDenied(), s.feedsGate(s.handlePatchSubscription))
 	mux.handle("DELETE /api/v1/calendar-feeds/subscriptions/{id}", signedIn.DemoDenied(), s.feedsGate(s.handleDeleteSubscription))
 	mux.handle("POST /api/v1/calendar-feeds/subscriptions/{id}/refresh", signedIn.DemoDenied(), s.feedsGate(s.handleRefreshSubscription))
+	mux.handle("PUT /api/v1/calendar-feeds/subscriptions/{id}/occurrences", signedIn.DemoDenied(), s.feedsGate(s.handleUploadOccurrences))
 	mux.handle("GET /api/v1/calendar-feeds/events", signedIn.DemoDenied(), s.eventsGate(s.handleCalendarEvents))
 	mux.handle("GET /api/v1/calendar-feeds/feed", signedIn.DemoDenied(), s.feedsGate(s.handleGetFeed))
 	mux.handle("POST /api/v1/calendar-feeds/feed", signedIn.Recent().DemoDenied(), s.feedsGate(s.handleRotateFeed))
@@ -83,7 +84,22 @@ type subscriptionInput struct {
 	Name    *string `json:"name"`
 	Color   *string `json:"color"`
 	Enabled *bool   `json:"enabled"`
+	// Device, BusyOnly and StoppedReason are for a device subscription
+	// (device-calendars D1, D4, D7).
+	Device        *deviceInput `json:"device"`
+	BusyOnly      *bool        `json:"busyOnly"`
+	StoppedReason *string      `json:"stoppedReason"`
 }
+
+// deviceInput names the device that uploads a calendar and its id for it.
+type deviceInput struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	CalendarID string `json:"calendarId"`
+}
+
+// Stop reasons a device sets on its own subscriptions (device-calendars D7).
+var deviceStopReasons = map[string]bool{"": true, "device_access": true, "device_calendar_gone": true}
 
 // checkSubscriptionURL normalises and checks an address: webcal is https, the
 // outbound URL rules apply, and the host must not be a private target unless
@@ -108,8 +124,12 @@ func (s *Server) checkSubscriptionURL(ctx context.Context, raw string) (string, 
 func (s *Server) handleCreateSubscription(w http.ResponseWriter, r *http.Request) {
 	uid := userFrom(r.Context()).ID
 	var in subscriptionInput
-	if err := readJSON(r, &in); err != nil || in.URL == nil {
-		badBodyWith(w, err, "invalid_input", `body must be {"url": "...", "name"?: "...", "color"?: "..."}`)
+	if err := readJSON(r, &in); err != nil || (in.URL == nil) == (in.Device == nil) {
+		badBodyWith(w, err, "invalid_input", `body must be {"url": "..."} or {"device": {"id", "name", "calendarId"}}, with "name"? and "color"?`)
+		return
+	}
+	if in.Device != nil {
+		s.createDeviceSubscription(w, r, uid, in)
 		return
 	}
 	target, code, msg := s.checkSubscriptionURL(r.Context(), *in.URL)
@@ -132,6 +152,81 @@ func (s *Server) handleCreateSubscription(w http.ResponseWriter, r *http.Request
 		return
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"subscription": s.fetchNow(r.Context(), sub)})
+}
+
+// createDeviceSubscription adds a calendar a device uploads (device-calendars
+// D1): nothing is fetched, and the same calendar from the same device returns
+// the existing subscription.
+func (s *Server) createDeviceSubscription(w http.ResponseWriter, r *http.Request, uid string, in subscriptionInput) {
+	d := in.Device
+	for field, v := range map[string]string{"device.id": d.ID, "device.calendarId": d.CalendarID} {
+		if v = strings.TrimSpace(v); v == "" || len(v) > 1024 {
+			writeError(w, http.StatusBadRequest, "invalid_input", field+" is required, at most 1024 characters")
+			return
+		}
+	}
+	if len(d.Name) > 100 || (in.Name != nil && len(*in.Name) > 100) {
+		writeError(w, http.StatusBadRequest, "invalid_input", "name: at most 100 characters")
+		return
+	}
+	dev := calfeed.Device{ID: d.ID, Name: strings.TrimSpace(d.Name), CalendarID: d.CalendarID, BusyOnly: in.BusyOnly != nil && *in.BusyOnly}
+	sub, created, err := s.calWorker.Store.CreateDevice(r.Context(), uid, trimTo(in.Name, maxSubscriptionNm), trimTo(in.Color, 32), dev)
+	if errors.Is(err, calfeed.ErrLimit) {
+		writeError(w, http.StatusBadRequest, "limit_reached", fmt.Sprintf("you can subscribe to at most %d calendars", calfeed.MaxSubscriptions))
+		return
+	}
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+	}
+	writeJSON(w, status, map[string]any{"subscription": sub})
+}
+
+// handleUploadOccurrences replaces a device subscription's occurrences with
+// what the device read (device-calendars D2, D3). The body names the device,
+// so a second device of the same account cannot overwrite the first's copy.
+func (s *Server) handleUploadOccurrences(w http.ResponseWriter, r *http.Request) {
+	uid := userFrom(r.Context()).ID
+	var in struct {
+		DeviceID string `json:"deviceId"`
+		calfeed.Upload
+	}
+	if err := readJSONLimit(r, &in, calfeed.MaxUploadBytes); err != nil {
+		badBodyWith(w, err, "invalid_input", `body must be {"deviceId", "from", "to", "hash", "occurrences": [...]}`)
+		return
+	}
+	changed, err := s.calWorker.Store.ReplaceWindow(r.Context(), uid, r.PathValue("id"), in.DeviceID, &in.Upload)
+	if ue, ok := errors.AsType[*calfeed.UploadError](err); ok {
+		writeError(w, http.StatusBadRequest, "invalid_input", ue.Error())
+		return
+	}
+	switch {
+	case errors.Is(err, calfeed.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "calendar subscription not found")
+		return
+	case errors.Is(err, calfeed.ErrNotDevice):
+		writeError(w, http.StatusConflict, "conflict", "only an enabled calendar from a device takes uploads")
+		return
+	case errors.Is(err, calfeed.ErrWrongDevice):
+		writeError(w, http.StatusConflict, "conflict", "another device uploads this calendar")
+		return
+	case err != nil:
+		s.internal(w, err)
+		return
+	}
+	if changed && s.calWorker.Notify != nil {
+		s.calWorker.Notify(uid)
+	}
+	sub, err := s.calWorker.Store.Get(r.Context(), uid, r.PathValue("id"))
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"subscription": sub, "changed": changed})
 }
 
 // fetchNow runs one inline fetch and returns the subscription as stored after it.
@@ -157,7 +252,27 @@ func (s *Server) handlePatchSubscription(w http.ResponseWriter, r *http.Request)
 		badBodyWith(w, err, "invalid_input", "body must be a JSON object")
 		return
 	}
-	p := calfeed.Patch{Enabled: in.Enabled}
+	p := calfeed.Patch{Enabled: in.Enabled, BusyOnly: in.BusyOnly, StoppedReason: in.StoppedReason}
+	if in.StoppedReason != nil && !deviceStopReasons[*in.StoppedReason] {
+		writeError(w, http.StatusBadRequest, "invalid_input", "stoppedReason must be device_access, device_calendar_gone or empty")
+		return
+	}
+	if in.BusyOnly != nil || in.StoppedReason != nil || in.URL != nil {
+		cur, err := s.calWorker.Store.Get(r.Context(), uid, r.PathValue("id"))
+		if errors.Is(err, calfeed.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "not_found", "calendar subscription not found")
+			return
+		}
+		if err != nil {
+			s.internal(w, err)
+			return
+		}
+		device := cur.Source == calfeed.SourceDevice
+		if (in.URL != nil && device) || (!device && (in.BusyOnly != nil || in.StoppedReason != nil)) {
+			writeError(w, http.StatusBadRequest, "invalid_input", "url applies to a calendar address, busyOnly and stoppedReason to a calendar from a device")
+			return
+		}
+	}
 	if in.URL != nil {
 		target, code, msg := s.checkSubscriptionURL(r.Context(), *in.URL)
 		if code != "" {
@@ -274,11 +389,20 @@ func (s *Server) handleCalendarEvents(w http.ResponseWriter, r *http.Request) {
 		LastSuccessAt *int64 `json:"lastSuccessAt"`
 		// Managed is a calendar sync connection's calendar, not a subscription.
 		Managed bool `json:"managed,omitempty"`
+		// Source, DeviceName and BusyOnly say a device uploads the calendar
+		// (device-calendars D8), for the staleness note and "Busy".
+		Source     string `json:"source,omitempty"`
+		DeviceName string `json:"deviceName,omitempty"`
+		BusyOnly   bool   `json:"busyOnly,omitempty"`
 		*managedSub
 	}
 	info := []subInfo{}
 	for i, sub := range subs {
-		info = append(info, subInfo{sub.ID, sub.Name, sub.Color, sub.Enabled, sub.LastSuccessAt, i >= own, managedInfo[sub.ID]})
+		si := subInfo{ID: sub.ID, Name: sub.Name, Color: sub.Color, Enabled: sub.Enabled, LastSuccessAt: sub.LastSuccessAt, Managed: i >= own, managedSub: managedInfo[sub.ID]}
+		if sub.Source == calfeed.SourceDevice {
+			si.Source, si.DeviceName, si.BusyOnly = sub.Source, sub.DeviceName, sub.BusyOnly
+		}
+		info = append(info, si)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"events": events, "subscriptions": info})
 }
