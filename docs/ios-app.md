@@ -112,6 +112,10 @@ Completing a task gives the phone's success tap, and adding a task or picking up
 
 Tapping does not flash, holding a button or a tab does not select its label, and holding a link does not lift a preview of it. Text in tasks, notes and comments is selected and copied the usual way: hold a word. Pulling a list past its top no longer drags or reloads the app. Pinch to zoom works everywhere, unless you turn it off for this device in **Settings → Appearance → Allow pinch zoom**. The app's text follows Dynamic Type (**Settings → Accessibility → Display & Text Size → Larger Text** on the iPhone); **Settings → Appearance → Text size** in the app overrides it. Tap the status bar to scroll back to the top of a list, a note or the calendar, or of an open sheet or panel.
 
+## iPad with a keyboard and trackpad
+
+With a hardware keyboard, the [keyboard shortcuts](keyboard.md) work as they do in a browser. Hold **⌘** to see the main ones: **⌘N** new task, **⌘K** search, and **⌘1**, **⌘2** and **⌘3** for Today, Inbox and Upcoming. A trackpad or mouse shows hover states as on a computer. The app runs in Split View, Slide Over and Stage Manager windows of any size, and keeps what you were doing when you resize them.
+
 ## Face ID unlock
 
 On a phone with Face ID or Touch ID, the [encrypted account](e2ee.md) offers **Unlock with Face ID next time**. After you unlock with the passphrase, the app keeps a copy of the account key encrypted by the Secure Enclave under a key that opens only with your face or finger, and the unlock screen offers that from then on; the passphrase still works.

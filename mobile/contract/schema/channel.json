@@ -697,6 +697,16 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellShortcut": {
+      "description": "The `shortcut` intent: a key command of the shell (the iPad's shortcut overlay) runs the page's shortcut with this registry id (`web/src/lib/shortcuts.ts`), as its own key would.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]+\\.[a-z-]+$", "maxLength": 64 }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
     "ShellFrameSetting": {
       "description": "The `frame-setting` event: the person turned Native screens on or off in Settings.",
       "type": "object",
@@ -724,7 +734,8 @@
       "sync": { "since": 1, "data": "ShellIntentResult" },
       "task": { "since": 1, "args": "ShellTaskIntent", "data": "ShellIntentResult" },
       "undo": { "since": 1, "args": "ShellUndo", "data": "ShellIntentResult" },
-      "quick-add": { "since": 1, "args": "ShellQuickAdd", "data": "ShellIntentResult" }
+      "quick-add": { "since": 1, "args": "ShellQuickAdd", "data": "ShellIntentResult" },
+      "shortcut": { "since": 1, "args": "ShellShortcut", "data": "ShellIntentResult" }
     },
     "events": {
       "ready": { "since": 1, "from": "page" },

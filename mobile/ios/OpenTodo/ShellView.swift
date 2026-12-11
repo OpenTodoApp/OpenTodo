@@ -728,6 +728,8 @@ struct ShellView: View {
             shell.open(path: path)
             model.pendingPath = nil
         }
+        // The key commands of the iPad's shortcut overlay reach the page (tablet-shells D1).
+        .focusedSceneValue(\.shortcutSender, { [channel = shell.channelPort.channel] id in KeyCommands.send(channel, id: id) })
     }
 }
 
