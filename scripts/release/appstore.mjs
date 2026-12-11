@@ -529,7 +529,9 @@ export function dryRun(call, log = defaultLog) {
 
 /** App Store "What's New": the version's CHANGELOG.md section as plain text, released facts only. */
 export function whatsNew(changelog, version) {
-  return releaseNotes(changelog, version, WHATS_NEW_LIMIT)
+  // Apple refuses What's New with anything that reads as markup (`/f/<token>` in 1.18.0: 409
+  // INVALID_CHARACTERS), so angle brackets become the single guillemets that read the same.
+  return releaseNotes(changelog, version, WHATS_NEW_LIMIT).replaceAll('<', '‹').replaceAll('>', '›')
 }
 
 const items = (call, sub) => call('reading the submission\'s items', 'GET', `/v1/reviewSubmissions/${sub.id}/items?include=appStoreVersion&limit=200`).then((r) => r.data ?? [])
