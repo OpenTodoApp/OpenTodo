@@ -255,6 +255,31 @@ export function dispatch(e: KeyboardEvent): boolean {
   return true
 }
 
+/**
+ * Runs the shortcut `id` as its own key would, without a key: the shell's key commands (the
+ * iPad's shortcut overlay, tablet-shells D1) name a registry id, so the registry stays the one
+ * source of what each key does. The innermost active frame with a handler for it runs it,
+ * under the same dialog rules as a key press. Returns whether one ran.
+ */
+export function runShortcut(id: string): boolean {
+  const entry = SHORTCUTS.find((s) => s.id === id && !s.note && !s.local)
+  if (!entry) return false
+  const dialog = dialogOpen()
+  if (dialog && ((entry.scope !== 'global' && !entry.dialog) || entry.notInDialog)) return false
+  const chord = chordsOf(entry)[0]?.[0]
+  if (!chord) return false
+  const e = typeof KeyboardEvent === 'undefined' ? ({ preventDefault() {} } as unknown as KeyboardEvent) : new KeyboardEvent('keydown', { cancelable: true })
+  for (const frame of sortedFrames()) {
+    if (frame.scope !== entry.scope || !focusInside(frame)) continue
+    if (frame.scope === 'view' && entry.views && (!frame.view || !entry.views.includes(frame.view))) continue
+    const handler = frame.handlers[id]
+    if (!handler || handler(e, entry, chord) === false) continue
+    clearPrefix()
+    return true
+  }
+  return false
+}
+
 /** One way to finish the pending sequence: the entry and the chord that completes it. */
 export interface Continuation { entry: Shortcut; next: Chord }
 

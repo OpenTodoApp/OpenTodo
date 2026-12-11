@@ -1289,6 +1289,24 @@ data class ShellQuickAdd(
     }
 }
 
+/** The `shortcut` intent: a key command of the shell (the iPad's shortcut overlay) runs the page's shortcut with this registry id (`web/src/lib/shortcuts.ts`), as its own key would. */
+data class ShellShortcut(
+    val id: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellShortcut = ShellShortcut(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellShortcut.id"), "ShellShortcut.id", 0, 64, Regex("^[a-z]+\\.[a-z-]+\$")),
+        )
+
+        fun parse(json: String): ShellShortcut = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellShortcut"))
+    }
+}
+
 /** The `frame-setting` event: the person turned Native screens on or off in Settings. */
 data class ShellFrameSetting(
     val on: Boolean,
