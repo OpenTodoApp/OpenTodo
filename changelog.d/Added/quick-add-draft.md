@@ -1,0 +1,1 @@
+- **Quick add keeps your draft.** A half-typed task, with its notes, is still there when you come back to quick add, after closing it or reloading; adding the task or signing out clears it.
