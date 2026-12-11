@@ -1313,6 +1313,21 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellShortcut": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z]+\\.[a-z-]+$",
+        "maxLength": 64
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
   "ShellFrameSetting": {
     "type": "object",
     "properties": {
@@ -2299,6 +2314,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
     "quick-add": {
       "since": 1,
       "args": "ShellQuickAdd",
+      "data": "ShellIntentResult"
+    },
+    "shortcut": {
+      "since": 1,
+      "args": "ShellShortcut",
       "data": "ShellIntentResult"
     }
   },

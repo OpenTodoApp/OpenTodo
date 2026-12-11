@@ -1362,6 +1362,21 @@ public struct ShellQuickAdd: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
+/// The `shortcut` intent: a key command of the shell (the iPad's shortcut overlay) runs the page's shortcut with this registry id (`web/src/lib/shortcuts.ts`), as its own key would.
+public struct ShellShortcut: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+
+    public init(id: String) {
+        self.id = id
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 64 else { throw ContractError.invalid("ShellShortcut.id") }
+        guard id.range(of: "^[a-z]+\\.[a-z-]+$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellShortcut.id") }
+    }
+}
+
 /// The `frame-setting` event: the person turned Native screens on or off in Settings.
 public struct ShellFrameSetting: Codable, Equatable, Sendable, ContractValidating {
     public var on: Bool

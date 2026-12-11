@@ -15,6 +15,7 @@ import { pushOverlay } from '../ui'
 import { reportSelecting } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
+import { registerShortcutScope } from './shortcuts/dispatch'
 import type { ShellChannelMessage, ShellCounts, ShellListView, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
@@ -265,6 +266,23 @@ describe('the channel host', () => {
 
     fromShell({ id: 'u1', kind: 'intent', name: 'undo', args: { token: (answers()[0].data as { undo: string }).undo } })
     await waitFor(() => !!lastView()!.sections.some((s) => s.rows.some((x) => x.id === id)), 'the row back')
+    await r.unmount()
+  })
+
+  it('runs a shell key command as the page shortcut of that id (tablet-shells D1)', async () => {
+    asShell()
+    const ran: string[] = []
+    const off = registerShortcutScope({ scope: 'global', handlers: { 'go.today': () => { ran.push('today') } } })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'k1', kind: 'intent', name: 'shortcut', args: { id: 'go.today' } })
+    fromShell({ id: 'k2', kind: 'intent', name: 'shortcut', args: { id: 'go.nowhere' } })
+    const answer = (id: string) => sent.find((m) => m.id === id && m.kind === 'answer')
+    await waitFor(() => !!answer('k1') && !!answer('k2'), 'both answered')
+    expect(ran).toEqual(['today'])
+    expect(answer('k1')!.data).toMatchObject({ status: 'applied' })
+    expect(answer('k2')!.error).toMatchObject({ code: 'not-found' })
+    off()
     await r.unmount()
   })
 

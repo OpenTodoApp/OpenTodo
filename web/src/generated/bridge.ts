@@ -403,6 +403,11 @@ export interface ShellQuickAdd {
   open?: boolean
 }
 
+/** The `shortcut` intent: a key command of the shell (the iPad's shortcut overlay) runs the page's shortcut with this registry id (`web/src/lib/shortcuts.ts`), as its own key would. */
+export interface ShellShortcut {
+  id: string
+}
+
 /** The `frame-setting` event: the person turned Native screens on or off in Settings. */
 export interface ShellFrameSetting {
   on: boolean
@@ -745,6 +750,7 @@ export interface ChannelIntents {
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
   "quick-add": { args: ShellQuickAdd; data: ShellIntentResult }
+  "shortcut": { args: ShellShortcut; data: ShellIntentResult }
 }
 
 /** The events of the version 2 channel: who sends each and its data. */
@@ -813,6 +819,7 @@ export const SINCE = {
   ShellQuickAddPlaceholder: 1,
   ShellQuickAddPreview: 1,
   ShellQuickAdd: 1,
+  ShellShortcut: 1,
   ShellFrameSetting: 1,
   ShellFileChunk: 0,
   ShellFocusState: 0,
