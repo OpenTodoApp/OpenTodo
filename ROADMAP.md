@@ -385,7 +385,8 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | `native-tablet-android` | A sidebar, list and detail on Android tablets | |
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | |
 | [`native-chrome-ios`](openspec/changes/native-chrome-ios/) | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | |
-| `native-today-ios`, `native-lists-ios`, `native-tablet-ios` | The same native set on iPhone and iPad | |
+| [`native-today-ios`](openspec/changes/native-today-ios/) | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
+| `native-lists-ios`, `native-tablet-ios` | The same native set on iPhone and iPad | |
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
 | `native-default` | Native screens on by default | |
