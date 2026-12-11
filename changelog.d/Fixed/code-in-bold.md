@@ -1,0 +1,1 @@
+- **A note with inline code inside bold, italic or a link opens in the editor.** A note such as `**`0.6.5`**`, often written by an AI app or the API, opened as plain Markdown text without the formatting tools ([#2765](https://github.com/OpenTodoApp/OpenTodo/issues/2765)).
