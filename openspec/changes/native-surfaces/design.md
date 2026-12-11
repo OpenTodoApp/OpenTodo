@@ -117,7 +117,7 @@ Rejected alternatives:
 - A watch app is a **companion**: it shows views and sends intents through the phone app, which hands them to the engine (running a hidden background run when the app is closed, as the widgets do today). A watch never syncs, never holds the account key and never calls the server.
 - **What the watch does** (both platforms): today's list (titles, times, the priority circle), completing a task (with haptics and optimistic drawing), adding a task by voice or by the keyboard into quick add's parser, the next task as a complication or tile, and reminders mirrored from the phone's notifications (the system already does this, and the companion adds the Done action).
 - **Apple Watch:** a watchOS target in `mobile/ios`, WatchConnectivity for views and intents, WidgetKit complications. It needs no third-party code.
-- **Wear OS:** a `mobile/wear` module. The standard phone ↔ watch channel is the Wearable Data Layer, which is part of Google Play services and conflicts with the F-Droid build and the "AndroidX only" rule. `wear-companion` decides this with the owner before it is written. The recommended option: the Data Layer only in the Google Play build (phone AAB and watch app), with `checkDependencies` allowing exactly `com.google.android.gms:play-services-wearable` for the Play variant, and no watch support in the GitHub and F-Droid APK, said in its listing. Alternatives to weigh: a watch that talks to the server with its own token (no encrypted accounts, titles readable by the server only for plaintext accounts), or no Wear OS app. This choice does not block phases 1 to 3.
+- **Wear OS: no app.** Decided with the owner on 2026-12-11. The standard phone ↔ watch channel is the Wearable Data Layer, part of Google Play services, which conflicts with the F-Droid build and the "AndroidX only" rule; a watch with its own server token could not open encrypted accounts. The options weighed were the Data Layer in the Play build only, a watch with its own token, and no app; the owner chose no app. `wear-companion` is not written, and phase 4 is Android tablets only. Reopening it needs a new design.
 
 ## D9. Phases, order and calendar
 
@@ -129,12 +129,12 @@ Weeks are focused weeks of work by one person with AI assistance. Part-time work
 | 1 Foundations | 2–4 | `bridge-contract`, `native-kit` (iOS screenshot job inside it) | **M1**: bridge v2 live with v1 payloads migrated, no visible change; SwiftUI and Compose kits with screenshots in CI | home PC, CI |
 | 2 Android frame and Today | 4–7 | `native-chrome-android`, then `native-today-android` | **M2**: on Android, Native screens on gives a native tab bar, stack and Today | Android phones |
 | 3 Android daily set | 7–10 | `native-lists-android`, `native-quick-add` (Android half) | **M3**: Inbox, Upcoming, projects, labels and quick add native on Android; first tester round | Android phones, testers |
-| 4 Android tablets and Wear OS | 10–13 | `tablet-shells` (Android half), `native-tablet-android`, `wear-companion` | **M4**: Android tablet layout; Wear OS app in Play's internal track | emulators; a cheap Android tablet and a Wear OS watch are recommended |
+| 4 Android tablets | 10–12 | `tablet-shells` (Android half), `native-tablet-android` | **M4**: Android tablet layout | emulators; a cheap Android tablet is recommended |
 | 5 iPhone and iPad | 13–17 | `native-chrome-ios`, `native-today-ios`, `native-lists-ios`, `native-quick-add` (iOS half), `tablet-shells` (iPad half), `native-tablet-ios` | **M5**: the same native set on iPhone and iPad in TestFlight | CI screenshots, TestFlight on the iPhone, about 5 rented Mac days |
 | 6 Apple Watch | 17–19 | `watch-companion-ios` | **M6**: watch app in TestFlight | about 3 rented Mac days, an Apple Watch (used is fine) |
 | 7 Beyond | after 19 | `native-default` (the switch on by default), `app-intents-engine`, `native-task-page`, promotions by D7 | **M7**: native screens are the default; the tester script meets D12 | testers |
 
-Dependencies: `bridge-contract` → everything. `native-kit` → every surface. `native-chrome-*` → `native-today-*` → `native-lists-*`. `native-quick-add` needs `native-chrome-*`. `native-tablet-*` needs `native-lists-*` and `tablet-shells`. The watch companions need `bridge-contract` and the `today` view only, so they could move earlier if testers ask for the watch first.
+Dependencies: `bridge-contract` → everything. `native-kit` → every surface. `native-chrome-*` → `native-today-*` → `native-lists-*`. `native-quick-add` needs `native-chrome-*`. `native-tablet-*` needs `native-lists-*` and `tablet-shells`. `watch-companion-ios` needs `bridge-contract` and the `today` view only, so it could move earlier if testers ask for the watch first.
 
 Changes are written **rolling-wave**: phases 0 to 2 have full change folders now (`native-surfaces`, `bridge-contract`, `native-kit`, `native-chrome-android`, `native-today-android`). Each later change is written when the phase before it reaches its milestone, from the scope in the table below, so it can use what the earlier phases taught. Writing them now would freeze guesses about a bridge that does not exist yet.
 
@@ -145,7 +145,6 @@ Changes are written **rolling-wave**: phases 0 to 2 have full change folders now
 | `native-lists-android` | Inbox, Upcoming (week strip and days), a project's list (sections, collapsed sections, "n completed"), a label's list, as surfaces with the same views; swipe actions (schedule, complete) and drag to reorder through intents; selection stays web (opens the hosted list) | L | every list action of `phone-lists` is either native or opens the hosted page; device check on two phones |
 | `native-quick-add` | a native sheet with the text field, the chips the engine's parser returns as you type (`parse` query, 30 ms debounce), project, date and priority pickers as native menus; the engine creates the task through its intent | M | typing "Call Sam tomorrow 9 p1 #Home" shows the same chips as the web sheet and creates the same task offline |
 | `native-tablet-android` | from 600 dp: a sidebar (the drawer's destinations) and list; from 900 dp: list and detail, with the task page hosted in the detail pane; keyboard shortcuts from the shortcut registry forwarded | L | the layout check widths of `tablet-layouts` (744, 1024, 1180) on emulators; state kept across resize and fold |
-| `wear-companion` | D8: tile (next tasks), complication (count and next task), today list, complete, voice add, notification Done; the channel as decided | L | emulator run of every flow; on a watch when one is available |
 | `native-chrome-ios`, `native-today-ios`, `native-lists-ios`, `native-tablet-ios` | the Android changes' specs (shared requirements in `native-surfaces`), drawn in SwiftUI; iOS 17 minimum for surfaces (Observation, interactive widgets), iOS 16.4 keeps the web app | L each, less in practice since they translate | CI screenshots match the review shots; TestFlight run on the iPhone; iPad rows run in the simulator on a rented Mac and recorded as such |
 | `watch-companion-ios` | D8 with WatchConnectivity and WidgetKit complications | L | simulator run on a rented Mac; on a watch before it is promoted |
 | `native-default` | Native screens on by default for new installs, then for everyone; the switch stays as the way back | S | D12 met; one release with the switch on by default without a regression report |
@@ -221,7 +220,7 @@ The plan succeeds (M7) when the median rating is at least 4.5 on both questions 
 - [Double maintenance of the native set] → Kept small by D7. Views carry the logic, so a surface is mostly layout. Changes ship web first and surfaces follow within a release.
 - [iOS work without a Mac is slow] → Android leads, CI screenshots, TestFlight and batched rented Mac days (D10).
 - [Bridge v2 opens a larger surface to the page] → Same origin restriction as v1, schema validation on both sides, intents limited to what the phone UI already lets the user do, and no key material on the channel.
-- [Wear OS needs Google Play services] → The decision is deferred to `wear-companion` with a recommended option (D8). Phases 1 to 3 do not depend on it.
+- [Wear OS needs Google Play services] → No Wear OS app (D8, decided 2026-12-11).
 - [A hosted web page inside a native frame feels different from a surface next to it] → The frame's transitions, header and back gesture make the boundary invisible. The tester script checks the pairs Today → Settings and Project → task page.
 - [Accessibility regressions in hand-drawn lists] → Accessible names come from the view, and screen reader rows are in every device check.
 
@@ -233,6 +232,5 @@ The plan succeeds (M7) when the median rating is at least 4.5 on both questions 
 
 ## Open Questions
 
-- The Wear OS channel (D8): decided with the owner when `wear-companion` is written. It does not change phases 0 to 3.
 - Whether the engine needs a headless entry (Risks, first item): answered by the measurement in `native-chrome-android`.
 - The exact Compose size cost: measured in `native-kit`. If it exceeds 4 MB, R8 and baseline profiles are tuned there before phase 2 starts.
