@@ -85,7 +85,8 @@ export default function FocusPicker({ request, onClose }: { request: FocusPickRe
   const slot = request.mode === 'task' ? request.slot : null
   const archived = useMemo(() => new Set(projects.filter((p) => p.archived || p.deleted_at).map((p) => p.id)), [projects])
   const items = useMemo(() => (tasks ? focusCandidates(tasks, archived, storedFocus(review, today), today, slot, me) : []), [tasks, archived, review, today, slot, me])
-  const todayItems = useMemo(() => items.filter((x) => x.today), [items])
+  // Before a search only Today's tasks, or every candidate when Today has none (#2692).
+  const todayItems = useMemo(() => { const own = items.filter((x) => x.today); return own.length ? own : items }, [items])
   // The picker closes on a choice; the outcome is a toast with Undo, or (Bento without an
   // estimate) the slot menu, which the outcome asks the host for.
   const run = (p: Promise<FocusOutcome>) => { onClose(); act(p.then(showFocusOutcome)) }

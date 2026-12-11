@@ -197,4 +197,13 @@ describe('FocusPicker', () => {
     await waitFor(() => options().length === 1 && options()[0].textContent === 'Draft outlinePrepare report', 'filtered subtask with parent context')
     await r.unmount()
   })
+
+  it('lists the other tasks on open when Today has none', async () => {
+    await createTask({ title: 'Future task', due: { date: '2026-10-20' } })
+    const r = await render(<FocusPicker request={{ mode: 'task', slot: null }} onClose={() => {}} />)
+    await waitFor(() => !!q('[data-testid="focus-picker"] [role="option"]'), 'picker options')
+    const options = [...document.querySelectorAll<HTMLElement>('[data-testid="focus-picker"] [role="option"]')]
+    expect(options.map((o) => o.textContent)).toEqual(['Future task'])
+    await r.unmount()
+  })
 })

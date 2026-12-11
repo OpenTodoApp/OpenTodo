@@ -1,0 +1,1 @@
+- **The Focus picker opens on Today.** Before you type, it lists only Today's tasks, with subtasks under their parent, or every open task when Today is empty; typing still searches every open task.
