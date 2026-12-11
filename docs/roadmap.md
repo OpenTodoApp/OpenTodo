@@ -335,7 +335,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |
 | `native-chrome-ios` | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | In progress (7 of 8) |
 | `native-today-ios` | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | In progress (7 of 8) |
-| `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | In progress (4 of 6) |
+| `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | In progress (5 of 6) |
 | `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | Planned |
 | `native-tablet-ios` | The same native set on iPad | Planned |
 | `watch-companion-ios` | An Apple Watch app with complications | Planned |

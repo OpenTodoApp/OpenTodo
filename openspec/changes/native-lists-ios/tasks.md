@@ -12,4 +12,4 @@ iOS tasks run `make ios` on the CI's macOS runner. The device checks run on the 
 
 - [ ] 2.1 Device check rows in `mobile/AUDIT.md`, on the owner's iPhone through TestFlight: complete and move in the Inbox, Process, Upcoming's week, a project's folds and row folds, Display options and Board from the menu, a label, switching by tab and drawer, a cold start on a project. Needs `ios-distribution` 4.7. Verified by each row's result.
 - [x] 2.2 `docs/ios-app.md`, `mobile/README.md`, `mobile/contract/parity.json` (the iOS lists' entry), changelog fragment `changelog.d/Added/native-lists-ios.md`. Verified by `make docs-check` and `make repo-check`.
-- [ ] 2.3 `make openspec-validate`, `make repo-check` and `make check` pass, with the full CI run including iOS. Verified by their exit codes.
+- [x] 2.3 `make openspec-validate`, `make repo-check` and `make check` pass, with the full CI run including iOS. Verified by their exit codes.
