@@ -126,6 +126,8 @@ The web app records voice notes and can attach a photo taken with the camera. iO
 
 **Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same.
 
+Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
+
 It is off at first and applies to this iPhone only, at once. On an iPad the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
 
 ## Building it

@@ -1,0 +1,265 @@
+import Foundation
+
+/// A toast: the web app's words for a change, and the token that undoes it.
+struct ListToast: Equatable {
+    let message: String
+    let undo: String?
+    let serial: Int
+}
+
+/// A native list's state and its way to the web app (native-today-ios D1, a port of the Android
+/// `ListSurface`): it subscribes to its view while shown (`today`, or `list` for `route`), sends
+/// each action's `task` intent as the view prepared it, keeps the optimistic overlay and shows the
+/// answer's toast. It decides nothing about tasks: every word and every intent comes from the view.
+@MainActor
+final class ListSurface: ObservableObject {
+    /// How long a list waits for its first view on the canvas before the page shows.
+    static let wait: TimeInterval = 0.4
+    static let viewName = "today"
+    static let listName = "list"
+    static let task = "task"
+    static let navigate = "navigate"
+    static let sync = "sync"
+    static let drawerIntent = "open-drawer"
+
+    /// The list's route for the `list` view; nil for Today's own `today` view.
+    let route: String?
+    private let now: () -> TimeInterval
+
+    @Published private(set) var view: ShellListView?
+    /// Bumped when the overlay changes what is drawn.
+    @Published private(set) var revision = 0
+    @Published private(set) var toast: ListToast?
+    @Published private(set) var syncing = false
+    /// Folded sections the person opened, and open ones they folded, on this device while shown.
+    @Published private(set) var opened: Set<String> = []
+    @Published private(set) var closed: Set<String> = []
+    /// The web app has no such view (an older server): the frame keeps the web page.
+    @Published private(set) var unavailable = false
+    /// Parents folded (false) or opened (true) here, until a view shows them so.
+    @Published private(set) var rowFolds: [String: Bool] = [:]
+    /// Sections a drag reordered, in their new order, until a view after the web app's answer.
+    @Published private(set) var order: [String: [String]] = [:]
+    private var orderAnswered = false
+
+    /// Called when the view arrives or the web app refuses it, so the frame can show or hide the screen.
+    var changed: () -> Void = {}
+    /// Called before a page opens over the screen: the frame keeps a picture of it to slide over.
+    var leaving: () -> Void = {}
+    /// The list's own page is wanted over this screen: the frame shows the page.
+    var pageWanted: () -> Void = {}
+    /// A section's add: the frame opens quick add over this list for the section; nil hides the `+`.
+    var addWanted: ((String) -> Void)?
+
+    let overlay: ListOverlay
+    private var channel: SurfaceChannel?
+    private var sub: String?
+    private var serial = 0
+    private var startedAt: TimeInterval = 0
+    /// Views received since the screen was attached: the frame keeps every tenth.
+    private(set) var received = 0
+
+    init(route: String? = nil, now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
+        self.route = route
+        self.now = now
+        overlay = ListOverlay(now: now)
+    }
+
+    /// The view this surface follows.
+    var name: String { route == nil ? Self.viewName : Self.listName }
+
+    /// A new channel (a new web view): the view is asked again once shown.
+    func attach(_ ch: SurfaceChannel?) {
+        if ch === channel { return }
+        stop()
+        // The first channel finds the launch's kept view on screen, and replaces it once the web app sends its own.
+        if channel != nil { view = nil }
+        channel = ch
+        unavailable = false
+    }
+
+    /// Shown: the view follows the web app's data.
+    func start() {
+        guard let ch = channel, sub == nil else { return }
+        startedAt = now()
+        let args: ContractRaw? = route.map { .object(["route": .string($0)]) }
+        sub = ch.subscribe(name, args: args, onFailed: { [weak self] _ in
+            guard let self else { return }
+            self.sub = nil
+            self.unavailable = true
+            self.changed()
+        }) { [weak self] d in self?.received(d) }
+    }
+
+    /// Hidden: no view is sent while nothing draws it.
+    func stop() {
+        if let sub { channel?.unsubscribe(sub) }
+        sub = nil
+    }
+
+    /// Whether the surface follows its view now.
+    var started: Bool { sub != nil }
+
+    /// The view kept at the last stop, drawn at launch before the web app answers.
+    func restore(_ d: ContractRaw) {
+        guard let v = try? d.decode(ShellListView.self), !v.locked else { return }
+        view = v
+    }
+
+    /// A value of the view; one this build cannot read keeps the last one.
+    func received(_ d: ContractRaw) {
+        guard let v = try? d.decode(ShellListView.self) else { return }
+        received += 1
+        overlay.viewed(v)
+        // A fold the view now shows needs no local stand-in any more.
+        var folded: [String: Bool] = [:]
+        for s in v.sections { folded[s.id] = s.folded == true }
+        opened = opened.filter { folded[$0] == true }
+        closed = closed.filter { folded[$0] == false }
+        if !rowFolds.isEmpty {
+            var shown: [String: Bool] = [:]
+            for s in v.sections { for r in s.rows { if let f = r.fold { shown[r.id] = f.open } } }
+            rowFolds = rowFolds.filter { id, open in shown[id].map { $0 != open } ?? false }
+        }
+        if orderAnswered {
+            order = [:]
+            orderAnswered = false
+        }
+        view = v
+        revision += 1
+        changed()
+    }
+
+    /// Shown and asked for its first view, for at most `wait`: the frame draws the screen's canvas
+    /// meanwhile rather than the web page it stands in for.
+    var waiting: Bool { view == nil && !unavailable && sub != nil && now() - startedAt < Self.wait }
+
+    /// Whether the screen can stand in for the web list: a view came, the account is not locked,
+    /// and the web app draws this route natively.
+    var drawable: Bool { !unavailable && view?.locked == false && view?.native != false }
+
+    /// The items to draw now.
+    var items: [ListItem] {
+        guard let view else { return [] }
+        return ListModel.items(view, opened: opened, closed: closed, order: order, rowFolds: rowFolds) { [overlay] id, s in overlay.hides(id, section: s) }
+    }
+
+    /// Sends `action`'s intent; `section` is where its row stands, for the overlay.
+    func act(_ action: ShellRowAction, section: String? = nil) { send(action.task, section: section) }
+
+    func send(_ task: ShellTaskIntent, section: String? = nil) {
+        guard let ch = channel, let args = try? ContractRaw(encoding: task) else { return }
+        serial += 1
+        let token = "i\(serial)"
+        if let section, ListModel.leaves(task) {
+            overlay.hide(task.ids, section: section, token: token)
+            revision += 1
+        }
+        ch.intent(Self.task, args: args) { [weak self] a in self?.answered(token, a) }
+    }
+
+    private func answered(_ token: String, _ a: SurfaceChannel.Answer) {
+        switch a {
+        case .failed:
+            overlay.failed(token)
+            revision += 1
+        case .data(let d):
+            guard let r = try? d?.decode(ShellIntentResult.self), let message = r.message, !message.isEmpty else { return }
+            serial += 1
+            toast = ListToast(message: message, undo: r.undo, serial: serial)
+        }
+    }
+
+    /// A drag left row `id` at its place in `ids` (its section's rows, in the new order): the
+    /// `reorder` intent with the rows now above and below it, as the web list's drop writes it.
+    func reorder(section: String, ids: [String], id: String) {
+        guard let ch = channel, let i = ids.firstIndex(of: id) else { return }
+        let above = i > 0 ? ids[i - 1] : nil
+        let below = i + 1 < ids.count ? ids[i + 1] : nil
+        if above == nil && below == nil { return }
+        let task = ShellTaskIntent(action: "reorder", ids: [id], section: section, before: above, after: below)
+        guard let args = try? ContractRaw(encoding: task) else { return }
+        order[section] = ids
+        orderAnswered = false
+        revision += 1
+        ch.intent(Self.task, args: args) { [weak self] a in
+            guard let self else { return }
+            if case .failed = a {
+                self.order[section] = nil
+                self.revision += 1
+            } else {
+                self.orderAnswered = true
+            }
+        }
+    }
+
+    /// The toast's Undo: the answer's token back to the web app.
+    func undo(_ t: ListToast) {
+        if let ch = channel, let token = t.undo { Undo.send(ch, token: token) }
+        if toast?.serial == t.serial { toast = nil }
+    }
+
+    func toastGone(_ t: ListToast) {
+        if toast?.serial == t.serial { toast = nil }
+    }
+
+    /// Opens a route in the web app (a row, a tile, a card): the frame pushes its page; this list's own route shows its page.
+    func open(_ route: String) {
+        if route == self.route { return pageWanted() }
+        leaving()
+        guard let args = try? ContractRaw(encoding: ShellNavigate(route: route)) else { return }
+        channel?.intent(Self.navigate, args: args) { _ in }
+    }
+
+    /// The header's menu button: the web app opens its menu of places, as the frame's edge swipe does.
+    func drawer() {
+        channel?.intent(Self.drawerIntent) { _ in }
+    }
+
+    /// The pull: the web app syncs, and the view follows. `done` once it answered.
+    func sync(done: @escaping () -> Void = {}) {
+        guard let ch = channel, !syncing else { return done() }
+        syncing = true
+        ch.intent(Self.sync) { [weak self] _ in
+            self?.syncing = false
+            done()
+        }
+    }
+
+    /// The pull, awaited by the system's refresh control.
+    func syncNow() async {
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            sync { c.resume() }
+        }
+    }
+
+    /// Folds the open section `section`, or opens the folded one (`open`: whether it shows open
+    /// now; `folded`: whether the view folds it). The fold shows at once and goes to the web app.
+    func toggle(_ section: String, folded: Bool, open: Bool) {
+        if folded {
+            if open { opened.remove(section) } else { opened.insert(section) }
+        } else {
+            if open { closed.insert(section) } else { closed.remove(section) }
+        }
+        fire(ShellTaskIntent(action: "fold", ids: [], section: section, open: !open, route: route))
+    }
+
+    /// A parent's chevron: its subtasks fold or show at once, and the web app keeps the fold.
+    func foldRow(_ row: ShellRowView) {
+        guard let f = row.fold else { return }
+        let open = !(rowFolds[row.id] ?? f.open)
+        rowFolds[row.id] = open
+        fire(ShellTaskIntent(action: "fold-row", ids: [row.id], open: open))
+    }
+
+    /// Sends a `task` intent whose answer changes nothing here (a fold).
+    private func fire(_ task: ShellTaskIntent) {
+        guard let args = try? ContractRaw(encoding: task) else { return }
+        channel?.intent(Self.task, args: args) { _ in }
+    }
+
+    /// Drops overlay entries that timed out; called on a timer while shown.
+    func tick() {
+        if overlay.expire() { revision += 1 }
+    }
+}

@@ -20,13 +20,13 @@
 
 ### D2. The screen
 
-`ListScreen.swift` is a `ScrollView` with a `LazyVStack` keyed by row id, so the system's scrolling, bounce and scroll-to-top apply. Rows move, appear and leave with the kit's durations, and not at all under Reduce Motion. The page header collapses on scroll as the kit's `PageHeader` does. `.refreshable` is the pull to sync: it sends `sync` and ends when the intent is answered.
+`ListScreen.swift` is the system `List` (plain, its own background hidden), with one row per item keyed by id, so iOS's own scrolling, bounce, scroll-to-top, swipe actions, context menu and drag to reorder apply, as an iPhone user knows them from Reminders and Mail. A `ScrollView` with hand-made gestures was the first plan; the system list does the same with less code, and its gestures do not fight its scroll. Rows move, appear and leave with the kit's durations, and not at all under Reduce Motion. The page header frosts once the large title has scrolled under it, as the kit's `PageHeader` does. `.refreshable` is the pull to sync: it sends `sync` and ends when the intent is answered.
 
-- **Swipe**: the kit's row swipe (`Gestures.swift`), right past its threshold completes with the success haptic, left offers scheduling (the row's `schedule` action, which opens the web date sheet).
-- **Hold**: the row's actions in the kit's `Sheet`, with the selection haptic. The frame hides its tab bar while a sheet is open, as on Android.
-- **Drag**: in a `reorderable` section, a hold that moves lifts the row and moves it by whole rows; the drop sends the view's `reorder` intent with the new neighbours. The same rule as Android's `ListModel.moved`.
+- **Swipe**: the system swipe actions: from the leading edge the row's `complete` action with the success haptic (a full swipe completes), from the trailing edge its `schedule` action, which opens the web date sheet.
+- **Hold**: the system context menu with the row's actions, destructive ones in red. The header's `•••` and Earlier's "Reschedule ▾" are system menus too, so no sheet of the frame's covers the tab bar.
+- **Drag**: in a `reorderable` section a row lifts after a hold and moves among its section's rows (`onMove`); the drop sends the view's `reorder` intent with the new neighbours, the same rule as Android's.
 - **Tap**: the row's route, sent as `navigate`, and the frame pushes the page.
-- **VoiceOver**: each row reads its `a11y` text from the view, with its actions (complete, schedule, the menu) as custom actions, so no gesture is the only way to anything.
+- **VoiceOver**: each row reads its `a11y` text from the view, with its actions as custom actions, so no gesture is the only way to anything.
 
 ### D3. The layer in the frame
 
@@ -48,8 +48,8 @@ The success haptic on complete, the selection haptic on a hold and on lift, the 
 
 ## Risks / Trade-offs
 
-- [`LazyVStack` cost on a 200-row Today on an older iPhone] → Rows are plain kit rows with stable ids; a CI test renders 200 rows within a budget, and the device check measures a fling with Instruments' hitches.
-- [Drag in a `ScrollView` fights the scroll] → The drag starts only after a hold, as on Android and in the web app.
+- [The list's cost on a 200-row Today on an older iPhone] → The system list draws only the rows on screen, plain kit rows with stable ids; a CI test renders 200 rows within a budget, and the device check measures a fling with Instruments' hitches.
+- [The context menu and the drag share the hold] → The system decides between them as it does in Reminders: a hold that moves drags. The device check covers it.
 - [No device check before TestFlight works] → The simulator tests and gallery shots run in CI on every change. The device rows wait for `ios-distribution` 4.7, and the switch stays a beta.
 
 ## Migration Plan

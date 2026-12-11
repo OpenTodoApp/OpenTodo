@@ -5,11 +5,11 @@ iOS tasks run `make ios` on the CI's macOS runner (the project has no Mac). The 
 ## 1. The surface
 
 - [ ] 1.1 `Surfaces/List/ListModel.swift` and `ListSurface.swift`: the view, the optimistic overlay with its 10-second restore, the toast and Undo, the menus, the folds, `sync`, and the intents sent as the view prepared them. Verified by `ListSurfaceTests`, which carry over the Android `ListModelTest` cases and the surface cases of `ListScreenUiTest`.
-- [ ] 1.2 `Surfaces/List/ListScreen.swift` and `TodayParts.swift`: the header and its menu, the tiles, the events and the cards, the groups with their actions and folds, the rows with swipe, hold, drag and tap, pull to sync, the toast and the empty state, with VoiceOver's custom actions (D2, D5). Verified by gallery shots of Today (a full day, Earlier with Reschedule, a hold menu, empty) in light and dark at the default and the largest accessibility text size, and by `ListScreenTests` (the row's accessible text and actions).
+- [ ] 1.2 `Surfaces/List/ListScreen.swift` and `TodayParts.swift`: the header and its menu, the tiles, the events and the cards, the groups with their actions and folds, the rows with swipe, hold, drag and tap, pull to sync, the toast and the empty state, with VoiceOver's custom actions (D2, D5). Verified by shots of Today (a full day, Earlier opened, empty) in light and dark at the default and the largest accessibility text size (`ListScreenTests.testTodayShots`; the system menus are seen in the device check), and by `ListScreenTests` (the row's accessible text and actions).
 
 ## 2. In the frame
 
-- [ ] 2.1 `FrameController` draws the list layer on Today (D3): `covered`, the 400 ms wait, the hidden web view, the bar hidden under a sheet, and the picture of the list for a push. Verified by `FrameControllerTests` driving a page that speaks the channel: the layer shows with a view, steps aside while covered, and a row's tap sends `navigate`.
+- [ ] 2.1 `FrameController` draws the list layer on Today (D3): `covered`, the 400 ms wait, the hidden web view, and the picture of the list for a push. Verified by `FrameControllerTests` driving a page that speaks the channel: the layer shows with a view, steps aside while covered, and a row's tap sends `navigate`.
 - [ ] 2.2 The kept view (D4): written under the picture's rules and drawn at launch, its intents waiting for the page. Verified by `ColdStartTests` (the view's storage rules) and `FrameControllerTests` (a launch draws the kept Today; a complete before `ready` is sent once after it).
 
 ## 3. Measure and check

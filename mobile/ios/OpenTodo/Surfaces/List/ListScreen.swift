@@ -1,0 +1,236 @@
+#if canImport(UIKit)
+import SwiftUI
+
+/// A native list on iPhone (native-today-ios D2): the page header over the accent light, Today's
+/// glance, the cards, the groups with their events and rows, the empty state and the undo toast,
+/// in the platform's own list, so its scrolling, swipe actions, context menu, drag to reorder and
+/// VoiceOver apply. `bottom` is the room the frame's tab bar takes. Every word and every intent
+/// comes from the surface's view.
+struct ListScreen: View {
+    @ObservedObject var surface: ListSurface
+    var bottom: CGFloat = 0
+    @Environment(\.kit) private var kit
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var titleShown = true
+    @State private var titleBottom: CGFloat = .infinity
+
+    var body: some View {
+        let view = surface.view
+        let blocks = ListModel.blocks(surface.items)
+        ScrollViewReader { proxy in
+            List {
+                PageTitle(title: view?.title ?? "", lead: view?.subtitle)
+                    .background(GeometryReader { g in
+                        Color.clear.preference(key: TitleBottom.self, value: g.frame(in: .named(Self.space)).maxY)
+                    })
+                    .onAppear { titleShown = true }
+                    .onDisappear { titleShown = false }
+                    .plainRow(insets: EdgeInsets())
+                    .id("title")
+                ForEach(blocks) { block in
+                    switch block {
+                    case .item(let item):
+                        part(item, view: view, blocks: blocks, proxy: proxy)
+                    case .rows(let section, let reorderable, let rows):
+                        ForEach(rows) { item in row(item) }
+                            .onMove(perform: reorderable ? { (from: IndexSet, to: Int) in drop(section: section, ids: block.rowIds, from: from, to: to) } : nil)
+                    }
+                }
+                // Room under the last row for the tab bar and the toast.
+                Color.clear.frame(height: bottom + 72).plainRow().accessibilityHidden(true)
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, 0)
+            .coordinateSpace(name: Self.space)
+            .onPreferenceChange(TitleBottom.self) { titleBottom = $0 }
+            .refreshable { await surface.syncNow() }
+            .animation(reduceMotion ? nil : .timingCurve(Tokens.Ease.calm.x1, Tokens.Ease.calm.y1, Tokens.Ease.calm.x2, Tokens.Ease.calm.y2,
+                                                         duration: Double(Tokens.Duration.emphasis) / 1000),
+                       value: blocks.map(\.id) + blocks.flatMap(\.rowIds))
+            .safeAreaInset(edge: .top, spacing: 0) { header(view) }
+        }
+        .background(alignment: .top) {
+            ZStack(alignment: .top) {
+                kit.color("canvas")
+                PageGlow()
+            }
+            .ignoresSafeArea()
+        }
+        .overlay(alignment: .bottom) { toast(view) }
+        .task {
+            // The overlay's rows come back if the web app never says they left.
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                surface.tick()
+            }
+        }
+    }
+
+    static let space = "list"
+
+    /// The bar frosts once the large title has scrolled under it.
+    private var barShown: Bool { !titleShown || titleBottom < 8 }
+
+    // MARK: - The header and the toast
+
+    private func header(_ view: ShellListView?) -> some View {
+        PageHeader(title: view?.title ?? "", shown: barShown, leading: {
+            if let drawer = view?.words.drawer {
+                HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
+            }
+        }, trailing: {
+            // The header's own action before its menu: the Inbox's Process.
+            if let b = view?.primary { PrimaryButton(label: b.label) { surface.open(b.route) } }
+            if let view, !view.menu.isEmpty {
+                ActionsMenu(actions: view.menu, onPick: { surface.act($0) }) {
+                    Image(systemName: "ellipsis").font(.system(size: 17)).foregroundColor(kit.color("muted"))
+                        .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget).contentShape(Rectangle())
+                }
+                .accessibilityLabel(view.words.menu)
+            }
+        })
+    }
+
+    @ViewBuilder
+    private func toast(_ view: ShellListView?) -> some View {
+        if let t = surface.toast {
+            UndoToast(message: t.message, undoLabel: view?.words.undo ?? "", onUndo: { surface.undo(t) }, onGone: { surface.toastGone(t) })
+                .id(t.serial)
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 16).padding(.bottom, bottom + 12)
+        }
+    }
+
+    // MARK: - The parts
+
+    @ViewBuilder
+    private func part(_ item: ListItem, view: ShellListView?, blocks: [ListBlock], proxy: ScrollViewProxy) -> some View {
+        switch item {
+        case .tiles(let tiles):
+            Glance(tiles: tiles) { t in
+                if let route = t.route {
+                    surface.open(route)
+                } else if let s = t.section {
+                    // Late opens its group, folded or not, and scrolls to it.
+                    let heading = surface.items.first { $0.id == "head:\(s)" }
+                    if case .heading(let section, let open)? = heading, !open {
+                        surface.toggle(section.id, folded: section.folded == true, open: false)
+                    }
+                    withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("head:\(s)", anchor: .top) }
+                }
+            }
+            .plainRow()
+        case .strip:
+            // Upcoming's week is native-lists-ios's.
+            EmptyView()
+        case .events(_, let events):
+            DayEvents(events: events).plainRow()
+        case .card(let card):
+            if card.kind == ListModel.briefing {
+                // On the phone the briefing is the header's line, under the date.
+                Text(card.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("muted"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 4).padding(.bottom, 16)
+                    .plainRow()
+            } else {
+                CardRow(card: card) { if let route = card.route { surface.open(route) } }.plainRow()
+            }
+        case .heading(let section, let open):
+            GroupHeading(section: section, open: open,
+                         onToggle: { surface.toggle(section.id, folded: section.folded == true, open: open) },
+                         onAction: { surface.act($0) },
+                         onAdd: surface.addWanted.map { add in { add(section.id) } })
+                .plainRow()
+                .id(item.id)
+        case .hint(_, let text):
+            Text(text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                .plainRow()
+        case .more(_, let count):
+            if let view {
+                KitTextButton(label: ListLook.more(view.words, count)) { surface.open(surface.route ?? "/today") }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .plainRow()
+            }
+        case .empty(let empty):
+            EmptyState(title: empty.title, detail: empty.body).plainRow()
+        case .row:
+            row(item)
+        }
+    }
+
+    /// A row on its group's card: swipe right completes, left schedules, a hold shows its menu (and
+    /// a move after the hold drags it in a reorderable section), a tap opens the task.
+    @ViewBuilder
+    private func row(_ item: ListItem) -> some View {
+        if case .row(let r, let section, _, let first, let last, let open) = item {
+            let indent = CGFloat(min(r.depth ?? 0, 4) * 24)
+            let complete = r.actions.first { $0.id == "complete" }
+            let schedule = r.actions.first { $0.id == "schedule" }
+            TaskRow(
+                row: ListLook.rowModel(r),
+                onCheck: { ask in
+                    let id = ask == .complete ? "complete" : "reopen"
+                    if let a = r.actions.first(where: { $0.id == id }) ?? complete { surface.act(a, section: section) }
+                },
+                onOpen: { surface.open(r.route) },
+                onAction: { id in if let a = r.actions.first(where: { $0.id == id }) { surface.act(a, section: section) } },
+                trailing: open.map { o in
+                    AnyView(FoldButton(open: o, label: r.fold.map { o ? $0.collapse : $0.expand } ?? "") { surface.foldRow(r) })
+                }
+            )
+            .padding(.leading, indent)
+            .listRowInsets(EdgeInsets(top: 0, leading: Tokens.Space.pageGutter, bottom: 0, trailing: Tokens.Space.pageGutter))
+            .listRowSeparator(.hidden)
+            .listRowBackground(RowCard(first: first, last: last, indent: indent).padding(.horizontal, Tokens.Space.pageGutter))
+            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                if let complete {
+                    Button {
+                        playHaptic("success")
+                        surface.act(complete, section: section)
+                    } label: { Label(complete.label, systemImage: "checkmark") }
+                    .tint(kit.color("success"))
+                }
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                if let schedule {
+                    Button { surface.act(schedule, section: section) } label: { Label(schedule.label, systemImage: "calendar") }
+                        .tint(kit.color("accent"))
+                }
+            }
+            .contextMenu {
+                ForEach(r.actions, id: \.id) { a in
+                    Button(role: a.destructive == true ? .destructive : nil) { surface.act(a, section: section) } label: { Text(a.label) }
+                }
+            }
+        }
+    }
+
+    /// A drag left a row in its section's run: the new order goes to the web app.
+    private func drop(section: String, ids: [String], from: IndexSet, to: Int) {
+        guard let at = from.first, at < ids.count else { return }
+        let id = ids[at]
+        var next = ids
+        next.move(fromOffsets: from, toOffset: to)
+        guard next != ids else { return }
+        playHaptic("tick")
+        surface.reorder(section: section, ids: next, id: id)
+    }
+}
+
+/// Where the large title's bottom is, in the list's space.
+private struct TitleBottom: PreferenceKey {
+    static var defaultValue: CGFloat = .infinity
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+private extension View {
+    /// A part of the list that is not a row: no separator, no fill, inside the page's gutter.
+    func plainRow(insets: EdgeInsets = EdgeInsets(top: 0, leading: Tokens.Space.pageGutter, bottom: 0, trailing: Tokens.Space.pageGutter)) -> some View {
+        listRowInsets(insets)
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+}
+#endif
