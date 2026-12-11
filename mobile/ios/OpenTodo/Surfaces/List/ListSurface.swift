@@ -57,7 +57,7 @@ final class ListSurface: ObservableObject {
     private var serial = 0
     private var startedAt: TimeInterval = 0
     /// Views received since the screen was attached: the frame keeps every tenth.
-    private(set) var received = 0
+    private(set) var views = 0
 
     init(route: String? = nil, now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
         self.route = route
@@ -109,7 +109,7 @@ final class ListSurface: ObservableObject {
     /// A value of the view; one this build cannot read keeps the last one.
     func received(_ d: ContractRaw) {
         guard let v = try? d.decode(ShellListView.self) else { return }
-        received += 1
+        views += 1
         overlay.viewed(v)
         // A fold the view now shows needs no local stand-in any more.
         var folded: [String: Bool] = [:]

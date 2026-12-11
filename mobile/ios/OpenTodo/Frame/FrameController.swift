@@ -132,7 +132,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var host: UIHostingController<AnyView>?
     private var listHost: UIHostingController<AnyView>?
     /// The native Today (native-today-ios): over the page while the frame shows Today.
-    let today = ListSurface()
+    let today: ListSurface
     /// The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside.
     private var covered = false
     /// The launch drew the native Today from its kept view; it stays until the page says where it is.
@@ -186,6 +186,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.reduceMotion = reduceMotion
         self.kit = KitModel(theme: theme)
         self.view = FrameHostView(page: webView)
+        self.today = ListSurface()
         super.init()
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.sendFrame(force: false) }
@@ -267,7 +268,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             guard let self else { return }
             self.showToday()
             // Every tenth view is kept too, so a crash does not lose the day.
-            if self.today.received % Self.keepEvery == 0 && self.listShown { self.keepToday() }
+            if self.today.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
         }
         today.leaving = { [weak self] in self?.capture(force: true) }
     }
@@ -458,7 +459,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let shown = wanted && (today.drawable || waiting) && !covered
         // Still waiting for its first view: the page shows if none comes in time.
         listWaitDue?.cancel()
-        listWaitDue = waiting ? later(ListSurface.wait) { [weak self] in self?.showToday() } : nil
+        listWaitDue = nil
+        if waiting {
+            listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
+        }
         view.list?.isHidden = !shown
         webView.accessibilityElementsHidden = shown
     }

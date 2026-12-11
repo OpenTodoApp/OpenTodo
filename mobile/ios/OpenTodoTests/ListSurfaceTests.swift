@@ -134,7 +134,7 @@ final class ListSurfaceTests: XCTestCase {
         s.received(try raw("today-seeded.json"))
         XCTAssertFalse(s.waiting)
         XCTAssertTrue(s.drawable)
-        XCTAssertEqual(s.received, 1)
+        XCTAssertEqual(s.views, 1)
         s.stop()
         XCTAssertEqual(sent().last?["kind"] as? String, "unsubscribe")
         // A locked view is not drawn.
