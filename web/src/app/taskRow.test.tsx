@@ -1157,3 +1157,35 @@ describe('title width (task-list-width)', () => {
     }
   })
 })
+
+describe('vertical alignment with the completion circle (issue 2684)', () => {
+  it('the completion circle and its sibling 20 px slots sit flush with the title line without top-margin offsets', async () => {
+    const r = await render(
+      <ul>
+        <TaskRow
+          task={task({ title: 'Pick paint colours', due: { date: '2026-11-04', time: '09:00' } })}
+          selected={false}
+          showProject={false}
+          timeColumn
+          hasChildren
+          onToggleCollapse={() => {}}
+          onToggle={() => {}}
+          onOpen={() => {}}
+          onExpand={() => {}}
+          onGripDown={() => {}}
+          onGripClick={() => {}}
+          onTick={() => {}}
+        />
+      </ul>,
+    )
+    const slots = ['[data-leading-slot]', '[data-row-controls]', '[data-row-time]', '[data-row-trailing]', '[data-row-expand]', '[data-row-grip]']
+    for (const sel of slots) {
+      const el = r.container.querySelector<HTMLElement>(sel)!
+      expect(el, sel).not.toBeNull()
+      expect(el.className, sel).toContain('h-5')
+      expect(el.className, sel).not.toMatch(/\bmt-(0\.5|px)\b/)
+    }
+    expect(r.container.querySelector('[data-row-title]')!.className).toContain('text-body')
+    await r.unmount()
+  })
+})

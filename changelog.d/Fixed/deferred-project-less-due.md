@@ -1,0 +1,1 @@
+- **A task without a project that starts and is done on a later day is listed.** Upcoming lists it under its do-on date; before, it was in no list until that day ([#2731](https://github.com/OpenTodoApp/OpenTodo/issues/2731)).

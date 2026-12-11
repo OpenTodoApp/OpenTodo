@@ -626,8 +626,9 @@ const shots = [
   // Billable tasks (billable-tasks): Billing on with three snippets, then a task made billable with its
   // billing text and a suggestion open under it. Billing and the snippets sync, so the scene puts them back.
   { name: 'billing', server: D, async run(p) {
-    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor())
-    if ((await p.locator('#billing-switch').getAttribute('aria-checked')) !== 'true') await p.locator('#billing-switch').click()
+    const billing = p.locator('[data-billing-switch] [role="switch"]')
+    await go(p, demoBase, '/settings/features', () => billing.waitFor())
+    if ((await billing.getAttribute('aria-checked')) !== 'true') await billing.click()
     await p.locator('[data-billing-snippets]').fill('Site visit and measurements\nQuote comparison\nCall with the contractor')
     await p.locator('[data-billing-snippets]').blur(); await settle(p, 400)
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
@@ -960,7 +961,8 @@ const shots = [
   { name: 'plan', server: D, async run(p) { await go(p, demoBase, '/plan', () => p.locator('[data-plan-grid]').waitFor()); await settle(p, 300) } },
   { name: 'comments', server: D, card: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
-    await scrollPanelTo(p, detail(p).getByRole('region', { name: 'Comments, activity, history and time' }), 8)
+    // Comments and changes are one timeline under the task (task-panel-timeline).
+    await scrollPanelTo(p, detail(p).locator('[data-timeline]'), 8)
   } },
   { name: 'notifications', card: true, server: D, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
@@ -977,13 +979,13 @@ const shots = [
   } },
   { name: 'history', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Pick paint colours')
-    // History is a tab of the panel (task-detail-redesign); expand the newest version.
-    const hist = detail(p).getByRole('tab', { name: 'History' }); await hist.scrollIntoViewIfNeeded(); await hist.click(); await settle(p, 1200)
-    await detail(p).getByRole('list', { name: 'Versions' }).getByRole('button', { expanded: false }).first().click().catch(() => {}); await settle(p, 400)
-    await scrollPanelTo(p, hist, 8)
-    const b = await detail(p).boundingBox()
-    return { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 470) }
-  } },
+    // Version history is a dialog from the task's ⋯ menu (task-panel-timeline D4); expand the newest version.
+    await detail(p).getByRole('button', { name: 'Task actions' }).click(); await p.getByRole('menuitem', { name: /^Version history/ }).click()
+    const d = p.locator('[data-task-dialog="history"]'); await d.waitFor(); await settle(p, 1200)
+    await d.getByRole('list', { name: 'Versions' }).getByRole('button', { expanded: false }).first().click().catch(() => {}); await settle(p, 400)
+    const b = await d.boundingBox()
+    return { x: b.x, y: b.y, width: b.width, height: b.height }
+  }, async after(p) { await p.keyboard.press('Escape') } },
   // The time-zone popover of a timed due (task-detail-redesign 5.4).
   { name: 'time-zone', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
@@ -1045,7 +1047,7 @@ const shots = [
     await d.getByRole('textbox').first().fill('chen@example.com').catch(() => {}); await settle(p, 500)
     return clipOf(p, d, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
-  { name: 'settings', server: P, card: true, async run(p) { await go(p, plainBase, '/settings', () => p.getByRole('heading', { name: 'Account', level: 1 }).waitFor()) } },
+  { name: 'settings', server: P, card: true, async run(p) { await go(p, plainBase, '/settings', () => p.getByRole('heading', { name: 'Settings', level: 1 }).waitFor()) } },
   { name: 'settings-security', card: true, server: P, async run(p) {
     await go(p, plainBase, '/settings/account/security', () => p.getByRole('heading', { name: 'Security', level: 1 }).waitFor())
     const h = p.getByRole('heading', { level: 2, name: 'Two-factor authentication' }); await h.waitFor()
@@ -1063,7 +1065,7 @@ const shots = [
   // The built-in catalogue (theme-catalogue): Solarized Light chosen, the Light and Dark lists and the offer of Solarized Dark at night.
   { name: 'theme-catalogue', server: P, async run(p) {
     await p.setViewportSize({ width: DESKTOP.width, height: 1300 })
-    await go(p, plainBase, '/settings/appearance/theme', () => p.locator('[data-theme-card="nord"]').waitFor())
+    await go(p, plainBase, '/settings/appearance/theme', () => p.locator('[data-theme-card="solarized-light"]').waitFor())
     await p.locator('[data-theme-card="solarized-light"]').click(); await p.locator('[data-theme-offer]').waitFor(); await settle(p, 600)
     return clipOf(p, p.locator('#appearance-themes'), 16)
   }, async after(p) { await p.locator('[data-theme-card="opentodo-light"]').click(); await settle(p, 600) } },
@@ -1088,6 +1090,21 @@ const shots = [
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 240 }
+  } },
+  // Settings → Features (settings-features-section): the Planning group, each row with its icon, line, Learn more and switch.
+  { name: 'settings-features', server: P, async run(p) {
+    await go(p, plainBase, '/settings/features', () => p.getByRole('heading', { name: 'Features', level: 1 }).waitFor())
+    const h = p.getByRole('heading', { level: 2, name: 'Planning' }); await h.waitFor()
+    await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
+    const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
+    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 400 }
+  } },
+  // The AI overview (ai-settings-clarity): the three ways to use AI, each with its line and state, then routines and memory.
+  { name: 'settings-ai', server: P, async run(p) {
+    await go(p, plainBase, '/settings/ai', () => p.locator('[data-settings-overview-list="ai"] [data-settings-status]').first().waitFor())
+    await settle(p, 400)
+    const main = await p.locator('main').boundingBox()
+    return { x: main.x, y: main.y, width: main.width, height: 460 }
   } },
   // Default reminders (default-reminders D8): 30 minutes before a time, 1 day before a date.
   { name: 'settings-default-reminders', server: P, async run(p) {
@@ -1138,7 +1155,7 @@ const shots = [
   } },
   { name: 'members', server: P, async run(p) {
     await go(p, plainBase, '/settings/people/users', () => p.getByRole('heading', { name: 'Users and invitations', level: 1 }).waitFor())
-    const h = p.getByRole('heading', { level: 2, name: 'Members' }); await h.waitFor()
+    const h = p.getByRole('heading', { level: 2, name: 'Users' }); await h.waitFor()
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 380 }
@@ -1257,8 +1274,8 @@ const shots = [
     if (++groceryShots === 2) await groceries(ctx, true)
   } },
   { name: 'assistant-settings', server: 'assistant', async run(p) {
-    await go(p, assistantBase, '/settings/integrations/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
-    const h = p.locator('#assistant-settings-heading'); await h.waitFor(); await p.locator('[data-assistant-owner]').waitFor()
+    await go(p, assistantBase, '/settings/ai/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
+    const h = p.getByRole('heading', { level: 2, name: 'For everyone on this server' }); await h.waitFor(); await p.locator('[data-assistant-owner]').waitFor()
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 560 }
@@ -1272,7 +1289,7 @@ const shots = [
   }, async after(p) { await p.keyboard.press('Escape') } },
   // The owner's switch for the on-device assistant of encrypted accounts (assistant-on-device), not saved.
   { name: 'assistant-device-owner', server: 'assistant', async run(p) {
-    await go(p, assistantBase, '/settings/integrations/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
+    await go(p, assistantBase, '/settings/ai/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
     await p.locator('[data-assistant-owner]').getByRole('button', { name: 'Configure' }).click()
     const group = p.locator('[data-assistant-group="device"]'); await group.waitFor()
     await group.getByLabel('Let encrypted accounts use the assistant from their own device').check()
@@ -1285,8 +1302,8 @@ const shots = [
   } },
   // The assistant card's Memory (assistant-memory): three facts added there, cleared after each shot.
   { name: 'assistant-memory', server: 'assistant', async run(p) {
-    await go(p, assistantBase, '/settings/integrations/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
-    const group = p.locator('[data-assistant-card-group="assistant-memory"]'); await group.waitFor(); await settle(p, 1500)
+    await go(p, assistantBase, '/settings/ai/routines', () => p.getByRole('heading', { name: 'Routines and memory', level: 1 }).waitFor())
+    const group = p.locator('[data-testid="assistant-memory-section"]'); await group.waitFor(); await settle(p, 1500)
     if (await group.locator('[data-memory-text]').count()) await clearMemory(p)
     for (const text of ['Works Monday to Thursday', 'Mornings are for deep work; meetings after 14:00', 'Anna is my manager']) {
       await group.locator('[data-memory-add]').click()

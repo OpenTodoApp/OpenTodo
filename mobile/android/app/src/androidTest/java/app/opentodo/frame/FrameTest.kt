@@ -178,6 +178,29 @@ class FrameTest {
         second.close()
     }
 
+    /** native-lists-polish 3.1: the launch's picture never stays over a page that went to another screen (OnePlus 6). */
+    @Test fun aColdStartPictureGoesWhenThePageMovesOn() {
+        val (first, web) = open()
+        web.navigated("/today", 0, "replace")
+        web.event("ready", "null")
+        Thread.sleep(1_000)
+        first.moveToState(Lifecycle.State.CREATED)
+        waitUntil("the list kept") { coldFile.exists() }
+        first.close()
+
+        server.rootPage = FrameTestPage.WAITING
+        val second = ActivityScenario.launch(MainActivity::class.java)
+        val f = frame(second)
+        assertTrue("the picture is over the page", f.coldShowing)
+        var found: WebView? = null
+        waitUntil("the web view") { second.onActivity { found = it.findViewById(R.id.web) }; found != null }
+        found!!.waitForJs("typeof window.__send", "\"function\"")
+        // No `ready` yet, but the page is on the Inbox: Today's picture would show the wrong screen.
+        found!!.navigated("/", 0, "replace")
+        waitUntil("the picture gone") { !f.coldShowing }
+        second.close()
+    }
+
     /**
      * native-lists-android 2.4: a route the page says is a list shows its native list; back on a
      * list shown before, its last view draws at once; a board (not a list) shows the page; a cold
@@ -232,6 +255,57 @@ class FrameTest {
         Thread.sleep(1_000)
         assertFalse("no picture of a screen the launch does not open", coldFile.exists())
         scenario.close()
+    }
+
+    /**
+     * native-quick-add 2.2: the add button opens the native sheet where it adds a task (the
+     * page's `addTask`), and the web app's own elsewhere; the Inbox hold goes to the Inbox with
+     * the sheet over it; Back closes it; a locked account gives way to the web sheet.
+     */
+    @Test fun theAddButtonOpensTheNativeSheetWhereItAddsATask() {
+        server.rootPage = FrameTestPage.withQuickAdd(org.json.JSONObject(org.json.JSONObject(javaClass.classLoader!!.getResource("fixtures/quick-add-plain.json")!!.readText()).getString("data")).toString())
+        val (scenario, web) = open()
+        val f = frame(scenario)
+        web.navigated("/", 0, "replace")
+        // Notes: the add button adds a note, in the web app.
+        web.event("chrome", """{"shown":true,"minimised":false,"add":true,"addTask":false}""")
+        waitUntil("the bar shown") { f.ui.shown }
+        scenario.onActivity { f.add() }
+        web.waitForJs("window.__got.indexOf('intent:open-quick-add') >= 0", "true")
+        assertFalse(f.quickAdd.shown)
+
+        web.event("chrome", """{"shown":true,"minimised":false,"add":true,"addTask":true}""")
+        Thread.sleep(300)
+        scenario.onActivity { f.add() }
+        waitUntil("the native sheet") { f.quickAdd.shown && f.quickAdd.preview != null }
+        assertFalse("the bar hides under the sheet", f.ui.shown)
+        var closed = false
+        scenario.onActivity { closed = f.closeSheet() }
+        assertTrue(closed)
+        assertFalse(f.quickAdd.shown)
+        waitUntil("the bar back") { f.ui.shown }
+
+        // The Inbox hold: to the Inbox (no hold for the web app), with the sheet over it.
+        scenario.onActivity { f.hold(app.opentodo.contract.ShellTab.INBOX) }
+        waitUntil("the sheet over the Inbox") { f.quickAdd.shown }
+        assertEquals("/", f.quickAdd.route)
+        web.waitForJs("window.__got.indexOf('intent:tab') >= 0", "true")
+        scenario.onActivity { f.closeSheet() }
+        scenario.close()
+    }
+
+    /** native-quick-add D5: a locked account's add opens the web sheet, which shows the lock. */
+    @Test fun aLockedAccountsAddOpensTheWebSheet() {
+        val preview = org.json.JSONObject(org.json.JSONObject(javaClass.classLoader!!.getResource("fixtures/quick-add-plain.json")!!.readText()).getString("data")).put("locked", true).toString()
+        server.rootPage = FrameTestPage.withQuickAdd(preview)
+        val (locked, lockedWeb) = open()
+        val g = frame(locked)
+        lockedWeb.event("chrome", """{"shown":true,"minimised":false,"add":true,"addTask":true}""")
+        Thread.sleep(300)
+        locked.onActivity { g.add() }
+        lockedWeb.waitForJs("window.__got.indexOf('intent:open-quick-add') >= 0", "true")
+        assertFalse(g.quickAdd.shown)
+        locked.close()
     }
 
     /** An encrypted account may start locked: its lists leave no picture. */

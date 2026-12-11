@@ -87,6 +87,7 @@ export const lv: Vocabulary = {
   weekOnWords: [],
   dottedIntervalCounts: true,
   bareWeekdaysAfterWeeks: true,
+  monthDayAfter: ['datumā', 'datumu'],
   repeatWords: ['un atkārtot', 'atkārtot', 'un tad', 'un'],
   startWords: ['sākot no', 'sākot ar', 'no'],
   monthTextBefore: ['no', 'kopš', 'par'],

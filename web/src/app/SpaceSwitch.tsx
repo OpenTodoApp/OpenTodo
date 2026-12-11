@@ -9,16 +9,17 @@ import { navigate } from './router'
 import { openStartView } from './startView'
 
 /** Each space's icon (habits-space D2). */
-export const SPACE_ICON: Record<Space, IconName> = { tasks: 'list-checks', notes: 'notebook-pen', habits: 'leaf' }
+export const SPACE_ICON: Record<Space, IconName> = { tasks: 'list-checks', notes: 'notebook-pen', habits: 'leaf', goals: 'flag' }
 
-const spaceLabel = (s: Space) => s === 'notes' ? t('Notes') : s === 'habits' ? t('Habits') : t('Tasks')
+const spaceLabel = (s: Space) => s === 'notes' ? t('Notes') : s === 'habits' ? t('Habits') : s === 'goals' ? t('Goals') : t('Tasks')
 
-/** Shows `space` and opens its home: the start view for Tasks, the Notes page for Notes, the Habits screen for Habits. */
+/** Shows `space` and opens its home: the start view for Tasks, the Notes page for Notes, the Habits screen for Habits, the Goals screen for Goals. */
 export function chooseSpace(space: Space, shown: Space): void {
   if (space === shown) return
   setSpace(space)
   if (space === 'notes') navigate({ view: 'notes' })
   else if (space === 'habits') navigate({ view: 'habits' })
+  else if (space === 'goals') navigate({ view: 'goals' })
   else void openStartView()
 }
 

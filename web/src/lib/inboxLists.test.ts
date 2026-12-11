@@ -66,8 +66,10 @@ describe('Deferred tasks (start-dates)', () => {
     expect(inLater(t, TODAY)).toBe(true)
   })
 
-  it('a deferred task without a project but with a due date keeps today\'s rule (not in Upcoming while deferred)', () => {
-    expect(upcomingList([task({ due: { date: '2026-10-24' }, start: '2026-10-21' })], TODAY)).toEqual([])
+  it('a deferred task without a project and with a future due date is listed in Upcoming under its due date', () => {
+    const t = task({ title: 'Future due', due: { date: '2026-10-24' }, start: '2026-10-21' })
+    const groups = groupUpcoming(upcomingList([t], TODAY), TODAY)
+    expect(groups.map((g) => [g.date, g.tasks.map((x) => x.title)])).toEqual([['2026-10-24', ['Future due']]])
   })
 
   it('a deferred task in a project stays out of Upcoming (its project keeps the Later group)', () => {

@@ -30,7 +30,7 @@ export function checkStateOf(series: Task, rows: readonly Task[], today: string,
   if (day && (day.state === 'done' || day.state === 'tiny')) return 'kept'
   // A habit without a due date (made before habits-polish) checks in today, as completing it does;
   // an amount habit's button always adds to today (habit-targets D2).
-  return !series.due || series.due.date <= today || habitGoal(series) > 0 ? 'due' : 'later'
+  return !series.due || series.due.date <= today || habitGoal(series) > 0 || habitTarget(series) ? 'due' : 'later'
 }
 
 const LONG_PRESS_MS = 500

@@ -257,6 +257,25 @@ class BridgeFixtureTest {
         }
     }
 
+    /**
+     * android-back-opens-sidebar: the visible app lists `root-back` and runs the fixture's script on
+     * Back at its first screen; it stays only on the page's "true", and waits as long as the fixture says.
+     */
+    @Test fun rootBackFollowsTheFixture() {
+        val f = fixture("root-back.json")
+        assertEquals(f.getString("script"), Bridge.ROOT_BACK_SCRIPT)
+        assertEquals(f.getLong("waitMs"), Bridge.ROOT_BACK_WAIT_MS)
+        val visible = Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 36, biometric = false)
+        assertTrue(visible.toString(), visible.contains(f.getString("capability")))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 36, biometric = false).contains(f.getString("capability")))
+        val answers = f.getJSONObject("answers")
+        assertTrue(Bridge.rootBackHandled(answers.getString("handled")))
+        for (k in listOf("declined", "withoutCapability", "nothingListens")) assertFalse(k, Bridge.rootBackHandled(answers.getString(k)))
+        // No answer (a page that never replied) and an empty one leave the app as before.
+        assertFalse(Bridge.rootBackHandled(null))
+        assertFalse(Bridge.rootBackHandled("null"))
+    }
+
     /** shell-repairs D5: every kind the web app hands haptic has its feedback; an unknown one has none. */
     @Test fun haptics() {
         val f = fixture("haptics.json")

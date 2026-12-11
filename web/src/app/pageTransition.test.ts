@@ -66,6 +66,25 @@ describe('showing a route change', () => {
     await vi.waitFor(() => expect(document.documentElement.dataset.nav).toBeUndefined())
   })
 
+  it('from 1024 px a change inside Settings applies at once; entering and leaving still slide (settings-wide-navigation D2)', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(min-width: 64rem)', media: q }))
+    const apply = vi.fn()
+    showRouteChange(apply, '/settings', '/settings/account', false)
+    showRouteChange(apply, '/settings/account', '/settings/account/security', false)
+    showRouteChange(apply, '/settings/account/security', '/settings', false)
+    showRouteChange(apply, '/settings/appearance', '/settings/account', true)
+    expect(apply).toHaveBeenCalledTimes(4)
+    expect(calls).toEqual([])
+    showRouteChange(apply, '/today', '/settings/account', false)
+    expect(calls).toEqual(['forward'])
+  })
+
+  it('below 1024 px each Settings level slides as a deeper page', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q }))
+    showRouteChange(() => {}, '/settings', '/settings/notifications', false)
+    expect(calls).toEqual(['forward'])
+  })
+
   it('a change between list views applies at once, with no view transition', () => {
     const apply = vi.fn()
     showRouteChange(apply, '/inbox', '/today', false)

@@ -75,6 +75,9 @@ type Caller struct {
 	UserAllowsWrites  bool
 	// Encrypted is true for an account with end-to-end encryption.
 	Encrypted bool
+	// IsAgentAccount is true when the authenticated user is a dedicated
+	// non-interactive agent account (OpenSpec change agent-accounts).
+	IsAgentAccount bool
 	// Relay reaches the account's opted-in devices (mcp-device-relay); nil when
 	// the account has none or the transport does not relay.
 	Relay Relay
@@ -300,6 +303,20 @@ func lookupAll(name string, c Caller) (tool, Definition, bool) {
 // For an encrypted account every write tool is listed with its content
 // arguments described as ciphertext only (mcp-projects D3), so a client that
 // encrypts on the user's machine (`ot mcp --decrypt`) sees the same tools.
+// agentAccountAllowedWrites is the capability ceiling for dedicated agent
+// accounts (OpenSpec change agent-accounts, design D4): tasks and comments only.
+var agentAccountAllowedWrites = map[string]bool{
+	"create_tasks":   true,
+	"update_tasks":   true,
+	"complete_tasks": true,
+	"reopen_tasks":   true,
+	"move_tasks":     true,
+	"schedule_tasks": true,
+	"trash_tasks":    true,
+	"add_comment":    true,
+}
+
+// Definitions returns the tools offered to this caller.
 func (r *Registry) Definitions(c Caller) []Definition {
 	out := []Definition{}
 	for _, t := range registry {
@@ -307,7 +324,7 @@ func (r *Registry) Definitions(c Caller) []Definition {
 			continue
 		}
 		d := t.def(c)
-		if d.Kind == KindWrite && !c.CanWrite() {
+		if d.Kind == KindWrite && (!c.CanWrite() || (c.IsAgentAccount && !agentAccountAllowedWrites[d.Name])) {
 			continue
 		}
 		if c.Encrypted && !c.relayed() && d.Kind == KindWrite {
@@ -400,6 +417,13 @@ func (r *Registry) Call(ctx context.Context, c Caller, name string, rawArgs json
 		p.Result["_notice"] = Notice
 		return p.Result, nil
 	}
+	if c.IsAgentAccount && !agentAccountAllowedWrites[name] {
+		err := toolErr("forbidden", "agent accounts can only write tasks and comments")
+		if c.Scope == ScopeAgent {
+			r.record(ctx, c, name, 0, err)
+		}
+		return nil, err
+	}
 	count := 0
 	res, err := r.write(ctx, c, name, rawArgs, &count)
 	if c.Scope == ScopeAgent {
@@ -474,9 +498,9 @@ func (r *Registry) execute(ctx context.Context, c Caller, p Plan, count *int) (m
 func denialMessage(code string) string {
 	switch code {
 	case DeniedByOwner:
-		return "the server owner has not allowed AI assistants to make changes (Settings → Integrations → AI assistants)"
+		return "the server owner has not allowed AI apps and agents to change tasks (Settings → AI → AI apps)"
 	case DeniedByUser:
-		return "the user has not switched on \"Allow AI assistants to make changes\" (Settings → Integrations → AI assistants)"
+		return "the user has not switched on \"Let AI apps and agents change my tasks\" (Settings → AI → AI apps)"
 	}
 	return "write tools need an API token created for an assistant that can make changes (scope agent); this token can only read"
 }

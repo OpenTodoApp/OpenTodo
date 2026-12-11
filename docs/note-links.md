@@ -4,7 +4,7 @@ summary: Type [[ in a note to link to a note, task or project, see what links to
 audience: user
 section: Guides
 specs: [note-links, rich-text-editing, standalone-notes]
-screens: []
+screens: [features/unlinked-mentions#unlinked-mentions]
 order: 16
 ---
 # Link notes, tasks and projects

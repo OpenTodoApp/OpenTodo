@@ -3,7 +3,7 @@ import { toVersions } from '../../lib/historyVersions'
 import type { ChangeSet, Label } from '../../lib/types'
 import { HistoryView, type HistoryViewProps } from './HistoryTab'
 
-// History tab of the task panel (OpenSpec change task-detail-redesign, D7):
+// Version history, the dialog from the task's menu (OpenSpec change task-detail-redesign, D7; task-panel-timeline D4):
 // collapsed and expanded versions, a lost change and the offline state. Dates are
 // in 2025 and "now" is fixed, so the rendering never depends on today.
 const meta: Meta = { title: 'Task/History' }

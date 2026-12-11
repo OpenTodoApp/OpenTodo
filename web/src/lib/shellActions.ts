@@ -20,6 +20,7 @@ import { lineageRows } from './lineageRows'
 import { pauseSession, resumeSession } from './focus/session'
 import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
+import type { Span } from './nlp'
 import { has } from './shell'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
@@ -178,7 +179,7 @@ export async function applyFocusAction(action: FocusAction, now?: number): Promi
   else await resumeSession(now)
 }
 
-let pendingAdd: string | null = null
+let pendingAdd: { text: string; dismissed: readonly Span[] } | null = null
 let applied = 0
 let failed = 0
 let stopped = false
@@ -214,11 +215,16 @@ export function notificationAddsSaved(): readonly string[] {
   return added
 }
 
-/** Text the quick-add widget asked to prefill; read once by the quick-add sheet. */
-export function takeQuickAddPrefill(): string | null {
-  const text = pendingAdd
+/** Text for the next quick-add sheet: a native sheet's More options (native-quick-add D3). */
+export function setQuickAddPrefill(text: string, dismissed: readonly Span[] = []): void {
+  pendingAdd = { text, dismissed }
+}
+
+/** The line, and the parts of it kept as words, for the next quick-add sheet; read once. */
+export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] } | null {
+  const draft = pendingAdd
   pendingAdd = null
-  return text
+  return draft
 }
 
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
@@ -261,7 +267,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
     }
   }
   else {
-    pendingAdd = action.text
+    pendingAdd = { text: action.text, dismissed: [] }
     if (!openQuickAdd()) pendingAdd = null
   }
   return action

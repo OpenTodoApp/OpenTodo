@@ -4,7 +4,7 @@ summary: "A calm place for habits: a row each with the last seven days, cards in
 audience: user
 section: Guides
 specs: [habits]
-screens: [habits]
+screens: [habits, features/habits]
 order: 51
 ---
 # Habits
@@ -15,7 +15,7 @@ A habit is a repeating task you want to keep, such as reading every evening. Hab
 
 ## Turn Habits on or off
 
-**Settings → Account → How you work → Habits** turns habits on or off for your account, on every device. Until you choose, **Track as a habit** under a task's repeat rule also turns them on.
+**Settings → Features → Habits** turns habits on or off for your account, on every device. Until you choose, **Track as a habit** under a task's repeat rule also turns them on.
 
 **Off means off**: no Habits screen, cards in Today or habit control anywhere, and habits show as plain repeating tasks. Nothing is deleted, and completing a habit still records the day.
 
@@ -52,6 +52,6 @@ A day's note is an ordinary task note: formatted, [linked](note-links.md), searc
 
 ## Start a habit
 
-**New habit**, **Make it a habit** (in a task's menu) and **Edit** (on a habit's page) open one form: the title, how often (any rule as under **Repeat**), the tiny version, **After** (the routine it follows), the part of the day, **Remind me** (up to six times a day with **Another time**; a reminder's **Done** checks in) and the colour. A task without a rule gets `every day`; one repeating after completion asks for a calendar rule. **Make habits** turns a note's check-list lines into habits ([Notes to tasks](notes-to-tasks.md)).
+**New habit**, **Make it a habit** (in a task's menu) and **Edit** (on a habit's page) open one side panel: the title, how often (any rule as under **Repeat**), the tiny version, the routine trigger, the part of the day, **Remind me** (up to six times a day; a reminder's **Done** checks in) and the colour. A task without a rule gets `every day`; one repeating after completion asks for a calendar rule. **Make habits** turns a note's check-list lines into habits ([Notes to tasks](notes-to-tasks.md)).
 
 More in [A habit's days](habit-days.md), [Targets and amounts](habit-targets.md) and [Habits on a phone](habits-phone.md).

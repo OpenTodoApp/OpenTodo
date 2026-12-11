@@ -1,4 +1,5 @@
 [
+  "a2a_disabled",
   "account_active",
   "account_deactivated",
   "account_locked",
@@ -93,6 +94,7 @@
   "maps_disabled",
   "maps_unavailable",
   "mcp_disabled",
+  "member_limit",
   "method_not_allowed",
   "mfa_already_enrolled",
   "mfa_challenge_invalid",

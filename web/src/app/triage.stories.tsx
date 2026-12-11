@@ -5,8 +5,8 @@ import { TriageView } from './TriageView'
 import { seedBase, seedInbox, withSeed } from './stories/fixtures'
 
 // Core screen: Process the Inbox (inbox-triage), one unplaced task at a time with its
-// placement choices (OpenSpec change ux-audit-three-widths task 5.1; the inventory
-// marks it weekly).
+// placement choices in groups and its open subtasks (triage-decision-groups; OpenSpec
+// change ux-audit-three-widths task 5.1; the inventory marks it weekly).
 const meta: Meta = { title: 'Screens/Process the Inbox' }
 export default meta
 
@@ -39,5 +39,17 @@ export const InboxZero: StoryObj = {
 /** A full Inbox, as the audit's seed has it. */
 export const FullInbox: StoryObj = {
   ...withSeed(seedInbox),
+  render: () => <Column><TriageView /></Column>,
+}
+
+/** A task with open subtasks: the card lists the first five, then "and 2 more" (triage-decision-groups D3). */
+export const WithSubtasks: StoryObj = {
+  ...withSeed(async () => {
+    await seedBase()
+    const parent = await createTask({ title: 'Move to the new flat', description: 'Keys on the 1st. Mara helps on Saturday.' })
+    for (const title of ['Book the van', 'Pack the kitchen', 'Change the address at the bank', 'Cancel the internet contract', 'Measure the bedroom', 'Order curtains', 'Give back the old keys']) {
+      await createTask({ title, parent_id: parent })
+    }
+  }),
   render: () => <Column><TriageView /></Column>,
 }

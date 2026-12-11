@@ -3,6 +3,7 @@
 // running through the same function as the button, key or menu item it stands for.
 // Object commands (project, saved view, label, section) are built from the menus'
 // own item lists, so the two cannot drift; a guard test checks it.
+import { openTaskDialog } from '../task-detail/taskDialogs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { logicalToday } from '../../lib/dates'
 import { createLabel } from '../../lib/labels'
@@ -302,6 +303,8 @@ export function commands(ctx: PaletteContext): Command[] {
     out.push({ id: 'task:open', label: t('Open {title}', { title }), icon: 'chevron-right', shortcut: keysOf('list.open'), run: () => list.open(tk.id) })
     // Show connections (notes-graph D3): while the task links with something.
     if (connectedNow('task', tk.id)) out.push(connectionsCommand('task', tk.id, title))
+    // Version history (task-panel-timeline D4): the task opens with the dialog over it, for viewers too.
+    out.push({ id: 'task:history', label: t('Version history of {title}', { title }), icon: 'history', keywords: 'history versions restore undo changes', run: () => openTaskDialog(tk.id, 'history') })
     out.push(...todayCommands(ctx, tk, title))
     if (writable) {
       out.push(
@@ -509,7 +512,7 @@ export function commands(ctx: PaletteContext): Command[] {
       run: () => navigate({ view: 'rules', describe: true }) })
   } else if (st && st.reason !== 'demo' && /describ/i.test(ctx.query)) {
     out.push({ id: 'routine:describe-setup', label: t('Set up the assistant to describe a routine'), icon: 'settings', keywords: 'routine describe draft ai assistant',
-      run: () => navigate({ view: 'settings', section: 'integrations', page: 'assistant' }) })
+      run: () => navigate({ view: 'settings', section: 'ai', page: 'assistant' }) })
   }
   if (ctx.query.trim()) {
     const q = ctx.query.trim()

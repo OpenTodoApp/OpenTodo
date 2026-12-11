@@ -6,7 +6,7 @@ import { db, useDatabase } from '../../lib/db'
 import { applyOps, resetDeviceId } from '../../lib/ops'
 import { timeSectorsOn } from '../../lib/sectorNames'
 import { click, render, waitFor } from '../../ui/test-utils'
-import { HowYouWorkSection } from './HowYouWorkSection'
+import { FeaturesSettings } from '../FeaturesSettings'
 
 let n = 0
 beforeEach(() => {
@@ -18,7 +18,7 @@ const control = () => document.querySelector<HTMLInputElement>('#time-sectors-sw
 
 describe('Time sectors switch', () => {
   it('is off by default and writes one op when turned on, and clears it when turned off', async () => {
-    const r = await render(<HowYouWorkSection />)
+    const r = await render(<FeaturesSettings />)
     await waitFor(() => !!control())
     expect(control()!.getAttribute('aria-checked') ?? String(control()!.checked)).toBe('false')
     await click(control()!)
@@ -32,7 +32,7 @@ describe('Time sectors switch', () => {
 
   it('reads an unknown value as off and keeps it', async () => {
     await applyOps([{ id: 'p1', entity: 'user_prefs', entityId: 'me', field: 'time_sectors', value: 'weekly', ts: 1, device: 'other' }])
-    const r = await render(<HowYouWorkSection />)
+    const r = await render(<FeaturesSettings />)
     await waitFor(() => !!control())
     expect(timeSectorsOn(await db.userPrefs.get('me'))).toBe(false)
     expect((await db.userPrefs.get('me'))?.time_sectors).toBe('weekly')

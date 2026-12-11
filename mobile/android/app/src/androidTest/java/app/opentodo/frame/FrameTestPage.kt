@@ -40,4 +40,10 @@ object FrameTestPage {
         "else if (m.kind === 'subscribe' && m.name === 'counts')",
         "else if (m.kind === 'subscribe' && m.name === 'list') { var r = m.args.route; window.__lists = window.__lists || {}; window.__lists[r] = (window.__lists[r] || 0) + 1; p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', seq: 0, data: (${org.json.JSONObject(lists.mapValues { org.json.JSONObject(it.value) })})[r] })) }\n            else if (m.kind === 'subscribe' && m.name === 'counts')",
     )
+
+    /** The page answering the `quick-add` view with [preview] (a fixture's data), for the native sheet (native-quick-add 2.2). */
+    fun withQuickAdd(preview: String) = PAGE.replace(
+        "else if (m.kind === 'subscribe' && m.name === 'counts')",
+        "else if (m.kind === 'query' && m.name === 'quick-add') p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', data: $preview }));\n            else if (m.kind === 'subscribe' && m.name === 'counts')",
+    )
 }

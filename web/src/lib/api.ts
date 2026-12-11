@@ -431,6 +431,29 @@ export const api = {
   /** The user's own "Allow AI assistants to make changes" switch. */
   getAgentAccess: () => request<AgentAccess>('GET', '/api/v1/me/agent-access'),
   setAgentAccess: (allowWrites: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_writes: allowWrites }),
+  listAgents: () => request<{ agents: import('./types').AgentAccount[] }>('GET', '/api/v1/agents'),
+  createAgent: (name: string) => request<import('./types').AgentAccount>('POST', '/api/v1/agents', { name }),
+  renameAgent: (id: string, name: string) => request<import('./types').AgentAccount>('PATCH', `/api/v1/agents/${encodeURIComponent(id)}`, { name }),
+  disableAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/disable`),
+  reactivateAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/reactivate`),
+  deleteAgent: (id: string) => request<void>('DELETE', `/api/v1/agents/${encodeURIComponent(id)}`),
+  /** The projects one of your agent accounts works in, with its role there (agent-accounts). */
+  listAgentProjects: (id: string) => request<{ projects: { id: string; role: ProjectRole }[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/projects`),
+  /** Adds one of your agent accounts, or a member of the workspace's directory, by id. */
+  addMemberById: (projectId: string, userId: string, role: ProjectRole) =>
+    request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/members`, { userId, role }),
+  listAgentTokens: (id: string) => request<{ tokens: ApiToken[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/tokens`),
+  createAgentToken: (id: string, name: string, workspaces?: string[]) =>
+    request<{ token: ApiToken; secret: string }>('POST', `/api/v1/agents/${encodeURIComponent(id)}/tokens`, workspaces ? { name, scope: 'agent', workspaces } : { name, scope: 'agent' }),
+  deleteAgentToken: (id: string, tokenId: string) => request<void>('DELETE', `/api/v1/agents/${encodeURIComponent(id)}/tokens/${encodeURIComponent(tokenId)}`),
+  /** The owner's A2A delegation switch (a2a-dispatch): off by default. */
+  getA2ASetting: () => request<{ enabled: boolean }>('GET', '/api/v1/settings/a2a'),
+  setA2ASetting: (enabled: boolean) => request<{ enabled: boolean }>('PUT', '/api/v1/settings/a2a', { enabled }),
+  /** An agent account's connection to a remote A2A agent; never its credential. */
+  getAgentA2A: (id: string) => request<import('./types').A2AConnection>('GET', `/api/v1/agents/${encodeURIComponent(id)}/a2a`),
+  putAgentA2A: (id: string, body: { card_url?: string; token?: string; enabled?: boolean }) =>
+    request<import('./types').A2AConnection>('PUT', `/api/v1/agents/${encodeURIComponent(id)}/a2a`, body),
+  deleteAgentA2A: (id: string) => request<void>('DELETE', `/api/v1/agents/${encodeURIComponent(id)}/a2a`),
   // Device relay for encrypted accounts' AI connectors (mcp-device-relay).
   relayDevices: () => request<{ devices: RelayDevice[] }>('GET', '/api/v1/relay/devices'),
   relayOptIn: (device: string, label: string) => request<void>('PUT', `/api/v1/relay/devices/${encodeURIComponent(device)}`, { label }),

@@ -16,6 +16,7 @@ import type { ShellListView } from '../../generated/bridge'
 import { resetPanel } from '../panel'
 import { TaskListView } from '../TaskListView'
 import type { ListRoute } from '../task-list/useListModel'
+import { toggleCollapsed } from '../task-list/collapsedRows'
 import { useListView, type LiveList } from './useListView'
 import { routePath } from '../router'
 
@@ -86,6 +87,22 @@ describe('the list view', () => {
     const row = view.sections.flatMap((s) => s.rows)[0]
     expect(row.actions.map((a) => a.id)).toContain('move')
     expect(row.actions.find((a) => a.id === 'move')!.task).toEqual({ action: 'sheet', ids: [row.id], sheet: 'move' })
+    // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
+    expect(view.primary).toEqual({ label: 'Process', icon: 'inbox', route: '/triage' })
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display'])
+  })
+
+  it('folds a parent’s subtasks where the web list folds them (native-lists-polish D2)', async () => {
+    const { work } = await seed()
+    const parentId = await createTask({ title: 'Pack the boxes', project_id: work }); step()
+    await createTask({ title: 'Draft the outline', project_id: work, parent_id: parentId }); step()
+    const view = await same({ view: 'project', id: work }, 'Draft the outline')
+    expect(view.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toEqual({ open: true, collapse: 'Collapse subtasks', expand: 'Expand subtasks' })
+    toggleCollapsed(parentId, true)
+    await waitFor(() => !titlesSent(live!.view!).includes('Draft the outline'), 'the subtask folded')
+    expect(groupsOnScreen()).not.toContain('Draft the outline')
+    expect(live!.view!.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toMatchObject({ open: false })
+    toggleCollapsed(parentId, false)
   })
 
   it('gives Upcoming its week, a day only where it has tasks', async () => {
@@ -109,6 +126,12 @@ describe('the list view', () => {
     // A project's own list does not name it on each row, as the phone list (3.2).
     expect(view.sections.flatMap((s) => s.rows).flatMap((r) => r.facts).some((f) => f.kind === 'project')).toBe(false)
     expect(view.sections.find((s) => s.title === 'Later')!.a11y).toMatch(/^Later, \d+ open tasks?$/)
+    // Its dot, its line, a section's add and the other layouts (native-lists-polish D3 to D5).
+    expect(view.mark).toBe(view.hue)
+    expect(view.subtitle).toBe('0% done')
+    expect(view.sections.find((s) => s.title === 'Later')!.add).toBe('Add a task to Later')
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'layout:board', 'layout:timeline', 'layout:calendar'])
+    expect(view.menu.find((a) => a.id === 'layout:board')!.task).toEqual({ action: 'layout', ids: [], layout: 'board', route: `/project/${work}` })
   })
 
   it('gives a label its colour and rows', async () => {

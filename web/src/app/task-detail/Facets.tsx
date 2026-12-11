@@ -1,5 +1,5 @@
-// The properties of the task panel as four facet lines (OpenSpec change
-// task-panel-facets): Where, When, How and Who, each a short sentence of parts in the
+// The properties of the task panel as facet lines (OpenSpec change
+// task-panel-facets): Where, When, How, Labels (task-panel-timeline D5) and Who, each a short sentence of parts in the
 // list row's words. A part opens its editor as a popover anchored to it (a bottom
 // sheet on phones) with Clear and Done; the When parts share one popover that shows
 // one segment at a time. The Add menu offers what is not set, grouped by facet.
@@ -44,6 +44,9 @@ import { assigneeWithUndo, sectionMoveWithUndo } from '../undoable'
 import { EnergyChoice } from './EnergyChoice'
 import { RequestStatusChoice } from '../desk/RequestStatusChoice'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
+import { useTaskTracked } from '../../lib/timeEntries'
+import { trackedText } from '../../lib/time'
+import { showTaskDialog } from './taskDialogs'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -89,6 +92,9 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
   const shownLocation = useShownLocation(task)
   // A desk request's status and requester (desk-forms D2), while the project is a desk.
   const request = m.project?.desk ? requestStatusOf(task) : null
+  // Tracked time joins How while Time tracking is on and the task has time or a running entry (task-panel-timeline D5).
+  const tracking = useFeature('time-tracking')
+  const tracked = useTaskTracked(task.id)
   const facets = facetsOf(task, {
     local: m.local,
     zoneCity: isZoned(task.due) ? zoneCity(task.due.tz) : null,
@@ -106,6 +112,7 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
     assigneeName: task.assignee_id ? m.assigneeName : null,
+    trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
     requestStatus: request ? requestStatusName(request) : null,
     requesterName: request ? requesterOf(task)?.name ?? null : null,
     revealed,
@@ -137,6 +144,8 @@ export function usePartEditor(m: PropertiesModel, task: Task) {
       if (origin?.url) { if (originLink(origin)) openOrigin(origin); else act(copyText(origin.url)) }
       return
     }
+    // Tracked time opens Time entries (task-panel-timeline D5).
+    if (id === 'tracked') { showTaskDialog(task.id, 'time'); return }
     // A second activation of the open part closes its editor (task-panel-polish "Popover triggers toggle").
     if (ed.editing === id) { close(); return }
     if (ed.editing) setEditing(ed.editing, false)
@@ -167,6 +176,7 @@ export function Facets(props: PropertiesProps) {
       {line('where', 'folder', t('Where'), facets.where)}
       {line('when', 'calendar-days', t('When'), facets.when)}
       {line('how', 'flag', t('How'), facets.how)}
+      {facets.labels.length > 0 && line('labels', 'tag', t('Labels'), facets.labels)}
       {facets.who.length > 0 && line('who', 'users', t('Who'), facets.who)}
       <RotationLine task={task} userId={userId} />
       <LocationPreview shown={shownLocation} />
@@ -267,7 +277,8 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
         <div className="space-y-2">
           <ComboboxPanel<Task> label={t('Blocked by')} placeholder={t('Find a task this one waits for…')} source={m.blockerItems}
             getKey={(tk) => tk.id} getLabel={(tk) => tk.title || t('Untitled')} getPath={(tk) => [m.projectName(tk)]} multiple selected={task.blocked_by ?? []}
-            rankContext="task.blocked-by" emptyText={t('No open task can block this one.')} onPick={(tk) => m.toggleBlocker(tk.id)} onClose={onClose} />
+            rankContext="task.blocked-by" emptyText={t('No open task can block this one.')}
+            onPick={(tk) => m.toggleBlocker(tk.id)} onCreate={(title) => m.createBlocker(title)} onClose={onClose} />
           {m.blockError && <ErrorText>{m.blockError}</ErrorText>}
         </div>
       ))

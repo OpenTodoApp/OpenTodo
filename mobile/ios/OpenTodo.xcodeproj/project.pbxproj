@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00A3FD58CA4C5438D3E9F3FA /* NavStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9111997E4FB20D689F87FE /* NavStack.swift */; };
+		FFFF500E67B1EB2E6C708D9C /* TabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5C022A75A897F676A653FC /* TabBar.swift */; };
+		A38048A53D36321380C5E703 /* ColdStart.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4BFBEDA0DD53D0FCA39478B /* ColdStart.swift */; };
+		CF5814B78169D9914A6E1978 /* FrameController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99D0D989C11FA09AD97892F8 /* FrameController.swift */; };
+		326E1543EB17B15343A2914D /* FrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD356C468BAD1190D425FCE4 /* FrameTests.swift */; };
 		49C5A917D3593FA1567CAE50 /* Gestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0696C0AED7C782FC4A6D028D /* Gestures.swift */; };
 		3D1A270823D5AA27710624A1 /* Chrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB6F3776B6E2E6247BC2ECA /* Chrome.swift */; };
 		0E8F12D3B47541EE9E3ED75A /* GesturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE15D157E6A78C5350F85F9 /* GesturesTests.swift */; };
@@ -156,6 +161,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		BC9111997E4FB20D689F87FE /* NavStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavStack.swift; sourceTree = "<group>"; };
+		0E5C022A75A897F676A653FC /* TabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBar.swift; sourceTree = "<group>"; };
+		D4BFBEDA0DD53D0FCA39478B /* ColdStart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColdStart.swift; sourceTree = "<group>"; };
+		99D0D989C11FA09AD97892F8 /* FrameController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameController.swift; sourceTree = "<group>"; };
+		FD356C468BAD1190D425FCE4 /* FrameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameTests.swift; sourceTree = "<group>"; };
 		0696C0AED7C782FC4A6D028D /* Gestures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gestures.swift; sourceTree = "<group>"; };
 		9FB6F3776B6E2E6247BC2ECA /* Chrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chrome.swift; sourceTree = "<group>"; };
 		2EE15D157E6A78C5350F85F9 /* GesturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GesturesTests.swift; sourceTree = "<group>"; };
@@ -257,6 +267,17 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		C835D5341A616B3D5F8B5DED /* Frame */ = {
+			isa = PBXGroup;
+			children = (
+				BC9111997E4FB20D689F87FE /* NavStack.swift */,
+				0E5C022A75A897F676A653FC /* TabBar.swift */,
+				D4BFBEDA0DD53D0FCA39478B /* ColdStart.swift */,
+				99D0D989C11FA09AD97892F8 /* FrameController.swift */,
+			);
+			path = Frame;
+			sourceTree = "<group>";
+		};
 		0D853DC363350F8517ABACA7 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
@@ -372,6 +393,7 @@
 			isa = PBXGroup;
 			children = (
 				2EE15D157E6A78C5350F85F9 /* GesturesTests.swift */,
+				FD356C468BAD1190D425FCE4 /* FrameTests.swift */,
 				334408058D64EB4927594152 /* TaskRowTests.swift */,
 				10DAF42BB02F48FBA377895F /* UndoTests.swift */,
 				DDF61B7647F88471D2647762 /* KitGalleryShots.swift */,
@@ -389,6 +411,7 @@
 		F9041DA2870BFC38D07B2544 /* OpenTodo */ = {
 			isa = PBXGroup;
 			children = (
+				C835D5341A616B3D5F8B5DED /* Frame */,
 				0ABFF91B09D1D1D9D7253CB0 /* Kit */,
 				A17137754F89B9DBC671232B /* Channel.swift */,
 				CFD246A16B3958BB2712D921 /* AppBoundDomains.swift */,
@@ -677,6 +700,10 @@
 				6349EC41A1F886AB0AE6C532 /* KitGallery.swift in Sources */,
 				059B8D7232216950B12A4586 /* PriorityCircle.swift in Sources */,
 				09E173E1B04B9D7F364A1B82 /* Kit.swift in Sources */,
+				00A3FD58CA4C5438D3E9F3FA /* NavStack.swift in Sources */,
+				FFFF500E67B1EB2E6C708D9C /* TabBar.swift in Sources */,
+				A38048A53D36321380C5E703 /* ColdStart.swift in Sources */,
+				CF5814B78169D9914A6E1978 /* FrameController.swift in Sources */,
 				C6697F5E98754A8ADD0BBBD2 /* Check.swift in Sources */,
 				08981F44657611545F910962 /* Theme.swift in Sources */,
 				150ECF7F419AC556E741EE3E /* ContractTheme.swift in Sources */,
@@ -756,6 +783,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0E8F12D3B47541EE9E3ED75A /* GesturesTests.swift in Sources */,
+				326E1543EB17B15343A2914D /* FrameTests.swift in Sources */,
 				08ED9359FCDA48C1026D9150 /* TaskRowTests.swift in Sources */,
 				D53AEA6F2406FE0EEC83BBC6 /* UndoTests.swift in Sources */,
 				7AC4BDFAD114D2C06C89D3D4 /* KitGalleryShots.swift in Sources */,
