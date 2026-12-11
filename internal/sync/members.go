@@ -26,6 +26,10 @@ var (
 	ErrNotFound = errors.New("not found")
 	// ErrForbidden: the caller's role does not allow the change.
 	ErrForbidden = errors.New("forbidden")
+	// ErrAuthorDeactivated: the ops' author is a deactivated account, whose data
+	// stays unchanged (user-administration "Deactivation"); a background writer
+	// acting for it (a routine, an import, a sync) writes nothing.
+	ErrAuthorDeactivated = errors.New("the account is deactivated")
 	// ErrOwnerMustTransfer: the owner tried to leave.
 	ErrOwnerMustTransfer = errors.New("the owner must transfer ownership before leaving")
 	// ErrInvalidMember: bad role, the caller themselves, or a transfer target that

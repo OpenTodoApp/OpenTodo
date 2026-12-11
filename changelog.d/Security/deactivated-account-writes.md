@@ -1,0 +1,1 @@
+- **Nothing writes in a deactivated account's name any more.** Its routines, shared ones included, kept running on other members' changes and on schedules, and could change tasks or send email as that person. Every server-side write in its name is now refused, so its data stays as it was until it is reactivated.
