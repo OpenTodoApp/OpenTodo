@@ -15,6 +15,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -246,6 +249,8 @@ private fun SheetDialog(onDismiss: () -> Unit, modifier: Modifier, dismissible: 
                 .widthIn(max = width.dp)
                 .fillMaxWidth()
                 .background(kit.color("surface"), RoundedCornerShape(Tokens.Radius.POPOVER.dp))
+                // A touch on the dialog is the dialog's, never the scrim's close behind it.
+                .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
                 .padding(top = 8.dp),
         ) {
             Box(Modifier.padding(horizontal = 16.dp)) { header() }
