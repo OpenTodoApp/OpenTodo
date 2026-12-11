@@ -10,5 +10,5 @@
 
 ## 3. Check
 
-- [ ] 3.1 `make android`; the iOS CI job; `npm test` in web/ for the shortcut event
+- [x] 3.1 `make android`; the iOS CI job; `npm test` in web/ for the shortcut event
 - [ ] 3.2 Device check rows on an iPad with a Magic Keyboard (shortcuts, overlay, pointer, split view, Stage Manager) and an Android tablet or foldable
