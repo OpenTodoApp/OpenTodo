@@ -125,6 +125,19 @@ class Bridge(
             }
         }
         WebViewCompat.addDocumentStartJavaScript(webView, script(BuildConfig.VERSION_NAME, capabilities(), BuildConfig.PLAY_BUILD, context.resources.configuration.fontScale), rules)
+        if (host != null) {
+            WebViewCompat.addDocumentStartJavaScript(
+                webView,
+                SyncDiagnostics.script(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    copyLabel = context.getString(R.string.sync_copy),
+                    copiedLabel = context.getString(R.string.sync_copied),
+                    retryLabel = context.getString(R.string.sync_retry),
+                    closeLabel = context.getString(R.string.sync_close),
+                ),
+                rules,
+            )
+        }
         return true
     }
 
@@ -165,6 +178,10 @@ class Bridge(
             // shell-reveal-on-paint D2: only the visible app has a launch screen to end.
             "painted" -> if (host != null) main.post { host.painted() }
             "textScaleApplied" -> if (host != null) main.post { host.textScaleApplied() }
+            "copyText" -> if (host != null) {
+                val text = args.optString(0, "")
+                main.post { SyncDiagnostics.copyToClipboard(context, text) }
+            }
             // shell-push D5: only the visible app may start the distributor's link screen (host).
             "pushSubscribe" -> args.optString(0).let { vapid -> main.post { Push.subscribe(context, host, vapid) { answer(it) } } }
             "pushState" -> answer(Push.stateJson(context))

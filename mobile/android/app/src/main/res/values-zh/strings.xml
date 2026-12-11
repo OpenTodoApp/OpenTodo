@@ -118,4 +118,8 @@
     <string name="widget_menu_refreshing">正在刷新小组件…</string>
     <string name="widget_menu_configure">小组件设置</string>
     <string name="widget_menu_open">在 OpenTodo 中打开</string>
+    <string name="sync_copy">复制</string>
+    <string name="sync_copied">已复制</string>
+    <string name="sync_retry">重试</string>
+    <string name="sync_close">关闭</string>
 </resources>
