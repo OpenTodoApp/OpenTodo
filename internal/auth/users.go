@@ -288,6 +288,8 @@ func (s *Service) Deactivate(ctx context.Context, actorID, targetID string) (*Ad
 			{"DELETE FROM api_tokens WHERE user_id IN (SELECT user_id FROM agent_accounts WHERE owner_id = ?)", []any{target.ID}},
 			// Signed-in apps too (app-sign-in); their access tokens went above.
 			{"DELETE FROM app_sign_in_grant WHERE user_id = ?", []any{target.ID}},
+			// And connected assistants (mcp-oauth), so a reactivation brings none back.
+			{"UPDATE mcp_oauth_grant SET revoked_at = ?, token_id = '' WHERE user_id = ? AND revoked_at = 0", []any{now, target.ID}},
 			// CalDAV app passwords are revoked too (OpenSpec `caldav`).
 			{"UPDATE app_passwords SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL", []any{now, target.ID}},
 			// Their calendar apps' push subscriptions go with them (caldav-push).
