@@ -5,6 +5,7 @@ import { ROUTE_FEATURES } from './screens'
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { resettable } from '../lib/moduleState'
 import { useHabitForm } from './habits/habitFormStore'
+import { useNoteComposer } from './notes/noteComposer'
 import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
 import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
@@ -143,12 +144,18 @@ const WaitingView = lazy(() => import('./method/MethodListView').then((m) => ({ 
 const FocusView = lazy(() => import('./focus/FocusView').then((m) => ({ default: m.FocusView })))
 // Notes (notes-overview D7): the page, its search and the note panel are one chunk, fetched on first visit.
 const NotesPage = lazy(() => import('./notes/NotesPage').then((m) => ({ default: m.NotesPage })))
+const ResurfaceView = lazy(() => import('./notes/ResurfaceView').then((m) => ({ default: m.ResurfaceView })))
 // The start guide (lean-chrome D5): its own chunk; it opens over the Inbox once per account, or from Settings.
 const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.FirstRunGuide })))
 // Habits (habits-home D9): the screen and the New habit form load on first use.
 const HabitsScreen = lazy(() => import('./habits/HabitsScreen'))
 const GoalsScreen = lazy(() => import('./goals/GoalsScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
+const NoteComposerDialog = lazy(() => import('./notes/NoteComposerDialog'))
+/** New note from anywhere (capture-to-note D1): the composer's dialog, loaded when first opened. */
+function NoteComposerHost() {
+  return useNoteComposer() ? <PanelBoundary><Suspense fallback={null}><NoteComposerDialog /></Suspense></PanelBoundary> : null
+}
 // Calendar, Settings and Import are not on the Inbox's first screen: each loads on first visit.
 const CalendarView = lazy(() => import('./CalendarView').then((m) => ({ default: m.CalendarView })))
 const SettingsView = lazy(() => import('./SettingsView').then((m) => ({ default: m.SettingsView })))
@@ -362,7 +369,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     'go.trash': go({ view: 'trash' }), 'go.triage': go({ view: 'triage' }), 'go.feed': go({ view: 'feed' }), 'go.ask': go({ view: 'ask' }), 'go.import': go({ view: 'import' }), 'go.help': go({ view: 'help' }),
     // Weekly review and Statistics (stats-and-review).
     'go.review': go({ view: 'review' }), 'go.stats': go({ view: 'stats' }), 'go.waiting': go({ view: 'waiting' }),
-    'go.focus': go({ view: 'focus' }), 'go.notes': go({ view: 'notes' }), 'go.close': go({ view: 'review', step: 'close' }),
+    'go.focus': go({ view: 'focus' }), 'go.notes': go({ view: 'notes' }), 'go.resurface': go({ view: 'notes', resurface: true }), 'go.close': go({ view: 'review', step: 'close' }),
     'go.habits': () => (habitsOn ? navigate({ view: 'habits' }) : false), 'go.dailyNote': () => (dailyOn && on('notes') ? navigate({ view: 'notes', day: logicalToday() }) : false),
     // `g /` (sidebar-groups): the sidebar's find field; the rail expands and the drawer opens first.
     'go.find': () => sidebarFind.request('open'),
@@ -398,8 +405,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     <div className="flex h-full bg-canvas px-safe">
       <SkipLink frame={frame} content={content} />
       {/* The sidebar column: a drawer below 768 px, a column from there, resizable and collapsible from 1024 px (app-shell); its colour, shared by the sticky group headers, is --sidebar-bg: the surface in the drawer, the canvas as a column (precision-tokens D1), where it sits beside the inset content surface without an edge (precision-shell D1). */}
-      {drawer.open && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
-      <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
+      {drawer.open && !framed.sidebar && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
+      {/* With the native tablet frame's sidebar the page leaves out its own (native-tablet-android D1). */}
+      {!framed.sidebar && <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
         style={{ '--sidebar-w': `${sidebar.collapsed ? SIDEBAR_COLLAPSED_REM : sidebar.width}rem` } as React.CSSProperties}
         className={`fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] max-md:[&_[data-sidebar-item]]:min-h-12 transform max-md:border-e max-md:border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] max-md:ps-safe transition-transform md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full max-md:rtl:translate-x-full'}`}
       >
@@ -407,9 +415,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
           <Sidebar route={route} user={user} onSearch={openPalette} onAddTask={palette.quickAdd} onShortcuts={() => setShowHelp(true)} onFeedback={() => { setSidebarOpen(false); openFeedback() }} onSignOut={onLogout} onAssistant={showLauncher(assistant) ? openAssistant : undefined} collapsed={sidebar.collapsed} />
         </div>
         {!sidebar.collapsed && <SidebarResizer width={sidebar.width} />}<SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" />
-      </aside>
+      </aside>}
       {/* From 768 px the page is one inset content surface on the canvas: 8 px from the window, the surface radius, one hairline (precision-shell D1). */}
-      <main ref={frame} className="flex min-w-0 flex-1 flex-col md:!pb-0 md:mt-[max(0.5rem,var(--safe-top))] md:mb-2 md:me-2 md:overflow-hidden md:rounded-surface md:border md:border-default md:bg-surface" data-app-frame data-phone-chrome={phoneChrome || undefined} inert={drawer.open || panelCoversPage || undefined}
+      <main ref={frame} className="flex min-w-0 flex-1 flex-col md:!pb-0 md:mt-[max(0.5rem,var(--safe-top))] md:mb-2 md:me-2 md:overflow-hidden md:rounded-surface md:border md:border-default md:bg-surface" data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
         <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} />
@@ -458,7 +466,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={<p className="px-4 py-6 text-body text-muted" role="status">{t('Loading statistics…')}</p>}><StatsView /></Suspense>
           ) : route.view === 'focus' ? (
             <Suspense fallback={null}><FocusView id={route.id} /></Suspense>
-          ) : route.view === 'notes' ? <Suspense fallback={null}><NotesPage id={route.id} day={route.day} /></Suspense> : route.view === 'triage' ? (
+          ) : route.view === 'notes' && route.resurface ? <Suspense fallback={null}><ResurfaceView /></Suspense> : route.view === 'notes' ? <Suspense fallback={null}><NotesPage id={route.id} day={route.day} /></Suspense> : route.view === 'triage' ? (
             <Suspense fallback={null}><TriageView /></Suspense>
           ) : route.view === 'feed' ? <Suspense fallback={SCREEN_LOADING}><FeedView /></Suspense> : route.view === 'workspace-activity' ? (
             <Suspense fallback={SCREEN_LOADING}><WorkspaceActivity id={route.id} /></Suspense>
@@ -500,6 +508,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {/* The start guide after it (first-run "Three-step first run"); never a row of the list. */}
       {!consentPending && <PanelBoundary><Suspense fallback={null}><FirstRunGuide user={user} /></Suspense></PanelBoundary>}
       {habitForm && <PanelBoundary><Suspense fallback={null}><HabitFormHost /></Suspense></PanelBoundary>}
+      <NoteComposerHost />
       {/* The g … spotlight (shortcut-spotlight): shown after a hesitation, never focused. */}
       <Spotlight />
       <ReminderToasts />

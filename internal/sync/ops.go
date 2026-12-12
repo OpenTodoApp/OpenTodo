@@ -336,6 +336,9 @@ var Schema = map[string]map[string]Field{
 		// A template (note-templates D1): the note is offered under From
 		// template… and New note copies it; otherwise a note like any other.
 		"template": {Kind: kBool, Default: `false`},
+		// When the note was shelved (notes-shelve D1), null while it is on the
+		// page: a shelved note leaves the lists and stays in search.
+		"shelved_at": {Kind: kNullableNumber, Default: `null`},
 		// A daily note's day, YYYY-MM-DD (daily-notes D1); "" for any other
 		// note. Set once at creation, only on the note whose id is the
 		// name-based id of its author and that day (NameID("daily-note",
@@ -996,6 +999,9 @@ var Schema = map[string]map[string]Field{
 		// to ("" for none) and their template: "" the built-in Daily, "none" no
 		// template, otherwise a template note's id (an unknown id reads as the
 		// built-in Daily and is kept).
+		// Resurface's notes per day (notes-resurface D6): 0 = off; clients read
+		// a non-integer or a value outside 0-20 as 5 and keep the stored value.
+		"notes_per_day":       {Kind: kNumber, Default: `5`},
 		"daily_notes":         {Kind: kBool, Default: `false`},
 		"daily_notes_project": {Kind: kString, Default: `""`}, "daily_notes_template": {Kind: kString, Default: `""`},
 		"app_link_schemes": {Kind: kString, Default: `""`, Content: true}, // app-links D1: schemes that open in other apps, a JSON array, read only on the person's devices
@@ -1102,6 +1108,19 @@ var Schema = map[string]map[string]Field{
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// resurface: when a note comes back in Resurface (OpenSpec change
+	// notes-resurface, design D1). One row per note the user has decided on,
+	// entityId = the note's id. Like review and project_prefs it resolves to the
+	// author's personal scope (the scope resolver's default branch), so it syncs
+	// to the user's own devices only, also for a note of a shared project.
+	// next_day is the logical day (YYYY-MM-DD) it is due again, step its place
+	// in the intervals 3, 7, 30, 90 days (0 to 3), seen_day the logical day of
+	// the latest decision. Dates and a count, never user-written content.
+	"resurface": {
+		"next_day": {Kind: kString, Default: `""`},
+		"step":     {Kind: kNumber, Default: `0`},
+		"seen_day": {Kind: kString, Default: `""`},
 	},
 	// review: when the user last finished a weekly review (OpenSpec change
 	// `stats-and-review`, design D4). One row with the entityId "me"; like

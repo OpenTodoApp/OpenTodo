@@ -263,6 +263,7 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'integrations/tokens': msg('Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.'),
   'server/backups': msg('Copies of the whole server, where they go, and how to restore one.'),
   'appearance/layout': msg('The sidebar you navigate with, and how a task opens.'),
+  'general/notes': msg('Daily notes, and the older notes Resurface brings back.'),
   'server/defaults': msg('What every account starts with: the map provider and what a click on a task does.'),
 }
 

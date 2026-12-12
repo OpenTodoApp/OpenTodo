@@ -1,6 +1,7 @@
 // Settings → General → Notes (OpenSpec change daily-notes, screen id
 // settings/notes): Daily notes on or off, the project new daily notes go to and
-// their template (the built-in Daily, none, or one of the user's templates).
+// their template (the built-in Daily, none, or one of the user's templates), and
+// Resurface's notes per day (notes-resurface D6).
 // Three synced user_prefs fields, written as one op each and applied at once,
 // offline included.
 import { useProjects, useUserPrefsRow } from '../lib/localData'
@@ -10,6 +11,7 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { t } from '../lib/i18n'
 import type { Note, Project, UserPrefs } from '../lib/types'
 import { USER_PREFS_ID } from '../lib/userPrefs'
+import { NOTES_PER_DAY_CHOICES, notesPerDay } from '../lib/resurface'
 import { Select, SettingRow, SettingsSection, Switch } from '../ui'
 import { act } from './actionError'
 import { ProjectPickerField } from './ProjectPickerField'
@@ -56,6 +58,27 @@ export function DailyNotesView({ prefs, projects, templates, onChange }: {
             } />
         </>
       )}
+    </SettingsSection>
+  )
+}
+
+/** Resurface's notes per day (notes-resurface D6): Off, 3, 5, 10 or 20; a stored value outside them shows as itself. */
+export function ResurfaceSection() {
+  const prefs = useUserPrefsRow()
+  return <ResurfaceView perDay={notesPerDay(prefs)} onChange={(n) => act(mutate('user_prefs', USER_PREFS_ID, { notes_per_day: n }))} />
+}
+
+export function ResurfaceView({ perDay, onChange }: { perDay: number; onChange: (n: number) => void }) {
+  const choices: number[] = [0, ...NOTES_PER_DAY_CHOICES]
+  if (!choices.includes(perDay)) choices.push(perDay)
+  return (
+    <SettingsSection {...cardCopy('resurface')} testId="resurface-settings">
+      <SettingRow htmlFor="notes-per-day" {...rowCopy('resurface', 'perDay')}
+        control={
+          <Select id="notes-per-day" className="sm:w-40" value={String(perDay)} data-notes-per-day onChange={(e) => onChange(Number(e.target.value))}>
+            {choices.sort((a, b) => a - b).map((n) => <option key={n} value={String(n)}>{n === 0 ? t('Off') : t('{n, plural, one {# note} other {# notes}}', { n })}</option>)}
+          </Select>
+        } />
     </SettingsSection>
   )
 }

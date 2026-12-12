@@ -15,6 +15,20 @@ type Source struct {
 
 type sourceRow struct {
 	ID string `json:"id"`
+	// Kind is a note's source (note, task or project): only standalone notes
+	// make a notes source (notes-assistant D1).
+	Kind string `json:"kind"`
+}
+
+// standalone keeps the rows that are standalone notes.
+func standalone(rows []sourceRow) []sourceRow {
+	out := []sourceRow{}
+	for _, r := range rows {
+		if r.Kind == "note" {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // SourceOf reads the source of a successful read tool's result, the JSON the
@@ -26,6 +40,8 @@ func SourceOf(tool, result string) (Source, bool) {
 		Overdue  []sourceRow `json:"overdue"`
 		DueToday []sourceRow `json:"due_today"`
 		Projects []sourceRow `json:"projects"`
+		Notes    []sourceRow `json:"notes"`
+		Note     *sourceRow  `json:"note"`
 	}
 	if json.Unmarshal([]byte(result), &r) != nil {
 		return Source{}, false
@@ -44,6 +60,13 @@ func SourceOf(tool, result string) (Source, bool) {
 		rows = append(append(rows, r.Overdue...), r.DueToday...)
 	case "list_projects":
 		of, rows = "projects", r.Projects
+	case "list_notes", "search_notes":
+		of, rows = "notes", standalone(r.Notes)
+	case "get_note":
+		if r.Note == nil {
+			return Source{}, false
+		}
+		of, rows = "notes", standalone([]sourceRow{*r.Note})
 	default:
 		return Source{}, false
 	}

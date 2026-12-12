@@ -29,13 +29,13 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (18 of 27) |
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
-| `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (15 of 29) |
+| `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
 | `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (9 of 29) |
 | `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (2 of 22) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | In progress (18 of 21) |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
 | `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | Shipped in 1.17 |
-| `tablet-shells` | iPad and Android tablets: hardware keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
+| `tablet-shells` | iPad and Android tablets: hardware keyboard shortcuts, a trackpad pointer, split view and resizable windows | In progress (5 of 6) |
 | `app-sso-system-browser` | Single sign-on in the apps through the system browser, for providers that refuse an embedded web view | In progress (13 of 15) |
 | `android-home-network-notice` | The Android app says when the server address only works at home | In progress (2 of 3) |
 | `android-reveal-on-paint` | The Android app shows the web app at its first drawn frame, as the iPhone app does | In progress (3 of 4) |
@@ -221,6 +221,15 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `note-outline` | An outline of a long note's headings | Shipped in 1.5 |
 | `note-templates` | Start a note from a template, with built-in ones and a routine step | Shipped in 1.10 |
 | `daily-notes` | One note per day, opened from Today, that routines can add to | Shipped in 1.5 |
+| `notes-writing` | Markdown markers around the caret, Backspace undoes a shortcut, smart typography, coloured code, plain paste, a reading column | Shipped |
+| `notes-stream` | The Stream: a composer that reads `#project` and `@label`, notes by day; untitled notes go by their first line | Shipped |
+| `note-tasks` | Make task keeps the note: origin kind `note`, Tasks from this note, the task count in the Stream | Shipped |
+| `notes-shelve` | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | Shipped |
+| `live-task-lines` | Task lines: a line that is only a task link shows the circle and ticks the task | Shipped |
+| `notes-resurface` | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | Shipped |
+| `capture-to-note` | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | Shipped |
+| `notes-assistant` | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | Shipped |
+| `notes-statistics` | A year of notes: a heatmap of notes written in Statistics | Shipped |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |
@@ -322,19 +331,21 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 
 | Change | What | Status |
 | --- | --- | --- |
-| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (12 of 38) |
+| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (21 of 37) |
 | `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | In progress (18 of 20) |
 | `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Shipped in 1.17 |
 | `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | Shipped in 1.17 |
 | `native-today-android` | Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | Shipped in 1.18 |
 | `native-lists-android` | Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | Shipped in 1.18 |
 | `native-lists-polish` | The native lists on Android gain the Inbox's Process, subtask folding, a project's dot and progress, a section's +, Display options and layouts in the menu, and one tab-label size; the quick-add sheet tints each kind and shows dashed Project and Label chips (Settings → Native screens, beta) | Shipped in 1.18 |
-| `native-quick-add` | The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS with `native-lists-ios` | Shipped in 1.18 |
-| `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Planned |
-| `native-tablet-android` | A sidebar, list and detail on Android tablets | Planned |
-| `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | Planned |
+| `native-quick-add` | The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS: `native-quick-add-ios` | Shipped in 1.18 |
+| `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | In progress (5 of 6) |
+| `native-tablet-android` | A sidebar, list and detail on Android tablets and open foldables, with the keyboard (Settings → Native screens, beta) | Shipped |
 | `native-chrome-ios` | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | In progress (7 of 8) |
-| `native-today-ios` | The same native set on iPhone and iPad | Planned |
+| `native-today-ios` | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | In progress (7 of 8) |
+| `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | In progress (5 of 6) |
+| `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | In progress (5 of 6) |
+| `native-tablet-ios` | The same native set on iPad | Planned |
 | `watch-companion-ios` | An Apple Watch app with complications | Planned |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-default` | Native screens on by default | Planned |

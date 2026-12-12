@@ -1,0 +1,1 @@
+- **Shelve a note** to clear it away without deleting it: it leaves the Notes list, the Stream, the graph and the sidebar, and search still finds it. Type `shelved` in the search field to see the shelf; press `e` on a note, or on several ticked notes, to shelve or bring them back.

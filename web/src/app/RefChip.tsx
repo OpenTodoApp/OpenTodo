@@ -4,6 +4,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { useHabitsEnabled } from '../lib/habitPrefs'
+import { PRIORITY_RING } from '../lib/priority'
 import { useRefTarget } from '../lib/refTarget'
 import { Icon, type IconName } from '../ui'
 import { openTaskPanel } from './panel'
@@ -23,13 +24,33 @@ const REF_ICON: Record<RefKind, IconName> = { note: 'notebook-pen', task: 'circl
  * An internal link as it reads everywhere (note-links D2): the item's icon and
  * title; muted, not a link, when `title` is null (D4). `onOpen` opens it in place.
  */
-export function RefChip({ kind, id, title, label, done, habit, onOpen, tabIndex }: { kind: RefKind; id: string; title: ReactNode | null; label: ReactNode; done?: boolean; habit?: boolean; onOpen?: (e: MouseEvent) => void; tabIndex?: number }) {
+export function RefChip({ kind, id, title, label, done, habit, priority, onOpen, tabIndex }: { kind: RefKind; id: string; title: ReactNode | null; label: ReactNode; done?: boolean; habit?: boolean; priority?: number; onOpen?: (e: MouseEvent) => void; tabIndex?: number }) {
   if (title === null) return <span className="note-ref" data-ref={kind} data-ref-state="muted"><Icon name={REF_ICON[kind]} size="xs" />{label}</span>
+  // A task's circle, shown only when the link is a whole line (live-task-lines D1, D2): ticking it completes the task.
+  const check = kind === 'task' && !habit && <TaskLineCheck id={id} done={!!done} priority={priority ?? 4} title={typeof title === 'string' ? title : typeof label === 'string' ? label : ''} />
   return (
-    <a href={`?${kind}=${id}`} className="note-ref" data-ref={kind} data-ref-state={done ? 'done' : 'live'} tabIndex={tabIndex}
+    <>{check}<a href={`?${kind}=${id}`} className="note-ref" data-ref={kind} data-ref-state={done ? 'done' : 'live'} tabIndex={tabIndex}
       onClick={onOpen ?? ((e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openRef(kind, id) })}>
       {habit ? <HabitMark done={done} /> : <Icon name={REF_ICON[kind]} size="xs" label={done ? t('Done') : undefined} />}{title}
-    </a>
+    </a></>
+  )
+}
+
+/**
+ * The circle of a task line (live-task-lines D2): the same circle as a task row's, at the
+ * line's start; it completes or reopens the task with the row's feedback and one Undo.
+ * Hidden by CSS unless the link is the whole line (`.task-line`).
+ */
+function TaskLineCheck({ id, done, priority, title }: { id: string; done: boolean; priority: number; title: string }) {
+  return (
+    <button type="button" className="note-ref-check" data-task-line-check={id} aria-pressed={done}
+      aria-label={done ? t('Reopen {title}', { title }) : t('Complete {title}', { title })}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); void import('./undoable').then((m) => m.completeWithUndo(id, !done)) }}>
+      <span data-check-mark className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors duration-(--duration-ui) ${done ? 'bg-faint border-input text-on-accent' : `${PRIORITY_RING[priority] ?? PRIORITY_RING[4]} hover:bg-success-soft`}`}>
+        {done && <Icon name="check" size="xs" />}
+      </span>
+    </button>
   )
 }
 
@@ -42,6 +63,6 @@ function HabitMark({ done }: { done?: boolean }) {
 /** A link to a task, note or project, read from the device's rows. */
 export default function RefLink({ kind, id, children }: { kind: RefKind; id: string; children: ReactNode }) {
   const live = useRefTarget(kind, id)
-  return <RefChip kind={kind} id={id} title={live === undefined ? children : live?.title ?? null} done={live?.done} habit={live?.habit} label={children} />
+  return <RefChip kind={kind} id={id} title={live === undefined ? children : live?.title ?? null} done={live?.done} habit={live?.habit} priority={live?.priority} label={children} />
 }
 

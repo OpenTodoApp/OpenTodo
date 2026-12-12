@@ -15,6 +15,7 @@ import { taskDefaults } from './listActions'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
+import { QUICK_ADD_DRAFT_KEYS } from './quickadd/draft'
 import type { Route } from './router'
 import { t } from '../lib/i18n'
 import { handleShellUrl, takeQuickAddDraft } from '../lib/shellActions'
@@ -134,7 +135,7 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
       <div data-quick-add-sheet>
         {context && <p className="user-text px-3 pb-2 text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>}
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>
-        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
+        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} draftKey={QUICK_ADD_DRAFT_KEYS.sheet} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
       </div>
     </Popover>
   )

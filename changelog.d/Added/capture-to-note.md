@@ -1,0 +1,1 @@
+- **New note** in the command palette opens a note field over any screen, with the same `#project` and `@label` reading and draft as the Notes Stream; the field takes dictation where quick add does. The capture screen for shared pages can now save a **Note** instead of a task, and remembers the choice.

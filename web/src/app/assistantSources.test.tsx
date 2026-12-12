@@ -7,6 +7,7 @@ import { resetSkills } from '../lib/assistantSkills'
 import { openAssistantWith, resetAssistantStatus, setAssistantStatus, type AssistantStatus } from '../lib/assistantStatus'
 import { splitAnswer } from '../lib/assistantBlocks'
 import { db } from '../lib/db'
+import { createNote } from '../lib/noteOps'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { click, render, waitFor } from '../ui/test-utils'
 import { AssistantPanel } from './assistant/AssistantPanel'
@@ -28,6 +29,7 @@ function panelProps(over: Partial<PanelViewProps> = {}): PanelViewProps {
 
 const sse = (...events: [string, unknown][]) => events.map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join('')
 let reply = () => ''
+let sentTurns: { note?: string }[] = []
 beforeEach(async () => {
   await db.delete()
   await db.open()
@@ -36,9 +38,11 @@ beforeEach(async () => {
   resetAssistantStatus()
   resetSkills([])
   setAssistantStatus(status)
-  vi.stubGlobal('fetch', vi.fn(async (path: string) => {
+  sentTurns = []
+  vi.stubGlobal('fetch', vi.fn(async (path: string, init?: RequestInit) => {
     if (path === '/api/v1/me/assistant') return new Response(JSON.stringify(status), { status: 200 })
     if (path === '/api/v1/assistant/skills') return new Response(JSON.stringify({ skills: [] }), { status: 200 })
+    if (path === '/api/v1/assistant/turn') sentTurns.push(JSON.parse(String(init?.body)))
     if (path === '/api/v1/assistant/turn') return new Response(reply(), { status: 200, headers: { 'Content-Type': 'text/event-stream' } })
     return new Response('{}', { status: 404 })
   }))
@@ -95,4 +99,18 @@ describe('tool sources (assistant-tool-sources)', () => {
     await click(line.querySelector('summary')!)
     await waitFor(() => line.querySelector('li')?.textContent === 'Garden', 'the project row')
   })
+
+  it('a note command sends the open note with the turn, and the notes it read open from the answer (notes-assistant)', async () => {
+    const n = await createNote({ title: 'Tiles', description: 'terracotta' })
+    reply = () => sse(['source', { of: 'notes', ids: [n], total: 1 }], ['text', { text: 'Found it.' }], ['done', { stop_reason: 'end_turn' }])
+    openAssistantWith({ text: 'Propose labels', note: n, send: true, review: true })
+    await render(<AssistantPanel onClose={noop} context={() => ({ view: 'notes' })} onApplied={noop} />)
+    await waitFor(() => !!document.querySelector('details[data-assistant-source="notes"]'), 'the notes line')
+    expect(sentTurns.at(-1)?.note).toBe(n)
+    const line = document.querySelector<HTMLDetailsElement>('details[data-assistant-source="notes"]')!
+    expect(line.querySelector('summary')!.textContent).toBe('Looked at 1 note')
+    await click(line.querySelector('summary')!)
+    await waitFor(() => line.querySelector('li')?.textContent === 'Tiles', 'the note row')
+  })
 })
+

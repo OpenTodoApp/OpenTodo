@@ -83,7 +83,8 @@ final class AppModel: ObservableObject {
             show(add: query.first { $0.name == "text" }?.value ?? "")
         case "focus":
             // focus-live-activity D4: the Live Activity's tap, Pause and Resume.
-            pendingPath = FocusLink.path(action: query.first { $0.name == "action" }?.value)
+            pendingPath = FocusLink.path(action: query.first { $0.name == "action" }?.value,
+                                         token: query.first { $0.name == "token" }?.value, expected: FocusLink.token)
         case "stats":
             // The Completed widget opens Statistics, as on Android.
             pendingPath = "/stats"

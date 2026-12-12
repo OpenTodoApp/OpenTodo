@@ -29,6 +29,9 @@
    { "file": "web/src/app/TriageView.tsx", "contains": "{ key: 'complete', group: 'done', hint: 'c'" },
    { "file": "web/src/app/TriageView.tsx", "contains": "{ key: 'schedule', group: 'when', hint: 's'" }
   ] },
+  { "id": "resurface-card", "what": "The note in Resurface on a phone (notes-resurface D4): swipe right to keep it, swipe left to shelve it.", "alternatives": [
+   { "file": "web/src/app/notes/ResurfaceView.tsx", "contains": "data-decision={d.id}" }
+  ] },
   { "id": "calendar-block", "what": "A timed block in Day and Week: move it, or resize its start or end.", "alternatives": [
    { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" },
    { "file": "web/src/app/EstimateField.tsx", "contains": "aria-label={t('Estimate')}" }

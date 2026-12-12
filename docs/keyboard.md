@@ -103,6 +103,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+F</kbd> | Go to Focus: one task, a timer, a break when you need one |
 | <kbd>g</kbd> then <kbd>j</kbd> | Open today's note (while Daily notes is on) |
 | <kbd>g</kbd> then <kbd>e</kbd> | Go to Notes: every note with search, and the sidebar shows your notes |
+| <kbd>g</kbd> then <kbd>b</kbd> | Go to Resurface: a few older notes, one at a time |
 | <kbd>g</kbd> then <kbd>/</kbd> | Find a project, label or filter in the sidebar (opens the sidebar when it is collapsed or a drawer) |
 
 ### Tasks in a list
@@ -310,10 +311,18 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>[</kbd> | In a daily note: the previous day |
 | <kbd>]</kbd> | In a daily note: the next day |
 | <kbd>Shift+Q</kbd> | On the Notes page: start a new note from a template |
+| <kbd>e</kbd> | Focused note you may edit: on the Notes page: shelve or unshelve the focused note, or the ticked notes |
+| <kbd>t</kbd> | Focused note you may edit: on the Notes page: make a task from the focused note, which stays |
 | <kbd>p</kbd> | Focused note: on the Notes page: pin or unpin the focused note, or the ticked notes |
 | <kbd>x</kbd> / <kbd>Space</kbd> | Focused standalone note: on the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears) |
 | <kbd>m</kbd> | Notes ticked: on the Notes page: move the ticked notes to a project |
-| <kbd>v</kbd> | On the Notes page: switch between the list and the graph |
+| <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In a note field: save the note you are writing |
+| <kbd>v</kbd> | On the Notes page: switch between the list, the stream and the graph |
+| <kbd>→</kbd> | In Resurface: keep the note, it comes back later |
+| <kbd>t</kbd> | In Resurface: make a task from the note, which stays |
+| <kbd>e</kbd> | In Resurface: shelve the note |
+| <kbd>Enter</kbd> | In Resurface: open the note to edit it |
+| <kbd>Esc</kbd> | In Resurface: back to Notes |
 
 ### Habits
 
@@ -386,6 +395,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Ctrl+Shift+Enter</kbd> / <kbd>⌘+Shift+Enter</kbd> | On a check-list line or a selection of them: in a task's notes: make the check-list lines a subtask each; in a project or standalone note: a task each, read like quick add (Ctrl+Z takes them back) |
 | <kbd>Ctrl+Shift+O</kbd> / <kbd>⌘+Shift+O</kbd> | In a note with three or more headings: in the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note |
 | <kbd>Ctrl+Shift+M</kbd> / <kbd>⌘+Shift+M</kbd> | In the notes: show the note's Markdown source as plain text, or back to rich text |
+| <kbd>Ctrl+Shift+V</kbd> / <kbd>⌘+Shift+V</kbd> | In the notes and comments: paste as plain text, without reading it as Markdown |
 | <kbd>/</kbd> | At the start of a line or after a space: in the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes |
 | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | In a table: in a table: next / previous cell; Tab in the last cell adds a row |
 | <kbd>-</kbd> · <kbd>1.</kbd> · <kbd>#</kbd> · <kbd>[</kbd> then <kbd>]</kbd> · <kbd>&gt;</kbd> · <kbd>```</kbd> · <kbd>**x**</kbd> | Typed in the notes: markdown typing becomes formatting (``` and Enter starts a code block); Shift+Enter is a line break, Esc leaves the notes |

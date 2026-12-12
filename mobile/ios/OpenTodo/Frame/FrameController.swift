@@ -11,7 +11,8 @@ protocol FrameSettings: AnyObject {
 extension Prefs: FrameSettings {}
 
 /// The layers of the frame around the one web view (native-chrome-ios): the picture of the screen
-/// below, the page, the picture of the screen leaving (or of the last launch), and the tab bar.
+/// below, the page, the native list over it (native-today-ios), the picture of the screen leaving
+/// (or of the last launch), and the tab bar.
 final class FrameHostView: UIView {
     let under = FrameHostView.makeLayer()
     let over = FrameHostView.makeLayer()
@@ -20,6 +21,22 @@ final class FrameHostView: UIView {
         didSet {
             oldValue?.removeFromSuperview()
             if let bar { addSubview(bar) }
+            setNeedsLayout()
+        }
+    }
+    /// The native list, over the page and under the pictures.
+    var list: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            if let list { insertSubview(list, aboveSubview: page) }
+            setNeedsLayout()
+        }
+    }
+    /// The native quick-add sheet, over everything while it is open.
+    var sheet: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            if let sheet { addSubview(sheet) }
             setNeedsLayout()
         }
     }
@@ -47,7 +64,7 @@ final class FrameHostView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         // Bounds and centre, not frames: the layers move by their transforms.
-        for v in [under, page, over] {
+        for v in [under, page, over] + (list.map { [$0] } ?? []) + (sheet.map { [$0] } ?? []) {
             v.bounds = CGRect(origin: .zero, size: bounds.size)
             v.center = CGPoint(x: bounds.midX, y: bounds.midY)
         }
@@ -56,6 +73,7 @@ final class FrameHostView: UIView {
             bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
             bringSubviewToFront(bar)
         }
+        if let sheet { bringSubviewToFront(sheet) }
         onLayout()
     }
 
@@ -121,6 +139,25 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private let reduceMotion: () -> Bool
     private let kit: KitModel
     private var host: UIHostingController<AnyView>?
+    private var listHost: UIHostingController<AnyView>?
+    private var sheetHost: UIHostingController<AnyView>?
+    /// The native quick-add sheet (native-quick-add-ios).
+    let quickAdd: QuickAddSurface
+    /// The native Today (native-today-ios): over the page while the frame shows Today.
+    let today: ListSurface
+    /// The other native lists by route, least recently used first (native-lists-ios D1).
+    private var lists: [(route: String, surface: ListSurface)] = []
+    /// The list the layer draws.
+    private let layer: ListLayer
+    /// The page says its route is a list the `list` view draws.
+    private var topList = false
+    /// The route whose own page the person asked for over its native list: the page shows until the route changes.
+    private var peek: String?
+    /// The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside.
+    private var covered = false
+    /// The launch drew a native list from its kept view; it stays until the page says where it is.
+    private var coldList: ListSurface?
+    private var listWaitDue: Task<Void, Never>?
     private let stack = NavStack<UIImage>(pictures: FrameController.pictures)
     private var counts: ShellCounts?
     private var countsSub: String?
@@ -153,6 +190,18 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var coldShowing: Bool { coldShown }
     /// The screens the frame holds, top last (for the tests).
     var screens: Int { stack.count }
+    /// The native Today is on screen.
+    var listShown: Bool { !(view.list?.isHidden ?? true) }
+    /// The native list on screen, by its route ("today" for Today), if any (for the tests).
+    var shownList: String? { listShown ? layer.current.map { $0.route ?? "today" } : nil }
+    /// The native list the layer draws now, shown or not (for the tests).
+    var currentList: ListSurface? { layer.current }
+
+    /// Native lists kept besides Today, with their last views.
+    static let keptLists = 4
+
+    /// Every this many views, the native Today's view is kept (D4).
+    static let keepEvery = 10
 
     init(webView: WKWebView, channel: SurfaceChannel, settings: FrameSettings, cold: ColdStart, server: String, theme: KitTheme,
          reduceMotion: @escaping () -> Bool = { UIAccessibility.isReduceMotionEnabled }) {
@@ -164,6 +213,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.reduceMotion = reduceMotion
         self.kit = KitModel(theme: theme)
         self.view = FrameHostView(page: webView)
+        self.today = ListSurface()
+        self.layer = ListLayer()
+        self.quickAdd = QuickAddSurface()
         super.init()
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.sendFrame(force: false) }
@@ -175,8 +227,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         webView.scrollView.panGestureRecognizer.require(toFail: edge)
         let bar = AnyView(ProvideKit(model: kit) { [ui] in
             FrameTabBar(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
-                        onHold: { [weak self] in self?.tab($0, hold: true) },
-                        onAdd: { [weak self] in self?.intent("open-quick-add") })
+                        onHold: { [weak self] in self?.hold($0) },
+                        onAdd: { [weak self] in self?.add() })
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(.keyboard)
         })
@@ -185,6 +237,28 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         hosting.view.isHidden = true
         host = hosting
         view.bar = hosting.view
+        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer] in
+            ListLayerView(layer: layer, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
+        }))
+        list.view.backgroundColor = .clear
+        list.view.isHidden = true
+        listHost = list
+        view.list = list.view
+        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd] in
+            QuickAddSheet(surface: quickAdd)
+        }))
+        sheet.view.backgroundColor = .clear
+        sheet.view.isHidden = true
+        sheetHost = sheet
+        view.sheet = sheet.view
+        quickAdd.attach(channel)
+        quickAdd.changed = { [weak self] in
+            guard let self else { return }
+            self.sheetHost?.view.isHidden = !self.quickAdd.shown
+            self.showChrome()
+        }
+        quickAdd.fallback = { [weak self] in self?.intent("open-quick-add") }
+        wire(today)
         listen()
         observeLifecycle()
     }
@@ -212,6 +286,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             guard let self, let n = Self.read(d, ShellNavigated.self) else { return }
             self.navigated(n)
         }
+        channel.on("covered") { [weak self] d in
+            guard let self else { return }
+            self.covered = Self.read(d, ShellCovered.self)?.covered == true
+            self.showToday()
+        }
         // A locked or signed-out account leaves no picture of its pages behind (D6).
         for name in ["locked", "signed-out"] {
             channel.on(name) { [weak self] _ in
@@ -219,8 +298,50 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.forgetPictures()
                 self.cold.forget()
                 self.endColdStart()
+                self.coldList = nil
+                self.quickAdd.forget()
+                self.showToday()
             }
         }
+    }
+
+    /// A native list's callbacks into the frame.
+    private func wire(_ s: ListSurface) {
+        s.attach(channel)
+        s.changed = { [weak self, weak s] in
+            guard let self, let s else { return }
+            self.showToday()
+            // Every tenth view is kept too, so a crash does not lose the day.
+            if s === self.layer.current && s.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
+        }
+        s.leaving = { [weak self] in self?.capture(force: true) }
+        // A section's "+": the native sheet over this list, adding into the section (D4).
+        s.addWanted = { [weak self, weak s] section in
+            guard let self, let s, self.channel.connected else { return }
+            self.quickAdd.open(route: s.route ?? "/today", section: section)
+        }
+        // The list's own page (its note, its completed tasks in full) shows over it until the route changes.
+        s.pageWanted = { [weak self, weak s] in
+            guard let self, let s else { return }
+            self.peek = s.route
+            self.showToday()
+        }
+    }
+
+    /// The surface of the list at `route`, made on first use; the least recent beyond `keptLists` go.
+    private func listFor(_ route: String) -> ListSurface {
+        if let at = lists.firstIndex(where: { $0.route == route }) {
+            let kept = lists.remove(at: at)
+            lists.append(kept)
+            return kept.surface
+        }
+        let s = ListSurface(route: route)
+        wire(s)
+        lists.append((route, s))
+        while lists.count > Self.keptLists, let at = lists.firstIndex(where: { $0.surface !== layer.current }) {
+            lists.remove(at: at).surface.stop()
+        }
+        return s
     }
 
     private func observeLifecycle() {
@@ -274,7 +395,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             _ = later(Double(Tokens.Duration.emphasis) / 1000) { [weak self] in self?.captureSoon() }
         }
         follow(now)
+        if now { quickAdd.warm() } else { quickAdd.close() }
         showChrome()
+        showToday()
         sendFrame(force: changed || force)
     }
 
@@ -294,6 +417,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 guard let self, let c = try? d.decode(ShellCounts.self) else { return }
                 self.counts = c
                 if c.encrypted == true { self.cold.forget() }
+                // An encrypted account's line is not kept beyond the open sheet (D4).
+                self.quickAdd.keepDraft = c.encrypted != true
                 self.ui.inbox = c.inbox
                 self.ui.today = c.today
                 self.ui.tabs = c.tabs ?? FrameUi.defaultTabs
@@ -306,7 +431,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && chrome.shown
+        ui.shown = hosted && chrome.shown && !quickAdd.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -323,6 +448,24 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let (picture, last) = kept
         coldRoute = cold.route
         hosted = true
+        chrome = ShellChrome(shown: true, minimised: false, add: true)
+        if let last {
+            ui.inbox = last.inbox
+            ui.today = last.today
+            ui.tabs = last.tabs ?? FrameUi.defaultTabs
+        }
+        // The native list itself, from its kept view: it takes touches at once, and its intents
+        // wait in the channel for the page (native-today-ios D4); a list's view is kept with its route.
+        if let data = cold.loadView(server: server), let raw = try? JSONDecoder().decode(ContractRaw.self, from: data),
+           let s = Self.coldSurface(raw, route: coldRoute, list: listFor, today: today) {
+            s.restore(raw)
+            if s.view != nil {
+                coldList = s
+                showChrome()
+                showToday()
+                return true
+            }
+        }
         view.over.image = picture
         view.over.transform = .identity
         view.over.alpha = 1
@@ -331,12 +474,6 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         view.over.isHidden = false
         coldShown = true
         coldDue = later(Self.coldMax) { [weak self] in self?.endColdStart() }
-        chrome = ShellChrome(shown: true, minimised: false, add: true)
-        if let last {
-            ui.inbox = last.inbox
-            ui.today = last.today
-            ui.tabs = last.tabs ?? FrameUi.defaultTabs
-        }
         showChrome()
         return true
     }
@@ -367,6 +504,56 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         if topLaunch == false { return cold.forget() }
         let day = FrameUi.tabOf(top.route) == .today ? ColdStart.day() : nil
         cold.keep(picture, server: server, counts: counts, route: top.route, day: day)
+        keepToday()
+    }
+
+    /// The native list's view, kept with the picture while it is the screen shown; else none (D4).
+    private func keepToday() {
+        guard let top = stack.top else { return cold.keepView(nil) }
+        let shown = listShown && topLaunch != false && ColdStart.mayKeep(hosted: hosted, depth: top.depth, counts: counts)
+        cold.keepView(shown ? layer.current?.view.flatMap { try? JSONEncoder().encode($0) } : nil)
+    }
+
+    /// The surface a kept view is drawn by: Today's for the `today` view, the kept route's for a list's.
+    private static func coldSurface(_ raw: ContractRaw, route: String?, list: (String) -> ListSurface, today: ListSurface) -> ListSurface? {
+        guard case .object(let o) = raw, case .string(let name)? = o["view"] else { return nil }
+        if name == ListSurface.viewName { return today }
+        guard name == ListSurface.listName, let route else { return nil }
+        return list(route)
+    }
+
+    // MARK: - The native lists
+
+    /// The native list for the screen on top: Today on Today, a list's own for a route the page
+    /// says is a list (native-lists-ios D1), none on a page or under the list's own page.
+    private var wantedList: ListSurface? {
+        if let coldList { return coldList }
+        guard hosted, onServerPage, let top = stack.top, top.depth == 0, peek != top.route else { return nil }
+        if FrameUi.tabOf(top.route) == .today { return today }
+        return topList ? listFor(top.route) : nil
+    }
+
+    /// A native list stands in for the web list while the frame is hosted, the page is on the
+    /// list with nothing above it, and the web app sends its view (not locked, drawn natively).
+    /// It steps aside while the page covers its list (a sheet, a dialog, selection), which it then
+    /// shows. The web view under it is hidden from VoiceOver meanwhile (D3). Only the list shown
+    /// follows its view; the others keep their last one for a return.
+    func showToday() {
+        let wanted = wantedList
+        if wanted !== today { today.stop() }
+        for kept in lists where kept.surface !== wanted { kept.surface.stop() }
+        wanted?.start()
+        if let wanted, layer.current !== wanted { layer.current = wanted }
+        let waiting = wanted?.waiting == true
+        let shown = wanted.map { ($0.drawable || waiting) && !covered } ?? false
+        // Still waiting for its first view: the page shows if none comes in time.
+        listWaitDue?.cancel()
+        listWaitDue = nil
+        if waiting {
+            listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
+        }
+        view.list?.isHidden = !shown
+        webView.accessibilityElementsHidden = shown
     }
 
     /// `memory-low`, a lock, a sign-out: the pictures go, the screens stay.
@@ -385,6 +572,19 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         capture(force: true)
         guard channel.connected, let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
         channel.intent("tab", args: args) { _ in }
+    }
+
+    /// The add button: the native sheet over the screen where it adds a task, else the web app's own (D4).
+    func add() {
+        guard chrome.addTask == true, channel.connected else { return intent("open-quick-add") }
+        quickAdd.open(route: stack.top?.route ?? "/")
+    }
+
+    /// The Inbox hold: to the Inbox, with the native sheet over it, on a web app that has the sheet's view (D4).
+    func hold(_ t: ShellTab) {
+        guard t == .inbox, chrome.addTask != nil, channel.connected else { return tab(t, hold: true) }
+        tab(t, hold: false)
+        quickAdd.open(route: "/")
     }
 
     private func intent(_ name: String) {
@@ -406,6 +606,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         coldRoute = nil
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        coldList = nil
+        topList = n.list == true
+        if peek != n.route { peek = nil }
+        showToday()
         if n.painted == true {
             // The page has drawn in the web app; WebKit shows it a frame or two later (D3).
             afterWebDraw { [weak self] in
@@ -488,7 +692,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !coldShown
+        hosted && !coldShown && !quickAdd.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {
@@ -615,6 +819,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         if !force && now - lastCapture < Self.captureEvery { return }
         lastCapture = now
         guard let route = stack.top?.route, webView.bounds.width > 0 else { return }
+        // The native Today is what shows: its picture is the layer's, drawn at half the scale.
+        if let list = view.list, !list.isHidden {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = max(list.window?.screen.scale ?? 2, 1) / 2
+            let image = UIGraphicsImageRenderer(bounds: list.bounds, format: format).image { _ in
+                _ = list.drawHierarchy(in: list.bounds, afterScreenUpdates: false)
+            }
+            stack.keep(image)
+            return
+        }
         let config = WKSnapshotConfiguration()
         config.snapshotWidth = NSNumber(value: Double(webView.bounds.width / 2))
         webView.takeSnapshot(with: config) { [weak self] image, _ in
@@ -712,5 +926,23 @@ private final class DisplayFrames: NSObject {
         link?.invalidate()
         link = nil
         block()
+    }
+}
+
+/// The list the frame's layer draws (native-lists-ios D1).
+@MainActor
+final class ListLayer: ObservableObject {
+    @Published var current: ListSurface?
+}
+
+/// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
+struct ListLayerView: View {
+    @ObservedObject var layer: ListLayer
+    let bottom: CGFloat
+
+    var body: some View {
+        if let s = layer.current {
+            ListScreen(surface: s, bottom: bottom).id(ObjectIdentifier(s))
+        }
     }
 }

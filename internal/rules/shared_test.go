@@ -254,3 +254,21 @@ func TestSharedRoutineEncryption(t *testing.T) {
 }
 
 var _ = ruleval.Schedule
+
+// A deactivated account's shared routine does not run on another member's
+// change: its data stays unchanged and nothing is written in its name.
+func TestSharedRoutineOfDeactivatedAccountWaits(t *testing.T) {
+	h, _ := sharedHarness(t)
+	h.sharedRoutine("bob", "r1", `{"kind":"task.created"}`, dueIn3)
+	if _, err := h.e.db.Exec(`INSERT INTO user_status(user_id, deactivated_at) VALUES('bob', 5)`); err != nil {
+		t.Fatal(err)
+	}
+	h.task("alice", "t1", map[string]any{"project_id": "p"})
+	h.e.Drain(h.ctx)
+	if d := dueOf(h.get("alice", "t1")["due"]); d != nil {
+		t.Fatalf("t1 due = %s, written in a deactivated account's name", h.get("alice", "t1")["due"])
+	}
+	if runs := h.runs("r1"); len(runs) != 0 {
+		t.Fatalf("runs %+v", runs)
+	}
+}

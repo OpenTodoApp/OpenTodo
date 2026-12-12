@@ -24,6 +24,8 @@ The capture screen proposes:
 - **Project**: the Inbox by default; pick any project.
 - **Files**: anything shared along with the page (photos, PDFs, documents) or a screenshot from the extension, each with its name, type and size and a thumbnail for images. Remove any you don't want; they're saved as [attachments](attachments.md) of the new task. A share that carries only a file proposes the file's name as the title.
 
+**Task** or **Note** at the top chooses what the share becomes; the screen remembers your choice on the device. As a note, the title is plain text (no dates or `#project`), the description becomes the note's text and the project picker places it; saving opens the note. A share that carries files is always a task.
+
 Press **Enter** to save or **Esc** to cancel. Nothing is saved until you confirm. Saving creates an ordinary task on the device first and syncs it like any other quick-add task, so it works with no network and reaches your other devices when the network returns.
 
 When the capture screen was opened as a popup (bookmarklet, extension) or in a window opened just for the share, it closes itself after Save or Esc. Otherwise it takes you to the Inbox or to the project you picked.
@@ -35,6 +37,8 @@ A task saved from a shared link also remembers that link as its **origin**. The 
 To forget the origin, remove the **Origin** chip in the task panel; the description keeps the link. The [command palette](search.md) also finds a task by its issue id (`eng-123`) or the shared page title. Tasks [from email](email.md) carry an **Email** origin without a link, and [imported](import.md) tasks carry their source (`origin: todoist`), which reads **Imported from Todoist** in the task panel. A message saved from Gmail or Outlook on the web with the extension's Quick save reads **Gmail** or **Outlook**, opens the message, has the subject as its tooltip, and is listed by `origin: gmail` or `origin: outlook`.
 
 A task can also come from a note in [Obsidian](https://obsidian.md) (sent with the [OpenTodo plugin for Obsidian](obsidian.md), or written by an [AI agent](mcp.md) or the [API](api.md#task-fields)). Its chip shows a note icon and the note's name, its tooltip reads **Open in Obsidian:** followed by the vault and the note's path, and `origin: obsidian` lists these tasks in a filter. Activating the chip opens the note in Obsidian: the browser first asks whether to open the app, and nothing happens when Obsidian is not installed. Only a link that opens a note is followed; any other Obsidian link (a new note, a search, a plugin's own command) is never opened. The Android and iPhone apps hand the link to Obsidian the same way; an older version of the app shows the chip with **Copy link** in its menu instead, and there the task panel's **Origin** copies the link.
+
+A task made from one of your own notes with [Make task](notes-to-tasks.md#making-a-task-from-a-note) shows a note icon and the note's title; activating the chip opens the note, and `origin: note` lists these tasks.
 
 ## Share sheet (installed app)
 

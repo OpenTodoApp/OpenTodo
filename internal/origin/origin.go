@@ -36,10 +36,14 @@ const (
 	// KindForm is a desk request a form created (desk-forms D5): its id is the
 	// form's id, its title the form's name.
 	KindForm = "form"
+	// KindNote is a standalone note in this app (note-tasks D1): its id is the
+	// note's id, its title the note's title when the task was made. It opens in
+	// the app by its id, so it carries no url and no provider.
+	KindNote = "note"
 )
 
 // Kinds lists every accepted kind.
-var Kinds = []string{KindURL, KindEmail, KindIssue, KindImport, KindObsidian, KindForm}
+var Kinds = []string{KindURL, KindEmail, KindIssue, KindImport, KindObsidian, KindForm, KindNote}
 
 // Limits on the members (design D1). MaxURL counts bytes, MaxID and MaxTitle
 // characters; MaxTitle is the capture screen's title limit.
@@ -90,6 +94,9 @@ func (o Origin) Validate() error {
 	}
 	if utf8.RuneCountInString(o.ID) > MaxID {
 		return fmt.Errorf("origin id must be at most %d characters", MaxID)
+	}
+	if o.Kind == KindNote && (o.URL != "" || o.Provider != "") {
+		return errors.New(`origin of kind "note" has no url and no provider`)
 	}
 	if o.Kind == KindObsidian {
 		if err := o.validateObsidian(); err != nil {
@@ -239,6 +246,13 @@ func (o Origin) Label() string {
 	// A request form reads as its name (desk-forms D5).
 	if o.Kind == KindForm && o.Title != "" {
 		return o.Title
+	}
+	// A note reads as its title, never its id (note-tasks D2).
+	if o.Kind == KindNote {
+		if o.Title != "" {
+			return o.Title
+		}
+		return "Note"
 	}
 	if o.Kind == KindEmail && o.URL != "" && o.Provider != "" {
 		return strings.ToUpper(o.Provider[:1]) + o.Provider[1:]

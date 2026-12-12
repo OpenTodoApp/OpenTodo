@@ -17,9 +17,9 @@ import (
 // shared project who learned the id of someone's private task could create a
 // task with that id in the project and receive the owner's later edits.
 //
-// Labels, saved views, reminders, places, reviews and preferences stay per
+// Labels, saved views, reminders, places, reviews, resurface rows and preferences stay per
 // account: they never leave their author's personal scope, and project_prefs
-// is keyed by a project id on purpose, one record per member.
+// is keyed by a project id and resurface by a note id on purpose, one record per member.
 
 // uniqueIDs lists the entities placed in the author's personal scope (outside
 // the project child, comment, attachment and time entry rules) whose ids are

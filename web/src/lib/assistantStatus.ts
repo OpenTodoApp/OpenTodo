@@ -160,6 +160,8 @@ export interface AssistantPrefill {
   send?: boolean
   /** Task ids the turn is about (Break this down from a task's menu). */
   selected?: string[]
+  /** The open standalone note the turn is about (notes-assistant D2). */
+  note?: string
   /** Start the microphone when voice capture is on (the palette's "Ramble into tasks", voice-ramble D1). */
   listen?: boolean
   /**

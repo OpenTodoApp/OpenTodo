@@ -53,11 +53,18 @@ const HEADING: Record<number, { tag: 'h2' | 'h3' | 'h4'; cls: string }> = {
   2: { tag: 'h3', cls: 'text-h3 font-semibold text-strong' },
 }
 
+/** Whether a paragraph's content is one link to a task and nothing else but spaces (live-task-lines D1). */
+function isTaskLine(c: Inline[]): boolean {
+  const kept = c.filter((n) => !(n.t === 'text' && !n.v.trim()))
+  return kept.length === 1 && kept[0].t === 'ref' && kept[0].kind === 'task'
+}
+
 function renderBlock(b: Block, i: number, ctx: Ctx): ReactNode {
   const inl = (c: Inline[]) => c.map((n, k) => renderInline(n, k, ctx))
   switch (b.t) {
     case 'p':
-      return <p key={i}>{inl(b.c)}</p>
+      // A paragraph that is only a link to a task is a task line (live-task-lines D1).
+      return <p key={i} className={isTaskLine(b.c) ? 'task-line' : undefined}>{inl(b.c)}</p>
     case 'pre':
       return <CodeBlock key={i} text={b.v} lang={b.lang} />
     case 'quote':
@@ -94,9 +101,11 @@ function renderBlock(b: Block, i: number, ctx: Ctx): ReactNode {
         )
       }
       const items = b.items.map((item, j) => <li key={j}>{item.map((x, k) => renderBlock(x, k, ctx))}</li>)
+      // A list of only task lines drops its bullets and indent: the circles are the marks.
+      const lines = b.items.every((item) => item.length === 1 && item[0].t === 'p' && isTaskLine(item[0].c))
       return b.ordered
         ? <ol key={i} start={b.start} className="list-decimal space-y-1 ps-5">{items}</ol>
-        : <ul key={i} className="list-disc space-y-1 ps-5">{items}</ul>
+        : <ul key={i} className={lines ? 'space-y-1' : 'list-disc space-y-1 ps-5'}>{items}</ul>
     }
   }
 }

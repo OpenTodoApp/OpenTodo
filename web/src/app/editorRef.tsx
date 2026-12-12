@@ -35,7 +35,7 @@ class RefView implements NodeView {
     }
     const target = resolve(ref.kind, ref.id)
     this.root.render(
-      <RefChip kind={ref.kind} id={ref.id} title={target?.title ?? null} label={label} done={target?.done} habit={target?.habit} tabIndex={this.view.editable ? -1 : undefined}
+      <RefChip kind={ref.kind} id={ref.id} title={target?.title ?? null} label={label} done={target?.done} habit={target?.habit} priority={target?.priority} tabIndex={this.view.editable ? -1 : undefined}
         onOpen={(e) => {
           e.preventDefault()
           // Keep the editor's own Ctrl-click (a web link in a new tab) away from it.
@@ -67,7 +67,8 @@ class RefView implements NodeView {
   }
 
   stopEvent(e: Event): boolean {
-    return e.type === 'click'
+    // The task line's circle takes its own press (live-task-lines D2).
+    return e.type === 'click' || (e.target instanceof Element && !!e.target.closest('.note-ref-check'))
   }
 
   destroy(): void {

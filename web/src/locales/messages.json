@@ -371,6 +371,9 @@
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "A few older notes come back each day, one at a time.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "A field": [
     "web/src/lib/assistant.ts"
   ],
@@ -715,6 +718,9 @@
   ],
   "A year of done tasks": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "A year of notes": [
+    "web/src/app/review/YearOfNotes.tsx"
   ],
   "A2A delegation is not enabled on this server.": [
     "web/src/lib/i18n/errors.ts"
@@ -1225,6 +1231,9 @@
   "Add anyway": [
     "web/src/app/reuseList.ts"
   ],
+  "Add as": [
+    "web/src/app/ShareCapture.tsx"
+  ],
   "Add by email": [
     "web/src/app/WorkspaceMembers.tsx"
   ],
@@ -1655,6 +1664,7 @@
   ],
   "All labels": [
     "web/src/app/Sidebar.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "All locations": [
@@ -1679,6 +1689,7 @@
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "All runs": [
@@ -4023,9 +4034,11 @@
     "web/src/app/palette/registry.ts"
   ],
   "Complete {title}": [
+    "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/notes/NoteTasks.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
@@ -4801,6 +4814,9 @@
   "Daily notes are turned off": [
     "web/src/lib/rules/catalogue.ts"
   ],
+  "Daily notes, and the older notes Resurface brings back.": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "Daily target (optional)": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -5038,6 +5054,7 @@
   ],
   "Decisions": [
     "web/src/app/TriageBar.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/review/ProjectWalk.tsx"
   ],
   "Decline": [
@@ -5458,6 +5475,9 @@
   "Devices that answer": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Dictate a note": [
+    "web/src/app/notes/NotesStream.tsx"
+  ],
   "Dictate a task": [
     "web/src/app/quickadd/VoiceParts.tsx"
   ],
@@ -5535,6 +5555,7 @@
     "web/src/app/assistant/AssistantRoot.tsx",
     "web/src/app/assistant/ComposerCapture.tsx",
     "web/src/app/bulk/UndoToast.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/quickadd/VoiceParts.tsx",
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/push-sw.js"
@@ -5646,6 +5667,9 @@
   ],
   "Done and success messages.": [
     "web/src/app/themes/templateText.ts"
+  ],
+  "Done for today": [
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Done or status": [
     "web/src/app/ImportScreen.tsx"
@@ -6862,6 +6886,9 @@
   "Export, import, sync status and archived projects": [
     "web/src/app/settingsSections.ts"
   ],
+  "Extend selection": [
+    "web/src/app/notes/noteAssistant.ts"
+  ],
   "Extend the ticked range down": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -6913,7 +6940,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Favourites": [
-    "web/src/app/FavouritesGroup.tsx"
+    "web/src/app/FavouritesGroup.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Features": [
     "web/src/app/WorkspaceFeatures.tsx",
@@ -7759,6 +7787,9 @@
   ],
   "Go to Projects": [
     "web/src/app/palette/registry.ts"
+  ],
+  "Go to Resurface: a few older notes, one at a time": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Go to Review": [
     "web/src/app/palette/registry.ts"
@@ -8653,6 +8684,21 @@
   "In Reminders and to-do apps: tick tasks off there.": [
     "web/src/app/CaldavPanel.tsx"
   ],
+  "In Resurface: back to Notes": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: keep the note, it comes back later": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: make a task from the note, which stays": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: open the note to edit it": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: shelve the note": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In Today: put the selected task in today's focus, or take it out": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8758,6 +8804,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "In the notes and comments: heading 1–3 / normal text": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In the notes and comments: paste as plain text, without reading it as Markdown": [
     "web/src/lib/shortcuts.ts"
   ],
   "In the notes and comments: the command menu (headings, lists, table, quote, code, link, image, date, mention); ↑ / ↓ move, Enter applies, Esc closes": [
@@ -9195,6 +9244,7 @@
   ],
   "Keep": [
     "web/src/app/RuleEditor.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/rules/RuleFields.tsx"
   ],
@@ -9388,6 +9438,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -10229,6 +10280,11 @@
   "Make subtask": [
     "web/src/app/editorCommands.ts"
   ],
+  "Make task": [
+    "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/notes/ResurfaceView.tsx"
+  ],
   "Make tasks": [
     "web/src/app/editorCommands.ts"
   ],
@@ -10609,7 +10665,7 @@
     "web/src/app/CalendarRange.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
-    "web/src/app/review/StatsView.tsx",
+    "web/src/app/review/YearOfNotes.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -10637,7 +10693,8 @@
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/wordPicker.tsx",
-    "web/src/app/sidebarDestinations.tsx"
+    "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "More actions": [
     "web/src/app/TaskRow.tsx",
@@ -11062,6 +11119,9 @@
   "Nature|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
+  "Nearby": [
+    "web/src/app/notes/NearbyNotes.tsx"
+  ],
   "Need an account? Sign up": [
     "web/src/app/AuthScreen.tsx"
   ],
@@ -11214,7 +11274,9 @@
   ],
   "New note": [
     "web/src/app/TabBar.tsx",
+    "web/src/app/notes/NoteComposerDialog.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/registry.ts"
   ],
   "New note \"{title}\"": [
@@ -11685,13 +11747,21 @@
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "No note matches these filters.": [
-    "web/src/app/notes/NotesPage.tsx"
+    "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "No note matches.": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "No notes": [
     "web/src/app/task-detail/HistoryTab.tsx"
+  ],
+  "No notes found": [
+    "web/src/app/assistant/blocks/SourcesLine.tsx"
+  ],
+  "No notes waiting.": [
+    "web/src/app/notes/ResurfaceView.tsx",
+    "web/src/app/review/ReviewView.tsx"
   ],
   "No notifications.": [
     "web/src/app/NotificationBell.tsx"
@@ -12237,12 +12307,14 @@
   ],
   "Note": [
     "web/src/app/RelayConfirm.tsx",
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/TrashView.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
+    "web/src/lib/originText.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/page/NotePageScreen.tsx"
   ],
@@ -12280,6 +12352,9 @@
   "Note saved": [
     "web/src/lib/habitActions.ts"
   ],
+  "Note title": [
+    "web/src/app/ShareCapture.tsx"
+  ],
   "Note updated": [
     "web/src/lib/webhooks.ts"
   ],
@@ -12294,6 +12369,8 @@
     "web/src/app/notes/DailyNote.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/quickadd/NotesLine.tsx",
@@ -12303,6 +12380,7 @@
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/features.ts",
+    "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
   ],
@@ -12323,6 +12401,12 @@
   ],
   "Notes on cards": [
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Notes per day": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Notes settings": [
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Notes that name a task, note or project without linking it, below Linked references.": [
     "web/src/lib/settingsCopy.ts"
@@ -12501,6 +12585,9 @@
   "Nothing was planned today": [
     "web/src/app/review/DoneForToday.tsx"
   ],
+  "Nothing was shared. Type a note to add it anyway.": [
+    "web/src/app/ShareCapture.tsx"
+  ],
   "Nothing was shared. Type a task to add it anyway.": [
     "web/src/app/ShareCapture.tsx"
   ],
@@ -12651,6 +12738,7 @@
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/ChannelRow.tsx",
     "web/src/app/ClosedListSettings.tsx",
+    "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
@@ -12906,10 +12994,16 @@
   "On the Notes page: focus the search field, which finds notes by every word": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On the Notes page: make a task from the focused note, which stays": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "On the Notes page: move the ticked notes to a project": [
     "web/src/lib/shortcuts.ts"
   ],
   "On the Notes page: pin or unpin the focused note, or the ticked notes": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On the Notes page: shelve or unshelve the focused note, or the ticked notes": [
     "web/src/lib/shortcuts.ts"
   ],
   "On the Notes page: start a new note": [
@@ -12918,7 +13012,7 @@
   "On the Notes page: start a new note from a template": [
     "web/src/lib/shortcuts.ts"
   ],
-  "On the Notes page: switch between the list and the graph": [
+  "On the Notes page: switch between the list, the stream and the graph": [
     "web/src/lib/shortcuts.ts"
   ],
   "On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)": [
@@ -14036,6 +14130,7 @@
   "Pin": [
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Pin note": [
@@ -14064,7 +14159,8 @@
   ],
   "Pinned": [
     "web/src/app/notes/NotesPage.tsx",
-    "web/src/app/notes/NotesSidebar.tsx"
+    "web/src/app/notes/NotesSidebar.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "Placement mode for the selected task: arrows move the ghost, Enter places it, Esc cancels": [
     "web/src/lib/shortcuts.ts"
@@ -14589,6 +14685,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
@@ -14645,6 +14742,9 @@
   "Proposal waiting": [
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/app/routines/RunHistory.tsx"
+  ],
+  "Propose labels": [
+    "web/src/app/notes/noteAssistant.ts"
   ],
   "Proposed changes": [
     "web/src/app/assistant/ChangeSetReview.tsx",
@@ -15376,9 +15476,11 @@
   ],
   "Reopen {title}": [
     "web/src/app/PublicListScreen.tsx",
+    "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/notes/NoteTasks.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
@@ -15447,6 +15549,9 @@
   ],
   "Repeats after completion, so made a task, not a habit: {titles}": [
     "web/src/app/NotesEditor.tsx"
+  ],
+  "Rephrase selection": [
+    "web/src/app/notes/noteAssistant.ts"
   ],
   "Replace remote agent token": [
     "web/src/app/AgentAccountsSection.tsx"
@@ -15712,6 +15817,16 @@
     "web/src/app/habits/HabitSection.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/routines/RoutinesView.tsx"
+  ],
+  "Resurface": [
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
+    "web/src/app/palette/registry.ts",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Resurface is off.": [
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Retention": [
     "web/src/app/BackupsPanel.tsx",
@@ -16141,6 +16256,7 @@
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -16202,6 +16318,9 @@
   ],
   "Save the connection first, then test it.": [
     "web/src/app/IssueEditor.tsx"
+  ],
+  "Save the note you are writing": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Save the query as a view, pinned to the sidebar": [
     "web/src/lib/shortcuts.ts"
@@ -16863,6 +16982,7 @@
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/palette/index.ts",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Settings search: clear the query, then return focus to the navigation pane": [
@@ -16981,6 +17101,21 @@
   "Sharing projects": [
     "web/src/app/ShareDialog.tsx"
   ],
+  "Shelve": [
+    "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/ResurfaceView.tsx"
+  ],
+  "Shelved": [
+    "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/lib/noteBulk.ts",
+    "web/src/lib/resurfaceOps.ts"
+  ],
+  "Shelved notes": [
+    "web/src/app/notes/NotesPage.tsx"
+  ],
   "Shift+Enter: add to {slot}": [
     "web/src/app/calendar/CalendarStatus.tsx"
   ],
@@ -16998,6 +17133,9 @@
   ],
   "Shorten / lengthen the selected task or event by 15 minutes": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Shorten selection": [
+    "web/src/app/notes/noteAssistant.ts"
   ],
   "Show": [
     "web/src/app/Sections.tsx",
@@ -17035,12 +17173,6 @@
   "Show as": [
     "web/src/app/PublicLinksSection.tsx",
     "web/src/app/connections/ConnectionsDialog.tsx"
-  ],
-  "Show as graph": [
-    "web/src/app/notes/NotesPage.tsx"
-  ],
-  "Show as list": [
-    "web/src/app/notes/NotesPage.tsx"
   ],
   "Show as table": [
     "web/src/app/review/charts.tsx"
@@ -17100,6 +17232,7 @@
     "web/src/app/ProjectNote.tsx",
     "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
@@ -17111,6 +17244,7 @@
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/routines/RunHistory.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-list/RowDetails.tsx"
@@ -18111,6 +18245,9 @@
   "Streaks and a month history, counted on this device from the days done": [
     "web/src/app/habits/HabitSection.tsx"
   ],
+  "Stream": [
+    "web/src/app/notes/NotesPage.tsx"
+  ],
   "Strength": [
     "web/src/app/habits/HabitPage.tsx"
   ],
@@ -18385,6 +18522,7 @@
   ],
   "Task": [
     "web/src/app/FieldColumns.tsx",
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/TimelineView.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/themes/ThemePreview.tsx",
@@ -18415,6 +18553,10 @@
   ],
   "Task lists": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Task made": [
+    "web/src/lib/noteOps.ts",
+    "web/src/lib/resurfaceOps.ts"
   ],
   "Task name": [
     "web/src/app/calendar/AddOnDayDialog.tsx"
@@ -18510,6 +18652,9 @@
   ],
   "Tasks from": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "Tasks from this note": [
+    "web/src/app/notes/NoteTasks.tsx"
   ],
   "Tasks go to {calendar} · {n, plural, one {# calendar shown} other {# calendars shown}}": [
     "web/src/app/CalendarSyncPanel.tsx"
@@ -18651,6 +18796,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Text": [
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/fields.ts",
@@ -19226,6 +19372,9 @@
   ],
   "The note of a task, a project or a note": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "The note stays; the task links back to it": [
+    "web/src/app/notes/NoteRow.tsx"
   ],
   "The offline service worker is not active yet. Reload the page; on iPhone and iPad, install the app to the Home Screen first.": [
     "web/src/lib/push.ts"
@@ -20349,6 +20498,9 @@
   "This note is end-to-end encrypted: the part of the link after # opens it, and the server never receives it. Images and files are not shown on encrypted pages.": [
     "web/src/app/notes/NotePageDialog.tsx"
   ],
+  "This note is no longer here.": [
+    "web/src/app/noteOrigin.ts"
+  ],
   "This note is too large to save ({size} KB of {limit} KB). Remove some text.": [
     "web/src/lib/docfields.ts"
   ],
@@ -20357,7 +20509,8 @@
   ],
   "This note no longer exists.": [
     "web/src/app/notes/NoteEditor.tsx",
-    "web/src/lib/noteOps.ts"
+    "web/src/lib/noteOps.ts",
+    "web/src/lib/resurfaceOps.ts"
   ],
   "This note's formatting could not be read on this device; its text is shown instead.": [
     "web/src/app/NotesEditor.tsx"
@@ -20974,6 +21127,7 @@
     "web/src/app/focus/FocusPicker.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/routines/words.tsx",
@@ -20988,6 +21142,7 @@
     "web/src/lib/dates.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/logbook.ts",
+    "web/src/lib/resurface.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts",
     "web/src/lib/stats.ts",
@@ -21708,7 +21863,8 @@
   ],
   "Unpin": [
     "web/src/app/notes/NoteBulkActions.tsx",
-    "web/src/app/notes/NoteRow.tsx"
+    "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "Unpin from sidebar": [
     "web/src/app/menus/pinItem.ts"
@@ -21732,6 +21888,13 @@
   ],
   "Unscheduled on {date}": [
     "web/src/app/calendar/DayColumn.tsx"
+  ],
+  "Unshelve": [
+    "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/notes/NoteRow.tsx"
+  ],
+  "Unshelved": [
+    "web/src/lib/noteBulk.ts"
   ],
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": [
     "web/src/app/SignOutDialog.tsx"
@@ -21783,6 +21946,7 @@
     "web/src/app/habits/HabitsSidebar.tsx",
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NoteTasks.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/objectives/ReviewObjectives.tsx",
     "web/src/app/palette/CommandPalette.tsx",
@@ -21848,11 +22012,14 @@
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/assistant/blocks/NoteBlock.tsx",
     "web/src/app/notes-graph/GraphView.tsx",
+    "web/src/app/notes/NearbyNotes.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/notes/TemplatePicker.tsx",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -22245,6 +22412,7 @@
     "web/src/app/palette/entries.ts",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/app/views/ViewsCrumb.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -22863,6 +23031,7 @@
     "web/src/app/auditFormat.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/lib/logbook.ts",
     "web/src/phone/rowModel.tsx"
@@ -24080,6 +24249,9 @@
   "focused note": [
     "web/src/lib/shortcuts.ts"
   ],
+  "focused note you may edit": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "focused standalone note": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -24187,6 +24359,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "in a comment": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "in a note field": [
     "web/src/lib/shortcuts.ts"
   ],
   "in a note with three or more headings": [
@@ -25771,6 +25946,12 @@
   "{completed} completed": [
     "web/src/app/Sections.tsx"
   ],
+  "{count, plural, one {# note waiting} other {# notes waiting}}": [
+    "web/src/app/notes/ResurfaceDot.tsx"
+  ],
+  "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": [
+    "web/src/app/review/ReviewView.tsx"
+  ],
   "{count} members match “{name}”": [
     "web/src/app/ParseChips.tsx"
   ],
@@ -25807,20 +25988,26 @@
   "{date} · one occurrence of a repeating task": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
-  "{date} – {date2}. Computed on this device from your tasks; nothing is sent anywhere.": [
+  "{date} – {date2}. Computed on this device; nothing is sent anywhere.": [
     "web/src/app/review/StatsView.tsx"
   ],
   "{date}, {n, plural, one {# old note version} other {# old note versions}} removed, {bytes} reclaimed": [
     "web/src/app/DatabaseStoragePanel.tsx"
   ],
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": [
+  "{date}. Computed on this device; nothing is sent anywhere.": [
     "web/src/app/review/StatsView.tsx"
   ],
   "{date}: already done": [
     "web/src/lib/seriesDates.ts"
   ],
+  "{date}: {n, plural, one {# note} other {# notes}}": [
+    "web/src/app/review/YearOfNotes.tsx"
+  ],
   "{date}: {n} completed": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "{days, plural, one {Back in # day} other {Back in # days}}": [
+    "web/src/lib/resurfaceOps.ts"
   ],
   "{days} at {time}": [
     "web/src/lib/rules/summary.ts"
@@ -26324,8 +26511,10 @@
     "web/src/lib/noteBulk.ts"
   ],
   "{n, plural, one {# note} other {# notes}}": [
+    "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/noteBulk.ts",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -26552,6 +26741,7 @@
     "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/calendar/QuarterCells.tsx",
     "web/src/app/method/MethodListView.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/filterEntries.ts",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/StatsView.tsx",
@@ -26689,6 +26879,9 @@
   ],
   "{n, plural, one {Label removed from # task} other {Label removed from # tasks}}": [
     "web/src/lib/bulk.ts"
+  ],
+  "{n, plural, one {Looked at # note} other {Looked at # notes}}": [
+    "web/src/app/assistant/blocks/SourcesLine.tsx"
   ],
   "{n, plural, one {Looked at # project} other {Looked at # projects}}": [
     "web/src/app/assistant/blocks/SourcesLine.tsx"
@@ -27042,7 +27235,13 @@
   "{notes} pinned": [
     "web/src/lib/noteBulk.ts"
   ],
+  "{notes} shelved": [
+    "web/src/lib/noteBulk.ts"
+  ],
   "{notes} unpinned": [
+    "web/src/lib/noteBulk.ts"
+  ],
+  "{notes} unshelved": [
     "web/src/lib/noteBulk.ts"
   ],
   "{n} applied, {m, plural, one {# skipped because it changed} other {# skipped because they changed}}": [
@@ -27131,6 +27330,7 @@
   "{n} of {total}": [
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
@@ -27272,7 +27472,8 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "{shown} of {total}": [
-    "web/src/app/notes/NotesPage.tsx"
+    "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "{sign}{n} pts {vs}": [
     "web/src/app/review/StatsView.tsx"
@@ -27425,6 +27626,9 @@
   ],
   "{token} asks to run {tool} with this text:": [
     "web/src/app/RelayConfirm.tsx"
+  ],
+  "{total, plural, one {# note} other {# notes}} written in the last 53 weeks; busiest day {date} with {n}.": [
+    "web/src/app/review/YearOfNotes.tsx"
   ],
   "{total} completed in the last 53 weeks; busiest day {date} with {n}; current streak {streak, plural, one {# day} other {# days}}.": [
     "web/src/app/review/StatsView.tsx"

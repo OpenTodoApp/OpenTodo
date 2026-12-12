@@ -49,9 +49,48 @@ func routinesOff() *ToolError {
 	return toolErr("unavailable", "routines are not available on this server")
 }
 
-// routineRows lists the user's live routines.
+// routineRows lists the user's live routines, without those of a project kept
+// away from AI assistants (agent-project-exclusion).
 func (r *Registry) routineRows(ctx context.Context, userID string) ([]opsync.Entity, error) {
-	return r.list(ctx, userID, "rule", false)
+	rows, err := r.list(ctx, userID, "rule", false)
+	if err != nil {
+		return nil, err
+	}
+	kept, err := r.userKeptAway(ctx, userID)
+	if err != nil || len(kept) == 0 {
+		return rows, err
+	}
+	live := rows[:0]
+	for _, row := range rows {
+		if !kept[row.String("project_id")] {
+			live = append(live, row)
+		}
+	}
+	return live, nil
+}
+
+// userKeptAway is the user's projects kept away from AI assistants.
+func (r *Registry) userKeptAway(ctx context.Context, userID string) (map[string]bool, error) {
+	projects, err := r.list(ctx, userID, "project", false)
+	if err != nil {
+		return nil, err
+	}
+	return r.keptAway(ctx, projects)
+}
+
+// refuseWhileKeptAway refuses a routine change or run while any project is
+// kept away from AI assistants: a routine runs as the person over all their
+// data, kept-away projects included, so an assistant that writes or runs one
+// could read or change what it must not (agent-project-exclusion).
+func (r *Registry) refuseWhileKeptAway(ctx context.Context, userID string) error {
+	kept, err := r.userKeptAway(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if len(kept) > 0 {
+		return toolErr("unavailable", "routines cannot be created, changed, turned on or run by an AI assistant while a project is kept away from AI assistants: the person does it in the app")
+	}
+	return nil
 }
 
 // findRoutine resolves an id or an exact name (ignoring case).
@@ -216,7 +255,56 @@ func (r *Registry) listRoutineRuns(ctx context.Context, userID string, a args) (
 	if err != nil {
 		return nil, err
 	}
+	if runs, err = r.runsWhileKeptAway(ctx, userID, runs); err != nil {
+		return nil, err
+	}
 	return map[string]any{"runs": runs}, nil
+}
+
+// runItemKeys are the parts of a run record that name or hold items: the task
+// or note it ran on, its changes, its Ask AI blocks and proposal, its reason.
+var runItemKeys = []string{"task_id", "note_id", "changes", "blocks", "proposal", "reason"}
+
+// runsWhileKeptAway keeps a run record (one run, or a list of them) to counts
+// and codes while any project is kept away from AI assistants: a routine runs
+// over all the person's data, so its records can name items of a kept-away
+// project (agent-project-exclusion).
+func (r *Registry) runsWhileKeptAway(ctx context.Context, userID string, v any) (any, error) {
+	kept, err := r.userKeptAway(ctx, userID)
+	if err != nil || len(kept) == 0 || v == nil {
+		return v, err
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil, err
+	}
+	var out any
+	if err := json.Unmarshal(b, &out); err != nil {
+		return nil, err
+	}
+	strip := func(run any) {
+		m, ok := run.(map[string]any)
+		if !ok {
+			return
+		}
+		for _, k := range runItemKeys {
+			delete(m, k)
+		}
+		steps, _ := m["steps"].([]any)
+		for _, st := range steps {
+			if sm, ok := st.(map[string]any); ok {
+				delete(sm, "ids")
+			}
+		}
+	}
+	if list, ok := out.([]any); ok {
+		for _, run := range list {
+			strip(run)
+		}
+	} else {
+		strip(out)
+	}
+	return out, nil
 }
 
 func (r *Registry) getRoutineRun(ctx context.Context, userID string, a args) (map[string]any, error) {
@@ -241,6 +329,9 @@ func (r *Registry) getRoutineRun(ctx context.Context, userID string, a args) (ma
 	}
 	if !ok {
 		return nil, notFound("run", []string{runID})
+	}
+	if run, err = r.runsWhileKeptAway(ctx, userID, run); err != nil {
+		return nil, err
 	}
 	return map[string]any{"run": run}, nil
 }
@@ -409,6 +500,9 @@ func (r *Registry) planCreateRoutine(ctx context.Context, c Caller, a args, _ Ch
 	if r.routines == nil {
 		return Plan{}, routinesOff()
 	}
+	if err := r.refuseWhileKeptAway(ctx, c.UserID); err != nil {
+		return Plan{}, err
+	}
 	if err := refuseAIApply(a); err != nil {
 		return Plan{}, err
 	}
@@ -456,6 +550,9 @@ func (r *Registry) planCreateRoutine(ctx context.Context, c Caller, a args, _ Ch
 func (r *Registry) planUpdateRoutine(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {
 	if r.routines == nil {
 		return Plan{}, routinesOff()
+	}
+	if err := r.refuseWhileKeptAway(ctx, c.UserID); err != nil {
+		return Plan{}, err
 	}
 	if err := refuseAIApply(a); err != nil {
 		return Plan{}, err
@@ -519,6 +616,9 @@ func (r *Registry) planSetRoutineEnabled(ctx context.Context, c Caller, a args, 
 		if err := refuseSending(row["steps"], row["actions"], "turn on"); err != nil {
 			return Plan{}, err
 		}
+		if err := r.refuseWhileKeptAway(ctx, c.UserID); err != nil {
+			return Plan{}, err
+		}
 	}
 	id := str(row, "id")
 	if (string(row["enabled"]) == "true") == on {
@@ -547,6 +647,9 @@ func (r *Registry) planTrashRoutine(ctx context.Context, c Caller, a args, _ Cha
 func (r *Registry) planRunRoutine(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {
 	if r.routines == nil {
 		return Plan{}, routinesOff()
+	}
+	if err := r.refuseWhileKeptAway(ctx, c.UserID); err != nil {
+		return Plan{}, err
 	}
 	if err := a.only("", "routine", "task_id", "note_id", "test"); err != nil {
 		return Plan{}, err

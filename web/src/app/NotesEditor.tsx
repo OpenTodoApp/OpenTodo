@@ -2,6 +2,7 @@
 // `editor-everywhere`). This module is loaded with React.lazy from TaskDetail and
 // ProjectNote, so ProseMirror and Yjs are a separate chunk fetched when a note is
 // first opened.
+import { recordNoteSelection } from '../lib/noteSelection'
 import { type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { closeHistory, undoDepth } from 'prosemirror-history'
 import { TextSelection, type Command } from 'prosemirror-state'
@@ -15,7 +16,7 @@ import { checkLinesIn, linesToLinks, mentionIds, sameIds } from '../lib/editorNo
 import { planLineHabits, planLineTasks, type NoteTaskHome } from '../lib/noteTasks'
 import { foldNote, mutateMany, saveNote, type Change, type PushTiming } from '../lib/ops'
 import { activeBody, activeBodyName, decodeDoc, docBytes, encodeDoc, MAX_DOC_CHARS, renderMarkdown, toModel, WARN_DOC_CHARS } from '../lib/richtext'
-import { appLinkStops, applyBody, createState, insertBlocks, linkHrefAt, linkSpaceKey, markdownSlice, pmToModel, remoteKey, schema, writeBody, type EditorHooks } from '../lib/richtextEditor'
+import { appLinkStops, applyBody, createState, insertBlocks, linkHrefAt, linkSpaceKey, pastedText, pmToModel, remoteKey, schema, writeBody, type EditorHooks } from '../lib/richtextEditor'
 import { pushPendingNotes } from '../lib/sync'
 import { useMe } from '../lib/timeEntries'
 import type { Suggest } from '../lib/editorSuggest'
@@ -404,7 +405,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       decorations: (state) => (readOnly ? readOnlyStops(state.doc) : null),
       attributes: { 'aria-label': t('Notes'), 'aria-multiline': 'true', role: 'textbox', class: 'notes-editor' },
       nodeViews: { ...imageViews(imageParent), ...refViews, ...codeViews },
-      clipboardTextParser: (text) => markdownSlice(text),
+      clipboardTextParser: (text, _context, plain) => pastedText(text, plain),
       ...(imageParent && !readOnly ? imageHandlers(imageParent) : {}),
       handleClickOn: (_view, _pos, node, nodePos, event) => {
         // A click on a check item's box (before its text, at the line's start edge) toggles it.
@@ -431,6 +432,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
         v.updateState(next)
         // Local and remote edits alike (D1).
         if (tr.docChanged) outlineRef.current.onState(next)
+        // What a note command from the palette works on (notes-assistant D3).
+        if (tr.selectionSet || tr.docChanged) recordNoteSelection(note.entity, note.id, next.selection.empty ? '' : next.doc.textBetween(next.selection.from, next.selection.to, '\n'))
         if (!tr.docChanged || tr.getMeta(remoteKey) || !ydoc.current) return
         const d = ydoc.current
         d.transact(() => writeBody(activeBody(d), next.doc), LOCAL)

@@ -48,7 +48,7 @@ With Native screens on, the Android app SHALL draw the phone's tab bar, its add 
 
 #### Scenario: A tablet window
 - **WHEN** the app's window is 700 dp wide with Native screens on
-- **THEN** the app shows the web screens as without the frame
+- **THEN** the app shows the tablet layout of "Native screens on Android tablets"
 
 ### Requirement: The Native screens setting
 The Android app, and the iOS app once it has the frame, SHALL offer **Native screens (beta)** in Settings → Appearance when the app and the web app both support the native frame. It SHALL be off by default and SHALL apply at once without a reload of the data, keeping the current route. It SHALL be stored on the device only and never synced. With it off, the app SHALL behave exactly as before this capability.
@@ -210,3 +210,22 @@ A keystroke SHALL redraw the field once, and the preview that follows it SHALL r
 #### Scenario: A dashed Project chip
 - **WHEN** the line is "Call Sam" and the person taps the dashed Project chip
 - **THEN** the project menu opens, and choosing "Home" puts its token in the line
+
+### Requirement: Native screens on Android tablets
+With Native screens on, the Android app SHALL draw a native sidebar and the native set of the phone (Today, Inbox, Upcoming, a project in its List layout, a label and quick add) in a window of 600 dp or wider, laid out as the web app's tablet layout is at the same width: from 600 dp the sidebar beside the content, and from 900 dp the sidebar, the list and the open task side by side. The sidebar SHALL list the same destinations, favourites, projects, labels and filters as the web sidebar, in the same order, with the same counts and folds, and SHALL open the web sidebar's dialogs for editing it. A task opened from a native list at 900 dp or wider SHALL show in a detail pane beside the list, which keeps its scroll and marks the open row. A hardware keyboard SHALL move through, open and complete the rows of a native list with the arrow keys, Enter and Space, and every other key SHALL reach the web app's shortcuts. Rotating, folding, unfolding or resizing the window SHALL keep the route, the open task and the list's scroll. The frame writes no data. Offline it works fully, as the phone frame does, and an encrypted account that is locked shows the sidebar's destinations and counts without project or label names.
+
+#### Scenario: A tablet in landscape
+- **WHEN** Native screens is on, the window is 1280 dp wide, and the person taps a task in the native Inbox
+- **THEN** the sidebar, the Inbox and the task page are side by side, and the Inbox keeps its scroll with the task's row marked
+
+#### Scenario: Unfolding a foldable
+- **WHEN** the person reads a task pushed over the native Inbox on a folded phone 412 dp wide, then unfolds it to 900 dp or more
+- **THEN** the sidebar appears, the Inbox shows beside it at the same scroll, and the same task shows in the detail pane with its page as it was
+
+#### Scenario: The keyboard
+- **WHEN** a native Today has focus and the person presses Down twice, then Space, then `q`
+- **THEN** the focus moves to the second row, that task completes with Undo, and the quick-add sheet opens as the web shortcut does
+
+#### Scenario: Same as the web sidebar
+- **WHEN** the person turns Native screens off and on again on a tablet
+- **THEN** the sidebar lists the same entries, in the same order, with the same counts and folded groups, and no pane moves

@@ -40,7 +40,9 @@ func (e *Engine) Tick(ctx context.Context) {
 }
 
 func (e *Engine) users(ctx context.Context) ([]string, error) {
-	return store.AppendRows(ctx, e.db, nil, store.ScanString, `SELECT id FROM users`)
+	// A deactivated account's routines wait: its data stays unchanged.
+	return store.AppendRows(ctx, e.db, nil, store.ScanString, `SELECT id FROM users
+		WHERE id NOT IN (SELECT user_id FROM user_status WHERE deactivated_at IS NOT NULL)`)
 }
 
 // tickUser queues one user's time-trigger occurrences.

@@ -6,11 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
+
+	"golang.org/x/net/publicsuffix"
 
 	"github.com/OpenTodoApp/opentodo/internal/caldav"
 	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
@@ -51,6 +54,8 @@ func NewDAV(client *http.Client, base string, auth func(h http.Header), version 
 
 // sameSite reports whether host may receive the credentials: the typed host,
 // or a host under its parent domain (caldav.icloud.com → p52-caldav.icloud.com).
+// The parent never goes above the registrable domain, so hosts sharing a
+// public suffix (mynas.synology.me, evil.synology.me) stay apart.
 func (d *DAV) sameSite(host string) bool {
 	host = strings.ToLower(host)
 	if host == d.home || d.home == "" {
@@ -59,6 +64,13 @@ func (d *DAV) sameSite(host string) bool {
 	parent := d.home
 	if i := strings.IndexByte(parent, '.'); i >= 0 && strings.Contains(parent[i+1:], ".") {
 		parent = parent[i+1:]
+	}
+	if net.ParseIP(d.home) != nil {
+		parent = d.home
+	} else if site, err := publicsuffix.EffectiveTLDPlusOne(d.home); err != nil {
+		parent = d.home
+	} else if len(parent) < len(site) {
+		parent = site
 	}
 	return host == parent || strings.HasSuffix(host, "."+parent)
 }
@@ -73,8 +85,8 @@ type Response struct {
 }
 
 // Do sends a request, follows up to MaxRedirects redirects by hand (keeping
-// the method and body, only to hosts that may receive the credentials) and
-// reads at most MaxBody of the answer.
+// the method and body, only to hosts that may receive the credentials and
+// never from https to http) and reads at most MaxBody of the answer.
 func (d *DAV) Do(ctx context.Context, method, target string, header map[string]string, body []byte) (*Response, error) {
 	for hop := 0; ; hop++ {
 		resp, u, err := d.send(ctx, method, target, header, body)
@@ -90,6 +102,10 @@ func (d *DAV) Do(ctx context.Context, method, target string, header map[string]s
 		}
 		next, err := u.Parse(loc)
 		if err != nil {
+			return nil, &Error{Reason: ReasonRedirect}
+		}
+		// A downgrade would send the credentials in cleartext.
+		if u.Scheme == "https" && next.Scheme != "https" {
 			return nil, &Error{Reason: ReasonRedirect}
 		}
 		target = next.String()

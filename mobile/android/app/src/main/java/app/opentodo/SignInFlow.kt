@@ -37,6 +37,9 @@ class SignInFlow(private val server: String, private val clock: () -> Long = Sys
     fun decide(url: String, isRedirect: Boolean, hasGesture: Boolean): Decision {
         val to = originOf(url) ?: return Decision.BROWSER
         expire()
+        // Plain http only to the home network, as on iPhone (NSAllowsLocalNetworking): a
+        // sign-in page sent over http to a public host opens outside, never in the web view.
+        if (!secureEnough(to)) return Decision.BROWSER
         if (to == server) {
             end()
             current = server
@@ -97,6 +100,13 @@ class SignInFlow(private val server: String, private val clock: () -> Long = Sys
             val h = if (host.contains(':') && !host.startsWith("[")) "[$host]" else host
             val def = if (scheme == "https") 443 else 80
             return "$scheme://$h" + if (u.port == -1 || u.port == def) "" else ":${u.port}"
+        }
+
+        /** An https origin, or an http one on this device or the home network ([ServerAddress.isLocal]). */
+        fun secureEnough(origin: String): Boolean {
+            if (origin.startsWith("https://")) return true
+            val host = try { URI(origin).host } catch (e: Exception) { null } ?: return false
+            return ServerAddress.isLocal(host)
         }
 
         /** The host to show for [url] (no scheme, path or default port). */

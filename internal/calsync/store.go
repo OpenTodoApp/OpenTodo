@@ -311,7 +311,10 @@ func (s *Store) Delete(ctx context.Context, userID, id string) error {
 }
 
 // syncable is the condition of a connection that cycles run for.
-const syncable = `enabled = 1 AND stopped_reason IS NULL AND target_url != ''`
+// syncable: on, not stopped, with a target, of an active account (a
+// deactivated account's connection waits until it is reactivated).
+const syncable = `enabled = 1 AND stopped_reason IS NULL AND target_url != ''
+	AND user_id NOT IN (SELECT user_id FROM user_status WHERE deactivated_at IS NOT NULL)`
 
 // Due lists the connections to sync now.
 func (s *Store) Due(ctx context.Context, limit int) ([]Connection, error) {

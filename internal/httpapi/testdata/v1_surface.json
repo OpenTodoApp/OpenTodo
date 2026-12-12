@@ -2524,6 +2524,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -2774,6 +2775,7 @@
         "language": "string",
         "maps": "string",
         "method_mode": "string",
+        "notes_per_day": "number",
         "objectives": "string",
         "priority_circle_style": "string",
         "priority_name_1": "string",
@@ -2871,6 +2873,7 @@
       "project_prefs": "array",
       "projects": "array",
       "reminders": "array",
+      "resurface": "array",
       "review": "array",
       "rules": "array",
       "sections": "array",
@@ -3809,6 +3812,7 @@
       "notes_doc": "doc",
       "position": "number",
       "project_id": "nullable_string",
+      "shelved_at": "nullable_number",
       "template": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -3872,6 +3876,11 @@
       "radius_m": "radius",
       "task_id": "id",
       "urgent": "bool"
+    },
+    "resurface": {
+      "next_day": "string",
+      "seen_day": "string",
+      "step": "number"
     },
     "review": {
       "carry_over": "string",
@@ -4046,6 +4055,7 @@
       "language": "string",
       "maps": "string",
       "method_mode": "string",
+      "notes_per_day": "number",
       "objectives": "string",
       "priority_circle_style": "string",
       "priority_name_1": "string",
@@ -5215,6 +5225,7 @@
         "memory": "array",
         "places": "array",
         "project_prefs": "array",
+        "resurface": "array",
         "review": "array",
         "themes": "array",
         "time_entries": "array",
@@ -6257,6 +6268,7 @@
         "notes[].notes_doc": "doc",
         "notes[].position": "number",
         "notes[].project_id": "nullable_string",
+        "notes[].shelved_at": "nullable_number",
         "notes[].template": "bool",
         "notes[].title": "string",
         "notes[].workspace_id": "nullable_string"
@@ -6276,6 +6288,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -8607,6 +8620,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -8623,6 +8637,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -11044,6 +11059,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -11060,6 +11076,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"

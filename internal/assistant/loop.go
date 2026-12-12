@@ -68,6 +68,8 @@ type TurnInput struct {
 	// View and Selected are light context from the browser.
 	View     string
 	Selected []string
+	// Note is the open standalone note a note command is about (notes-assistant D2).
+	Note string
 	// Skill, when set, is the built-in skill this turn runs (assistant-skills
 	// D2): its instructions are added to the fixed ones and only its tools are
 	// offered. Workday is the device's working day, used by plan-week.
@@ -211,6 +213,9 @@ func SystemPrompt(in TurnInput, now time.Time) string {
 	}
 	if len(sel) > 0 {
 		fmt.Fprintf(&b, " Selected task ids: %s.", strings.Join(sel, ", "))
+	}
+	if idPattern.MatchString(in.Note) {
+		fmt.Fprintf(&b, " The open note's id is %s (a standalone note; read it with get_note).", in.Note)
 	}
 	b.WriteString(memorySection(in.Memory))
 	if sk := in.Skill; sk != nil {

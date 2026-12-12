@@ -15,7 +15,8 @@ import { pushOverlay } from '../ui'
 import { reportSelecting } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellTheme } from '../generated/bridge'
+import { registerShortcutScope } from './shortcuts/dispatch'
+import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
 let sent: ShellChannelMessage[] = []
@@ -241,6 +242,34 @@ describe('the channel host', () => {
     expect(frameState().hosted).toBe(false)
   })
 
+  it('serves the sidebar view, folds its groups, and takes the tablet frame\'s sidebar and a replacing navigate (native-tablet-android 1.2 to 1.4)', async () => {
+    asShell(['surfaces', 'frame'])
+    await createTask({ title: 'Inbox task' })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' })
+    const sidebar = () => [...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined
+    await waitFor(() => sidebar() !== undefined, 'sidebar view')
+    expect(sidebar()!.destinations.map((d) => d.id).slice(0, 3)).toEqual(['inbox', 'today', 'upcoming'])
+    expect(sidebar()!.destinations[0].count).toBe(1)
+    const projects = () => sidebar()!.groups.find((g) => g.id === 'projects')!
+    expect(projects().folded).toBe(false)
+    fromShell({ id: 'f', kind: 'intent', name: 'task', args: { action: 'fold', ids: [], section: 'projects', open: false, route: 'sidebar' } })
+    await waitFor(() => projects().folded === true, 'projects folded')
+
+    fromShell({ id: 'fr', kind: 'event', name: 'frame', data: { setting: true, hosted: true, sidebar: true } })
+    expect(frameState().sidebar).toBe(true)
+
+    const navs = () => sent.filter((m) => m.name === 'navigated').map((m) => m.data as { route: string; step: string })
+    fromShell({ id: 'n1', kind: 'intent', name: 'navigate', args: { route: '/task/a' } })
+    await waitFor(() => navs().some((n) => n.route === '/task/a'), 'task a')
+    fromShell({ id: 'n2', kind: 'intent', name: 'navigate', args: { route: '/task/b', replace: true } })
+    await waitFor(() => navs().some((n) => n.route === '/task/b'), 'task b')
+    expect(navs().find((n) => n.route === '/task/b')).toMatchObject({ step: 'replace' })
+    fromShell({ id: 'sb', kind: 'unsubscribe' })
+    await r.unmount()
+  })
+
   it('serves the today view and applies a task intent once, even sent twice (native-today-android)', async () => {
     asShell()
     const id = await createTask({ title: 'Call Ada', due: { date: DAY, time: '09:30' } })
@@ -265,6 +294,23 @@ describe('the channel host', () => {
 
     fromShell({ id: 'u1', kind: 'intent', name: 'undo', args: { token: (answers()[0].data as { undo: string }).undo } })
     await waitFor(() => !!lastView()!.sections.some((s) => s.rows.some((x) => x.id === id)), 'the row back')
+    await r.unmount()
+  })
+
+  it('runs a shell key command as the page shortcut of that id (tablet-shells D1)', async () => {
+    asShell()
+    const ran: string[] = []
+    const off = registerShortcutScope({ scope: 'global', handlers: { 'go.today': () => { ran.push('today') } } })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'k1', kind: 'intent', name: 'shortcut', args: { id: 'go.today' } })
+    fromShell({ id: 'k2', kind: 'intent', name: 'shortcut', args: { id: 'go.nowhere' } })
+    const answer = (id: string) => sent.find((m) => m.id === id && m.kind === 'answer')
+    await waitFor(() => !!answer('k1') && !!answer('k2'), 'both answered')
+    expect(ran).toEqual(['today'])
+    expect(answer('k1')!.data).toMatchObject({ status: 'applied' })
+    expect(answer('k2')!.error).toMatchObject({ code: 'not-found' })
+    off()
     await r.unmount()
   })
 

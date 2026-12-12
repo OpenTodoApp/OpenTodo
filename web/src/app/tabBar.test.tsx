@@ -14,7 +14,7 @@ import { createNote } from '../lib/noteOps'
 import { noteViewOf } from './NotesEditor'
 import { openTaskPanel, resetPanel } from './panel'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
-import { navigate } from './router'
+import { navigate, NOTES_VIEW_KEY } from './router'
 import { Shell } from './Shell'
 import { RESTORE_AFTER_MS } from './useScrollDirection'
 
@@ -297,6 +297,8 @@ describe('the tab bar while the list scrolls', () => {
 
   it.each([false, true])('hides add while editing and keeps the note on Back offline (source: %s)', async (source) => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    // The List's add opens a new note; on a phone the Stream's add writes in its composer instead (notes-stream D2).
+    localStorage.setItem(NOTES_VIEW_KEY, 'list')
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await act(async () => { navigate({ view: 'notes' }) })
     const add = () => document.querySelector<HTMLButtonElement>('[data-add-button]')!
@@ -438,6 +440,18 @@ describe('hosted in the native frame', () => {
     await waitFor(() => !!bar(), 'the web tab bar back')
     expect(frameActions()).toBeNull()
     offOut()
+    await r.unmount()
+  })
+
+  it('leaves out its own sidebar beside the native tablet frame\'s, and keeps the page usable (native-tablet-android D1)', async () => {
+    width = 1024
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-app-frame]'), 'the page')
+    expect(document.querySelector('#sidebar')).toBeNull()
+    expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
+    await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }) })
+    await waitFor(() => !!document.querySelector('#sidebar'), 'the web sidebar back')
     await r.unmount()
   })
 })

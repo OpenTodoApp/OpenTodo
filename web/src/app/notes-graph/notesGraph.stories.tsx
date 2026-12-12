@@ -74,7 +74,7 @@ export const Overview: StoryObj = { render: () => <Graph /> }
 export const Topic: StoryObj = { render: () => <Graph topic={new Set(ENTRIES.filter((e) => e.projectId === 'trip').map((e) => e.key))} /> }
 
 function Switches() {
-  const [mode, setMode] = useState<'list' | 'graph'>('graph')
+  const [mode, setMode] = useState<'list' | 'stream' | 'graph'>('graph')
   return (
     <div className="flex items-center gap-4 bg-surface p-4">
       <NotesModeSwitch mode={mode} onChange={setMode} compact={false} />
