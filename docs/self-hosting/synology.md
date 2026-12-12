@@ -1,6 +1,6 @@
 ---
 title: Running on Synology
-summary: Run OpenTodo on a Synology NAS with Container Manager (DSM 7.2 and later), the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt, updates and backups.
+summary: Run OpenTodo on a Synology NAS with Container Manager (DSM 7.2 and later), the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt or with Tailscale at home, updates and backups.
 audience: admin
 specs: [self-hosting]
 screens: []
@@ -89,7 +89,24 @@ On `http://<your-nas-address>:8080` tasks, projects, sync, sharing and attachmen
 3. **Control Panel → Security → Certificate → Add → Add a new certificate → Get a certificate from Let's Encrypt**, with `todo.example.com` as the domain name. Then **Settings** on the same page, and choose that certificate for the reverse proxy entry `todo.example.com`.
 4. Set `OPENTODO_BASE_URL: "https://todo.example.com"` in the project's YAML and rebuild it.
 
-Do not set an `https://` address while you open OpenTodo over plain http: the session cookie becomes secure-only and sign-in fails. Live updates stream through DSM's proxy without extra settings; to test them, see [Live updates through the proxy](docker.md#live-updates-through-the-proxy). Tailscale (in Package Center) is another way to get https without opening ports. More in [Running with Docker](docker.md#behind-a-reverse-proxy).
+Do not set an `https://` address while you open OpenTodo over plain http: the session cookie becomes secure-only and sign-in fails. Live updates stream through DSM's proxy without extra settings; to test them, see [Live updates through the proxy](docker.md#live-updates-through-the-proxy). To use OpenTodo only at home and on your own devices, [Tailscale](#https-at-home-with-tailscale) gives https without opening ports. More in [Running with Docker](docker.md#behind-a-reverse-proxy).
+
+## https at home with Tailscale
+
+Tailscale gives OpenTodo an https address with a certificate, reachable only from your own devices, with no domain name and no ports opened on your router. The project stays as it is.
+
+1. In **Package Center**, install **Tailscale**, open it and sign in. Install the Tailscale app on your phone and laptop and sign in to the same account.
+2. In the [Tailscale admin console](https://login.tailscale.com/admin/dns), under **DNS**, turn on **MagicDNS** and **HTTPS Certificates**.
+3. Publish OpenTodo's port on the tailnet over https. Without SSH, use the Task Scheduler as in [The data folder and its owner](#the-data-folder-and-its-owner): a user-defined script, user `root`, with this script (`8080` is the first number of the project's `ports:` line):
+
+   ```sh
+   /var/packages/Tailscale/target/bin/tailscale serve --bg --https=8443 http://localhost:8080
+   ```
+
+   Run it once, and **Action → View Result** shows the address, for example `https://nas.example-tailnet.ts.net:8443`. It stays on after a restart; the same script with `serve --https=8443 off` removes it. Delete the task afterwards. With SSH, run the same command with `sudo`. Port `8443` keeps DSM's own ports free; any free port works.
+4. Set `OPENTODO_BASE_URL: "https://nas.example-tailnet.ts.net:8443"` (your address) in the project's YAML and rebuild it.
+
+Open OpenTodo at that address on every device in your tailnet; installing the app, push notifications, passkeys and end-to-end encryption then work. With the base URL set, open OpenTodo only at that address: at the NAS's own address, signing in fails.
 
 ## Updates
 
