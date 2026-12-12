@@ -1429,6 +1429,9 @@
   "Add to {slot} {time}, {day}": [
     "web/src/app/task-list/RowSwipe.tsx"
   ],
+  "Add to {title}": [
+    "web/src/app/ShareCapture.tsx"
+  ],
   "Add to {workspace}…": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -22128,6 +22131,7 @@
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/FavouritesGroup.tsx",
     "web/src/app/NotesEditor.tsx",
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/assistant/blocks/NoteBlock.tsx",
     "web/src/app/notes-graph/GraphView.tsx",

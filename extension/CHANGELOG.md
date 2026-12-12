@@ -2,6 +2,10 @@
 
 The browser extension versions on its own, independently of the app. `make extension` refuses a build whose manifest version is not the first entry here.
 
+## 0.7.0 - 2026-12-12
+
+- **Clip to note in OpenTodo** in the context menu of a page or a selection: the capture screen opens on Note, with the selected text as a quote and a link to the page. A later clip from the same page can join the same note.
+
 ## 0.6.5 - 2026-12-04
 
 - Firefox: saving the token on the settings page asks for access to the server's address straight from the click, so Quick save works once access is granted (it said access was not granted, GitHub issue #2463).

@@ -4,6 +4,7 @@
   "A year of notes": "1年間のノート",
   "Add as": "追加する形式",
   "Add to note": "ノートに追加",
+  "Add to {title}": "{title} に追加",
   "Add your own OpenAI or Gemini key to transcribe with it.": "文字起こしするには、自分の OpenAI または Gemini のキーを追加してください。",
   "Also here: {names}": "ほかに閲覧中: {names}",
   "Click the map to save a location.": "地図をクリックして場所を保存します。",
