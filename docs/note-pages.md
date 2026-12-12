@@ -11,7 +11,7 @@ order: 76
 
 <picture><source srcset="images/note-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/note-page-light.webp" alt="A note page as a guest sees it: the title Babysitter how-to, when it changed, a notice that anyone with the link can read it, and the note's text with a checklist."></picture>
 
-A note page hands one note to someone who has no account: the babysitter, a guest staying the weekend, a colleague who needs the meeting notes. They open a link and read the note as a calm page: its title, when it last changed, the formatted text with its checklists, the images in place and the files to download. They cannot change anything.
+A note page hands one note to someone who has no account: the babysitter, a guest staying the weekend, a colleague who needs the meeting notes. They open a link and read the note as a calm page: its title, when it last changed, the formatted text with its checklists, the images in place, [voice notes](voice-notes.md) to play, and the files to download. They cannot change anything.
 
 ## Publish a note
 
@@ -29,7 +29,7 @@ The page stops working when you revoke it, when it expires, when the note goes t
 
 ## Encrypted notes
 
-With [end-to-end encryption](e2ee.md), the server cannot read your note, so your device publishes it like an encrypted [task page](task-pages.md): it creates a key for this page only, encrypts a copy of the note with it, and adds the key to the link after `#`. Browsers never send that part, so the server never sees it, and a link without it shows nothing. When you change the note, your device updates the page's copy within a minute of syncing. Images and files are not shown on encrypted pages; the page says so.
+With [end-to-end encryption](e2ee.md), the server cannot read your note, so your device publishes it like an encrypted [task page](task-pages.md): it creates a key for this page only, encrypts a copy of the note with it, and adds the key to the link after `#`. Browsers never send that part, so the server never sees it, and a link without it shows nothing. When you change the note, your device updates the page's copy within a minute of syncing. Images, recordings and files are not shown on encrypted pages; the page says so.
 
 ## Limits
 

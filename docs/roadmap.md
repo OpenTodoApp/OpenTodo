@@ -240,6 +240,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `note-to-plan` | Make a project from a note: headings to sections, list lines to linked tasks | Shipped in 1.19 |
 | `week-in-notes` | The assistant sums up the week's notes in the weekly review: summary note, open questions, proposed tasks | Shipped in 1.19 |
 | `clip-to-note` | Clip a page or selection as a quoted note with its source; one note per page; extension Clip to note | Shipped in 1.19 |
+| `notes-import` | Import notes from Markdown folders (Obsidian, Bear, Apple Notes exports) and Evernote | Shipped in 1.19 |
+| `note-pages-media` | Voice notes play on public note pages | Shipped in 1.19 |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |

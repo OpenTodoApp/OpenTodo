@@ -61,6 +61,9 @@ export function NotePageScreen({ secret, fragment }: { secret: string; fragment:
     const { content, encrypted } = state
     return {
       Image: ({ id, alt }) => {
+        // A voice note plays in place (note-pages-media D1); its words are in the text.
+        const audio = !encrypted && content.files.find((f) => f.id === id && f.audio)
+        if (audio) return <audio controls preload="none" src={pageApi.fileUrl(secret, audio.id)} aria-label={alt || audio.name} className="w-full" data-page-audio />
         const file = content.files.find((f) => f.id === id && f.image)
         if (encrypted || !file) return <p className="text-meta text-muted" data-page-omitted>{encrypted ? t('Images and files are not shown on encrypted pages') : alt}</p>
         return <img src={pageApi.fileUrl(secret, file.id)} alt={alt || file.name} loading="lazy" referrerPolicy="no-referrer" className="h-auto max-w-full rounded-card" data-page-image />
@@ -77,7 +80,7 @@ export function NotePageScreen({ secret, fragment }: { secret: string; fragment:
 
   const { content, encrypted, serverTime } = state
   const embedded = new Set([...content.text.matchAll(/\]\(attachment:([A-Za-z0-9_-]+)\)/g)].map((m) => m[1]))
-  const files = content.files.filter((f) => !(f.image && embedded.has(f.id)))
+  const files = content.files.filter((f) => !((f.image || f.audio) && embedded.has(f.id)))
   return (
     <Shell>
       <article className="space-y-6" aria-labelledby="page-title" data-note-page-view>

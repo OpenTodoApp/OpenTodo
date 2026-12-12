@@ -255,6 +255,13 @@ func pageImage(mime string) bool {
 	return strings.HasPrefix(mt, "image/") && inlineTypes[mt]
 }
 
+// pageAudio reports a recording a note page plays in place (note-pages-media
+// D1): an audio type served inline like the app's own attachments.
+func pageAudio(mime string) bool {
+	mt := strings.ToLower(strings.TrimSpace(mime))
+	return strings.HasPrefix(mt, "audio/") && mediaSubtype.MatchString(mt)
+}
+
 // serveNotePage answers GET /api/v1/pages/{secret} for a note page (design D2):
 // title, text with internal links stripped, when the text changed, and the
 // live attachments; nothing else of the note or its account.
@@ -282,7 +289,7 @@ func (s *Server) serveNotePage(w http.ResponseWriter, r *http.Request, p *auth.R
 			links = append(links, map[string]any{"id": idOf(a["id"]), "name": idOf(a["name"]), "url": u})
 		} else if string(a["encrypted"]) != "true" && !isNullish(a["uploaded_at"]) {
 			files = append(files, map[string]any{"id": idOf(a["id"]), "name": idOf(a["name"]), "size": rawOrNull(a["size"]),
-				"image": pageImage(idOf(a["mime"]))})
+				"image": pageImage(idOf(a["mime"])), "audio": pageAudio(idOf(a["mime"]))})
 		}
 	}
 	out["links"], out["files"] = links, files
@@ -302,7 +309,7 @@ func (s *Server) serveNotePageFile(w http.ResponseWriter, r *http.Request, p *au
 	}
 	defer f.Close()
 	disposition, ctype := "attachment", "application/octet-stream"
-	if mt := strings.ToLower(strings.TrimSpace(idOf(a["mime"]))); pageImage(mt) && r.URL.Query().Get("download") != "1" {
+	if mt := strings.ToLower(strings.TrimSpace(idOf(a["mime"]))); (pageImage(mt) || pageAudio(mt)) && r.URL.Query().Get("download") != "1" {
 		disposition, ctype = "inline", mt
 	}
 	h := w.Header()

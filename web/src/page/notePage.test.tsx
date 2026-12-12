@@ -40,6 +40,16 @@ afterEach(() => vi.unstubAllGlobals())
 const live = (extra: Partial<NotePageContent> = {}) => ({ status: 200, body: { kind: 'note', mode: 'live', rights: 'view', serverTime: Date.now(), label: null, ...content, ...extra } })
 
 describe('a live note page', () => {
+  it('plays an embedded voice note in place and does not list it again (note-pages-media D1)', async () => {
+    answer = () => live({ text: '![Voice note](attachment:v1)\n\nLeft at the bakery.', files: [{ id: 'v1', name: 'Voice note.webm', size: 30, image: false, audio: true }] })
+    const r = await render(<NotePageScreen secret={SECRET} fragment="" />)
+    await waitFor(() => !!r.container.querySelector('[data-page-audio]'), 'the player')
+    const audio = r.container.querySelector<HTMLAudioElement>('[data-page-audio]')!
+    expect(audio.getAttribute('src')).toBe(`/api/v1/pages/${SECRET}/files/v1`)
+    expect(audio.getAttribute('aria-label')).toBe('Voice note')
+    expect(r.container.querySelectorAll('a[download]').length).toBe(0)
+  })
+
   it('Guest opens it: title, change time, notice, text with read-only checklist, the photo in place and the file as a download', async () => {
     answer = () => live()
     const r = await render(<NotePageScreen secret={SECRET} fragment="" />)
