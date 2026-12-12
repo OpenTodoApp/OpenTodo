@@ -5,7 +5,12 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.opentodo.SurfaceChannel
@@ -42,10 +47,15 @@ class ListsUiTest {
     private fun data(name: String) = JSONObject(javaClass.classLoader!!.getResource("fixtures/$name")!!.readText()).getString("data")
     private fun intents() = sent.filter { it.optString("kind") == "intent" && it.optString("name") == "task" }.map { it.getJSONObject("args") }
 
+    private var inputMode: androidx.compose.ui.input.InputModeManager? = null
+
     private fun show(route: String, fixture: String): ListSurface {
         val surface = ListSurface(route).apply { attach(channel) }
         surface.start()
-        compose.setContent { ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp) } }
+        compose.setContent {
+            inputMode = androidx.compose.ui.platform.LocalInputModeManager.current
+            ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp) }
+        }
         compose.runOnIdle { surface.received(JSONObject(data(fixture))) }
         compose.waitForIdle()
         return surface
@@ -80,6 +90,27 @@ class ListsUiTest {
         assertEquals("section:s-later", fold.getString("section"))
         assertEquals(true, fold.getBoolean("open"))
         assertEquals("/project/home", fold.getString("route"))
+    }
+
+    /** A hardware keyboard on a focused row (native-tablet-android D4): Space completes, Delete deletes. */
+    @OptIn(ExperimentalTestApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+    @Test
+    fun aFocusedRowTakesSpaceAndDelete() {
+        val surface = show("/project/home", "list-project.json")
+        // A hardware keyboard leaves touch mode, where a row can take the focus.
+        compose.runOnIdle { inputMode!!.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
+        val row = surface.view!!.sections.first().rows.first()
+        val node = compose.onNodeWithContentDescription(row.a11y, substring = true)
+        node.requestFocus()
+        node.performKeyInput { pressKey(Key.Spacebar) }
+        compose.waitForIdle()
+        assertEquals(row.actions.first { it.id == "complete" }.task.toJson().toString(), intents().last().toString())
+        val next = surface.view!!.sections.first().rows.first { it.id != row.id && it.actions.any { a -> a.id == "delete" } }
+        val other = compose.onNodeWithContentDescription(next.a11y, substring = true)
+        other.requestFocus()
+        other.performKeyInput { pressKey(Key.Delete) }
+        compose.waitForIdle()
+        assertEquals(next.actions.first { it.id == "delete" }.task.toJson().toString(), intents().last().toString())
     }
 
     @Test

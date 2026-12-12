@@ -35,6 +35,9 @@ import app.opentodo.surfaces.add.QuickAddSheet
 import app.opentodo.surfaces.add.QuickAddSurface
 import app.opentodo.surfaces.list.ListScreen
 import app.opentodo.surfaces.list.ListSurface
+import app.opentodo.surfaces.sidebar.SidebarScreen
+import app.opentodo.surfaces.sidebar.SidebarSurface
+import app.opentodo.surfaces.sidebar.sidebarWidthDp
 import org.json.JSONObject
 import kotlin.math.abs
 import java.time.LocalDate
@@ -125,10 +128,67 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     var hosted = false
         private set
 
+    /** The tablet's native sidebar (native-tablet-android D2), followed while the window is 600 dp or wider. */
+    val sidebar = SidebarSurface()
+    private val sidebarLayer = ComposeView(activity).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        isClickable = true
+        visibility = View.GONE
+    }
+    /** The frame draws the tablet layout now: the sidebar beside the page and the native lists (D1). */
+    var tablet = false
+        private set
+    /** A task shows in the detail pane beside its native list (D3). */
+    internal var detail = false
+        private set
+    /** Routes the page said are native lists, so the list below a task in the pane is known (D3). */
+    private val listRoutes = HashSet<String>()
+    /** The sidebar is its rail: the list would keep less than 400 dp beside the full column. */
+    private var rail by mutableStateOf(false)
+
+    /**
+     * Lays the tablet frame out (D1, D3): the sidebar at the start, the native list and the page
+     * beside it; from 900 dp a task opened from a native list shows in the pane after the list.
+     * On a phone, or with the frame off, every layer fills the window as before.
+     */
+    private fun layout() {
+        val density = activity.resources.displayMetrics.density
+        val widthDp = activity.resources.configuration.screenWidthDp
+        val top = stack.top
+        val below = stack.below
+        val side = if (tablet) sidebarWidthDp(widthDp) else 0
+        rail = tablet && side < app.opentodo.surfaces.sidebar.FULL_DP
+        detail = tablet && widthDp >= NavStack.DETAIL_DP && top != null && below != null && top.depth > 0L && below.depth == 0L &&
+            top.route.startsWith(TASK_ROUTE) && (FrameUi.tabOf(below.route) == ShellTab.TODAY || below.route in listRoutes)
+        val listDp = if (detail) NavStack.listWidthDp(widthDp - side) else 0
+        sidebarLayer.visibility = if (tablet) View.VISIBLE else View.GONE
+        fun place(v: View, startDp: Int, widthDp: Int?) {
+            val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+            val w = widthDp?.let { (it * density).toInt() } ?: ViewGroup.LayoutParams.MATCH_PARENT
+            val start = (startDp * density).toInt()
+            if (lp.marginStart == start && lp.width == w) return
+            lp.marginStart = start
+            lp.width = w
+            v.layoutParams = lp
+        }
+        place(sidebarLayer, 0, if (tablet) side else 0)
+        place(todayLayer, side, if (detail) listDp else null)
+        place(page, side + listDp, null)
+        place(under, side + listDp, null)
+        place(over, side + listDp, null)
+        // The row of the task in the pane is marked in its list.
+        val open = if (detail) top?.route else null
+        today.openRoute = open
+        for (l in lists.values) l.openRoute = open
+    }
+
     init {
         root.addView(under, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(todayLayer, root.indexOfChild(page) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         wire(today)
+        root.addView(sidebarLayer, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START))
+        sidebar.changed = { update() }
+        sidebar.opening = { capture(force = true) }
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         root.addView(addLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -151,6 +211,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (s === current && s.received % KEEP_EVERY == 0 && todayLayer.visibility == View.VISIBLE) keepToday()
         }
         s.leaving = { capture(force = true) }
+        // Beside a task in the pane, another row takes its place (D3).
+        s.replacing = { detail && s === current }
         // A sheet of the native list covers the tab bar, as the page's own sheets do (3.2).
         s.menuChanged = { showChrome() }
         s.pageWanted = { peek = s.route; showToday() }
@@ -204,6 +266,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         today.attach(ch)
         for (s in lists.values) s.attach(ch)
         quickAdd.attach(ch)
+        sidebar.attach(ch)
+        sidebarLayer.setContent {
+            ProvideKit(b.theme) { SidebarScreen(sidebar, rail = rail, addLabel = androidx.compose.ui.res.stringResource(app.opentodo.R.string.frame_add_task), onAdd = { add() }) }
+        }
         addLayer.setContent { ProvideKit(b.theme) { QuickAddSheet(quickAdd) } }
         todayLayer.setContent {
             ProvideKit(b.theme) { current?.let { s -> key(s) { ListScreen(s, TAB_BAR_ROOM_DP.dp) } } }
@@ -224,16 +290,23 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** The window's width or the setting changed: work out the frame again, and tell the page. */
     fun update(force: Boolean = false) {
-        val now = NavStack.framed(prefs.nativeScreens, activity.resources.configuration.screenWidthDp, onServerPage)
-        val changed = now != hosted
+        val widthDp = activity.resources.configuration.screenWidthDp
+        val wide = NavStack.tablet(prefs.nativeScreens, widthDp, onServerPage)
+        // The sidebar's view is followed while the window could take it; the layout waits for its first view.
+        if (wide) sidebar.start() else sidebar.stop()
+        val tabletNow = wide && sidebar.view != null && !sidebar.unavailable
+        val now = NavStack.framed(prefs.nativeScreens, widthDp, onServerPage) || tabletNow
+        val changed = now != hosted || tabletNow != tablet
         hosted = now
+        tablet = tabletNow
+        layout()
         if (!now) { settle(); endColdStart() }
         // Hosted now: a picture of the screen as it is, for the cold start and the first push.
         if (changed && now) page.postDelayed({ captureSoon() }, Tokens.Duration.EMPHASIS.toLong())
         follow(now)
         showChrome()
         showToday()
-        if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
+        if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now && !tablet) TAB_BAR_ROOM_DP.toLong() else 0L, sidebar = if (tablet) true else null).toJson())
     }
 
     /** The counts for the bar, subscribed while the frame is hosted. */
@@ -343,6 +416,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun wantedList(): ListSurface? {
         coldList?.let { return it }
         val top = stack.top ?: return null
+        // Beside a task in the detail pane: the list it was opened from (D3).
+        if (detail) stack.below?.let { b -> return if (FrameUi.tabOf(b.route) == ShellTab.TODAY) today else listFor(b.route) }
         if (!hosted || !onServerPage || top.depth != 0L || peek == top.route) return null
         return when {
             FrameUi.tabOf(top.route) == ShellTab.TODAY -> today
@@ -369,7 +444,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // A list still waiting for its first view: the page shows if none comes in time.
         if (waiting) page.postDelayed({ showToday() }, ListSurface.WAIT_MS)
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
-        webPage()?.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        // Beside the detail pane the page is the task, read with the list (D3).
+        webPage()?.importantForAccessibility = if (shown && !detail) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (wanted?.menu != null) showChrome()
     }
 
@@ -383,7 +459,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
 
     private fun showChrome() {
-        ui.shown = hosted && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
     }
@@ -433,7 +509,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ui.current = FrameUi.tabOf(n.route)
         coldList = null
         topList = n.list == true
+        if (topList) listRoutes.add(n.route)
         if (peek != n.route) peek = null
+        layout()
         showToday()
         if (n.painted == true) {
             // The page has drawn in the web app; the web view shows it a few frames later (the
@@ -446,7 +524,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             }
             return
         }
-        if (!hosted || dragging || reduceMotion()) { if (coverDue != null) settle(); return }
+        if (!hosted || tablet || dragging || reduceMotion()) { if (coverDue != null) settle(); return }
         when (move) {
             Move.PUSH -> if (leaving != null) push(leaving)
             Move.POP -> if (leaving != null) pop(leaving)
@@ -512,7 +590,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** A Back gesture starts: the page shows as its picture over the picture of the screen below. */
     fun backStarted() {
         // Back closes the quick-add sheet first: the page under it stays.
-        if (!canGoBack() || reduceMotion() || quickAdd.shown) return
+        if (!canGoBack() || tablet || reduceMotion() || quickAdd.shown) return
         val current = stack.top?.picture ?: return
         settle()
         dragging = true
@@ -583,7 +661,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun touch(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) capture(force = false)
         // The quick-add sheet takes its own touches; the edge is the sheet's while it is open.
-        if (!hosted || quickAdd.shown) return false
+        if (!hosted || tablet || quickAdd.shown) return false
         val density = activity.resources.displayMetrics.density
         val e = edge
         when (ev.actionMasked) {
@@ -700,6 +778,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     companion object {
         /** Every this many views, the native list's view is kept (2.4). */
         const val KEEP_EVERY = 10
+        /** A task's page, which the detail pane shows (D3). */
+        const val TASK_ROUTE = "/task/"
         /** Native lists kept besides Today, with their last views (native-lists-android D6). */
         const val LISTS = 4
         const val PICTURES = 8

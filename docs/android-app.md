@@ -163,7 +163,7 @@ Back closes what is open (a dialog, a sheet, a task), then goes back through the
 
 **Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
 
-It is off at first and applies to this phone only, at once. On a tablet, an open foldable or any window 600 dp wide or more, the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
+It is off at first and applies to this device only, at once. To go back to the usual look, turn the switch off.
 
 With Native screens on, **Today** is drawn by the app too: the same tasks, groups, details and words as the page, scrolled and animated by the phone. Tap the circle or swipe a row to the right to complete it, swipe to the left to schedule it, hold it for its menu, and hold then move it to change the day's order where Today lets you. Undo appears at the bottom, as on the page. The briefing, the habits, today's events and Close the day show as short cards that open their page. Selection, the date sheet and Log a win open the page's own sheets over Today. Changes made offline are kept and sync as usual.
 
@@ -172,6 +172,9 @@ With Native screens on, **Today** is drawn by the app too: the same tasks, group
 The **add button** opens the app's own quick add over any list, with the keyboard already up. It reads the line as the page's quick add does: the words it understands are tinted in their chip's colour and shown as chips (tap a chip's × to keep its words as text), and the buttons below add a date, a priority, a project or a label. While the line names no project or label, the dashed **Project** and **Label** chips open those lists too. Send adds the task to the list you are on, with Undo, and the field stays open for the next one; pasting several lines adds them all. **More options** opens the page's own quick add with your line, for notes, voice and files. Holding the Inbox tab opens it over the Inbox. In Notes the add button still adds a note, and a locked account opens the page's quick add, which asks you to unlock. Tasks added offline sync as usual.
 
 ## Tablets and foldables
+
+With **Native screens** on, a tablet, an open foldable or any window 600 dp wide or more shows the app's own sidebar beside the lists, with the same places, favourites, projects, labels and filters, counts and folds as the page's sidebar. From 900 dp a task opens in a pane beside its list, which keeps its place and marks the open task; opening another task replaces it, and Back closes it. Below 900 dp a task slides in over the list, as on a phone. When the window is narrow, the sidebar shrinks to a rail of icons. Quick add opens as a dialog in the middle of the screen. With a hardware keyboard, Up and Down move between the tasks of a list, Enter opens one, Space completes it with Undo and Delete deletes it; every other key, and every key with Ctrl, Alt or Meta, is a [keyboard shortcut](keyboard.md) of the page.
+
 
 The app runs in split screen and freeform windows of any size. Resizing the window, folding or unfolding the phone, or connecting a keyboard keeps the page and the task you have open, without reloading. With a hardware keyboard, the [keyboard shortcuts](keyboard.md) work as they do in a browser.
 
