@@ -313,7 +313,8 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>p</kbd> | Focused note: on the Notes page: pin or unpin the focused note, or the ticked notes |
 | <kbd>x</kbd> / <kbd>Space</kbd> | Focused standalone note: on the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears) |
 | <kbd>m</kbd> | Notes ticked: on the Notes page: move the ticked notes to a project |
-| <kbd>v</kbd> | On the Notes page: switch between the list and the graph |
+| <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In the Stream's composer: in the Stream: save the note you are writing and keep the field for the next one |
+| <kbd>v</kbd> | On the Notes page: switch between the list, the stream and the graph |
 
 ### Habits
 

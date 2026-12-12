@@ -11,6 +11,7 @@
 import type { ReactNode } from 'react'
 import type { SnippetSegment } from '../../lib/noteSearch'
 import type { NoteEntry } from '../../lib/noteList'
+import { firstLineOf } from '../../lib/noteCapture'
 import type { Label, Project } from '../../lib/types'
 import { Icon, LabelChips, Menu, MenuGroup, MenuItem, type IconName } from '../../ui'
 import { t } from '../../lib/i18n'
@@ -51,7 +52,8 @@ export interface NoteRowProps {
 const GRID = 'grid grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] gap-x-2 max-md:grid-cols-[1.25rem_auto_minmax(0,1fr)] @min-[40rem]/note:grid-cols-[1.25rem_minmax(0,1fr)_10rem_8rem_5rem] @min-[40rem]/note:gap-x-3'
 
 export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle, current, cursor, onOpen, menu, tick }: NoteRowProps) {
-  const title = entry.title.trim() || (entry.source === 'note' ? t('Untitled note') : t('Untitled'))
+  // A note without a title goes by its first line (notes-stream D6).
+  const title = entry.title.trim() || (entry.source === 'note' ? firstLineOf(entry.text) || t('Untitled note') : t('Untitled'))
   // Where the note lives: its project (a task's, or the project of a project note); a task without one is in the Inbox.
   const place = project ? project.name : entry.source === 'task' ? t('Inbox') : ''
   const noteFiles = useNoteAttachmentCount(entry.source === 'note' ? entry.id : '')

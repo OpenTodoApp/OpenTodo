@@ -5,6 +5,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef } from 'react'
 import { moveFavourite, type Favourite } from '../../lib/favourites'
 import { updatedOf } from '../../lib/noteList'
+import { firstLineOf } from '../../lib/noteCapture'
 import { useNoteRows } from '../../lib/noteRows'
 import { t } from '../../lib/i18n'
 import { SidebarGroup, SidebarItem } from '../../ui'
@@ -17,7 +18,8 @@ import { useFavourites } from '../useFavourites'
 export const RECENT_NOTES = 5
 
 const STANDALONE_FIELDS = ['title', 'notes_doc', 'description', 'labels', 'project_id']
-const titleOf = (title: string | undefined) => title?.trim() || t('Untitled note')
+// A note without a title goes by its first line (notes-stream D6).
+const titleOf = (title: string | undefined, text?: string) => title?.trim() || firstLineOf(text ?? '') || t('Untitled note')
 
 export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: boolean }) {
   const favourites = useFavourites()
@@ -45,8 +47,9 @@ export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: bo
     refocus.current = id
     act(moveFavourite('note', id, e.key === 'ArrowUp' ? -1 : 1))
   }
+  const textOf = useMemo(() => new Map(notes.map((n) => [n.id, n.description ?? ''])), [notes])
   const row = (id: string, title: string | undefined, onKeyDown?: (e: KeyboardEvent<HTMLButtonElement>) => void) => (
-    <SidebarItem data-space-note={id} label={titleOf(title)} icon="notebook-pen" active={openId === id} collapsed={collapsed}
+    <SidebarItem data-space-note={id} label={titleOf(title, textOf.get(id))} icon="notebook-pen" active={openId === id} collapsed={collapsed}
       onClick={() => navigate({ view: 'notes', id })} onKeyDown={onKeyDown} />
   )
   return (
@@ -56,7 +59,7 @@ export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: bo
           {pinned.map((f) => (
             <div key={f.id} data-menu-row className="group flex items-center rounded-control">
               {row(f.id, f.item.title, (e) => onPinnedKey(e, f.id))}
-              {!collapsed && <NoteFavouriteMenu id={f.id} name={titleOf(f.item.title)} favourites={pinned} className="hover-reveal" />}
+              {!collapsed && <NoteFavouriteMenu id={f.id} name={titleOf(f.item.title, textOf.get(f.id))} favourites={pinned} className="hover-reveal" />}
             </div>
           ))}
         </SidebarGroup>

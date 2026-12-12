@@ -5537,6 +5537,7 @@
     "web/src/app/assistant/AssistantRoot.tsx",
     "web/src/app/assistant/ComposerCapture.tsx",
     "web/src/app/bulk/UndoToast.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/quickadd/VoiceParts.tsx",
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/push-sw.js"
@@ -8721,6 +8722,9 @@
   "In the Inbox: process its tasks one at a time": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In the Stream: save the note you are writing and keep the field for the next one": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In the Trash: delete the selected item permanently (Enter confirms, Esc cancels)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -11223,6 +11227,7 @@
   "New note": [
     "web/src/app/TabBar.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/registry.ts"
   ],
   "New note \"{title}\"": [
@@ -11693,7 +11698,8 @@
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "No note matches these filters.": [
-    "web/src/app/notes/NotesPage.tsx"
+    "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "No note matches.": [
     "web/src/app/notes-graph/GraphView.tsx"
@@ -12302,6 +12308,7 @@
     "web/src/app/notes/DailyNote.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/quickadd/NotesLine.tsx",
@@ -12926,7 +12933,7 @@
   "On the Notes page: start a new note from a template": [
     "web/src/lib/shortcuts.ts"
   ],
-  "On the Notes page: switch between the list and the graph": [
+  "On the Notes page: switch between the list, the stream and the graph": [
     "web/src/lib/shortcuts.ts"
   ],
   "On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)": [
@@ -14044,6 +14051,7 @@
   "Pin": [
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Pin note": [
@@ -14072,7 +14080,8 @@
   ],
   "Pinned": [
     "web/src/app/notes/NotesPage.tsx",
-    "web/src/app/notes/NotesSidebar.tsx"
+    "web/src/app/notes/NotesSidebar.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "Placement mode for the selected task: arrows move the ghost, Enter places it, Esc cancels": [
     "web/src/lib/shortcuts.ts"
@@ -16150,6 +16159,7 @@
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -17046,12 +17056,6 @@
     "web/src/app/PublicLinksSection.tsx",
     "web/src/app/connections/ConnectionsDialog.tsx"
   ],
-  "Show as graph": [
-    "web/src/app/notes/NotesPage.tsx"
-  ],
-  "Show as list": [
-    "web/src/app/notes/NotesPage.tsx"
-  ],
   "Show as table": [
     "web/src/app/review/charts.tsx"
   ],
@@ -17110,6 +17114,7 @@
     "web/src/app/ProjectNote.tsx",
     "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
@@ -17121,6 +17126,7 @@
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/routines/RunHistory.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-list/RowDetails.tsx"
@@ -18120,6 +18126,9 @@
   ],
   "Streaks and a month history, counted on this device from the days done": [
     "web/src/app/habits/HabitSection.tsx"
+  ],
+  "Stream": [
+    "web/src/app/notes/NotesPage.tsx"
   ],
   "Strength": [
     "web/src/app/habits/HabitPage.tsx"
@@ -20984,6 +20993,7 @@
     "web/src/app/focus/FocusPicker.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/routines/words.tsx",
@@ -21718,7 +21728,8 @@
   ],
   "Unpin": [
     "web/src/app/notes/NoteBulkActions.tsx",
-    "web/src/app/notes/NoteRow.tsx"
+    "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "Unpin from sidebar": [
     "web/src/app/menus/pinItem.ts"
@@ -21863,6 +21874,7 @@
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/notes/TemplatePicker.tsx",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -22874,6 +22886,7 @@
     "web/src/app/auditFormat.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/lib/logbook.ts",
     "web/src/phone/rowModel.tsx"
@@ -24210,6 +24223,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "in settings search": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "in the Stream's composer": [
     "web/src/lib/shortcuts.ts"
   ],
   "in the Trash": [
@@ -26337,6 +26353,7 @@
   "{n, plural, one {# note} other {# notes}}": [
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/noteBulk.ts",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -27283,7 +27300,8 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "{shown} of {total}": [
-    "web/src/app/notes/NotesPage.tsx"
+    "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesStream.tsx"
   ],
   "{sign}{n} pts {vs}": [
     "web/src/app/review/StatsView.tsx"

@@ -397,7 +397,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'notes.tick', keys: ['x', 'Space'], description: 'On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused standalone note' },
   { id: 'notes.move', keys: ['m'], description: 'On the Notes page: move the ticked notes to a project', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'notes ticked' },
   // notes-graph-page D1: the List | Graph switch (the project's layout key). The graph's own keys are local to it, as the Connections dialog's are, and listed in its help.
-  { id: 'notes.view-mode', keys: ['v'], description: 'On the Notes page: switch between the list and the graph', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'notes.stream-save', keys: ['Ctrl+Enter', '⌘+Enter'], description: 'In the Stream: save the note you are writing and keep the field for the next one', section: 'notes', scope: 'editor', local: true, typing: true, when: 'in the Stream\'s composer' },
+  { id: 'notes.view-mode', keys: ['v'], description: 'On the Notes page: switch between the list, the stream and the graph', section: 'notes', scope: 'view', views: ['notes'] },
   // ---- Habits (habits-home D9): handled by the focused habit row itself.
   { id: 'habits.check', keys: ['Space'], description: 'On the Habits screen: check in the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
   { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },

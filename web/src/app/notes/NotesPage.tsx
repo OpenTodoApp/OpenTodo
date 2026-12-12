@@ -29,17 +29,18 @@ import { createNote } from '../../lib/noteOps'
 import { NOTE_SORTS, pickNoteSort, readNoteSort, sortNotes, writeNoteSort, type NoteSort, type NoteSortBy } from '../../lib/noteSort'
 import { useNoteRows } from '../../lib/noteRows'
 import type { SnippetSegment } from '../../lib/noteSearch'
+import type { Label, Project } from '../../lib/types'
 import { readJSON, readString, writeJSON, writeString } from '../../lib/deviceStorage'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { keysOf } from '../../lib/shortcuts'
 import { useAction } from '../../lib/useAction'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, ListGroupHeader, MenuGroup, MenuItem, MenuSeparator, PageBody, PageHeader, Tooltip, useMediaQuery } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, ListGroupHeader, Menu, MenuGroup, MenuItem, MenuSeparator, PageBody, PageHeader, Tooltip, useMediaQuery } from '../../ui'
 import type { ReactNode, RefObject } from 'react'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { closePanel, openPanel, panelOccupant, SPLIT_QUERY } from '../panel'
-import { navigate, NOTES_VIEW_KEY, useRoute } from '../router'
+import { navigate, NOTES_VIEW_KEY, useRoute, type Route } from '../router'
 import { useShortcutScope } from '../shortcuts'
 import { relativeLabel } from '../task-detail/RelativeTime'
 import { NoteSearchField } from './NoteSearchField'
@@ -49,6 +50,7 @@ const DailyNotePanel = lazy(() => import('./DailyNote').then((m) => ({ default: 
 const DailyNotePage = lazy(() => import('./DailyNote').then((m) => ({ default: m.DailyNotePage })))
 import { createNoteWithUndo, deleteNote, turnNoteIntoTask } from './noteActions'
 import { NoteMenu, NoteRow } from './NoteRow'
+import { StreamComposer, StreamView, StreamEntry } from './NotesStream'
 import { TemplatePicker } from './TemplatePicker'
 import { mutate } from '../../lib/ops'
 import { useNoteBulk } from './NoteBulkActions'
@@ -181,7 +183,8 @@ function useNotesMarks(listed: boolean, query: string, rows: unknown) {
   useEffect(() => { if (query.trim()) perfMark(SEARCH_RESULTS, { view: 'notes' }) }, [query, rows])
 }
 
-type NotesMode = 'list' | 'graph'
+type NotesMode = 'list' | 'stream' | 'graph'
+const MODES: readonly NotesMode[] = ['list', 'stream', 'graph']
 
 /** The heading over the sorted notes: the order's name (notes-sort D3). */
 export function sortHeading(sort: NoteSort): string {
@@ -214,20 +217,37 @@ export function NotesSortItems({ sort, onSort }: { sort: NoteSort; onSort: (by: 
   )
 }
 
-/** List | Graph in the header (notes-graph-page D1): two buttons on a computer, the other mode's icon on a phone. */
+/**
+ * The page's mode (notes-stream D1): the address's, else the one last shown on this
+ * device, else the Stream on a phone and the List on a computer.
+ */
+function modeOf(route: Route, wide: boolean): NotesMode {
+  if (route.view !== 'notes') return 'list'
+  if (route.graph) return 'graph'
+  if (route.stream) return 'stream'
+  const stored = readString(NOTES_VIEW_KEY)
+  if (route.graph === false || route.stream === false || stored === 'list') return 'list'
+  return wide ? 'list' : 'stream'
+}
+
+/** List | Stream | Graph in the header (notes-graph-page D1, notes-stream D1): three buttons on a computer, a menu of the three on a phone. */
 export function NotesModeSwitch({ mode, onChange, compact }: { mode: NotesMode; onChange: (m: NotesMode) => void; compact: boolean }) {
-  const label = { list: t('List'), graph: t('Graph') }
-  const icon = { list: 'list', graph: 'waypoints' } as const
+  const label = { list: t('List'), stream: t('Stream'), graph: t('Graph') }
+  const icon = { list: 'list', stream: 'rows-3', graph: 'waypoints' } as const
   if (compact) {
-    const other = mode === 'list' ? 'graph' : 'list'
-    return <IconButton icon={icon[other]} label={other === 'graph' ? t('Show as graph') : t('Show as list')} onClick={() => onChange(other)} data-notes-mode={mode} />
+    return (
+      <Menu kind="menu" label={t('Show notes as')} trigger={<Icon name={icon[mode]} size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5"
+        triggerProps={{ 'data-notes-mode': mode }}>
+        {MODES.map((m) => <MenuItem key={m} label={label[m]} icon={icon[m]} radio checked={mode === m} onSelect={() => onChange(m)} data-notes-mode-option={m} />)}
+      </Menu>
+    )
   }
   return (
     <span className="flex rounded-control border border-default text-meta" role="group" aria-label={t('Show notes as')} data-notes-mode={mode}>
-      {(['list', 'graph'] as const).map((m) => (
+      {MODES.map((m, i) => (
         <Tooltip key={m} label={label[m]} shortcut={keysOf('notes.view-mode')}>
           <button type="button" aria-pressed={mode === m} onClick={() => onChange(m)} data-notes-mode-option={m}
-            className={`${m === 'list' ? 'rounded-s-control' : 'rounded-e-control'} touch-target flex items-center gap-1.5 px-2 py-1 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
+            className={`${i === 0 ? 'rounded-s-control' : i === MODES.length - 1 ? 'rounded-e-control' : ''} touch-target flex items-center gap-1.5 px-2 py-1 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
             <Icon name={icon[m]} size="sm" /><span className="max-lg:sr-only">{label[m]}</span>
           </button>
         </Tooltip>
@@ -241,13 +261,15 @@ export function NotesModeSwitch({ mode, onChange, compact }: { mode: NotesMode; 
  * Help, and the search row under them. `viewSwitch` is the place for the List | Graph
  * toggle of notes-graph-page, among the actions; `overflow` holds the graph's display choices.
  */
-export function NotesHeader({ count, desktop, onNew, onFromTemplate, templateAnchor, viewSwitch, overflow, children }: {
+export function NotesHeader({ count, desktop, onNew, onFromTemplate, templateAnchor, viewSwitch, overflow, children, composerOwnsNew }: {
   count: number; desktop: boolean; onNew: () => void
+  /** The Stream's composer is the page's New note (notes-stream D2): the header leaves it out. */
+  composerOwnsNew?: boolean
   /** The split part of New note: From template… (note-templates). */
   onFromTemplate?: () => void; templateAnchor?: RefObject<HTMLElement | null>
   viewSwitch?: ReactNode; overflow?: ReactNode; children: ReactNode
 }) {
-  const newNote = desktop && (
+  const newNote = desktop && !composerOwnsNew && (
     <span className="inline-flex items-center" data-note-new-split>
       <Button size="sm" variant="ghost" onClick={onNew} data-note-new><Icon name="plus" />{t('New note')}</Button>
       {onFromTemplate && <IconButton ref={templateAnchor as RefObject<HTMLButtonElement | null>} size="sm" icon="chevron-down" label={t('From template…')} shortcut={keysOf('notes.from-template')}
@@ -266,10 +288,64 @@ export function NotesHeader({ count, desktop, onNew, onFromTemplate, templateAnc
   )
 }
 
+/** Under the List: the sentence when no note matches, and Show more with the count. */
+function NotesListFoot({ none, more, shown, total, onMore }: { none: boolean; more: boolean; shown: number; total: number; onMore: () => void }) {
+  return (
+    <>
+      {none && <p className="py-6 text-body text-muted" role="status" data-notes-none>{t('No note matches these filters.')}</p>}
+      {more && (
+        <div className="mt-3 flex items-center gap-3">
+          <Button size="sm" variant="ghost" onClick={onMore} data-notes-more>{t('Show more')}</Button>
+          <span className="text-meta text-muted" data-notes-count>{t('{shown} of {total}', { shown, total })}</span>
+        </div>
+      )}
+    </>
+  )
+}
+
+/** A standalone note's menu in the List and the Stream: Pin, Template, Turn into task, Delete. */
+function NoteRowMenu({ entry, pinned, editable, onPin }: { entry: NoteEntry; pinned: boolean; editable: boolean; onPin: (noteId: string) => void }) {
+  return <NoteMenu pinned={pinned} onPin={() => onPin(entry.id)} pinKey={keysOf('notes.pin')}
+    template={!!entry.template} onTemplate={editable ? () => act(mutate('note', entry.id, { template: !entry.template })) : undefined}
+    onTurnIntoTask={editable ? () => void turnNoteIntoTask(entry.id) : undefined} onDelete={editable ? () => void deleteNote(entry.id) : undefined} />
+}
+
+/** One row of the List: a standalone note gets its menu, a task's note none. */
+function NotesListRow({ entry, snippet, cursored, openId, pinned, editable, projectById, labelById, now, tick, onPin }: {
+  entry: NoteEntry; snippet?: SnippetSegment[]; cursored: boolean; openId?: string; pinned: boolean; editable: boolean
+  projectById: Map<string, Project>; labelById: Map<string, Label>; now: number; tick: ReturnType<ReturnType<typeof useNoteBulk>['tickOf']>; onPin: (noteId: string) => void
+}) {
+  const dt = useDateTimeFormat()
+  const standalone = entry.source === 'note'
+  return (
+    <NoteRow entry={entry} snippet={snippet} current={standalone && entry.id === openId} cursor={cursored}
+      project={entry.projectId ? projectById.get(entry.projectId) : undefined}
+      labels={entry.labels.map((l) => labelById.get(l)).filter((l): l is Label => !!l && !l.deleted_at)}
+      updated={entry.updated ? relativeLabel(entry.updated, now, (ms) => dt.formatInstant(ms, 'date')) : ''}
+      updatedTitle={entry.updated ? dt.formatInstant(entry.updated, 'datetime') : undefined}
+      onOpen={() => openNote(entry)} tick={tick}
+      menu={standalone ? <NoteRowMenu entry={entry} pinned={pinned} editable={editable} onPin={onPin} /> : undefined} />
+  )
+}
+
+/** One note in the Stream, with the row menu of the List (notes-stream D3). */
+function NotesStreamEntry({ entry, openId, pinned, editable, projectById, labelById, onPin }: {
+  entry: NoteEntry; openId?: string; pinned: boolean; editable: boolean
+  projectById: Map<string, Project>; labelById: Map<string, Label>; onPin: (noteId: string) => void
+}) {
+  return <StreamEntry entry={entry} current={entry.id === openId} pinned={pinned}
+    project={entry.projectId ? projectById.get(entry.projectId) : undefined}
+    labels={entry.labels.map((l) => labelById.get(l)).filter((l): l is Label => !!l && !l.deleted_at)}
+    onOpen={() => openNote(entry)} onPin={() => onPin(entry.id)}
+    menu={<NoteRowMenu entry={entry} pinned={pinned} editable={editable} onPin={onPin} />} />
+}
+
 export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const route = useRoute()
-  const mode: NotesMode = route.view === 'notes' && route.graph ? 'graph' : 'list'
+  const desktopWide = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const mode = modeOf(route, desktopWide)
   const graphMode = mode === 'graph'
+  const streamMode = mode === 'stream'
   const graph = useRef<GraphHandle>(null)
   const show = graphShow.use()
   const tasks = useLiveTasks() ?? NO_TASKS
@@ -278,7 +354,6 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const notes = useNoteRows()
   const prefs = useUserPrefsRow()
   const memberships = useMembershipMap()
-  const dt = useDateTimeFormat()
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const docks = useMediaQuery(SPLIT_QUERY)
   const [tokens, setTokens] = useState<NoteToken[]>(readNoteTokens)
@@ -287,7 +362,10 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const [sort, pickSort] = useNoteSort()
   // The list cursor while the search field holds words: an index over the rows, New note first; null is the default (D3).
   const [cursor, setCursor] = useState<number | null>(null)
+  // The Stream keeps one field under the header, its composer (notes-stream D2): the search row shows on request, or while it holds words or chips.
+  const [searchShown, setSearchShown] = useState(false)
   const search = useRef<HTMLInputElement>(null)
+  const composer = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const index = useRef<NoteIndex | null>(null)
 
@@ -340,15 +418,15 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const recentShown = recent.slice(0, limit)
   const shown = [...pinnedRows, ...recentShown]
   // Ticking standalone notes the user may write (notes-bulk-actions D1, D2); none in Graph mode.
-  const bulk = useNoteBulk({ rows: shown.map((r) => r.entry), enabled: !graphMode, projects, labels, memberships, favourites: prefs?.favourites })
+  const bulk = useNoteBulk({ rows: shown.map((r) => r.entry), enabled: mode === 'list', projects, labels, memberships, favourites: prefs?.favourites })
   // The cursor starts on the first match, else on New note; the arrows in the field move it.
   const at = typed ? Math.min(cursor ?? (shown.length > 0 ? 1 : 0), shown.length) : -1
   useNotesMarks(entries.length > 0, query, rows)
   // Graph mode: the last mode shown is where Notes opens next on this device (D1); the chips are the topic, the words find (D4, D5).
-  useEffect(() => { writeString(NOTES_VIEW_KEY, graphMode ? 'graph' : null) }, [graphMode])
+  useEffect(() => { writeString(NOTES_VIEW_KEY, mode) }, [mode])
   const matches = useMemo(() => (graphMode && typed ? rows.map((r) => r.entry.key) : null), [graphMode, typed, rows])
   const topic = useMemo(() => (graphMode && tokens.length > 0 && filtered ? new Set(filtered.map((e) => e.key)) : null), [graphMode, tokens.length, filtered])
-  const switchMode = (m: NotesMode) => navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph' })
+  const switchMode = (m: NotesMode) => navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
 
   const changeTokens = (next: NoteToken[]) => {
     setTokens(next)
@@ -386,19 +464,24 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   // /notes?new=1 (the palette's New note): create one, open it, drop the parameter.
   useEffect(() => {
     if (new URLSearchParams(location.search).get('new') !== '1') return
-    history.replaceState(history.state, '', graphMode ? '/notes?view=graph' : '/notes')
-    newNote()
+    history.replaceState(history.state, '', graphMode ? '/notes?view=graph' : streamMode ? '/notes?view=stream' : '/notes')
+    // In the Stream the add button writes in the composer (notes-stream D2).
+    if (streamMode) composer.current?.focus()
+    else newNote()
   })
 
+  const openSearch = () => { setSearchShown(true); requestAnimationFrame(() => search.current?.focus()) }
   useShortcutScope('view', {
-    'notes.new': () => newNote(),
+    // In the Stream, New note is the composer (notes-stream D2).
+    'notes.new': () => (streamMode ? composer.current?.focus() : newNote()),
     'notes.from-template': fromTemplate.open,
-    'notes.search': () => { search.current?.focus() },
-    'notes.view-mode': () => switchMode(graphMode ? 'list' : 'graph'),
+    'notes.search': openSearch,
+    'notes.view-mode': () => switchMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]),
   }, { view: 'notes', enabled: !phonePage })
 
   if (phonePage) return day ? <Suspense fallback={null}><DailyNotePage day={day} /></Suspense> : <NotePage id={id as string} />
 
+  const searchRow = !streamMode || searchShown || !!text || tokens.length > 0
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const labelById = new Map(labels.map((l) => [l.id, l]))
   const now = Date.now()
@@ -451,6 +534,8 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     // Escape returns to the list (the open note's row, else the first).
     e.preventDefault()
     e.stopPropagation()
+    // An empty search row in the Stream folds away again, back to the composer.
+    if (streamMode && !text && tokens.length === 0) { setSearchShown(false); composer.current?.focus(); return }
     const all = rowsOf()
     const current = all.findIndex((b) => b.getAttribute('aria-current') === 'true')
     // The open note's row, else the first note (New note "<text>" only when nothing matched).
@@ -461,33 +546,30 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
 
   const renderRow = ({ entry, snippet }: Row, cursored: boolean) => {
     const standalone = entry.source === 'note'
-    const editable = standalone && canEditTasks(roleOf(entry.projectId, memberships))
-    const pinned = standalone && pinnedIds.includes(entry.id)
-    return (
-      <NoteRow key={entry.key} entry={entry} snippet={snippet} current={standalone && entry.id === id} cursor={cursored}
-        project={entry.projectId ? projectById.get(entry.projectId) : undefined}
-        labels={entry.labels.map((l) => labelById.get(l)).filter((l) => !!l && !l.deleted_at) as NonNullable<ReturnType<typeof labelById.get>>[]}
-        updated={entry.updated ? relativeLabel(entry.updated, now, (ms) => dt.formatInstant(ms, 'date')) : ''}
-        updatedTitle={entry.updated ? dt.formatInstant(entry.updated, 'datetime') : undefined}
-        onOpen={() => openNote(entry)} tick={bulk.tickOf(entry.key)}
-        menu={standalone ? <NoteMenu pinned={pinned} onPin={() => togglePin(entry.id)} pinKey={keysOf('notes.pin')}
-          template={!!entry.template} onTemplate={editable ? () => act(mutate('note', entry.id, { template: !entry.template })) : undefined}
-          onTurnIntoTask={editable ? () => void turnNoteIntoTask(entry.id) : undefined} onDelete={editable ? () => void deleteNote(entry.id) : undefined} /> : undefined} />
-    )
+    return <NotesListRow key={entry.key} entry={entry} snippet={snippet} cursored={cursored} openId={id} pinned={standalone && pinnedIds.includes(entry.id)}
+      editable={standalone && canEditTasks(roleOf(entry.projectId, memberships))} projectById={projectById} labelById={labelById} now={now} tick={bulk.tickOf(entry.key)} onPin={togglePin} />
   }
 
   // The header's menu: Sort in List mode, the graph's display choices (D2) in Graph mode, which ignores the order.
   const templateItem = !desktop && <FromTemplateItem onOpen={fromTemplate.open} />
-  const overflow = !graphMode ? <>{templateItem}{bulk.selectItem}<MenuSeparator /><NotesSortItems sort={sort} onSort={changeSort} /></> : <>{templateItem}<GraphShowItems show={show} /></>
+  const overflow = mode === 'list' ? <>{templateItem}{bulk.selectItem}<MenuSeparator /><NotesSortItems sort={sort} onSort={changeSort} /></> : streamMode ? <>{templateItem}</> : <>{templateItem}<GraphShowItems show={show} /></>
 
   return (
     <PageBody width="list" data-page="notes" flush={graphMode} className={graphMode ? 'page-fill flex flex-col' : undefined} data-notes-mode={mode}>
-      <NotesHeader count={listed.length} desktop={desktop} onNew={newNote} onFromTemplate={fromTemplate.open} templateAnchor={fromTemplate.anchor} viewSwitch={<NotesModeSwitch mode={mode} onChange={switchMode} compact={!desktop} />} overflow={overflow}>
-        <NoteSearchField text={text} onText={changeText} tokens={tokens} onTokens={changeTokens} projects={projects} labels={labels} world={world}
-          inputRef={search} onListKey={onFieldKey} label={graphMode ? t('Find a note') : t('Search notes')} shortcut={keysOf('notes.search')} />
+      <NotesHeader count={listed.length} desktop={desktop} onNew={newNote} composerOwnsNew={streamMode} onFromTemplate={fromTemplate.open} templateAnchor={fromTemplate.anchor}
+        viewSwitch={<>{!searchRow && <IconButton icon="search" label={t('Search notes')} shortcut={keysOf('notes.search')} onClick={openSearch} data-notes-search-open />}<NotesModeSwitch mode={mode} onChange={switchMode} compact={!desktop} /></>} overflow={overflow}>
+        {searchRow ? <NoteSearchField text={text} onText={changeText} tokens={tokens} onTokens={changeTokens} projects={projects} labels={labels} world={world}
+          inputRef={search} onListKey={onFieldKey} label={graphMode ? t('Find a note') : t('Search notes')} shortcut={keysOf('notes.search')} /> : null}
       </NotesHeader>
       {fromTemplate.picker}
-      {listed.length === 0 && !typed && tokens.length === 0 ? <NotesEmpty onNew={newNote} /> : graphMode ? (
+      {streamMode ? (
+        <StreamView composer={<StreamComposer projects={projects} labels={labels} writable={(pid) => canEditTasks(roleOf(pid, memberships))} inputRef={composer}
+          onSave={(f) => createNoteWithUndo({ ...placeOfNew(), ...f, project_id: f.project_id ?? placeOfNew().project_id, labels: f.labels.length ? f.labels : placeOfNew().labels })} />}
+          pending={pending} empty={listed.length === 0 && !typed && tokens.length === 0}
+          rows={typed ? shown.map((r) => r.entry) : null} entries={kept} limit={limit} onMore={() => setLimit((n) => n + NOTES_PAGE)}
+          list={list} onListKey={onListKey} renderEntry={(entry) => <NotesStreamEntry key={entry.key} entry={entry} openId={id} pinned={pinnedIds.includes(entry.id)}
+            editable={canEditTasks(roleOf(entry.projectId, memberships))} projectById={projectById} labelById={labelById} onPin={togglePin} />} />
+      ) : listed.length === 0 && !typed && tokens.length === 0 ? <NotesEmpty onNew={newNote} /> : graphMode ? (
         <Suspense fallback={<div className="notes-graph" data-notes-graph />}>
           <NotesGraph entries={entries} topic={topic} topicKey={JSON.stringify(tokens)} matches={matches} openId={id} handle={graph} />
         </Suspense>
@@ -501,18 +583,10 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
             {recentShown.map((r, i) => renderRow(r, typed ? i + 1 === at : false))}
           </ul>
           {/* While typing, New note "<text>" is the answer to an empty search: no sentence under it. */}
-          {shown.length === 0 && !typed && (
-            <p className="py-6 text-body text-muted" role="status" data-notes-none>{t('No note matches these filters.')}</p>
-          )}
-          {recent.length > recentShown.length && (
-            <div className="mt-3 flex items-center gap-3">
-              <Button size="sm" variant="ghost" onClick={() => setLimit((n) => n + NOTES_PAGE)} data-notes-more>{t('Show more')}</Button>
-              <span className="text-meta text-muted" data-notes-count>{t('{shown} of {total}', { shown: shown.length, total: pinnedRows.length + recent.length })}</span>
-            </div>
-          )}
+          <NotesListFoot none={shown.length === 0 && !typed} more={recent.length > recentShown.length} shown={shown.length} total={pinnedRows.length + recent.length} onMore={() => setLimit((n) => n + NOTES_PAGE)} />
         </>
       )}
-      {!graphMode && bulk.bar}
+      {mode === 'list' && bulk.bar}
     </PageBody>
   )
 }
