@@ -57144,7 +57144,7 @@
       "name": "Server themes"
     },
     {
-      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](https://open-todo.app/docs/notes-stream/#voice-notes) can be written down with the user's own key.",
+      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](https://open-todo.app/docs/voice-notes/#the-words) can be written down with the user's own key.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#speech-to-text"
       },
