@@ -1083,6 +1083,7 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .voice-player :is([data-voice-time], .voice-speed) { font-size: var(--text-meta); line-height: var(--text-meta--line-height); }
 .notes-editor figure.note-image.ProseMirror-selectednode:has(> [data-voice-player]) { --tw-ring-shadow: 0 0 #0000; box-shadow: none; }
 @media (pointer: coarse) { .voice-speed { @apply min-h-11 min-w-11; } }
+.voice-words { @apply max-h-40 w-full space-y-2 overflow-y-auto rounded-control text-start text-body text-default focus-visible:outline-2 focus-visible:outline-focus; }
 .voice-meter { @apply h-1.5 w-48 overflow-hidden rounded-full bg-sunken dark:bg-raised; }
 .voice-meter__level { @apply block h-full w-full origin-center rounded-full bg-accent; }
 .mention, .mention-chip { @apply rounded-chip bg-accent-soft px-0.5 text-accent; }

@@ -8,6 +8,9 @@ import { db, setMeta, useDatabase } from '../../lib/db'
 import { resetDeviceId } from '../../lib/ops'
 import { click, flush, render, waitFor } from '../../ui/test-utils'
 import { Markdown } from '../Markdown'
+import { act } from 'react'
+import { FakeRecognition } from '../../lib/voice/fakeRecognition'
+import { saveVoiceSettings } from '../../lib/voice/settings'
 import VoiceNoteDialog, { saveVoiceNote } from './VoiceNoteDialog'
 import { openVoiceNote, useVoiceNote } from './voiceNote'
 
@@ -96,5 +99,33 @@ describe('New voice note', () => {
     await render(<Host />)
     await waitFor(() => /not allowed/.test(document.querySelector('[data-voice-status]')?.textContent ?? ''), 'the message')
     expect(document.querySelector('[data-voice-done]')).toBeNull()
+  })
+
+  it('writes down the words while recording: title from the first sentence, paragraphs at pauses', async () => {
+    stubMicrophone()
+    FakeRecognition.reset()
+    vi.stubGlobal('SpeechRecognition', class extends FakeRecognition {})
+    saveVoiceSettings({ enabled: true, lang: 'en', recognizer: 'browser' })
+    openVoiceNote()
+    await render(<Host />)
+    await waitFor(() => FakeRecognition.instances.length === 1 && FakeRecognition.last.started, 'listening')
+    await act(async () => { FakeRecognition.last.hear('Ask the tiler about grout.', true) })
+    await waitFor(() => !!document.querySelector('[data-voice-words]')?.textContent?.includes('grout'), 'the words')
+    await click(document.querySelector('[data-voice-done]')!)
+    await waitFor(async () => (await db.notes.count()) === 1, 'the note')
+    const note = (await db.notes.toArray())[0]
+    expect(note.title).toBe('Ask the tiler about grout')
+    expect(note.description.split('\n\n')).toEqual([expect.stringMatching(/^!\[Voice note\]\(attachment:/), 'Ask the tiler about grout.'])
+  })
+
+  it('records without words when dictation is off', async () => {
+    stubMicrophone()
+    FakeRecognition.reset()
+    vi.stubGlobal('SpeechRecognition', class extends FakeRecognition {})
+    saveVoiceSettings({ enabled: false, lang: 'en', recognizer: 'browser' })
+    openVoiceNote()
+    await render(<Host />)
+    await waitFor(() => document.querySelector('[data-voice-state]')?.getAttribute('data-voice-state') === 'recording', 'recording')
+    expect(FakeRecognition.instances).toHaveLength(0)
   })
 })

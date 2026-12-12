@@ -1,0 +1,1 @@
+- **Voice notes write down what you say.** With dictation on for this browser, the words appear while you record and go into the note after the recording, in paragraphs, with the first sentence as the title.

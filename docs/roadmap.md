@@ -231,6 +231,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `notes-assistant` | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | Shipped in 1.19 |
 | `notes-statistics` | A year of notes: a heatmap of notes written in Statistics | Shipped in 1.19 |
 | `voice-notes` | Voice notes: record a note out loud from any screen; the recording plays in place with a waveform and speed | Shipped in 1.19 |
+| `voice-notes-live-text` | The words of a voice note written down while recording, in paragraphs, with the first sentence as its title | Shipped in 1.19 |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |

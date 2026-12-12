@@ -21,7 +21,7 @@ Where notes are on and the browser offers audio recording, the command palette S
 - **THEN** the sheet says the microphone is not available and offers only Close
 
 ### Requirement: The voice note and its file
-Done SHALL write, in one batch, a standalone note and one attachment of that note holding the recording: the note's text SHALL be the line `![Voice note](attachment:<id>)` and its title "Voice note". The attachment SHALL follow every rule of a note's attachments: the per-file limit and the quota are checked before anything is written, an encrypted account's file is encrypted on the device, and it uploads when the device is online. A recording over the per-file limit SHALL be refused with the limit named and the sheet kept open with the recording, so the user can Discard it.
+Done SHALL write, in one batch, a standalone note and one attachment of that note holding the recording: the note's text SHALL be the line `![Voice note](attachment:<id>)` followed by the words heard while recording, one paragraph each, and its title SHALL be the first sentence of those words cut at a word within 60 characters, or "Voice note" without words. The attachment SHALL follow every rule of a note's attachments: the per-file limit and the quota are checked before anything is written, an encrypted account's file is encrypted on the device, and it uploads when the device is online. A recording over the per-file limit SHALL be refused with the limit named and the sheet kept open with the recording, so the user can Discard it.
 
 #### Scenario: Offline
 - **WHEN** the device is offline and the user records and presses Done
@@ -30,6 +30,10 @@ Done SHALL write, in one batch, a standalone note and one attachment of that not
 #### Scenario: Plain-text reader
 - **WHEN** the note is read through the API
 - **THEN** its text is the Markdown image line naming the attachment
+
+#### Scenario: Words become the title
+- **WHEN** the words heard are "Ask the tiler about grout. Matte, not glossy."
+- **THEN** the note's title is "Ask the tiler about grout" and its text is the recording line followed by the words
 
 ### Requirement: Playing a recording
 Wherever a note, a task's notes or a comment embeds an attachment of audio type, it SHALL show a player in place of the image: Play/Pause, the waveform as a slider that seeks by click, drag, ← and → (5 seconds), Home and End, the position and duration as `m:ss / m:ss`, and a speed control cycling 1×, 1.5× and 2× remembered on the device. The waveform SHALL be computed on the device from the file; a file the browser cannot decode SHALL still play without the waveform, and a file it cannot play SHALL say so. An encrypted recording SHALL be decrypted on the device as an encrypted image is.
@@ -41,3 +45,10 @@ Wherever a note, a task's notes or a comment embeds an attachment of audio type,
 #### Scenario: Speed is kept
 - **WHEN** the user sets 1.5× on one recording and opens another note with a recording
 - **THEN** the second player starts at 1.5×
+
+### Requirement: Words while recording
+When dictation is on with "This browser" as the recogniser and the browser offers recognition, the recording sheet SHALL also run the browser's continuous recognition in dictation's language and show the words as they are heard, the part still changing in a muted tone, in a scroll area that the keyboard can reach. A pause of two seconds or more, or Pause, SHALL start a new paragraph. Done SHALL wait at most 1.5 seconds for the last words. A recognition error SHALL leave the recording going without words. With dictation off or the server's speech service chosen, no recognition SHALL run.
+
+#### Scenario: Dictation off
+- **WHEN** dictation is off and the user records a voice note
+- **THEN** no speech recognition starts and the note holds the recording only

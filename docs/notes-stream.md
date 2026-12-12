@@ -29,6 +29,8 @@ Notes are grouped under **Today**, **Yesterday** and then the date, newest first
 
 **New voice note** in the [command bar](search.md) records a note out loud, from any screen. The sheet shows the time and how loud you are; **Pause** stops for a moment, **Done** (<kbd>Enter</kbd>) saves, and **Discard** (<kbd>Esc</kbd>) drops it, asking first once you have spoken for more than ten seconds. A recording stops by itself at 60 minutes.
 
+With [dictation](quick-add.md#voice) turned on for this browser, the words appear under the timer as you speak. They go into the note after the recording, a new paragraph wherever you paused, and the first sentence becomes the title, so search and [Make task](notes-to-tasks.md#making-a-task-from-a-note) work on what you said.
+
 The recording is kept in the note as a file, like any [attachment](attachments.md): it syncs, counts toward your space and is encrypted with an encrypted account. The note plays it in place: drag along the wave or use <kbd>←</kbd> and <kbd>→</kbd> to move by five seconds, and pick 1×, 1.5× or 2×, which the device remembers.
 
 ## From a note to a task
