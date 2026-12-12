@@ -562,6 +562,32 @@ const shots = [
       await fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' })
     }, p.planNote).catch(() => {})
   } },
+  // Scan to note (scan-to-note): a receipt photo goes into the note with its text; the browser's text detector is stubbed with the receipt's lines.
+  { name: 'scan-to-note', server: P, async run(p) {
+    await p.addInitScript(() => {
+      globalThis.TextDetector = class { async detect() { return ['Corner Hardware', '2 brushes 11.80', 'Masking tape 3.40', 'Total 15.20'].map((rawValue, i) => ({ rawValue, boundingBox: { top: i * 40, left: 0 } })) } }
+    })
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.scanNote = await p.evaluate(async () => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Painting receipts', description: 'For the bathroom budget.' }) })).json()).id)
+    const png = Buffer.from((await p.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 480; c.height = 300
+      const g = c.getContext('2d'); g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 480, 300); g.fillStyle = '#222'; g.font = '24px monospace'
+      ;['Corner Hardware', '2 brushes      11.80', 'Masking tape    3.40', 'Total          15.20'].forEach((l, i) => g.fillText(l, 40, 70 + i * 55))
+      return c.toDataURL('image/png')
+    })).split(',')[1], 'base64')
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key]').first().waitFor())
+    await go(p, plainBase, `/notes/${p.scanNote}`, () => p.getByText('For the bathroom budget.').first().waitFor())
+    await p.getByText('For the bathroom budget.').first().click(); await p.locator('.ProseMirror').first().waitFor()
+    await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('/scan', { delay: 20 })
+    const chooser = p.waitForEvent('filechooser')
+    await p.getByRole('option', { name: 'Scan text' }).click()
+    await (await chooser).setFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: png })
+    await p.getByText('Total 15.20').first().waitFor()
+    await p.locator('.ProseMirror img').first().waitFor()
+    await p.locator('.ProseMirror').first().blur(); await p.mouse.move(10, 700); await settle(p, 2000)
+  }, async after(p) {
+    await p.evaluate(async (nid) => { await fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }) }, p.scanNote).catch(() => {})
+  } },
   // Writing together (notes-presence): Bob has a note of the shared project open with his caret in it, Ada opens it too; removed after.
   { name: 'write-together', server: P, async run(p) {
     await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())

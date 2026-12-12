@@ -164,6 +164,7 @@ function useComposerState() {
     setAutoSend(!!p.send)
     reviewNext.current = !!p.review
     if (p.listen) setListenRequest((n) => n + 1)
+    if (p.photos?.length) setPhotos(p.photos)
   }, [])
   useEffect(() => { applyPrefill(takeAssistantPrefill()) }, [applyPrefill, pendingPrefill])
   useEffect(() => {

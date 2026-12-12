@@ -5,6 +5,7 @@
 import { PresenceAvatars, peopleIn, presenceExtraRem, presencePlugin } from './notePresenceView'
 import { noteCommentsPlugin, useWritingTogether } from './noteCommentsView'
 import { makePlanCommand } from './notePlanCommand'
+import { scanInto } from './noteScanCommand'
 import { canRecord } from '../lib/voice/support'
 import { recordingFile } from '../lib/voice/recorder'
 import { openVoiceNote } from './notes/voiceNote'
@@ -350,7 +351,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const { others, comments } = useWritingTogether(view, frame, entity === 'note' ? taskId : null, readOnly, note.project_id)
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
-    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), comment: comments.enabled ? comments.start : undefined, plan: entity === 'note' && !readOnly ? makePlanCommand({ noteId: taskId, workspaceId: () => workspace.current, notify: (m) => chrome.notify(m), save: saveCreated('project') }) : undefined, makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
+    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), scan: entity === 'note' ? scanInto(view, { noteId: taskId, parent: imageParent, readOnly, notify: (m) => chrome.notify(m) }) : undefined, makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), comment: comments.enabled ? comments.start : undefined, plan: entity === 'note' && !readOnly ? makePlanCommand({ noteId: taskId, workspaceId: () => workspace.current, notify: (m) => chrome.notify(m), save: saveCreated('project') }) : undefined, makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
   }
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)

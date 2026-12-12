@@ -28,6 +28,8 @@ export interface CommandEnv {
   makeSubtask?: Command
   /** Record a voice note into this note (voice-notes-capture D1). */
   record?: () => void
+  /** Scan text from a photo into this note (scan-to-note). */
+  scan?: () => void
   /** Make habits from check-list lines (a project or standalone note while Habits is on; habit-notes D5). */
   makeHabits?: Command
   notify: (message: string) => void
@@ -136,6 +138,7 @@ export function editorCommands(): EditorCommand[] {
       },
     },
     { id: 'image', label: t('Image'), icon: 'image', keywords: 'picture photo screenshot', available: (_v, env) => !!env.pickImage, run: (_v, env) => env.pickImage?.() },
+    { id: 'scan', label: t('Scan text'), icon: 'camera', keywords: 'scan photo camera ocr text recognise picture document receipt whiteboard', available: (_v, env) => !!env.scan, run: (_v, env) => env.scan?.() },
     { id: 'record', label: t('Recording'), icon: 'mic', keywords: 'voice audio record speak memo', available: (_v, env) => !!env.record, run: (_v, env) => env.record?.() },
     { id: 'date', label: t('Date'), icon: 'calendar-days', keywords: 'today', run: insertDate },
     {
