@@ -31,7 +31,7 @@ When in doubt, open an issue first and ask.
 
 A change folder holds:
 
-- `proposal.md`: why, what changes, what is out of scope, the `ROADMAP.md` row it advances.
+- `proposal.md`: why, what changes, what is out of scope, the `ROADMAP.md` item it advances. Add the change's row to [the roadmap in detail](../../openspec/roadmap.md), under its area or under "Not yet placed".
 - `specs/<capability>/spec.md`: the delta. Requirements use SHALL; each has at least one `#### Scenario:` with WHEN and THEN.
 - `design.md`: decisions with the alternatives rejected, data model impact, size impact, the interface budget for a screen.
 - `tasks.md`: small steps, each naming the test or command that verifies it.

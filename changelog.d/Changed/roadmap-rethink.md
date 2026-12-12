@@ -1,0 +1,1 @@
+- **A new roadmap.** Help → About → Roadmap and `ROADMAP.md` now say where OpenTodo is going, what you can count on, and what comes in the short, medium and long range, with the change-by-change detail in `openspec/roadmap.md`.

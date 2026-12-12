@@ -291,7 +291,7 @@ Rules cover the whole [rule grammar](recurrence.md): weekday lists (`every mon, 
 
 ## Not understood
 
-An unknown `#name` stays in the title unless you pick **Create project** from the list. The server and the REST API do not parse lines; the [`ot` CLI](cli.md) does with `ot add --natural`, `&name` included (among the members of the line's `#project` or of `--project`). A title edit in the task panel does not read `&name`: use **Assignee** there. Some ideas are listed under [future ideas](../ROADMAP.md#future-ideas).
+An unknown `#name` stays in the title unless you pick **Create project** from the list. The server and the REST API do not parse lines; the [`ot` CLI](cli.md) does with `ot add --natural`, `&name` included (among the members of the line's `#project` or of `--project`). A title edit in the task panel does not read `&name`: use **Assignee** there. Some ideas are listed under [future ideas](../openspec/roadmap.md#future-ideas).
 
 ## Data
 
