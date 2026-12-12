@@ -27247,6 +27247,7 @@
                   "encrypted": false,
                   "expiresAt": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "includeComments": false,
                   "label": "example",
                   "lastOpenedAt": 1794906000000,
                   "noteId": "00000000-0000-4000-8000-000000000001",
@@ -27269,6 +27270,9 @@
                     },
                     "id": {
                       "type": "string"
+                    },
+                    "includeComments": {
+                      "type": "boolean"
                     },
                     "label": {
                       "type": [
@@ -27300,6 +27304,7 @@
                     "encrypted",
                     "expiresAt",
                     "id",
+                    "includeComments",
                     "label",
                     "lastOpenedAt",
                     "noteId",
@@ -27346,6 +27351,7 @@
             "application/json": {
               "example": {
                 "expiresInDays": 1,
+                "includeComments": false,
                 "label": "example",
                 "snapshot": "example",
                 "wrappedKey": "example"
@@ -27355,6 +27361,12 @@
                   "expiresInDays": {
                     "type": [
                       "number",
+                      "null"
+                    ]
+                  },
+                  "includeComments": {
+                    "type": [
+                      "boolean",
                       "null"
                     ]
                   },
@@ -27389,6 +27401,7 @@
                   "encrypted": false,
                   "expiresAt": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "includeComments": false,
                   "label": "example",
                   "link": "example",
                   "noteId": "00000000-0000-4000-8000-000000000001",
@@ -27407,6 +27420,9 @@
                     },
                     "id": {
                       "type": "string"
+                    },
+                    "includeComments": {
+                      "type": "boolean"
                     },
                     "label": {
                       "type": [
@@ -27428,6 +27444,7 @@
                     "encrypted",
                     "expiresAt",
                     "id",
+                    "includeComments",
                     "label",
                     "link",
                     "noteId",
@@ -46487,6 +46504,7 @@
                       "encrypted": false,
                       "expiresAt": 1794906000000,
                       "id": "00000000-0000-4000-8000-000000000001",
+                      "includeComments": false,
                       "includeMap": false,
                       "kind": "example",
                       "label": "example",
@@ -46523,6 +46541,9 @@
                           },
                           "id": {
                             "type": "string"
+                          },
+                          "includeComments": {
+                            "type": "boolean"
                           },
                           "includeMap": {
                             "type": "boolean"
@@ -46584,6 +46605,7 @@
                           "encrypted",
                           "expiresAt",
                           "id",
+                          "includeComments",
                           "includeMap",
                           "kind",
                           "label",

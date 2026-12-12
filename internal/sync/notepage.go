@@ -17,6 +17,9 @@ type NotePage struct {
 	ProjectArchived bool
 	Note            Entity
 	Attachments     []Entity // on the note, by created_at
+	// Comments are the note's passage comments (note-passage-comments), by
+	// created_at, deleted ones left out; read only when asked for.
+	Comments []Entity
 	// TextChangedAt is the newest timestamp of the title, text and document
 	// fields (Unix milliseconds).
 	TextChangedAt int64
@@ -55,4 +58,23 @@ func (s *Service) NotePageData(ctx context.Context, publisherID, noteID string) 
 		return np.Attachments[i].Number("created_at") < np.Attachments[j].Number("created_at")
 	})
 	return np, true, nil
+}
+
+// NoteComments reads the passage comments of a note page's note (note-pages-media
+// D2) into np: those on the note, not deleted, oldest first.
+func (s *Service) NoteComments(ctx context.Context, np *NotePage, noteID string) error {
+	list, err := s.scopeEntities(ctx, np.Scope, "comment", "")
+	if err != nil {
+		return err
+	}
+	np.Comments = nil
+	for _, c := range list {
+		if !c.deleted() && StringOf(c["note_id"]) == noteID {
+			np.Comments = append(np.Comments, c)
+		}
+	}
+	sort.SliceStable(np.Comments, func(i, j int) bool {
+		return np.Comments[i].Number("created_at") < np.Comments[j].Number("created_at")
+	})
+	return nil
 }

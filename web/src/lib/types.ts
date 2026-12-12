@@ -2831,6 +2831,8 @@ export interface NotePageStatus {
   lastOpenedAt: number | null
   encrypted: boolean
   snapshotAt: number | null
+  /** The page shows the note's open passage comments (note-pages-comments D1). */
+  includeComments?: boolean
 }
 
 /** What a note page shows (live from the server, or decrypted from a snapshot). */
@@ -2845,6 +2847,11 @@ export interface NotePageContent {
   files: { id: string; name: string; size: number | null; image: boolean; audio?: boolean }[]
   /** An encrypted page: the note had images or files the page leaves out. */
   omitted?: boolean
+  /**
+   * Open passage threads, when the publisher chose to show them (note-pages-comments D1):
+   * each thread's first comment carries its passage in `quote`, replies follow it.
+   */
+  comments?: { id: string; thread: string; quote?: string; name: string; body: string; createdAt: number }[]
 }
 
 /** A note page as the guest's browser receives it. */

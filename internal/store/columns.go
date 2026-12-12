@@ -156,6 +156,9 @@ var lateColumns = []column{
 	// a JSON array of project ids, listed when it was made (share-sub-projects
 	// D4). NULL, as on invitations made before, is the project alone.
 	{table: "member_invitations", name: "subproject_ids", def: "TEXT"},
+	// A note page that shows the note's passage comments, chosen when it is
+	// published (note-pages-comments D1). Off on pages made before.
+	{table: "task_pages", name: "include_comments", def: "INTEGER NOT NULL DEFAULT 0"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

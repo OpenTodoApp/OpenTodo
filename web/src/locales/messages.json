@@ -3968,7 +3968,8 @@
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
-    "web/src/lib/activity.ts"
+    "web/src/lib/activity.ts",
+    "web/src/page/NotePageScreen.tsx"
   ],
   "Comments and notes": [
     "web/src/lib/shortcuts.ts"
@@ -15104,6 +15105,9 @@
   "Readable copy": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Readers see the open comments on passages, with names.": [
+    "web/src/app/notes/NotePageDialog.tsx"
+  ],
   "Reads everything you can; every change is refused.": [
     "web/src/app/TokensSection.tsx"
   ],
@@ -17283,6 +17287,9 @@
   "Show calendar events": [
     "web/src/app/calendar/CalendarsToggle.tsx",
     "web/src/app/task-list/ListMenu.tsx"
+  ],
+  "Show comments": [
+    "web/src/app/notes/NotePageDialog.tsx"
   ],
   "Show completed tasks": [
     "web/src/app/ProjectHeader.tsx",

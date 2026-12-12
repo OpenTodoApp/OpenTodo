@@ -5,7 +5,7 @@
 // Links to other notes, tasks and projects arrive as their text and lead nowhere.
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 import { MarkdownView, type MarkdownEmbeds } from '../app/MarkdownView'
-import { relativeTime } from '../lib/dates'
+import { formatInstant, relativeTime } from '../lib/dates'
 import { useRefreshWhileVisible } from '../lib/useRefreshWhileVisible'
 import { t } from '../lib/i18n'
 import { PageError, pageApi } from '../lib/taskPageApi'
@@ -93,7 +93,37 @@ export function NotePageScreen({ secret, fragment }: { secret: string; fragment:
         {content.text.trim() && <section aria-label={t('Note')} className="min-w-0 break-words"><MarkdownView source={content.text} className="text-body text-default" embeds={embeds} /></section>}
         {encrypted && content.omitted && !embedded.size && <p className="text-meta text-muted" data-page-omitted>{t('Images and files are not shown on encrypted pages')}</p>}
         <Attachments links={content.links} files={files} fileHref={(id) => `${pageApi.fileUrl(secret, id)}?download=1`} breakNames />
+        {!encrypted && content.comments && content.comments.length > 0 && <PageComments comments={content.comments} />}
       </article>
     </Shell>
+  )
+}
+
+type PageComment = NonNullable<NotePageContent['comments']>[number]
+
+/**
+ * The note's open passage threads, when the publisher chose to show them
+ * (note-pages-comments D1): the passage quoted, then its comments in order.
+ */
+function PageComments({ comments }: { comments: PageComment[] }) {
+  const threads = new Map<string, PageComment[]>()
+  for (const c of comments) threads.set(c.thread, [...(threads.get(c.thread) ?? []), c])
+  return (
+    <section aria-labelledby="page-comments" className="space-y-4" data-page-comments>
+      <h2 id="page-comments" className="text-meta font-medium text-muted">{t('Comments')}</h2>
+      {[...threads.values()].map((thread) => (
+        <div key={thread[0].thread} className="space-y-2">
+          {thread[0].quote && <blockquote className="border-s-2 ps-3 text-body text-muted" style={{ borderColor: 'var(--ot-hue-yellow-solid)' }}>{thread[0].quote}</blockquote>}
+          <ol className="space-y-3">
+            {thread.map((c) => (
+              <li key={c.id} className="space-y-1">
+                <p className="text-meta text-muted"><strong className="font-medium text-default">{c.name}</strong> · {formatInstant(c.createdAt, 'datetime')}</p>
+                <MarkdownView source={c.body} className="text-body text-default" />
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </section>
   )
 }

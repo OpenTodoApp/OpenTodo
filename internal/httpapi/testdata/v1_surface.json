@@ -6356,6 +6356,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "lastOpenedAt": "number|null",
         "noteId": "string",
@@ -7499,6 +7500,7 @@
         "pages[].encrypted": "boolean",
         "pages[].expiresAt": "number|null",
         "pages[].id": "string",
+        "pages[].includeComments": "boolean",
         "pages[].includeMap": "boolean",
         "pages[].kind": "string",
         "pages[].label": "string|null",
@@ -11140,6 +11142,7 @@
       "policy": "signed-in.full-tokens.recent",
       "request": {
         "expiresInDays": "number|null?",
+        "includeComments": "boolean|null?",
         "label": "string|null?",
         "snapshot": "string",
         "wrappedKey": "string"
@@ -11148,6 +11151,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "link": "string",
         "noteId": "string",
