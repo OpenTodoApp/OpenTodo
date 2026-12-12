@@ -30,6 +30,7 @@ import { refOf, titleOf } from './noteLinks'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
 import { bareLinksPlugin } from './editorBareLinks'
 import { markersPlugin } from './editorMarkers'
+import { taskLinePlugin } from './editorTaskLines'
 import { typographyRules } from './editorTypography'
 import { highlightPlugin } from './editorHighlight'
 
@@ -668,6 +669,7 @@ export function plugins(hooks: EditorHooks): Plugin[] {
     dropCursor({ width: 2, color: false, class: 'editor-dropcursor' }),
     gapCursor(),
     markersPlugin(),
+    taskLinePlugin(),
     highlightPlugin(),
     trailingParagraph(),
     viewUpdates(),

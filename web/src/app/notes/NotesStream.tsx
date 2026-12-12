@@ -167,7 +167,7 @@ export function StreamEntry({ entry, project, labels, pinned, current, onOpen, m
       <div className="pointer-events-none relative">
         {entry.title.trim() && <p className="user-text text-prose font-semibold text-strong" data-stream-title>{entry.title}</p>}
         {/* Cut after 8 lines, the last one fading out so a cut block never reads as broken. */}
-        <div ref={body} className={`stream-text user-text max-w-[42rem] text-prose text-default [&_a]:pointer-events-auto [&_input]:pointer-events-auto ${expanded ? '' : 'overflow-hidden'}`}
+        <div ref={body} className={`stream-text user-text max-w-[42rem] text-prose text-default [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto ${expanded ? '' : 'overflow-hidden'}`}
           style={expanded ? undefined : { maxHeight: `${ENTRY_LINES * 1.5}rem`, ...(long ? { maskImage: 'linear-gradient(to bottom, black calc(100% - 1.5rem), transparent)' } : {}) }} data-stream-text>
           {entry.text.trim() ? <Markdown source={entry.text} taskId={noteParent(entry.id)} /> : !entry.title.trim() && <p className="text-faint">{t('Untitled note')}</p>}
         </div>

@@ -1016,6 +1016,8 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor a:not(.note-ref) { @apply text-accent underline decoration-1 underline-offset-3; }
 @media (hover: hover) { .notes-editor a:not(.note-ref):hover { @apply decoration-2; } }
 /* notes-writing D6: the caret beside a table, an image or a code block, and where a drag lands. */
+/* ProseMirror's own rule: the separator before a trailing break sits inline, or a line ending in a link chip takes two lines. */
+.ProseMirror img.ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; }
 .notes-editor .ProseMirror-gapcursor { @apply pointer-events-none absolute hidden; }
 .notes-editor .ProseMirror-gapcursor::after { @apply absolute block w-5 border-t-2 border-accent; content: ""; top: -2px; }
 .notes-editor.ProseMirror-focused .ProseMirror-gapcursor { @apply block; }
@@ -1085,6 +1087,20 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-ref[data-ref-state="done"] { @apply text-muted line-through; }
 .note-ref[data-ref-state="muted"] { @apply cursor-default text-muted; }
 .notes-editor .note-ref { @apply align-baseline; }
+/* A task line (live-task-lines D1, D2): a line that is only a link to a task shows the task's circle in place of the link's icon. */
+.note-ref-check { display: none; }
+.task-line .note-ref-check { @apply relative me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle focus-visible:outline-2 focus-visible:outline-focus; }
+.task-line .note-ref[data-ref="task"] > svg { display: none; }
+/* The title reads as a task's, in the text tone; the link shows on hover. */
+.task-line .note-ref[data-ref="task"][data-ref-state="live"] { @apply text-default; }
+/* The 44 px touch target grows outside the circle, so the line keeps its height. */
+@media (pointer: coarse) {
+  .task-line { padding-block: 10px; }
+  .task-line .note-ref-check::after { content: ""; position: absolute; inset: -12px -6px -12px -12px; }
+}
+/* A bullet that holds only a task line drops its bullet: the circle is the mark; a list of only those loses its indent. */
+ul > li:has(> p.task-line:only-child) { list-style: none; }
+ul:has(> li > p.task-line):not(:has(> li > :not(p.task-line))) { padding-inline-start: 0; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
 /* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
 [data-shelf] [data-note-shelved] { display: none; }
@@ -2121,6 +2137,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* Except the sidebar's edge toggle (sidebar-edge-toggle D3): its circle stays 24 px and its 44 px tall
      target is a pseudo-element beside it, so it covers neither Search nor the rail's picture. */
   [data-sidebar-edge] { min-height: 0; min-width: 0; }
+  /* And a task line's circle (live-task-lines D2): its target is a pseudo-element, so the line keeps its height. */
+  .task-line .note-ref-check { min-height: 0; min-width: 0; }
   /* And Learn more inside a line of text (settings-features-section D2): 44 px of height would open the line
      under it; its 44 px target comes from padding cancelled by a negative margin (LearnMore.tsx). */
   .ot-learn-more { min-height: 0; min-width: 0; }
