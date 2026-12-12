@@ -48,6 +48,8 @@ const ReviewObjectives = lazy(() => import('../objectives/ReviewObjectives'))
 const ReviewHabits = lazy(() => import('./ReviewHabits'))
 // The Notes step (notes-resurface D7): Resurface's queue, every due note, in its own chunk.
 const ResurfaceQueue = lazy(() => import('../notes/ResurfaceView').then((m) => ({ default: m.ResurfaceQueue })))
+// The week in notes (week-in-notes D3): the assistant sums up the week's notes; nothing without the assistant.
+const WeekInNotes = lazy(() => import('../notes/WeekInNotes').then((m) => ({ default: m.WeekInNotes })))
 
 const LIST_STEPS: readonly StepId[] = ['clear', 'back', 'waiting', 'ahead', 'someday']
 
@@ -185,7 +187,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
             ) : step === 'sweep' ? (
               <MindSweep projects={projects} labels={labels} />
             ) : step === 'notes' ? (
-              <Suspense fallback={null}><ResurfaceQueue phone={phone} all embedded /></Suspense>
+              <Suspense fallback={null}><WeekInNotes /><ResurfaceQueue phone={phone} all embedded /></Suspense>
             ) : taskRows.length > 0 && (
               <ul className="-mx-2" data-testid={`review-${step}`}>
                 {taskRows.map(row)}

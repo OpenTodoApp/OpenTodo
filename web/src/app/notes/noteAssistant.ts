@@ -52,3 +52,19 @@ export function noteAssistantCommands(noteId: string): NoteCommand[] {
   }
   return out
 }
+
+/** Whether the week's summary is offered in the review's Notes step (week-in-notes D3). */
+export const weekOffered = offered
+
+/** The turn about the week's notes (week-in-notes D2); `title` and `questions` are in the app language. */
+export function weekPrompt(o: { from: string; to: string; title: string; questions: string }): string {
+  return `The pasted text holds the notes I wrote or changed from ${o.from} to ${o.to}, each under a line "## title (?note=id)". Read them, then propose:
+1. create_note titled "${o.title}": what the notes were about, in at most five bullets, each ending with links to the notes it draws on written as [title](?note=id); then, only when there are any, a heading "${o.questions}" listing the questions the notes leave open.
+2. create_tasks for at most seven things the notes say I should do that are not tasks yet (check with search_tasks), each titled as a next action.
+Write in the language of the notes. Change nothing else.`
+}
+
+/** Sum up the week's notes: one reviewed turn with the notes as pasted (untrusted) material. */
+export function sumUpWeek(o: { from: string; to: string; title: string; questions: string; pasted: string }): void {
+  openAssistantWith({ text: weekPrompt(o), pasted: o.pasted, send: true, review: true })
+}

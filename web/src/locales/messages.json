@@ -10245,6 +10245,9 @@
   "Made by": [
     "web/src/app/RestoreSection.tsx"
   ],
+  "Made the project {name}": [
+    "web/src/app/notePlanCommand.ts"
+  ],
   "Made with a newer version": [
     "web/src/app/routines/RoutinePage.tsx",
     "web/src/app/routines/RoutinesView.tsx"
@@ -10267,6 +10270,9 @@
   "Maintenance ended for {name}": [
     "web/src/app/menus/reviewMenu.ts",
     "web/src/app/review/ProjectWalk.tsx"
+  ],
+  "Make a project": [
+    "web/src/app/editorCommands.ts"
   ],
   "Make a routine": [
     "web/src/app/RuleEditor.tsx",
@@ -13402,6 +13408,9 @@
     "web/src/app/assistant/blocks/ProjectBlock.tsx",
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/method/placeRows.tsx"
+  ],
+  "Open questions": [
+    "web/src/app/notes/WeekInNotes.tsx"
   ],
   "Open recurring task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -22131,6 +22140,7 @@
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/notes/TemplatePicker.tsx",
+    "web/src/app/notes/WeekInNotes.tsx",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -22698,6 +22708,9 @@
   ],
   "Week calendar": [
     "web/src/app/CalendarView.tsx"
+  ],
+  "Week in notes, {range}": [
+    "web/src/app/notes/WeekInNotes.tsx"
   ],
   "Week of {date}": [
     "web/src/app/review/StatsView.tsx",
@@ -26095,6 +26108,9 @@
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": [
     "web/src/app/review/ReviewView.tsx"
   ],
+  "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": [
+    "web/src/app/notes/WeekInNotes.tsx"
+  ],
   "{count} members match “{name}”": [
     "web/src/app/ParseChips.tsx"
   ],
@@ -26574,6 +26590,9 @@
   "{n, plural, one {# label} other {# labels}}": [
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "{n, plural, one {# line was left: at most 100 at once.} other {# lines were left: at most 100 at once.}}": [
+    "web/src/app/notePlanCommand.ts"
   ],
   "{n, plural, one {# line was left: at most 50 at once.} other {# lines were left: at most 50 at once.}}": [
     "web/src/app/NotesEditor.tsx"
