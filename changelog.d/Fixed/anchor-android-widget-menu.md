@@ -1,0 +1,1 @@
+- **Android widget menus open beside the tapped ⋯ button.** The menu appears immediately, the home screen stays undimmed, and a menu near the bottom opens above its button.
