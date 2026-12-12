@@ -19512,11 +19512,7 @@
                         }
                       },
                       "required": [
-                        "createdAt",
-                        "email",
-                        "id",
-                        "name",
-                        "role"
+                        "id"
                       ],
                       "type": [
                         "object",
@@ -19527,8 +19523,6 @@
                   "required": [
                     "auth",
                     "encryption",
-                    "mfa",
-                    "minClientVersion",
                     "user"
                   ],
                   "type": "object"

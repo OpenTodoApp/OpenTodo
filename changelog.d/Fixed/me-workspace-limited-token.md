@@ -1,0 +1,1 @@
+- **Workspace-limited tokens work with `ot mcp --decrypt` and `GET /api/v1/me`.** `GET /api/v1/me` now admits tokens limited to chosen workspaces with a reduced response (`user.id`, `auth`, and `encryption`), so `ot mcp`, `ot mcp --decrypt`, `ot encryption status`, and `ot auth set-token` work with workspace-limited tokens.

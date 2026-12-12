@@ -553,6 +553,7 @@ func TestRolePolicyBeforeCredentials(t *testing.T) {
 func TestWorkspaceReachRoutes(t *testing.T) {
 	want := []string{
 		"DELETE /api/v1/{collection}/{id}",
+		"GET /api/v1/me",
 		"GET /api/v1/workspaces",
 		"GET /api/v1/{collection}",
 		"GET /api/v1/{collection}/{id}",

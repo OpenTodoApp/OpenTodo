@@ -369,12 +369,23 @@ var baseURLMailWarning = config.Warning{Variable: "OPENTODO_BASE_URL",
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r.Context())
-	st, err := s.auth.MFAStatusFor(r.Context(), u, sessionFrom(r.Context()) != nil)
+	authInfo, err := s.credentialInfo(r)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	authInfo, err := s.credentialInfo(r)
+	// A token limited to chosen workspaces gets only what a client needs to
+	// start (the user id, the token's own scope and the encryption key version),
+	// without account-wide fields that may describe other workspaces.
+	if sessionFrom(r.Context()) == nil && tokenFrom(r.Context()).Workspaces != nil {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"user":       map[string]any{"id": u.ID},
+			"auth":       authInfo,
+			"encryption": s.encryptionStatus(r.Context(), u.ID),
+		})
+		return
+	}
+	st, err := s.auth.MFAStatusFor(r.Context(), u, sessionFrom(r.Context()) != nil)
 	if err != nil {
 		s.internal(w, err)
 		return

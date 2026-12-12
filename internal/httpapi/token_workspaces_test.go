@@ -161,3 +161,54 @@ func TestAgentTokenLimitedToAWorkspaceOverREST(t *testing.T) {
 	resp, out = c.do("PATCH", "/api/v1/tasks/"+ship, map[string]any{"title": "Ship it today"}, bearer(secret)...)
 	e.mustStatus(resp, 200, out)
 }
+
+// A token limited to workspaces may call GET /api/v1/me and receives only what
+// a client needs to start (user id, its own auth scope, encryption status),
+// without account-wide fields that could describe other workspaces.
+func TestMeWithWorkspaceLimitedToken(t *testing.T) {
+	e := ownerEnv(t)
+	e.allowWrites(true)
+	e.allowMyAssistants(true)
+	resp, out := e.do("POST", "/api/v1/workspaces", map[string]any{"name": "Work"})
+	e.mustStatus(resp, 201, out)
+	work := out["id"].(string)
+
+	// Unrestricted /me has the user id and full account fields.
+	resp, fullMe := e.do("GET", "/api/v1/me", nil)
+	e.mustStatus(resp, 200, fullMe)
+	uid := fullMe["user"].(map[string]any)["id"].(string)
+	if _, ok := fullMe["agent_excluded_projects"]; !ok {
+		t.Fatalf("unrestricted /me missing agent_excluded_projects: %v", fullMe)
+	}
+
+	resp, out = e.do("POST", "/api/v1/tokens", map[string]any{"name": "Work assistant", "scope": "agent", "workspaces": []string{work}})
+	e.mustStatus(resp, 201, out)
+	limited := out["secret"].(string)
+	tokenID := out["token"].(map[string]any)["id"].(string)
+
+	c := e.bearerClient()
+	resp, me := c.do("GET", "/api/v1/me", nil, bearer(limited)...)
+	e.mustStatus(resp, 200, me)
+
+	// Only user, auth and encryption are returned.
+	if len(me) != 3 {
+		t.Fatalf("limited /me keys = %v, want only user, auth, encryption", me)
+	}
+	user, ok := me["user"].(map[string]any)
+	if !ok || len(user) != 1 || user["id"] != uid {
+		t.Fatalf("limited /me user = %v, want only id=%q", me["user"], uid)
+	}
+	authInfo, ok := me["auth"].(map[string]any)
+	if !ok || authInfo["method"] != "token" || authInfo["scope"] != "agent" || authInfo["token_id"] != tokenID || authInfo["writes_allowed"] != true {
+		t.Fatalf("limited /me auth = %v", me["auth"])
+	}
+	enc, ok := me["encryption"].(map[string]any)
+	if !ok || enc["enabled"] != false {
+		t.Fatalf("limited /me encryption = %v", me["encryption"])
+	}
+	for _, forbidden := range []string{"agent_excluded_projects", "mfa", "closed_list", "automations", "attachments", "maps", "speech", "time_format", "config_warnings"} {
+		if _, exists := me[forbidden]; exists {
+			t.Fatalf("limited /me leaked %q: %v", forbidden, me)
+		}
+	}
+}
