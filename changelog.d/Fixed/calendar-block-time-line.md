@@ -1,1 +1,0 @@
-- **A calendar block with a long title keeps its times.** Extending such a task on the day or week grid hid its start, end and duration under the title ([#2753](https://github.com/OpenTodoApp/OpenTodo/issues/2753)).

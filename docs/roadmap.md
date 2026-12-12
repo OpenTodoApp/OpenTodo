@@ -221,15 +221,15 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `note-outline` | An outline of a long note's headings | Shipped in 1.5 |
 | `note-templates` | Start a note from a template, with built-in ones and a routine step | Shipped in 1.10 |
 | `daily-notes` | One note per day, opened from Today, that routines can add to | Shipped in 1.5 |
-| `notes-writing` | Markdown markers around the caret, Backspace undoes a shortcut, smart typography, coloured code, plain paste, a reading column | Shipped |
-| `notes-stream` | The Stream: a composer that reads `#project` and `@label`, notes by day; untitled notes go by their first line | Shipped |
-| `note-tasks` | Make task keeps the note: origin kind `note`, Tasks from this note, the task count in the Stream | Shipped |
-| `notes-shelve` | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | Shipped |
-| `live-task-lines` | Task lines: a line that is only a task link shows the circle and ticks the task | Shipped |
-| `notes-resurface` | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | Shipped |
-| `capture-to-note` | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | Shipped |
-| `notes-assistant` | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | Shipped |
-| `notes-statistics` | A year of notes: a heatmap of notes written in Statistics | Shipped |
+| `notes-writing` | Markdown markers around the caret, Backspace undoes a shortcut, smart typography, coloured code, plain paste, a reading column | Shipped in 1.19 |
+| `notes-stream` | The Stream: a composer that reads `#project` and `@label`, notes by day; untitled notes go by their first line | Shipped in 1.19 |
+| `note-tasks` | Make task keeps the note: origin kind `note`, Tasks from this note, the task count in the Stream | Shipped in 1.19 |
+| `notes-shelve` | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | Shipped in 1.19 |
+| `live-task-lines` | Task lines: a line that is only a task link shows the circle and ticks the task | Shipped in 1.19 |
+| `notes-resurface` | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | Shipped in 1.19 |
+| `capture-to-note` | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | Shipped in 1.19 |
+| `notes-assistant` | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | Shipped in 1.19 |
+| `notes-statistics` | A year of notes: a heatmap of notes written in Statistics | Shipped in 1.19 |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |
@@ -340,7 +340,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-lists-polish` | The native lists on Android gain the Inbox's Process, subtask folding, a project's dot and progress, a section's +, Display options and layouts in the menu, and one tab-label size; the quick-add sheet tints each kind and shows dashed Project and Label chips (Settings → Native screens, beta) | Shipped in 1.18 |
 | `native-quick-add` | The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS: `native-quick-add-ios` | Shipped in 1.18 |
 | `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | In progress (5 of 6) |
-| `native-tablet-android` | A sidebar, list and detail on Android tablets and open foldables, with the keyboard (Settings → Native screens, beta) | Shipped |
+| `native-tablet-android` | A sidebar, list and detail on Android tablets and open foldables, with the keyboard (Settings → Native screens, beta) | Shipped in 1.19 |
 | `native-chrome-ios` | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | In progress (7 of 8) |
 | `native-today-ios` | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | In progress (7 of 8) |
 | `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | In progress (5 of 6) |

@@ -22,3 +22,7 @@ The note shows its Markdown as plain text in the same place. Edit it, then press
 Your edits are saved as you pause, block by block: only the paragraphs, lists or tables you changed are replaced, so mentions and images in the rest of the note stay as they are. Edits from your other devices or from people you share the project with merge with yours, and appear in the source without moving your cursor. It works offline like any note edit.
 
 If you may only read a note, its source is shown read-only.
+
+## Markdown while you write
+
+In formatted text, the Markdown of a bold, italic, struck, code or linked phrase shows faintly around it while the caret is inside, and a heading shows its `#` in the margin. <kbd>Backspace</kbd> right after a shortcut gives back what you typed. Quotes, apostrophes, `...` and ` -- ` become typographic as you type, never in code, and a code block with a language is coloured. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on a Mac) pastes plain text, without reading it as Markdown.
