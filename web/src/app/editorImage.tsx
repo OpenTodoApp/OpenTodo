@@ -2,6 +2,8 @@
 // a ProseMirror node view that renders the app's EmbeddedImage (the task's
 // attachment, or a placeholder naming its state) and, while selected, a field
 // for the alternative text. Lazy chunk only.
+import { parentNote } from '../lib/attachments'
+import { tidyVoiceNote } from './notes/noteAssistant'
 import { Suspense } from 'react'
 import { lazy } from '../lib/lazy'
 import { createRoot, type Root } from 'react-dom/client'
@@ -56,6 +58,7 @@ class ImageView implements NodeView {
   private render() {
     const { id, alt } = this.node.attrs as { id: string; alt: string }
     const editable = this.view.editable
+    const noteId = this.taskId ? parentNote(this.taskId) : null
     this.root.render(
       <>
         {this.transcribing && (
@@ -63,7 +66,7 @@ class ImageView implements NodeView {
             <TranscribeDialog src={this.transcribing} parent={this.taskId} onAdd={(p) => this.addBelow(p)} onClose={() => { this.setTranscribing(null); this.view.focus() }} />
           </Suspense>
         )}
-        <EmbeddedImage id={id} alt={alt} taskId={this.taskId} onTranscribe={editable ? (src) => this.setTranscribing(src) : undefined} altEditor={this.selected && editable && (
+        <EmbeddedImage id={id} alt={alt} taskId={this.taskId} onTranscribe={editable ? (src) => this.setTranscribing(src) : undefined} onTidy={editable && noteId ? () => tidyVoiceNote(noteId) : undefined} altEditor={this.selected && editable && (
           <input className="ui-input mt-1 text-meta" aria-label={t('Alternative text')} placeholder={t('Describe the image')} defaultValue={alt}
             onKeyDown={(e) => {
               if (composing(e)) return

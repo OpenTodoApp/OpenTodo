@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { resetAssistantStatus, setAssistantStatus, takeAssistantPrefill, type AssistantStatus } from '../../lib/assistantStatus'
 import { recordNoteSelection } from '../../lib/noteSelection'
-import { LABELS_PROMPT, noteAssistantCommands, PASSAGE_PROMPTS } from './noteAssistant'
+import { LABELS_PROMPT, noteAssistantCommands, PASSAGE_PROMPTS, TIDY_PROMPT, tidyOffered, tidyVoiceNote } from './noteAssistant'
 
 const on: AssistantStatus = {
   available: true, enabled: true, reason: '', provider: 'gemini', provider_label: 'Google Gemini', model: 'm', consented: true,
@@ -39,5 +39,14 @@ describe('note commands', () => {
     expect(ids('n1')).toEqual([])
     setAssistantStatus({ ...on, mode: 'device' })
     expect(ids('n1')).toEqual([])
+  })
+
+  it('Tidy the words: one reviewed turn about the voice note, keeping its recording (voice-notes-tidy)', () => {
+    expect(tidyOffered()).toBe(false)
+    setAssistantStatus(on)
+    expect(tidyOffered()).toBe(true)
+    tidyVoiceNote('n1')
+    expect(takeAssistantPrefill()).toEqual({ text: TIDY_PROMPT, note: 'n1', send: true, review: true })
+    expect(TIDY_PROMPT).toContain('Keep each recording line')
   })
 })

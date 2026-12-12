@@ -20964,6 +20964,9 @@
   "TickTick backup (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Tidy the words": [
+    "web/src/app/VoicePlayer.tsx"
+  ],
   "Tie this habit to something you already do every day so you remember automatically.": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -22541,8 +22544,8 @@
   "Voice note": [
     "web/src/app/NotesEditor.tsx",
     "web/src/app/VoicePlayer.tsx",
-    "web/src/app/notes/TranscribeDialog.tsx",
-    "web/src/app/notes/VoiceNoteDialog.tsx"
+    "web/src/app/notes/VoiceNoteDialog.tsx",
+    "web/src/lib/noteOps.ts"
   ],
   "Voice note saved": [
     "web/src/app/notes/VoiceNoteDialog.tsx"

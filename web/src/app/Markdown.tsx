@@ -36,9 +36,9 @@ export function LinkedRefs(props: LinkedReferencesProps) {
 const VoicePlayer = lazy(() => import('./VoicePlayer'))
 
 /** An attachment of the task shown in place (an image, or a recording's player), or a placeholder naming its state. */
-export function EmbeddedImage({ id, alt, taskId, altEditor, onTranscribe }: { id: string; alt: string; taskId: string | null; /** The editor's field for the alternative text; a recording has none. */ altEditor?: ReactNode; /** A recording's Transcribe, in an editable note. */ onTranscribe?: (src: string) => void }) {
+export function EmbeddedImage({ id, alt, taskId, altEditor, onTranscribe, onTidy }: { id: string; alt: string; taskId: string | null; /** The editor's field for the alternative text; a recording has none. */ altEditor?: ReactNode; /** A recording's Transcribe, in an editable note. */ onTranscribe?: (src: string) => void; /** A recording's Tidy, in an editable standalone note. */ onTidy?: () => void }) {
   const s = useEmbeddedImage(id, taskId)
-  if (s.kind === 'ready' && isAudio(s.mime)) return <Suspense fallback={<div className="voice-player" data-voice-player />}><VoicePlayer src={s.src} name={alt} onTranscribe={onTranscribe && (() => onTranscribe(s.src))} /></Suspense>
+  if (s.kind === 'ready' && isAudio(s.mime)) return <Suspense fallback={<div className="voice-player" data-voice-player />}><VoicePlayer src={s.src} name={alt} onTranscribe={onTranscribe && (() => onTranscribe(s.src))} onTidy={onTidy} /></Suspense>
   if (s.kind === 'ready') return <><img src={s.src} alt={alt} className="embedded-image h-auto max-w-full rounded-control" />{altEditor}</>
   const text = s.kind === 'removed' ? t('Removed image')
     : s.kind === 'locked' ? t('Encrypted image')

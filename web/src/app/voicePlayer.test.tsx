@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetModuleState } from '../lib/moduleState'
 import { click, key, render, waitFor } from '../ui/test-utils'
 import VoicePlayer, { BARS, clock, peaksOf } from './VoicePlayer'
+import { resetAssistantStatus, setAssistantStatus } from '../lib/assistantStatus'
+import { setSpeechService } from '../lib/voice/speechService'
 
 class FakeContext {
   async decodeAudioData() {
@@ -63,5 +65,24 @@ describe('VoicePlayer', () => {
     const b = await render(<VoicePlayer src="blob:b" name="B" />)
     expect(b.container.querySelector('[data-voice-speed]')!.textContent).toBe('1.5×')
     expect(b.container.querySelector('audio')!.playbackRate).toBe(1.5)
+  })
+
+  it('offers Transcribe and Tidy only where they can run (voice-notes-transcribe, voice-notes-tidy)', async () => {
+    const onTranscribe = vi.fn()
+    const onTidy = vi.fn()
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/api/v1/me' ? new Response(JSON.stringify({ speech: { connected: false } })) : { ok: true, blob: async () => new Blob([new ArrayBuffer(8)]) })))
+    const r = await render(<VoicePlayer src="blob:t" name="T" onTranscribe={onTranscribe} onTidy={onTidy} />)
+    expect(r.container.querySelector('[data-voice-transcribe]')).toBeNull()
+    expect(r.container.querySelector('[data-voice-tidy]')).toBeNull()
+    setSpeechService({ connected: false, own: 'openai' })
+    setAssistantStatus({ available: true, enabled: true, reason: '', provider: 'openai', provider_label: 'OpenAI', model: 'm', consented: true,
+      disclosure_version: 2, fields: [], allow_member_keys: true, own_key_set: true, operator_key_set: false, images: true })
+    await r.rerender(<VoicePlayer src="blob:t" name="T" onTranscribe={onTranscribe} onTidy={onTidy} />)
+    await click(r.container.querySelector('[data-voice-transcribe]')!)
+    await click(r.container.querySelector('[data-voice-tidy]')!)
+    expect(onTranscribe).toHaveBeenCalledTimes(1)
+    expect(onTidy).toHaveBeenCalledTimes(1)
+    resetAssistantStatus()
+    setSpeechService({ connected: false })
   })
 })

@@ -661,6 +661,7 @@
   "This note is end-to-end encrypted: the part of the link after # opens it, and the server never receives it. Images and files are not shown on encrypted pages.": "Esta nota está cifrada de ponta a ponta: a parte do link depois de # abre-a, e o servidor nunca a recebe. As imagens e os ficheiros não são mostrados em páginas cifradas.",
   "This note is no longer here.": "Esta nota já não está aqui.",
   "This server's speech service": "Serviço de voz deste servidor",
+  "Tidy the words": "Arrumar o texto",
   "Today’s sessions": "Sessões de hoje",
   "Total": "Total",
   "Tracked time, {date} – {date2}": "Tempo registado, {date} – {date2}",

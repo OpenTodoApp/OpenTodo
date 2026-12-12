@@ -30,6 +30,8 @@ With [dictation](quick-add.md#voice) turned on for this browser, the words appea
 
 **Transcribe** on a recording writes it down later, through the server's [speech service](self-hosting/speech-to-text.md) or [your own OpenAI or Gemini key](assistant.md#use-your-own-provider-and-key) when the owner allows it. The sheet says where the audio goes before anything is sent; **Add to note** puts the words below the recording, and a note still called "Voice note" takes its title from them. A long recording is sent in parts of under a minute, so it takes a while.
 
+With the [assistant](assistant.md) on, **Tidy the words** on the recording asks it to fix punctuation, drop filler words and false starts, and break the text into paragraphs, keeping what you said. Its change is shown for you to [review](assistant.md#ask-and-review) before anything changes.
+
 ## Play it back
 
 The recording is kept in the note as a file, like any [attachment](attachments.md): it syncs, counts toward your space and is encrypted with an encrypted account. Drag along the wave or use <kbd>←</kbd> and <kbd>→</kbd> to move by five seconds, and pick 1×, 1.5× or 2×, which the device remembers.

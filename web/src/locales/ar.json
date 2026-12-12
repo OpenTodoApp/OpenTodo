@@ -5791,6 +5791,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "تحديد المهمة وإظهار كل مربعات الاختيار (النقر على المقبض عند حافة الصف يفعل الشيء نفسه)؛ و«تحديد المهام» في قائمة الصفحة يفعل الشيء نفسه، و«إغلاق» يخفيها",
   "Tick {title}": "تحديد {title}",
   "TickTick backup (CSV)": "نسخة TickTick الاحتياطية (CSV)",
+  "Tidy the words": "رتّب الكلمات",
   "Tied to <span>{domain}</span>.": "مرتبط بـ <span>{domain}</span>.",
   "Tiling": "التبليط",
   "Time": "الوقت",
