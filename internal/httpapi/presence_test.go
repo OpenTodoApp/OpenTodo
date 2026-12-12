@@ -78,3 +78,24 @@ func TestPresenceRoomIsBounded(t *testing.T) {
 		t.Fatal("another user removed a client")
 	}
 }
+
+// A member who reuses someone else's client id gets an entry of their own and
+// never replaces the other person's caret.
+func TestPresenceClientIDIsPerUser(t *testing.T) {
+	var p presenceRooms
+	now := time.Unix(1000, 0)
+	if _, ok := p.put("n", presenceEntry{Client: "shared-id-1", UserID: "alice", Name: "Alice"}, now); !ok {
+		t.Fatal("alice refused")
+	}
+	others, ok := p.put("n", presenceEntry{Client: "shared-id-1", UserID: "bob", Name: "Bob"}, now)
+	if !ok || len(others) != 1 || others[0].UserID != "alice" {
+		t.Fatalf("bob sees %v", others)
+	}
+	if snap := p.snapshot("n", now); len(snap) != 2 {
+		t.Fatalf("room %v", snap)
+	}
+	p.leave("n", "shared-id-1", "bob", now)
+	if snap := p.snapshot("n", now); len(snap) != 1 || snap[0].UserID != "alice" {
+		t.Fatalf("after bob left %v", snap)
+	}
+}
