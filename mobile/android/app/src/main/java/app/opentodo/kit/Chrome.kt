@@ -15,11 +15,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -170,9 +175,13 @@ fun PageHeader(title: String, shown: Boolean, modifier: Modifier = Modifier, lea
  * follows the finger and closes past 80 dp or on a flick, else springs back; under reduced motion
  * it does not follow and closes on the same release. A sheet that is not [dismissible] has no
  * handle and does not move. [onDismiss] is the same close as a tap on the scrim.
+ *
+ * With [dialogWidth] (a tablet, native-tablet-android D6) it is a centred dialog that wide instead,
+ * rounded on all corners and anchored to the top third of the window: no handle and no drag.
  */
 @Composable
-fun Sheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, dismissible: Boolean = true, header: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+fun Sheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, dismissible: Boolean = true, dialogWidth: Int? = null, header: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+    if (dialogWidth != null) return SheetDialog(onDismiss, modifier, dismissible, dialogWidth, header, content)
     val kit = Kit.current
     val reduced = rememberReducedMotion()
     val density = LocalDensity.current
@@ -224,6 +233,38 @@ fun Sheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, dismissible: Boo
         }
     }
 }
+
+@Composable
+private fun SheetDialog(onDismiss: () -> Unit, modifier: Modifier, dismissible: Boolean, width: Int, header: @Composable () -> Unit, content: @Composable () -> Unit) {
+    val kit = Kit.current
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxSize().background(kit.color("scrim"))
+                .clickable(remember { MutableInteractionSource() }, null, enabled = dismissible, onClick = onDismiss),
+        )
+        Column(
+            modifier
+                .align(Alignment.TopCenter)
+                .padding(top = maxHeight * DIALOG_TOP, start = 16.dp, end = 16.dp)
+                .widthIn(max = width.dp)
+                .fillMaxWidth()
+                .background(kit.color("surface"), RoundedCornerShape(Tokens.Radius.POPOVER.dp))
+                // A touch on the dialog is the dialog's, never the scrim's close behind it.
+                .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
+                .padding(top = 8.dp),
+        ) {
+            Box(Modifier.padding(horizontal = 16.dp)) { header() }
+            content()
+        }
+    }
+}
+
+/** Where a dialog's top sits, as a share of the window's height: its body is in the top third. */
+private const val DIALOG_TOP = 0.15f
+
+/** The width from which a sheet is a centred dialog, and that dialog's width (native-tablet-android D6). */
+const val DIALOG_FROM_DP = 600
+const val DIALOG_DP = 560
 
 /**
  * Pull down to sync (`pull-to-sync`): a list pulled down from its top past the threshold asks

@@ -1,0 +1,41 @@
+{
+  "description": "The sidebar view (native-tablet-android D2): the places with their counts, More folded, a favourite, a project with a sub-project, labels and a filter; Today selected.",
+  "view": "sidebar",
+  "data": "{\"destinations\":[{\"id\":\"inbox\",\"route\":\"/\",\"title\":\"Inbox\",\"a11y\":\"Inbox, 3 open tasks\",\"icon\":\"inbox\",\"count\":3},{\"id\":\"today\",\"route\":\"/today\",\"title\":\"Today\",\"a11y\":\"Today, 2 open tasks\",\"icon\":\"calendar-check\",\"count\":2},{\"id\":\"upcoming\",\"route\":\"/upcoming\",\"title\":\"Upcoming\",\"a11y\":\"Upcoming\",\"icon\":\"calendar-days\"}],\"groups\":[{\"id\":\"more\",\"title\":\"More\",\"folded\":true,\"entries\":[{\"id\":\"completed\",\"route\":\"/completed\",\"title\":\"Completed\",\"a11y\":\"Completed\",\"icon\":\"circle-check-big\"}]},{\"id\":\"favourites\",\"title\":\"Favourites\",\"entries\":[{\"id\":\"fav:project:work\",\"route\":\"/project/work\",\"title\":\"Work\",\"a11y\":\"Work, 4 open tasks\",\"icon\":\"hash\",\"hue\":\"#64748b\",\"count\":4}]},{\"id\":\"projects\",\"title\":\"Projects\",\"folded\":false,\"entries\":[{\"id\":\"project:home\",\"route\":\"/project/home\",\"title\":\"Zuhause\",\"a11y\":\"Zuhause, 3 open tasks\",\"icon\":\"hash\",\"hue\":\"#64748b\",\"count\":3,\"folded\":false},{\"id\":\"project:garden\",\"route\":\"/project/garden\",\"title\":\"Garden\",\"a11y\":\"Garden, 1 open task\",\"icon\":\"hash\",\"hue\":\"#64748b\",\"count\":1,\"depth\":1},{\"id\":\"project:work\",\"route\":\"/project/work\",\"title\":\"Work\",\"a11y\":\"Work, 4 open tasks\",\"icon\":\"hash\",\"hue\":\"#64748b\",\"count\":4},{\"id\":\"project:trip\",\"route\":\"/project/trip\",\"title\":\"Lisbon trip\",\"a11y\":\"Lisbon trip, 6 open tasks\",\"icon\":\"hash\",\"hue\":\"#64748b\",\"count\":6}]},{\"id\":\"labels\",\"title\":\"Labels\",\"folded\":false,\"entries\":[{\"id\":\"label:l1\",\"route\":\"/label/l1\",\"title\":\"errand\",\"a11y\":\"errand, 2 open tasks\",\"icon\":\"tag\",\"hue\":\"#64748b\",\"count\":2},{\"id\":\"label:l2\",\"route\":\"/label/l2\",\"title\":\"waiting\",\"a11y\":\"waiting\",\"icon\":\"tag\",\"hue\":\"#64748b\"}]},{\"id\":\"filters\",\"title\":\"Views\",\"folded\":false,\"entries\":[{\"id\":\"view:v1\",\"route\":\"/views/v1\",\"title\":\"Quick wins\",\"a11y\":\"Quick wins, 5 open tasks\",\"icon\":\"filter\",\"count\":5}]}],\"menu\":[{\"id\":\"projects\",\"route\":\"/projects\",\"title\":\"All projects\",\"a11y\":\"All projects\",\"icon\":\"folder\"},{\"id\":\"labels\",\"route\":\"/labels\",\"title\":\"All labels\",\"a11y\":\"All labels\",\"icon\":\"tag\"},{\"id\":\"settings\",\"route\":\"/settings\",\"title\":\"Settings\",\"a11y\":\"Settings\",\"icon\":\"settings\"}],\"selected\":\"/today\"}",
+  "expect": {
+    "destinations": [
+      "Inbox",
+      "Today",
+      "Upcoming"
+    ],
+    "groups": [
+      {
+        "id": "more",
+        "entries": 1,
+        "folded": true
+      },
+      {
+        "id": "favourites",
+        "entries": 1,
+        "folded": false
+      },
+      {
+        "id": "projects",
+        "entries": 4,
+        "folded": false
+      },
+      {
+        "id": "labels",
+        "entries": 2,
+        "folded": false
+      },
+      {
+        "id": "filters",
+        "entries": 1,
+        "folded": false
+      }
+    ],
+    "selected": "/today",
+    "locked": false
+  }
+}

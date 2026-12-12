@@ -1,0 +1,15 @@
+{
+  "description": "The sidebar view (native-tablet-android D2): a locked encrypted account: the places and their counts only.",
+  "view": "sidebar",
+  "data": "{\"destinations\":[{\"id\":\"inbox\",\"route\":\"/\",\"title\":\"Inbox\",\"a11y\":\"Inbox, 3 open tasks\",\"icon\":\"inbox\",\"count\":3},{\"id\":\"today\",\"route\":\"/today\",\"title\":\"Today\",\"a11y\":\"Today, 2 open tasks\",\"icon\":\"calendar-check\",\"count\":2},{\"id\":\"upcoming\",\"route\":\"/upcoming\",\"title\":\"Upcoming\",\"a11y\":\"Upcoming\",\"icon\":\"calendar-days\"}],\"groups\":[],\"menu\":[{\"id\":\"projects\",\"route\":\"/projects\",\"title\":\"All projects\",\"a11y\":\"All projects\",\"icon\":\"folder\"},{\"id\":\"labels\",\"route\":\"/labels\",\"title\":\"All labels\",\"a11y\":\"All labels\",\"icon\":\"tag\"},{\"id\":\"settings\",\"route\":\"/settings\",\"title\":\"Settings\",\"a11y\":\"Settings\",\"icon\":\"settings\"}],\"locked\":true}",
+  "expect": {
+    "destinations": [
+      "Inbox",
+      "Today",
+      "Upcoming"
+    ],
+    "groups": [],
+    "selected": null,
+    "locked": true
+  }
+}

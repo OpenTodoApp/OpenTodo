@@ -9,7 +9,7 @@
 
 ## 2. The tablet frame (Android)
 
-- [ ] 2.1 `NavStack.layout(setting, widthDp, onServerPage)` returning `None`, `Phone` or `Tablet(detail)`, with the widths of design D1. Verified by a JVM test at 412, 599, 600, 673, 899, 900 and 1280 dp.
+- [x] 2.1 `NavStack.tablet(setting, widthDp, onServerPage)` and `NavStack.listWidthDp(contentDp)`, with the widths of design D1 (the frame takes the detail pane from 900 dp). Verified by `NavStackTest.theTabletWidths` at 412, 599, 600, 673, 899, 900 and 1280 dp.
 - [ ] 2.2 `TabletFrame`: the sidebar surface (`surfaces/sidebar/`), the content area and the detail pane hosting the web view; the rail when the list would keep less than 400 dp. Verified by Compose tests on the seeded fixtures and `TabletShots` (Pixel Tablet 1280 dp landscape and 800 dp portrait, Pixel Fold 673 dp; light and dark) in the CI gallery, compared with the web's shots at the same widths.
 - [ ] 2.3 Opening a task from a native list at ≥ 900 dp shows it in the pane and marks the row; closing empties the pane; Back closes before leaving the list. Verified by `FrameTest`.
 - [ ] 2.4 Resize and fold (design D5): crossing 600 and 900 dp keeps the route, the open task, the list's scroll and the web page's state. Verified by an instrumented test that resizes the activity across both widths, and by the emulator check (3.1).
