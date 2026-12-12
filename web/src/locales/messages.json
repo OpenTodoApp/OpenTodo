@@ -719,6 +719,9 @@
   "A year of done tasks": [
     "web/src/app/review/StatsView.tsx"
   ],
+  "A year of notes": [
+    "web/src/app/review/YearOfNotes.tsx"
+  ],
   "A2A delegation is not enabled on this server.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -10659,7 +10662,7 @@
     "web/src/app/CalendarRange.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
-    "web/src/app/review/StatsView.tsx",
+    "web/src/app/review/YearOfNotes.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -18775,6 +18778,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Text": [
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/fields.ts",
@@ -25965,17 +25969,20 @@
   "{date} · one occurrence of a repeating task": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
-  "{date} – {date2}. Computed on this device from your tasks; nothing is sent anywhere.": [
+  "{date} – {date2}. Computed on this device; nothing is sent anywhere.": [
     "web/src/app/review/StatsView.tsx"
   ],
   "{date}, {n, plural, one {# old note version} other {# old note versions}} removed, {bytes} reclaimed": [
     "web/src/app/DatabaseStoragePanel.tsx"
   ],
-  "{date}. Computed on this device from your tasks; nothing is sent anywhere.": [
+  "{date}. Computed on this device; nothing is sent anywhere.": [
     "web/src/app/review/StatsView.tsx"
   ],
   "{date}: already done": [
     "web/src/lib/seriesDates.ts"
+  ],
+  "{date}: {n, plural, one {# note} other {# notes}}": [
+    "web/src/app/review/YearOfNotes.tsx"
   ],
   "{date}: {n} completed": [
     "web/src/app/review/StatsView.tsx"
@@ -27597,6 +27604,9 @@
   ],
   "{token} asks to run {tool} with this text:": [
     "web/src/app/RelayConfirm.tsx"
+  ],
+  "{total, plural, one {# note} other {# notes}} written in the last 53 weeks; busiest day {date} with {n}.": [
+    "web/src/app/review/YearOfNotes.tsx"
   ],
   "{total} completed in the last 53 weeks; busiest day {date} with {n}; current streak {streak, plural, one {# day} other {# days}}.": [
     "web/src/app/review/StatsView.tsx"

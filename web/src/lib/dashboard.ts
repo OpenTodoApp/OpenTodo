@@ -370,9 +370,17 @@ export interface Heatmap {
 
 /** "A year of done tasks": 53 weeks ending today, whatever the period (D4). */
 export function heatmapOf<T extends DashTask>(m: DashboardModel<T>): Heatmap {
-  const start = heatmapStart(m.today, m.weekStart)
+  return heatGrid(m.today, m.weekStart, (d) => m.days.get(d)?.done ?? 0)
+}
+
+/**
+ * The 53 weeks ending today as a grid of weeks, shaded 1–4 by quartile of the days
+ * that have any (notes-statistics D1): shared by the tasks' and the notes' heatmaps.
+ */
+export function heatGrid(today: string, weekStart: number, countOf: (date: string) => number): Heatmap {
+  const start = heatmapStart(today, weekStart)
   const counts: number[] = []
-  eachDay({ start, end: m.today }, (d) => { const n = m.days.get(d)?.done ?? 0; if (n > 0) counts.push(n) })
+  eachDay({ start, end: today }, (d) => { const n = countOf(d); if (n > 0) counts.push(n) })
   counts.sort((a, b) => a - b)
   const q = (f: number) => counts[Math.min(counts.length - 1, Math.floor(f * counts.length))] ?? 1
   // Distinct, increasing thresholds: a sparse year may use fewer than four levels.
@@ -385,8 +393,8 @@ export function heatmapOf<T extends DashTask>(m: DashboardModel<T>): Heatmap {
     const col: (HeatCell | null)[] = []
     for (let i = 0; i < 7; i++) {
       const date = shiftISO(start, w * 7 + i)
-      if (date > m.today) { col.push(null); continue }
-      const count = m.days.get(date)?.done ?? 0
+      if (date > today) { col.push(null); continue }
+      const count = countOf(date)
       const cell = { date, count, level: level(count) }
       total += count
       if (count > 0 && (!busiest || count > busiest.count)) busiest = cell
