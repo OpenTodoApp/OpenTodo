@@ -1,1 +1,0 @@
-- **Comments on note pages.** When you publish a note, turn on Show comments to let readers see its open comments on passages, with names. Off by default.

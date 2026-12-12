@@ -1,1 +1,0 @@
-- **A long line in a code block scrolls with the keyboard.** Code blocks in notes, comments and answers take focus with Tab, so the arrow keys scroll a line wider than the screen.

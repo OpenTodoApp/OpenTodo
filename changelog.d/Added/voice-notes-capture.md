@@ -1,1 +1,0 @@
-- **Record a voice note from more places.** New voice note beside Save in the Stream, `r` on the Notes page, Recording in a note's `/` menu (the recording goes in at the caret) and a shortcut on the installed app's icon. A recording interrupted by a closed tab is offered back the next time.

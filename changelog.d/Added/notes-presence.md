@@ -1,1 +1,0 @@
-- **See who else is in a shared note.** While someone else has a note of a shared project open, their picture shows in its corner and their cursor shows in the text, with their name, as they write.

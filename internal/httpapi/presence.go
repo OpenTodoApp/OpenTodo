@@ -71,12 +71,15 @@ func (p *presenceRooms) put(note string, e presenceEntry, now time.Time) ([]pres
 		room = map[string]*presenceEntry{}
 		p.rooms[note] = room
 	}
-	if _, in := room[e.Client]; !in && len(room) >= maxPresenceClients {
+	// Keyed by user and client, so a member cannot replace someone else's entry
+	// by sending their client id (the ids are visible to everyone in the room).
+	key := e.UserID + "/" + e.Client
+	if _, in := room[key]; !in && len(room) >= maxPresenceClients {
 		return nil, false
 	}
 	e.at = now
-	room[e.Client] = &e
-	return p.others(room, e.Client), true
+	room[key] = &e
+	return p.others(room, key), true
 }
 
 // leave removes client from note and returns the others still in it.
@@ -84,14 +87,15 @@ func (p *presenceRooms) leave(note, client, userID string, now time.Time) []pres
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	room := p.sweep(note, now)
-	if e, ok := room[client]; !ok || e.UserID != userID {
+	key := userID + "/" + client
+	if _, ok := room[key]; !ok {
 		return nil
 	}
-	delete(room, client)
+	delete(room, key)
 	if len(room) == 0 {
 		delete(p.rooms, note)
 	}
-	return p.others(room, client)
+	return p.others(room, key)
 }
 
 // snapshot is everyone in note, oldest arrival first.
@@ -108,7 +112,12 @@ func (p *presenceRooms) others(room map[string]*presenceEntry, except string) []
 			out = append(out, *e)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Client < out[j].Client })
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Client != out[j].Client {
+			return out[i].Client < out[j].Client
+		}
+		return out[i].UserID < out[j].UserID
+	})
 	return out
 }
 

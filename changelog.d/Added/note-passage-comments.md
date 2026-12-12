@@ -1,1 +1,0 @@
-- **Comment on a passage of a shared note.** Select words in a note of a shared project and choose Comment: the words are marked and the thread shows under the note, where anyone in the project can reply and resolve it.
