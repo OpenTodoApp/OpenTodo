@@ -1,1 +1,0 @@
-- **Tidy a voice note's words.** With the assistant on, Tidy the words on a recording fixes punctuation, drops filler words and makes paragraphs; the change is shown for review first.

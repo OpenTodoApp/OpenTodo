@@ -1,1 +1,0 @@
-- **Transcribe a voice note afterwards.** A recording in a note offers Transcribe when the server has a speech service or you added your own OpenAI or Gemini key; the words go below the recording.

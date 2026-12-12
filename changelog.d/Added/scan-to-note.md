@@ -1,1 +1,0 @@
-- **Scan text into a note.** In a note, type `/` and choose Scan text: the photo goes in with its words, read on the device where the browser can, or written down by the assistant (reviewed) with a model that reads photos.

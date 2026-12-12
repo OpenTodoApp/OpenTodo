@@ -1,1 +1,0 @@
-- **Sum up the week's notes.** With the assistant on, the weekly review's Notes step offers Sum up: a proposed "Week in notes" note with what the week's notes were about, links to them and their open questions, plus proposed tasks, all reviewed before anything changes.

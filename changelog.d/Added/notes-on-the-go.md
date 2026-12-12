@@ -1,1 +1,0 @@
-- **Notes on the go.** Long-press the app icon on Android or iPhone and choose Voice note to start recording, or ask Siri "New note in OpenTodo" or "Record a voice note in OpenTodo".

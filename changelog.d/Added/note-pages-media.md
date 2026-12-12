@@ -1,1 +1,0 @@
-- **Voice notes on note pages.** A published note plays its embedded recordings in place, so a guest hears the voice note without downloading it.
