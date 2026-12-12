@@ -1,0 +1,1 @@
+- **Bring your notes.** Import notes from a folder of Markdown files (an Obsidian vault, Bear, Apple Notes through an exporter app) or an Evernote export: titles, tags as labels, links between notes and checklists come along.

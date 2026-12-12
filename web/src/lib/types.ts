@@ -2255,6 +2255,7 @@ export type ImportFormat =
   | 'tududi-db'
   | 'vikunja-export'
   | 'ics'
+  | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
@@ -2264,6 +2265,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'omnifocus-csv',
   'notion-csv',
   'ics',
+  'markdown-notes', 'enex',
   'json-items', 'json-lists', 'json-generic', 'csv',
 ]
 
@@ -2328,6 +2330,8 @@ export interface ImportTotals {
   fields?: number
   /** Created live comments (import-own-comments); absent on older jobs. */
   comments?: number
+  /** Created notes (an own export, notes-import); absent on older jobs. */
+  notes?: number
   entities: number
   written: number
   ops: number
@@ -2837,8 +2841,8 @@ export interface NotePageContent {
   /** When the text last changed (Unix ms). */
   changedAt: number
   links: { id: string; name: string; url: string }[]
-  /** Files of a live page; `image` ones are shown in place. */
-  files: { id: string; name: string; size: number | null; image: boolean }[]
+  /** Files of a live page; `image` ones are shown in place, `audio` ones play in place (note-pages-media D1). */
+  files: { id: string; name: string; size: number | null; image: boolean; audio?: boolean }[]
   /** An encrypted page: the note had images or files the page leaves out. */
   omitted?: boolean
 }

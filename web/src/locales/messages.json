@@ -6540,6 +6540,9 @@
   "Events of these calendars appear next to your tasks.": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
+  "Evernote notes (.enex)": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Every 2 weeks": [
     "web/src/lib/reviewCadence.ts"
   ],
@@ -10440,6 +10443,9 @@
   ],
   "Markdown": [
     "web/src/app/editorCommands.ts"
+  ],
+  "Markdown notes (Obsidian, Bear, a folder of .md files)": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "Markdown source of the note": [
     "web/src/app/ProjectNote.tsx",
@@ -26678,6 +26684,7 @@
   ],
   "{n, plural, one {# note} other {# notes}}": [
     "web/src/app/DailyNotesSettings.tsx",
+    "web/src/app/ImportScreen.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",

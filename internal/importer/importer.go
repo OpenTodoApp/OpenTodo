@@ -323,9 +323,9 @@ type Profile interface {
 // named app's JSON shape by its structural signature (more-importers D2), then the
 // generic JSON shapes, then the named CSV exports and generic CSV.
 var Profiles = []Profile{opentodoProfile{}, tududiProfile{}, thingsDBProfile{},
-	vikunjaProfile{}, superProductivityProfile{}, googleTasksProfile{}, trelloProfile{}, msTodoProfile{}, appleRemindersProfile{}, anydoProfile{}, icsProfile{},
+	vikunjaProfile{}, superProductivityProfile{}, googleTasksProfile{}, trelloProfile{}, msTodoProfile{}, appleRemindersProfile{}, anydoProfile{}, icsProfile{}, enexProfile{},
 	itemsProfile{}, listsProfile{}, genericProfile{},
-	todoistProfile{}, tickTickProfile{}, linearProfile{}, omnifocusProfile{}, asanaProfile{}, csvProfile{}, notionProfile{}}
+	todoistProfile{}, tickTickProfile{}, linearProfile{}, omnifocusProfile{}, asanaProfile{}, csvProfile{}, notionProfile{}, markdownProfile{}}
 
 // formatAliases are format names that select a profile for a container: a
 // Todoist backup is a ZIP of todoist-csv files.
@@ -400,6 +400,10 @@ func Parse(data []byte, opts Options) (*Parsed, error) {
 	}
 	if err := checkShape(data); err != nil {
 		return nil, err
+	}
+	// One Markdown file is a note (notes-import D2): told by its name, as any text is Markdown.
+	if opts.Format == "" && isMarkdownName(opts.fileName) {
+		return parseOne(markdownProfile{}, data, opts)
 	}
 	p, err := Detect(data, opts.Format)
 	if err != nil {
