@@ -1749,7 +1749,7 @@ final class FocusActivityTests: XCTestCase {
 
     func testARunningPomodoroCountsDownToItsStaleDate() throws {
         let p = try check("focus-running.json")
-        let content = FocusAttributes.content(p)
+        let content = FocusAttributes.content(p, token: "t1")
         XCTAssertEqual(content.phase, .work)
         XCTAssertEqual(content.cycle, 2)
         XCTAssertEqual(content.cycleLength, 4)
@@ -1762,7 +1762,7 @@ final class FocusActivityTests: XCTestCase {
 
     func testPausedIsFrozenWithoutTitleOrNotification() throws {
         let p = try check("focus-paused.json")
-        let content = FocusAttributes.content(p)
+        let content = FocusAttributes.content(p, token: "t1")
         XCTAssertNil(content.title)
         XCTAssertNil(content.end)
         XCTAssertEqual(content.frozenSeconds, 15 * 60)
@@ -1813,7 +1813,7 @@ final class FocusActivityTests: XCTestCase {
         let paths = try XCTUnwrap(actions["focusActions"] as? [[String: Any]]).compactMap { $0["path"] as? String }
         XCTAssertEqual([FocusLink.path(action: "pause"), FocusLink.path(action: "resume")], paths)
         XCTAssertEqual(FocusLink.path(action: "stop"), open)
-        XCTAssertEqual(FocusLink.url(.pause).absoluteString, "opentodo://focus?action=pause")
+        XCTAssertEqual(FocusLink.url(.pause, token: "t1").absoluteString, "opentodo://focus?action=pause&token=t1")
         XCTAssertEqual(Notifications.route(reminder: nil, task: nil, action: UNNotificationDefaultActionIdentifier, focus: true), .focus)
     }
 
@@ -1821,10 +1821,32 @@ final class FocusActivityTests: XCTestCase {
     func testTheAppOpensTheFocusAddresses() {
         let model = AppModel.shared
         let before = model.pendingPath
-        model.handle(url: FocusLink.url(.pause))
+        let saved = FocusLink.token
+        FocusLink.token = "t1"
+        model.handle(url: FocusLink.url(.pause, token: "t1"))
         XCTAssertEqual(model.pendingPath, "/focus?action=pause")
         model.handle(url: FocusLink.open)
         XCTAssertEqual(model.pendingPath, "/focus")
+        FocusLink.token = saved
+        model.pendingPath = before
+    }
+
+    /// Any app may open opentodo://focus?action=pause: without the session's token it only opens Focus.
+    @MainActor
+    func testAFocusActionNeedsTheSessionsToken() throws {
+        let model = AppModel.shared
+        let before = model.pendingPath
+        let saved = FocusLink.token
+        FocusLink.token = "t1"
+        for link in ["opentodo://focus?action=pause", "opentodo://focus?action=resume&token=", "opentodo://focus?action=pause&token=t2"] {
+            model.handle(url: try XCTUnwrap(URL(string: link)))
+            XCTAssertEqual(model.pendingPath, "/focus", link)
+        }
+        FocusLink.token = nil
+        model.handle(url: FocusLink.url(.pause, token: "t1"))
+        XCTAssertEqual(model.pendingPath, "/focus")
+        XCTAssertNil(FocusAttributes.content(try check("focus-running.json")).action)
+        FocusLink.token = saved
         model.pendingPath = before
     }
 

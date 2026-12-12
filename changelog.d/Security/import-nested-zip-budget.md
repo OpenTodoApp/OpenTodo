@@ -1,0 +1,1 @@
+- **Imports of ZIP archives that contain ZIP archives stay within the unpacked size limit while they are read.** Before, each inner archive had its own limit, so one import could use far more memory than intended.

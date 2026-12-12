@@ -30,10 +30,16 @@ func (s *Server) routineEmailLink(w http.ResponseWriter, r *http.Request) (ruleI
 	if s.rules == nil {
 		return invalid()
 	}
+	ip := clientIP(r)
+	// An address that used up its guesses learns nothing, not even from a right one.
+	if s.publicLinkLimiter.blocked(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+		return "", "", false
+	}
 	ruleID, userID, err := s.rules.Store.StopLink(r.Context(), r.PathValue("token"), s.now())
 	if errors.Is(err, rules.ErrStopLinkInvalid) {
 		// Guessing links costs as much as guessing a public link (10 misses a minute).
-		if !s.publicLinkLimiter.allow(clientIP(r)) {
+		if !s.publicLinkLimiter.allow(ip) {
 			writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
 			return "", "", false
 		}

@@ -34,6 +34,13 @@ type archiveEntry struct {
 
 // readArchive lists and reads the data entries of a ZIP within the limits.
 func readArchive(data []byte, maxBytes int64) ([]archiveEntry, error) {
+	limit := maxBytes * archiveExpansion
+	return readArchiveWithin(data, limit, limit)
+}
+
+// readArchiveWithin is readArchive unpacking at most budget bytes; limit is
+// the whole import's unpacked limit, which the refusal names.
+func readArchiveWithin(data []byte, budget, limit int64) ([]archiveEntry, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return nil, &FileError{fmt.Sprintf("not a readable ZIP archive: %v", err)}
@@ -41,12 +48,11 @@ func readArchive(data []byte, maxBytes int64) ([]archiveEntry, error) {
 	if len(zr.File) > MaxArchiveEntries {
 		return nil, &FileError{fmt.Sprintf("the archive has more than %d entries", MaxArchiveEntries)}
 	}
-	limit := maxBytes * archiveExpansion
 	var declared uint64
 	for _, f := range zr.File {
 		declared += f.UncompressedSize64
 	}
-	if declared > uint64(limit) {
+	if declared > uint64(budget) {
 		return nil, &FileError{fmt.Sprintf("the archive is too large when unpacked (more than %d MB)", limit>>20)}
 	}
 	var out []archiveEntry
@@ -68,13 +74,13 @@ func readArchive(data []byte, maxBytes int64) ([]archiveEntry, error) {
 			return nil, &FileError{fmt.Sprintf("cannot read %s in the archive: %v", name, err)}
 		}
 		// The declared sizes can lie: enforce the limit on what is actually read.
-		b, err := io.ReadAll(io.LimitReader(rc, limit-total+1))
+		b, err := io.ReadAll(io.LimitReader(rc, budget-total+1))
 		rc.Close()
 		if err != nil {
 			return nil, &FileError{fmt.Sprintf("cannot read %s in the archive: %v", name, err)}
 		}
 		total += int64(len(b))
-		if total > limit {
+		if total > budget {
 			return nil, &FileError{fmt.Sprintf("the archive is too large when unpacked (more than %d MB)", limit>>20)}
 		}
 		out = append(out, archiveEntry{name: name, data: b, mod: f.Modified})
@@ -91,8 +97,11 @@ func containsDotDot(name string) bool {
 
 // expandInner replaces ZIP entries by their own entries, one level deep: a
 // Notion export can arrive as a ZIP of "Part-N" ZIPs. The unpacked total stays
-// under the same limit as one archive.
+// under the same limit as one archive: each inner archive unpacks only within
+// what the entries before it left, so the total is bounded while reading, not
+// after every inner archive is already in memory.
 func expandInner(entries []archiveEntry, maxBytes int64) ([]archiveEntry, error) {
+	limit := maxBytes * archiveExpansion
 	var out []archiveEntry
 	var total int64
 	for _, e := range entries {
@@ -101,7 +110,10 @@ func expandInner(entries []archiveEntry, maxBytes int64) ([]archiveEntry, error)
 			total += int64(len(e.data))
 			continue
 		}
-		inner, err := readArchive(e.data, maxBytes)
+		if total >= limit {
+			return nil, &FileError{fmt.Sprintf("the archive is too large when unpacked (more than %d MB)", limit>>20)}
+		}
+		inner, err := readArchiveWithin(e.data, limit-total, limit)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", e.name, err)
 		}
@@ -113,8 +125,8 @@ func expandInner(entries []archiveEntry, maxBytes int64) ([]archiveEntry, error)
 	if len(out) > MaxArchiveEntries {
 		return nil, &FileError{fmt.Sprintf("the archive has more than %d entries", MaxArchiveEntries)}
 	}
-	if total > maxBytes*archiveExpansion {
-		return nil, &FileError{fmt.Sprintf("the archive is too large when unpacked (more than %d MB)", (maxBytes*archiveExpansion)>>20)}
+	if total > limit {
+		return nil, &FileError{fmt.Sprintf("the archive is too large when unpacked (more than %d MB)", limit>>20)}
 	}
 	return out, nil
 }

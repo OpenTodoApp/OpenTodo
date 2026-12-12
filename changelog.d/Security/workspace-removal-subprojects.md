@@ -1,0 +1,1 @@
+- **Removing someone from a workspace also ends their access to its sub-projects.** A sub-project that is in the workspace through its parent kept a direct share with the removed person.

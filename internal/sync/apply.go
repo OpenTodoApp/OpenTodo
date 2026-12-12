@@ -51,6 +51,14 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 		return ApplyResult{}, err
 	}
 	defer tx.Rollback()
+	// Inside the transaction, so a deactivation that commits first is seen.
+	var deactivated bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM user_status WHERE user_id = ? AND deactivated_at IS NOT NULL)`, userID).Scan(&deactivated); err != nil {
+		return ApplyResult{}, err
+	}
+	if deactivated {
+		return ApplyResult{}, ErrAuthorDeactivated
+	}
 	b, err := s.newApplyBatch(ctx, tx, userID, ops, strict, nowMs, attachmentLimit)
 	if err != nil {
 		return ApplyResult{}, err

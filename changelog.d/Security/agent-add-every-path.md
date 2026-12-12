@@ -1,0 +1,1 @@
+- **Only an agent account's owner can add it to a project or a workspace, also by its address.** 1.18.0 refused someone else's agent named by id, but not by its address.

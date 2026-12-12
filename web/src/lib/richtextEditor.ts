@@ -98,8 +98,20 @@ export const schema = new Schema({
     ref: {
       inline: true, group: 'inline', atom: true, selectable: false, draggable: false,
       attrs: { href: {}, label: { default: '' } },
-      parseDOM: [{ tag: 'a[data-ref-href]', priority: 60, getAttrs: (d) => ({ href: (d as HTMLElement).getAttribute('data-ref-href') ?? '', label: (d as HTMLElement).getAttribute('data-ref-label') ?? (d as HTMLElement).textContent ?? '' }) }],
-      toDOM: (n) => ['a', { href: n.attrs.href, 'data-ref-href': n.attrs.href, 'data-ref-label': n.attrs.label, class: 'note-ref' }, n.attrs.label],
+      // Only an in-app address (refOf) is a link node: pasted HTML with any other
+      // data-ref-href (javascript:, another site) is read as an ordinary link or text.
+      parseDOM: [{
+        tag: 'a[data-ref-href]', priority: 60,
+        getAttrs: (d) => {
+          const href = (d as HTMLElement).getAttribute('data-ref-href') ?? ''
+          if (!refOf(href)) return false
+          return { href, label: (d as HTMLElement).getAttribute('data-ref-label') ?? (d as HTMLElement).textContent ?? '' }
+        },
+      }],
+      toDOM: (n) => {
+        const href = refOf(n.attrs.href as string) ? (n.attrs.href as string) : undefined
+        return ['a', { href, 'data-ref-href': href, 'data-ref-label': n.attrs.label, class: 'note-ref' }, n.attrs.label]
+      },
       leafText: (n) => n.attrs.label as string,
     },
     hard_break: { inline: true, group: 'inline', selectable: false, parseDOM: [{ tag: 'br' }], toDOM: () => ['br'] },

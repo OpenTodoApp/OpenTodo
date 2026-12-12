@@ -1,0 +1,1 @@
+- **A stored token is only sent to the address it was entered for.** Changing an issue connection's host, an ntfy or Gotify channel's address, or an A2A agent's card to another origin now needs the token for the new address. Before, the stored token was sent to the new address.

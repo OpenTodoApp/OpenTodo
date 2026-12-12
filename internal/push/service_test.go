@@ -574,3 +574,36 @@ func TestGraduatedHabitFiresNoReminder(t *testing.T) {
 		t.Fatalf("pushed = %+v, want only r-read", got)
 	}
 }
+
+// A deactivated account's reminders wait: nothing is pushed or recorded for it,
+// and the scan goes on for everyone else (sync refuses writes in its name).
+func TestDeactivatedAccountsRemindersWait(t *testing.T) {
+	e := newTestEnv(t)
+	f := newFakePush(t)
+	ctx := context.Background()
+	s := e.service()
+	for _, u := range []string{"u1", "u2"} {
+		if _, _, err := s.Upsert(ctx, u, "", f.input("phone-"+u, false)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	now := e.clock.UnixMilli()
+	e.apply(t, "u2", map[string]map[string]any{
+		"task:t2":   {"title": "Bob's", "completed_at": nil, "deleted_at": nil},
+		"task:done": {"title": "Done already", "completed_at": now - 5000},
+	})
+	e.reminder(t, "u2", "r-u2", "t2", now-60_000)
+	e.reminder(t, "u2", "r-u2-done", "done", now-60_000)
+	e.apply(t, "u1", map[string]map[string]any{"task:t1": {"title": "Alice's", "completed_at": nil, "deleted_at": nil}})
+	e.reminder(t, "u1", "r-u1", "t1", now-60_000)
+	if _, err := e.db.Exec(`INSERT INTO user_status(user_id, deactivated_at) VALUES('u2', 1)`); err != nil {
+		t.Fatal(err)
+	}
+	n, err := s.Tick(ctx)
+	if err != nil || n != 1 {
+		t.Fatalf("tick recorded %d, %v", n, err)
+	}
+	if got := f.received(); len(got) != 1 || got[0].ReminderID != "r-u1" {
+		t.Fatalf("pushed = %+v", got)
+	}
+}

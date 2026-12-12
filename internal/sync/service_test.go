@@ -3,6 +3,7 @@ package sync
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 
@@ -270,5 +271,29 @@ func TestListHidesTombstonesAndSorts(t *testing.T) {
 	all, _ := s.List(ctx, "u", "task", true)
 	if len(all) != 3 {
 		t.Fatalf("includeDeleted list = %d", len(all))
+	}
+}
+
+// A deactivated account's data stays unchanged (user-administration
+// "Deactivation"): ops in its name, from any writer, are refused whole.
+func TestDeactivatedAuthorWritesNothing(t *testing.T) {
+	ctx := context.Background()
+	s := newTestService(t)
+	if _, err := s.db.Exec(`INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES('u1','u1@example.org','u1','x','member',1)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Apply(ctx, "u1", []Op{op("a1", "task", "t1", "title", `"before"`, 100, "A")}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`INSERT INTO user_status(user_id, deactivated_at) VALUES('u1', 5)`); err != nil {
+		t.Fatal(err)
+	}
+	for name, apply := range map[string]func(context.Context, string, []Op) (ApplyResult, error){"Apply": s.Apply, "ApplyStrict": s.ApplyStrict} {
+		if _, err := apply(ctx, "u1", []Op{op("b-"+name, "task", "t1", "title", `"after"`, 200, "rule:r1")}); !errors.Is(err, ErrAuthorDeactivated) {
+			t.Fatalf("%s: err = %v, want ErrAuthorDeactivated", name, err)
+		}
+	}
+	if e, _ := s.Get(ctx, "u1", "task", "t1"); string(e["title"]) != `"before"` {
+		t.Fatalf("title = %s", e["title"])
 	}
 }
