@@ -119,4 +119,5 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
+    <string name="wear_action_failed">OpenTodo n’a pas pu enregistrer une modification de votre montre.</string>
 </resources>

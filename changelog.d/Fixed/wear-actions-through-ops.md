@@ -1,0 +1,1 @@
+- Apply Wear OS task edits, reopens, and habit check-ins through the phone’s local operation log.

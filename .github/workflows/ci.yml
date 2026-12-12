@@ -842,7 +842,7 @@ jobs:
       - name: Play AAB without location, APK with it
         run: |
           cd mobile/android
-          ./gradlew --no-daemon -Popentodo.play=true :app:bundleRelease
+          ./gradlew --no-daemon -Popentodo.play=true :app:bundleRelease :wear:bundleRelease
           ./gradlew --no-daemon :app:assembleRelease
           cd ../..
           scripts/android-store-check.sh mobile/android/app/build/outputs/bundle/release/app-release.aab mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
@@ -978,11 +978,12 @@ jobs:
           # The AAB is the Google Play build (play-location-later: no location permission until
           # Play approves background location); the APK for GitHub and F-Droid is the plain build,
           # the one F-Droid and the reproducible-build step below rebuild.
-          OPENTODO_VERSION="$version" ./gradlew --no-daemon -Popentodo.play=true :app:bundleRelease
+          OPENTODO_VERSION="$version" ./gradlew --no-daemon -Popentodo.play=true :app:bundleRelease :wear:bundleRelease
           OPENTODO_VERSION="$version" ./gradlew --no-daemon :app:assembleRelease
           rm -f keystore.properties "$RUNNER_TEMP/release.jks"
           mkdir -p ../../dist
           cp app/build/outputs/apk/release/app-release.apk "../../dist/opentodo-android-$version.apk"
+          cp wear/build/outputs/bundle/release/wear-release.aab "../../dist/opentodo-android-wear-$version.aab"
           cp app/build/outputs/bundle/release/app-release.aab "../../dist/opentodo-android-$version.aab"
           ../../scripts/android-store-check.sh "../../dist/opentodo-android-$version.aab" "../../dist/opentodo-android-$version.apk"
           # The release certificate (play-production D1): the one documented in docs/android-app.md

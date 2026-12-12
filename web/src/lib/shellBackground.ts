@@ -6,7 +6,7 @@
 import { db } from './db'
 import { resettable } from './moduleState'
 import { backgroundDone, has } from './shell'
-import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions } from './shellActions'
+import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions, wearActionSaved } from './shellActions'
 import { syncSnapshot } from './sync'
 
 /** The app gives up waiting after this long; the shell has its own, longer limit. */
@@ -56,16 +56,17 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const started = now()
   const action = shellUrlAction(opts.search ?? location.search)
   // A quick-add notification's reply is saved in the run (android-quick-add-notification D4).
-  const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || (action?.kind === 'add' && !!action.text.trim())
+  const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || action?.kind === 'wear' || (action?.kind === 'add' && !!action.text.trim())
   const appliedAtStart = reminderActionsApplied()
   const failedAtStart = reminderActionsFailed()
+  const actionApplied = () => action?.kind === 'wear' ? !!wearActionSaved() : reminderActionsApplied() !== appliedAtStart
   for (;;) {
     const snap = syncSnapshot()
     const outbox = await db.outbox.count().catch(() => 0)
     const settled = backgroundSettled({
       elapsed: now() - started,
       sync: { state: snap.state, lastSyncedAt: snap.lastSyncedAt },
-      actionPending: wantsAction && reminderActionsApplied() === appliedAtStart && reminderActionsFailed() === failedAtStart,
+      actionPending: wantsAction && !actionApplied() && reminderActionsFailed() === failedAtStart,
       outbox,
     })
     if (settled) break
@@ -77,7 +78,7 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   // A reply that is not in `added` comes back as a notification (android-quick-add-notification D4).
   // An action not applied by now (it failed, or is still waiting) is `failed`: the shell runs it
   // again, so one still waiting stops rather than write as well (#2183).
-  const failed = wantsAction && reminderActionsApplied() === appliedAtStart
+  const failed = wantsAction && !actionApplied()
   if (failed) stopShellActions()
-  backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}) })
+  backgroundDone({ added: [...notificationAddsSaved()], wear: wearActionSaved(), ...(failed ? { failed } : {}) })
 }

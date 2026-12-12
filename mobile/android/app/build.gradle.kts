@@ -16,6 +16,9 @@ val versionParts = Regex("""^(\d+)\.(\d+)\.(\d+)""").find(appVersion)?.destructu
 // and location reminders from the bridge until Play approves the background-location declaration.
 // The APK for GitHub and F-Droid is built without it, so its reproducible build stays as it was.
 val playBuild = providers.gradleProperty("opentodo.play").orNull == "true"
+// Wear OS companion Data Layer (wear-companion D1): included in debug and Play/wear builds;
+// omitted from the default F-Droid / GitHub release APK so release stays 100% AndroidX-only.
+val wearBuild = playBuild || providers.gradleProperty("opentodo.wear").orNull == "true"
 
 // Release signing only when CI provides a keystore (secrets); never committed.
 val keystoreProps = Properties().apply {
@@ -45,6 +48,10 @@ android {
 
     // Only the Play build overlays the release manifest (tools:node="remove" on the location permissions).
     if (playBuild) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
+    // Wear Data Layer transport (wear-companion D1): real Play Services transport in debug & wear/Play builds,
+    // no-op stub in the default F-Droid release build.
+    sourceSets.getByName("debug").kotlin.directories.add("src/wear/java")
+    sourceSets.getByName("release").kotlin.directories.add(if (wearBuild) "src/wear/java" else "src/nowear/java")
 
     signingConfigs {
         if (keystoreProps.getProperty("storeFile") != null) {
@@ -129,6 +136,9 @@ dependencies {
     androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+    // Wearable Data Layer (wear-companion D1): debug and Play/wear builds only; never in default F-Droid release.
+    debugImplementation("com.google.android.gms:play-services-wearable:19.0.0")
+    if (wearBuild) implementation("com.google.android.gms:play-services-wearable:19.0.0")
     // A local OpenTodo stand-in (health check, pages, the share screen), plain and with a self-signed certificate.
     androidTestImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
     androidTestImplementation("com.squareup.okhttp3:okhttp-tls:5.5.1")
@@ -139,7 +149,12 @@ tasks.register("checkDependencies") {
     group = "verification"
     description = "Fails on a runtime dependency that is not AndroidX (no third-party SDK)."
     doLast {
-        val allowed = listOf("androidx.", "org.jetbrains.kotlin", "org.jetbrains.kotlinx", "org.jetbrains:annotations", "com.google.guava:listenablefuture", "org.jspecify")
+        val allowed = buildList {
+            addAll(listOf("androidx.", "org.jetbrains.kotlin", "org.jetbrains.kotlinx", "org.jetbrains:annotations", "com.google.guava:listenablefuture", "org.jspecify"))
+            if (wearBuild) {
+                addAll(listOf("com.google.android.gms:play-services-wearable", "com.google.android.gms:play-services-base", "com.google.android.gms:play-services-basement", "com.google.android.gms:play-services-tasks"))
+            }
+        }
         val bad = configurations.getByName("releaseRuntimeClasspath").resolvedConfiguration.resolvedArtifacts
             .map { "${it.moduleVersion.id.group}:${it.moduleVersion.id.name}" }
             .filter { coord -> allowed.none { coord.startsWith(it) } }

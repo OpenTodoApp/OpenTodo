@@ -31,6 +31,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case surfaces
     case frame
     case rootBack = "root-back"
+    case wearAction = "wear-action"
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.

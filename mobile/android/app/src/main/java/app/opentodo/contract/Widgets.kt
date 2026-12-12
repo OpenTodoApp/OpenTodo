@@ -293,12 +293,14 @@ data class ShellWidgetProject(
     val name: String? = null,
     val count: Long,
     val tasks: List<ShellWidgetProjectRow>,
+    val workspaceId: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         name?.let { put("name", it) }
         put("count", count)
         put("tasks", org.json.JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } })
+        workspaceId?.let { put("workspaceId", it) }
     }
 
     companion object {
@@ -308,9 +310,129 @@ data class ShellWidgetProject(
             name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.name", 0, Int.MAX_VALUE) },
             count = ContractJson.long(ContractJson.need(o, "count", "ShellWidgetProject.count"), "ShellWidgetProject.count"),
             tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetProject.tasks"), "ShellWidgetProject.tasks", 20) { v, a -> ShellWidgetProjectRow.fromJson(ContractJson.obj(v, a)) },
+            workspaceId = o.opt("workspaceId")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.workspaceId", 0, 200) },
         )
 
         fun parse(json: String): ShellWidgetProject = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetProject"))
+    }
+}
+
+/** One day's state in the Habit widget's history grid (android-habit-widget D1). */
+enum class ShellWidgetHabitDayState(val wire: String) {
+    BLANK("blank"),
+    DONE("done"),
+    TINY("tiny"),
+    PARTIAL("partial"),
+    SKIPPED("skipped"),
+    MISSED("missed"),
+    REST("rest"),
+    PENDING("pending"),
+    UPCOMING("upcoming"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellWidgetHabitDayState? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellWidgetHabitDayState =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** One day cell of a Habit widget's 28-day history. */
+data class ShellWidgetHabitDay(
+    val day: String,
+    val state: ShellWidgetHabitDayState,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("day", day)
+        put("state", state.wire)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetHabitDay = ShellWidgetHabitDay(
+            day = ContractJson.str(ContractJson.need(o, "day", "ShellWidgetHabitDay.day"), "ShellWidgetHabitDay.day", 0, 10),
+            state = ShellWidgetHabitDayState.parse(ContractJson.need(o, "state", "ShellWidgetHabitDay.state"), "ShellWidgetHabitDay.state"),
+        )
+
+        fun parse(json: String): ShellWidgetHabitDay = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetHabitDay"))
+    }
+}
+
+/** Where a habit's current occurrence stands today. */
+enum class ShellWidgetHabitState(val wire: String) {
+    KEPT("kept"),
+    DUE("due"),
+    LATER("later"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellWidgetHabitState? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellWidgetHabitState =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** One habit for the Habit widget (android-habit-widget D1). Locked: id, checked and streak only, no title, unit or days. */
+data class ShellWidgetHabit(
+    val id: String,
+    val title: String? = null,
+    val checked: Boolean,
+    val state: ShellWidgetHabitState? = null,
+    val streak: Long,
+    val best: Long? = null,
+    val amount: Double? = null,
+    val goal: Double? = null,
+    val step: Double? = null,
+    val unit: String? = null,
+    val target: Long? = null,
+    val period: String? = null,
+    val kept: Long? = null,
+    val color: String? = null,
+    val days: List<ShellWidgetHabitDay>? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        title?.let { put("title", it) }
+        put("checked", checked)
+        state?.let { put("state", it.wire) }
+        put("streak", streak)
+        best?.let { put("best", it) }
+        amount?.let { put("amount", it) }
+        goal?.let { put("goal", it) }
+        step?.let { put("step", it) }
+        unit?.let { put("unit", it) }
+        target?.let { put("target", it) }
+        period?.let { put("period", it) }
+        kept?.let { put("kept", it) }
+        color?.let { put("color", it) }
+        days?.let { put("days", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetHabit = ShellWidgetHabit(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetHabit.id"), "ShellWidgetHabit.id", 0, 200),
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetHabit.title", 0, Int.MAX_VALUE) },
+            checked = ContractJson.bool(ContractJson.need(o, "checked", "ShellWidgetHabit.checked"), "ShellWidgetHabit.checked"),
+            state = o.opt("state")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetHabitState.fromWire(ContractJson.str(it, "ShellWidgetHabit.state")) },
+            streak = ContractJson.long(ContractJson.need(o, "streak", "ShellWidgetHabit.streak"), "ShellWidgetHabit.streak"),
+            best = o.opt("best")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetHabit.best") },
+            amount = o.opt("amount")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellWidgetHabit.amount") },
+            goal = o.opt("goal")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellWidgetHabit.goal") },
+            step = o.opt("step")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellWidgetHabit.step") },
+            unit = o.opt("unit")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetHabit.unit", 0, 40) },
+            target = o.opt("target")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetHabit.target") },
+            period = o.opt("period")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetHabit.period", 0, 10) },
+            kept = o.opt("kept")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetHabit.kept") },
+            color = o.opt("color")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetHabit.color", 0, 40) },
+            days = o.opt("days")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetHabit.days", 28) { v, a -> ShellWidgetHabitDay.fromJson(ContractJson.obj(v, a)) } },
+        )
+
+        fun parse(json: String): ShellWidgetHabit = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetHabit"))
     }
 }
 
@@ -332,10 +454,11 @@ data class ShellWidgetBadge(
     }
 }
 
-/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`. */
+/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `habit-check` opens `/?habit=<id>@<date>:check|uncheck`. */
 enum class ShellWidgetAction(val wire: String) {
     COMPLETE("complete"),
     COMPLETE_ON("complete-on"),
+    HABIT_CHECK("habit-check"),
     ;
 
     companion object {
@@ -362,8 +485,11 @@ data class ShellWidgetData(
     val calendar: ShellWidgetCalendar? = null,
     val inbox: ShellWidgetInbox? = null,
     val projects: List<ShellWidgetProject>? = null,
+    val habits: List<ShellWidgetHabit>? = null,
     val deadlineDates: Boolean? = null,
     val badge: ShellWidgetBadge? = null,
+    val workspaces: List<ShellWidgetWorkspace>? = null,
+    val wearQuickAddDestination: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("updatedAt", updatedAt)
@@ -379,8 +505,11 @@ data class ShellWidgetData(
         calendar?.let { put("calendar", it.toJson()) }
         inbox?.let { put("inbox", it.toJson()) }
         projects?.let { put("projects", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        habits?.let { put("habits", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         deadlineDates?.let { put("deadlineDates", it) }
         badge?.let { put("badge", it.toJson()) }
+        workspaces?.let { put("workspaces", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        wearQuickAddDestination?.let { put("wearQuickAddDestination", it) }
     }
 
     companion object {
@@ -399,10 +528,37 @@ data class ShellWidgetData(
             calendar = o.opt("calendar")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetCalendar.fromJson(ContractJson.obj(it, "ShellWidgetData.calendar")) },
             inbox = o.opt("inbox")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetInbox.fromJson(ContractJson.obj(it, "ShellWidgetData.inbox")) },
             projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.projects", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
+            habits = o.opt("habits")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.habits", 50) { v, a -> ShellWidgetHabit.fromJson(ContractJson.obj(v, a)) } },
             deadlineDates = o.opt("deadlineDates")?.let { if (ContractJson.same(it, true)) true else null },
             badge = o.opt("badge")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetBadge.fromJson(ContractJson.obj(it, "ShellWidgetData.badge")) },
+            workspaces = o.opt("workspaces")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.workspaces", 50) { v, a -> ShellWidgetWorkspace.fromJson(ContractJson.obj(v, a)) } },
+            wearQuickAddDestination = o.opt("wearQuickAddDestination")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellWidgetData.wearQuickAddDestination") },
         )
 
         fun parse(json: String): ShellWidgetData = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetData"))
+    }
+}
+
+/** One workspace for Quick add presets and workspace-scoped widgets. Locked: id only, no name. */
+data class ShellWidgetWorkspace(
+    val id: String,
+    val name: String? = null,
+    val default: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        name?.let { put("name", it) }
+        default?.let { put("default", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetWorkspace = ShellWidgetWorkspace(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetWorkspace.id"), "ShellWidgetWorkspace.id", 0, 200),
+            name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetWorkspace.name", 0, Int.MAX_VALUE) },
+            default = o.opt("default")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellWidgetWorkspace.default") },
+        )
+
+        fun parse(json: String): ShellWidgetWorkspace = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetWorkspace"))
     }
 }

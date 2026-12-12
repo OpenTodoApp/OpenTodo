@@ -87,6 +87,8 @@ export interface OpenTodoShell {
    * JSON names what the run saved (android-quick-add-notification D4: `{"added": [taskIds]}`).
    */
   backgroundDone?(json?: string): void
+  /** The command assigned to this background run. */
+  wearAction?(): Promise<string | null>
   /**
    * pull-to-sync D4: the page showing handles a pull down itself, so a shell with its
    * own pull to refresh (`pull-refresh`) turns that off until another page loads.
@@ -292,7 +294,13 @@ export function allowUrgentAlarms(): boolean {
 }
 
 /** What a background run saved, handed over with `backgroundDone` (android-quick-add-notification D4). */
+export interface ShellWearResult {
+  id: string
+  status: 'applied' | 'rejected'
+}
+
 export interface ShellRunResult {
+  wear?: ShellWearResult
   added: string[]
   /** The run's notification action was not stored (it failed or did not finish): the shell runs it again (#2183). */
   failed?: true
@@ -302,7 +310,7 @@ export interface ShellRunResult {
 export function backgroundDone(result?: ShellRunResult): boolean {
   const s = shell()
   if (!s || !has('background') || !s.backgroundDone) return false
-  if (result?.added.length || result?.failed) s.backgroundDone(JSON.stringify(result))
+  if (result?.added.length || result?.failed || result?.wear) s.backgroundDone(JSON.stringify(result))
   else s.backgroundDone()
   return true
 }

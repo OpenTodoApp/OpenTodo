@@ -21,7 +21,7 @@ import { pauseSession, resumeSession } from './focus/session'
 import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
 import type { Span } from './nlp'
-import { has } from './shell'
+import { has, type ShellWearResult } from './shell'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
@@ -33,13 +33,15 @@ export type FocusAction = 'pause' | 'resume'
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
-  | { kind: 'add'; text: string; id?: string }
+  | { kind: 'add'; text: string; id?: string; workspace?: string; project?: string }
   | { kind: 'focus'; action: FocusAction }
+  | { kind: 'wear' }
   | null
 
 /** Reads the action a shell put in the address, or null. */
 export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   const p = new URLSearchParams(search)
+  if (p.get('wearAction') === '1') return { kind: 'wear' }
   const id = p.get('reminder')
   const action = p.get('action')
   if (id && (action === 'snooze' || action === 'dismiss' || action === 'done')) {
@@ -64,7 +66,11 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   const add = p.get('add')
   // A quick-add notification's reply also names the task's id (android-quick-add-notification D4).
   const addId = p.get('id')
-  if (add != null) return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}) }
+  if (add != null) {
+    const workspace = p.get('workspace')?.trim().slice(0, 200)
+    const project = p.get('project')?.trim().slice(0, 200)
+    return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}), ...(workspace ? { workspace } : {}), ...(project ? { project } : {}) }
+  }
   return null
 }
 
@@ -184,7 +190,12 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+let wear: ShellWearResult | undefined
+resettable('shellActions', () => { added = []; wear = undefined; stopped = false })
+
+export function wearActionSaved(): ShellWearResult | undefined {
+  return wear
+}
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -232,9 +243,9 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   const action = shellUrlAction(loc.search, loc.pathname)
   if (!action) return null
   const p = new URLSearchParams(loc.search)
-  for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
+  for (const k of ['reminder', 'action', 'add', 'complete', 'wearAction']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  if (action.kind === 'add') p.delete('id')
+  if (action.kind === 'add') for (const key of ['id', 'workspace', 'project']) p.delete(key)
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -256,11 +267,19 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
       })
     }
   }
+  else if (action.kind === 'wear') {
+    if (has('background') && has('wear-action')) {
+      await counted(async () => {
+        wear = await (await import('./shellWearAction')).applyPendingWearAction(() => stopped).catch(() => undefined)
+        return wear !== undefined
+      })
+    }
+  }
   else if (action.kind === 'focus') await applyFocusAction(action.action)
   else if (has('background')) {
     if (action.text.trim()) {
       await counted(async () => {
-        const id = await (await import('./shellQuickAdd')).applyNotificationAdd(action.text, action.id)
+        const id = await (await import('./shellQuickAdd')).applyNotificationAdd(action.text, action.id, new Date(), action)
         if (id) added = [...added, id]
         return true
       })

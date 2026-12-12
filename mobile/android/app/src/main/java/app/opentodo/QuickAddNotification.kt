@@ -55,7 +55,10 @@ object QuickAddNotification {
      * The background run's address for a reply (D4): the text and the id the task is created
      * with, so a run WorkManager repeats finds the task and adds nothing twice.
      */
-    fun replyPath(text: String, id: String): String = addPath(text) + "&id=" + id
+    fun replyPath(text: String, id: String, workspace: String? = null, project: String? = null): String =
+        addPath(text) + "&id=" + id +
+            (workspace?.let { "&workspace=" + java.net.URLEncoder.encode(it, "UTF-8") } ?: "") +
+            (project?.let { "&project=" + java.net.URLEncoder.encode(it, "UTF-8") } ?: "")
 
     /** The ids the web app says it saved, from `backgroundDone(json)` (D4); none for an older web app. */
     fun added(json: String?): Set<String> = try {

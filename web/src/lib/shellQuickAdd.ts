@@ -5,9 +5,10 @@
 // (D3). A reply comes back as `/?add=<text>` in a background run, saved here as a
 // task through createTask with quick-add parsing (D4).
 import { db } from './db'
+import { readWorkspaceState, workspaceIdFor } from './workspaces'
 import { encryptionSnapshot, isEnabled } from './e2ee'
 import { resettable } from './moduleState'
-import { createTask } from './ops'
+import { createTask, type NewTaskInput } from './ops'
 import { has, quickAddNotification, type ShellQuickAddState } from './shell'
 import { currentUserId } from './sharing'
 import { preferredPlacement } from './userPrefs'
@@ -48,13 +49,22 @@ export function syncQuickAddReply(): void {
  * The shell's `id` becomes the task's id: a run WorkManager repeats finds that task and
  * creates nothing more. Answers the id of the task that exists, or null.
  */
-export async function applyNotificationAdd(text: string, id?: string, now = new Date()): Promise<string | null> {
+export async function applyNotificationAdd(text: string, id?: string, now = new Date(), destination: { workspace?: string; project?: string } = {}): Promise<string | null> {
   const line = text.trim()
   if (!line || (await isEnabled()) || !(await currentUserId())) return null
   const given = id && UUID.test(id) ? id : undefined
   if (given && (await db.tasks.get(given))) return given
-  const [input] = await (await import('./noteTasks')).lineInputs([line])
-  return createTask({ project_id: null, ...input, placement: await preferredPlacement() }, now, given)
+  const [input]: NewTaskInput[] = await (await import('./noteTasks')).lineInputs([line])
+  if (destination.project) {
+    const project = await db.projects.get(destination.project)
+    if (!project || project.archived || project.deleted_at) return null
+    input.project_id = project.id
+  } else if (destination.workspace && !input.project_id) {
+    const workspaces = await readWorkspaceState()
+    if (!workspaces.list.some((w) => w.id === destination.workspace)) return null
+    input.workspace_id = workspaceIdFor(destination.workspace, workspaces.list)
+  }
+  return createTask({ ...input, placement: await preferredPlacement() }, now, given)
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

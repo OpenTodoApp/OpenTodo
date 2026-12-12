@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "opentodo-android"
-include(":app")
+include(":app", ":wear")
