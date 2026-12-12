@@ -28,6 +28,18 @@
     </shortcut>
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/ic_shortcut_voice"
+        android:shortcutId="voice_note"
+        android:shortcutShortLabel="@string/shortcut_voice_note"
+        android:shortcutLongLabel="@string/shortcut_voice_note_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="opentodo-open:/notes?record=1"
+            android:targetClass="app.opentodo.ShortcutActivity"
+            android:targetPackage="app.opentodo.debug" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/ic_launcher"
         android:shortcutId="change_server"
         android:shortcutShortLabel="@string/change_server"

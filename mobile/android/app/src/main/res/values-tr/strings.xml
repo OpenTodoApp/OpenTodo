@@ -38,6 +38,8 @@
     <string name="widget_today_description">Bugünkü görevleriniz</string>
     <string name="widget_quick_add">Hızlı ekle</string>
     <string name="widget_quick_add_label">Görev ekle</string>
+    <string name="shortcut_voice_note">Sesli not</string>
+    <string name="shortcut_voice_note_long">Yeni sesli not</string>
     <string name="widget_quick_add_description">Görev eklemek için OpenTodo’yu açar</string>
     <string name="widget_updated">Güncellendi: %1$s</string>
     <string name="widget_open_app">Bu widget’ı doldurmak için OpenTodo’yu bir kez açın.</string>

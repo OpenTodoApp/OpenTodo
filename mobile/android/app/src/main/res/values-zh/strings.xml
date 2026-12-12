@@ -38,6 +38,8 @@
     <string name="widget_today_description">你今天的任务</string>
     <string name="widget_quick_add">快速添加</string>
     <string name="widget_quick_add_label">添加任务</string>
+    <string name="shortcut_voice_note">语音笔记</string>
+    <string name="shortcut_voice_note_long">新建语音笔记</string>
     <string name="widget_quick_add_description">打开 OpenTodo 以添加任务</string>
     <string name="widget_updated">更新于 %1$s</string>
     <string name="widget_open_app">打开一次 OpenTodo，以填充此小组件。</string>

@@ -18,7 +18,7 @@ A voice note is a [note](notes.md) that keeps what you said: the recording, whic
 - **New voice note** in the [command bar](search.md), from any screen.
 - **New voice note** beside **Save** in the [Stream](notes-stream.md), or <kbd>r</kbd> on the Notes page.
 - **Recording** in the `/` menu of a note you are writing: the recording and its words go in where the caret is, instead of into a new note.
-- On a phone with the app installed, press and hold its icon and choose **New voice note**.
+- On a phone, press and hold the app's icon and choose **Voice note** (**New voice note** for the installed web app), or ask Siri **"Record a voice note in OpenTodo"** on iPhone.
 
 The sheet shows the time and how loud you are. **Pause** stops for a moment, **Done** (<kbd>Enter</kbd>) saves and **Discard** (<kbd>Esc</kbd>) drops it, asking first after ten seconds. A recording stops by itself at 60 minutes.
 

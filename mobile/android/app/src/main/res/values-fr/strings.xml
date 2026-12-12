@@ -38,6 +38,8 @@
     <string name="widget_today_description">Vos tâches du jour</string>
     <string name="widget_quick_add">Ajout rapide</string>
     <string name="widget_quick_add_label">Ajouter une tâche</string>
+    <string name="shortcut_voice_note">Note vocale</string>
+    <string name="shortcut_voice_note_long">Nouvelle note vocale</string>
     <string name="widget_quick_add_description">Ouvre OpenTodo pour ajouter une tâche</string>
     <string name="widget_updated">Mis à jour à %1$s</string>
     <string name="widget_open_app">Ouvrez OpenTodo une fois pour remplir ce widget.</string>

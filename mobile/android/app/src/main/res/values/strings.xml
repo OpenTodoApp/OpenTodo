@@ -38,6 +38,8 @@
     <string name="widget_today_description">Your tasks for today</string>
     <string name="widget_quick_add">Quick add</string>
     <string name="widget_quick_add_label">Add task</string>
+    <string name="shortcut_voice_note">Voice note</string>
+    <string name="shortcut_voice_note_long">New voice note</string>
     <string name="widget_quick_add_description">Opens OpenTodo to add a task</string>
     <string name="widget_updated">Updated %1$s</string>
     <string name="widget_open_app">Open OpenTodo once to fill this widget.</string>
