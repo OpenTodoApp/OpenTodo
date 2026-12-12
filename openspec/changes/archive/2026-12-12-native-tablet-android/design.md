@@ -82,4 +82,4 @@ Behind Native screens. A tablet gets the tablet frame when the setting is on and
 
 ## Open questions
 
-- Whether the 72 dp rail between 600 and 768 dp should show by default, as the web app's 768 px threshold for the sidebar suggests, or the full sidebar from 600 dp. Decided by the emulator check at 673 dp (a Pixel Fold's inner screen in a half split).
+- Decided 2026-12-12 without the emulator check, which the owner chose to skip: no fixed 768 dp threshold. The rail shows whenever the list would keep less than 400 dp beside the full sidebar (D1), as the web's 25rem rule; at 673 dp that is the rail. A device check that finds it cramped reopens this.
