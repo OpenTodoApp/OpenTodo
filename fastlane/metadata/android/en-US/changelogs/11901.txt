@@ -1,0 +1,4 @@
+Notes: the Stream, a journal view with a quick note field; live Markdown; Make task keeps the note; task lines tick with their task; Resurface and Shelve. Share a page as a Note.
+Native screens (beta) on tablets: the app's own sidebar, a task pane beside the list, quick add as a dialog, keyboard keys on lists.
+Security: plain http only on the home network.
+Resizing, folding or a keyboard keeps the open page.

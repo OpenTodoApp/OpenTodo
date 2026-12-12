@@ -2,9 +2,14 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.19.1",
+   "date": "2026-12-12",
+   "body": "A security release with the fixes of December's audit, so please upgrade; it is the first published 1.19. Notes grow into a place to think: the Stream shows them as a journal with a field for quick notes, writing gets live Markdown, and Make task turns a note into a task while keeping it. Task lines in a note tick when their task is done, Resurface brings a few older notes back each day, and Shelve clears notes away without deleting them. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets."
+  },
+  {
    "version": "1.19.0",
    "date": "2026-12-12",
-   "body": "Notes grow into a place to think: the Stream shows them as a journal with a field for quick notes, writing gets live Markdown, and Make task turns a note into a task while keeping it. Task lines in a note tick when their task is done, Resurface brings a few older notes back each day, and Shelve clears notes away without deleting them. This is also a security release with the fixes of December's audit, so please upgrade. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets."
+   "body": "Never published: 1.19.1 ships it with a fix. A security release with the fixes of December's audit, and notes that grow into a place to think: the Stream, live Markdown, Make task that keeps the note, task lines that tick, Resurface and Shelve."
   },
   {
    "version": "1.18.0",

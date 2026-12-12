@@ -6,9 +6,17 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.19.1] - 2026-12-12
+
+**A security release: please upgrade.** 1.19.1 is the first published 1.19: 1.19.0 was tagged but never published, because a last accessibility check failed, and this release carries that fix. Everything listed under 1.19.0 below comes with it. First, the fixes of December's security audit: nothing writes in a deactivated account's name any more, "Keep away from AI assistants" also holds for routines, removing someone from a workspace ends their access to its sub-projects, attachments open in the browser only as one plain media type, and a stored token is sent only to the address it was entered for. Then notes grow into a place to think: the **Stream** for quick notes, live Markdown, **Make task** that keeps the note, task lines that tick, **Resurface** and **Shelve**. The upgrade notes of 1.19.0 apply: no migration, no new setting.
+
+### Fixed
+
+- **A long line in a code block scrolls with the keyboard.** Code blocks in notes, comments and answers take focus with Tab, so the arrow keys scroll a line wider than the screen.
+
 ## [1.19.0] - 2026-12-12
 
-**Notes grow into a place to think.** The new **Stream** shows your notes as a journal with a field at the top for quick notes, writing gets live Markdown and typographic quotes, and **Make task** turns a note into a task while keeping the note. Task lines in a note tick when their task is done, **Resurface** brings a few older notes back each day, **Shelve** clears notes away without deleting them, and **New note** in the command palette or the share screen captures a note from anywhere. This is also a **security release**: it fixes the findings of December's audit, among them agent accounts added by address, attachment types, deactivated accounts and assistants kept away from routines, so please upgrade. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets.
+Never published: tagged, then stopped by a failed accessibility check; 1.19.1 ships it with the fix. **This is a security release**: it fixes the findings of December's audit, among them agent accounts added by address, attachment types, deactivated accounts and assistants kept away from routines, so please upgrade. **Notes grow into a place to think.** The new **Stream** shows your notes as a journal with a field at the top for quick notes, writing gets live Markdown and typographic quotes, and **Make task** turns a note into a task while keeping the note. Task lines in a note tick when their task is done, **Resurface** brings a few older notes back each day, **Shelve** clears notes away without deleting them, and **New note** in the command palette or the share screen captures a note from anywhere. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets.
 
 ### Upgrade notes
 
@@ -2586,7 +2594,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.19.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.19.1...HEAD
+[1.19.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.2...v1.18.0
 [1.17.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...v1.17.2
