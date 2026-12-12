@@ -311,5 +311,6 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from 
 
 | Change · task | Needs | Runs in |
 | --- | --- | --- |
+| `native-tablet-android` 2.3, 2.4, 2.5 (`q`), 3.1: the native sidebar, the task pane, resize and fold, the keyboard, quick add, TalkBack, 200% font. Shipped without them by the owner's choice (2026-12-12) | Pixel Tablet and Pixel Fold emulators, or an Android tablet | before `native-default` |
 | `tablet-shells` 3.2 | iPad with a keyboard, Android tablet or foldable | `tablet-shells` (phases 4 and 5): emulator and iPad simulator, recorded as such |
 | `ios-unreachable-server` 1.3, `task-completion-sound` 3.2 (Xcode half) | a Mac with Xcode | the first rented Mac day (phase 5) |
