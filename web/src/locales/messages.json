@@ -1228,6 +1228,9 @@
   "Add anyway": [
     "web/src/app/reuseList.ts"
   ],
+  "Add as": [
+    "web/src/app/ShareCapture.tsx"
+  ],
   "Add by email": [
     "web/src/app/WorkspaceMembers.tsx"
   ],
@@ -5469,6 +5472,9 @@
   "Devices that answer": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Dictate a note": [
+    "web/src/app/notes/NotesStream.tsx"
+  ],
   "Dictate a task": [
     "web/src/app/quickadd/VoiceParts.tsx"
   ],
@@ -8752,9 +8758,6 @@
   "In the Inbox: process its tasks one at a time": [
     "web/src/lib/shortcuts.ts"
   ],
-  "In the Stream: save the note you are writing and keep the field for the next one": [
-    "web/src/lib/shortcuts.ts"
-  ],
   "In the Trash: delete the selected item permanently (Enter confirms, Esc cancels)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -11262,6 +11265,7 @@
   ],
   "New note": [
     "web/src/app/TabBar.tsx",
+    "web/src/app/notes/NoteComposerDialog.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/registry.ts"
@@ -12291,6 +12295,7 @@
   ],
   "Note": [
     "web/src/app/RelayConfirm.tsx",
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/TrashView.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteEditor.tsx",
@@ -12334,6 +12339,9 @@
   ],
   "Note saved": [
     "web/src/lib/habitActions.ts"
+  ],
+  "Note title": [
+    "web/src/app/ShareCapture.tsx"
   ],
   "Note updated": [
     "web/src/lib/webhooks.ts"
@@ -12564,6 +12572,9 @@
   ],
   "Nothing was planned today": [
     "web/src/app/review/DoneForToday.tsx"
+  ],
+  "Nothing was shared. Type a note to add it anyway.": [
+    "web/src/app/ShareCapture.tsx"
   ],
   "Nothing was shared. Type a task to add it anyway.": [
     "web/src/app/ShareCapture.tsx"
@@ -16290,6 +16301,9 @@
   "Save the connection first, then test it.": [
     "web/src/app/IssueEditor.tsx"
   ],
+  "Save the note you are writing": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Save the query as a view, pinned to the sidebar": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -18487,6 +18501,7 @@
   ],
   "Task": [
     "web/src/app/FieldColumns.tsx",
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/TimelineView.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/themes/ThemePreview.tsx",
@@ -24323,6 +24338,9 @@
   "in a comment": [
     "web/src/lib/shortcuts.ts"
   ],
+  "in a note field": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "in a note with three or more headings": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -24333,9 +24351,6 @@
     "web/src/lib/shortcuts.ts"
   ],
   "in settings search": [
-    "web/src/lib/shortcuts.ts"
-  ],
-  "in the Stream's composer": [
     "web/src/lib/shortcuts.ts"
   ],
   "in the Trash": [

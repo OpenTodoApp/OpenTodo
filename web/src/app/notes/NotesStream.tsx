@@ -15,6 +15,9 @@ import { keysOf } from '../../lib/shortcuts'
 import type { Label, Project } from '../../lib/types'
 import { Button, Icon, IconButton, LabelChips, ListGroupHeader } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
+import { loadQuickAddSettings, onQuickAddSettingsChange } from '../../lib/nlp'
+import { VoiceButton, VoiceNotice } from '../quickadd/VoiceParts'
+import { useDictation } from '../useDictation'
 import { Markdown } from '../Markdown'
 import { ProjectMark } from '../ProjectMark'
 
@@ -51,10 +54,17 @@ export interface StreamComposerProps {
   /** Saves the note; resolves when it is written (the Undo toast is the caller's). */
   onSave: (fields: { description: string; project_id: string | null; labels: string[] }) => Promise<unknown>
   inputRef?: RefObject<HTMLTextAreaElement | null>
+  /** Esc: instead of leaving the field (the dialog closes). The draft stays either way. */
+  onEscape?: () => void
+  /** After a save, instead of keeping the field for the next thought. */
+  onSaved?: () => void
+  autoFocus?: boolean
+  /** Inside a dialog, which is the frame: no border of its own. */
+  bare?: boolean
 }
 
 /** The composer: one line that grows as you type; Cmd/Ctrl+Enter saves and keeps the field for the next thought. */
-export function StreamComposer({ projects, labels, writable, onSave, inputRef }: StreamComposerProps) {
+export function StreamComposer({ projects, labels, writable, onSave, inputRef, onEscape, onSaved, autoFocus, bare }: StreamComposerProps) {
   const own = useRef<HTMLTextAreaElement>(null)
   const field = inputRef ?? own
   const [text, setText] = useState(() => readString(STREAM_DRAFT_KEY) ?? '')
@@ -64,6 +74,12 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef }:
   const placeable = useMemo(() => projects.filter((p) => writable(p.id)), [projects, writable])
   const capture = useMemo(() => readCapture(text, placeable, labels, dismissed), [text, placeable, labels, dismissed])
   const empty = !capture.body.trim()
+  // Dictation where quick add offers it (capture-to-note D4): words go in at the caret, line breaks kept.
+  const latest = useRef(text)
+  latest.current = text
+  const [settings, setSettings] = useState(loadQuickAddSettings)
+  useEffect(() => onQuickAddSettingsChange(() => setSettings(loadQuickAddSettings())), [])
+  const voice = useDictation({ inputRef: field, getText: () => latest.current, setText, settings, projects: placeable, labels })
   // The draft survives leaving the page; storage refused, it holds for the visit.
   useEffect(() => { writeString(STREAM_DRAFT_KEY, text || null) }, [text])
   // The field is as tall as its text: the page scrolls, never the field.
@@ -81,7 +97,8 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef }:
       await onSave({ description: capture.body, project_id: capture.projectId, labels: capture.labelIds })
       setText('')
       setDismissed(new Set())
-      field.current?.focus()
+      if (onSaved) onSaved()
+      else field.current?.focus()
     } finally {
       setSaving(false)
     }
@@ -90,12 +107,12 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef }:
     if (e.nativeEvent.isComposing) return
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void save(); return }
     // Esc leaves the field; the draft stays on the device.
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur() }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (onEscape) onEscape(); else e.currentTarget.blur() }
   }
-  const open = focused || !!text
+  const open = focused || !!text || voice.listening
   return (
-    <div className="rounded-card border border-input bg-surface focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30" data-composer-frame data-stream-composer>
-      <textarea ref={field} rows={1} data-stream-composer-field value={text} placeholder={t('New note')} aria-label={t('New note')}
+    <div className={bare ? '' : 'rounded-card border border-input bg-surface focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30'} data-composer-frame={bare ? undefined : ''} data-stream-composer>
+      <textarea ref={field} rows={1} autoFocus={autoFocus} data-stream-composer-field value={text} placeholder={t('New note')} aria-label={t('New note')}
         onChange={(e) => setText(e.target.value)} onKeyDown={onKey} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         className="user-text block w-full resize-none overflow-hidden bg-transparent px-3 py-2 text-prose text-default placeholder:text-faint focus:outline-none" data-stream-field />
       {open && (
@@ -106,10 +123,12 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef }:
               onDismiss={() => setDismissed((s) => new Set(s).add(c.token))} />
           ))}
           <span className="min-w-0 flex-1" />
-          <Button size="sm" variant={empty ? 'ghost' : 'primary'} disabled={empty || saving} onMouseDown={(e) => e.preventDefault()} onClick={() => void save()}
+          {voice.enabled && <VoiceButton voice={voice} label={t('Dictate a note')} />}
+          <Button size="sm" className="ms-auto" variant={empty ? 'ghost' : 'primary'} disabled={empty || saving} onMouseDown={(e) => e.preventDefault()} onClick={() => void save()}
             data-stream-save>{t('Save')}</Button>
         </div>
       )}
+      {voice.enabled && <VoiceNotice voice={voice} />}
     </div>
   )
 }

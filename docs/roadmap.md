@@ -227,6 +227,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `notes-shelve` | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | Shipped |
 | `live-task-lines` | Task lines: a line that is only a task link shows the circle and ticks the task | Shipped |
 | `notes-resurface` | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | Shipped |
+| `capture-to-note` | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | Shipped |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |

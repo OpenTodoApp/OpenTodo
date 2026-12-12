@@ -24,6 +24,8 @@ The capture screen proposes:
 - **Project**: the Inbox by default; pick any project.
 - **Files**: anything shared along with the page (photos, PDFs, documents) or a screenshot from the extension, each with its name, type and size and a thumbnail for images. Remove any you don't want; they're saved as [attachments](attachments.md) of the new task. A share that carries only a file proposes the file's name as the title.
 
+**Task** or **Note** at the top chooses what the share becomes; the screen remembers your choice on the device. As a note, the title is plain text (no dates or `#project`), the description becomes the note's text and the project picker places it; saving opens the note. A share that carries files is always a task.
+
 Press **Enter** to save or **Esc** to cancel. Nothing is saved until you confirm. Saving creates an ordinary task on the device first and syncs it like any other quick-add task, so it works with no network and reaches your other devices when the network returns.
 
 When the capture screen was opened as a popup (bookmarklet, extension) or in a window opened just for the share, it closes itself after Save or Esc. Otherwise it takes you to the Inbox or to the project you picked.

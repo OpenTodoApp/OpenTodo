@@ -58,6 +58,7 @@ import type { History } from '../../lib/undoHistory'
 import { assistantStatus, openAssistantWith } from '../../lib/assistantStatus'
 import { connectedNow } from '../../lib/noteLinks'
 import { openConnections } from '../signals'
+import { openNoteComposer } from '../notes/noteComposer'
 import type { FeatureId } from '../../lib/features'
 import { ROUTE_FEATURES } from '../screens'
 
@@ -153,10 +154,9 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
   { label: msg('Close the day'), route: { view: 'review', step: 'close' }, icon: 'moon', shortcut: keysOf('go.close'), keywords: 'end of day evening tomorrow carry over' },
   { label: msg('Go to Waiting'), route: { view: 'waiting' }, icon: 'hourglass', shortcut: keysOf('go.waiting'), keywords: 'waiting for delegated blocked open loops' },
   { label: msg('Go to Focus'), route: { view: 'focus' }, icon: 'clock', shortcut: keysOf('go.focus'), keywords: 'focus timer pomodoro flowtime countdown session' },
-  // Notes (notes-overview D5): the page, and a new note started there (/notes?new=1).
+  // Notes (notes-overview D5); New note is a command (capture-to-note D2).
   { label: msg('Go to Notes'), route: { view: 'notes' }, icon: 'notebook-pen', shortcut: keysOf('go.notes'), keywords: 'notes notebook memo standalone' },
   { label: msg('Resurface'), route: { view: 'notes', resurface: true }, icon: 'history', shortcut: keysOf('go.resurface'), keywords: 'resurface notes review older remember bring back' },
-  { label: msg('New note'), route: { view: 'notes', create: true }, icon: 'notebook-pen', keywords: 'note create add write memo' },
   { label: msg('Go to Statistics'), route: { view: 'stats' }, icon: 'chart-column', shortcut: keysOf('go.stats'), keywords: 'stats productivity completed' },
   { label: msg('Import data'), route: { view: 'import' }, icon: 'upload', shortcut: keysOf('go.import') },
   { label: msg('Go to Settings'), route: { view: 'settings' }, icon: 'settings', shortcut: keysOf('go.settings') },
@@ -168,12 +168,22 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
  * here and not on a gated route is always offered.
  */
 export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
-  'go:daily-note': 'notes',
+  'go:daily-note': 'notes', 'new:note': 'notes',
   'new:frame': 'calendar', 'new:slot': 'calendar', 'replan:day': 'calendar',
   'go:habits': 'habits', 'habit:new': 'habits',
   'task:focus': 'focus',
   'routine:run': 'routines', 'routine:describe': 'routines', 'routine:describe-setup': 'routines', 'note:run-routine': 'routines',
   'task:location': 'locations',
+}
+
+/** New note from anywhere (capture-to-note D2), and today's daily note where daily notes are on. */
+function noteCommands(ctx: PaletteContext): Command[] {
+  return [
+    { id: 'new:note', label: t('New note'), icon: 'notebook-pen', keywords: 'note create add write memo', run: () => openNoteComposer() },
+    ...(ctx.dailyNotes ? [
+      { id: 'go:daily-note', label: t('Open today\'s note'), icon: 'notebook-pen' as const, shortcut: keysOf('go.dailyNote'), keywords: 'daily note journal today diary', run: () => navigate({ view: 'notes', day: logicalToday() }) },
+    ] : []),
+  ]
 }
 
 const prompt = (title: string, label: string, initial: string, onSubmit: (v: string) => unknown): Step => ({ kind: 'prompt', title, label, initial, onSubmit })
@@ -485,9 +495,7 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'app:shortcuts', label: t('Keyboard shortcuts'), icon: 'list', shortcut: keysOf('global.help'), run: () => ctx.showShortcuts() },
     { id: 'app:sidebar-find', label: t('Find in the sidebar'), icon: 'search', shortcut: keysOf('go.find'), keywords: t('project label view'), run: () => sidebarFind.request('open') },
     { id: 'app:vim', label: ctx.vimEnabled ? t('Turn off Vim keybindings') : t('Turn on Vim keybindings'), icon: 'settings', run: () => setVimEnabled(!ctx.vimEnabled) },
-    ...(ctx.dailyNotes ? [
-      { id: 'go:daily-note', label: t('Open today\'s note'), icon: 'notebook-pen' as const, shortcut: keysOf('go.dailyNote'), keywords: 'daily note journal today diary', run: () => navigate({ view: 'notes', day: logicalToday() }) },
-    ] : []),
+    ...noteCommands(ctx),
     ...(ctx.habits ? [
       { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
       { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },

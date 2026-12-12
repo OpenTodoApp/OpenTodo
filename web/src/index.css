@@ -1099,8 +1099,8 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
   .task-line .note-ref-check::after { content: ""; position: absolute; inset: -12px -6px -12px -12px; }
 }
 /* A bullet that holds only a task line drops its bullet: the circle is the mark; a list of only those loses its indent. */
-ul > li:has(> p.task-line:only-child) { list-style: none; }
-ul:has(> li > p.task-line):not(:has(> li > :not(p.task-line))) { padding-inline-start: 0; }
+.ProseMirror ul > li:has(> p.task-line:only-child) { list-style: none; }
+.ProseMirror ul:has(> li > p.task-line):not(:has(> li > :not(p.task-line))) { padding-inline-start: 0; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
 /* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
 [data-shelf] [data-note-shelved] { display: none; }

@@ -5,6 +5,7 @@ import { ROUTE_FEATURES } from './screens'
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { resettable } from '../lib/moduleState'
 import { useHabitForm } from './habits/habitFormStore'
+import { useNoteComposer } from './notes/noteComposer'
 import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
 import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
@@ -150,6 +151,11 @@ const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.
 const HabitsScreen = lazy(() => import('./habits/HabitsScreen'))
 const GoalsScreen = lazy(() => import('./goals/GoalsScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
+const NoteComposerDialog = lazy(() => import('./notes/NoteComposerDialog'))
+/** New note from anywhere (capture-to-note D1): the composer's dialog, loaded when first opened. */
+function NoteComposerHost() {
+  return useNoteComposer() ? <PanelBoundary><Suspense fallback={null}><NoteComposerDialog /></Suspense></PanelBoundary> : null
+}
 // Calendar, Settings and Import are not on the Inbox's first screen: each loads on first visit.
 const CalendarView = lazy(() => import('./CalendarView').then((m) => ({ default: m.CalendarView })))
 const SettingsView = lazy(() => import('./SettingsView').then((m) => ({ default: m.SettingsView })))
@@ -502,6 +508,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {/* The start guide after it (first-run "Three-step first run"); never a row of the list. */}
       {!consentPending && <PanelBoundary><Suspense fallback={null}><FirstRunGuide user={user} /></Suspense></PanelBoundary>}
       {habitForm && <PanelBoundary><Suspense fallback={null}><HabitFormHost /></Suspense></PanelBoundary>}
+      <NoteComposerHost />
       {/* The g … spotlight (shortcut-spotlight): shown after a hesitation, never focused. */}
       <Spotlight />
       <ReminderToasts />
