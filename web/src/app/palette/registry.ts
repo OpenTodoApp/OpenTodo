@@ -59,6 +59,7 @@ import { assistantStatus, openAssistantWith } from '../../lib/assistantStatus'
 import { connectedNow } from '../../lib/noteLinks'
 import { openConnections } from '../signals'
 import { openNoteComposer } from '../notes/noteComposer'
+import { noteAssistantCommands } from '../notes/noteAssistant'
 import type { FeatureId } from '../../lib/features'
 import { ROUTE_FEATURES } from '../screens'
 
@@ -430,6 +431,7 @@ export function commands(ctx: PaletteContext): Command[] {
     // Run routine… on the open note (notes-in-routines): the manual routines that take a note.
     out.push({ id: 'note:run-routine', label: t('Run routine on this note…'), icon: 'zap', keywords: 'routine rule automation run now note',
       run: async () => (await import('./routineCommand')).runRoutineOnNoteStep(n.id) })
+    out.push(...noteAssistantCommands(n.id)) // the assistant on the open note (notes-assistant D3)
   }
   if (ctx.section) {
     const s = ctx.section

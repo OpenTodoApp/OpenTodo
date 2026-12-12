@@ -33,6 +33,7 @@ import { deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu } from './NoteRow'
 import { shelveTickedNotes } from './NoteBulkActions'
 import { NoteTasks } from './NoteTasks'
+import { NearbyNotes } from './NearbyNotes'
 import { openConnections, useConnected } from '../signals'
 import { useRules } from '../../lib/rules/store'
 import { useOnline } from '../../lib/online'
@@ -186,6 +187,7 @@ export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) 
       </div>
       <LinkedRefs kind="note" id={note.id} />
       <NoteTasks noteId={note.id} readOnly={readOnly} />
+      <NearbyNotes noteId={note.id} />
     </div>
   )
 }

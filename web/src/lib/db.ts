@@ -61,7 +61,7 @@ export interface AssistantMessage {
 
 /** What one read tool returned (assistant-tool-sources D1): the kind, at most 50 ids and their total, never content. */
 export interface AssistantSource {
-  of: 'tasks' | 'projects'
+  of: 'tasks' | 'projects' | 'notes'
   ids: string[]
   total: number
 }

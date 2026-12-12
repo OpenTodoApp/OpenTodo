@@ -6886,6 +6886,9 @@
   "Export, import, sync status and archived projects": [
     "web/src/app/settingsSections.ts"
   ],
+  "Extend selection": [
+    "web/src/app/notes/noteAssistant.ts"
+  ],
   "Extend the ticked range down": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -11116,6 +11119,9 @@
   "Nature|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
+  "Nearby": [
+    "web/src/app/notes/NearbyNotes.tsx"
+  ],
   "Need an account? Sign up": [
     "web/src/app/AuthScreen.tsx"
   ],
@@ -11749,6 +11755,9 @@
   ],
   "No notes": [
     "web/src/app/task-detail/HistoryTab.tsx"
+  ],
+  "No notes found": [
+    "web/src/app/assistant/blocks/SourcesLine.tsx"
   ],
   "No notes waiting.": [
     "web/src/app/notes/ResurfaceView.tsx",
@@ -14734,6 +14743,9 @@
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/app/routines/RunHistory.tsx"
   ],
+  "Propose labels": [
+    "web/src/app/notes/noteAssistant.ts"
+  ],
   "Proposed changes": [
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/routines/ProposalReview.tsx"
@@ -15537,6 +15549,9 @@
   ],
   "Repeats after completion, so made a task, not a habit: {titles}": [
     "web/src/app/NotesEditor.tsx"
+  ],
+  "Rephrase selection": [
+    "web/src/app/notes/noteAssistant.ts"
   ],
   "Replace remote agent token": [
     "web/src/app/AgentAccountsSection.tsx"
@@ -17118,6 +17133,9 @@
   ],
   "Shorten / lengthen the selected task or event by 15 minutes": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Shorten selection": [
+    "web/src/app/notes/noteAssistant.ts"
   ],
   "Show": [
     "web/src/app/Sections.tsx",
@@ -21994,6 +22012,7 @@
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/assistant/blocks/NoteBlock.tsx",
     "web/src/app/notes-graph/GraphView.tsx",
+    "web/src/app/notes/NearbyNotes.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
@@ -26860,6 +26879,9 @@
   ],
   "{n, plural, one {Label removed from # task} other {Label removed from # tasks}}": [
     "web/src/lib/bulk.ts"
+  ],
+  "{n, plural, one {Looked at # note} other {Looked at # notes}}": [
+    "web/src/app/assistant/blocks/SourcesLine.tsx"
   ],
   "{n, plural, one {Looked at # project} other {Looked at # projects}}": [
     "web/src/app/assistant/blocks/SourcesLine.tsx"

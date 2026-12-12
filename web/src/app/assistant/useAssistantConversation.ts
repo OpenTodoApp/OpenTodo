@@ -144,6 +144,8 @@ function useComposerState() {
   // Each request to start the microphone (the palette's "Ramble into tasks").
   const [listenRequest, setListenRequest] = useState(0)
   const selectedFor = useRef<string[] | null>(null)
+  // The open note a note command is about (notes-assistant D2); goes with the next send only.
+  const noteFor = useRef<string | null>(null)
   // The same selection as state, for the tray's context chip (assistant-surface D3).
   const [selection, setSelection] = useState<string[] | null>(null)
   const [autoSend, setAutoSend] = useState(false)
@@ -157,6 +159,7 @@ function useComposerState() {
     setPickedSkillId(p.skill ?? null)
     setPasted(p.pasted ?? null)
     selectedFor.current = p.selected ?? null
+    noteFor.current = p.note ?? null
     setSelection(p.selected ?? null)
     setAutoSend(!!p.send)
     reviewNext.current = !!p.review
@@ -170,7 +173,7 @@ function useComposerState() {
   }, [pickedSkillId, skills])
   const chooseSkill = (sk: AssistantSkill | null) => { setPickedSkillId(sk?.id ?? null); setSkill(sk) }
   const clearSelection = () => { selectedFor.current = null; setSelection(null) }
-  return { draft, setDraft, skills, skill, setSkill, pickedSkillId, chooseSkill, pasted, setPasted, photos, setPhotos, listenRequest, selectedFor, selection, clearSelection, autoSend, setAutoSend, reviewNext }
+  return { draft, setDraft, skills, skill, setSkill, pickedSkillId, chooseSkill, pasted, setPasted, photos, setPhotos, listenRequest, selectedFor, noteFor, selection, clearSelection, autoSend, setAutoSend, reviewNext }
 }
 
 /** Accepting the provider's terms (in-app-assistant consent), with an optional own key. */
@@ -355,6 +358,8 @@ export function useAssistantConversation({ context, onApplied, userName = '' }: 
     if (!question || streaming) return
     const material = pasted
     const selection = redo ? null : composer.selectedFor.current
+    const note = redo ? null : composer.noteFor.current
+    composer.noteFor.current = null
     const mustReview = !redo && composer.reviewNext.current
     // Edit and Regenerate replace the question they start from and everything after it.
     const cut = redo ? redo.cut : editCut.current
@@ -394,7 +399,7 @@ export function useAssistantConversation({ context, onApplied, userName = '' }: 
       const ctx = { ...context() }
       delete ctx.projectId
       const req: TurnRequest = { messages: turnMessages(history, question, material ?? undefined, photos.length ? wireImages(photos) : undefined), timezone: zone, ...ctx,
-        ...(selection ? { selected: selection } : {}),
+        ...(selection ? { selected: selection } : {}), ...(note ? { note } : {}),
         // The working day goes with every turn: plan-week and find_free_time read it (assistant-time-blocks D2).
         workday: await workday(), ...(chosen ? { skill: chosen.id } : {}),
         ...(open ? { open_proposal: open.items.map((i) => i.change) } : {}) }

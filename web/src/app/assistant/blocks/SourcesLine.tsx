@@ -9,6 +9,7 @@ import { openTaskPanel } from '../../panel'
 import { navigate } from '../../router'
 
 export function sourceLabel(s: AssistantSource): string {
+  if (s.of === 'notes') return s.total ? t('{n, plural, one {Looked at # note} other {Looked at # notes}}', { n: s.total }) : t('No notes found')
   if (s.of === 'projects') return s.total ? t('{n, plural, one {Looked at # project} other {Looked at # projects}}', { n: s.total }) : t('No projects found')
   return s.total ? t('{n, plural, one {Looked at # task} other {Looked at # tasks}}', { n: s.total }) : t('No tasks found')
 }
@@ -16,7 +17,7 @@ export function sourceLabel(s: AssistantSource): string {
 function Rows({ source }: { source: AssistantSource }) {
   const rows = useSourceRows(source)
   if (!rows) return null
-  const open = (id: string) => (source.of === 'projects' ? navigate({ view: 'project', id }) : openTaskPanel(id))
+  const open = (id: string) => (source.of === 'projects' ? navigate({ view: 'project', id }) : source.of === 'notes' ? navigate({ view: 'notes', id }) : openTaskPanel(id))
   const more = source.total - source.ids.length
   // Each row and the summary are 24 px targets (WCAG 2.5.8), one line each, so no target overlaps another.
   return (

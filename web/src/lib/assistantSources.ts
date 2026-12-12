@@ -10,6 +10,8 @@ export const MAX_SOURCE_IDS = 50
 
 type Row = { id?: unknown }
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter((r): r is Row => !!r && typeof r === 'object') : [])
+/** Only standalone notes make a notes source (notes-assistant D1). */
+const standalone = (list: Row[]): Row[] => list.filter((r) => (r as { kind?: unknown }).kind === 'note')
 
 function sourceFrom(of: AssistantSource['of'], list: Row[]): AssistantSource {
   const ids: string[] = []
@@ -37,13 +39,18 @@ export function sourceOfResult(tool: string, result: string): AssistantSource | 
       return sourceFrom('tasks', [...rows(r.overdue), ...rows(r.due_today)])
     case 'list_projects':
       return sourceFrom('projects', rows(r.projects))
+    case 'list_notes':
+    case 'search_notes':
+      return sourceFrom('notes', standalone(rows(r.notes)))
+    case 'get_note':
+      return r.note && typeof r.note === 'object' ? sourceFrom('notes', standalone([r.note as Row])) : null
   }
   return null
 }
 
 /** The source of a stream event, or null when it is not a valid one (it is then skipped). */
 export function sourceOf(ev: Record<string, unknown>): AssistantSource | null {
-  if (ev.of !== 'tasks' && ev.of !== 'projects') return null
+  if (ev.of !== 'tasks' && ev.of !== 'projects' && ev.of !== 'notes') return null
   const ids = Array.isArray(ev.ids) ? ev.ids.filter((x): x is string => typeof x === 'string' && ID_RE.test(x)).slice(0, MAX_SOURCE_IDS) : []
   const total = typeof ev.total === 'number' && Number.isInteger(ev.total) && ev.total >= ids.length ? ev.total : ids.length
   return { of: ev.of, ids, total }

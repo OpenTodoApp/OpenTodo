@@ -1,6 +1,7 @@
 // What the assistant's blocks read from the device (OpenSpec change
 // assistant-generative-ui D4): live, so a block shows edits made since the answer,
 // and imported only by the lazily loaded block renderers.
+import { firstLineOf } from './noteCapture'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { resettable } from './moduleState'
 import { useEffect, useState } from 'react'
@@ -40,6 +41,7 @@ export function useSourceRows(source: AssistantSource): ({ id: string; name: str
   const key = source.of + ':' + source.ids.join()
   return useLiveQuery(async () => {
     if (source.of === 'projects') return (await db.projects.bulkGet([...source.ids])).map((p) => (p && !p.deleted_at ? { id: p.id, name: p.name } : null))
+    if (source.of === 'notes') return (await db.notes.bulkGet([...source.ids])).map((n) => (n && !n.deleted_at ? { id: n.id, name: n.title.trim() || firstLineOf(n.description) } : null))
     return (await db.tasks.bulkGet([...source.ids])).map((r) => (r && !r.deleted_at ? { id: r.id, name: r.title } : null))
   }, [key])
 }
