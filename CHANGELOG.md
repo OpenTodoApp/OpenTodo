@@ -6,6 +6,75 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.19.0] - 2026-12-12
+
+**Notes grow into a place to think.** The new **Stream** shows your notes as a journal with a field at the top for quick notes, writing gets live Markdown and typographic quotes, and **Make task** turns a note into a task while keeping the note. Task lines in a note tick when their task is done, **Resurface** brings a few older notes back each day, **Shelve** clears notes away without deleting them, and **New note** in the command palette or the share screen captures a note from anywhere. This is also a **security release**: it fixes the findings of December's audit, among them agent accounts added by address, attachment types, deactivated accounts and assistants kept away from routines, so please upgrade. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets.
+
+### Upgrade notes
+
+- **Replace the image or the binary and restart; back up first.** No migration, no new setting or variable. Notes gain an additive `shelved_at` field and a personal `resurface` record, which older apps ignore.
+- **Deactivated accounts stop writing.** Their routines, reminders, issue and calendar connections wait until the account is reactivated.
+- **While any project is kept away from AI assistants, assistants can no longer create, change or run routines.** People still do it in the app.
+- **Native screens on iPhone and Android tablets need the new apps.**
+
+### Security
+
+- **Only an agent account's owner can add it to a project or a workspace, also by its address.** 1.18.0 refused someone else's agent named by id, but not by its address.
+- **Android: plain http only on the home network.** A page reached over http on a public host, for example a sign-in redirect, now opens in the system browser instead of the app, as on iPhone. Before, the app's web view loaded plain http from any host.
+- **Attachments open in the browser only when their type is one plain media type.** A shared project's member could give a file a type that made the browser show it as a web page on the server's address. Such files now download, and new attachments with such a type are refused.
+- **Deactivating an account ends its connected assistants' access for good.** Before, an assistant connected through OAuth (Claude, ChatGPT, Gemini) could refresh its access again once the account was reactivated.
+- **Nothing writes in a deactivated account's name any more.** Its routines, shared ones included, kept running on other members' changes and on schedules, and could change tasks or send email as that person. Every server-side write in its name is now refused, so its data stays as it was until it is reactivated. Its reminders, issue connections and calendar connections wait as well.
+- **Built with Go 1.27.5.** It fixes six vulnerabilities in Go's standard library that the server's code reaches: excessive memory and allocations when reading uploads, forms and JSON (GO-2026-7037, GO-2026-7038 and four more reported by `govulncheck`).
+- **Updated Go networking and crypto libraries.** `golang.org/x/net` 0.64.0 and `golang.org/x/crypto` 0.60.0 fix denial-of-service bugs in HTTP/2 and IDNA handling. The release is built with Go 1.27.5, which fixes the standard library's.
+- **Imports of ZIP archives that contain ZIP archives stay within the unpacked size limit while they are read.** Before, each inner archive had its own limit, so one import could use far more memory than intended.
+- **iPhone: only the Focus Live Activity can pause or resume a session.** Its Pause and Resume links carry the running session's token, as on Android. Before, any app could pause or resume a running Focus session by opening an `opentodo://focus?action=` link.
+- **Notes: pasted internal links keep only in-app addresses.** The editor reads a pasted internal link only when it points to a note, task or project of the app, and never writes another address into copied HTML. Before, a pasted `javascript:` address could survive in HTML copied out of the editor.
+- **"Keep away from AI assistants" also holds for routines.** An assistant could create or run a routine that reached a kept-away project's tasks. While any project is kept away, assistants can no longer create, change, turn on or run routines (the person does it in the app). A kept-away project's routines are hidden from them, and run records show them counts and codes only.
+- **Smaller hardening fixes.** Task feed addresses no longer appear in the server's debug log. Calendar sync sends your calendar credentials only to the server you typed (or another address of the same site), and never over a redirect from `https` to plain `http`. A task page's map stops as soon as the page itself stops working (the task deleted or its project archived) and shows only for a task with a place. An address that used up its attempts at guessing links is now refused on public project links, task and note pages, request forms and routine email links even when the link is right. In hosted mode, the operator interface closes slow or idle connections like the main server.
+- **A stored token is only sent to the address it was entered for.** Changing an issue connection's host, an ntfy or Gotify channel's address, or an A2A agent's card to another origin now needs the token for the new address. Before, the stored token was sent to the new address.
+- **Removing someone from a workspace also ends their access to its sub-projects.** A sub-project that is in the workspace through its parent kept a direct share with the removed person.
+
+### Added
+
+- **The Stream: notes as a journal.** A third way to see the Notes page, beside List and Graph, and the first one on a phone: a field at the top for quick notes (`#project` and `@label` work as in quick add, Cmd/Ctrl+Enter saves and keeps the field), and your notes as text, grouped by the day you wrote them. A note without a title now goes by its first line in the list, the sidebar and the palette.
+- **Nicer writing in notes.** The Markdown of a bold, italic, struck, code or linked phrase shows faintly around it while the caret is inside, and a heading shows its `#` in the margin. Backspace right after a Markdown shortcut gives back what you typed. Quotes, apostrophes, `...` and ` -- ` become typographic as you type (never in code). Code blocks with a language are coloured. Cmd/Ctrl+Shift+V pastes plain text. Notes read better: clearer headings, calmer lists and quotes, and a larger body in a reading column on a note's own page.
+- **Make task** on a note makes a task and keeps the note: the task takes the note's title, project and labels, and its chip opens the note again. Under an open note, **Tasks from this note** lists them, and the Stream counts each note's open tasks. Press `t` on a focused note, or use its menu.
+- **Task lines in notes**: a line that links to a task (as **Make tasks** leaves it) shows the task's circle. Tick it in the note to complete the task; completing the task anywhere else ticks the line.
+- **Resurface** brings a few older notes back each day, one at a time: keep each (it comes back after 3, 7, 30, then 90 days), make a task of it or shelve it. Open it from the Notes sidebar or with `g b`; the weekly review gains a **Notes** step, and **Settings → General → Notes** sets how many notes a day (or Off).
+- **Shelve a note** to clear it away without deleting it: it leaves the Notes list, the Stream, the graph and the sidebar, and search still finds it. Type `shelved` in the search field to see the shelf; press `e` on a note, or on several ticked notes, to shelve or bring them back.
+- **New note** in the command palette opens a note field over any screen, with the same `#project` and `@label` reading and draft as the Notes Stream; the field takes dictation where quick add does. The capture screen for shared pages can now save a **Note** instead of a task, and remembers the choice.
+- **Notes and the assistant**: answers now show the notes they read ("Looked at 2 notes"), each opening the note; with a note open, the command palette offers **Propose labels**, and on selected text **Shorten**, **Rephrase** and **Extend selection**, always as a change to review. Under an open note, **Nearby** lists notes that share its less common words, worked out on the device.
+- **Statistics** gains **A year of notes**, a heatmap of the notes you wrote per day over the last 53 weeks, under the year of done tasks. No streaks, no scores; computed on your device.
+- **Quick add keeps your draft.** A half-typed task, with its notes, is still there when you come back to quick add, after closing it or reloading; adding the task or signing out clears it.
+- **Native Today on iPhone (beta).** With **Native screens** on, Today on an iPhone is drawn by the app itself: swipe right to complete, swipe left to schedule, hold a task for its actions or to drag it, and pull down to sync. The last Today shows at once when the app starts. iOS 17 or later.
+- **Native lists on iPhone (beta).** With **Native screens** on, Inbox, Upcoming and projects on an iPhone are drawn by the app itself, like Today: swipe, hold and drag the tasks, jump to a day from Upcoming's week strip, and come back to a list at once. iOS 17 or later.
+- **Native quick add on iPhone (beta).** With **Native screens** on, the add button on an iPhone opens the app's own quick add with the keyboard already up: the words it understands are tinted and shown as chips, the tools add a date, priority, project or label, and the sheet stays open for the next task. A section's **+** adds into that section. iOS 17 or later.
+- **Native screens on Android tablets (beta).** With **Native screens** on, a tablet or an open foldable shows the app's own sidebar beside Today, Inbox, Upcoming and projects, opens a task in a pane beside its list from 900 dp, and shows quick add as a dialog. Up, Down, Enter, Space and Delete work on a list's tasks with a hardware keyboard.
+- **iPad keyboard shortcuts and resizable Android windows.** On an iPad with a keyboard, holding ⌘ lists the main shortcuts (new task, search, Today, Inbox, Upcoming), each doing what the same key does in the page. On Android tablets and foldables the app runs in split screen and freeform windows, and resizing, folding or connecting a keyboard keeps the open page instead of reloading it.
+
+### Changed
+
+- **The Focus picker opens on Today.** Before you type, it lists only Today's tasks, with subtasks under their parent, or every open task when Today is empty; typing still searches every open task.
+
+### Fixed
+
+- **The assistant works with reasoning models on a compatible endpoint (e.g. Mistral Large).** Their streamed replies send `content` as an array of typed parts; OpenTodo read only plain strings and ended the turn with "the provider sent a stream this server could not read".
+- **A calendar block with a long title keeps its times.** Extending such a task on the day or week grid hid its start, end and duration under the title ([#2753](https://github.com/OpenTodoApp/OpenTodo/issues/2753)).
+- **Connecting Claude Desktop works from the copied configuration.** Settings → AI → AI apps gave Claude Desktop an entry with a URL, which `claude_desktop_config.json` skips; it now gives the `ot mcp` bridge with your server and token, and says that Claude Desktop can add OpenTodo as a custom connector instead ([#2745](https://github.com/OpenTodoApp/OpenTodo/issues/2745)).
+- **A note with inline code inside bold, italic or a link opens in the editor.** A note such as `**`0.6.5`**`, often written by an AI app or the API, opened as plain Markdown text without the formatting tools ([#2765](https://github.com/OpenTodoApp/OpenTodo/issues/2765)).
+- **German: Settings → Features names Goals "Vorhaben".** Its description said "Ziele", the German name of Objectives ([#2766](https://github.com/OpenTodoApp/OpenTodo/issues/2766)).
+- **A task without a project that starts and is done on a later day is listed.** Upcoming lists it under its do-on date; before, it was in no list until that day ([#2731](https://github.com/OpenTodoApp/OpenTodo/issues/2731)).
+- **Selected text shows on the docs site.** The selection colour was a faint tint of the page and could hardly be seen, for example when copying a compose example ([#2659](https://github.com/OpenTodoApp/OpenTodo/issues/2659)).
+- **Tasks in an Inbox section can be reordered.** Dragging a task within one of the Inbox's sections did nothing, and Add task below put the new task under No section; both now work as they do in a project.
+- **The iPhone app stays open when a reload can't reach the server.** A pull to refresh, or a task opened from a reminder or a widget, while the server is off no longer waits a minute and then covers the working app with "No connection to your server."; the app stays on its page with your local data and syncs once the server answers.
+- **Tapping a checklist box in a note ticks it on a phone.** The tap opened the note for editing instead, and the formatting row that appeared moved the box away from the finger ([#2621](https://github.com/OpenTodoApp/OpenTodo/issues/2621)).
+- **A project's, Upcoming's and the Calendar's filter find tasks by custom field.** A query such as `paid = true` or `client = Acme` listed nothing there; it worked only on the Filters page ([#2629](https://github.com/OpenTodoApp/OpenTodo/issues/2629)).
+- **A new sub-project in a workspace can be shared with its people and groups.** Sharing one failed with "no account with this id" or "group not found", and sharing its parent with Include sub-projects skipped it: a sub-project created under a project in a workspace now belongs to that workspace, as it does in the sidebar ([#2596](https://github.com/OpenTodoApp/OpenTodo/issues/2596)).
+- **A task added from the app icon's Add task or the quick-add widget lands in the Inbox.** It took the date of the page the app opened on, so with Today as the start view it was due today ([#2636](https://github.com/OpenTodoApp/OpenTodo/issues/2636)).
+- **Tasks in a calendar slot sort at the slot's start.** Ordered by Due date, Today and Upcoming list a slot's tasks at its start, the time their rows show, so an 08:00 slot's tasks no longer appear below a 13:30 slot's (#2608).
+- **Stalled sync leaders can be replaced.** Other tabs stop trusting a leader whose active exchange has stopped making progress and take over the shared outbox.
+- **The iPhone app's App Store submission no longer stops on a release note with angle brackets.** Apple refused What's New for 1.18.0 because `/f/<token>` read as markup; the TestFlight build was not affected.
+
 ## [1.18.0] - 2026-12-10
 
 **Goals** arrive as their own space: dated goals whose progress comes from the habits, projects and labels you link to them. AI gets **agent accounts**, so an assistant can be assigned tasks and comment like a teammate, and can hand assigned tasks to a remote agent over A2A. Settings are calmer, with a home page that shows what needs attention, and **Settings → AI** now opens on the three ways to use AI and says plainly what AI may do. Request forms take files and confirm the requester's email, detailed rows show a task's notes, completed tasks can stay in place, and the app speaks Czech. On phones, Native screens (beta) come to iPhone and draw more of Android's lists natively.
@@ -2517,7 +2586,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.2...v1.18.0
 [1.17.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...v1.17.2
 [1.16.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.15.0...v1.16.0

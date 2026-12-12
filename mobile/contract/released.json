@@ -1,4 +1,91 @@
 {
+  "views:counts": {
+    "type": "data ShellCounts"
+  },
+  "views:list": {
+    "type": "args ShellListRef, data ShellListView"
+  },
+  "views:quick-add": {
+    "type": "args ShellQuickAddLine, data ShellQuickAddPreview"
+  },
+  "views:sidebar": {
+    "type": "data ShellSidebarView"
+  },
+  "views:today": {
+    "type": "data ShellListView"
+  },
+  "intents:back": {
+    "type": "data ShellIntentResult"
+  },
+  "intents:navigate": {
+    "type": "args ShellNavigate, data ShellIntentResult"
+  },
+  "intents:open-drawer": {
+    "type": "data ShellIntentResult"
+  },
+  "intents:open-quick-add": {
+    "type": "data ShellIntentResult"
+  },
+  "intents:quick-add": {
+    "type": "args ShellQuickAdd, data ShellIntentResult"
+  },
+  "intents:shortcut": {
+    "type": "args ShellShortcut, data ShellIntentResult"
+  },
+  "intents:sync": {
+    "type": "data ShellIntentResult"
+  },
+  "intents:tab": {
+    "type": "args ShellTabPress, data ShellIntentResult"
+  },
+  "intents:task": {
+    "type": "args ShellTaskIntent, data ShellIntentResult"
+  },
+  "intents:undo": {
+    "type": "args ShellUndo, data ShellIntentResult"
+  },
+  "events:chrome": {
+    "type": "page, data ShellChrome"
+  },
+  "events:covered": {
+    "type": "page, data ShellCovered"
+  },
+  "events:frame": {
+    "type": "shell, data ShellFrame"
+  },
+  "events:frame-setting": {
+    "type": "page, data ShellFrameSetting"
+  },
+  "events:hidden": {
+    "type": "shell, data none"
+  },
+  "events:locked": {
+    "type": "page, data none"
+  },
+  "events:memory-low": {
+    "type": "shell, data none"
+  },
+  "events:navigated": {
+    "type": "page, data ShellNavigated"
+  },
+  "events:ready": {
+    "type": "page, data none"
+  },
+  "events:server-upgraded": {
+    "type": "page, data none"
+  },
+  "events:signed-out": {
+    "type": "page, data none"
+  },
+  "events:theme": {
+    "type": "page, data ShellTheme"
+  },
+  "events:unlocked": {
+    "type": "page, data none"
+  },
+  "events:visible": {
+    "type": "shell, data none"
+  },
   "ShellCapability": {
     "enum": [
       "reminders",
@@ -23,7 +110,97 @@
       "scroll-top",
       "focus",
       "quick-add-notification",
-      "badge"
+      "badge",
+      "surfaces",
+      "frame",
+      "root-back"
+    ]
+  },
+  "ShellChannelError": {
+    "fields": {
+      "code": "ShellChannelErrorCode",
+      "message": "string"
+    },
+    "required": []
+  },
+  "ShellChannelErrorCode": {
+    "enum": [
+      "invalid",
+      "not-found",
+      "locked",
+      "forbidden",
+      "conflict",
+      "limit"
+    ]
+  },
+  "ShellChannelKind": {
+    "enum": [
+      "query",
+      "subscribe",
+      "unsubscribe",
+      "intent",
+      "answer",
+      "push",
+      "event"
+    ]
+  },
+  "ShellChannelMessage": {
+    "fields": {
+      "v": "const 2",
+      "id": "string",
+      "kind": "ShellChannelKind",
+      "name": "string",
+      "args": "payload",
+      "data": "payload",
+      "seq": "integer",
+      "error": "ShellChannelError"
+    },
+    "required": [
+      "id",
+      "kind",
+      "v"
+    ]
+  },
+  "ShellChrome": {
+    "fields": {
+      "shown": "boolean",
+      "minimised": "boolean",
+      "add": "boolean",
+      "addTask": "boolean"
+    },
+    "required": [
+      "add",
+      "minimised",
+      "shown"
+    ]
+  },
+  "ShellCounts": {
+    "fields": {
+      "inbox": "integer",
+      "today": "integer",
+      "nextTimedToday": "ShellNextTimed",
+      "locked": "boolean",
+      "tabs": "ShellTab[]",
+      "encrypted": "boolean"
+    },
+    "required": [
+      "inbox",
+      "locked",
+      "today"
+    ]
+  },
+  "ShellCovered": {
+    "fields": {
+      "covered": "boolean"
+    },
+    "required": [
+      "covered"
+    ]
+  },
+  "ShellDensity": {
+    "enum": [
+      "comfortable",
+      "compact"
     ]
   },
   "ShellFileChunk": {
@@ -91,6 +268,26 @@
       "none"
     ]
   },
+  "ShellFrame": {
+    "fields": {
+      "setting": "boolean",
+      "hosted": "boolean",
+      "insetBottom": "integer",
+      "sidebar": "boolean"
+    },
+    "required": [
+      "hosted",
+      "setting"
+    ]
+  },
+  "ShellFrameSetting": {
+    "fields": {
+      "on": "boolean"
+    },
+    "required": [
+      "on"
+    ]
+  },
   "ShellGeofence": {
     "fields": {
       "id": "string",
@@ -136,12 +333,233 @@
       "selection"
     ]
   },
+  "ShellIntentResult": {
+    "fields": {
+      "status": "ShellIntentStatus",
+      "undo": "string",
+      "message": "string"
+    },
+    "required": [
+      "status"
+    ]
+  },
+  "ShellIntentStatus": {
+    "enum": [
+      "applied",
+      "queued"
+    ]
+  },
+  "ShellListButton": {
+    "fields": {
+      "label": "string",
+      "icon": "string",
+      "route": "string"
+    },
+    "required": [
+      "label",
+      "route"
+    ]
+  },
+  "ShellListCard": {
+    "fields": {
+      "kind": "string",
+      "title": "string",
+      "summary": "string",
+      "tone": "ShellListTone",
+      "end": "boolean",
+      "route": "string"
+    },
+    "required": [
+      "kind",
+      "title"
+    ]
+  },
+  "ShellListEmpty": {
+    "fields": {
+      "title": "string",
+      "body": "string"
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "ShellListEvent": {
+    "fields": {
+      "title": "string",
+      "when": "string"
+    },
+    "required": [
+      "title",
+      "when"
+    ]
+  },
+  "ShellListRef": {
+    "fields": {
+      "route": "string"
+    },
+    "required": [
+      "route"
+    ]
+  },
+  "ShellListSection": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "count": "integer",
+      "a11y": "string",
+      "rows": "ShellRowView[]",
+      "more": "integer",
+      "folded": "boolean",
+      "reorderable": "boolean",
+      "actions": "ShellRowAction[]",
+      "actionsLabel": "string",
+      "tone": "ShellListTone",
+      "hint": "string",
+      "events": "ShellListEvent[]",
+      "add": "string"
+    },
+    "required": [
+      "id",
+      "reorderable",
+      "rows"
+    ]
+  },
+  "ShellListStripDay": {
+    "fields": {
+      "id": "string",
+      "label": "string",
+      "day": "string",
+      "count": "integer",
+      "a11y": "string"
+    },
+    "required": [
+      "a11y",
+      "count",
+      "day",
+      "id",
+      "label"
+    ]
+  },
+  "ShellListTile": {
+    "fields": {
+      "kind": "string",
+      "label": "string",
+      "value": "string",
+      "detail": "string",
+      "note": "string",
+      "done": "integer",
+      "total": "integer",
+      "route": "string",
+      "section": "string",
+      "a11y": "string"
+    },
+    "required": [
+      "a11y",
+      "kind",
+      "label",
+      "value"
+    ]
+  },
+  "ShellListTone": {
+    "enum": [
+      "accent",
+      "danger",
+      "muted"
+    ]
+  },
+  "ShellListView": {
+    "fields": {
+      "view": "string",
+      "title": "string",
+      "subtitle": "string",
+      "menu": "ShellRowAction[]",
+      "tiles": "ShellListTile[]",
+      "cards": "ShellListCard[]",
+      "sections": "ShellListSection[]",
+      "empty": "ShellListEmpty",
+      "words": "ShellListWords",
+      "locked": "boolean",
+      "hue": "string",
+      "strip": "ShellListStripDay[]",
+      "native": "boolean",
+      "primary": "ShellListButton",
+      "mark": "string"
+    },
+    "required": [
+      "cards",
+      "locked",
+      "menu",
+      "sections",
+      "tiles",
+      "title",
+      "view",
+      "words"
+    ]
+  },
+  "ShellListWords": {
+    "fields": {
+      "undo": "string",
+      "menu": "string",
+      "more": "string",
+      "syncing": "string",
+      "drawer": "string"
+    },
+    "required": [
+      "menu",
+      "more",
+      "syncing",
+      "undo"
+    ]
+  },
   "ShellLocationPermission": {
     "enum": [
       "granted",
       "foreground-only",
       "denied",
       "unavailable"
+    ]
+  },
+  "ShellNavigate": {
+    "fields": {
+      "route": "string",
+      "replace": "boolean"
+    },
+    "required": [
+      "route"
+    ]
+  },
+  "ShellNavigated": {
+    "fields": {
+      "route": "string",
+      "title": "string",
+      "canGoBack": "boolean",
+      "depth": "integer",
+      "step": "ShellNavStep",
+      "painted": "boolean",
+      "launch": "boolean",
+      "list": "boolean"
+    },
+    "required": [
+      "canGoBack",
+      "route"
+    ]
+  },
+  "ShellNavStep": {
+    "enum": [
+      "push",
+      "pop",
+      "replace"
+    ]
+  },
+  "ShellNextTimed": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "time": "string"
+    },
+    "required": [
+      "id",
+      "time"
     ]
   },
   "ShellPermission": {
@@ -185,6 +603,117 @@
       "p256dh"
     ]
   },
+  "ShellQuickAdd": {
+    "fields": {
+      "line": "ShellQuickAddLine",
+      "lines": "string[]",
+      "open": "boolean"
+    },
+    "required": [
+      "line"
+    ]
+  },
+  "ShellQuickAddChip": {
+    "fields": {
+      "key": "string",
+      "kind": "string",
+      "text": "string",
+      "field": "string",
+      "spans": "ShellQuickAddRange[]",
+      "dismiss": "string",
+      "color": "string"
+    },
+    "required": [
+      "dismiss",
+      "field",
+      "key",
+      "kind",
+      "spans",
+      "text"
+    ]
+  },
+  "ShellQuickAddLine": {
+    "fields": {
+      "text": "string",
+      "caret": "integer",
+      "route": "string",
+      "dismissed": "ShellQuickAddRange[]",
+      "section": "string"
+    },
+    "required": [
+      "route",
+      "text"
+    ]
+  },
+  "ShellQuickAddMiss": {
+    "fields": {
+      "start": "integer",
+      "end": "integer",
+      "text": "string"
+    },
+    "required": [
+      "end",
+      "start",
+      "text"
+    ]
+  },
+  "ShellQuickAddOption": {
+    "fields": {
+      "id": "string",
+      "label": "string",
+      "insert": "string",
+      "line": "string",
+      "caret": "integer",
+      "color": "string"
+    },
+    "required": [
+      "id",
+      "label"
+    ]
+  },
+  "ShellQuickAddPlaceholder": {
+    "fields": {
+      "tool": "ShellQuickAddToolId",
+      "label": "string"
+    },
+    "required": [
+      "label",
+      "tool"
+    ]
+  },
+  "ShellQuickAddPreview": {
+    "fields": {
+      "parsing": "boolean",
+      "locked": "boolean",
+      "spans": "ShellQuickAddSpan[]",
+      "chips": "ShellQuickAddChip[]",
+      "unmatched": "ShellQuickAddMiss[]",
+      "dates": "ShellQuickAddOption[]",
+      "tools": "ShellQuickAddTool[]",
+      "words": "ShellQuickAddWords",
+      "placeholders": "ShellQuickAddPlaceholder[]"
+    },
+    "required": [
+      "chips",
+      "dates",
+      "locked",
+      "parsing",
+      "spans",
+      "tools",
+      "unmatched",
+      "words"
+    ]
+  },
+  "ShellQuickAddRange": {
+    "fields": {
+      "start": "integer",
+      "end": "integer"
+    },
+    "required": [
+      "end",
+      "start"
+    ]
+  },
   "ShellQuickAddRequest": {
     "fields": {
       "on": "boolean",
@@ -194,11 +723,83 @@
       "reply"
     ]
   },
+  "ShellQuickAddSpan": {
+    "fields": {
+      "start": "integer",
+      "end": "integer",
+      "kind": "string",
+      "color": "string"
+    },
+    "required": [
+      "end",
+      "kind",
+      "start"
+    ]
+  },
   "ShellQuickAddState": {
     "enum": [
       "on",
       "off",
       "denied"
+    ]
+  },
+  "ShellQuickAddTool": {
+    "fields": {
+      "id": "ShellQuickAddToolId",
+      "label": "string",
+      "range": "ShellQuickAddRange",
+      "options": "ShellQuickAddOption[]"
+    },
+    "required": [
+      "id",
+      "label",
+      "options"
+    ]
+  },
+  "ShellQuickAddToolId": {
+    "enum": [
+      "date",
+      "priority",
+      "project",
+      "label"
+    ]
+  },
+  "ShellQuickAddWords": {
+    "fields": {
+      "placeholder": "string",
+      "send": "string",
+      "more": "string",
+      "understood": "string",
+      "tools": "string",
+      "close": "string",
+      "undo": "string"
+    },
+    "required": [
+      "close",
+      "more",
+      "placeholder",
+      "send",
+      "tools",
+      "understood",
+      "undo"
+    ]
+  },
+  "ShellRadius": {
+    "fields": {
+      "chip": "number",
+      "control": "number",
+      "card": "number",
+      "surface": "number",
+      "popover": "number",
+      "phoneCard": "number"
+    },
+    "required": [
+      "card",
+      "chip",
+      "control",
+      "phoneCard",
+      "popover",
+      "surface"
     ]
   },
   "ShellReminder": {
@@ -219,6 +820,135 @@
   "ShellReminderSchedule": {
     "type": "ShellReminder[]"
   },
+  "ShellRoles": {
+    "type": "{string}"
+  },
+  "ShellRowAction": {
+    "fields": {
+      "id": "string",
+      "label": "string",
+      "icon": "string",
+      "destructive": "boolean",
+      "task": "ShellTaskIntent"
+    },
+    "required": [
+      "id",
+      "label",
+      "task"
+    ]
+  },
+  "ShellRowFact": {
+    "fields": {
+      "kind": "string",
+      "text": "string",
+      "tone": "ShellListTone",
+      "color": "string"
+    },
+    "required": [
+      "kind",
+      "text"
+    ]
+  },
+  "ShellRowFold": {
+    "fields": {
+      "open": "boolean",
+      "collapse": "string",
+      "expand": "string"
+    },
+    "required": [
+      "collapse",
+      "expand",
+      "open"
+    ]
+  },
+  "ShellRowView": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "done": "boolean",
+      "priority": "integer",
+      "depth": "integer",
+      "contextual": "boolean",
+      "fold": "ShellRowFold",
+      "facts": "ShellRowFact[]",
+      "actions": "ShellRowAction[]",
+      "route": "string",
+      "a11y": "string"
+    },
+    "required": [
+      "a11y",
+      "actions",
+      "done",
+      "facts",
+      "id",
+      "priority",
+      "route",
+      "title"
+    ]
+  },
+  "ShellSheet": {
+    "enum": [
+      "date",
+      "move",
+      "display",
+      "select",
+      "win"
+    ]
+  },
+  "ShellShortcut": {
+    "fields": {
+      "id": "string"
+    },
+    "required": [
+      "id"
+    ]
+  },
+  "ShellSidebarEntry": {
+    "fields": {
+      "id": "string",
+      "route": "string",
+      "title": "string",
+      "icon": "string",
+      "hue": "string",
+      "count": "integer",
+      "depth": "integer",
+      "folded": "boolean",
+      "a11y": "string"
+    },
+    "required": [
+      "a11y",
+      "id",
+      "route",
+      "title"
+    ]
+  },
+  "ShellSidebarGroup": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "folded": "boolean",
+      "entries": "ShellSidebarEntry[]"
+    },
+    "required": [
+      "entries",
+      "id",
+      "title"
+    ]
+  },
+  "ShellSidebarView": {
+    "fields": {
+      "destinations": "ShellSidebarEntry[]",
+      "groups": "ShellSidebarGroup[]",
+      "selected": "string",
+      "menu": "ShellSidebarEntry[]",
+      "locked": "boolean"
+    },
+    "required": [
+      "destinations",
+      "groups",
+      "menu"
+    ]
+  },
   "ShellSystemBars": {
     "fields": {
       "color": "string",
@@ -227,6 +957,86 @@
     "required": [
       "color",
       "dark"
+    ]
+  },
+  "ShellTab": {
+    "enum": [
+      "inbox",
+      "today",
+      "upcoming",
+      "search"
+    ]
+  },
+  "ShellTabPress": {
+    "fields": {
+      "tab": "ShellTab",
+      "hold": "boolean"
+    },
+    "required": [
+      "tab"
+    ]
+  },
+  "ShellTaskIntent": {
+    "fields": {
+      "action": "string",
+      "ids": "string[]",
+      "date": "string",
+      "priority": "integer",
+      "section": "string",
+      "open": "boolean",
+      "route": "string",
+      "before": "string",
+      "after": "string",
+      "sheet": "ShellSheet",
+      "view": "string",
+      "layout": "string"
+    },
+    "required": [
+      "action",
+      "ids"
+    ]
+  },
+  "ShellTheme": {
+    "fields": {
+      "id": "string",
+      "light": "ShellRoles",
+      "dark": "ShellRoles",
+      "side": "ShellThemeSide",
+      "radius": "ShellRadius",
+      "density": "ShellDensity",
+      "typeface": "ShellTypeface",
+      "listSize": "integer",
+      "titleWeight": "integer"
+    },
+    "required": [
+      "dark",
+      "density",
+      "id",
+      "light",
+      "radius",
+      "typeface"
+    ]
+  },
+  "ShellThemeSide": {
+    "enum": [
+      "light",
+      "dark"
+    ]
+  },
+  "ShellTypeface": {
+    "enum": [
+      "inter",
+      "system",
+      "serif",
+      "mono"
+    ]
+  },
+  "ShellUndo": {
+    "fields": {
+      "token": "string"
+    },
+    "required": [
+      "token"
     ]
   },
   "ShellWidgetAction": {

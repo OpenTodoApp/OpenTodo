@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.19.0",
+   "date": "2026-12-12",
+   "body": "Notes grow into a place to think: the Stream shows them as a journal with a field for quick notes, writing gets live Markdown, and Make task turns a note into a task while keeping it. Task lines in a note tick when their task is done, Resurface brings a few older notes back each day, and Shelve clears notes away without deleting them. This is also a security release with the fixes of December's audit, so please upgrade. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets."
+  },
+  {
    "version": "1.18.0",
    "date": "2026-12-10",
    "body": "Goals arrive as their own space, with progress from the habits, projects and labels you link to them. An AI assistant can have its own agent account, take assigned tasks and comment like a teammate. Settings are calmer, and Settings → AI now starts from what you want to do and says plainly what AI may do. Detailed rows show a task's notes, completed tasks can stay in place, and the app speaks Czech."
