@@ -1,15 +1,15 @@
 ## 1. The `sidebar` view and the detail pane (web)
 
-- [ ] 1.1 Contract: the `sidebar` view, `ShellSidebarView` (`destinations`, `groups`, `selected`, `menu`), `ShellSidebarEntry` and `ShellSidebarGroup`; `navigated` gains `pane: "detail" | null`; the list row view gains `selected`. Generated TypeScript, Kotlin and Swift, fixtures regenerated. Verified by `make bridge-contract` and the fixture tests.
-- [ ] 1.2 `sidebarView.ts`, `useSidebarView.ts` and `SidebarViewHost.tsx` in the lazy channel chunk, built on `sidebarDestinations`, `useSidebarGroups` and `useSidebarCounts` (design D2). Verified by `sidebarView.test.tsx`: for the seeded account the view lists the web sidebar's entries, order, counts, colours and folds; a locked encrypted account gives destinations and counts only.
-- [ ] 1.3 Sidebar folds through the `fold` action, and the menu entries open the web sidebar's dialogs. Verified by intent tests: a folder's fold lands in the web sidebar's store; New project opens the web dialog.
-- [ ] 1.4 The detail pane (design D3): with `pane: "detail"` the task route draws the task page only, closing reports an empty pane, a second task replaces the first without a history entry. Verified by a channel host test and `npm test`.
-- [ ] 1.5 View budget: `sidebarView` under 4 ms on the 10,000-task account with 200 projects (`vitest.perf.config.ts`), recorded in `docs/performance.md`. Verified by the perf test.
-- [ ] 1.6 `npm test` and `npm run build` in `web/`. Verified by their exit codes.
+- [x] 1.1 Contract: the `sidebar` view, `ShellSidebarView` (`destinations`, `groups`, `selected`, `menu`, `locked`), `ShellSidebarEntry` and `ShellSidebarGroup`; `ShellFrame` gains `sidebar`; `ShellNavigate` gains `replace`. Generated TypeScript, Kotlin and Swift, fixtures regenerated. Verified by `make bridge-contract` and the fixture tests.
+- [x] 1.2 `sidebarView.ts`, `useSidebarView.ts` and `SidebarViewHost.tsx` in the lazy channel chunk, built on `sidebarDestinations`, `useSidebarGroups` and `useSidebarCounts` (design D2). Verified by `sidebarView.test.tsx`: for the seeded account the view lists the web sidebar's entries, order, counts, colours and folds; a locked encrypted account gives destinations and counts only.
+- [x] 1.3 Sidebar folds through the `fold` action with `route: "sidebar"` (a group in the web sidebar's device store, a parent project in this device's collapsed set); the menu opens All projects, All labels and Settings. Verified by `ShellChannelHost.test.tsx`: folding Projects reads back folded in the next view.
+- [x] 1.4 The detail pane (design D3): with `sidebar` in `frame` the page leaves out its own sidebar and drawer and stays usable; `navigate` with `replace` replaces the history entry. Verified by `tabBar.test.tsx` (no `#sidebar`, page not inert, back when the flag goes) and `ShellChannelHost.test.tsx` (a replacing navigate reports `step: replace`).
+- [x] 1.5 View budget: `sidebarView` under 4 ms of CPU for 220 projects (twenty folders), 60 labels and 30 views (`sidebarView.perf.test.ts`), recorded in `docs/performance.md`. Verified by the perf test.
+- [x] 1.6 `npm test` and `npm run build` in `web/`. Verified by their exit codes.
 
 ## 2. The tablet frame (Android)
 
-- [ ] 2.1 `NavStack.layout(setting, widthDp, onServerPage)` returning `None`, `Phone` or `Tablet(detail)`, with the widths of design D1. Verified by a JVM test at 412, 599, 600, 673, 899, 900 and 1280 dp.
+- [x] 2.1 `NavStack.tablet(setting, widthDp, onServerPage)` and `NavStack.listWidthDp(contentDp)`, with the widths of design D1 (the frame takes the detail pane from 900 dp). Verified by `NavStackTest.theTabletWidths` at 412, 599, 600, 673, 899, 900 and 1280 dp.
 - [ ] 2.2 `TabletFrame`: the sidebar surface (`surfaces/sidebar/`), the content area and the detail pane hosting the web view; the rail when the list would keep less than 400 dp. Verified by Compose tests on the seeded fixtures and `TabletShots` (Pixel Tablet 1280 dp landscape and 800 dp portrait, Pixel Fold 673 dp; light and dark) in the CI gallery, compared with the web's shots at the same widths.
 - [ ] 2.3 Opening a task from a native list at ≥ 900 dp shows it in the pane and marks the row; closing empties the pane; Back closes before leaving the list. Verified by `FrameTest`.
 - [ ] 2.4 Resize and fold (design D5): crossing 600 and 900 dp keeps the route, the open task, the list's scroll and the web page's state. Verified by an instrumented test that resizes the activity across both widths, and by the emulator check (3.1).

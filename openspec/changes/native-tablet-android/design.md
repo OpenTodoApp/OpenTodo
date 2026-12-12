@@ -36,15 +36,17 @@ The contract gains the view `sidebar` with no arguments. Its data, `ShellSidebar
 - `destinations`: the primary destinations in the person's order (`sidebarDestinations`, `useSidebarCounts`), each `{ route, title, icon, count, a11y }`.
 - `groups`: favourites, projects (with folders as nested groups and each project's colour and progress), labels and filters, as `useSidebarGroups` gives them, each group foldable with its fold kept where the web sidebar keeps it (the `fold` action of the `task` intent, as `native-lists-android` D3).
 - `selected`: the route the sidebar marks.
-- `menu`: New project, Edit sidebar and Settings, each opening the web page or dialog.
+- `menu`: All projects, All labels and Settings, the web pages where projects and labels are made and arranged.
+
+The view comes from `useDestinations` (whose rows now carry their route, label, icon and count beside their node), `useSidebarGroups`, `useSidebarCounts`, `useFavourites`, `useLabelData` and `useViews`: the hooks the web `Sidebar` reads. It covers the Tasks space; the Notes, Habits and Goals spaces stay web pages. A fold arrives as the `task` intent's `fold` with `route: "sidebar"` and the group's id (`more`, `projects`, `labels`, `filters`) or `project:<id>` as the section.
 
 Like every view, it carries titles only while an encrypted account is unlocked. When the account is locked it carries the destinations and their counts, with no project or label names (umbrella D6).
 
 ### D3. The task in the detail pane
 
-The detail pane is the web view, sized to the pane. When the person opens a task from a native list at ≥ 900 dp, the frame navigates the web view to the task's route and shows it in the pane. The web app renders the task page at that width as it does on a phone, because the web view is the pane's width. `navigated` gains `pane: "detail"` so the web app knows not to draw its own list behind the task. The native list keeps its scroll and marks the open row (`selected` in the row view). Closing the task (Esc, the page's close, Back) empties the pane, which then shows the list's empty-detail state: the app's mark, with no text.
+The detail pane is the web view, sized to the pane. When the person opens a task from a native list at ≥ 900 dp, the frame navigates the web view to the task's route and shows it in the pane. The web app renders the task page at that width as it does on a phone, because the web view is the pane's width, and the frame's `hosted` keeps its tab bar out. The `frame` event gains `sidebar: true` while the native sidebar shows, and the page then leaves out its own sidebar, drawer and rail, so a web page shown beside the native sidebar (a board, the calendar) never draws a second one. The native list keeps its scroll and marks the open row itself: the shell knows which task the pane shows. Closing the task (Esc, the page's close, Back) brings the page back to a list route at depth 0, and the frame then shows the pane's empty state, the app's mark with no text, instead of that page.
 
-Opening a different row replaces the task in the pane without a push. Back from a task opened in the pane closes it and does not leave the list.
+Opening a different row replaces the task in the pane without a push: the `navigate` intent gains `replace`. Back from a task opened in the pane closes it and does not leave the list.
 
 When the width drops below 900 dp with a task in the pane, the task is pushed over the list, as the phone does. When it rises above 900 dp with a pushed task, the task moves to the pane. The route and the task page's own state (an open editor, its scroll) are kept because the web view itself is never reloaded, only resized.
 
@@ -63,7 +65,7 @@ From 600 dp the native quick-add sheet is a centred dialog 560 dp wide, anchored
 ## Data model, size and budget
 
 - Data model: none. No op field. Sidebar folds use the web sidebar's existing stores.
-- Web first load: unchanged (the sidebar provider is in the lazy channel chunk). View budget: `sidebarView` under 4 ms on the 10,000-task account with 200 projects, recorded in `docs/performance.md`.
+- Web first load: unchanged (the sidebar provider is in the lazy channel chunk). View budget: `sidebarView` under 4 ms of CPU for 220 projects, 60 labels and 30 views, recorded in `docs/performance.md`.
 - Android: about 0.1 MB.
 - Interface budget: the sidebar keeps at most 6 primary destinations (the sidebar's own limit), the list keeps the phone's chrome (at most 2 rows above the first item) and at most 7 properties per row, and the screen has at most 3 vertical scroll regions (sidebar, list, detail). The four keys of D4 are not shortcuts and do not enter the registry; every shortcut stays the web registry's.
 

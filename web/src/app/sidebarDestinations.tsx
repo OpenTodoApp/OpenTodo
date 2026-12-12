@@ -71,8 +71,8 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
-  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view })),
-    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view }))], prefsRow?.sidebar_order ?? '', drawer)
+  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
+    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer)
   return { item, primary, rest }
 }
 
@@ -140,7 +140,8 @@ function reviewMarker(review: Review | null | undefined, method: MethodMode, tod
   return { due, text, marker: due ? <StatusDot label={text} data-review-due /> : null }
 }
 
-type PrimaryRow = { id: string; node: ReactNode; view: Route['view'] }
+/** A primary destination: its node, and its data for the native sidebar (native-tablet-android D2). */
+type PrimaryRow = { id: string; node: ReactNode; view: Route['view']; route: Route; label: string; icon: IconName; count?: number }
 
 /**
  * The primary destinations as drawn (sidebar-polish D3): the fixed six and the promoted
