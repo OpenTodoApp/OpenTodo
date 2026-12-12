@@ -169,11 +169,11 @@ describe('the Today strip', () => {
     expect(location.pathname).toBe('/habits')
     await r.unmount()
   })
-  it('Cards on one row: wide cards beside each other, stacked ones on a phone, the rest in "+N" (today-habits-cards D2, D3)', () => {
-    // A laptop's 950 px list: six wide cards, or all three of three; seven habits leave room for "+1".
-    expect(stripGrid(950, 16, 3)).toEqual({ cols: 6, shown: 3, stacked: false })
-    expect(stripGrid(950, 16, 7)).toEqual({ cols: 6, shown: 6, stacked: false })
-    expect(stripGrid(500, 16, 4)).toEqual({ cols: 3, shown: 3, stacked: false })
+  it('Wide cards fit their content and wrap, so every habit shows; stacked ones share a phone row, the rest in "+N" (#2682, today-habits-cards D3)', () => {
+    // A laptop's 950 px list and a 500 px one: every habit shows, no "+N".
+    expect(stripGrid(950, 16, 3)).toEqual({ cols: 0, shown: 3, stacked: false })
+    expect(stripGrid(950, 16, 12)).toEqual({ cols: 0, shown: 12, stacked: false })
+    expect(stripGrid(500, 16, 4)).toEqual({ cols: 0, shown: 4, stacked: false })
     // A 358 px and a 328 px phone list: three stacked cards and "+N"; 200% text: one and "+N".
     expect(stripGrid(358, 16, 7)).toEqual({ cols: 3, shown: 3, stacked: true })
     expect(stripGrid(328, 16, 9)).toEqual({ cols: 3, shown: 3, stacked: true })
@@ -193,6 +193,10 @@ describe('the Today strip', () => {
     expect(card(read).hasAttribute('data-kept-card')).toBe(true)
     expect(card(read).querySelector('[data-ring="done"]')).not.toBeNull()
     expect(card(read).querySelector('[data-strip-measure]')!.textContent).toBe('4 of last 4')
+    // The measure is never cut, and a long title wraps to two lines before it is (#2682).
+    expect(card(read).querySelector('[data-strip-measure]')!.className).toContain('whitespace-nowrap')
+    expect(card(read).querySelector('[data-strip-measure]')!.className).not.toContain('truncate')
+    expect(card(read).querySelector('[data-strip-open] > span')!.className).toContain('line-clamp-2')
     expect(card(read).querySelector('[data-strip-check]')!.getAttribute('aria-pressed')).toBe('true')
     // An amount habit's mark adds a step and is no toggle.
     const add = card(water).querySelector<HTMLElement>('[data-strip-check]')!
