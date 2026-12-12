@@ -175,6 +175,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
         <!-- android-widget-menu: floating overflow menu for list widgets (Refresh, Configure, Open). -->
+        <receiver android:name=".WidgetMenuLauncher" android:exported="false" />
         <activity
             android:name=".WidgetMenuActivity"
             android:excludeFromRecents="true"
