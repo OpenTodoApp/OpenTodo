@@ -1,0 +1,1 @@
+- **Make a project from a note.** In a note, type `/` and choose Make a project: its headings become sections and its list lines tasks of a new project, and each line stays in the note as a live link to its task.

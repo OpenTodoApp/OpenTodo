@@ -33,6 +33,8 @@ export interface CommandEnv {
   notify: (message: string) => void
   /** The `[[` picker and Link to… (notes only, never read-only; note-links D3). */
   linkTo?: LinkPickerEnv
+  /** Make a project from the note's headings and lists (a standalone note; note-to-plan D1). */
+  plan?: { available: (view: EditorView) => boolean; run: (view: EditorView) => void }
   /** Comment on the selected passage (a standalone note of a shared project; note-passage-comments D2). */
   comment?: () => void
   /** The note's Markdown source (notes only; note-markdown-source D4). */
@@ -159,6 +161,7 @@ export function editorCommands(): EditorCommand[] {
       available: (view, env) => !env.notes && !!env.makeHabits && onCheckLines(view),
       run: (view, env) => env.makeHabits && exec(env.makeHabits)(view),
     },
+    { id: 'plan', label: t('Make a project'), icon: 'kanban', keywords: 'plan sections tasks project board', available: (view, env) => !!env.plan?.available(view), run: (view, env) => env.plan?.run(view) },
     { id: 'comment', label: t('Comment'), icon: 'message-circle', keywords: 'note remark review discuss', available: (view, env) => !!env.comment && !view.state.selection.empty, run: (_v, env) => env.comment?.() },
     { id: 'markdown', label: t('Markdown'), icon: 'code', keywords: 'source md plain text', available: (_v, env) => !!env.source, run: (_v, env) => env.source?.() },
     { id: 'bold', label: t('Bold'), icon: 'bold', available: () => false, run: exec(toggleMark(marks.strong)) },

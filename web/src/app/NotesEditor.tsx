@@ -4,6 +4,7 @@
 // first opened.
 import { PresenceAvatars, peopleIn, presenceExtraRem, presencePlugin } from './notePresenceView'
 import { noteCommentsPlugin, useWritingTogether } from './noteCommentsView'
+import { makePlanCommand } from './notePlanCommand'
 import { canRecord } from '../lib/voice/support'
 import { recordingFile } from '../lib/voice/recorder'
 import { openVoiceNote } from './notes/voiceNote'
@@ -334,9 +335,9 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const [, setMounted] = useState(0)
   const [mentioned, projectId, workspace] = [useLatest(note.note_mentions), useLatest(note.project_id ?? null), useLatest(note.workspace_id ?? null)]
   // The subtask Make subtask created (or the note New note created), undone with the note's next undo of that step.
-  const pendingSubtask = useRef<{ entity: 'task' | 'note'; ids: string[]; depth: number } | null>(null)
+  const pendingSubtask = useRef<{ entity: 'task' | 'note' | 'project'; ids: string[]; depth: number } | null>(null)
   // One batch: the new subtasks, tasks or note and the note that links to them.
-  const saveCreated = (kind: 'task' | 'note') => async (changes: Change[], ids: string[], depth: number) => {
+  const saveCreated = (kind: 'task' | 'note' | 'project') => async (changes: Change[], ids: string[], depth: number) => {
     pendingSubtask.current = { entity: kind, ids, depth }
     if (timer.current) clearTimeout(timer.current)
     dirty.current = false
@@ -349,7 +350,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const { others, comments } = useWritingTogether(view, frame, entity === 'note' ? taskId : null, readOnly, note.project_id)
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
-    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), comment: comments.enabled ? comments.start : undefined, makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
+    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), comment: comments.enabled ? comments.start : undefined, plan: entity === 'note' && !readOnly ? makePlanCommand({ noteId: taskId, workspaceId: () => workspace.current, notify: (m) => chrome.notify(m), save: saveCreated('project') }) : undefined, makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
   }
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)

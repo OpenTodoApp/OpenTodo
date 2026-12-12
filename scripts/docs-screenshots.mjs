@@ -541,6 +541,27 @@ const shots = [
   }, async after(p) {
     await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
   } },
+  // Make a project (note-to-plan): a note with two headings and lists, turned into a project; both removed after.
+  { name: 'note-to-plan', server: P, async run(p) {
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.planNote = await p.evaluate(async () => {
+      const description = 'Small changes, done by March.\n\n## Before the plumber\n\n- Choose the new taps\n- [x] Measure the mirror wall\n- Order grout, matte grey\n\n## Painting\n\n- Pick a colour for the ceiling\n- Buy mould-resistant paint'
+      return (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Bathroom refresh', description }) })).json()).id
+    })
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key]').first().waitFor())
+    await go(p, plainBase, `/notes/${p.planNote}`, () => p.getByText('Choose the new taps').first().waitFor())
+    await p.getByText('Choose the new taps').first().click(); await p.locator('.ProseMirror').first().waitFor()
+    await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.keyboard.type('/project', { delay: 20 })
+    await p.getByRole('option', { name: 'Make a project' }).click()
+    await p.locator('.task-line').nth(4).waitFor()
+    await p.locator('.ProseMirror').first().blur(); await p.mouse.move(10, 700); await settle(p, 1500)
+  }, async after(p) {
+    await p.evaluate(async (nid) => {
+      const project = (await (await fetch('/api/v1/projects')).json()).projects.find((x) => x.name === 'Bathroom refresh')
+      if (project) await fetch(`/api/v1/projects/${project.id}`, { method: 'DELETE' })
+      await fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' })
+    }, p.planNote).catch(() => {})
+  } },
   // Writing together (notes-presence): Bob has a note of the shared project open with his caret in it, Ada opens it too; removed after.
   { name: 'write-together', server: P, async run(p) {
     await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
