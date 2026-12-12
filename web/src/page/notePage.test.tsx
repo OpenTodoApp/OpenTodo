@@ -40,6 +40,36 @@ afterEach(() => vi.unstubAllGlobals())
 const live = (extra: Partial<NotePageContent> = {}) => ({ status: 200, body: { kind: 'note', mode: 'live', rights: 'view', serverTime: Date.now(), label: null, ...content, ...extra } })
 
 describe('a live note page', () => {
+  it('shows open passage threads when the publisher chose them (note-pages-comments D1)', async () => {
+    answer = () => live({ comments: [
+      { id: 'c1', thread: 'c1', quote: 'on the fridge', name: 'Ada', body: 'Which fridge?', createdAt: 1 },
+      { id: 'c2', thread: 'c1', name: 'Bob', body: 'The **big** one', createdAt: 2 },
+    ] })
+    const r = await render(<NotePageScreen secret={SECRET} fragment="" />)
+    await waitFor(() => !!r.container.querySelector('[data-page-comments]'), 'the comments')
+    const section = r.container.querySelector('[data-page-comments]')!
+    expect(section.querySelector('blockquote')!.textContent).toBe('on the fridge')
+    expect([...section.querySelectorAll('li > p:first-child > strong')].map((n) => n.textContent)).toEqual(['Ada', 'Bob'])
+    expect(section.textContent).toContain('Which fridge?')
+  })
+
+  it('has no comments section when none are sent', async () => {
+    answer = () => live()
+    const r = await render(<NotePageScreen secret={SECRET} fragment="" />)
+    await waitFor(() => !!r.container.querySelector('h1'), 'the title')
+    expect(r.container.querySelector('[data-page-comments]')).toBeNull()
+  })
+
+  it('plays an embedded voice note in place and does not list it again (note-pages-media D1)', async () => {
+    answer = () => live({ text: '![Voice note](attachment:v1)\n\nLeft at the bakery.', files: [{ id: 'v1', name: 'Voice note.webm', size: 30, image: false, audio: true }] })
+    const r = await render(<NotePageScreen secret={SECRET} fragment="" />)
+    await waitFor(() => !!r.container.querySelector('[data-page-audio]'), 'the player')
+    const audio = r.container.querySelector<HTMLAudioElement>('[data-page-audio]')!
+    expect(audio.getAttribute('src')).toBe(`/api/v1/pages/${SECRET}/files/v1`)
+    expect(audio.getAttribute('aria-label')).toBe('Voice note')
+    expect(r.container.querySelectorAll('a[download]').length).toBe(0)
+  })
+
   it('Guest opens it: title, change time, notice, text with read-only checklist, the photo in place and the file as a download', async () => {
     answer = () => live()
     const r = await render(<NotePageScreen secret={SECRET} fragment="" />)

@@ -47,6 +47,7 @@ export function isWebUrl(url) {
 
 /**
  * The capture screen URL on `server` for a page: /share?title=…&text=…&url=…
+ * (and kind=note for Clip to note)
  * `files` is "1" when a screenshot follows by message, "denied" when it could
  * not be handed over (no access to the server's origin).
  */
@@ -60,6 +61,8 @@ export function buildShareUrl(server, page, files) {
   if (text) q.set('text', text)
   if (page?.url && isWebUrl(page.url)) q.set('url', page.url)
   if (files === '1' || files === 'denied') q.set('files', files)
+  // Clip to note (OpenSpec change clip-to-note D3): the capture screen opens on Note.
+  if (page?.kind === 'note') q.set('kind', 'note')
   const query = q.toString()
   return `${origin}/share${query ? `?${query}` : ''}`
 }
@@ -67,14 +70,14 @@ export function buildShareUrl(server, page, files) {
 /** Encode a pending capture for the options page's query string (first run). */
 export function encodePending(page) {
   const q = new URLSearchParams()
-  for (const k of ['title', 'text', 'url']) if (page?.[k]) q.set(k, String(page[k]))
+  for (const k of ['title', 'text', 'url', 'kind']) if (page?.[k]) q.set(k, String(page[k]))
   return q.toString()
 }
 
 /** Read a pending capture back from the options page's query string, or null. */
 export function decodePending(search) {
   const q = new URLSearchParams(search)
-  const page = { title: q.get('title') ?? '', text: q.get('text') ?? '', url: q.get('url') ?? '' }
+  const page = { title: q.get('title') ?? '', text: q.get('text') ?? '', url: q.get('url') ?? '', ...(q.get('kind') === 'note' ? { kind: 'note' } : {}) }
   return page.title || page.text || page.url ? page : null
 }
 

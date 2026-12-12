@@ -122,6 +122,9 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | comment | `created_at` | number |
 | comment | `edited_at`, `deleted_at` | number or null |
 | comment | `guest_name` | string or null: the name a guest typed on a [task page](task-pages.md) (content: encrypted for an encrypted account) |
+| comment | `note_id` | string or null: the standalone note a passage comment is on, instead of `task_id` (exactly one of the two; fixed at creation) |
+| comment | `anchor` | string or null: the commented passage on a thread's first comment, JSON `{quote, before, after}` (content: encrypted for an encrypted account) |
+| comment | `resolved_at` | number or null: when the thread was resolved; anyone who can see the comment may set or clear it |
 | comment | `page_id` | string or null: the task page a guest's reply came through |
 | attachment | `task_id`, `author_id` | string (task id, account id; required, fixed at creation) |
 | attachment | `comment_id` | string (a comment of the same task by the same author) or null; fixed |
@@ -495,6 +498,7 @@ data: {"cursor":158}
 ```
 
 - **Payload.** An `ops` event carries only the user's latest `seq`. It never contains op values, field names or entity ids, so the stream is safe to log and proxy. Data still travels exclusively through the exchange above: on an `ops` event the client compares the cursor with its stored one and runs an exchange only when it is newer. A lost event is harmless.
+- **Presence.** A `presence` event `{"note": id, "clients": [{client, user_id, name, state}]}` says who else has a note open and where their caret is ([notes-presence](api.md)); the server sends it only to the people in that note, after one of them moved, arrived or left. It is held in memory only and never in the op log.
 - **Exclusion.** The server wakes every subscription of the user except the one whose `device` equals the device that pushed the ops, so a device never re-syncs because of its own push. REST writes are stamped `device: "server"` and wake every device.
 - **Heartbeat.** An idle stream writes a comment line `: ping` every 25 s, below the idle timeouts of common reverse proxies. On every heartbeat the server re-validates the session or token; a revoked one ends the stream within one interval, and the next connection attempt gets 401.
 - **Limits.** At most 10 concurrent streams per account; opening one more closes the oldest instead of refusing the new one, so a device reconnecting after a half-closed connection is never locked out. Beyond that, one client address holds at most 20 streams and the server at most 2,000; a stream over either cap is refused with 503 `busy` and `Retry-After`, and the client retries through its backoff while polling keeps it in sync. Open streams are closed on graceful shutdown so clients reconnect to the new process.

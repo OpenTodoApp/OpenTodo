@@ -393,6 +393,7 @@ export const SHORTCUTS: Shortcut[] = [
   // daily-notes D5: in an open daily note, outside text fields; registered only while one is open.
   { id: 'notes.day-prev', keys: ['['], description: 'In a daily note: the previous day', section: 'notes', scope: 'view', views: ['notes'], overrides: ['global.sidebar'] },
   { id: 'notes.day-next', keys: [']'], description: 'In a daily note: the next day', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'notes.record', keys: ['r'], description: 'On the Notes page: record a voice note', section: 'notes', scope: 'view', views: ['notes'], when: 'a browser that can record' },
   { id: 'notes.from-template', keys: ['Shift+Q'], description: 'On the Notes page: start a new note from a template', section: 'notes', scope: 'view', views: ['notes'], overrides: ['list.quick-add-bar'] },
   { id: 'notes.shelve', keys: ['e'], description: 'On the Notes page: shelve or unshelve the focused note, or the ticked notes', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused note you may edit' },
   { id: 'notes.make-task', keys: ['t'], description: 'On the Notes page: make a task from the focused note, which stays', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused note you may edit' },

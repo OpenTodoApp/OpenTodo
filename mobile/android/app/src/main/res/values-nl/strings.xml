@@ -38,6 +38,8 @@
     <string name="widget_today_description">Je taken voor vandaag</string>
     <string name="widget_quick_add">Snel toevoegen</string>
     <string name="widget_quick_add_label">Taak toevoegen</string>
+    <string name="shortcut_voice_note">Spraaknotitie</string>
+    <string name="shortcut_voice_note_long">Nieuwe spraaknotitie</string>
     <string name="widget_quick_add_description">Opent OpenTodo om een taak toe te voegen</string>
     <string name="widget_updated">Bijgewerkt %1$s</string>
     <string name="widget_open_app">Open OpenTodo één keer om deze widget te vullen.</string>

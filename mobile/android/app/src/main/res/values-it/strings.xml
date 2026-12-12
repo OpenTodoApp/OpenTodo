@@ -38,6 +38,8 @@
     <string name="widget_today_description">Le tue attività di oggi</string>
     <string name="widget_quick_add">Aggiunta rapida</string>
     <string name="widget_quick_add_label">Aggiungi attività</string>
+    <string name="shortcut_voice_note">Nota vocale</string>
+    <string name="shortcut_voice_note_long">Nuova nota vocale</string>
     <string name="widget_quick_add_description">Apre OpenTodo per aggiungere un’attività</string>
     <string name="widget_updated">Aggiornato alle %1$s</string>
     <string name="widget_open_app">Apri OpenTodo una volta per riempire questo widget.</string>

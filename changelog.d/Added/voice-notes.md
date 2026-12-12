@@ -1,0 +1,1 @@
+- **Voice notes.** New voice note in the command bar records a note out loud from any screen, for up to 60 minutes. The recording is kept in the note as a file and plays in place, with a waveform to seek by pointer or keyboard and a speed of 1×, 1.5× or 2×.

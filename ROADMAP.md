@@ -257,6 +257,21 @@ Notes that link to each other, a calm home for them, and a picture of what is co
 | [`capture-to-note`](openspec/changes/archive/2026-12-12-capture-to-note/) | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | |
 | [`notes-assistant`](openspec/changes/archive/2026-12-12-notes-assistant/) | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | |
 | [`notes-statistics`](openspec/changes/archive/2026-12-12-notes-statistics/) | A year of notes: a heatmap of notes written in Statistics | |
+| [`voice-notes`](openspec/changes/archive/2026-12-12-voice-notes/) | Voice notes: record a note out loud from any screen; the recording plays in place with a waveform and speed | |
+| [`voice-notes-live-text`](openspec/changes/archive/2026-12-12-voice-notes-live-text/) | The words of a voice note written down while recording, in paragraphs, with the first sentence as its title | |
+| [`voice-notes-transcribe`](openspec/changes/archive/2026-12-12-voice-notes-transcribe/) | Transcribe a saved recording with your own OpenAI or Gemini key or the server's speech service | |
+| [`voice-notes-capture`](openspec/changes/archive/2026-12-12-voice-notes-capture/) | Record from the Stream, with `r`, into a note through its `/` menu and from the installed app's icon; an interrupted recording is offered back | |
+| [`voice-notes-tidy`](openspec/changes/archive/2026-12-12-voice-notes-tidy/) | Tidy the words of a voice note with the assistant, reviewed before it changes | |
+| [`notes-presence`](openspec/changes/archive/2026-12-12-notes-presence/) | See who else is in a shared note and where they write | |
+| [`note-passage-comments`](openspec/changes/archive/2026-12-12-note-passage-comments/) | Comment on a passage of a shared note; reply, resolve | |
+| [`note-to-plan`](openspec/changes/archive/2026-12-12-note-to-plan/) | Make a project from a note: headings to sections, list lines to linked tasks | |
+| [`week-in-notes`](openspec/changes/archive/2026-12-12-week-in-notes/) | The assistant sums up the week's notes in the weekly review: summary note, open questions, proposed tasks | |
+| [`clip-to-note`](openspec/changes/archive/2026-12-12-clip-to-note/) | Clip a page or selection as a quoted note with its source; one note per page; extension Clip to note | |
+| [`notes-import`](openspec/changes/archive/2026-12-12-notes-import/) | Import notes from Markdown folders (Obsidian, Bear, Apple Notes exports) and Evernote | |
+| [`note-pages-media`](openspec/changes/archive/2026-12-12-note-pages-media/) | Voice notes play on public note pages | |
+| [`scan-to-note`](openspec/changes/archive/2026-12-12-scan-to-note/) | Scan text: a photo into a note with its text, read on the device or by the assistant | |
+| [`note-pages-comments`](openspec/changes/archive/2026-12-12-note-pages-comments/) | Show a note's open passage comments on its public page, when chosen | |
+| [`notes-on-the-go`](openspec/changes/archive/2026-12-12-notes-on-the-go/) | Voice note on the app icon; New note and New voice note through Siri | |
 | [`note-public-links`](openspec/changes/archive/2026-11-14-note-public-links/) | A read-only public link for one note | |
 | [`note-webhooks`](openspec/changes/archive/2026-11-13-note-webhooks/) | Opt-in note events for webhooks | |
 | [`vault-notes`](openspec/changes/archive/2026-11-14-vault-notes/) | Standalone notes as Markdown files in `ot vault` | |

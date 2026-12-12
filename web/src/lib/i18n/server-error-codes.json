@@ -123,6 +123,7 @@
   "oidc_link_required",
   "oidc_state_invalid",
   "other_workspace",
+  "own_key_missing",
   "owner_must_transfer",
   "page_invalid",
   "page_not_encrypted",

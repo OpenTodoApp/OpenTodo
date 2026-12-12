@@ -56,21 +56,23 @@ type TaskPage struct {
 	ID string `json:"id"`
 	// Kind is "task" or "note" (note-public-links D1); a note page has an
 	// empty TaskID and its note in NoteID.
-	Kind            string  `json:"kind"`
-	TaskID          string  `json:"taskId"`
-	NoteID          string  `json:"noteId,omitempty"`
-	UserID          string  `json:"createdBy"`
-	Rights          string  `json:"rights"`
-	Label           *string `json:"label"`
-	IncludeMap      bool    `json:"includeMap"`
-	PublishedAt     int64   `json:"publishedAt"`
-	ExpiresAt       *int64  `json:"expiresAt"`
-	LastOpenedAt    *int64  `json:"lastOpenedAt"`
-	Replies         int     `json:"replies"`
-	Ticks           int     `json:"ticks"`
-	Encrypted       bool    `json:"encrypted"`
-	SnapshotVersion int64   `json:"snapshotVersion"`
-	SnapshotAt      *int64  `json:"snapshotAt"`
+	Kind       string  `json:"kind"`
+	TaskID     string  `json:"taskId"`
+	NoteID     string  `json:"noteId,omitempty"`
+	UserID     string  `json:"createdBy"`
+	Rights     string  `json:"rights"`
+	Label      *string `json:"label"`
+	IncludeMap bool    `json:"includeMap"`
+	// IncludeComments: a note page that shows the note's open passage comments.
+	IncludeComments bool   `json:"includeComments"`
+	PublishedAt     int64  `json:"publishedAt"`
+	ExpiresAt       *int64 `json:"expiresAt"`
+	LastOpenedAt    *int64 `json:"lastOpenedAt"`
+	Replies         int    `json:"replies"`
+	Ticks           int    `json:"ticks"`
+	Encrypted       bool   `json:"encrypted"`
+	SnapshotVersion int64  `json:"snapshotVersion"`
+	SnapshotAt      *int64 `json:"snapshotAt"`
 	// WrappedKey is the share key encrypted with the account key: opaque to the
 	// server, handed back to the publisher's devices only.
 	WrappedKey *string `json:"wrappedKey,omitempty"`
@@ -100,6 +102,8 @@ type PublishInput struct {
 	Label      string
 	Days       int
 	IncludeMap bool
+	// IncludeComments is a note page's choice to show passage comments.
+	IncludeComments bool
 	// Snapshot and WrappedKey are set for an encrypted task (design D3).
 	Snapshot   []byte
 	WrappedKey string
@@ -114,13 +118,13 @@ type PublishInput struct {
 
 const taskPageColumns = `p.id, p.task_id, p.user_id, p.rights, p.label, p.include_map, p.published_at, p.expires_at, p.last_opened_at,
 	p.replies, p.ticks, p.snapshot IS NOT NULL OR p.wrapped_key IS NOT NULL, p.snapshot_version, p.snapshot_at, p.wrapped_key,
-	(SELECT COUNT(*) FROM task_page_replies r WHERE r.page_id = p.id), p.kind, COALESCE(p.note_id, '')`
+	(SELECT COUNT(*) FROM task_page_replies r WHERE r.page_id = p.id), p.kind, COALESCE(p.note_id, ''), p.include_comments`
 
 func scanTaskPage(sc interface{ Scan(...any) error }, extra ...any) (*TaskPage, error) {
 	var p TaskPage
 	var wrapped sql.NullString
 	dest := append([]any{&p.ID, &p.TaskID, &p.UserID, &p.Rights, &p.Label, &p.IncludeMap, &p.PublishedAt, &p.ExpiresAt, &p.LastOpenedAt,
-		&p.Replies, &p.Ticks, &p.Encrypted, &p.SnapshotVersion, &p.SnapshotAt, &wrapped, &p.PendingReplies, &p.Kind, &p.NoteID}, extra...)
+		&p.Replies, &p.Ticks, &p.Encrypted, &p.SnapshotVersion, &p.SnapshotAt, &wrapped, &p.PendingReplies, &p.Kind, &p.NoteID, &p.IncludeComments}, extra...)
 	if err := sc.Scan(dest...); err != nil {
 		return nil, err
 	}
@@ -180,7 +184,7 @@ func (s *Service) PublishTaskPage(ctx context.Context, publisher *User, in Publi
 	if err := revokePageTx(ctx, tx, s, publisher.ID, kind, item, now); err != nil {
 		return nil, "", err
 	}
-	p := &TaskPage{ID: ids.New(), Kind: kind, UserID: publisher.ID, Rights: in.Rights, IncludeMap: in.IncludeMap, PublishedAt: now.UnixMilli()}
+	p := &TaskPage{ID: ids.New(), Kind: kind, UserID: publisher.ID, Rights: in.Rights, IncludeMap: in.IncludeMap, IncludeComments: in.IncludeComments, PublishedAt: now.UnixMilli()}
 	var noteID any
 	if kind == "note" {
 		p.NoteID, noteID = item, item
@@ -202,9 +206,9 @@ func (s *Service) PublishTaskPage(ctx context.Context, publisher *User, in Publi
 		}
 	}
 	secret := ids.Secret(TaskPageSecretBytes)
-	if _, err := tx.ExecContext(ctx, `INSERT INTO task_pages(id,kind,task_id,note_id,user_id,secret_hash,rights,label,include_map,expires_at,published_at,snapshot,snapshot_version,snapshot_at,wrapped_key)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-		p.ID, p.Kind, p.TaskID, noteID, p.UserID, hashToken(secret), p.Rights, p.Label, p.IncludeMap, p.ExpiresAt, p.PublishedAt, snapshot, p.SnapshotVersion, p.SnapshotAt, wrapped); err != nil {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO task_pages(id,kind,task_id,note_id,user_id,secret_hash,rights,label,include_map,include_comments,expires_at,published_at,snapshot,snapshot_version,snapshot_at,wrapped_key)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		p.ID, p.Kind, p.TaskID, noteID, p.UserID, hashToken(secret), p.Rights, p.Label, p.IncludeMap, p.IncludeComments, p.ExpiresAt, p.PublishedAt, snapshot, p.SnapshotVersion, p.SnapshotAt, wrapped); err != nil {
 		return nil, "", err
 	}
 	if in.Request {

@@ -4,6 +4,7 @@ A small Manifest V3 extension for Chromium-based browsers and Firefox 128+ that 
 
 - The toolbar button and **Alt+Shift+O** open the popup (`popup.html`): one quick-add line prefilled from the tab, a project and a label picker, the page as the origin, and **Save**.
 - **Add to OpenTodo** in the context menu of pages, selections, links and images stores what was clicked in `storage.session` and opens the popup in the same tick (`action.openPopup()`); where that fails, the capture screen opens directly.
+- **Clip to note in OpenTodo** in the context menu of pages and selections opens the capture screen on Note (`kind=note`): the selection as a quote, the page as a source link (OpenSpec change clip-to-note).
 - **Add screenshot to OpenTodo** captures the visible tab and posts the PNG into the server's capture screen, as before (needs the optional access to the server's origin).
 - A message open in Gmail or Outlook on the web (`mail.js`): the subject from the tab title, the permalink and id from the address, the sender from one `executeScript` on the click. Never the message body; no permission for any mail host.
 

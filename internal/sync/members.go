@@ -590,6 +590,16 @@ func (s *Service) share(ctx context.Context, tx *sql.Tx, ownerID, projectID stri
 					return err
 				}
 			}
+			// So do the comments on its passages (note-passage-comments D1).
+			cids, err := childIDsWhere(ctx, tx, personal, "comment", "note_id", c.id, false)
+			if err != nil {
+				return err
+			}
+			for _, cid := range cids {
+				if err := relabel("comment", cid); err != nil {
+					return err
+				}
+			}
 			continue
 		}
 		if c.entity != "task" {

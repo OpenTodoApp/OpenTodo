@@ -19,6 +19,10 @@
     "message": "Add screenshot to OpenTodo",
     "description": "Context-menu entry that captures a screenshot."
   },
+  "menuClip": {
+    "message": "Clip to note in OpenTodo",
+    "description": "Context-menu entry that clips the page or the selected text into a note."
+  },
   "optionsTitle": {
     "message": "OpenTodo Capture settings",
     "description": "Options page title."

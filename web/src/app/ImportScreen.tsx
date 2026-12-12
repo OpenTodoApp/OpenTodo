@@ -57,6 +57,8 @@ const FORMAT_LABELS = translatedMap<ImportFormat>({
   'omnifocus-csv': msg('OmniFocus (CSV)'),
   'notion-csv': msg('Notion (Markdown and CSV export)'),
   ics: msg('iCalendar tasks (.ics)'),
+  'markdown-notes': msg('Markdown notes (Obsidian, Bear, a folder of .md files)'),
+  enex: msg('Evernote notes (.enex)'),
   'json-items': msg('JSON: projects / sections / items'),
   'json-lists': msg('JSON: lists of tasks'),
   'json-generic': msg('JSON: task list'),
@@ -185,6 +187,7 @@ function Totals({ t: item }: { t: ImportPreview['totals'] }) {
     item.newSections ? t('{n, plural, one {# new section} other {# new sections}}', { n: item.newSections }) : '', item.recurring ? t('{n} recurring', { n: item.recurring }) : '',
     item.reminders ? t('{n, plural, one {# reminder} other {# reminders}}', { n: item.reminders }) : '', item.deadlines ? t('{n} with deadlines', { n: item.deadlines }) : '',
     item.fields ? t('{n, plural, one {# new field} other {# new fields}}', { n: item.fields }) : '',
+    item.notes ? t('{n, plural, one {# note} other {# notes}}', { n: item.notes }) : '',
   ].filter(Boolean)
   return <p className="text-body text-muted">{t('{n, plural, one {# row} other {# rows}}: {summary}', { n: item.rows, summary: parts.join(' · ') })}</p>
 }
@@ -235,7 +238,7 @@ export function ImportView(p: ImportViewProps) {
 
       <section className="space-y-3">
         <label className="block text-body font-medium" htmlFor="import-file">{t('File')}</label>
-        <input id="import-file" type="file" accept=".json,.csv,.txt,.zip,.sqlite,.sqlite3,.ics,application/json,text/csv,text/calendar,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3" disabled={disabled}
+        <input id="import-file" type="file" accept=".json,.csv,.txt,.zip,.sqlite,.sqlite3,.ics,.md,.markdown,.enex,application/json,text/csv,text/calendar,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3" disabled={disabled}
           className="block w-full text-body file:me-3 file:rounded-control file:border-0 file:bg-sunken file:px-3 file:py-1.5 file:text-body"
           onChange={(e) => p.onPickFile(e.target.files?.[0] ?? null)} />
 

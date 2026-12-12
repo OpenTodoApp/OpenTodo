@@ -18,6 +18,7 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "author_id",
       "body",
       "created_at",
@@ -25,8 +26,10 @@
       "edited_at",
       "guest_name",
       "mentions",
+      "note_id",
       "page_id",
       "parent_id",
+      "resolved_at",
       "task_id",
       "visibility"
     ],
@@ -479,6 +482,7 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "body",
       "guest_name"
     ],

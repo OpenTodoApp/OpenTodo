@@ -272,6 +272,7 @@ class OpenTodoDB extends Dexie {
     this.version(34).stores({ forms: 'id, project_id' }) // v34 (desk-forms): the synced `form` entity.
     this.version(35).stores({ goals: 'id, parent_id, position', goalLinks: 'id, goal_id, target_id', goalMetricEntries: 'id, goal_id, date' }) // v35 (goals): synced goal entities.
     this.version(36).stores({ resurface: 'id' }) // v36 (notes-resurface): the synced personal `resurface` rows, by note id.
+    this.version(37).stores({ comments: 'id, task_id, note_id' }) // v37 (note-passage-comments): comments on a standalone note's passages, by note.
   }
 }
 

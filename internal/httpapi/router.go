@@ -177,6 +177,8 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	// In-app assistant (OpenSpec `in-app-assistant`): settings, consent, usage
 	// and the turn route over the same tool registry.
 	s.registerAssistantRoutes(mux)
+	// Who is in a note (OpenSpec `notes-presence`).
+	s.registerPresenceRoutes(mux)
 	// Email to task (OpenSpec `email-to-task`).
 	s.registerEmailRoutes(mux)
 	// Demo sandboxes (OpenSpec `demo-sandboxes`): registered on a demo instance only.

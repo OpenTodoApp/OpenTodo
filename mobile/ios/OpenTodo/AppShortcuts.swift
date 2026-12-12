@@ -32,6 +32,30 @@ struct OpenQuickAddIntent: AppIntent {
     }
 }
 
+/// A new note, open for writing (`/notes?new=1`, notes-on-the-go).
+struct NewNoteIntent: AppIntent {
+    static let title: LocalizedStringResource = "New note"
+    static let openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        ShortcutRoute.newNote(AppModel.shared)
+        return .result()
+    }
+}
+
+/// A new voice note: the notes page with the recording sheet up (`/notes?record=1`).
+struct NewVoiceNoteIntent: AppIntent {
+    static let title: LocalizedStringResource = "New voice note"
+    static let openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        ShortcutRoute.voiceNote(AppModel.shared)
+        return .result()
+    }
+}
+
 /// "What's on today": answers from the last publication without opening the app. Siri may
 /// run it on a locked phone, so it then answers with counts only.
 struct TodayIntent: AppIntent {
@@ -56,6 +80,8 @@ struct OpenTodoShortcuts: AppShortcutsProvider {
         ])
         AppShortcut(intent: OpenTodayIntent(), phrases: ["Open Today in \(.applicationName)"])
         AppShortcut(intent: OpenQuickAddIntent(), phrases: ["Open quick add in \(.applicationName)"])
+        AppShortcut(intent: NewNoteIntent(), phrases: ["New note in \(.applicationName)"])
+        AppShortcut(intent: NewVoiceNoteIntent(), phrases: ["Record a voice note in \(.applicationName)"])
     }
 }
 
@@ -64,6 +90,8 @@ struct OpenTodoShortcuts: AppShortcutsProvider {
 enum ShortcutRoute {
     static func today(_ model: AppModel) { model.pendingPath = "/today" }
     static func quickAdd(_ model: AppModel) { model.show(add: "") }
+    static func newNote(_ model: AppModel) { model.pendingPath = "/notes?new=1" }
+    static func voiceNote(_ model: AppModel) { model.pendingPath = "/notes?record=1" }
 }
 
 /// The answer of "What's on today" (design D4), one sentence per line: the count and the

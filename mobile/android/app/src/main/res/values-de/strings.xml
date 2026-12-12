@@ -38,6 +38,8 @@
     <string name="widget_today_description">Deine Aufgaben für heute</string>
     <string name="widget_quick_add">Schnell hinzufügen</string>
     <string name="widget_quick_add_label">Aufgabe hinzufügen</string>
+    <string name="shortcut_voice_note">Sprachnotiz</string>
+    <string name="shortcut_voice_note_long">Neue Sprachnotiz</string>
     <string name="widget_quick_add_description">Öffnet OpenTodo, um eine Aufgabe hinzuzufügen</string>
     <string name="widget_updated">Aktualisiert %1$s</string>
     <string name="widget_open_app">Öffne OpenTodo einmal, um dieses Widget zu füllen.</string>

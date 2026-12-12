@@ -19,3 +19,9 @@ export function recognitionConstructor(win: unknown = globalThis): SpeechRecogni
 export function isSupported(win: unknown = globalThis): boolean {
   return recognitionConstructor(win) !== null
 }
+
+/** Whether this browser can record a voice note (voice-notes D4): a recorder and a microphone to ask for. */
+export function canRecord(win: unknown = globalThis): boolean {
+  const w = win as { MediaRecorder?: unknown; navigator?: Navigator } | undefined
+  return !!(w?.MediaRecorder && w.navigator?.mediaDevices?.getUserMedia)
+}

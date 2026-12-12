@@ -230,6 +230,21 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `capture-to-note` | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | Shipped in 1.19 |
 | `notes-assistant` | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | Shipped in 1.19 |
 | `notes-statistics` | A year of notes: a heatmap of notes written in Statistics | Shipped in 1.19 |
+| `voice-notes` | Voice notes: record a note out loud from any screen; the recording plays in place with a waveform and speed | Shipped in 1.19 |
+| `voice-notes-live-text` | The words of a voice note written down while recording, in paragraphs, with the first sentence as its title | Shipped in 1.19 |
+| `voice-notes-transcribe` | Transcribe a saved recording with your own OpenAI or Gemini key or the server's speech service | Shipped in 1.19 |
+| `voice-notes-capture` | Record from the Stream, with `r`, into a note through its `/` menu and from the installed app's icon; an interrupted recording is offered back | Shipped in 1.19 |
+| `voice-notes-tidy` | Tidy the words of a voice note with the assistant, reviewed before it changes | Shipped in 1.19 |
+| `notes-presence` | See who else is in a shared note and where they write | Shipped in 1.19 |
+| `note-passage-comments` | Comment on a passage of a shared note; reply, resolve | Shipped in 1.19 |
+| `note-to-plan` | Make a project from a note: headings to sections, list lines to linked tasks | Shipped in 1.19 |
+| `week-in-notes` | The assistant sums up the week's notes in the weekly review: summary note, open questions, proposed tasks | Shipped in 1.19 |
+| `clip-to-note` | Clip a page or selection as a quoted note with its source; one note per page; extension Clip to note | Shipped in 1.19 |
+| `notes-import` | Import notes from Markdown folders (Obsidian, Bear, Apple Notes exports) and Evernote | Shipped in 1.19 |
+| `note-pages-media` | Voice notes play on public note pages | Shipped in 1.19 |
+| `scan-to-note` | Scan text: a photo into a note with its text, read on the device or by the assistant | Shipped in 1.19 |
+| `note-pages-comments` | Show a note's open passage comments on its public page, when chosen | Shipped in 1.19 |
+| `notes-on-the-go` | Voice note on the app icon; New note and New voice note through Siri | Shipped in 1.19 |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |

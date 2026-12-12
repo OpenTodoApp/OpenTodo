@@ -1000,3 +1000,21 @@ func (s *Server) turnError(err error, own bool) (code, msg string) {
 	}
 	return code, msg
 }
+
+// ownTranscriber names the provider of userID's own key that writes down saved
+// recordings, or "" (voice-notes-transcribe D2).
+func (s *Server) ownTranscriber(ctx context.Context, userID string) string {
+	if s.assistant == nil {
+		return ""
+	}
+	p, _ := s.assistant.OwnTranscriber(ctx, userID)
+	return p
+}
+
+// transcribeOwn writes down one piece of a recording on userID's own key.
+func (s *Server) transcribeOwn(ctx context.Context, userID string, audio []byte, contentType, language string) (string, error) {
+	if s.assistant == nil {
+		return "", assistant.ErrNoOwnTranscriber
+	}
+	return s.assistant.TranscribeOwn(ctx, userID, audio, contentType, language)
+}

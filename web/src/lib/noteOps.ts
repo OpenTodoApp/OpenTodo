@@ -17,6 +17,7 @@ import { db, type AssistantUndo } from './db'
 import { t } from './i18n'
 import { uuid } from './ids'
 import { firstLineOf } from './noteCapture'
+import { titleFrom } from './voice/liveText'
 import { copyNoteChange, foldNote, getDeviceId, mutate, mutateMany, planTask, type Change } from './ops'
 import { activeBody, decodeDoc, encodeDoc } from './richtext'
 import { membershipMap, scopeOf } from './sharing'
@@ -227,4 +228,11 @@ export async function toggleNoteLabel(noteId: string, labelId: string): Promise<
   if (!note) return
   const labels = note.labels ?? []
   await mutate('note', noteId, { labels: labels.includes(labelId) ? labels.filter((l) => l !== labelId) : [...labels, labelId] })
+}
+
+/** A voice note still called "Voice note" takes its title from the words, as live text does (voice-notes-transcribe D3). */
+export async function nameAfterWords(noteId: string, paragraphs: readonly string[]): Promise<void> {
+  const note = await db.notes.get(noteId)
+  const title = titleFrom(paragraphs.join(' '))
+  if (note && !note.deleted_at && note.title === t('Voice note') && title) await mutate('note', noteId, { title })
 }

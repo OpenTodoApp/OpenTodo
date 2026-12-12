@@ -14,7 +14,7 @@ import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { Button, ErrorText, IconButton, Input, Kbd, SegmentedControl } from '../ui'
+import { Button, Checkbox, ErrorText, IconButton, Input, Kbd, SegmentedControl } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
@@ -25,6 +25,8 @@ import { messageOf } from '../lib/errorText'
 import { composing } from '../lib/composeKey'
 import { readString, writeString } from '../lib/deviceStorage'
 import { createNoteUndoable } from '../lib/noteOps'
+import { addClip, clipAddition, clippedNoteFor, clipText } from '../lib/clipNote'
+import type { Note } from '../lib/types'
 
 /** Task or Note (capture-to-note D3), remembered on this device for the next share. */
 export const SHARE_KIND_KEY = 'opentodo.share.kind'
@@ -131,16 +133,40 @@ export function ShareCapture() {
   const captured = useMemo(() => captureFiles(shared, limits?.max_file_bytes ?? null, formatBytes), [shared, limits])
   const listed = captured.files.filter((f) => !removed.has(f.key))
   const attach = demo || limits?.enabled === false ? [] : listed.filter((f) => !f.refused)
-  const [description, setDescription] = useState(() => proposedDescription(payload))
   const [projectId, setProjectId] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const titleRef = useRef<HTMLTextAreaElement>(null)
   // A share with files stays a task: a note takes files through its editor (D3).
   const withFiles = !!files.inbox || files.mode === 'extension' || shared.length > 0
-  const [chosen, setChosen] = useState<Kind>(() => (readString(SHARE_KIND_KEY) === 'note' ? 'note' : 'task'))
+  const [chosen, setChosen] = useState<Kind>(() => (payload.kind === 'note' || readString(SHARE_KIND_KEY) === 'note' ? 'note' : 'task'))
   const kind: Kind = withFiles ? 'task' : chosen
-  const choose = (k: Kind) => { setChosen(k); writeString(SHARE_KIND_KEY, k) }
+  // The note earlier clips from this page went to, and whether this clip joins it (D2).
+  const [clipNote, setClipNote] = useState<Note | null>(null)
+  const [joinClip, setJoinClip] = useState(true)
+  const joins = (k: Kind, join = joinClip) => k === 'note' && !!clipNote && join
+  const joining = joins(kind)
+  // A note reads the shared text as a quote with its source link (clip-to-note D1), without the link when it joins
+  // the page's note, which has it already; text the person has not edited follows these choices.
+  const proposal = (k: Kind, join = joins(k)) => (k !== 'note' ? proposedDescription(payload) : join ? clipAddition(clipText(payload), payload) || clipText(payload) : clipText(payload))
+  const [description, setDescription] = useState(() => proposal(kind))
+  const retext = (next: string) => setDescription((d) => (d === proposal(kind) ? next : d))
+  const choose = (k: Kind) => {
+    retext(proposal(k))
+    setChosen(k)
+    writeString(SHARE_KIND_KEY, k)
+  }
+  const join = (on: boolean) => {
+    retext(proposal(kind, joins(kind, on)))
+    setJoinClip(on)
+  }
+  useEffect(() => {
+    if (!payload.url) return
+    void clippedNoteFor(payload.url).then((note) => {
+      setClipNote(note)
+      if (note) setDescription((d) => (d === clipText(payload) ? clipAddition(d, payload) || d : d))
+    })
+  }, [payload])
   const [noteTitle, setNoteTitle] = useState(() => proposedTitle(payload))
   // Same inputs as the task views' quick add, so `#project`, `@label`, dates and `p1` in the title parse alike.
   const projects = useProjects()
@@ -193,6 +219,11 @@ export function ShareCapture() {
     setSaving(true)
     setError(null)
     try {
+      if (joining && clipNote) {
+        const addition = clipAddition(description, payload)
+        if (addition) await addClip(clipNote.id, addition)
+        return leave({ view: 'notes', id: clipNote.id })
+      }
       const { id } = await createNoteUndoable({ title: noteTitle, description: description.trim(), project_id: projectId || null })
       leave({ view: 'notes', id })
     } catch (err) {
@@ -247,8 +278,12 @@ export function ShareCapture() {
         )}
         {!ready ? <p className="text-body text-muted" role="status">{t('Opening the shared files…')}</p> : kind === 'note' ? (
           <form id="share-capture" onSubmit={(e) => { e.preventDefault(); void saveNote() }}>
-            <Input autoFocus value={noteTitle} maxLength={500} placeholder={t('Note title')} aria-label={t('Note title')}
-              onChange={(e) => setNoteTitle(e.target.value)} data-share-note-title />
+            {!joining && <Input autoFocus value={noteTitle} maxLength={500} placeholder={t('Note title')} aria-label={t('Note title')}
+              onChange={(e) => setNoteTitle(e.target.value)} data-share-note-title />}
+            {clipNote && (
+              <Checkbox className={joining ? '' : 'mt-3'} checked={joinClip} onChange={(e) => join(e.target.checked)} data-share-join
+                label={t('Add to {title}', { title: clipNote.title.trim() || t('Untitled note') })} />
+            )}
           </form>
         ) : (
           <QuickAdd

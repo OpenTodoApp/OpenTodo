@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Long-press the app icon (native-shells "Quick actions on the app icon"): Add task and Today
-     open the addresses the widgets open (MainActivity reads opentodo-open:), then the shell's own
+     open the addresses the widgets open (MainActivity reads opentodo-open:), Voice note the notes
+     page with the recording sheet up (notes-on-the-go), then the shell's own
      "Change server", last because it is rare and asks first. ShortcutActivity hands each to the
      running MainActivity. The labels are the widgets'. The order is pinned by repo-checks. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
@@ -25,6 +26,18 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="opentodo-open:/today"
+            android:targetClass="app.opentodo.ShortcutActivity"
+            android:targetPackage="app.opentodo" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_voice"
+        android:shortcutId="voice_note"
+        android:shortcutShortLabel="@string/shortcut_voice_note"
+        android:shortcutLongLabel="@string/shortcut_voice_note_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="opentodo-open:/notes?record=1"
             android:targetClass="app.opentodo.ShortcutActivity"
             android:targetPackage="app.opentodo" />
     </shortcut>

@@ -1,0 +1,1 @@
+- **Clip to note.** A page shared as a note becomes a quote with a link to the page, and later clips from the same page join that note. The browser extension (0.7.0) adds Clip to note in OpenTodo to the context menu.
