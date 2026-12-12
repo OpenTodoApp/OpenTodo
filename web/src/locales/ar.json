@@ -4295,6 +4295,8 @@
   "Resize sidebar": "تغيير حجم الشريط الجانبي",
   "Resize the note": "تغيير حجم الملاحظة",
   "Resize the task panel": "تغيير حجم لوحة المهمة",
+  "Resolve": "حل",
+  "Resolved ({count})": "تم الحل ({count})",
   "Response": "الاستجابة",
   "Restart OpenTodo to finish the restore.": "أعد تشغيل OpenTodo لإنهاء الاستعادة.",
   "Restore": "استعادة",

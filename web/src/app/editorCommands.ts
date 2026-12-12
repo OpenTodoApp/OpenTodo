@@ -33,6 +33,8 @@ export interface CommandEnv {
   notify: (message: string) => void
   /** The `[[` picker and Link to… (notes only, never read-only; note-links D3). */
   linkTo?: LinkPickerEnv
+  /** Comment on the selected passage (a standalone note of a shared project; note-passage-comments D2). */
+  comment?: () => void
   /** The note's Markdown source (notes only; note-markdown-source D4). */
   source?: () => void
 }
@@ -157,6 +159,7 @@ export function editorCommands(): EditorCommand[] {
       available: (view, env) => !env.notes && !!env.makeHabits && onCheckLines(view),
       run: (view, env) => env.makeHabits && exec(env.makeHabits)(view),
     },
+    { id: 'comment', label: t('Comment'), icon: 'message-circle', keywords: 'note remark review discuss', available: (view, env) => !!env.comment && !view.state.selection.empty, run: (_v, env) => env.comment?.() },
     { id: 'markdown', label: t('Markdown'), icon: 'code', keywords: 'source md plain text', available: (_v, env) => !!env.source, run: (_v, env) => env.source?.() },
     { id: 'bold', label: t('Bold'), icon: 'bold', available: () => false, run: exec(toggleMark(marks.strong)) },
     { id: 'italic', label: t('Italic'), icon: 'italic', available: () => false, run: exec(toggleMark(marks.em)) },

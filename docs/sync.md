@@ -122,6 +122,9 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | comment | `created_at` | number |
 | comment | `edited_at`, `deleted_at` | number or null |
 | comment | `guest_name` | string or null: the name a guest typed on a [task page](task-pages.md) (content: encrypted for an encrypted account) |
+| comment | `note_id` | string or null: the standalone note a passage comment is on, instead of `task_id` (exactly one of the two; fixed at creation) |
+| comment | `anchor` | string or null: the commented passage on a thread's first comment, JSON `{quote, before, after}` (content: encrypted for an encrypted account) |
+| comment | `resolved_at` | number or null: when the thread was resolved; anyone who can see the comment may set or clear it |
 | comment | `page_id` | string or null: the task page a guest's reply came through |
 | attachment | `task_id`, `author_id` | string (task id, account id; required, fixed at creation) |
 | attachment | `comment_id` | string (a comment of the same task by the same author) or null; fixed |

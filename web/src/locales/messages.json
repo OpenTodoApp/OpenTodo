@@ -3141,6 +3141,7 @@
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
@@ -3923,6 +3924,8 @@
   ],
   "Comment": [
     "web/src/app/RelayConfirm.tsx",
+    "web/src/app/editorCommands.ts",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
@@ -3959,6 +3962,7 @@
   ],
   "Comments": [
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/activity.ts"
@@ -15515,6 +15519,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/RowSwipe.tsx",
@@ -15625,6 +15630,7 @@
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Reply": [
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx",
     "web/src/page/TaskPageScreen.tsx"
@@ -15786,6 +15792,12 @@
   ],
   "Resize the task panel": [
     "web/src/app/sidePanel.tsx"
+  ],
+  "Resolve": [
+    "web/src/app/noteCommentsView.tsx"
+  ],
+  "Resolved ({count})": [
+    "web/src/app/noteCommentsView.tsx"
   ],
   "Resolved|request": [
     "web/src/lib/requests.ts"
@@ -17847,6 +17859,7 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/notePresenceView.tsx",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -23165,6 +23178,7 @@
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -23618,7 +23632,8 @@
     "web/src/lib/history.ts"
   ],
   "a comment needs some text": [
-    "web/src/lib/comments.ts"
+    "web/src/lib/comments.ts",
+    "web/src/lib/noteComments.ts"
   ],
   "a deleted note": [
     "web/src/app/routines/words.tsx"
@@ -25284,7 +25299,8 @@
     "web/src/app/routines/words.tsx"
   ],
   "sign in to comment": [
-    "web/src/lib/comments.ts"
+    "web/src/lib/comments.ts",
+    "web/src/lib/noteComments.ts"
   ],
   "sign in to react": [
     "web/src/lib/comments.ts"

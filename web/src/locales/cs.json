@@ -4430,6 +4430,8 @@
   "Resize sidebar": "Změnit velikost postranního panelu",
   "Resize the note": "Změnit velikost poznámky",
   "Resize the task panel": "Změnit velikost panelu úkolu",
+  "Resolve": "Vyřešit",
+  "Resolved ({count})": "Vyřešené ({count})",
   "Resolved|request": "Vyřešený",
   "Response": "Odpověď",
   "Restart OpenTodo to finish the restore.": "Pro dokončení obnovy restartuj OpenTodo.",

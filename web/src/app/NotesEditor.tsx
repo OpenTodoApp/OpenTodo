@@ -2,7 +2,8 @@
 // `editor-everywhere`). This module is loaded with React.lazy from TaskDetail and
 // ProjectNote, so ProseMirror and Yjs are a separate chunk fetched when a note is
 // first opened.
-import { PresenceAvatars, peopleIn, presenceExtraRem, presencePlugin, useNotePresence, useSharedProject } from './notePresenceView'
+import { PresenceAvatars, peopleIn, presenceExtraRem, presencePlugin } from './notePresenceView'
+import { noteCommentsPlugin, useWritingTogether } from './noteCommentsView'
 import { canRecord } from '../lib/voice/support'
 import { recordingFile } from '../lib/voice/recorder'
 import { openVoiceNote } from './notes/voiceNote'
@@ -345,14 +346,14 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const linkTo = useLinkPicker({ self: `${entity}:${taskId}`, projectId: entity === 'project' ? taskId : note.project_id ?? null, enabled: !readOnly, save: (change, id, depth) => saveCreated('note')([change], [id], depth) })
   const source = useSourceMode(view, readOnly, () => onEscapeRef.current?.())
   const coarse = useMediaQuery('(pointer: coarse)')
+  const { others, comments } = useWritingTogether(view, frame, entity === 'note' ? taskId : null, readOnly, note.project_id)
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
-    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
+    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), comment: comments.enabled ? comments.start : undefined, makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
   }
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)
   const outline = useNoteOutline({ view, frame, readOnly, place: outlinePlace })
-  const others = useNotePresence(view, entity === 'note' && !readOnly ? taskId : null, useSharedProject(note.project_id))
   const outlineRef = useLatest(outline)
   const sourceRef = useLatest(source)
 
@@ -464,7 +465,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
         timer.current = setTimeout(() => flush.current('deferred'), SAVE_MS)
       },
     })
-    v.updateState(v.state.reconfigure({ plugins: [...v.state.plugins, presencePlugin] }))
+    v.updateState(v.state.reconfigure({ plugins: [...v.state.plugins, presencePlugin, noteCommentsPlugin] }))
     view.current = v
     views.set(v.dom, v)
     setMounted((n) => n + 1)
@@ -529,6 +530,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       {chrome.overlays}
       {imageParent && !readOnly && <ImagePicker picker={picker} onFiles={(files) => { if (view.current) void embedImages(view.current, imageParent, files) }} />}
       <NoteStatus size={sizeNote} error={error} />
+      {comments.button}{comments.section}
       {linkAsk && <LinkAsk ask={linkAsk} onDone={() => setLinkAsk(null)} />}
     </NotesCorner>
   )

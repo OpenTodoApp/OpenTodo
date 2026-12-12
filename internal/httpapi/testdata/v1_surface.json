@@ -2424,6 +2424,7 @@
         "url": "nullable_text"
       },
       "comments": {
+        "anchor": "nullable_text",
         "author_id": "id",
         "body": "string",
         "created_at": "number",
@@ -2432,8 +2433,10 @@
         "guest_name": "nullable_text",
         "id": "string",
         "mentions": "string_list",
+        "note_id": "nullable_string",
         "page_id": "nullable_string",
         "parent_id": "nullable_string",
+        "resolved_at": "nullable_number",
         "task_id": "id",
         "visibility": "string"
       },
@@ -3692,6 +3695,7 @@
       "url": "nullable_text"
     },
     "comment": {
+      "anchor": "nullable_text",
       "author_id": "id",
       "body": "string",
       "created_at": "number",
@@ -3699,8 +3703,10 @@
       "edited_at": "nullable_number",
       "guest_name": "nullable_text",
       "mentions": "string_list",
+      "note_id": "nullable_string",
       "page_id": "nullable_string",
       "parent_id": "nullable_string",
+      "resolved_at": "nullable_number",
       "task_id": "id",
       "visibility": "string"
     },

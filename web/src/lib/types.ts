@@ -972,6 +972,12 @@ export interface Comment extends CommentFields {
    * `reactions.<account>` op so concurrent reactions never overwrite each other.
    */
   reactions?: Record<string, string[]>
+  /** The standalone note a passage comment is on, instead of a task (note-passage-comments D1); task_id is then "". */
+  note_id?: string | null
+  /** The commented passage, JSON {quote, before, after}, on a thread's first comment (D2). */
+  anchor?: string | null
+  /** When the thread was resolved; null while it is open (D3). */
+  resolved_at?: number | null
   _clock: Clock
 }
 

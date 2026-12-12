@@ -81,7 +81,8 @@ export const OPAQUE = new Set(['task.notes_doc', 'project.notes_doc', 'note.note
  */
 const quiet = (op: { entity: string; field: string }) =>
   OPAQUE.has(`${op.entity}.${op.field}`) || (op.entity === 'task' && op.field === 'note_mentions') || (op.entity === 'comment' && op.field.startsWith('reactions.')) || op.field.startsWith('appends.') ||
-  (op.entity === 'time_entry' && op.field === 'note')
+  (op.entity === 'time_entry' && op.field === 'note') ||
+  (op.entity === 'comment' && (op.field === 'note_id' || op.field === 'anchor' || op.field === 'resolved_at'))
 const counts = (op: { entity: string; field: string }) => COUNTED.has(op.entity) && !quiet(op)
 
 /** An op as the rule needs it; `from` is an optional known old value (local rows). */
@@ -114,8 +115,10 @@ export function deriveActivity(ops: ActivityOp[], prior?: Map<string, unknown>):
   const list: ActivityOp[] = []
   // A comment's or a time entry's task.
   const parentTask = new Map<string, string>()
+  // Comments on a note's passage belong to the note, not the activity (note-passage-comments D5).
+  const onNotes = new Set(ops.filter((op) => op.entity === 'comment' && op.field === 'note_id' && op.value != null).map((op) => op.entityId))
   for (const op of ops) {
-    if (!counts(op)) continue
+    if (!counts(op) || (op.entity === 'comment' && onNotes.has(op.entityId))) continue
     list.push(op)
     if ((op.entity === 'comment' || op.entity === 'time_entry') && op.field === 'task_id' && typeof op.value === 'string') parentTask.set(`${op.entity}:${op.entityId}`, op.value)
   }

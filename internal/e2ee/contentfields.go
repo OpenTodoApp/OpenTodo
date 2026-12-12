@@ -16,7 +16,7 @@ var ContentFields = map[string][]string{
 	"note":              {"title", "notes_doc", "description"},
 	"label":             {"name"},
 	"view":              {"name", "query"},
-	"comment":           {"body", "guest_name"},
+	"comment":           {"body", "guest_name", "anchor"},
 	"attachment":        {"name", "mime", "url"},
 	"time_entry":        {"note"},
 	"rule":              {"name"},

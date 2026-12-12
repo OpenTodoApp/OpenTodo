@@ -20,7 +20,7 @@ func TestAuthoredRulesMatrix(t *testing.T) {
 		"comment": {
 			"task_id": `"t2"`, "parent_id": `"c0"`, "body": `"edited"`, "author_id": `"carol"`, "mentions": `["carol"]`,
 			"created_at": `2000`, "edited_at": `2000`, "deleted_at": `2000`, "guest_name": `"Guest"`, "page_id": `"pg1"`, "visibility": `"public"`,
-			"reactions.alice": `["heart"]`, "reactions.bob": `["heart"]`,
+			"reactions.alice": `["heart"]`, "reactions.bob": `["heart"]`, "note_id": `"n1"`, "anchor": `"{}"`, "resolved_at": `2000`,
 		},
 		"attachment": {
 			"task_id": `"t2"`, "comment_id": `"c0"`, "note_id": `"n1"`, "file_id": `"a0"`, "name": `"other.png"`, "mime": `"text/plain"`,

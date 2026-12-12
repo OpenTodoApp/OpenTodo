@@ -1117,6 +1117,17 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 /* Someone else's caret in a shared note (notes-presence D3): a thin line in their colour, their name just above. */
 .ProseMirror .remote-caret { position: relative; display: inline; border-inline-start: 2px solid var(--hue-solid); margin-inline: -1px; pointer-events: none; }
 .ProseMirror .remote-caret__name { position: absolute; inset-block-end: 100%; inset-inline-start: -2px; padding: 0 4px; border-radius: 3px 3px 3px 0; background: var(--hue-solid); color: var(--ot-surface); font: 500 11px/16px var(--font-sans, inherit); white-space: nowrap; user-select: none; }
+/* Comments on a note's passages (note-passage-comments D3, D4): the passage underlined in amber, its thread under the note. */
+.ProseMirror .note-comment-mark { background: var(--ot-hue-yellow-soft); border-block-end: 2px solid var(--ot-hue-yellow-solid); cursor: pointer; }
+.ProseMirror .note-comment-mark.is-active { background: color-mix(in oklab, var(--ot-hue-yellow-solid) 30%, transparent); }
+.notes-frame > .note-comment-button { position: absolute; inset-inline-end: 0; z-index: 2; }
+.note-comments { @apply mt-6 space-y-2; }
+.note-thread { @apply space-y-1.5 rounded-card border border-soft p-3; }
+.note-thread[data-active] { border-color: var(--ot-hue-yellow-solid); }
+.note-thread[data-resolved] { @apply opacity-70; }
+.note-thread__quote { @apply block w-full truncate border-s-2 ps-2 text-start text-meta text-muted; border-color: var(--ot-hue-yellow-solid); }
+.note-thread__comment { @apply grid items-center gap-x-1.5; grid-template-columns: auto auto 1fr; }
+.note-thread__body { @apply col-span-3 whitespace-pre-wrap text-body; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
 /* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
 [data-shelf] [data-note-shelved] { display: none; }
