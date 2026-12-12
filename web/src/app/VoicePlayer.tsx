@@ -3,6 +3,7 @@
 // duration come from decoding the file on the device once (MediaRecorder's WebM
 // carries no duration); a file the browser cannot decode still plays without
 // bars. Lazy chunk: the entry bundle only knows the embed.
+import { useSpeechService } from '../lib/voice/speechService'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { readString, writeString } from '../lib/deviceStorage'
 import { t } from '../lib/i18n'
@@ -68,7 +69,9 @@ const readSpeed = (): number => {
   return (SPEEDS as readonly number[]).includes(v) ? v : 1
 }
 
-export default function VoicePlayer({ src, name }: { src: string; name: string }) {
+export default function VoicePlayer({ src, name, onTranscribe }: { src: string; name: string; /** Offered in an editable note; shown when the recording can be written down (voice-notes-transcribe). */ onTranscribe?: () => void }) {
+  // Whether it can be written down comes from /me, asked once per page load and only where Transcribe may show.
+  const speech = useSpeechService(!!onTranscribe)
   const audio = useRef<HTMLAudioElement>(null)
   const [info, setInfo] = useState<Decoded | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -162,6 +165,7 @@ export default function VoicePlayer({ src, name }: { src: string; name: string }
           </div>
           <span className="shrink-0 text-meta tabular-nums text-muted" data-voice-time>{clock(pos)} / {clock(duration)}</span>
           <button type="button" className="voice-speed" onClick={cycle} aria-label={t('Playback speed {speed}×', { speed: String(speed) })} data-voice-speed>{speed}×</button>
+          {onTranscribe && (speech.connected || !!speech.own) && <IconButton icon="captions" label={t('Transcribe')} onClick={onTranscribe} data-voice-transcribe />}
         </>
       )}
     </div>

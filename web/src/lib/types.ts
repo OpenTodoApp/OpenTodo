@@ -1311,7 +1311,8 @@ export interface User {
  * account data, never an op. `avatarVersion` is 0 without a picture.
  */
 /** Whether the owner connected a speech service, and its host (settings-refresh D7). */
-export interface SpeechService { connected: boolean; host?: string }
+/** `own`: the provider of the user's own key that writes down saved recordings (voice-notes-transcribe). */
+export interface SpeechService { connected: boolean; host?: string; own?: 'openai' | 'gemini' }
 
 /** The owner's view of the speech service: never the key. */
 export interface SpeechSettings {

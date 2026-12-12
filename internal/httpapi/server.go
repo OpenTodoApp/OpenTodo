@@ -367,7 +367,8 @@ func (s *Server) wireServices() {
 	if s.set.DavPush != nil {
 		s.set.DavPush.Changes = s.dav.PushChanges
 	}
-	s.speech = &speech.Routes{STT: s.stt, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo, Allow: s.limit("speech", 30, time.Minute).allow}
+	s.speech = &speech.Routes{STT: s.stt, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo, Allow: s.limit("speech", 30, time.Minute).allow,
+		Own: s.ownTranscriber, TranscribeOwn: s.transcribeOwn}
 	s.mapRoutes = &maproutes.Routes{Maps: s.maps, Settings: s.settings, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo,
 		Allow: s.limit("maps.search", maproutes.SearchesPerMinute, time.Minute).allow}
 	if s.attachmentLimiter == nil {

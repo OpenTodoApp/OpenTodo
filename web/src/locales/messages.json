@@ -1408,6 +1408,9 @@
   "Add to focus": [
     "web/src/app/focus/FocusPicker.tsx"
   ],
+  "Add to note": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "Add to today’s focus": [
     "web/src/app/focus/focusRequest.tsx"
   ],
@@ -1437,6 +1440,9 @@
   ],
   "Add your first task": [
     "web/src/app/FirstRun.tsx"
+  ],
+  "Add your own OpenAI or Gemini key to transcribe with it.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "Add {input}": [
     "web/src/app/routines/StepCard.tsx"
@@ -3129,6 +3135,7 @@
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -12061,6 +12068,9 @@
   "No webhooks yet.": [
     "web/src/app/routines/words.tsx"
   ],
+  "No words were heard.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "No workspace is shown here.": [
     "web/src/app/AllWorkspacesEmpty.tsx"
   ],
@@ -19538,6 +19548,12 @@
   "The quick brown fox jumps over the lazy dog": [
     "web/src/app/themes/EditorSections.tsx"
   ],
+  "The recording goes to {host}, the speech service of this server.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
+  "The recording goes to {provider} with your own key.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "The recording stops at 60 minutes.": [
     "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
@@ -20172,6 +20188,9 @@
   "This browser cannot read theme links. Download the theme and import it instead.": [
     "web/src/lib/theme/files.ts"
   ],
+  "This browser cannot read this recording.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "This browser cannot receive push notifications (private windows and some browsers cannot). Reminders still appear inside the app.": [
     "web/src/lib/push.ts"
   ],
@@ -20776,6 +20795,9 @@
   ],
   "This server was restored from a backup. Sign in again; sessions started after the backup ended.": [
     "web/src/lib/restore.ts"
+  ],
+  "This server's speech service": [
+    "web/src/app/notes/TranscribeDialog.tsx"
   ],
   "This server’s speech service ({host})": [
     "web/src/app/VoiceSettings.tsx"
@@ -21422,6 +21444,13 @@
   "Tracking {text}": [
     "web/src/app/TrackingIndicator.tsx"
   ],
+  "Transcribe": [
+    "web/src/app/VoicePlayer.tsx",
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
+  "Transcribe with": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "Transfer": [
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -21452,6 +21481,7 @@
   "Try again": [
     "web/src/app/EmailScreens.tsx",
     "web/src/app/TwoFactorPanel.tsx",
+    "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Try the demo": [
@@ -23062,6 +23092,12 @@
   "Write to the requester": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
+  "Writing down part {n} of {total}…": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
+  "Writing down…": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "Writing the text of your import on this device…": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -23519,6 +23555,9 @@
   ],
   "Your zone": [
     "web/src/app/task-detail/ZoneControl.tsx"
+  ],
+  "Your {provider} key": [
+    "web/src/app/notes/TranscribeDialog.tsx"
   ],
   "Yours alone. Share its projects by email, or create a workspace for a team.": [
     "web/src/lib/settingsCopy.ts"

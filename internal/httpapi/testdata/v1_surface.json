@@ -2179,6 +2179,10 @@
       "409",
       "listed"
     ],
+    "own_key_missing": [
+      "409",
+      "listed"
+    ],
     "owner_must_transfer": [
       "409",
       "listed"

@@ -1823,14 +1823,14 @@ A [task page](#task-pages) with its map shared serves the same map without a sig
 
 ### Speech to text
 
-Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](self-hosting/speech-to-text.md), [quick add](quick-add.md)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?}` for every user.
+Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](self-hosting/speech-to-text.md), [quick add](quick-add.md)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](notes-stream.md#voice-notes) can be written down with the user's own key.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/v1/settings/stt` | owner, credential | `{url, model, keySet, locked, connected}`; the key is write-only. A value set by `OPENTODO_STT_URL`, `OPENTODO_STT_MODEL` or `OPENTODO_STT_KEY_FILE` is listed in `locked` |
 | PUT | `/api/v1/settings/stt` | owner, credential | any of `{url, model, key}` (`""` clears; a model is needed while a URL is set) → the same shape; `400 invalid_input` names a bad field; connecting or disconnecting is audited as `settings.changed` (`stt.connected`) |
 | POST | `/api/v1/settings/stt/test` | owner, credential | optional draft `{url, model, key}`: sends a built-in sample with the draft or the stored values → `{ok: true, text}` or `{ok: false, error}`; `409 stt_not_configured` without a service |
-| POST | `/api/v1/voice/transcribe` | session or `full` token | the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable` |
+| POST | `/api/v1/voice/transcribe` | session or `full` token | the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; `?via=own` writes it down with the caller's own OpenAI or Gemini key instead (only while the owner allows member keys; Gemini takes `audio/wav`), `409 own_key_missing` without one; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable` |
 
 The settings routes and the transcription are refused on a demo instance.
 
@@ -2999,6 +2999,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `channels_disabled` | 404 | the [notification channel](#notification-channels) routes while the owner has them off |
 | `maps_disabled` | 404 | the [map](#maps) routes while the owner has maps off |
 | `maps_unavailable` | 502 | the map provider did not answer |
+| `own_key_missing` | 409 | a voice note written down with `?via=own` while the caller has no own OpenAI or Gemini key in use |
 | `stt_not_configured` | 409 | dictation while no [speech-to-text](#speech-to-text) service is connected |
 | `stt_unavailable` | 502 | the speech-to-text service did not answer or refused the audio |
 | `page_invalid` | 404 | an unknown, expired or revoked [task page](#task-pages) |

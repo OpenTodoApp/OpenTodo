@@ -1075,7 +1075,7 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor figure.note-image.ProseMirror-selectednode { @apply rounded-control ring-2 ring-focus; }
 /* A recording in a note (voice-notes D3): one row, the waveform takes the room. */
 .voice-player { @apply flex min-h-11 max-w-[42rem] items-center gap-2 rounded-control bg-sunken px-1 dark:bg-raised; }
-.voice-wave { @apply flex h-8 min-w-0 max-w-64 flex-1 cursor-pointer touch-none items-center gap-px rounded-control focus-visible:outline-2 focus-visible:outline-focus; }
+.voice-wave { @apply flex h-8 min-w-0 max-w-64 flex-1 cursor-pointer touch-none items-center gap-0 rounded-control sm:gap-px focus-visible:outline-2 focus-visible:outline-focus; }
 .voice-wave__bar { @apply min-w-px flex-1 rounded-full bg-faint; }
 .voice-wave__bar--played { @apply bg-accent; }
 .voice-speed { @apply min-w-10 shrink-0 rounded-control px-1.5 py-1 text-meta tabular-nums text-muted hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:outline-focus; }

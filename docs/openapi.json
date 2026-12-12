@@ -213,6 +213,7 @@
                   "oidc_link_required",
                   "oidc_state_invalid",
                   "other_workspace",
+                  "own_key_missing",
                   "owner_must_transfer",
                   "page_invalid",
                   "page_not_encrypted",
@@ -52062,7 +52063,7 @@
     },
     "/api/v1/voice/transcribe": {
       "post": {
-        "description": "the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable`\n\nRefuses read and agent tokens.",
+        "description": "the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; `?via=own` writes it down with the caller's own OpenAI or Gemini key instead (only while the owner allows member keys; Gemini takes `audio/wav`), `409 own_key_missing` without one; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#speech-to-text"
         },
@@ -57143,7 +57144,7 @@
       "name": "Server themes"
     },
     {
-      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?}` for every user.",
+      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](https://open-todo.app/docs/notes-stream/#voice-notes) can be written down with the user's own key.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#speech-to-text"
       },

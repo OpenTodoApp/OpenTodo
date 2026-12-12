@@ -23,13 +23,15 @@ From any other screen, **New note** in the command palette opens the same field 
 
 ## Read by day
 
-Notes are grouped under **Today**, **Yesterday** and then the date, newest first, each day with its count. Long notes are cut after eight lines with **Show more**. Each note shows when it was written, its project, its labels and how many open tasks came from it. Open a note to edit it; `j` and `k` move between notes and `p` pins one. Words in the search field show the matches in order of relevance instead of by day, and the search chips narrow the Stream as they narrow the list.
+Notes are grouped under **Today**, **Yesterday** and then the date, newest first, each day with its count. Each note shows when it was written, its project, its labels and how many open tasks came from it. Open a note to edit it; `j` and `k` move between notes and `p` pins one. Words in the search field show the matches in order of relevance instead of by day, and the search chips narrow the Stream as they narrow the list.
 
 ## Voice notes
 
-**New voice note** in the [command bar](search.md) records a note out loud, from any screen. The sheet shows the time and how loud you are; **Pause** stops for a moment, **Done** (<kbd>Enter</kbd>) saves, and **Discard** (<kbd>Esc</kbd>) drops it, asking first once you have spoken for more than ten seconds. A recording stops by itself at 60 minutes.
+**New voice note** in the [command bar](search.md) records a note out loud, from any screen. The sheet shows the time and how loud you are; **Pause** stops for a moment, **Done** (<kbd>Enter</kbd>) saves, and **Discard** (<kbd>Esc</kbd>) drops it, asking first after ten seconds. A recording stops by itself at 60 minutes.
 
-With [dictation](quick-add.md#voice) turned on for this browser, the words appear under the timer as you speak. They go into the note after the recording, a new paragraph wherever you paused, and the first sentence becomes the title, so search and [Make task](notes-to-tasks.md#making-a-task-from-a-note) work on what you said.
+With [dictation](quick-add.md#voice) turned on for this browser, the words appear under the timer as you speak. They go into the note after the recording, a new paragraph wherever you paused and the first sentence becomes the title.
+
+**Transcribe** on a recording writes it down later, through the server's [speech service](self-hosting/speech-to-text.md) or [your own OpenAI or Gemini key](assistant.md#use-your-own-provider-and-key). The sheet says where the audio goes before sending; **Add to note** puts the words below the recording.
 
 The recording is kept in the note as a file, like any [attachment](attachments.md): it syncs, counts toward your space and is encrypted with an encrypted account. The note plays it in place: drag along the wave or use <kbd>←</kbd> and <kbd>→</kbd> to move by five seconds, and pick 1×, 1.5× or 2×, which the device remembers.
 
