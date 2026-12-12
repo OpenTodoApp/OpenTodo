@@ -11,7 +11,8 @@ import { setSpeechService } from '../../lib/voice/speechService'
 
 const transcribeRecording = vi.fn()
 vi.mock('../../lib/voice/transcribeFile', () => ({ transcribeRecording: (...a: unknown[]) => transcribeRecording(...a) }))
-const { default: TranscribeDialog, nameAfterWords, transcribeRoutes } = await import('./TranscribeDialog')
+const { default: TranscribeDialog, transcribeRoutes } = await import('./TranscribeDialog')
+const { nameAfterWords } = await import('../../lib/noteOps')
 
 let n = 0
 beforeEach(async () => {

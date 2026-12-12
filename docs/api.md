@@ -1823,7 +1823,7 @@ A [task page](#task-pages) with its map shared serves the same map without a sig
 
 ### Speech to text
 
-Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](self-hosting/speech-to-text.md), [quick add](quick-add.md)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](notes-stream.md#voice-notes) can be written down with the user's own key.
+Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](self-hosting/speech-to-text.md), [quick add](quick-add.md)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](voice-notes.md#the-words) can be written down with the user's own key.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |

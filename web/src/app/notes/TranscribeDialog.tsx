@@ -2,6 +2,7 @@
 // the sheet names where the audio goes and asks first, shows progress piece by
 // piece, then shows the words and adds them below the recording. Lazy chunk,
 // opened from the recording's player in an editable note.
+import { embeddedBlob } from '../../lib/embeds'
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { loadQuickAddSettings, resolveLanguages } from '../../lib/nlp'
@@ -12,9 +13,7 @@ import { transcribeRecording, type Via } from '../../lib/voice/transcribeFile'
 import { Button, Dialog, ErrorText, RadioGroup } from '../../ui'
 import { act, actionErrorMessage } from '../actionError'
 import { parentNote } from '../../lib/attachments'
-import { db } from '../../lib/db'
-import { mutate } from '../../lib/ops'
-import { titleFrom } from '../../lib/voice/liveText'
+import { nameAfterWords } from '../../lib/noteOps'
 
 const PROVIDER: Record<string, string> = { openai: 'OpenAI', gemini: 'Gemini' }
 
@@ -31,13 +30,6 @@ function destination(via: Via): string {
     : t('The recording goes to {host}, the speech service of this server.', { host: s.host ?? '' })
 }
 
-/** A voice note still called "Voice note" takes its title from the words, as live text does (D3). */
-export async function nameAfterWords(noteId: string, paragraphs: readonly string[]): Promise<void> {
-  const note = await db.notes.get(noteId)
-  const title = titleFrom(paragraphs.join(' '))
-  if (note && !note.deleted_at && note.title === t('Voice note') && title) await mutate('note', noteId, { title })
-}
-
 type Phase = { kind: 'ask' } | { kind: 'working'; done: number; total: number } | { kind: 'done'; paragraphs: string[] } | { kind: 'failed'; message: string }
 
 export default function TranscribeDialog({ src, parent, onAdd, onClose }: { src: string; /** The recording's attachment parent; a note's is named after the words. */ parent: string | null; onAdd: (paragraphs: string[]) => void; onClose: () => void }) {
@@ -52,7 +44,7 @@ export default function TranscribeDialog({ src, parent, onAdd, onClose }: { src:
     abort.current = ctl
     setPhase({ kind: 'working', done: 0, total: 0 })
     try {
-      const blob = await (await fetch(src)).blob()
+      const blob = await embeddedBlob(src)
       const language = recognitionLanguage(loadVoiceSettings(), resolveLanguages(loadQuickAddSettings(), preferredLanguages()))
       const paragraphs = await transcribeRecording(blob, { via, language, signal: ctl.signal, onProgress: (done, total) => { if (!ctl.signal.aborted) setPhase({ kind: 'working', done, total }) } })
       if (!ctl.signal.aborted) setPhase({ kind: 'done', paragraphs })

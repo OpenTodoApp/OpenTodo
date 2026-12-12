@@ -2,6 +2,9 @@
 // `editor-everywhere`). This module is loaded with React.lazy from TaskDetail and
 // ProjectNote, so ProseMirror and Yjs are a separate chunk fetched when a note is
 // first opened.
+import { canRecord } from '../lib/voice/support'
+import { recordingFile } from '../lib/voice/recorder'
+import { openVoiceNote } from './notes/voiceNote'
 import { recordNoteSelection } from '../lib/noteSelection'
 import { type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { closeHistory, undoDepth } from 'prosemirror-history'
@@ -228,6 +231,21 @@ async function embedImages(view: EditorView, taskId: string, files: File[]): Pro
   view.focus()
 }
 
+/** Record in the `/` menu (voice-notes-capture D1): the sheet records, then the file and the words heard go in at the selection, as one change. */
+function recordInto(view: { readonly current: EditorView | null }, parent: string | null, readOnly: boolean | undefined): (() => void) | undefined {
+  if (!parent || readOnly || !canRecord()) return undefined
+  return () => openVoiceNote({
+    insert: async (rec, paragraphs) => {
+      const [id] = await queueFiles(parent, [recordingFile(rec.blob, t('Voice note'))])
+      const v = view.current
+      if (!v || v.isDestroyed) return
+      const nodes = [schema.nodes.image.create({ id, alt: t('Voice note') }), ...paragraphs.map((p) => schema.nodes.paragraph.create(null, schema.text(p)))]
+      v.dispatch(insertBlocks(v.state, nodes).scrollIntoView())
+      v.focus()
+    },
+  })
+}
+
 /** A ref that always holds the latest value (read by callbacks made once). */
 function useLatest<T>(value: T): { readonly current: T } {
   const ref = useRef(value)
@@ -328,7 +346,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const coarse = useMediaQuery('(pointer: coarse)')
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
-    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
+    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
   }
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)

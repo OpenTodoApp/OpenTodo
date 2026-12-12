@@ -518,6 +518,29 @@ const shots = [
     await p.evaluate(() => localStorage.removeItem('opentodo.notes.view'))
     for (const id of p.streamNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
   } },
+  // Voice notes (voice-notes): a note holding a generated six-second recording and its words, open; removed after.
+  // The demo refuses files, so this one runs on the plain server.
+  { name: 'voice-notes', server: P, async run(p) {
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.voiceNote = await p.evaluate(async () => {
+      // A tone that rises and falls like speech, as 16-bit mono WAV at 8 kHz.
+      const rate = 8000, n = rate * 6, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf)
+      const text = (at, s) => { for (let i = 0; i < s.length; i++) v.setUint8(at + i, s.charCodeAt(i)) }
+      text(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); text(8, 'WAVE'); text(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, 'data'); v.setUint32(40, n * 2, true)
+      for (let i = 0; i < n; i++) { const t = i / rate; const env = Math.max(0, Math.sin(t * 2.3) * Math.sin(t * 7.1)) ** 0.7; v.setInt16(44 + i * 2, Math.sin(t * 2 * Math.PI * 220) * env * 26000, true) }
+      const id = (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Ask the tiler about grout' }) })).json()).id
+      const form = new FormData(); form.append('file', new File([buf], 'Voice note.wav', { type: 'audio/wav' }))
+      const file = await (await fetch(`/api/v1/notes/${id}/attachments`, { method: 'POST', body: form })).json()
+      const description = `![Voice note](attachment:${file.id})\n\nAsk the tiler about grout. Matte, not glossy, and a shade darker than the tiles.\n\nThen call the plumber about moving the sink before Thursday.`
+      await fetch(`/api/v1/notes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) })
+      return id
+    })
+    await go(p, plainBase, `/notes/${p.voiceNote}`, () => p.locator('[data-voice-wave]').first().waitFor())
+    await p.mouse.move(10, 700); await settle(p, 800)
+  }, async after(p) {
+    await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
+  } },
   // Note links (note-links): a new note, `[[` typed and the picker open on a task of the sample data; the note is removed after.
   { name: 'note-links', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())

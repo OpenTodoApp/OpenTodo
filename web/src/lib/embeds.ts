@@ -3,6 +3,7 @@
 // becomes something to show: the bytes this device holds, the app's own
 // authenticated content route, or a placeholder. An encrypted attachment is
 // decrypted on the device. Nothing is ever loaded from another address.
+import { resettable } from './moduleState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { contentUrl, fileKeyOf, isAudio, isImage, parentOf } from './attachments'
@@ -65,7 +66,7 @@ export function useEmbeddedImage(id: string, taskId: string | null | undefined):
         }
         const plain = await decryptFile(key, fileKey, envelope, mime)
         if (!live) return
-        url = URL.createObjectURL(plain)
+        url = objectUrl(plain)
         setDecrypted({ key: wanted, state: { kind: 'ready', src: url, name, mime } })
       } catch {
         if (live) setDecrypted({ key: wanted, state: { kind: 'waiting', name } })
@@ -73,7 +74,7 @@ export function useEmbeddedImage(id: string, taskId: string | null | undefined):
     })()
     return () => {
       live = false
-      if (url) URL.revokeObjectURL(url)
+      if (url) dropUrl(url)
     }
   }, [wanted, id, name, mime, blob, fileKey])
   if (row === undefined) return { kind: 'loading' }
@@ -87,6 +88,29 @@ export function useEmbeddedImage(id: string, taskId: string | null | undefined):
   return { kind: row.blob?.reason ? 'waiting' : 'uploading', name: a.name }
 }
 
+// The blob behind each object URL this module made: the page policy lets media play
+// blob: URLs but not fetch read them (voice-notes-capture).
+const blobs = new Map<string, Blob>()
+resettable('embeds.blobs', () => blobs.clear())
+function objectUrl(b: Blob): string {
+  const u = URL.createObjectURL(b)
+  blobs.set(u, b)
+  return u
+}
+function dropUrl(u: string): void {
+  blobs.delete(u)
+  URL.revokeObjectURL(u)
+}
+
+/** The bytes of an embedded file by its src: the local blob, or the server's file. */
+export async function embeddedBlob(src: string): Promise<Blob> {
+  const local = blobs.get(src)
+  if (local) return local
+  const res = await fetch(src, { credentials: 'same-origin' })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.blob()
+}
+
 /** An object URL for a local blob, revoked when it changes or the caller goes. */
 function useObjectUrl(blob: Blob | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null)
@@ -95,9 +119,9 @@ function useObjectUrl(blob: Blob | undefined): string | null {
       setUrl(null)
       return
     }
-    const u = URL.createObjectURL(blob)
+    const u = objectUrl(blob)
     setUrl(u)
-    return () => URL.revokeObjectURL(u)
+    return () => dropUrl(u)
   }, [blob])
   return url
 }

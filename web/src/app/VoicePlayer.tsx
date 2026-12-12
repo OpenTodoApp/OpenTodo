@@ -3,6 +3,7 @@
 // duration come from decoding the file on the device once (MediaRecorder's WebM
 // carries no duration); a file the browser cannot decode still plays without
 // bars. Lazy chunk: the entry bundle only knows the embed.
+import { embeddedBlob } from '../lib/embeds'
 import { useSpeechService } from '../lib/voice/speechService'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { readString, writeString } from '../lib/deviceStorage'
@@ -40,11 +41,10 @@ function decode(src: string): Promise<Decoded | null> {
     p = (async () => {
       const Ctx = (globalThis as { AudioContext?: new () => AudioContext }).AudioContext
       if (!Ctx) return null
-      const res = await fetch(src, { credentials: 'same-origin' })
-      if (!res.ok) return null
+      const data = await (await embeddedBlob(src)).arrayBuffer()
       const ctx = new Ctx()
       try {
-        const buf = await ctx.decodeAudioData(await res.arrayBuffer())
+        const buf = await ctx.decodeAudioData(data)
         return { duration: buf.duration, peaks: peaksOf(buf.getChannelData(0)) }
       } finally {
         void ctx.close().catch(() => undefined)

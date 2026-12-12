@@ -6,7 +6,7 @@ import { useHabitsEnabled } from '../lib/habitPrefs'
 import { resettable } from '../lib/moduleState'
 import { useHabitForm } from './habits/habitFormStore'
 import { useNoteComposer } from './notes/noteComposer'
-import { useVoiceNote } from './notes/voiceNote'
+import { takeRecordLaunch, useVoiceNote } from './notes/voiceNote'
 import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
 import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
@@ -158,6 +158,7 @@ const VoiceNoteDialog = lazy(() => import('./notes/VoiceNoteDialog'))
 function NoteComposerHost() {
   const composer = useNoteComposer()
   const voice = useVoiceNote()
+  useEffect(takeRecordLaunch, [])
   return <>
     {composer && <PanelBoundary><Suspense fallback={null}><NoteComposerDialog /></Suspense></PanelBoundary>}
     {voice && <PanelBoundary><Suspense fallback={null}><VoiceNoteDialog /></Suspense></PanelBoundary>}

@@ -26,6 +26,8 @@ export interface CommandEnv {
   /** Choose an image file and embed it (notes and comments of a task). */
   pickImage?: () => void
   makeSubtask?: Command
+  /** Record a voice note into this note (voice-notes-capture D1). */
+  record?: () => void
   /** Make habits from check-list lines (a project or standalone note while Habits is on; habit-notes D5). */
   makeHabits?: Command
   notify: (message: string) => void
@@ -130,6 +132,7 @@ export function editorCommands(): EditorCommand[] {
       },
     },
     { id: 'image', label: t('Image'), icon: 'image', keywords: 'picture photo screenshot', available: (_v, env) => !!env.pickImage, run: (_v, env) => env.pickImage?.() },
+    { id: 'record', label: t('Recording'), icon: 'mic', keywords: 'voice audio record speak memo', available: (_v, env) => !!env.record, run: (_v, env) => env.record?.() },
     { id: 'date', label: t('Date'), icon: 'calendar-days', keywords: 'today', run: insertDate },
     {
       id: 'mention', label: t('Mention'), icon: 'at-sign', keywords: 'member person', available: (_v, env) => env.members,

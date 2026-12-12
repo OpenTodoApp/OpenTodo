@@ -20,7 +20,7 @@ beforeEach(() => {
   localStorage.clear()
   resetModuleState()
   vi.stubGlobal('AudioContext', FakeContext)
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })))
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: async () => new Blob([new ArrayBuffer(8)]) })))
 })
 afterEach(() => {
   document.body.innerHTML = ''

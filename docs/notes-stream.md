@@ -3,7 +3,7 @@ title: Write in the Stream
 summary: Jot a note in a second from the Stream, read your notes by the day you wrote them, and turn a thought into a task without losing it.
 audience: user
 section: Guides
-specs: [notes-page, standalone-notes, rich-text-editing, voice-notes]
+specs: [notes-page, standalone-notes, rich-text-editing]
 screens: []
 order: 15
 ---
@@ -27,13 +27,7 @@ Notes are grouped under **Today**, **Yesterday** and then the date, newest first
 
 ## Voice notes
 
-**New voice note** in the [command bar](search.md) records a note out loud, from any screen. The sheet shows the time and how loud you are; **Pause** stops for a moment, **Done** (<kbd>Enter</kbd>) saves, and **Discard** (<kbd>Esc</kbd>) drops it, asking first after ten seconds. A recording stops by itself at 60 minutes.
-
-With [dictation](quick-add.md#voice) turned on for this browser, the words appear under the timer as you speak. They go into the note after the recording, a new paragraph wherever you paused and the first sentence becomes the title.
-
-**Transcribe** on a recording writes it down later, through the server's [speech service](self-hosting/speech-to-text.md) or [your own OpenAI or Gemini key](assistant.md#use-your-own-provider-and-key). The sheet says where the audio goes before sending; **Add to note** puts the words below the recording.
-
-The recording is kept in the note as a file, like any [attachment](attachments.md): it syncs, counts toward your space and is encrypted with an encrypted account. The note plays it in place: drag along the wave or use <kbd>←</kbd> and <kbd>→</kbd> to move by five seconds, and pick 1×, 1.5× or 2×, which the device remembers.
+**New voice note** beside **Save** records a [voice note](voice-notes.md): the recording, and the words when your browser writes them down.
 
 ## From a note to a task
 

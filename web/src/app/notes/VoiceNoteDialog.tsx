@@ -12,7 +12,7 @@ import { preferredLanguages } from '../../lib/i18n'
 import { createParagraphs, titleFrom } from '../../lib/voice/liveText'
 import { startLongRecognition } from '../../lib/voice/ramble'
 import type { RecognitionSession } from '../../lib/voice/recognition'
-import { MAX_RECORDING_MS, startRecorder, type RecorderError, type RecorderHandle, type VoiceRecording } from '../../lib/voice/recorder'
+import { MAX_RECORDING_MS, recordingFile, startRecorder, type RecorderError, type RecorderHandle, type VoiceRecording } from '../../lib/voice/recorder'
 import { loadVoiceSettings, recognitionLanguage, recognitionTag } from '../../lib/voice/settings'
 import { isSupported } from '../../lib/voice/support'
 import { Button, Dialog } from '../../ui'
@@ -20,19 +20,17 @@ import { composing } from '../../lib/composeKey'
 import { reportActionError } from '../actionError'
 import { showBulkToast } from '../bulk/toastStore'
 import { clock } from '../VoicePlayer'
-import { closeVoiceNote } from './voiceNote'
+import { closeVoiceNote, voiceTarget } from './voiceNote'
+import { clearDraft, keepPiece, readDraft, type VoiceDraft } from '../../lib/voice/draft'
+import { formatInstant } from '../../lib/dates'
 
 /** Past this, Discard asks first. */
 const ASK_AFTER_MS = 10_000
 
-const EXT: Record<string, string> = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a' }
-
 /** Writes the note, its recording and the words heard (live-text) in one batch (D2); resolves to the note's id. */
 export async function saveVoiceNote(rec: VoiceRecording, paragraphs: readonly string[] = []): Promise<string> {
   const note = await planNote({ title: titleFrom(paragraphs.join(' ')) || t('Voice note') })
-  const type = rec.blob.type || 'audio/webm'
-  const file = new File([rec.blob], `${t('Voice note')}.${EXT[type] ?? 'webm'}`, { type })
-  const planned = await planFiles(noteParent(note.entityId), [file])
+  const planned = await planFiles(noteParent(note.entityId), [recordingFile(rec.blob, t('Voice note'))])
   note.patch.description = [`![${t('Voice note')}](attachment:${planned[0].blob.id})`, ...paragraphs].join('\n\n')
   await commitFiles(planned, [note], mutateMany)
   return note.entityId
@@ -55,8 +53,17 @@ const ERRORS: Record<RecorderError, () => string> = {
   unavailable: () => t('This browser cannot record here.'),
 }
 
+/** Saves a recovered recording as a voice note (capture D3) and says so. */
+async function saveRecovered(d: VoiceDraft): Promise<void> {
+  const id = await saveVoiceNote({ blob: d.blob, ms: d.ms })
+  await clearDraft()
+  showBulkToast(t('Voice note saved'), null, { action: { label: t('Open'), run: () => navigate({ view: 'notes', id }) } })
+}
+
 export default function VoiceNoteDialog() {
+  const target = useRef(voiceTarget())
   const handle = useRef<RecorderHandle | null>(null)
+  const [recovered, setRecovered] = useState<VoiceDraft | null>(null)
   const [state, setState] = useState<'starting' | 'recording' | 'paused' | 'saving'>('starting')
   const [error, setError] = useState<string | null>(null)
   const [asking, setAsking] = useState(false)
@@ -102,9 +109,18 @@ export default function VoiceNoteDialog() {
       const rec = kept.current ?? (await h!.stop())
       kept.current = rec
       await quiet(true)
-      if (!rec) { closeVoiceNote(); return }
+      if (!rec) { void clearDraft(); closeVoiceNote(); return }
+      const insert = target.current?.insert
+      if (insert) {
+        await insert(rec, para.current.paragraphs())
+        kept.current = null
+        void clearDraft()
+        closeVoiceNote()
+        return
+      }
       const id = await saveVoiceNote(rec, para.current.paragraphs())
       kept.current = null
+      void clearDraft()
       closeVoiceNote()
       showBulkToast(t('Voice note saved'), null, { action: { label: t('Open'), run: () => navigate({ view: 'notes', id }) } })
     } catch (err) {
@@ -117,30 +133,61 @@ export default function VoiceNoteDialog() {
   const finishRef = useRef(finish)
   finishRef.current = finish
 
-  useEffect(() => {
+  // Each second's piece is kept on the device until Done or Discard (capture D3).
+  const begin = () => {
+    const at = Date.now()
     const h = startRecorder({
       onStart: () => { setState('recording'); listen() },
       onError: (e) => setError(ERRORS[e]()),
       onAutoStop: () => void finishRef.current(),
+      onPiece: (piece, type, recorded) => { void keepPiece(piece, type, recorded, at) },
     })
     handle.current = h
+  }
+  const beginRef = useRef(begin)
+  beginRef.current = begin
+
+  useEffect(() => {
+    let live = true
+    // A recording the app lost (closed tab, crash) is offered before a new one starts.
+    void readDraft().then((d) => {
+      if (!live) return
+      if (d) setRecovered(d)
+      else beginRef.current()
+    })
     // Ten times a second: enough for the timer and the meter, and idle while paused.
     const timer = setInterval(() => {
-      if (h.state() !== 'recording') return
+      const h = handle.current
+      if (h?.state() !== 'recording') return
       setMs(h.elapsed())
       setLevel(h.level())
     }, 100)
     return () => {
+      live = false
       clearInterval(timer)
       void quiet(false)
-      if (h.state() !== 'stopped') h.cancel()
+      const h = handle.current
+      if (h && h.state() !== 'stopped') h.cancel()
     }
   }, [])
+
+  const settle = async (save: boolean) => {
+    const d = recovered
+    setRecovered(null)
+    try {
+      if (save && d) await saveRecovered(d)
+      else await clearDraft()
+    } catch (err) {
+      reportActionError(err)
+    }
+    begin()
+  }
 
   const discard = () => {
     void quiet(false)
     handle.current?.cancel()
     kept.current = null
+    if (!recovered) void clearDraft()
     closeVoiceNote()
   }
   const escape = () => {
@@ -155,7 +202,7 @@ export default function VoiceNoteDialog() {
 
   const recording = state === 'recording' || state === 'paused'
   return (
-    <Dialog title={t('New voice note')} onClose={escape} onEscape={escape} dismissable={false} size="sm" placement="sheet" testId="voice-note-dialog">
+    <Dialog title={target.current?.insert ? t('Record') : t('New voice note')} onClose={escape} onEscape={escape} dismissable={false} size="sm" placement="sheet" testId="voice-note-dialog">
       <div className="flex flex-col items-center gap-4 py-2" data-voice-state={state}
         onKeyDown={(e) => {
           if (composing(e) || e.key !== 'Enter' || !recording || asking) return
@@ -163,6 +210,16 @@ export default function VoiceNoteDialog() {
           e.preventDefault()
           void finish()
         }}>
+        {recovered && (
+          <div className="flex flex-col items-center gap-3 text-center" data-voice-recovered>
+            <p className="text-body">{t('A recording from {time} was not saved ({length}).', { time: formatInstant(recovered.at, 'datetime'), length: clock(recovered.ms / 1000) })}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="ghost" onClick={() => void settle(false)} data-voice-recovered-discard>{t('Discard it')}</Button>
+              <Button variant="primary" onClick={() => void settle(true)} data-autofocus data-voice-recovered-save>{t('Save it')}</Button>
+            </div>
+          </div>
+        )}
+        {!recovered && <>
         <p className="text-display font-semibold tabular-nums text-strong" role="timer" aria-live="off" data-voice-timer>{clock(ms / 1000)}</p>
         <div className="voice-meter" aria-hidden data-voice-meter>
           <span className="voice-meter__level" style={{ transform: `scaleX(${state === 'recording' ? Math.max(0.02, level) : 0.02})` }} />
@@ -196,6 +253,7 @@ export default function VoiceNoteDialog() {
             )}
           </div>
         )}
+        </>}
       </div>
     </Dialog>
   )

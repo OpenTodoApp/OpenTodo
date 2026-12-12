@@ -537,6 +537,9 @@
   "A read-only page anyone with the link can open": [
     "web/src/app/notes/NoteRow.tsx"
   ],
+  "A recording from {time} was not saved ({length}).": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "A repository or project was not found.": [
     "web/src/app/IssuesPanel.tsx"
   ],
@@ -5540,6 +5543,9 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/ui/patterns/SaveBar.tsx"
+  ],
+  "Discard it": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Discard this recording?": [
     "web/src/app/notes/VoiceNoteDialog.tsx"
@@ -11382,6 +11388,7 @@
     "web/src/app/FilterView.tsx"
   ],
   "New voice note": [
+    "web/src/app/notes/NotesStream.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/registry.ts"
   ],
@@ -13028,6 +13035,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "On the Notes page: pin or unpin the focused note, or the ticked notes": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On the Notes page: record a voice note": [
     "web/src/lib/shortcuts.ts"
   ],
   "On the Notes page: shelve or unshelve the focused note, or the ticked notes": [
@@ -15125,9 +15135,15 @@
   "Reconnect {name}": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
+  "Record": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "Record client addresses (IP)": [
     "web/src/app/AuditPanel.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Recording": [
+    "web/src/app/editorCommands.ts"
   ],
   "Recovery code": [
     "web/src/app/AuthScreen.tsx"
@@ -16326,6 +16342,9 @@
   ],
   "Save for reuse": [
     "web/src/app/locations/LocationEditor.tsx"
+  ],
+  "Save it": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Save my key": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -22520,7 +22539,9 @@
     "web/src/lib/voice/controller.ts"
   ],
   "Voice note": [
+    "web/src/app/NotesEditor.tsx",
     "web/src/app/VoicePlayer.tsx",
+    "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Voice note saved": [
@@ -23582,6 +23603,9 @@
   ],
   "a Markdown vault": [
     "web/src/lib/history.ts"
+  ],
+  "a browser that can record": [
+    "web/src/lib/shortcuts.ts"
   ],
   "a calendar app (CalDAV)": [
     "web/src/lib/history.ts"

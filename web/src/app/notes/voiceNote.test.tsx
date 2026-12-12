@@ -11,8 +11,9 @@ import { Markdown } from '../Markdown'
 import { act } from 'react'
 import { FakeRecognition } from '../../lib/voice/fakeRecognition'
 import { saveVoiceSettings } from '../../lib/voice/settings'
+import { clearDraft, keepPiece, readDraft } from '../../lib/voice/draft'
 import VoiceNoteDialog, { saveVoiceNote } from './VoiceNoteDialog'
-import { openVoiceNote, useVoiceNote } from './voiceNote'
+import { closeVoiceNote, openVoiceNote, takeRecordLaunch, useVoiceNote, voiceTarget } from './voiceNote'
 
 let n = 0
 let track: { stopped: boolean; stop(): void }
@@ -41,6 +42,7 @@ beforeEach(async () => {
   useDatabase(`voice-note-${n++}`)
   resetDeviceId()
   await setMeta('userId', 'me')
+  await clearDraft()
 })
 afterEach(() => {
   document.body.innerHTML = ''
@@ -127,5 +129,55 @@ describe('New voice note', () => {
     await render(<Host />)
     await waitFor(() => document.querySelector('[data-voice-state]')?.getAttribute('data-voice-state') === 'recording', 'recording')
     expect(FakeRecognition.instances).toHaveLength(0)
+  })
+
+  it('keeps the recording on the device until Done, then forgets it (capture D3)', async () => {
+    stubMicrophone()
+    openVoiceNote()
+    await render(<Host />)
+    await waitFor(() => document.querySelector('[data-voice-state]')?.getAttribute('data-voice-state') === 'recording', 'recording')
+    await click(document.querySelector('[data-voice-done]')!)
+    await waitFor(async () => (await db.notes.count()) === 1, 'the note')
+    await waitFor(async () => (await readDraft()) === null, 'the draft cleared')
+  })
+
+  it('offers an interrupted recording before a new one starts (capture D3)', async () => {
+    stubMicrophone()
+    await keepPiece(new Blob(['opus-1']), 'audio/webm;codecs=opus', 1000, Date.UTC(2026, 11, 12, 9, 30))
+    await keepPiece(new Blob(['opus-2']), 'audio/webm;codecs=opus', 2000, Date.UTC(2026, 11, 12, 9, 30))
+    const d = await readDraft()
+    expect(d?.ms).toBe(2000)
+    expect(d?.blob.type).toBe('audio/webm')
+    expect(d?.blob.size).toBe(12)
+    openVoiceNote()
+    await render(<Host />)
+    await waitFor(() => !!document.querySelector('[data-voice-recovered]'), 'the offer')
+    expect(document.querySelector('[data-voice-timer]')).toBeNull()
+    await click(document.querySelector('[data-voice-recovered-save]')!)
+    await waitFor(async () => (await db.notes.count()) === 1, 'the recovered note')
+    await waitFor(() => document.querySelector('[data-voice-state]')?.getAttribute('data-voice-state') === 'recording', 'a new recording')
+    expect(await db.attachments.count()).toBe(1)
+  })
+
+  it('Record in a note hands the recording to the note instead of a new one (capture D1)', async () => {
+    stubMicrophone()
+    const insert = vi.fn(() => Promise.resolve())
+    openVoiceNote({ insert })
+    await render(<Host />)
+    expect(document.querySelector('[data-testid="voice-note-dialog"] h2')?.textContent).toBe('Record')
+    await waitFor(() => document.querySelector('[data-voice-state]')?.getAttribute('data-voice-state') === 'recording', 'recording')
+    await click(document.querySelector('[data-voice-done]')!)
+    await waitFor(() => insert.mock.calls.length === 1, 'inserted')
+    expect(await db.notes.count()).toBe(0)
+  })
+
+  it('opens from the installed app\'s shortcut and drops the parameter (capture D4)', () => {
+    const replaceState = vi.fn()
+    takeRecordLaunch({ search: '?record=1&x=2', pathname: '/notes', hash: '' }, { replaceState, state: null })
+    expect(replaceState).toHaveBeenCalledWith(null, '', '/notes?x=2')
+    expect(voiceTarget()).toEqual({})
+    closeVoiceNote()
+    takeRecordLaunch({ search: '', pathname: '/', hash: '' }, { replaceState, state: null })
+    expect(voiceTarget()).toBeNull()
   })
 })

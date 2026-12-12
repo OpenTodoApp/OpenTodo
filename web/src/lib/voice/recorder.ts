@@ -18,6 +18,14 @@ export interface VoiceRecording {
   ms: number
 }
 
+const EXT: Record<string, string> = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a' }
+
+/** A recording as the file a note keeps, named `name` with its type's extension. */
+export function recordingFile(blob: Blob, name: string): File {
+  const type = blob.type || 'audio/webm'
+  return new File([blob], `${name}.${EXT[type] ?? 'webm'}`, { type })
+}
+
 export interface RecorderHandle {
   state(): RecorderState
   /** Recorded time so far, without pauses. */
@@ -50,7 +58,7 @@ type Win = {
  * recording reaches its longest length; the caller then calls `stop()`.
  */
 export function startRecorder(
-  opts: { onError: (e: RecorderError) => void; onAutoStop?: () => void; onStart?: () => void },
+  opts: { onError: (e: RecorderError) => void; onAutoStop?: () => void; onStart?: () => void; /** Each second's piece as it arrives, with the time recorded so far (voice-notes-capture D3). */ onPiece?: (piece: Blob, type: string, ms: number) => void },
   win: unknown = globalThis,
   now: () => number = () => performance.now(),
 ): RecorderHandle {
@@ -103,7 +111,11 @@ export function startRecorder(
       type = recordingType(Ctor)
       const rec = new Ctor(s, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: BITS_PER_SECOND } as { mimeType?: string }) as PausableRecorder
       recorder = rec
-      rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
+      rec.ondataavailable = (e) => {
+        if (!e.data.size) return
+        chunks.push(e.data)
+        opts.onPiece?.(e.data, rec.mimeType || type, elapsed())
+      }
       rec.onstop = () => {
         release()
         const ms = ran
