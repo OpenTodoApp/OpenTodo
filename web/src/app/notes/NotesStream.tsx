@@ -134,10 +134,14 @@ export interface StreamEntryProps {
   onOpen: () => void
   menu?: ReactNode
   onPin?: () => void
+  /** Make task (note-tasks): absent for a viewer. */
+  onMakeTask?: () => void
+  /** The open tasks made from the note (note-tasks D4). */
+  tasks?: number
 }
 
 /** One entry: the note's text, then one meta line; the whole entry opens the note. */
-export function StreamEntry({ entry, project, labels, pinned, current, onOpen, menu, onPin }: StreamEntryProps) {
+export function StreamEntry({ entry, project, labels, pinned, current, onOpen, menu, onPin, onMakeTask, tasks = 0 }: StreamEntryProps) {
   const dt = useDateTimeFormat()
   const body = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(false)
@@ -178,11 +182,13 @@ export function StreamEntry({ entry, project, labels, pinned, current, onOpen, m
             <time className="shrink-0 tabular-nums" dateTime={at ? new Date(at).toISOString() : undefined}>{at ? dt.formatInstant(at, 'time') : ''}</time>
             {pinned && <Icon name="pin" size="xs" className="shrink-0 text-accent" label={t('Pinned')} />}
             {project && <span className="inline-flex min-w-0 items-center gap-1"><ProjectMark project={project} size="xs" /><span className="user-text truncate">{project.name}</span></span>}
+            {tasks > 0 && <span className="shrink-0" data-stream-tasks>{t('{n, plural, one {# task} other {# tasks}}', { n: tasks })}</span>}
             {labels.length > 0 && <span className="min-w-0 shrink overflow-hidden"><LabelChips labels={labels} /></span>}
           </span>
           <span className="hover-reveal pointer-events-auto flex shrink-0 items-center gap-0.5">
             {/* On touch the long press and the menu hold Pin: one button, not two, on every entry. */}
             {onPin && <IconButton size="sm" icon={pinned ? 'pin-off' : 'pin'} label={pinned ? t('Unpin') : t('Pin')} shortcut={keysOf('notes.pin')} onClick={onPin} className="[@media(hover:none)]:hidden" data-stream-pin />}
+            {onMakeTask && <IconButton size="sm" icon="circle-check-big" label={t('Make task')} shortcut={keysOf('notes.make-task')} onClick={onMakeTask} className="[@media(hover:none)]:hidden" data-stream-make-task />}
             {menu}
           </span>
         </div>

@@ -29,8 +29,9 @@ import { PanelResizeHandle } from '../sidePanel'
 import { ProjectPickerField } from '../ProjectPickerField'
 import { navigate } from '../router'
 import { isFavourite, setFavourite } from '../../lib/favourites'
-import { deleteNote, turnNoteIntoTask } from './noteActions'
+import { deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu } from './NoteRow'
+import { NoteTasks } from './NoteTasks'
 import { openConnections, useConnected } from '../signals'
 import { useRules } from '../../lib/rules/store'
 import { useOnline } from '../../lib/online'
@@ -183,6 +184,7 @@ export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) 
         <LabelsField note={note} readOnly={readOnly} labels={labels} />
       </div>
       <LinkedRefs kind="note" id={note.id} />
+      <NoteTasks noteId={note.id} readOnly={readOnly} />
     </div>
   )
 }
@@ -229,6 +231,7 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
     )}
     <NoteMenu onAttach={me ? (kind) => requestAttach(noteParent(note.id), kind) : undefined} template={!!note.template} onTemplate={editable ? () => act(mutate('note', note.id, { template: !note.template })) : undefined} pinned={pinned} onPin={() => act(setFavourite('note', note.id, !pinned))} routines={routines} onRunRoutine={run} offline={!online}
       onConnections={connected ? () => openConnections('note', note.id) : undefined}
+      onMakeTask={editable ? () => void makeTask(note.id) : undefined}
       onTurnIntoTask={editable ? () => void turnNoteIntoTask(note.id).then((id) => { if (id) toList() }) : undefined}
       onPublish={canPublish ? () => setPageDialog(true) : undefined} published={!!page}
       onDelete={editable ? () => { toList(); void deleteNote(note.id) } : undefined} />

@@ -36,6 +36,8 @@ To forget the origin, remove the **Origin** chip in the task panel; the descript
 
 A task can also come from a note in [Obsidian](https://obsidian.md) (sent with the [OpenTodo plugin for Obsidian](obsidian.md), or written by an [AI agent](mcp.md) or the [API](api.md#task-fields)). Its chip shows a note icon and the note's name, its tooltip reads **Open in Obsidian:** followed by the vault and the note's path, and `origin: obsidian` lists these tasks in a filter. Activating the chip opens the note in Obsidian: the browser first asks whether to open the app, and nothing happens when Obsidian is not installed. Only a link that opens a note is followed; any other Obsidian link (a new note, a search, a plugin's own command) is never opened. The Android and iPhone apps hand the link to Obsidian the same way; an older version of the app shows the chip with **Copy link** in its menu instead, and there the task panel's **Origin** copies the link.
 
+A task made from one of your own notes with [Make task](notes-to-tasks.md#making-a-task-from-a-note) shows a note icon and the note's title; activating the chip opens the note, and `origin: note` lists these tasks.
+
 ## Share sheet (installed app)
 
 The web app manifest declares a [Web Share Target](https://developer.mozilla.org/docs/Web/Manifest/share_target) (`POST /share` with `title`, `text`, `url` and `files`), so the app is offered for links, text, images and documents. The browser adds OpenTodo to the share menu once the app is **installed**:

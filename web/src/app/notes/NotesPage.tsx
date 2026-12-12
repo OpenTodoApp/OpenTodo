@@ -24,6 +24,7 @@ import { useLabels, useMembershipMap, useProjects, useUserPrefsRow } from '../..
 import { useLinkedTargets, useLinkIndex } from '../../lib/noteLinks'
 import { useLiveTasks, NO_TASKS } from '../../lib/liveTasks'
 import { homeGroups, NO_NOTE_FILTERS, NOTES_PAGE, NoteIndex, noteEntries, sameEntries, type NoteEntry, type NoteFilters } from '../../lib/noteList'
+import { openTasksByNote } from '../../lib/noteOrigins'
 import { filterByTokens, listedByKind, parseStoredTokens, replaceTyping, tokensFromFilters, typingOf, type NoteToken, type TokenWorld } from '../../lib/noteQuery'
 import { createNote } from '../../lib/noteOps'
 import { NOTE_SORTS, pickNoteSort, readNoteSort, sortNotes, writeNoteSort, type NoteSort, type NoteSortBy } from '../../lib/noteSort'
@@ -48,7 +49,7 @@ import { focusBodyOnOpen, focusTitleOnOpen, NotePage, NotePanel } from './NoteEd
 // A daily note (daily-notes): its own chunk, loaded when one is opened.
 const DailyNotePanel = lazy(() => import('./DailyNote').then((m) => ({ default: m.DailyNotePanel })))
 const DailyNotePage = lazy(() => import('./DailyNote').then((m) => ({ default: m.DailyNotePage })))
-import { createNoteWithUndo, deleteNote, turnNoteIntoTask } from './noteActions'
+import { createNoteWithUndo, deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu, NoteRow } from './NoteRow'
 import { StreamComposer, StreamView, StreamEntry } from './NotesStream'
 import { TemplatePicker } from './TemplatePicker'
@@ -288,6 +289,17 @@ export function NotesHeader({ count, desktop, onNew, onFromTemplate, templateAnc
   )
 }
 
+/**
+ * The Stream keeps one field under the header, its composer (notes-stream D2): the
+ * search row shows on request, or while it holds words or chips.
+ */
+function useStreamSearch(search: RefObject<HTMLInputElement | null>) {
+  const [searchShown, setSearchShown] = useState(false)
+  const composer = useRef<HTMLTextAreaElement>(null)
+  const openSearch = () => { setSearchShown(true); requestAnimationFrame(() => search.current?.focus()) }
+  return { searchShown, setSearchShown, openSearch, composer }
+}
+
 /** Under the List: the sentence when no note matches, and Show more with the count. */
 function NotesListFoot({ none, more, shown, total, onMore }: { none: boolean; more: boolean; shown: number; total: number; onMore: () => void }) {
   return (
@@ -307,6 +319,7 @@ function NotesListFoot({ none, more, shown, total, onMore }: { none: boolean; mo
 function NoteRowMenu({ entry, pinned, editable, onPin }: { entry: NoteEntry; pinned: boolean; editable: boolean; onPin: (noteId: string) => void }) {
   return <NoteMenu pinned={pinned} onPin={() => onPin(entry.id)} pinKey={keysOf('notes.pin')}
     template={!!entry.template} onTemplate={editable ? () => act(mutate('note', entry.id, { template: !entry.template })) : undefined}
+    onMakeTask={editable ? () => void makeTask(entry.id) : undefined} makeTaskKey={keysOf('notes.make-task')}
     onTurnIntoTask={editable ? () => void turnNoteIntoTask(entry.id) : undefined} onDelete={editable ? () => void deleteNote(entry.id) : undefined} />
 }
 
@@ -329,11 +342,11 @@ function NotesListRow({ entry, snippet, cursored, openId, pinned, editable, proj
 }
 
 /** One note in the Stream, with the row menu of the List (notes-stream D3). */
-function NotesStreamEntry({ entry, openId, pinned, editable, projectById, labelById, onPin }: {
+function NotesStreamEntry({ entry, openId, pinned, editable, projectById, labelById, onPin, tasks }: {
   entry: NoteEntry; openId?: string; pinned: boolean; editable: boolean
-  projectById: Map<string, Project>; labelById: Map<string, Label>; onPin: (noteId: string) => void
+  projectById: Map<string, Project>; labelById: Map<string, Label>; onPin: (noteId: string) => void; tasks: number
 }) {
-  return <StreamEntry entry={entry} current={entry.id === openId} pinned={pinned}
+  return <StreamEntry entry={entry} current={entry.id === openId} pinned={pinned} tasks={tasks} onMakeTask={editable ? () => void makeTask(entry.id) : undefined}
     project={entry.projectId ? projectById.get(entry.projectId) : undefined}
     labels={entry.labels.map((l) => labelById.get(l)).filter((l): l is Label => !!l && !l.deleted_at)}
     onOpen={() => openNote(entry)} onPin={() => onPin(entry.id)}
@@ -362,10 +375,8 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const [sort, pickSort] = useNoteSort()
   // The list cursor while the search field holds words: an index over the rows, New note first; null is the default (D3).
   const [cursor, setCursor] = useState<number | null>(null)
-  // The Stream keeps one field under the header, its composer (notes-stream D2): the search row shows on request, or while it holds words or chips.
-  const [searchShown, setSearchShown] = useState(false)
   const search = useRef<HTMLInputElement>(null)
-  const composer = useRef<HTMLTextAreaElement>(null)
+  const { searchShown, setSearchShown, openSearch, composer } = useStreamSearch(search)
   const list = useRef<HTMLUListElement>(null)
   const index = useRef<NoteIndex | null>(null)
 
@@ -376,6 +387,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const phonePage = (!!id || !!day) && !docks
   useDockedNote(id && docks ? id : null, day && docks ? day : null)
 
+  const noteTasks = useMemo(() => openTasksByNote(tasks), [tasks]) // the Stream's task count (note-tasks D4)
   const entries = useStableEntries(useMemo(() => noteEntries(tasks, projects, notes), [tasks, projects, notes]))
   const world = useMemo<TokenWorld>(() => ({ projects, labels, notes }), [projects, labels, notes])
   const pinnedIds = useMemo(() => pinnedNoteIds(prefs?.favourites), [prefs?.favourites])
@@ -470,7 +482,6 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     else newNote()
   })
 
-  const openSearch = () => { setSearchShown(true); requestAnimationFrame(() => search.current?.focus()) }
   useShortcutScope('view', {
     // In the Stream, New note is the composer (notes-stream D2).
     'notes.new': () => (streamMode ? composer.current?.focus() : newNote()),
@@ -485,6 +496,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const labelById = new Map(labels.map((l) => [l.id, l]))
   const now = Date.now()
+  const mayEdit = (noteId: string) => entries.some((x) => x.source === 'note' && x.id === noteId && canEditTasks(roleOf(x.projectId, memberships)))
   const rowsOf = () => [...(list.current?.querySelectorAll<HTMLButtonElement>('[data-note-open]') ?? [])]
   const focusRow = (i: number) => rowsOf()[i]?.focus()
   const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
@@ -497,6 +509,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); all[at].click(); return }
     const rowKey = all[at].closest('[data-note-key]')?.getAttribute('data-note-key') ?? ''
     if (e.key === 'p' && rowKey.startsWith('note:')) { e.preventDefault(); e.stopPropagation(); togglePin(rowKey.slice(5)); return }
+    if (e.key === 't' && rowKey.startsWith('note:') && mayEdit(rowKey.slice(5))) { e.preventDefault(); e.stopPropagation(); void makeTask(rowKey.slice(5)); return }
     const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0
     if (!step) return
     e.preventDefault()
@@ -568,7 +581,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
           pending={pending} empty={listed.length === 0 && !typed && tokens.length === 0}
           rows={typed ? shown.map((r) => r.entry) : null} entries={kept} limit={limit} onMore={() => setLimit((n) => n + NOTES_PAGE)}
           list={list} onListKey={onListKey} renderEntry={(entry) => <NotesStreamEntry key={entry.key} entry={entry} openId={id} pinned={pinnedIds.includes(entry.id)}
-            editable={canEditTasks(roleOf(entry.projectId, memberships))} projectById={projectById} labelById={labelById} onPin={togglePin} />} />
+            editable={canEditTasks(roleOf(entry.projectId, memberships))} projectById={projectById} labelById={labelById} onPin={togglePin} tasks={noteTasks.get(entry.id) ?? 0} />} />
       ) : listed.length === 0 && !typed && tokens.length === 0 ? <NotesEmpty onNew={newNote} /> : graphMode ? (
         <Suspense fallback={<div className="notes-graph" data-notes-graph />}>
           <NotesGraph entries={entries} topic={topic} topicKey={JSON.stringify(tokens)} matches={matches} openId={id} handle={graph} />

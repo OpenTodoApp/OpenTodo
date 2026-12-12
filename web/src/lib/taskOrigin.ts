@@ -204,6 +204,8 @@ export function originLabel(origin: Origin): string {
   if (origin.kind === 'obsidian') return origin.title || obsidianNoteName(origin.id ?? '')
   // A request form reads as its name (desk-forms D5).
   if (origin.kind === 'form' && origin.title) return origin.title
+  // A note of this app reads as its title, never its id (note-tasks D2).
+  if (origin.kind === 'note') return origin.title || 'Note'
   if (origin.kind === 'email') return origin.url && origin.provider ? origin.provider.charAt(0).toUpperCase() + origin.provider.slice(1) : ''
   if (origin.id) return origin.id
   // A link into another app reads as its app's scheme, "Zotero" (app-links D5).
@@ -256,7 +258,7 @@ export function obsidianPlace(origin: Origin): { vault: string; path: string } |
 
 /** The icon for an origin's kind, from the app's icon set. */
 export function originIcon(origin: Origin): 'link' | 'at-sign' | 'download' | 'notebook-pen' {
-  if (origin.kind === 'obsidian') return 'notebook-pen'
+  if (origin.kind === 'obsidian' || origin.kind === 'note') return 'notebook-pen'
   return origin.kind === 'email' ? 'at-sign' : origin.kind === 'import' ? 'download' : 'link'
 }
 

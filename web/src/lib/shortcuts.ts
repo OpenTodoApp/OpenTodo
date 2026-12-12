@@ -392,6 +392,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'notes.day-prev', keys: ['['], description: 'In a daily note: the previous day', section: 'notes', scope: 'view', views: ['notes'], overrides: ['global.sidebar'] },
   { id: 'notes.day-next', keys: [']'], description: 'In a daily note: the next day', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'notes.from-template', keys: ['Shift+Q'], description: 'On the Notes page: start a new note from a template', section: 'notes', scope: 'view', views: ['notes'], overrides: ['list.quick-add-bar'] },
+  { id: 'notes.make-task', keys: ['t'], description: 'On the Notes page: make a task from the focused note, which stays', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused note you may edit' },
   { id: 'notes.pin', keys: ['p'], description: 'On the Notes page: pin or unpin the focused note, or the ticked notes', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused note' },
   // notes-bulk-actions D2, D3: the task lists' ticking keys on standalone notes, handled by the list itself; `m` moves the ticked notes.
   { id: 'notes.tick', keys: ['x', 'Space'], description: 'On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)', section: 'notes', scope: 'view', views: ['notes'], local: true, when: 'focused standalone note' },

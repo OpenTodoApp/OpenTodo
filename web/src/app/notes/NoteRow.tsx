@@ -109,8 +109,10 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
  * personal, so a viewer of a shared project has it too), then Turn into task and
  * Delete for a note the user may change.
  */
-export function NoteMenu({ onAttach, pinned, onPin, onConnections, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, pinKey, label = t('Note actions') }: {
+export function NoteMenu({ onAttach, pinned, onPin, onConnections, onMakeTask, makeTaskKey, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, pinKey, label = t('Note actions') }: {
   pinned: boolean; onPin: () => void; onTurnIntoTask?: () => void; onDelete?: () => void
+  /** Make task (note-tasks): a task from the note, which stays; absent for a viewer. `makeTaskKey` is the row's `t`. */
+  onMakeTask?: () => void; makeTaskKey?: string
   /** Attach files or a link (note-attachments D5): the open note's menu only. */
   onAttach?: (kind: 'files' | 'link') => void
   /** Whether the note is a template, and Use as template / Stop using as template (note-templates); absent for a viewer. */
@@ -142,7 +144,8 @@ export function NoteMenu({ onAttach, pinned, onPin, onConnections, onTurnIntoTas
         description={offline ? t('Note pages need a connection') : t('A read-only page anyone with the link can open')}
         disabled={offline} onSelect={onPublish} data-publish-note-page />}
       {onTemplate && <MenuItem label={template ? t('Stop using as template') : t('Use as template')} icon="copy" onSelect={onTemplate} data-note-template-toggle={template ? 'off' : 'on'} />}
-      {onTurnIntoTask && <MenuItem label={t('Turn into task')} icon="circle-check-big" description={t('The note goes to the Trash; Undo brings it back')} onSelect={onTurnIntoTask} data-note-to-task />}
+      {onMakeTask && <MenuItem label={t('Make task')} icon="circle-check-big" shortcut={makeTaskKey} description={t('The note stays; the task links back to it')} onSelect={onMakeTask} data-note-make-task />}
+      {onTurnIntoTask && <MenuItem label={t('Turn into task')} icon="arrow-right" description={t('The note goes to the Trash; Undo brings it back')} onSelect={onTurnIntoTask} data-note-to-task />}
       {onRunRoutine && !!routines?.length && (
         <MenuGroup label={t('Run routine…')}>
           {offline

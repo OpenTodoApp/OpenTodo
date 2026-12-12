@@ -310,6 +310,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>[</kbd> | In a daily note: the previous day |
 | <kbd>]</kbd> | In a daily note: the next day |
 | <kbd>Shift+Q</kbd> | On the Notes page: start a new note from a template |
+| <kbd>t</kbd> | Focused note you may edit: on the Notes page: make a task from the focused note, which stays |
 | <kbd>p</kbd> | Focused note: on the Notes page: pin or unpin the focused note, or the ticked notes |
 | <kbd>x</kbd> / <kbd>Space</kbd> | Focused standalone note: on the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears) |
 | <kbd>m</kbd> | Notes ticked: on the Notes page: move the ticked notes to a project |
