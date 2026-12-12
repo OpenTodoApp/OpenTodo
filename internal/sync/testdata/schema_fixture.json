@@ -142,6 +142,7 @@
       "notes_doc",
       "position",
       "project_id",
+      "shelved_at",
       "template",
       "title",
       "workspace_id"
@@ -205,6 +206,11 @@
       "radius_m",
       "task_id",
       "urgent"
+    ],
+    "resurface": [
+      "next_day",
+      "seen_day",
+      "step"
     ],
     "review": [
       "carry_over",
@@ -379,6 +385,7 @@
       "language",
       "maps",
       "method_mode",
+      "notes_per_day",
       "objectives",
       "priority_circle_style",
       "priority_name_1",

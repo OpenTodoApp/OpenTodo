@@ -15,9 +15,15 @@ describe('sourceOf', () => {
     expect(sourceOf({ type: 'source', of: 'projects', ids: ['p1', 'bad id'], total: 4 })).toEqual({ of: 'projects', ids: ['p1'], total: 4 })
   })
   it('skips an unknown kind', () => {
-    expect(sourceOf({ type: 'source', of: 'notes', ids: ['n1'], total: 1 })).toBeNull()
+    expect(sourceOf({ type: 'source', of: 'labels', ids: ['l1'], total: 1 })).toBeNull()
   })
   it('never counts fewer than it holds', () => {
     expect(sourceOf({ of: 'tasks', ids: ['a', 'b'], total: 1 })).toEqual({ of: 'tasks', ids: ['a', 'b'], total: 2 })
+  })
+})
+
+describe('note sources (notes-assistant D1)', () => {
+  it('reads a notes event', () => {
+    expect(sourceOf({ type: 'source', of: 'notes', ids: ['n1'], total: 1 })).toEqual({ of: 'notes', ids: ['n1'], total: 1 })
   })
 })

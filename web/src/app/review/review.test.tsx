@@ -60,9 +60,9 @@ describe('Weekly review', () => {
     await waitFor(() => !!stepTitle())
     // It opens on the first unfinished step, the Inbox of Get clear, with focus on its title.
     expect(currentStep()).toBe('clear')
-    expect(document.querySelector('[data-review-position]')!.textContent).toBe('Step 1 of 7 · Get clear')
+    expect(document.querySelector('[data-review-position]')!.textContent).toBe('Step 1 of 8 · Get clear')
     expect(document.activeElement).toBe(stepTitle())
-    for (let i = 0; i < 4; i++) await key(document.activeElement!, ']')
+    for (let i = 0; i < 5; i++) await key(document.activeElement!, ']')
     expect(currentStep()).toBe('projects')
     expect(stepTitle()!.textContent).toBe('Projects')
     expect(document.activeElement).toBe(stepTitle())
@@ -138,7 +138,7 @@ describe('Weekly review stepper', () => {
     expect(document.querySelector('[data-progress-step="clear"]')!.textContent).toBe('Get clear: Inbox, 1 left')
     await act(async () => someday.click())
     expect(currentStep()).toBe('someday')
-    expect(document.querySelector('[data-review-position]')!.textContent).toBe('Step 7 of 7 · Get creative')
+    expect(document.querySelector('[data-review-position]')!.textContent).toBe('Step 8 of 8 · Get creative')
     expect(document.activeElement).toBe(stepTitle())
     // The last step offers Finish review instead of Next.
     expect(document.querySelector('[data-review-next]')).toBeNull()

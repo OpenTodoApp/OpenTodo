@@ -21,7 +21,7 @@ import { PageActions, usePageBar } from '../../ui'
 import { click, flush, key, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { noteViewOf } from '../NotesEditor'
 import { panelOccupant, resetPanel } from '../panel'
-import { navigate } from '../router'
+import { navigate, NOTES_VIEW_KEY } from '../router'
 import { ProjectNote } from '../ProjectNote'
 import { NOTE_FILTERS_KEY, NOTE_TOKENS_KEY, NotesPage } from './NotesPage'
 import { NotePanel } from './NoteEditor'
@@ -476,6 +476,7 @@ describe('writing from the search field', () => {
 
   it('the new note opens with the caret in its body', async () => {
     width = 390
+    localStorage.setItem(NOTES_VIEW_KEY, 'list') // a phone opens the Stream unless the List was chosen (notes-stream D1)
     await createNote({ title: 'Existing' })
     const { container, unmount } = await page()
     await waitFor(() => rows(container).length === 1, 'one row')
@@ -548,6 +549,7 @@ describe('writing from the search field', () => {
 
   it('on a phone the New note row is at least 48 px tall', async () => {
     width = 390
+    localStorage.setItem(NOTES_VIEW_KEY, 'list')
     const { container } = await page()
     await type(search(container), 'Idea')
     await waitFor(() => !!newRow(container), 'the New note row')

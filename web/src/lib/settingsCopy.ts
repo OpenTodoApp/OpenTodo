@@ -691,6 +691,15 @@ export const SETTINGS_COPY = {
     },
   },
   // Settings → General → Notes (daily-notes): one note per day, synced user_prefs.
+  'resurface': {
+    title: msg('Resurface'),
+    icon: 'history',
+    description: msg('A few older notes come back each day, one at a time.'),
+    learnMore: 'notes-resurface',
+    rows: {
+      perDay: { label: msg('Notes per day') },
+    },
+  },
   'daily-notes': {
     title: msg('Daily notes'),
     icon: 'notebook-pen',

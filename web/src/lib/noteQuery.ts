@@ -17,6 +17,8 @@ export type NoteToken =
   | { key: 'pinned' }
   /** Templates only (note-templates). */
   | { key: 'template' }
+  /** Shelved notes only (notes-shelve D3). */
+  | { key: 'shelved' }
   | { key: 'changed'; value: string }
 
 export type TokenKey = NoteToken['key']
@@ -32,6 +34,7 @@ export interface TokenWorld {
 export const KEY_WORDS: readonly { word: string; key: TokenKey }[] = [
   { word: 'in:', key: 'in' }, { word: 'label:', key: 'label' }, { word: 'kind:', key: 'kind' }, { word: 'linked:', key: 'linked' },
   { word: 'changed:', key: 'changed' }, { word: 'pinned', key: 'pinned' }, { word: 'orphan', key: 'orphan' }, { word: 'template', key: 'template' },
+  { word: 'shelved', key: 'shelved' },
 ]
 
 /** The search words' field prefixes, offered with the keys but never chips. */
@@ -56,6 +59,7 @@ export function keyOf(raw: string): { key: TokenKey; value: string } | null {
   const w = raw.toLowerCase()
   if (w === 'pinned') return { key: 'pinned', value: '' }
   if (w === 'template' || w === 'templates') return { key: 'template', value: '' }
+  if (w === 'shelved' || w === 'shelf') return { key: 'shelved', value: '' }
   if (w === 'orphan' || w === 'unlinked') return { key: 'orphan', value: '' }
   return null
 }
@@ -110,7 +114,7 @@ export function tokenOf(raw: string, w: TokenWorld): NoteToken | null {
   const k = keyOf(raw)
   if (!k) return null
   switch (k.key) {
-    case 'pinned': case 'orphan': case 'template': return { key: k.key }
+    case 'pinned': case 'orphan': case 'template': case 'shelved': return { key: k.key }
     case 'kind': { const value = KINDS[k.value.toLowerCase()]; return value ? { key: 'kind', value } : null }
     case 'changed': { const value = changedValue(k.value); return value ? { key: 'changed', value } : null }
     case 'in': { const p = byName(w.projects, (p) => p.name, k.value); return p ? { key: 'in', id: p.id, name: p.name } : null }
@@ -177,7 +181,7 @@ export function sameToken(a: NoteToken, b: NoteToken): boolean {
 
 /** The segment being typed at the end of the text, when it is the start of a token: what to suggest. */
 export type Typing =
-  | { kind: 'value'; key: Exclude<TokenKey, 'pinned' | 'orphan' | 'template'>; value: string; raw: string }
+  | { kind: 'value'; key: Exclude<TokenKey, 'pinned' | 'orphan' | 'template' | 'shelved'>; value: string; raw: string }
   | { kind: 'key'; words: string[]; raw: string }
 
 export function typingOf(text: string): Typing | null {
@@ -185,7 +189,7 @@ export function typingOf(text: string): Typing | null {
   const last = segments(text).at(-1)
   if (!last) return null
   const k = keyOf(last.raw)
-  if (k && k.key !== 'pinned' && k.key !== 'orphan' && k.key !== 'template') return { kind: 'value', key: k.key, value: k.value, raw: last.raw }
+  if (k && k.key !== 'pinned' && k.key !== 'orphan' && k.key !== 'template' && k.key !== 'shelved') return { kind: 'value', key: k.key, value: k.value, raw: last.raw }
   const w = last.raw.toLowerCase()
   if (w.length < 2 || !/^[a-z]+$/.test(w)) return null
   // title: and text: are offered like the keys, and stay words (note-search-operators D2).
@@ -263,6 +267,7 @@ export function compileTokens(tokens: readonly NoteToken[], ctx: MatchContext): 
       case 'kind': add('kind', (e) => e.source === t.value); break
       case 'pinned': { const ids = new Set(ctx.pinnedIds); add('pinned', (e) => e.source === 'note' && ids.has(e.id)); break }
       case 'template': add('template', (e) => e.source === 'note' && !!e.template); break
+      case 'shelved': add('shelved', (e) => e.source === 'note' && !!e.shelved); break
       case 'orphan': {
         const linked = ctx.linked
         if (!linked) return null
@@ -345,7 +350,16 @@ export function parseStoredTokens(v: unknown): NoteToken[] | null {
     if ((x.key === 'in' || x.key === 'label' || x.key === 'linked') && s('id')) out.push({ key: x.key, id: s('id')!, name: s('name') ?? '' })
     else if (x.key === 'kind' && KIND_VALUES.includes(x.value as NoteSource)) out.push({ key: 'kind', value: x.value as NoteSource })
     else if (x.key === 'changed' && s('value') && changedValue(s('value')!)) out.push({ key: 'changed', value: changedValue(s('value')!)! })
-    else if (x.key === 'orphan' || x.key === 'pinned' || x.key === 'template') out.push({ key: x.key })
+    else if (x.key === 'orphan' || x.key === 'pinned' || x.key === 'template' || x.key === 'shelved') out.push({ key: x.key })
   }
   return out
+}
+
+/**
+ * The shelf rule (notes-shelve D2): without words and without the `shelved` chip, a
+ * shelved note is not listed; words or the chip list it.
+ */
+export function onShelf(entries: readonly NoteEntry[], tokens: readonly NoteToken[], words: string): readonly NoteEntry[] {
+  if (words.trim() || tokens.some((x) => x.key === 'shelved') || !entries.some((e) => e.shelved)) return entries
+  return entries.filter((e) => !e.shelved)
 }

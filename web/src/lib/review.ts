@@ -28,13 +28,13 @@ export const MONTHLY_INTERVAL_MS = 30 * DAY_MS
 /** Today's focus holds at most this many tasks. */
 export const FOCUS_MAX = 3
 
-export type StepId = 'clear' | 'sweep' | 'back' | 'waiting' | 'projects' | 'ahead' | 'someday'
-export const STEP_IDS: readonly StepId[] = ['clear', 'sweep', 'back', 'waiting', 'projects', 'ahead', 'someday']
+export type StepId = 'clear' | 'sweep' | 'notes' | 'back' | 'waiting' | 'projects' | 'ahead' | 'someday'
+export const STEP_IDS: readonly StepId[] = ['clear', 'sweep', 'notes', 'back', 'waiting', 'projects', 'ahead', 'someday']
 export const STEP_TITLES = translatedMap<StepId>({
-  clear: msg('Inbox'), sweep: msg('Mind sweep'), back: msg('Look back'), waiting: msg('Waiting'), projects: msg('Projects'), ahead: msg('Look ahead'), someday: msg('Someday'),
+  clear: msg('Inbox'), sweep: msg('Mind sweep'), notes: msg('Notes'), back: msg('Look back'), waiting: msg('Waiting'), projects: msg('Projects'), ahead: msg('Look ahead'), someday: msg('Someday'),
 })
 export type PhaseId = 'clear' | 'current' | 'creative'
-export const PHASE_OF: Readonly<Record<StepId, PhaseId>> = { clear: 'clear', sweep: 'clear', back: 'current', waiting: 'current', projects: 'current', ahead: 'current', someday: 'creative' }
+export const PHASE_OF: Readonly<Record<StepId, PhaseId>> = { clear: 'clear', sweep: 'clear', notes: 'clear', back: 'current', waiting: 'current', projects: 'current', ahead: 'current', someday: 'creative' }
 export const PHASE_TITLES = translatedMap<PhaseId>({ clear: msg('Get clear'), current: msg('Get current'), creative: msg('Get creative') })
 
 /** Trigger prompts of the Mind sweep: fixed copy, no data of their own. */
@@ -94,6 +94,8 @@ export interface ReviewInput extends MethodInput {
   /** The user's stored review interval per project id (project_prefs.review_every); missing reads as weekly. */
   reviewEvery?: ReadonlyMap<string, string>
   now: number
+  /** Notes Resurface would bring back, past today's few (notes-resurface D7); 0 while it is off. */
+  notesDue?: number
   /** The day start in minutes (day-boundary), for the logical day of a stamp; the device's by default. */
   dayStart?: number
 }
@@ -144,7 +146,7 @@ export function reviewSteps(input: ReviewInput): ReviewSteps {
   const notDue = all.filter((w) => !w.due)
   // Done when nothing is due and nothing is without a next action (a paused project is out of the walk entirely).
   const projectsLeft = all.filter((w) => w.due || (w.needsNext && w.every !== 'paused')).length
-  const left: Record<StepId, number> = { clear: inbox.length, sweep: 0, back: overdue.length, waiting: 0, projects: projectsLeft, ahead: 0, someday: 0 }
+  const left: Record<StepId, number> = { clear: inbox.length, sweep: 0, notes: input.notesDue ?? 0, back: overdue.length, waiting: 0, projects: projectsLeft, ahead: 0, someday: 0 }
   const done = Object.fromEntries(STEP_IDS.map((s) => [s, left[s] === 0])) as Record<StepId, boolean>
   return { inbox, completedThisWeek: input.completedThisWeek, overdue, waiting: waitingTasks(input), walk, notDue, ahead, someday, done, left }
 }

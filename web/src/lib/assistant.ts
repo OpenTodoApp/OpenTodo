@@ -59,6 +59,8 @@ export interface TurnRequest {
   timezone: string
   view?: string
   selected?: string[]
+  /** The standalone note open on screen, sent only by the note commands (notes-assistant D2). */
+  note?: string
   /** A built-in skill id and the device's working day (assistant-skills D2). */
   skill?: string
   workday?: { startHour: number; endHour: number; dayLength: number }

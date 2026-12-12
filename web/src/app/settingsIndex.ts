@@ -131,6 +131,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   priorities: { section: 'general', page: 'priorities', keywords: 'priority priorities rename name level flag p1 p2 p3 p4 must should' },
   tasks: { section: 'general', page: 'tasks', keywords: 'subtask subtasks parent complete keep open done cascade' },
   'daily-notes': { section: 'general', page: 'notes', keywords: 'daily note journal diary day template g j' },
+  'resurface': { section: 'general', page: 'notes', keywords: 'resurface older notes per day bring back remember g b' },
   'maps-user': { section: 'general', page: 'maps', keywords: 'map location address places' },
   // Language and region
   language: { section: 'language', page: 'language', keywords: 'language locale translation sprache langue idioma lingua' },

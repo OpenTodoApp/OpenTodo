@@ -1,7 +1,7 @@
 // The note conversions as user actions (OpenSpec change notes-overview, design D6):
 // one batch each and one Undo toast; a failure shows its message. The task menu
 // imports this module on first use, so the first load does not carry it.
-import { createNoteUndoable, moveTaskNoteOut, noteToTask, trashNote, type NewNote, type Converted } from '../../lib/noteOps'
+import { createNoteUndoable, makeTaskFromNote, moveTaskNoteOut, noteToTask, trashNote, type NewNote, type Converted } from '../../lib/noteOps'
 import { reportActionError } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 
@@ -19,6 +19,11 @@ export async function withToast(p: Promise<Converted | null>): Promise<Converted
 /** Turn into task (a standalone note's menus); resolves to the new task's id. */
 export async function turnNoteIntoTask(noteId: string): Promise<string | null> {
   return (await withToast(noteToTask(noteId)))?.id ?? null
+}
+
+/** Make task (a standalone note's menus, the Stream, `t`): a task from the note, which stays (note-tasks). */
+export async function makeTask(noteId: string): Promise<string | null> {
+  return (await withToast(makeTaskFromNote(noteId)))?.id ?? null
 }
 
 /** Delete (a standalone note's menus): to the Trash, undoable. */

@@ -7,7 +7,8 @@
 // writes the synced `review` row; the menu opens the Daily check and the Monthly look.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Button, Card, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd } from '../../ui'
+import { Button, Card, DESKTOP_HEADER_QUERY, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd, useMediaQuery } from '../../ui'
+import { useNotesDue } from '../notes/ResurfaceDot'
 import { useAllLabels, useAllProjects, useProjectPrefsLoaded, useReviewEvery, useReviewRow, useReviewedAt } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { createTask } from '../../lib/ops'
@@ -45,6 +46,8 @@ import { useResetOnChange } from '../../lib/useResetOnChange'
 const ReviewObjectives = lazy(() => import('../objectives/ReviewObjectives'))
 // Habits in Look back (habit-notes D6): its own chunk; renders nothing while Habits is off.
 const ReviewHabits = lazy(() => import('./ReviewHabits'))
+// The Notes step (notes-resurface D7): Resurface's queue, every due note, in its own chunk.
+const ResurfaceQueue = lazy(() => import('../notes/ResurfaceView').then((m) => ({ default: m.ResurfaceQueue })))
 
 const LIST_STEPS: readonly StepId[] = ['clear', 'back', 'waiting', 'ahead', 'someday']
 
@@ -58,12 +61,14 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   // The walk's queue is fixed when it opens, so it waits for the stamps and intervals (project-review-cadence).
   const prefsLoaded = useProjectPrefsLoaded()
   const review = useReviewRow()
+  const notesDue = useNotesDue()
+  const phone = !useMediaQuery(DESKTOP_HEADER_QUERY)
   const [now, setNow] = useState(() => Date.now())
   const steps = useMemo(() => {
     if (!input || !prefsLoaded) return null
     const thisWeek = compute({ tasks: input.tasks, projects: input.projects, shared: sharedIds([...input.memberships.values()]), me: input.me, today: input.today }, periodFor('this-week', input.today, weekStart), weekStart)
-    return reviewSteps({ ...input, completedThisWeek: thisWeek.completed, reviewedAt, reviewEvery, now })
-  }, [input, prefsLoaded, reviewedAt, reviewEvery, now, weekStart])
+    return reviewSteps({ ...input, completedThisWeek: thisWeek.completed, reviewedAt, reviewEvery, now, notesDue })
+  }, [input, prefsLoaded, reviewedAt, reviewEvery, now, weekStart, notesDue])
 
   const initial = (STEP_IDS as readonly string[]).includes(routeStep ?? '') ? (routeStep as StepId) : null
   const [step, setStep] = useState<StepId | null>(initial)
@@ -179,6 +184,8 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
               <ProjectWalk walk={steps.walk} notDue={steps.notDue} now={now} paused={!!addTo || !!openId} onAdd={(w: WalkProject) => setAddTo(w.project)} />
             ) : step === 'sweep' ? (
               <MindSweep projects={projects} labels={labels} />
+            ) : step === 'notes' ? (
+              <Suspense fallback={null}><ResurfaceQueue phone={phone} all embedded /></Suspense>
             ) : taskRows.length > 0 && (
               <ul className="-mx-2" data-testid={`review-${step}`}>
                 {taskRows.map(row)}
@@ -206,7 +213,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   )
 }
 
-const STEP_ICONS: Record<StepId, IconName> = { clear: 'inbox', sweep: 'lightbulb', back: 'history', waiting: 'hourglass', projects: 'folder', ahead: 'calendar-days', someday: 'star' }
+const STEP_ICONS: Record<StepId, IconName> = { clear: 'inbox', sweep: 'lightbulb', notes: 'notebook-pen', back: 'history', waiting: 'hourglass', projects: 'folder', ahead: 'calendar-days', someday: 'star' }
 
 /** Every step done, or the review just finished: a calm moment of closure before the next week. */
 /** Every step done: the card says so and, until it is recorded, holds Finish review (header-diet: not in the page header). */
@@ -267,6 +274,8 @@ function StepIntro({ step, steps }: { step: StepId; steps: ReviewSteps }) {
       )
     case 'sweep':
       return <p className="mb-3 text-body text-muted">{t('What else is on your mind? Read each prompt and catch whatever comes up. Process it in the Inbox step afterwards.')}</p>
+    case 'notes':
+      return <p className="mb-3 text-body text-muted">{steps.left.notes ? t('{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}', { count: steps.left.notes }) : t('No notes waiting.')}</p>
     case 'back':
       return (
         <p className="mb-3 text-body text-muted">

@@ -47,7 +47,7 @@ import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, Langua
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
 import { AppLinksSection } from './AppLinksSettings'
-import { DailyNotesSection } from './DailyNotesSettings'
+import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
 import { ClosedListSection } from './ClosedListSettings'
 import { AutoArchiveSection } from './ProjectsSettings'
@@ -104,7 +104,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'general/focus': () => <FocusSection />,
   'general/priorities': () => <PrioritiesSection />,
   'general/tasks': () => <TasksSection />,
-  'general/notes': () => <DailyNotesSection />,
+  'general/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'general/maps': () => <MapsUserSection />,
   // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
   'language/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,

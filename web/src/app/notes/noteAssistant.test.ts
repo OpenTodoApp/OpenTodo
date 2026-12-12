@@ -1,0 +1,43 @@
+// The assistant on the open note (notes-assistant D3): offered only where the server
+// assistant can run; the passage commands need a selection in that note; each turn
+// names the note, carries the passage as pasted material and asks for review.
+import { afterEach, describe, expect, it } from 'vitest'
+import { resetAssistantStatus, setAssistantStatus, takeAssistantPrefill, type AssistantStatus } from '../../lib/assistantStatus'
+import { recordNoteSelection } from '../../lib/noteSelection'
+import { LABELS_PROMPT, noteAssistantCommands, PASSAGE_PROMPTS } from './noteAssistant'
+
+const on: AssistantStatus = {
+  available: true, enabled: true, reason: '', provider: 'gemini', provider_label: 'Google Gemini', model: 'm', consented: true,
+  disclosure_version: 2, fields: [], allow_member_keys: false, own_key_set: false, operator_key_set: true, images: true,
+}
+afterEach(() => { resetAssistantStatus(); recordNoteSelection('note', 'n1', ''); takeAssistantPrefill() })
+const ids = (noteId: string) => noteAssistantCommands(noteId).map((c) => c.id)
+
+describe('note commands', () => {
+  it('offers Propose labels, and the passage commands only with a selection in the open note', () => {
+    setAssistantStatus(on)
+    expect(ids('n1')).toEqual(['note:propose-labels'])
+    recordNoteSelection('note', 'n2', 'elsewhere')
+    expect(ids('n1')).toEqual(['note:propose-labels'])
+    recordNoteSelection('note', 'n1', 'A long paragraph')
+    expect(ids('n1')).toEqual(['note:propose-labels', 'note:shorten', 'note:rephrase', 'note:extend'])
+    recordNoteSelection('note', 'n1', '')
+    expect(ids('n1')).toEqual(['note:propose-labels'])
+  })
+
+  it('sends one reviewed turn about the note, the passage as pasted material', () => {
+    setAssistantStatus(on)
+    recordNoteSelection('note', 'n1', 'A long paragraph')
+    noteAssistantCommands('n1').find((c) => c.id === 'note:shorten')!.run()
+    expect(takeAssistantPrefill()).toEqual({ text: PASSAGE_PROMPTS.shorten, note: 'n1', send: true, review: true, pasted: 'A long paragraph' })
+    noteAssistantCommands('n1')[0].run()
+    expect(takeAssistantPrefill()).toEqual({ text: LABELS_PROMPT, note: 'n1', send: true, review: true })
+  })
+
+  it('offers nothing without consent or where the assistant runs on the device', () => {
+    setAssistantStatus({ ...on, consented: false })
+    expect(ids('n1')).toEqual([])
+    setAssistantStatus({ ...on, mode: 'device' })
+    expect(ids('n1')).toEqual([])
+  })
+})

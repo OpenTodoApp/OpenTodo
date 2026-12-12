@@ -12,7 +12,9 @@
 // the caret stays on its character.
 import { chainCommands, exitCode, newlineInCode, setBlockType, toggleMark, baseKeymap } from 'prosemirror-commands'
 import { closeHistory, history, redo, undo, undoDepth } from 'prosemirror-history'
-import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules'
+import { InputRule, inputRules, textblockTypeInputRule, undoInputRule, wrappingInputRule } from 'prosemirror-inputrules'
+import { dropCursor } from 'prosemirror-dropcursor'
+import { gapCursor } from 'prosemirror-gapcursor'
 import { keymap } from 'prosemirror-keymap'
 import { Mark, type MarkType, type Node as PMNode, Schema, Slice, Fragment } from 'prosemirror-model'
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list'
@@ -27,6 +29,10 @@ import { suggestPlugin, type SuggestBridge } from './editorSuggest'
 import { refOf, titleOf } from './noteLinks'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
 import { bareLinksPlugin } from './editorBareLinks'
+import { markersPlugin } from './editorMarkers'
+import { taskLinePlugin } from './editorTaskLines'
+import { typographyRules } from './editorTypography'
+import { highlightPlugin } from './editorHighlight'
 
 // ---- schema ----
 
@@ -139,7 +145,8 @@ export const schema = new Schema({
     strike: { parseDOM: [{ tag: 's' }, { tag: 'del' }, { tag: 'strike' }], toDOM: () => ['s', 0] },
     // Inline code keeps bold, italic, strike-through and a link around it, as the
     // Markdown it is written from and to does (`**`0.6.5`**`, GitHub issue 2765).
-    code: { parseDOM: [{ tag: 'code' }], toDOM: () => ['code', 0] },
+    // `code: true` keeps smart typography out of it (notes-writing D3).
+    code: { code: true, parseDOM: [{ tag: 'code' }], toDOM: () => ['code', 0] },
   },
 })
 
@@ -481,6 +488,7 @@ function rules(): Plugin {
       markRule(/(?:^|[^_\w])_([^_\s][^_]*)_$/, marks.em, 1),
       markRule(/~~([^~]+)~~$/, marks.strike, 2),
       markRule(/`([^`]+)`$/, marks.code, 1),
+      ...typographyRules(),
     ],
   })
 }
@@ -669,6 +677,12 @@ export function plugins(hooks: EditorHooks): Plugin[] {
     bareLinksPlugin(),
     rules(),
     ...tablePlugins(),
+    // notes-writing D6: where a drag will land, and a caret beside a table, image or code block.
+    dropCursor({ width: 2, color: false, class: 'editor-dropcursor' }),
+    gapCursor(),
+    markersPlugin(),
+    taskLinePlugin(),
+    highlightPlugin(),
     trailingParagraph(),
     viewUpdates(),
     keymap({
@@ -687,7 +701,8 @@ export function plugins(hooks: EditorHooks): Plugin[] {
       Tab: chainCommands(tableTab(notify), sinkListItem(nodes.list_item)),
       'Shift-Tab': chainCommands(tableShiftTab, liftListItem(nodes.list_item)),
       'Shift-Enter': lineBreak,
-      Backspace: deleteRef(-1), Delete: deleteRef(1),
+      // notes-writing D2: Backspace right after an input rule gives the typed characters back.
+      Backspace: chainCommands(undoInputRule, deleteRef(-1)), Delete: deleteRef(1),
       Escape: () => {
         hooks.onEscape()
         return true
@@ -722,6 +737,21 @@ export function markdownSlice(text: string): Slice {
   }
   const doc = modelToPm(parseMarkdown(text))
   return new Slice(Fragment.from(doc.content), 1, 1)
+}
+
+/**
+ * Cmd/Ctrl+Shift+V (notes-writing D4): the text as typed, one paragraph a line,
+ * never read as Markdown.
+ */
+export function plainSlice(text: string): Slice {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n')
+  const paras = lines.map((l) => schema.nodes.paragraph.create(null, l ? schema.text(l) : null))
+  return new Slice(Fragment.from(paras), 1, 1)
+}
+
+/** The editor's reading of pasted plain text: Markdown, or as typed with Shift held. */
+export function pastedText(text: string, plain: boolean): Slice {
+  return plain ? plainSlice(text) : markdownSlice(text)
 }
 
 /**
