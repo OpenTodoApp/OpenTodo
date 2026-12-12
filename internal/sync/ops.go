@@ -336,6 +336,9 @@ var Schema = map[string]map[string]Field{
 		// A template (note-templates D1): the note is offered under From
 		// template… and New note copies it; otherwise a note like any other.
 		"template": {Kind: kBool, Default: `false`},
+		// When the note was shelved (notes-shelve D1), null while it is on the
+		// page: a shelved note leaves the lists and stays in search.
+		"shelved_at": {Kind: kNullableNumber, Default: `null`},
 		// A daily note's day, YYYY-MM-DD (daily-notes D1); "" for any other
 		// note. Set once at creation, only on the note whose id is the
 		// name-based id of its author and that day (NameID("daily-note",

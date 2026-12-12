@@ -4,7 +4,7 @@
 // sharing scope), Labels, Pin or Unpin, Turn into tasks and Move to Trash. Each action
 // is one batch with one Undo toast.
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { allPinned, labelNotes, moveNotes, notesChangingScope, notesToTasks, pinNotes, trashNotes, type NoteBulkResult } from '../../lib/noteBulk'
+import { allPinned, labelNotes, moveNotes, notesChangingScope, notesToTasks, pinNotes, shelveNotes, trashNotes, type NoteBulkResult } from '../../lib/noteBulk'
 import { itemKeywords, projectSource, type PickerItem } from '../../lib/pickerSources'
 import { keysOf } from '../../lib/shortcuts'
 import type { Label, Membership, Project } from '../../lib/types'
@@ -35,6 +35,11 @@ export function trashTickedNotes(ids: readonly string[], onDone: () => void): vo
 }
 
 /** Pin every ticked note, or Unpin them when all are pinned (D3). */
+/** Shelve every ticked note, or Unshelve them when all are shelved (notes-shelve D4); `shelved` holds the shelved note ids. */
+export function shelveTickedNotes(ids: readonly string[], shelved: ReadonlySet<string> | undefined, onDone?: () => void): void {
+  act(shelveNotes(ids, !ids.every((id) => shelved?.has(id))).then((r) => { onDone?.(); toast(r) }))
+}
+
 export function pinTickedNotes(ids: readonly string[], favourites: string | undefined): void {
   act(pinNotes(ids, !allPinned(ids, favourites)).then((r) => toast(r)))
 }
@@ -63,7 +68,7 @@ export function useNoteSelection(keys: readonly string[], tickable: (key: string
 }
 
 /** The groups of the Actions menu for `ids` (D3), each with its key. */
-export function noteBulkGroups(ids: readonly string[], d: { projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string; onDone: () => void }): ActionGroup[] {
+export function noteBulkGroups(ids: readonly string[], d: { projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string; shelved?: ReadonlySet<string>; onDone: () => void }): ActionGroup[] {
   const n = ids.length
   const live = d.labels.filter((l) => !l.deleted_at)
   const after = (p: Promise<NoteBulkResult>, trash = false) => act(p.then((r) => { d.onDone(); toast(r, trash) }))
@@ -97,6 +102,7 @@ export function noteBulkGroups(ids: readonly string[], d: { projects: readonly P
       allPinned(ids, d.favourites)
         ? { kind: 'action', id: 'unpin', label: t('Unpin'), icon: 'pin-off', shortcut: keysOf('notes.pin'), onSelect: () => pinTickedNotes(ids, d.favourites) }
         : { kind: 'action', id: 'pin', label: t('Pin'), icon: 'pin', shortcut: keysOf('notes.pin'), onSelect: () => pinTickedNotes(ids, d.favourites) },
+      { kind: 'action', id: 'shelve', label: ids.every((id) => d.shelved?.has(id)) ? t('Unshelve') : t('Shelve'), icon: 'archive', shortcut: keysOf('notes.shelve'), onSelect: () => shelveTickedNotes(ids, d.shelved, d.onDone) },
       { kind: 'action', id: 'to-tasks', label: t('Turn into tasks'), icon: 'circle-check-big', onSelect: () => after(notesToTasks(ids)) },
     ] },
     { items: [n > BULK_TRASH_CONFIRM_ABOVE
@@ -112,7 +118,7 @@ export function noteBulkGroups(ids: readonly string[], d: { projects: readonly P
 export function NoteBulkMenu({ ids, open, onOpenChange, startPicker, trigger, triggerClassName, ...data }: {
   ids: readonly string[]; open: boolean; onOpenChange: (open: boolean) => void; startPicker?: string | null
   trigger: ReactNode; triggerClassName: string
-  projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string; onDone: () => void
+  projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string; shelved?: ReadonlySet<string>; onDone: () => void
 }) {
   const groups = noteBulkGroups(ids, data)
   return (
@@ -124,7 +130,7 @@ export function NoteBulkMenu({ ids, open, onOpenChange, startPicker, trigger, tr
 /** The bar while notes are ticked (or Select notes is on): the count, Actions and Clear, as on task lists. */
 export function NoteSelectionBar({ sel, menuOpen, onMenuOpenChange, startPicker, ...data }: {
   sel: NoteSelection; menuOpen: boolean; onMenuOpenChange: (open: boolean) => void; startPicker?: string | null
-  projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string
+  projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string; shelved?: ReadonlySet<string>
 }) {
   if (!sel.showing) return null
   return (
@@ -140,12 +146,13 @@ export function NoteSelectionBar({ sel, menuOpen, onMenuOpenChange, startPicker,
  */
 export function useNoteBulk({ rows, ...o }: {
   /** The listed rows, in order. */
-  rows: readonly Pick<NoteEntry, 'key' | 'source' | 'projectId'>[]; enabled: boolean
-  projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string
+  rows: readonly Pick<NoteEntry, 'key' | 'source' | 'projectId' | 'shelved'>[]; enabled: boolean
+  projects: readonly Project[]; labels: readonly Label[]; memberships: Map<string, Membership>; favourites?: string; shelved?: ReadonlySet<string>
 }) {
   const order = rows.map((r) => r.key).join()
   const keys = useMemo(() => rows.map((r) => r.key), [order]) // eslint-disable-line react-hooks/exhaustive-deps -- the keys in order
   const projectOf = new Map(rows.map((r) => [r.key, r.projectId]))
+  const shelved = new Set(rows.flatMap((r) => (r.shelved && r.key.startsWith('note:') ? [r.key.slice(5)] : [])))
   // Standalone notes the user may write (D1).
   const tickable = (k: string) => k.startsWith('note:') && canEditTasks(roleOf(projectOf.get(k) ?? null, o.memberships))
   const sel = useNoteSelection(keys, tickable)
@@ -182,6 +189,7 @@ export function useNoteBulk({ rows, ...o }: {
     if (e.key === 'm') { openMenu('move'); return { handled: true } }
     if (e.key === 'L' && e.shiftKey) { openMenu('labels'); return { handled: true } }
     if (e.key === 'p') { pinTickedNotes(sel.ids, o.favourites); return { handled: true } }
+    if (e.key === 'e') { shelveTickedNotes(sel.ids, shelved, sel.selection.clear); return { handled: true } }
     if (e.key === 'Delete' || e.key === 'Backspace') { trashTickedNotes(sel.ids, sel.selection.clear); return { handled: true } }
     return { handled: false }
   }
@@ -190,7 +198,7 @@ export function useNoteBulk({ rows, ...o }: {
     onTick: (range: boolean) => { if (range) sel.selection.extendTo(key); else sel.selection.toggle(key) },
   } : undefined)
   const bar = <NoteSelectionBar sel={sel} menuOpen={menuOpen} onMenuOpenChange={(v) => { setMenuOpen(v); if (!v) setPicker(null) }} startPicker={picker}
-    projects={o.projects} labels={o.labels} memberships={o.memberships} favourites={o.favourites} />
+    projects={o.projects} labels={o.labels} memberships={o.memberships} favourites={o.favourites} shelved={shelved} />
   const selectItem = <MenuItem label={t('Select notes')} icon="list-checks" onSelect={() => sel.setSelectMode(true)} data-notes-select />
   /** The list's keydown on its row buttons `all`, focus on `at`: true when the selection took the key. */
   const onListKey = (e: KeyboardEvent, all: HTMLElement[], at: number): boolean => {

@@ -142,6 +142,7 @@
       "notes_doc",
       "position",
       "project_id",
+      "shelved_at",
       "template",
       "title",
       "workspace_id"

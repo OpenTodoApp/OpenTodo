@@ -2524,6 +2524,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -3809,6 +3810,7 @@
       "notes_doc": "doc",
       "position": "number",
       "project_id": "nullable_string",
+      "shelved_at": "nullable_number",
       "template": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -6257,6 +6259,7 @@
         "notes[].notes_doc": "doc",
         "notes[].position": "number",
         "notes[].project_id": "nullable_string",
+        "notes[].shelved_at": "nullable_number",
         "notes[].template": "bool",
         "notes[].title": "string",
         "notes[].workspace_id": "nullable_string"
@@ -6276,6 +6279,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -8607,6 +8611,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -8623,6 +8628,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -11044,6 +11050,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -11060,6 +11067,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"

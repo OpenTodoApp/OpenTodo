@@ -180,6 +180,7 @@ export function StreamEntry({ entry, project, labels, pinned, current, onOpen, m
           {/* One line: the place and the labels give way before the actions. */}
           <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap">
             <time className="shrink-0 tabular-nums" dateTime={at ? new Date(at).toISOString() : undefined}>{at ? dt.formatInstant(at, 'time') : ''}</time>
+            {entry.shelved && <span className="shrink-0" data-note-shelved>{t('Shelved')}</span>}
             {pinned && <Icon name="pin" size="xs" className="shrink-0 text-accent" label={t('Pinned')} />}
             {project && <span className="inline-flex min-w-0 items-center gap-1"><ProjectMark project={project} size="xs" /><span className="user-text truncate">{project.name}</span></span>}
             {tasks > 0 && <span className="shrink-0" data-stream-tasks>{t('{n, plural, one {# task} other {# tasks}}', { n: tasks })}</span>}

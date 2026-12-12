@@ -25,12 +25,12 @@ import { useLinkedTargets, useLinkIndex } from '../../lib/noteLinks'
 import { useLiveTasks, NO_TASKS } from '../../lib/liveTasks'
 import { homeGroups, NO_NOTE_FILTERS, NOTES_PAGE, NoteIndex, noteEntries, sameEntries, type NoteEntry, type NoteFilters } from '../../lib/noteList'
 import { openTasksByNote } from '../../lib/noteOrigins'
-import { filterByTokens, listedByKind, parseStoredTokens, replaceTyping, tokensFromFilters, typingOf, type NoteToken, type TokenWorld } from '../../lib/noteQuery'
+import { filterByTokens, listedByKind, onShelf, parseStoredTokens, replaceTyping, tokensFromFilters, typingOf, type NoteToken, type TokenWorld } from '../../lib/noteQuery'
 import { createNote } from '../../lib/noteOps'
 import { NOTE_SORTS, pickNoteSort, readNoteSort, sortNotes, writeNoteSort, type NoteSort, type NoteSortBy } from '../../lib/noteSort'
 import { useNoteRows } from '../../lib/noteRows'
 import type { SnippetSegment } from '../../lib/noteSearch'
-import type { Label, Project } from '../../lib/types'
+import type { Label, Membership, Project } from '../../lib/types'
 import { readJSON, readString, writeJSON, writeString } from '../../lib/deviceStorage'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { keysOf } from '../../lib/shortcuts'
@@ -54,7 +54,7 @@ import { NoteMenu, NoteRow } from './NoteRow'
 import { StreamComposer, StreamView, StreamEntry } from './NotesStream'
 import { TemplatePicker } from './TemplatePicker'
 import { mutate } from '../../lib/ops'
-import { useNoteBulk } from './NoteBulkActions'
+import { shelveTickedNotes, useNoteBulk } from './NoteBulkActions'
 import { openNote } from './openNote'
 import { LIST_READY, perfMark, SEARCH_RESULTS } from '../../lib/perfMarks'
 import { loadLinkedReferences } from '../linkedRefsChunk'
@@ -315,11 +315,29 @@ function NotesListFoot({ none, more, shown, total, onMore }: { none: boolean; mo
   )
 }
 
+/** A focused row's own keys for a note the user may edit: `t` makes a task (note-tasks), `e` shelves (notes-shelve); true when one acted. */
+function noteRowKey(e: KeyboardEvent, rowKey: string, entries: readonly NoteEntry[], memberships: Map<string, Membership>): boolean {
+  const id = rowKey.startsWith('note:') ? rowKey.slice(5) : ''
+  if ((e.key !== 't' && e.key !== 'e') || !id || !entries.some((x) => x.source === 'note' && x.id === id && canEditTasks(roleOf(x.projectId, memberships)))) return false
+  e.preventDefault()
+  e.stopPropagation()
+  if (e.key === 't') void makeTask(id)
+  else shelveOne(entries, id)
+  return true
+}
+
+/** Shelve or unshelve one note (notes-shelve D4), from its menu or `e`. */
+function shelveOne(entries: readonly NoteEntry[], noteId: string) {
+  const shelved = entries.some((x) => x.source === 'note' && x.id === noteId && x.shelved)
+  shelveTickedNotes([noteId], shelved ? new Set([noteId]) : undefined)
+}
+
 /** A standalone note's menu in the List and the Stream: Pin, Template, Turn into task, Delete. */
 function NoteRowMenu({ entry, pinned, editable, onPin }: { entry: NoteEntry; pinned: boolean; editable: boolean; onPin: (noteId: string) => void }) {
   return <NoteMenu pinned={pinned} onPin={() => onPin(entry.id)} pinKey={keysOf('notes.pin')}
     template={!!entry.template} onTemplate={editable ? () => act(mutate('note', entry.id, { template: !entry.template })) : undefined}
     onMakeTask={editable ? () => void makeTask(entry.id) : undefined} makeTaskKey={keysOf('notes.make-task')}
+    shelved={!!entry.shelved} onShelve={editable ? () => shelveOne([entry], entry.id) : undefined} shelveKey={keysOf('notes.shelve')}
     onTurnIntoTask={editable ? () => void turnNoteIntoTask(entry.id) : undefined} onDelete={editable ? () => void deleteNote(entry.id) : undefined} />
 }
 
@@ -401,12 +419,12 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     linkedWith: (noteId) => (links ? new Set([...links.index.references('note', noteId), ...links.index.links('note', noteId)].map((r) => `${r.kind}:${r.id}`)) : null),
   }), [listed, tokens, projects, pinnedIds, linked, links])
   const pending = filtered === null
-  const kept = useMemo(() => filtered ?? [], [filtered])
-  // The list without words in the chosen order; search results keep their ranking (notes-sort D3).
-  const sorted = useMemo(() => (sort.by === 'changed' && !sort.reversed ? kept : sortNotes(kept, sort, currentLanguage())), [kept, sort])
   // The token being typed is not a word yet: the search waits for it (D6).
   const typing = typingOf(text)
   const query = typing?.kind === 'value' ? replaceTyping(text, typing, '') : text
+  const kept = useMemo(() => onShelf(filtered ?? [], tokens, query), [filtered, tokens, query]) // shelved notes only with words or the chip (notes-shelve D2)
+  // The list without words in the chosen order; search results keep their ranking (notes-sort D3).
+  const sorted = useMemo(() => (sort.by === 'changed' && !sort.reversed ? kept : sortNotes(kept, sort, currentLanguage())), [kept, sort])
   // The search index is built in short slices once the page is open (or on the first
   // search, if that comes first) and forgets notes no longer listed.
   useEffect(() => { index.current?.prune(entries) }, [entries])
@@ -434,8 +452,8 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   // The cursor starts on the first match, else on New note; the arrows in the field move it.
   const at = typed ? Math.min(cursor ?? (shown.length > 0 ? 1 : 0), shown.length) : -1
   useNotesMarks(entries.length > 0, query, rows)
-  // Graph mode: the last mode shown is where Notes opens next on this device (D1); the chips are the topic, the words find (D4, D5).
-  useEffect(() => { writeString(NOTES_VIEW_KEY, mode) }, [mode])
+  useEffect(() => { writeString(NOTES_VIEW_KEY, mode) }, [mode]) // the last mode shown is where Notes opens next (D1)
+  const graphEntries = useMemo(() => onShelf(entries, tokens, ''), [entries, tokens]) // Graph: chips are the topic, words find (D4, D5); no shelved node
   const matches = useMemo(() => (graphMode && typed ? rows.map((r) => r.entry.key) : null), [graphMode, typed, rows])
   const topic = useMemo(() => (graphMode && tokens.length > 0 && filtered ? new Set(filtered.map((e) => e.key)) : null), [graphMode, tokens.length, filtered])
   const switchMode = (m: NotesMode) => navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
@@ -496,7 +514,6 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const labelById = new Map(labels.map((l) => [l.id, l]))
   const now = Date.now()
-  const mayEdit = (noteId: string) => entries.some((x) => x.source === 'note' && x.id === noteId && canEditTasks(roleOf(x.projectId, memberships)))
   const rowsOf = () => [...(list.current?.querySelectorAll<HTMLButtonElement>('[data-note-open]') ?? [])]
   const focusRow = (i: number) => rowsOf()[i]?.focus()
   const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
@@ -509,7 +526,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); all[at].click(); return }
     const rowKey = all[at].closest('[data-note-key]')?.getAttribute('data-note-key') ?? ''
     if (e.key === 'p' && rowKey.startsWith('note:')) { e.preventDefault(); e.stopPropagation(); togglePin(rowKey.slice(5)); return }
-    if (e.key === 't' && rowKey.startsWith('note:') && mayEdit(rowKey.slice(5))) { e.preventDefault(); e.stopPropagation(); void makeTask(rowKey.slice(5)); return }
+    if (noteRowKey(e, rowKey, entries, memberships)) return
     const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0
     if (!step) return
     e.preventDefault()
@@ -565,18 +582,19 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
 
   // The header's menu: Sort in List mode, the graph's display choices (D2) in Graph mode, which ignores the order.
   const templateItem = !desktop && <FromTemplateItem onOpen={fromTemplate.open} />
-  const overflow = mode === 'list' ? <>{templateItem}{bulk.selectItem}<MenuSeparator /><NotesSortItems sort={sort} onSort={changeSort} /></> : streamMode ? <>{templateItem}</> : <>{templateItem}<GraphShowItems show={show} /></>
+  const [shelf, toggleShelf] = shelfOf(tokens, changeTokens) // the shelf (notes-shelve D2): its count, no composer, no per-row word
+  const overflow = mode === 'list' ? <>{templateItem}{bulk.selectItem}<ShelfItem on={shelf} onToggle={toggleShelf} /><MenuSeparator /><NotesSortItems sort={sort} onSort={changeSort} /></> : streamMode ? <>{templateItem}<ShelfItem on={shelf} onToggle={toggleShelf} /></> : <>{templateItem}<GraphShowItems show={show} /></>
 
   return (
-    <PageBody width="list" data-page="notes" flush={graphMode} className={graphMode ? 'page-fill flex flex-col' : undefined} data-notes-mode={mode}>
-      <NotesHeader count={listed.length} desktop={desktop} onNew={newNote} composerOwnsNew={streamMode} onFromTemplate={fromTemplate.open} templateAnchor={fromTemplate.anchor}
+    <PageBody width="list" data-page="notes" flush={graphMode} className={graphMode ? 'page-fill flex flex-col' : undefined} data-notes-mode={mode} data-shelf={shelf || undefined}>
+      <NotesHeader count={listed.filter((e) => !e.shelved === !shelf).length} desktop={desktop} onNew={newNote} composerOwnsNew={streamMode} onFromTemplate={fromTemplate.open} templateAnchor={fromTemplate.anchor}
         viewSwitch={<>{!searchRow && <IconButton icon="search" label={t('Search notes')} shortcut={keysOf('notes.search')} onClick={openSearch} data-notes-search-open />}<NotesModeSwitch mode={mode} onChange={switchMode} compact={!desktop} /></>} overflow={overflow}>
         {searchRow ? <NoteSearchField text={text} onText={changeText} tokens={tokens} onTokens={changeTokens} projects={projects} labels={labels} world={world}
           inputRef={search} onListKey={onFieldKey} label={graphMode ? t('Find a note') : t('Search notes')} shortcut={keysOf('notes.search')} /> : null}
       </NotesHeader>
       {fromTemplate.picker}
       {streamMode ? (
-        <StreamView composer={<StreamComposer projects={projects} labels={labels} writable={(pid) => canEditTasks(roleOf(pid, memberships))} inputRef={composer}
+        <StreamView composer={shelf ? null : <StreamComposer projects={projects} labels={labels} writable={(pid) => canEditTasks(roleOf(pid, memberships))} inputRef={composer}
           onSave={(f) => createNoteWithUndo({ ...placeOfNew(), ...f, project_id: f.project_id ?? placeOfNew().project_id, labels: f.labels.length ? f.labels : placeOfNew().labels })} />}
           pending={pending} empty={listed.length === 0 && !typed && tokens.length === 0}
           rows={typed ? shown.map((r) => r.entry) : null} entries={kept} limit={limit} onMore={() => setLimit((n) => n + NOTES_PAGE)}
@@ -584,7 +602,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
             editable={canEditTasks(roleOf(entry.projectId, memberships))} projectById={projectById} labelById={labelById} onPin={togglePin} tasks={noteTasks.get(entry.id) ?? 0} />} />
       ) : listed.length === 0 && !typed && tokens.length === 0 ? <NotesEmpty onNew={newNote} /> : graphMode ? (
         <Suspense fallback={<div className="notes-graph" data-notes-graph />}>
-          <NotesGraph entries={entries} topic={topic} topicKey={JSON.stringify(tokens)} matches={matches} openId={id} handle={graph} />
+          <NotesGraph entries={graphEntries} topic={topic} topicKey={JSON.stringify(tokens)} matches={matches} openId={id} handle={graph} />
         </Suspense>
       ) : pending ? null : (
         <>
@@ -611,6 +629,17 @@ function useFromTemplate(projectOf: () => string | null | undefined) {
   const created = (id: string) => { focusBodyOnOpen(id); navigate({ view: 'notes', id }) }
   const picker = <TemplatePicker open={open} anchor={anchor} projectId={projectOf() ?? null} onClose={() => setOpen(false)} onCreated={created} />
   return { anchor, open: () => setOpen(true), picker }
+}
+
+/** Whether the `shelved` chip is on, and the toggle that adds or removes it. */
+function shelfOf(tokens: readonly NoteToken[], change: (next: NoteToken[]) => void): [boolean, () => void] {
+  const on = tokens.some((x) => x.key === 'shelved')
+  return [on, () => change(on ? tokens.filter((x) => x.key !== 'shelved') : [...tokens, { key: 'shelved' }])]
+}
+
+/** The shelf in the page menu (notes-shelve D2): the same `shelved` chip as typing it, so the shelf has a way in. */
+function ShelfItem({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return <><MenuSeparator /><MenuItem label={t('Shelved notes')} icon="archive" checked={on} onSelect={onToggle} data-notes-shelf /></>
 }
 
 /** Below 768 px New note's split part is not shown (the add button starts a blank note), so From template… is the page menu's first item (phone-rest D5). */

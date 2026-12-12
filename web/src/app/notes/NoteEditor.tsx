@@ -31,6 +31,7 @@ import { navigate } from '../router'
 import { isFavourite, setFavourite } from '../../lib/favourites'
 import { deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu } from './NoteRow'
+import { shelveTickedNotes } from './NoteBulkActions'
 import { NoteTasks } from './NoteTasks'
 import { openConnections, useConnected } from '../signals'
 import { useRules } from '../../lib/rules/store'
@@ -223,6 +224,7 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
         </Button>
       </Tooltip>
     )}
+    {note.shelved_at && <span className="text-meta text-faint" data-note-shelved>{t('Shelved')}</span>}
     {note.template && (
       <>
         <span className="text-meta text-faint" data-note-template>{t('Template')}</span>
@@ -232,6 +234,7 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
     <NoteMenu onAttach={me ? (kind) => requestAttach(noteParent(note.id), kind) : undefined} template={!!note.template} onTemplate={editable ? () => act(mutate('note', note.id, { template: !note.template })) : undefined} pinned={pinned} onPin={() => act(setFavourite('note', note.id, !pinned))} routines={routines} onRunRoutine={run} offline={!online}
       onConnections={connected ? () => openConnections('note', note.id) : undefined}
       onMakeTask={editable ? () => void makeTask(note.id) : undefined}
+      shelved={!!note.shelved_at} onShelve={editable ? () => shelveTickedNotes([note.id], note.shelved_at ? new Set([note.id]) : undefined) : undefined}
       onTurnIntoTask={editable ? () => void turnNoteIntoTask(note.id).then((id) => { if (id) toList() }) : undefined}
       onPublish={canPublish ? () => setPageDialog(true) : undefined} published={!!page}
       onDelete={editable ? () => { toList(); void deleteNote(note.id) } : undefined} />

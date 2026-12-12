@@ -224,6 +224,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `notes-writing` | Markdown markers around the caret, Backspace undoes a shortcut, smart typography, coloured code, plain paste, a reading column | Shipped |
 | `notes-stream` | The Stream: a composer that reads `#project` and `@label`, notes by day; untitled notes go by their first line | Shipped |
 | `note-tasks` | Make task keeps the note: origin kind `note`, Tasks from this note, the task count in the Stream | Shipped |
+| `notes-shelve` | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | Shipped |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |

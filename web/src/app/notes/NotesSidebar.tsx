@@ -23,11 +23,15 @@ const titleOf = (title: string | undefined, text?: string) => title?.trim() || f
 
 export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: boolean }) {
   const favourites = useFavourites()
-  const pinned = useMemo(() => favourites.filter((f): f is Extract<Favourite, { kind: 'note' }> => f.kind === 'note'), [favourites])
   const notes = useNoteRows()
+  // A shelved note leaves the space, pinned or not (notes-shelve D2).
+  const pinned = useMemo(() => {
+    const shelved = new Set(notes.filter((n) => n.shelved_at).map((n) => n.id))
+    return favourites.filter((f): f is Extract<Favourite, { kind: 'note' }> => f.kind === 'note' && !shelved.has(f.id))
+  }, [favourites, notes])
   const recent = useMemo(() => {
     const pins = new Set(pinned.map((f) => f.id))
-    return notes.filter((n) => !n.deleted_at && !pins.has(n.id))
+    return notes.filter((n) => !n.deleted_at && !n.shelved_at && !pins.has(n.id))
       .map((n) => ({ n, at: updatedOf(n._clock, STANDALONE_FIELDS) || n.created_at || 0 }))
       .sort((a, b) => b.at - a.at || (a.n.id < b.n.id ? -1 : 1))
       .slice(0, RECENT_NOTES).map((x) => x.n)

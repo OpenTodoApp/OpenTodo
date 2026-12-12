@@ -1086,6 +1086,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-ref[data-ref-state="muted"] { @apply cursor-default text-muted; }
 .notes-editor .note-ref { @apply align-baseline; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
+/* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
+[data-shelf] [data-note-shelved] { display: none; }
+
 .linked-refs { @apply mt-6 space-y-1; }
 .linked-refs[data-folded] { @apply -mx-2 mt-0 mb-3; }
 /* Unlinked mentions (unlinked-mentions D4): right under Linked references, the same calm line. */

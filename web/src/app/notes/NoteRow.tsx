@@ -83,6 +83,7 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
         <span className={`flex min-w-0 items-baseline gap-x-2 max-md:col-span-2 ${snippet?.length ? 'max-md:flex-wrap' : ''}`} data-note-line>
           <span className={`user-text title-phone min-w-0 text-body ${snippet?.length ? 'md:max-w-[60%] md:shrink-0' : ''} ${entry.title.trim() ? 'text-default' : 'text-muted'}`} data-note-title>{title}</span>
           {entry.template && <span className="shrink-0 text-meta text-faint" data-note-template>{t('Template')}</span>}
+          {entry.shelved && <span className="shrink-0 text-meta text-faint" data-note-shelved>{t('Shelved')}</span>}
           {entry.marker && <span className="shrink-0 text-meta text-faint" data-note-marker={entry.marker}>{entry.marker === 'completed' ? t('Completed') : t('Archived')}</span>}
           {files > 0 && <span className="flex shrink-0 items-center gap-0.5 self-center text-meta text-faint" data-note-attachments={files}>
             <Icon name="paperclip" size="xs" label={t('{n, plural, one {# attachment} other {# attachments}}', { n: files })} /><span aria-hidden>{files}</span>
@@ -109,10 +110,12 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
  * personal, so a viewer of a shared project has it too), then Turn into task and
  * Delete for a note the user may change.
  */
-export function NoteMenu({ onAttach, pinned, onPin, onConnections, onMakeTask, makeTaskKey, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, pinKey, label = t('Note actions') }: {
+export function NoteMenu({ onAttach, pinned, onPin, shelved, onShelve, shelveKey, onConnections, onMakeTask, makeTaskKey, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, pinKey, label = t('Note actions') }: {
   pinned: boolean; onPin: () => void; onTurnIntoTask?: () => void; onDelete?: () => void
   /** Make task (note-tasks): a task from the note, which stays; absent for a viewer. `makeTaskKey` is the row's `t`. */
   onMakeTask?: () => void; makeTaskKey?: string
+  /** Shelve / Unshelve (notes-shelve): absent for a viewer. */
+  shelved?: boolean; onShelve?: () => void; shelveKey?: string
   /** Attach files or a link (note-attachments D5): the open note's menu only. */
   onAttach?: (kind: 'files' | 'link') => void
   /** Whether the note is a template, and Use as template / Stop using as template (note-templates); absent for a viewer. */
@@ -153,6 +156,7 @@ export function NoteMenu({ onAttach, pinned, onPin, onConnections, onMakeTask, m
             : routines.map((r) => <MenuItem key={r.id} label={r.name || t('Untitled routine')} icon="zap" onSelect={() => onRunRoutine(r.id)} data-note-run-routine={r.id} />)}
         </MenuGroup>
       )}
+      {onShelve && <MenuItem label={shelved ? t('Unshelve') : t('Shelve')} icon="archive" shortcut={shelveKey} onSelect={onShelve} data-note-shelve={shelved ? 'off' : 'on'} />}
       {onDelete && <MenuItem label={t('Delete')} icon="trash-2" danger onSelect={onDelete} data-note-delete />}
     </Menu>
   )

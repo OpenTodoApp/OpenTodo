@@ -251,6 +251,7 @@ Notes that link to each other, a calm home for them, and a picture of what is co
 | [`notes-writing`](openspec/changes/archive/2026-12-11-notes-writing/) | Markdown markers around the caret, Backspace undoes a shortcut, smart typography, coloured code, plain paste, a reading column | |
 | [`notes-stream`](openspec/changes/archive/2026-12-11-notes-stream/) | The Stream: a composer that reads `#project` and `@label`, notes by day; untitled notes go by their first line | |
 | [`note-tasks`](openspec/changes/archive/2026-12-12-note-tasks/) | Make task keeps the note: origin kind `note`, Tasks from this note, the task count in the Stream | |
+| [`notes-shelve`](openspec/changes/archive/2026-12-12-notes-shelve/) | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | |
 | [`note-public-links`](openspec/changes/archive/2026-11-14-note-public-links/) | A read-only public link for one note | |
 | [`note-webhooks`](openspec/changes/archive/2026-11-13-note-webhooks/) | Opt-in note events for webhooks | |
 | [`vault-notes`](openspec/changes/archive/2026-11-14-vault-notes/) | Standalone notes as Markdown files in `ot vault` | |

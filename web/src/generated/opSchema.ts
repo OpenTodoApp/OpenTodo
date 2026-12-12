@@ -451,6 +451,11 @@ export interface NoteFields {
    */
   template?: boolean
   /**
+   * When the note was shelved (notes-shelve D1), null while it is on the
+   * page: a shelved note leaves the lists and stays in search.
+   */
+  shelved_at?: number | null
+  /**
    * A daily note's day, YYYY-MM-DD (daily-notes D1); "" for any other
    * note. Set once at creation, only on the note whose id is the
    * name-based id of its author and that day (NameID("daily-note",
@@ -1556,7 +1561,7 @@ export const OP_DEFAULTS = {
     project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Form, 'id' | '_clock'>,
   note: {
-    title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, day: '', appends: {},
+    title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, shelved_at: null, day: '', appends: {},
   } satisfies Omit<Note, 'id' | '_clock'>,
   label: {
     name: '', color: '#64748b', position: 0, created_at: 0, deleted_at: null, workspace_id: null, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], manual_order: [],

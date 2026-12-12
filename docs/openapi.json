@@ -634,6 +634,13 @@
               "null"
             ]
           },
+          "shelved_at": {
+            "description": "When the note was shelved (notes-shelve D1), null while it is on the page: a shelved note leaves the lists and stays in search.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "template": {
             "description": "A template (note-templates D1): the note is offered under From template… and New note copies it; otherwise a note like any other.",
             "type": "boolean"
@@ -26412,6 +26419,12 @@
                       "null"
                     ]
                   },
+                  "shelved_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "template": {
                     "type": "boolean"
                   },
@@ -26657,6 +26670,12 @@
                   "project_id": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "shelved_at": {
+                    "type": [
+                      "number",
                       "null"
                     ]
                   },

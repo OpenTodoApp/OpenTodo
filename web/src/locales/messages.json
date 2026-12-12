@@ -12936,6 +12936,9 @@
   "On the Notes page: pin or unpin the focused note, or the ticked notes": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On the Notes page: shelve or unshelve the focused note, or the ticked notes": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "On the Notes page: start a new note": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -17010,6 +17013,19 @@
   ],
   "Sharing projects": [
     "web/src/app/ShareDialog.tsx"
+  ],
+  "Shelve": [
+    "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/notes/NoteRow.tsx"
+  ],
+  "Shelved": [
+    "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/lib/noteBulk.ts"
+  ],
+  "Shelved notes": [
+    "web/src/app/notes/NotesPage.tsx"
   ],
   "Shift+Enter: add to {slot}": [
     "web/src/app/calendar/CalendarStatus.tsx"
@@ -21775,6 +21791,13 @@
   ],
   "Unscheduled on {date}": [
     "web/src/app/calendar/DayColumn.tsx"
+  ],
+  "Unshelve": [
+    "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/notes/NoteRow.tsx"
+  ],
+  "Unshelved": [
+    "web/src/lib/noteBulk.ts"
   ],
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": [
     "web/src/app/SignOutDialog.tsx"
@@ -27097,7 +27120,13 @@
   "{notes} pinned": [
     "web/src/lib/noteBulk.ts"
   ],
+  "{notes} shelved": [
+    "web/src/lib/noteBulk.ts"
+  ],
   "{notes} unpinned": [
+    "web/src/lib/noteBulk.ts"
+  ],
+  "{notes} unshelved": [
     "web/src/lib/noteBulk.ts"
   ],
   "{n} applied, {m, plural, one {# skipped because it changed} other {# skipped because they changed}}": [
