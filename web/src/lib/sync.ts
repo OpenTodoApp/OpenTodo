@@ -766,6 +766,13 @@ function connectLive(): void {
         if (source !== es) return
         void onWakeUp((ev as MessageEvent<string>).data)
       })
+      // Who is in a note changed (notes-presence D2): every tab hears it.
+      es.addEventListener('presence', (ev) => {
+        if (source !== es) return
+        const msg: Message = { type: 'presence', data: (ev as MessageEvent<string>).data }
+        onMessage(msg)
+        post(msg)
+      })
       // Subscribed calendars changed on the server (calendar-feeds D8).
       es.addEventListener('calendar', () => {
         if (source !== es) return
@@ -962,6 +969,7 @@ type Message =
   | { type: 'pong'; id: string }
   | { type: 'status'; snapshot: Snapshot }
   | { type: 'signout' }
+  | { type: 'presence'; data: string }
 
 /** True while this tab runs the sync loop (always, without coordination). */
 let leader = false
@@ -980,6 +988,8 @@ function post(msg: Message): void {
 }
 
 function onMessage(msg: Message): void {
+  // A presence event of the live stream, told to this tab's open notes (lib/notePresence).
+  if (msg.type === 'presence') return void dispatchEvent(new CustomEvent('opentodo:presence', { detail: msg.data }))
   if (msg.type === 'signout') {
     for (const fn of signOutListeners) fn()
     return

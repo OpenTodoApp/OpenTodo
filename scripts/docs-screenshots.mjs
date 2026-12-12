@@ -541,6 +541,31 @@ const shots = [
   }, async after(p) {
     await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
   } },
+  // Writing together (notes-presence): Bob has a note of the shared project open with his caret in it, Ada opens it too; removed after.
+  { name: 'write-together', server: P, async run(p) {
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.sharedNote = await p.evaluate(async () => {
+      const home = (await (await fetch('/api/v1/projects')).json()).projects.find((x) => x.name === 'Home renovation')
+      const description = 'We meet the fitters on Thursday at nine.\n\n## Before then\n\n- Measure the wall by the window\n- Choose the counter top: oak or stone\n- Ask about taking the old kitchen away\n\nBudget stays under the quote we agreed in May.'
+      return (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Kitchen plan', project_id: home.id, description }) })).json()).id
+    })
+    const bc = await browser.newContext({ viewport: DESKTOP, timezoneId: 'UTC', locale: 'en-GB' }); p.bobContext = bc
+    const login = await bc.request.post(plainBase + '/api/v1/auth/login', { headers: { Origin: plainBase }, data: { email: 'bob@example.com', password: PASSWORD } })
+    if (!login.ok()) throw new Error(`Bob's sign-in: ${login.status()}`)
+    const bp = await bc.newPage()
+    await bp.goto(plainBase + '/notes'); await bp.locator('[data-note-key]').first().waitFor(); await settle(bp, 1500)
+    await bp.goto(`${plainBase}/notes/${p.sharedNote}`); await bp.getByText('oak or stone').first().click()
+    await bp.locator('.ProseMirror').first().getByText('oak or stone').click(); await bp.keyboard.press('End')
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key]').first().waitFor())
+    await go(p, plainBase, `/notes/${p.sharedNote}`, () => p.getByText('Measure the wall').first().waitFor())
+    await p.getByText('Measure the wall').first().click(); await p.locator('.ProseMirror').first().waitFor()
+    await bp.keyboard.press('ArrowLeft'); await bp.keyboard.press('ArrowRight')
+    await p.locator('.remote-caret').waitFor(); await p.locator('[data-note-presence]').waitFor()
+    await p.mouse.move(10, 700); await settle(p, 800)
+  }, async after(p) {
+    await p.bobContext?.close()
+    await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.sharedNote).catch(() => {})
+  } },
   // Note links (note-links): a new note, `[[` typed and the picker open on a task of the sample data; the note is removed after.
   { name: 'note-links', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())

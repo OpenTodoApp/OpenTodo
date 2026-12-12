@@ -2,6 +2,7 @@
 // `editor-everywhere`). This module is loaded with React.lazy from TaskDetail and
 // ProjectNote, so ProseMirror and Yjs are a separate chunk fetched when a note is
 // first opened.
+import { PresenceAvatars, peopleIn, presenceExtraRem, presencePlugin, useNotePresence, useSharedProject } from './notePresenceView'
 import { canRecord } from '../lib/voice/support'
 import { recordingFile } from '../lib/voice/recorder'
 import { openVoiceNote } from './notes/voiceNote'
@@ -351,6 +352,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)
   const outline = useNoteOutline({ view, frame, readOnly, place: outlinePlace })
+  const others = useNotePresence(view, entity === 'note' && !readOnly ? taskId : null, useSharedProject(note.project_id))
   const outlineRef = useLatest(outline)
   const sourceRef = useLatest(source)
 
@@ -462,6 +464,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
         timer.current = setTimeout(() => flush.current('deferred'), SAVE_MS)
       },
     })
+    v.updateState(v.state.reconfigure({ plugins: [...v.state.plugins, presencePlugin] }))
     view.current = v
     views.set(v.dom, v)
     setMounted((n) => n + 1)
@@ -515,7 +518,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />
   return (
-    <NotesCorner frame={frame} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+    <NotesCorner frame={frame} extra={presenceExtraRem(peopleIn(others).length)} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+      others.length > 0 && <PresenceAvatars key="presence" others={others} />,
       readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
       {outline.place === 'column' && !source.on && outline.element}
@@ -535,13 +539,13 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
  * note-markdown-source D4): the Outline button, Markdown and Formatting in one row at
  * the top end, over end padding of the first block so text never runs under them.
  */
-function NotesCorner({ frame, formatting, outlinePlace, source, buttons, children }: {
-  frame: RefObject<HTMLDivElement | null>; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode
+function NotesCorner({ frame, extra = 0, formatting, outlinePlace, source, buttons, children }: {
+  frame: RefObject<HTMLDivElement | null>; extra?: number; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode
 }) {
   const shown = buttons.filter(Boolean)
   return (
     <div ref={frame} className="notes-frame space-y-1" data-formatting={formatting} data-outline={outlinePlace} data-source={source || undefined}
-      data-corner={shown.length || undefined} style={shown.length ? { '--notes-corner': `${shown.length * 2.25}rem` } as React.CSSProperties : undefined}>
+      data-corner={shown.length || undefined} style={shown.length ? { '--notes-corner': `${shown.length * 2.25 + extra}rem` } as React.CSSProperties : undefined}>
       {shown.length > 0 && <div className="notes-corner">{shown}</div>}
       {children}
     </div>

@@ -235,6 +235,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `voice-notes-transcribe` | Transcribe a saved recording with your own OpenAI or Gemini key or the server's speech service | Shipped in 1.19 |
 | `voice-notes-capture` | Record from the Stream, with `r`, into a note through its `/` menu and from the installed app's icon; an interrupted recording is offered back | Shipped in 1.19 |
 | `voice-notes-tidy` | Tidy the words of a voice note with the assistant, reviewed before it changes | Shipped in 1.19 |
+| `notes-presence` | See who else is in a shared note and where they write | Shipped in 1.19 |
 | `note-public-links` | A read-only public link for one note | Shipped in 1.5 |
 | `note-webhooks` | Opt-in note events for webhooks | Shipped in 1.5 |
 | `vault-notes` | Standalone notes as Markdown files in `ot vault` | Shipped in 1.5 |

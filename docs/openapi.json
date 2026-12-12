@@ -21655,9 +21655,9 @@
                     {
                       "clientId": "00000000-0000-4000-8000-000000000019",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000166,
+                      "createdAt": 1794906000170,
                       "id": "00000000-0000-4000-8000-000000000020",
-                      "lastUsedAt": 1794906000169,
+                      "lastUsedAt": 1794906000173,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -27537,6 +27537,192 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
+    "/api/v1/notes/{id}/presence": {
+      "delete": {
+        "description": "who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=\u0026device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](https://open-todo.app/docs/sync/#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteNotesByIdPresence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "clients": []
+                },
+                "schema": {
+                  "properties": {
+                    "clients": {
+                      "items": {
+                        "properties": {
+                          "client": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "additionalProperties": true,
+                            "type": "object"
+                          },
+                          "user_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "client",
+                          "name",
+                          "user_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "clients"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete note presence",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "put": {
+        "description": "who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=\u0026device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](https://open-todo.app/docs/sync/#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putNotesByIdPresence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "client": "tab-7f3a9c",
+                "device": "laptop",
+                "state": {
+                  "after": "",
+                  "before": "Garden plan",
+                  "pos": 12
+                }
+              },
+              "schema": {
+                "properties": {
+                  "client": {
+                    "type": "string"
+                  },
+                  "device": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "client",
+                  "device",
+                  "state"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "clients": []
+                },
+                "schema": {
+                  "properties": {
+                    "clients": {
+                      "items": {
+                        "properties": {
+                          "client": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "additionalProperties": true,
+                            "type": "object"
+                          },
+                          "user_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "client",
+                          "name",
+                          "user_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "clients"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update note presence",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/notes/{id}/purge": {
       "delete": {
         "description": "permanently delete an item that is in the Trash → `{purged:{tasks,projects,notes,reminders,sections,comments}}`; 409 `not_deleted` otherwise",
@@ -27672,14 +27858,14 @@
                       "text": "- decided: green"
                     }
                   ],
-                  "body_version": "1794906000105:server:0a1b2c3d",
-                  "created_at": 1794906000104,
+                  "body_version": "1794906000109:server:0a1b2c3d",
+                  "created_at": 1794906000108,
                   "description": "- fence\n- beds",
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000011",
                   "origin": null,
-                  "position": 1794906000104,
+                  "position": 1794906000108,
                   "priority": 4,
                   "rotation": [],
                   "sector": null,
@@ -45917,7 +46103,7 @@
                   "ops": [],
                   "purged": [],
                   "rejected": [],
-                  "serverTime": 1794906000082,
+                  "serverTime": 1794906000086,
                   "trashRetentionDays": 0,
                   "workspaces": [
                     {
@@ -48344,7 +48530,7 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000126,
+                  "created_at": 1794906000130,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-27"
@@ -48354,7 +48540,7 @@
                   "id": "00000000-0000-4000-8000-000000000013",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000126,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -48414,9 +48600,9 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000136,
+                  "completed_at": 1794906000140,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000136,
+                  "created_at": 1794906000140,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-20"
@@ -48426,7 +48612,7 @@
                   "id": "00000000-0000-4000-8000-000000000016",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000126,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -48486,9 +48672,9 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000131,
+                  "completed_at": 1794906000135,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000131,
+                  "created_at": 1794906000135,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-12-04"
@@ -48498,7 +48684,7 @@
                   "id": "00000000-0000-4000-8000-000000000015",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000126,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -49206,7 +49392,7 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000145,
+                  "created_at": 1794906000149,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-25",
@@ -49216,7 +49402,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000017",
                   "origin": null,
-                  "position": 1794906000141,
+                  "position": 1794906000145,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",

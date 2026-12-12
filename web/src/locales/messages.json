@@ -1830,6 +1830,9 @@
   "Also at": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "Also here: {names}": [
+    "web/src/app/notePresenceView.tsx"
+  ],
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -17844,6 +17847,7 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/notePresenceView.tsx",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",

@@ -4285,6 +4285,19 @@
     "DELETE /api/v1/notes/{id}/page": {
       "policy": "signed-in.full-tokens"
     },
+    "DELETE /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "DELETE /api/v1/notes/{id}/purge": {
       "policy": "signed-in",
       "response": {
@@ -13153,6 +13166,24 @@
       },
       "response": {
         "ok": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "request": {
+        "client": "string",
+        "device": "string",
+        "state": "object"
+      },
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
       },
       "statuses": [
         "200"

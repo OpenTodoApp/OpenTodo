@@ -22,6 +22,7 @@ type Subscription struct {
 	device string
 	ch     chan int64    // one slot: a slow reader coalesces wake-ups into the newest cursor
 	cal    chan struct{} // one slot: "your calendar events changed" (calendar-feeds D8)
+	pres   chan string   // notes whose presence changed (notes-presence D2); full drops, the next heartbeat repairs
 	done   chan struct{} // closed when the subscription is evicted or the notifier shuts down
 	once   sync.Once
 }
@@ -35,7 +36,7 @@ func NewNotifier() *Notifier {
 // MaxStreamsPerUser subscriptions the oldest one is closed. The caller must
 // Unsubscribe when the stream ends.
 func (n *Notifier) Subscribe(userID, device string) *Subscription {
-	sub := &Subscription{userID: userID, device: device, ch: make(chan int64, 1), cal: make(chan struct{}, 1), done: make(chan struct{})}
+	sub := &Subscription{userID: userID, device: device, ch: make(chan int64, 1), cal: make(chan struct{}, 1), pres: make(chan string, 8), done: make(chan struct{})}
 	n.mu.Lock()
 	list := n.subs[userID]
 	for len(list) >= MaxStreamsPerUser {
@@ -106,6 +107,23 @@ func (n *Notifier) NotifyCalendar(userID string) {
 	}
 }
 
+// NotifyPresence tells every stream of userID, except originDevice's, that who
+// is in a note or where they are changed (OpenSpec change notes-presence, D2).
+// Never blocks: a full stream drops the signal, and the next heartbeat repairs it.
+func (n *Notifier) NotifyPresence(userID, originDevice, noteID string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	for _, sub := range n.subs[userID] {
+		if sub.device == originDevice {
+			continue
+		}
+		select {
+		case sub.pres <- noteID:
+		default:
+		}
+	}
+}
+
 // CloseAll closes every subscription, used on graceful shutdown so proxies see a
 // clean end of stream and clients reconnect to the new process.
 func (n *Notifier) CloseAll() {
@@ -138,11 +156,14 @@ func (n *Notifier) Count(userID string) int {
 	return len(n.subs[userID])
 }
 
-// C delivers the latest cursor each time new ops for the user are recorded by
-// another device.
+// Presence carries the ids of notes whose presence changed (notes-presence D2).
+func (s *Subscription) Presence() <-chan string { return s.pres }
+
 // Calendar delivers calendar-changed signals.
 func (s *Subscription) Calendar() <-chan struct{} { return s.cal }
 
+// C delivers the latest cursor each time new ops for the user are recorded by
+// another device.
 func (s *Subscription) C() <-chan int64 { return s.ch }
 
 // Done is closed when the subscription was evicted or the server is shutting down.
