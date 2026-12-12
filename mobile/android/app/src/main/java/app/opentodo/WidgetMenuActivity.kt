@@ -2,6 +2,7 @@ package app.opentodo
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -12,8 +13,6 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -237,10 +236,10 @@ class WidgetMenuActivity : ComponentActivity() {
             title: String,
             openPath: String,
             refreshPath: String = "/",
-        ): PendingIntent = PendingIntent.getActivity(
+        ): PendingIntent = PendingIntent.getBroadcast(
             context,
             5000 + widgetId,
-            Intent(context, WidgetMenuActivity::class.java)
+            Intent(context, WidgetMenuLauncher::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_OPEN_PATH, openPath)
@@ -248,6 +247,26 @@ class WidgetMenuActivity : ComponentActivity() {
                 .setData(Uri.parse("opentodo-widget-menu:$widgetId")),
             // RemoteViews fills in the tapped button’s sourceBounds when the launcher sends this intent.
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0,
+        )
+    }
+}
+
+/**
+ * Starts the menu without the launcher’s RemoteViews activity animation. The visible widget
+ * host sends this private, explicit PendingIntent on a user tap and supplies the button bounds.
+ */
+class WidgetMenuLauncher : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        context.startActivity(
+            Intent(context, WidgetMenuActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                .putExtra(WidgetMenuActivity.EXTRA_TITLE, intent.getStringExtra(WidgetMenuActivity.EXTRA_TITLE))
+                .putExtra(WidgetMenuActivity.EXTRA_OPEN_PATH, intent.getStringExtra(WidgetMenuActivity.EXTRA_OPEN_PATH))
+                .putExtra(WidgetMenuActivity.EXTRA_REFRESH_PATH, intent.getStringExtra(WidgetMenuActivity.EXTRA_REFRESH_PATH))
+                .apply { sourceBounds = intent.sourceBounds },
         )
     }
 }
@@ -294,11 +313,6 @@ private fun WidgetMenuPopover(
     } else {
         0 to 0
     }
-    val alpha by animateFloatAsState(
-        targetValue = if (measured) 1f else 0f,
-        animationSpec = tween(durationMillis = 110),
-        label = "widget-menu-alpha",
-    )
 
     Box(
         Modifier
@@ -318,7 +332,8 @@ private fun WidgetMenuPopover(
         Column(
             Modifier
                 .absoluteOffset { IntOffset(xPx, yPx) }
-                .alpha(alpha)
+                // The first visible frame already sits at the final, clamped anchor.
+                .alpha(if (measured) 1f else 0f)
                 .width(232.dp)
                 .onSizeChanged { menuSize = it }
                 .shadow(14.dp, cardShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.28f))
