@@ -49,6 +49,14 @@ func (h *Host) OperatorHandler() http.Handler {
 	})
 }
 
+// liftDeadlines lets an archive upload or download run past the operator
+// server's 60 s read/write timeouts (as web restore does in httpapi).
+func liftDeadlines(w http.ResponseWriter) {
+	rc := http.NewResponseController(w)
+	_ = rc.SetReadDeadline(time.Time{})
+	_ = rc.SetWriteDeadline(time.Time{})
+}
+
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -178,6 +186,7 @@ func (h *Host) checkFree(r *http.Request, name, dir string) error {
 // same archive `opentodo restore` reads; an encrypted one needs its
 // passphrase in X-Archive-Passphrase.
 func (h *Host) opImport(w http.ResponseWriter, r *http.Request) {
+	liftDeadlines(w)
 	name := r.PathValue("name")
 	if !ValidName(name) {
 		h.opError(w, ErrInvalidName)
@@ -291,6 +300,7 @@ func (h *Host) opDelete(w http.ResponseWriter, r *http.Request) {
 
 // opExport streams a tenant (active or suspended) as a backup archive.
 func (h *Host) opExport(w http.ResponseWriter, r *http.Request) {
+	liftDeadlines(w)
 	name := r.PathValue("name")
 	rec, err := h.reg.Get(r.Context(), name)
 	if err == nil && rec.State == StateDeleted {

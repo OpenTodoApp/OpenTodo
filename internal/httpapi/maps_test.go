@@ -195,6 +195,35 @@ func TestMapProxyProviderUnreachable(t *testing.T) {
 	}
 }
 
+// A page's map routes run the checks of every page route: a deleted task, or
+// one without a place, has no map.
+func TestTaskPageMapNeedsAUsableTask(t *testing.T) {
+	f := newFakeMapProvider(t)
+	e := mapsEnv(t, f, config.MapsConfig{}, 2*time.Second)
+	e.register("alice@example.com")
+	task := personalTask(t, e, map[string]any{"title": "Fix the gate", "location": map[string]any{"name": "Gate", "lat": 45.46, "lon": 9.19}})
+	secret, _ := publishPage(t, e, task, map[string]any{"rights": "view"})
+	noPlace := personalTask(t, e, map[string]any{"title": "Paint the fence"})
+	noPlaceSecret, _ := publishPage(t, e, noPlace, map[string]any{"rights": "view"})
+	guest := newClientAt(e, "10.8.0.1")
+	style, tile := "/api/v1/pages/"+secret+"/maps/style", "/api/v1/pages/"+secret+"/maps/tiles/1/0/0.pbf"
+	for _, p := range []string{style, tile} {
+		if resp, out := guest.do("GET", p, nil); resp.StatusCode != 200 {
+			t.Fatalf("%s = %d %v", p, resp.StatusCode, out)
+		}
+	}
+	if resp, out := guest.do("GET", "/api/v1/pages/"+noPlaceSecret+"/maps/style", nil); resp.StatusCode != 404 || code(out) != "page_invalid" {
+		t.Fatalf("no place = %d %v", resp.StatusCode, out)
+	}
+	resp, out := e.do("DELETE", "/api/v1/tasks/"+task, nil)
+	e.mustStatus(resp, 204, out)
+	for _, p := range []string{style, tile} {
+		if resp, out := guest.do("GET", p, nil); resp.StatusCode != 404 || code(out) != "page_invalid" {
+			t.Fatalf("deleted task %s = %d %v", p, resp.StatusCode, out)
+		}
+	}
+}
+
 // "Map switches": a variable locks the switch, shown read-only in Settings.
 func TestMapsSettingLockedByVariable(t *testing.T) {
 	f := newFakeMapProvider(t)

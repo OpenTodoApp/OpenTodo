@@ -406,7 +406,7 @@ call '{"name":"trash_tasks","arguments":{"ids":["<id>"]}}'
 
 Contents are `application/json`, except the block pages. Views use UTC; append `?tz=Europe/Rome` to the URI for another zone. A resource holds at most 200 tasks and says `"truncated": true` when there were more (use `list_tasks` to page). Reading a deleted or foreign project or task is a `-32002` "resource not found" error, the same for both.
 
-**Projects kept away.** The owner or an admin of a project can keep it away from AI assistants (share dialog → **AI assistants**, or [the API](api.md#keeping-a-project-away-from-assistants)). Every tool, resource and prompt then acts as if it and its sub-projects did not exist, whatever the token's scope: nothing of them is listed, searched or counted, and a write naming them is `not_found`.
+**Projects kept away.** The owner or an admin of a project can keep it away from AI assistants (share dialog → **AI assistants**, or [the API](api.md#keeping-a-project-away-from-assistants)). Every tool, resource and prompt then acts as if it and its sub-projects did not exist, whatever the token's scope: nothing of them is listed, searched or counted, and a write naming them is `not_found`. A routine runs as the person over all their data, so while any project is kept away, `create_routine`, `update_routine`, `run_routine` (a test too) and turning a routine on answer `unavailable`: the person does those in the app. A kept-away project's own routines are left out like its tasks, and `list_routine_runs` and `get_routine_run` answer counts and codes only: no task or note id, changes, reason, Ask AI blocks, proposal or step ids.
 
 Resources are read-only and use the same `untrusted_text` shapes and `_notice` as the read tools.
 

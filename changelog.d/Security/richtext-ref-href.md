@@ -1,0 +1,1 @@
+- **Notes: pasted internal links keep only in-app addresses.** The editor reads a pasted internal link only when it points to a note, task or project of the app, and never writes another address into copied HTML. Before, a pasted `javascript:` address could survive in HTML copied out of the editor.

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mime"
 	"net/url"
 	"strings"
 	"unicode/utf8"
@@ -69,6 +70,16 @@ func checkAttachment(field string, raw json.RawMessage) error {
 		_ = json.Unmarshal(raw, &n)
 		if n < 0 || n != float64(int64(n)) {
 			return errors.New("must be a whole number of bytes")
+		}
+	case "mime":
+		// One media type, as the REST create path stores it: a list such as
+		// "video/x,text/html" is refused (the server and browsers read it apart).
+		var s string
+		if string(raw) == "null" || json.Unmarshal(raw, &s) != nil || s == "" || e2ee.IsCiphertext(s) {
+			return nil
+		}
+		if _, _, err := mime.ParseMediaType(s); err != nil {
+			return errors.New("must be one media type")
 		}
 	}
 	return nil

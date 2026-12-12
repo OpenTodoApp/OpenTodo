@@ -557,6 +557,11 @@ func (s *Service) Update(ctx context.Context, userID, id string, in Input) (*Cha
 	if err := d.apply(in, false); err != nil {
 		return nil, "", nil, err
 	}
+	// A stored token goes only to the address it was entered for: a new ntfy or
+	// Gotify address comes with its own token (or clears it with "").
+	if d.URL != cur.URL && cur.TokenSet && d.token == nil && (d.Kind == KindNtfy || d.Kind == KindGotify) {
+		return nil, "", nil, invalid("token", "a new address needs the token for that address")
+	}
 	if d.URL != cur.URL {
 		if err := s.checkTarget(ctx, d.Kind, d.URL); err != nil {
 			return nil, "", nil, err

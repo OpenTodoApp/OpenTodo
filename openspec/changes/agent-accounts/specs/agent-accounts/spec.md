@@ -72,7 +72,7 @@ An agent account SHALL be addable to workspaces and shared projects only with th
 
 #### Scenario: The owner adds their agent to a project at once
 - **WHEN** the owner of an agent account adds it by id (`POST /api/v1/projects/{id}/members` with `{userId, role}`) to a project they own or administer
-- **THEN** the agent becomes a member at once, without an invitation, and `GET /api/v1/agents/{id}/projects` lists that project with its role; anyone else who names the agent's id gets 404 `user_not_found`, in a created workspace too, even when the agent is in its directory
+- **THEN** the agent becomes a member at once, without an invitation, and `GET /api/v1/agents/{id}/projects` lists that project with its role; anyone else who names the agent, by its id or by its address, to a project or a workspace gets 404 `user_not_found`, in a created workspace too, even when the agent is in its directory or already shares a project with them
 
 #### Scenario: Settings shows where an agent works
 - **WHEN** the owner opens an agent account in Settings → AI → Agent accounts

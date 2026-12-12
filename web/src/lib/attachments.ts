@@ -289,9 +289,13 @@ export function linkHref(url: string): string | null {
   return safeUrl(url)
 }
 
-/** The types the server shows in the browser (design D6); the rest download. */
+/**
+ * The types the server shows in the browser (design D6); the rest download.
+ * An audio or video subtype is one plain token, as the server requires: a list
+ * such as "video/x,text/html" is read by browsers as its last entry.
+ */
 export function isInlineType(mime: string): boolean {
-  return /^(image\/(png|jpeg|gif|webp|avif)|application\/pdf|text\/plain|audio\/.+|video\/.+)$/.test(mime)
+  return /^(image\/(png|jpeg|gif|webp|avif)|application\/pdf|text\/plain|(audio|video)\/[a-z0-9][a-z0-9.+-]*)$/.test(mime)
 }
 
 // ---- uploading ----

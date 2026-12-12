@@ -1,0 +1,1 @@
+- **iPhone: only the Focus Live Activity can pause or resume a session.** Its Pause and Resume links carry the running session's token, as on Android. Before, any app could pause or resume a running Focus session by opening an `opentodo://focus?action=` link.

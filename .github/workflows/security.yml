@@ -1,7 +1,8 @@
 name: Security scans
 
 # Static security analysis (2026-10 audit, wave 2): CodeQL for the Go server and
-# the TypeScript and JavaScript clients, and gosec for the Go code. Results go to
+# the TypeScript and JavaScript clients, gosec for the Go code, and govulncheck for
+# known vulnerabilities the Go code reaches (2026-12 audit). Results go to
 # the repository's code scanning (Security tab). The findings on main are the
 # baseline; code scanning marks a pull request that adds a new one, so old
 # findings never block and new ones are seen before they merge. Weekly runs pick
@@ -79,3 +80,22 @@ jobs:
         with:
           sarif_file: gosec.sarif
           category: gosec
+
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # The version lives in the Makefile.
+      - run: make govulncheck-sarif
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: govulncheck.sarif
+          category: govulncheck

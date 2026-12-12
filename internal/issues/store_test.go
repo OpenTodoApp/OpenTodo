@@ -124,3 +124,23 @@ func TestStopUserForEncryption(t *testing.T) {
 		t.Fatalf("due = %v", due)
 	}
 }
+
+// A deactivated account's connections wait, so its poller writes nothing (and
+// logs nothing) until the account is reactivated.
+func TestDeactivatedAccountIsNotPolled(t *testing.T) {
+	h := newHarness(t)
+	h.connect("alice", Input{Name: "Work"})
+	h.connect("bob", Input{Name: "Bob's"})
+	if _, err := h.db.Exec(`INSERT INTO user_status(user_id, deactivated_at) VALUES('bob', 1)`); err != nil {
+		t.Fatal(err)
+	}
+	if due, _ := h.w.Store.Due(h.ctx, 10); len(due) != 1 || due[0].Name != "Work" {
+		t.Fatalf("due = %v", due)
+	}
+	if _, err := h.db.Exec(`UPDATE user_status SET deactivated_at = NULL WHERE user_id = 'bob'`); err != nil {
+		t.Fatal(err)
+	}
+	if due, _ := h.w.Store.Due(h.ctx, 10); len(due) != 2 {
+		t.Fatalf("due after reactivation = %v", due)
+	}
+}

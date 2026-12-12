@@ -407,3 +407,38 @@ func mustCode(t *testing.T, location string) string {
 	}
 	return code
 }
+
+// Deactivating an account ends its connected assistants' grants: reactivating
+// it does not bring them back (docs/api.md: revoked credentials are not restored).
+func TestMCPOAuthGrantEndsOnDeactivation(t *testing.T) {
+	e := ownerEnv(t)
+	e.enableMCP(true)
+	id, secret := e.createOAuthClient("Gemini", "read")
+	m, mid := e.member("member@example.com", "198.51.100.30")
+	verifier, challenge := pkcePair(t)
+	authorize := mcpAuthorizePath + "?" + url.Values{
+		"response_type": {"code"}, "client_id": {id}, "redirect_uri": {googleRedirect},
+		"code_challenge": {challenge}, "code_challenge_method": {"S256"}, "scope": {"read"}, "state": {"s1"},
+	}.Encode()
+	code := mustCode(t, m.authorizeAndAllow(authorize))
+	status, out := e.oauthForm(mcpTokenPath, url.Values{
+		"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {googleRedirect},
+		"client_id": {id}, "client_secret": {secret}, "code_verifier": {verifier},
+	})
+	refresh, _ := out["refresh_token"].(string)
+	if status != 200 || refresh == "" {
+		t.Fatalf("exchange: %d %v", status, out)
+	}
+
+	resp, body := e.do("POST", "/api/v1/users/"+mid+"/deactivate", nil)
+	e.mustStatus(resp, 200, body)
+	resp, body = e.do("POST", "/api/v1/users/"+mid+"/reactivate", nil)
+	e.mustStatus(resp, 200, body)
+
+	status, out = e.oauthForm(mcpTokenPath, url.Values{
+		"grant_type": {"refresh_token"}, "refresh_token": {refresh}, "client_id": {id}, "client_secret": {secret},
+	})
+	if status != 400 || out["error"] != "invalid_grant" {
+		t.Fatalf("refresh after deactivation and reactivation: %d %v", status, out)
+	}
+}

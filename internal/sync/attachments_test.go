@@ -1,6 +1,7 @@
 package sync
 
 import (
+	"encoding/json"
 	"slices"
 	"testing"
 	"time"
@@ -354,6 +355,17 @@ func TestUploadedAtOfAStoredAttachmentIsTheServers(t *testing.T) {
 		}
 		if got := f.field("alice", "attachment", "a1", "uploaded_at"); got != "5000" {
 			t.Fatalf("after %s: uploaded_at = %s, want 5000", who.user, got)
+		}
+	}
+}
+
+// An attachment's type is one media type: a list ("video/x,text/html"), which a
+// browser would read as its last entry, is refused; ciphertext and none pass.
+func TestAttachmentMimeIsOneMediaType(t *testing.T) {
+	for v, ok := range map[string]bool{`"video/mp4"`: true, `"text/plain; charset=utf-8"`: true, `""`: true, `null`: true,
+		`"video/x,text/html"`: false, `"audio/mpeg,text/html"`: false, `"no slash"`: false} {
+		if err := checkAttachment("mime", json.RawMessage(v)); (err == nil) != ok {
+			t.Errorf("mime %s: err = %v, want ok %v", v, err, ok)
 		}
 	}
 }
