@@ -27,7 +27,7 @@ Narrow the list with tokens such as `in:Renovation` or `@errand`: see [Narrow no
 
 ## Writing a note
 
-**New note** (or `q` on the page) creates a standalone note, as does typing a title in the search field and pressing <kbd>Enter</kbd> when no note matches. Give it a title, format it like a task note, and choose a project and labels below it. A note without a title reads "Untitled note". See [Note templates](note-templates.md) and [Daily notes](daily-notes.md). Notes save as you type and sync like everything else, offline included. On a computer, resize the note beside the list by its left edge: drag it, click it (widest, then back), or focus it or press ← or →; each device keeps its width.
+**New note** (or `q` on the page) creates a standalone note, as does typing a title in the search field and pressing <kbd>Enter</kbd> when no note matches. Give it a title, format it like a task note, and choose a project and labels below it. An untitled note goes by its [first line](notes-stream.md). See [Note templates](note-templates.md) and [Daily notes](daily-notes.md). Notes save as you type and sync like everything else, offline included. On a computer, resize the note beside the list by its left edge: drag it, click it (widest, then back), or focus it or press ← or →; each device keeps its width.
 
 On phones, Back finishes a note.
 

@@ -502,6 +502,22 @@ const shots = [
   }, async after(p) {
     if (p.resurfaceNote) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.resurfaceNote).catch(() => {})
   } },
+  // The Stream (notes-stream): three short notes written from the composer's API path, the page in Stream mode; removed after.
+  { name: 'notes-stream', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    const add = (description) => p.evaluate(async (d) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: d }) })).json()).id, description)
+    p.streamNotes = [
+      await add('Ask the fitters about a socket under the kitchen window.'),
+      await add('Book club picks for spring:\n\n- The Overstory\n- Piranesi\n- A Gentleman in Moscow'),
+      await add('Idea: one evening a week without screens. Try Thursdays first.'),
+    ]
+    await go(p, demoBase, '/notes?view=stream', () => p.locator('[data-stream-composer]').waitFor())
+    await p.locator('[data-stream-composer-field]').blur().catch(() => {})
+    await p.mouse.move(10, 700); await settle(p, 400)
+  }, async after(p) {
+    await p.evaluate(() => localStorage.removeItem('opentodo.notes.view'))
+    for (const id of p.streamNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
+  } },
   // Note links (note-links): a new note, `[[` typed and the picker open on a task of the sample data; the note is removed after.
   { name: 'note-links', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
