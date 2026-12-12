@@ -103,6 +103,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+F</kbd> | Go to Focus: one task, a timer, a break when you need one |
 | <kbd>g</kbd> then <kbd>j</kbd> | Open today's note (while Daily notes is on) |
 | <kbd>g</kbd> then <kbd>e</kbd> | Go to Notes: every note with search, and the sidebar shows your notes |
+| <kbd>g</kbd> then <kbd>b</kbd> | Go to Resurface: a few older notes, one at a time |
 | <kbd>g</kbd> then <kbd>/</kbd> | Find a project, label or filter in the sidebar (opens the sidebar when it is collapsed or a drawer) |
 
 ### Tasks in a list
@@ -317,6 +318,11 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>m</kbd> | Notes ticked: on the Notes page: move the ticked notes to a project |
 | <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In the Stream's composer: in the Stream: save the note you are writing and keep the field for the next one |
 | <kbd>v</kbd> | On the Notes page: switch between the list, the stream and the graph |
+| <kbd>→</kbd> | In Resurface: keep the note, it comes back later |
+| <kbd>t</kbd> | In Resurface: make a task from the note, which stays |
+| <kbd>e</kbd> | In Resurface: shelve the note |
+| <kbd>Enter</kbd> | In Resurface: open the note to edit it |
+| <kbd>Esc</kbd> | In Resurface: back to Notes |
 
 ### Habits
 

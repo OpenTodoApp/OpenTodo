@@ -50,7 +50,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 		"time_entries": []opsync.Entity(nil), "habit_tallies": []opsync.Entity(nil),
 		"places": []opsync.Entity(nil), "themes": []opsync.Entity(nil),
 		"memory": []opsync.Entity(nil), "user_prefs": []opsync.Entity(nil),
-		"review": []opsync.Entity(nil), "project_prefs": []opsync.Entity(nil), "forms": []opsync.Entity(nil),
+		"review": []opsync.Entity(nil), "resurface": []opsync.Entity(nil), "project_prefs": []opsync.Entity(nil), "forms": []opsync.Entity(nil),
 		"workspaces": []map[string]any(nil), "encryption": (*e2ee.KeyRecord)(nil),
 	})
 	if _, started, err := s.streamExport(r.Context(), r, w, uid, false); err != nil {
@@ -152,8 +152,8 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 		{key: "themes", entity: "theme", prep: identity},
 		// The caller's date and time preferences (date-time-preferences D1).
 		{key: "user_prefs", entity: "user_prefs", prep: identity},
-		// When the caller last finished a weekly review (stats-and-review D4).
-		{key: "review", entity: "review", prep: identity},
+		// When the caller last finished a weekly review (stats-and-review D4), and when each note comes back in Resurface (notes-resurface D1).
+		{key: "review", entity: "review", prep: identity}, {key: "resurface", entity: "resurface", prep: identity},
 		// Personal per-project preferences (activity-feed D1, open-loops-method D4).
 		{key: "project_prefs", entity: "project_prefs", prep: identity},
 		{key: "forms", entity: "form", prep: identity}, // desks' request forms (desk-forms), their links stay out

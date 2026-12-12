@@ -2775,6 +2775,7 @@
         "language": "string",
         "maps": "string",
         "method_mode": "string",
+        "notes_per_day": "number",
         "objectives": "string",
         "priority_circle_style": "string",
         "priority_name_1": "string",
@@ -2872,6 +2873,7 @@
       "project_prefs": "array",
       "projects": "array",
       "reminders": "array",
+      "resurface": "array",
       "review": "array",
       "rules": "array",
       "sections": "array",
@@ -3875,6 +3877,11 @@
       "task_id": "id",
       "urgent": "bool"
     },
+    "resurface": {
+      "next_day": "string",
+      "seen_day": "string",
+      "step": "number"
+    },
     "review": {
       "carry_over": "string",
       "closed_at": "number",
@@ -4048,6 +4055,7 @@
       "language": "string",
       "maps": "string",
       "method_mode": "string",
+      "notes_per_day": "number",
       "objectives": "string",
       "priority_circle_style": "string",
       "priority_name_1": "string",
@@ -5217,6 +5225,7 @@
         "memory": "array",
         "places": "array",
         "project_prefs": "array",
+        "resurface": "array",
         "review": "array",
         "themes": "array",
         "time_entries": "array",

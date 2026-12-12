@@ -207,6 +207,11 @@
       "task_id",
       "urgent"
     ],
+    "resurface": [
+      "next_day",
+      "seen_day",
+      "step"
+    ],
     "review": [
       "carry_over",
       "closed_at",
@@ -380,6 +385,7 @@
       "language",
       "maps",
       "method_mode",
+      "notes_per_day",
       "objectives",
       "priority_circle_style",
       "priority_name_1",

@@ -190,6 +190,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'go.dailyNote', keys: ['g j'], label: 'Today\'s note', description: 'Open today\'s note (while Daily notes is on)', section: 'go', scope: 'global' },
   // Notes (notes-overview D7): `g n` is Anytime, so the page takes `g e`.
   { id: 'go.notes', keys: ['g e'], label: 'Notes', description: 'Go to Notes: every note with search, and the sidebar shows your notes', section: 'go', scope: 'global' },
+  // Resurface (notes-resurface D5): `b` for "bring back".
+  { id: 'go.resurface', keys: ['g b'], label: 'Resurface', description: 'Go to Resurface: a few older notes, one at a time', section: 'go', scope: 'global' },
   { id: 'go.find', keys: ['g /'], label: 'Find in sidebar', description: 'Find a project, label or filter in the sidebar (opens the sidebar when it is collapsed or a drawer)', section: 'go', scope: 'global' },
 
   // ---- tasks in a list
@@ -416,6 +418,12 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'routines.words', keys: ['←', '→'], description: 'In the routine editor: move between the words of a step; Esc closes a picker, then goes back to Routines', section: 'routines', scope: 'view', views: ['rules'], local: true },
 
   // ---- Process the Inbox (inbox-triage): one Inbox task at a time, a key per decision; every decision but Labels moves on to the next task.
+  // Resurface (notes-resurface D5).
+  { id: 'resurface.keep', keys: ['→'], description: 'In Resurface: keep the note, it comes back later', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'resurface.task', keys: ['t'], description: 'In Resurface: make a task from the note, which stays', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'resurface.shelve', keys: ['e'], description: 'In Resurface: shelve the note', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'resurface.open', keys: ['Enter'], description: 'In Resurface: open the note to edit it', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'resurface.escape', keys: ['Esc'], description: 'In Resurface: back to Notes', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'triage.today', keys: ['t'], description: 'Due today, then the next task', section: 'triage', scope: 'view', views: ['triage'] },
   { id: 'triage.schedule', keys: ['s'], description: 'Schedule: pick a choice or a day, or type a date (fri, 3/11) and press Enter, then the next task', section: 'triage', scope: 'view', views: ['triage'] },
   { id: 'triage.relative', keys: ['1', '2', '3', '4', '5', '6'], description: 'In the scheduling sheet of a task with a deadline: on the deadline, 1 day, 3 days, 1 week, 2 weeks or 1 month before', section: 'triage', scope: 'view', views: ['triage'], dialog: true, overrides: ['vim.priority'] },
@@ -514,7 +522,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'vim.open-below', keys: ['o'], description: 'Quick add; in project lists and the Inbox the new task lands after the selection', section: 'vim', scope: 'vim', overrides: ['dashboard.open-view'] },
   { id: 'vim.insert', keys: ['i'], description: 'Open the selected task and edit its title (Insert mode)', section: 'vim', scope: 'vim' },
   { id: 'vim.priority', keys: ['1', '2', '3', '4'], description: 'Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)', section: 'vim', scope: 'vim', overrides: ['list.priority', 'panel.priority'] },
-  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'focus.escape', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
+  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'resurface.escape', 'focus.escape', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
   { id: 'vim.command', keys: [':'], description: 'Open the command line (Tab completes, Enter runs, Esc cancels)', section: 'vim', scope: 'vim' },
 ]
 
@@ -559,7 +567,7 @@ const SPOTLIGHT_GROUPS: Record<string, SpotlightGroup> = {
   'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.trash': 'views', 'go.feed': 'views',
   'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar',
   'go.triage': 'method', 'go.review': 'method', 'go.waiting': 'method',
-  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.dailyNote': 'views',
+  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.dailyNote': 'views', 'go.resurface': 'views',
 }
 export function spotlightGroup(id: string): SpotlightGroup {
   if (id.startsWith('arrange.group-')) return 'group'

@@ -371,6 +371,9 @@
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "A few older notes come back each day, one at a time.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "A field": [
     "web/src/lib/assistant.ts"
   ],
@@ -4025,6 +4028,7 @@
     "web/src/app/palette/registry.ts"
   ],
   "Complete {title}": [
+    "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
@@ -4804,6 +4808,9 @@
   "Daily notes are turned off": [
     "web/src/lib/rules/catalogue.ts"
   ],
+  "Daily notes, and the older notes Resurface brings back.": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "Daily target (optional)": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -5041,6 +5048,7 @@
   ],
   "Decisions": [
     "web/src/app/TriageBar.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/review/ProjectWalk.tsx"
   ],
   "Decline": [
@@ -5650,6 +5658,9 @@
   ],
   "Done and success messages.": [
     "web/src/app/themes/templateText.ts"
+  ],
+  "Done for today": [
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Done or status": [
     "web/src/app/ImportScreen.tsx"
@@ -7765,6 +7776,9 @@
   "Go to Projects": [
     "web/src/app/palette/registry.ts"
   ],
+  "Go to Resurface: a few older notes, one at a time": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Go to Review": [
     "web/src/app/palette/registry.ts"
   ],
@@ -8658,6 +8672,21 @@
   "In Reminders and to-do apps: tick tasks off there.": [
     "web/src/app/CaldavPanel.tsx"
   ],
+  "In Resurface: back to Notes": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: keep the note, it comes back later": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: make a task from the note, which stays": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: open the note to edit it": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Resurface: shelve the note": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In Today: put the selected task in today's focus, or take it out": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9206,6 +9235,7 @@
   ],
   "Keep": [
     "web/src/app/RuleEditor.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/rules/RuleFields.tsx"
   ],
@@ -10243,7 +10273,8 @@
   ],
   "Make task": [
     "web/src/app/notes/NoteRow.tsx",
-    "web/src/app/notes/NotesStream.tsx"
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Make tasks": [
     "web/src/app/editorCommands.ts"
@@ -11712,6 +11743,10 @@
   "No notes": [
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
+  "No notes waiting.": [
+    "web/src/app/notes/ResurfaceView.tsx",
+    "web/src/app/review/ReviewView.tsx"
+  ],
   "No notifications.": [
     "web/src/app/NotificationBell.tsx"
   ],
@@ -12315,6 +12350,7 @@
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/quickadd/NotesLine.tsx",
@@ -12324,6 +12360,7 @@
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/features.ts",
+    "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
   ],
@@ -12344,6 +12381,12 @@
   ],
   "Notes on cards": [
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Notes per day": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Notes settings": [
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Notes that name a task, note or project without linking it, below Linked references.": [
     "web/src/lib/settingsCopy.ts"
@@ -12672,6 +12715,7 @@
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/ChannelRow.tsx",
     "web/src/app/ClosedListSettings.tsx",
+    "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
@@ -15406,6 +15450,7 @@
   ],
   "Reopen {title}": [
     "web/src/app/PublicListScreen.tsx",
+    "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
@@ -15743,6 +15788,16 @@
     "web/src/app/habits/HabitSection.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/routines/RoutinesView.tsx"
+  ],
+  "Resurface": [
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
+    "web/src/app/palette/registry.ts",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Resurface is off.": [
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Retention": [
     "web/src/app/BackupsPanel.tsx",
@@ -17016,13 +17071,15 @@
   ],
   "Shelve": [
     "web/src/app/notes/NoteBulkActions.tsx",
-    "web/src/app/notes/NoteRow.tsx"
+    "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Shelved": [
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NotesStream.tsx",
-    "web/src/lib/noteBulk.ts"
+    "web/src/lib/noteBulk.ts",
+    "web/src/lib/resurfaceOps.ts"
   ],
   "Shelved notes": [
     "web/src/app/notes/NotesPage.tsx"
@@ -18462,7 +18519,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Task made": [
-    "web/src/lib/noteOps.ts"
+    "web/src/lib/noteOps.ts",
+    "web/src/lib/resurfaceOps.ts"
   ],
   "Task name": [
     "web/src/app/calendar/AddOnDayDialog.tsx"
@@ -20414,7 +20472,8 @@
   ],
   "This note no longer exists.": [
     "web/src/app/notes/NoteEditor.tsx",
-    "web/src/lib/noteOps.ts"
+    "web/src/lib/noteOps.ts",
+    "web/src/lib/resurfaceOps.ts"
   ],
   "This note's formatting could not be read on this device; its text is shown instead.": [
     "web/src/app/NotesEditor.tsx"
@@ -21046,6 +21105,7 @@
     "web/src/lib/dates.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/logbook.ts",
+    "web/src/lib/resurface.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts",
     "web/src/lib/stats.ts",
@@ -21921,6 +21981,7 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/notes/TemplatePicker.tsx",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -25847,6 +25908,12 @@
   "{completed} completed": [
     "web/src/app/Sections.tsx"
   ],
+  "{count, plural, one {# note waiting} other {# notes waiting}}": [
+    "web/src/app/notes/ResurfaceDot.tsx"
+  ],
+  "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": [
+    "web/src/app/review/ReviewView.tsx"
+  ],
   "{count} members match “{name}”": [
     "web/src/app/ParseChips.tsx"
   ],
@@ -25897,6 +25964,9 @@
   ],
   "{date}: {n} completed": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "{days, plural, one {Back in # day} other {Back in # days}}": [
+    "web/src/lib/resurfaceOps.ts"
   ],
   "{days} at {time}": [
     "web/src/lib/rules/summary.ts"
@@ -26400,6 +26470,7 @@
     "web/src/lib/noteBulk.ts"
   ],
   "{n, plural, one {# note} other {# notes}}": [
+    "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
@@ -27215,6 +27286,7 @@
   "{n} of {total}": [
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx"
   ],

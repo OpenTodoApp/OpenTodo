@@ -12032,6 +12032,9 @@
                   "project_prefs": [
                     {}
                   ],
+                  "resurface": [
+                    {}
+                  ],
                   "review": [
                     {}
                   ],
@@ -12142,6 +12145,12 @@
                       },
                       "type": "array"
                     },
+                    "resurface": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "review": {
                       "items": {
                         "type": "object"
@@ -12190,6 +12199,7 @@
                     "memory",
                     "places",
                     "project_prefs",
+                    "resurface",
                     "review",
                     "themes",
                     "time_entries",
