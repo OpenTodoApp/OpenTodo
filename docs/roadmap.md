@@ -408,7 +408,7 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 | `android-project-widget` | A Project home-screen widget on Android whose project is chosen, and changed, from the widget itself (GitHub issue #2458). | In progress (6 of 7) |
 | `android-upcoming-calendar-widgets` | The Android app has a Today widget that lists and ticks off today's tasks (android-widget-list, #1240), but nothing on the home screen shows what… | In progress (9 of 10) |
 | `choose-next-action` | Choose an open task as a project's next action | In progress (7 of 8) |
-| `design-workbench-hardening` | The design workbench (Storybook, web/.storybook/) and its gates in scripts/ui-check/ are the contributor's view of the shared UI. | In progress (27 of 29) |
+| `design-workbench-hardening` | Harden the design workbench and its interface gates, the contributor's view of the shared UI | In progress (27 of 29) |
 | `goals` | People use OpenTodo for tasks, habits, projects, labels and time tracking, yet the longer-running target those serve ("run a half marathon by… | In progress (13 of 14) |
 | `helm-httproute` | GitHub issue #1959 | In progress (4 of 5) |
 | `icon-quick-actions` | Long-pressing the app icon offers one action on Android and on iPhone | In progress (7 of 9) |

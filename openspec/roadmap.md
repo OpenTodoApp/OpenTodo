@@ -460,7 +460,7 @@ Open changes that no area above names yet. Each one moves to its area, or is clo
 | [`android-project-widget`](changes/android-project-widget/) | A Project home-screen widget on Android whose project is chosen, and changed, from the widget itself (GitHub issue #2458). |  |
 | [`android-upcoming-calendar-widgets`](changes/android-upcoming-calendar-widgets/) | The Android app has a Today widget that lists and ticks off today's tasks (android-widget-list, #1240), but nothing on the home screen shows what… |  |
 | [`choose-next-action`](changes/choose-next-action/) | Choose an open task as a project's next action |  |
-| [`design-workbench-hardening`](changes/design-workbench-hardening/) | The design workbench (Storybook, web/.storybook/) and its gates in scripts/ui-check/ are the contributor's view of the shared UI. |  |
+| [`design-workbench-hardening`](changes/design-workbench-hardening/) | Harden the design workbench and its interface gates, the contributor's view of the shared UI |  |
 | [`goals`](changes/goals/) | People use OpenTodo for tasks, habits, projects, labels and time tracking, yet the longer-running target those serve ("run a half marathon by… |  |
 | [`helm-httproute`](changes/helm-httproute/) | GitHub issue #1959 |  |
 | [`icon-quick-actions`](changes/icon-quick-actions/) | Long-pressing the app icon offers one action on Android and on iPhone |  |
