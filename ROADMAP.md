@@ -257,6 +257,7 @@ Notes that link to each other, a calm home for them, and a picture of what is co
 | [`capture-to-note`](openspec/changes/archive/2026-12-12-capture-to-note/) | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | |
 | [`notes-assistant`](openspec/changes/archive/2026-12-12-notes-assistant/) | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | |
 | [`notes-statistics`](openspec/changes/archive/2026-12-12-notes-statistics/) | A year of notes: a heatmap of notes written in Statistics | |
+| [`voice-notes`](openspec/changes/archive/2026-12-12-voice-notes/) | Voice notes: record a note out loud from any screen; the recording plays in place with a waveform and speed | |
 | [`note-public-links`](openspec/changes/archive/2026-11-14-note-public-links/) | A read-only public link for one note | |
 | [`note-webhooks`](openspec/changes/archive/2026-11-13-note-webhooks/) | Opt-in note events for webhooks | |
 | [`vault-notes`](openspec/changes/archive/2026-11-14-vault-notes/) | Standalone notes as Markdown files in `ot vault` | |

@@ -3,7 +3,7 @@ title: Write in the Stream
 summary: Jot a note in a second from the Stream, read your notes by the day you wrote them, and turn a thought into a task without losing it.
 audience: user
 section: Guides
-specs: [notes-page, standalone-notes, rich-text-editing]
+specs: [notes-page, standalone-notes, rich-text-editing, voice-notes]
 screens: []
 order: 15
 ---
@@ -24,6 +24,12 @@ From any other screen, **New note** in the command palette opens the same field 
 ## Read by day
 
 Notes are grouped under **Today**, **Yesterday** and then the date, newest first, each day with its count. Long notes are cut after eight lines with **Show more**. Each note shows when it was written, its project, its labels and how many open tasks came from it. Open a note to edit it; `j` and `k` move between notes and `p` pins one. Words in the search field show the matches in order of relevance instead of by day, and the search chips narrow the Stream as they narrow the list.
+
+## Voice notes
+
+**New voice note** in the [command bar](search.md) records a note out loud, from any screen. The sheet shows the time and how loud you are; **Pause** stops for a moment, **Done** (<kbd>Enter</kbd>) saves, and **Discard** (<kbd>Esc</kbd>) drops it, asking first once you have spoken for more than ten seconds. A recording stops by itself at 60 minutes.
+
+The recording is kept in the note as a file, like any [attachment](attachments.md): it syncs, counts toward your space and is encrypted with an encrypted account. The note plays it in place: drag along the wave or use <kbd>←</kbd> and <kbd>→</kbd> to move by five seconds, and pick 1×, 1.5× or 2×, which the device remembers.
 
 ## From a note to a task
 

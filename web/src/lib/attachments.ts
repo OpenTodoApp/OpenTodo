@@ -281,6 +281,11 @@ export function isImage(mime: string): boolean {
   return /^image\/(png|jpeg|gif|webp|avif|svg\+xml)$/.test(mime)
 }
 
+/** Audio types a note plays in place (voice-notes D3). */
+export function isAudio(mime: string): boolean {
+  return /^audio\/(webm|ogg|mp4|mpeg|aac|wav|x-wav|x-m4a)$/.test(mime)
+}
+
 /**
  * The address a link attachment may open: a decrypted link never passed the
  * server's URL check, so only http(s) opens (attachment-client-hardening D3).

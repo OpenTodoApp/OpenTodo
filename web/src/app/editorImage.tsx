@@ -37,8 +37,7 @@ class ImageView implements NodeView {
     const editable = this.view.editable
     this.root.render(
       <>
-        <EmbeddedImage id={id} alt={alt} taskId={this.taskId} />
-        {this.selected && editable && (
+        <EmbeddedImage id={id} alt={alt} taskId={this.taskId} altEditor={this.selected && editable && (
           <input className="ui-input mt-1 text-meta" aria-label={t('Alternative text')} placeholder={t('Describe the image')} defaultValue={alt}
             onKeyDown={(e) => {
               if (composing(e)) return
@@ -48,7 +47,7 @@ class ImageView implements NodeView {
               }
             }}
             onBlur={(e) => { if (e.target.value !== alt) this.setAlt(e.target.value) }} />
-        )}
+        )} />
       </>,
     )
   }
@@ -73,9 +72,9 @@ class ImageView implements NodeView {
     this.render()
   }
 
-  /** Typing in the alternative text field is the field's, not the editor's. */
+  /** Typing in the alternative text field, and a recording's player (voice-notes D3), are theirs, not the editor's. */
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement | null)?.closest?.('input')
+    return !!(e.target as HTMLElement | null)?.closest?.('input, [data-voice-player]')
   }
 
   ignoreMutation(): boolean {

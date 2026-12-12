@@ -3724,6 +3724,7 @@
     "web/src/app/ThemeAbout.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NotePageDialog.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/review/StatsDetail.tsx",
     "web/src/app/routines/AddStep.tsx",
@@ -3811,7 +3812,8 @@
     "web/src/app/assistant/DisclosureNotice.tsx"
   ],
   "Code": [
-    "web/src/app/AuthScreen.tsx"
+    "web/src/app/AuthScreen.tsx",
+    "web/src/app/CodeBlock.tsx"
   ],
   "Code block": [
     "web/src/app/editorCommands.ts"
@@ -5527,9 +5529,13 @@
     "web/src/app/SettingsSaveBar.tsx",
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/calendar/EventEditor.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/ui/patterns/SaveBar.tsx"
+  ],
+  "Discard this recording?": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Discard unsaved changes?": [
     "web/src/app/SettingsSaveBar.tsx"
@@ -5650,6 +5656,7 @@
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/objectives/ReviewObjectives.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -9291,6 +9298,9 @@
   "Keep open": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Keep recording": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "Keep text literally": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -11364,6 +11374,10 @@
   "New view cleared": [
     "web/src/app/FilterView.tsx"
   ],
+  "New voice note": [
+    "web/src/app/notes/VoiceNoteDialog.tsx",
+    "web/src/app/palette/registry.ts"
+  ],
   "New webhook": [
     "web/src/app/WebhooksPanel.tsx"
   ],
@@ -11729,6 +11743,9 @@
   "No member’s assistant will see this project, its sub-projects or their tasks, and assistants cannot change them. The app, sync and calendar apps are not affected.": [
     "web/src/app/AgentAccessRow.tsx",
     "web/src/app/palette/registry.ts"
+  ],
+  "No microphone was found.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "No microphone was found. Connect one, or keep typing.": [
     "web/src/lib/voice/controller.ts"
@@ -13228,6 +13245,7 @@
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-list/afterListAdd.ts",
@@ -13950,7 +13968,9 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Pause": [
-    "web/src/app/focus/FocusView.tsx"
+    "web/src/app/VoicePlayer.tsx",
+    "web/src/app/focus/FocusView.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Pause all routines": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -13962,6 +13982,7 @@
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/SharedRoutine.tsx",
     "web/src/lib/reviewCadence.ts",
@@ -14233,8 +14254,14 @@
   "Plans from {source}": [
     "web/src/app/calendar/FrameBand.tsx"
   ],
+  "Play": [
+    "web/src/app/VoicePlayer.tsx"
+  ],
   "Play a short sound when you complete a task.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Playback speed {speed}×": [
+    "web/src/app/VoicePlayer.tsx"
   ],
   "Please enter a name": [
     "web/src/app/NamePrompt.tsx",
@@ -15816,6 +15843,7 @@
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitSection.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/routines/RoutinesView.tsx"
   ],
   "Resurface": [
@@ -16373,7 +16401,8 @@
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/ResetScreen.tsx",
-    "web/src/app/ShareCapture.tsx"
+    "web/src/app/ShareCapture.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Scan this QR code, or enter the key by hand.": [
     "web/src/app/TwoFactorPanel.tsx"
@@ -19336,6 +19365,9 @@
   "The map provider did not answer. Try again later.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "The microphone is not allowed for this site. Allow it in the browser’s site settings, then try again.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "The microphone is used only while you dictate; the browser asks for permission the first time.": [
     "web/src/app/VoiceSettings.tsx"
   ],
@@ -19505,6 +19537,9 @@
   ],
   "The quick brown fox jumps over the lazy dog": [
     "web/src/app/themes/EditorSections.tsx"
+  ],
+  "The recording stops at 60 minutes.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "The reminder offset must be whole minutes.": [
     "web/src/app/actionError.ts"
@@ -20131,6 +20166,9 @@
   "This browser cannot open this photo. Try a JPEG or PNG.": [
     "web/src/lib/assistantImages.ts"
   ],
+  "This browser cannot play this recording.": [
+    "web/src/app/VoicePlayer.tsx"
+  ],
   "This browser cannot read theme links. Download the theme and import it instead.": [
     "web/src/lib/theme/files.ts"
   ],
@@ -20142,6 +20180,9 @@
   ],
   "This browser cannot recognise {name}; listening in the browser’s default language instead.": [
     "web/src/lib/voice/controller.ts"
+  ],
+  "This browser cannot record here.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "This browser cannot share its position.": [
     "web/src/app/locations/LocationEditor.tsx"
@@ -22448,6 +22489,13 @@
   "Voice capture is unavailable right now. Typing works as usual.": [
     "web/src/lib/voice/controller.ts"
   ],
+  "Voice note": [
+    "web/src/app/VoicePlayer.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
+  "Voice note saved": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "Wait a minute, then try again.": [
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx"
@@ -22482,6 +22530,9 @@
   ],
   "Waiting for the first sync": [
     "web/src/app/CalendarSyncPanel.tsx"
+  ],
+  "Waiting for the microphone…": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Waiting in {group}": [
     "web/src/app/calendar/SectorGroups.tsx"
@@ -25903,6 +25954,9 @@
   ],
   "{attempts, plural, one {# attempt} other {# attempts}}": [
     "web/src/app/WebhooksPanel.tsx"
+  ],
+  "{at} of {length}": [
+    "web/src/app/VoicePlayer.tsx"
   ],
   "{at} of {n}: {title}": [
     "web/src/app/notes-graph/GraphView.tsx"

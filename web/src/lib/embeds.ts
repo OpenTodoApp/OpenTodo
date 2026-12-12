@@ -5,7 +5,7 @@
 // decrypted on the device. Nothing is ever loaded from another address.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { contentUrl, fileKeyOf, isImage, parentOf } from './attachments'
+import { contentUrl, fileKeyOf, isAudio, isImage, parentOf } from './attachments'
 import { decryptFile } from './crypto'
 import { db } from './db'
 import { currentKey, onEncryptionChange } from './e2ee'
@@ -13,18 +13,19 @@ import { fetchWithTimeout, transferTimeoutMs } from './http'
 
 export type EmbedState =
   | { kind: 'loading' }
-  | { kind: 'ready'; src: string; name: string }
+  /** `mime` tells an image from a recording (voice-notes D3). */
+  | { kind: 'ready'; src: string; name: string; mime: string }
   | { kind: 'uploading' | 'waiting'; name: string }
   /** An encrypted attachment on a device that has no key. */
   | { kind: 'locked'; name: string }
   /** Removed, not an image, a link, unknown, or an attachment of another task. */
   | { kind: 'removed' }
 
-/** The attachment row an embed may show: an image file of the same task that is not deleted. */
+/** The attachment row an embed may show: an image or audio file of the same task that is not deleted. */
 async function embeddable(id: string, taskId: string | null | undefined) {
   const a = await db.attachments.get(id)
   // The same task, or the same standalone note (note-attachments, "Embedded attachments").
-  if (!a || a.deleted_at || a.url || !isImage(a.mime) || !taskId || parentOf(a) !== taskId) return null
+  if (!a || a.deleted_at || a.url || !(isImage(a.mime) || isAudio(a.mime)) || !taskId || parentOf(a) !== taskId) return null
   return a
 }
 
@@ -65,7 +66,7 @@ export function useEmbeddedImage(id: string, taskId: string | null | undefined):
         const plain = await decryptFile(key, fileKey, envelope, mime)
         if (!live) return
         url = URL.createObjectURL(plain)
-        setDecrypted({ key: wanted, state: { kind: 'ready', src: url, name } })
+        setDecrypted({ key: wanted, state: { kind: 'ready', src: url, name, mime } })
       } catch {
         if (live) setDecrypted({ key: wanted, state: { kind: 'waiting', name } })
       }
@@ -81,8 +82,8 @@ export function useEmbeddedImage(id: string, taskId: string | null | undefined):
     if (!wanted) return { kind: 'uploading', name: a.name }
     return decrypted?.key === wanted ? decrypted.state : { kind: 'loading' }
   }
-  if (local) return { kind: 'ready', src: local, name: a.name }
-  if (a.uploaded_at) return { kind: 'ready', src: contentUrl(a.id), name: a.name }
+  if (local) return { kind: 'ready', src: local, name: a.name, mime: a.mime }
+  if (a.uploaded_at) return { kind: 'ready', src: contentUrl(a.id), name: a.name, mime: a.mime }
   return { kind: row.blob?.reason ? 'waiting' : 'uploading', name: a.name }
 }
 
