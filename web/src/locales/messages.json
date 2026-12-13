@@ -2594,6 +2594,7 @@
   ],
   "Back": [
     "web/src/app/AuthScreen.tsx",
+    "web/src/app/HistoryButtons.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
@@ -7557,6 +7558,9 @@
   "Forms": [
     "web/src/app/desk/DeskDialog.tsx"
   ],
+  "Forward": [
+    "web/src/app/HistoryButtons.tsx"
+  ],
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
     "web/src/lib/boardTemplates.ts"
   ],
@@ -8790,6 +8794,9 @@
   ],
   "In a daily note: the previous day": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "In a dialog": [
+    "web/src/app/AppearanceSection.tsx"
   ],
   "In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual": [
     "web/src/lib/shortcuts.ts"
@@ -18711,6 +18718,7 @@
   ],
   "Task details": [
     "web/src/app/PanelHost.tsx",
+    "web/src/app/task-detail/TaskDialog.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Task lists": [
@@ -19964,7 +19972,7 @@
   "The shared files did not arrive: open the app once so it can receive files, then share again.": [
     "web/src/app/ShareCapture.tsx"
   ],
-  "The side panel needs a window at least 1024 px wide; phones open the page.": [
+  "The side panel and the dialog need a window at least 1024 px wide; phones open the page.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The sidebar you navigate with, and how a task opens.": [

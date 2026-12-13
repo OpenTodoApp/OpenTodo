@@ -1088,6 +1088,21 @@ The Android shell SHALL offer an app lock, a setting of the phone that is off by
 - **WHEN** the lock is on and a reminder fires
 - **THEN** the notification and its Done work as before, and opening the task asks for the fingerprint first
 
+### Requirement: Withdrawn reminders close on Android
+When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `reminders`, a completed task withdraws its reminder notifications), it SHALL close every reminder notification it shows for the task or series the withdrawal names, time and location reminders alike, including an urgent reminder's alarm and its alarm screen, and SHALL show nothing. Other notifications SHALL stay. When it closed one, the shell SHALL refresh in the background so its schedule and widgets follow the completion.
+
+#### Scenario: Completed on the computer
+- **WHEN** a reminder for "Call the dentist" shows on the phone and the user completes the task on a computer
+- **THEN** the phone's notification closes without a sound, and its Done can no longer complete the task again
+
+#### Scenario: Urgent alarm ringing
+- **WHEN** an urgent reminder rings on the phone and another member completes the shared task
+- **THEN** the alarm stops and its alarm screen closes
+
+#### Scenario: Nothing showing
+- **WHEN** the phone that completed the task receives the withdrawal and shows no notification for it
+- **THEN** nothing happens and no background run starts
+
 ### Requirement: Viewing images and PDFs on Android
 In the Android shell, a file the web app saves whose type is an image other than SVG, or a PDF, SHALL open in the app on the phone that views that type instead of the save dialog. That app SHALL get read access to a copy of that one file in the app's cache and to nothing else, and nothing SHALL be written to Downloads or another shared folder. The shell SHALL delete the copy when the app is in front again, before it shows another file, and at app start. When no app on the phone views the type, the save dialog SHALL open as before. A file the server sends as `application/octet-stream`, and a file the user chose to Download, SHALL get the save dialog. For a file the web app holds on the device, it SHALL hand Download to a shell as `application/octet-stream`.
 

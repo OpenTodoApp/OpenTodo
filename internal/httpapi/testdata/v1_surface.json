@@ -7951,6 +7951,16 @@
         "workspace_id": "nullable_string"
       }
     },
+    "GET /api/v1/views/{id}/tasks": {
+      "policy": "signed-in",
+      "response": {
+        "tasks": "array",
+        "warnings": "array"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/webhooks": {
       "policy": "signed-in",
       "response": {

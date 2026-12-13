@@ -228,10 +228,12 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | PATCH | `/api/v1/tasks/{id}` | yes | partial update → task; `?default_reminder=true` adds your [default reminder](#default-reminders) when the task gets a due date |
 | DELETE | `/api/v1/tasks/{id}` | yes | soft delete (to the Trash) → 204 |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/projects…` | yes | same shape for projects, see [Project fields](#project-fields) |
+| PATCH | `/api/v1/projects/{id}` | yes | partial update → project, see [Project fields](#project-fields); `position` moves it among its siblings, as the app's drag does |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/sections…` | yes | same shape for sections, see [Sections](#sections) |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/fields…` | yes | same shape for custom field definitions, see [Custom fields](#custom-fields) |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/labels…` | yes | same shape for labels, see [Label fields](#label-fields) |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/views…` | yes | same shape for saved views, see [View fields](#view-fields) |
+| GET | `/api/v1/views/{id}/tasks` | yes | the tasks a saved list view matches now, in its sort: `{tasks:[…], warnings:[…]}`, the task shape of `GET /api/v1/tasks`; see [A view's tasks](#a-views-tasks) |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/reminders…` | yes | same shape for reminders, see [Reminders and push](#reminders-and-push) |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/notes…` | yes | same shape for [standalone notes](#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends` |
 | POST | `/api/v1/notes/{id}/append`, `/api/v1/tasks/{id}/note/append` | yes | `{id?, text}` adds Markdown at the end of the note without replacing it → 201 `{entity, entity_id, append_id, body_version}`; see [Appending to a note](#appending-to-a-note); 409 `too_many_appends` past 100 waiting; `read` and `agent` tokens get 403 `insufficient_scope` |
@@ -871,7 +873,7 @@ Errors: `400 invalid_input` for a body that is not an object, a missing `line`, 
 
 ### Project fields
 
-`name` (string), `color` (string, CSS colour), `position` (number, sort order among siblings), `archived` (boolean), `parent_id` (string or null, see [Sub-projects](#sub-projects)), `created_at`, `deleted_at`, and the project's note: `description` (Markdown) and `notes_doc` (its mergeable document), exactly as on tasks (see [Mergeable documents](sync.md#mergeable-documents)). A `PATCH` of `description` alone is folded into the document by the next device that opens the note. Editors of a shared project may write the two note fields; every other project field needs an admin or the owner.
+`name` (string), `color` (string, CSS colour), `position` (number, sort order among siblings: projects with the same `parent_id`, ascending; to move a project, `PATCH` the midpoint between its new neighbours' positions, as for [tasks](sync.md#manual-order)), `archived` (boolean), `parent_id` (string or null, see [Sub-projects](#sub-projects)), `created_at`, `deleted_at`, and the project's note: `description` (Markdown) and `notes_doc` (its mergeable document), exactly as on tasks (see [Mergeable documents](sync.md#mergeable-documents)). A `PATCH` of `description` alone is folded into the document by the next device that opens the note. Editors of a shared project may write the two note fields; every other project field needs an admin or the owner.
 
 `flow_mode` (string) is how the project's tasks flow (OpenSpec change `project-flow-modes`, guide: [Sequential projects and areas](project-flows.md)): `parallel`, `sequential` (one step at a time in list order) or `area` (an ongoing list: no progress, never without a next action). Every representation carries it, `""` when it was never set, which reads as `parallel` like any value a client does not know. REST accepts only the three values and refuses anything else with `400 invalid_input` naming `project.flow_mode`; the sync endpoint accepts any string, so a newer client's value is kept.
 
@@ -1054,7 +1056,7 @@ Tasks reference labels by id, so renaming a label is one PATCH and never rewrite
 
 ### View fields
 
-A saved view is a named filter query with presentation options (OpenSpec `custom-views`). The app pins views to the sidebar and composes dashboards from them; queries are evaluated on each device, the server only checks that they parse.
+A saved view is a named filter query with presentation options (OpenSpec `custom-views`). The app pins views to the sidebar and composes dashboards from them; queries are evaluated on each device, and the server checks that they parse and answers [a view's tasks](#a-views-tasks) for clients that have no evaluator of their own.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -1080,6 +1082,17 @@ A saved view is a named filter query with presentation options (OpenSpec `custom
 | `created_at`, `deleted_at` | unix ms (or null) | |
 
 A field sort is stored as `field:<definition-id>`, where the id is non-content metadata returned by `/api/v1/fields`. The REST API accepts a canonical UUID without requiring that the definition already exists. On each device the client resolves the id to its current decrypted field name and matches same-named live definitions case-insensitively against each task's applicable definitions, including inherited parent-project fields. Renaming the selected definition keeps the sort attached to its id; deleting it falls back to the default order and keeps the id. Number values compare numerically, Date values chronologically and Text values alphabetically. Across types, Number comes before Date and Text in both directions; direction reverses values within each type. Missing and invalid values stay last in either direction. The field name is never sent in the sort value or operation log. Values outside the built-in options and canonical UUID form are rejected with 400 `invalid_input` on `POST` and `PATCH` and nothing is written. Sync accepts any string for `kind`, `group_by`, `sort_by`, `sort_dir` and `layout` so future options stay additive; clients show their default for an unknown value (see `docs/sync.md`, Saved views). Deleting a view sets its tombstone only; dashboards that list it keep the id and the app shows a View removed placeholder in that panel. The start view each device opens on launch is a device setting and is not part of the API.
+
+#### A view's tasks
+
+`GET /api/v1/views/{id}/tasks` answers the tasks a list view matches now (OpenSpec change `rest-view-tasks`): `{"tasks": […], "warnings": […]}`, each task in the shape of `GET /api/v1/tasks`, in the view's `sort_by` and `sort_dir`. The server evaluates the query with the same rules as the app: only open tasks unless the query names a state (or `show_completed` is on), tasks of the view's workspace (the default workspace for a view without one), never tasks of archived projects; "today" is your logical today in the time zone your devices last reported. `warnings` names unknown labels, projects, fields and workspaces, as the app shows them; a `workspace:` term matches nothing here. Grouping is left to the client.
+
+```sh
+curl -s -H "Authorization: Bearer $TOKEN" https://todo.example.com/api/v1/views/<view>/tasks
+# 200 {"tasks":[{"id":"…","title":"Post office","due":{"date":"2026-11-18"},…}],"warnings":[]}
+```
+
+Any token scope may call it, except a token limited to workspaces (403 `token_restricted`). Refusals: 404 `not_found` for an unknown or deleted view, 400 `invalid_input` for a dashboard (ask each of its `panels`) or a query that no longer parses, 409 `encryption_enabled` on an [end-to-end encrypted](e2ee.md) account, whose queries the server cannot read.
 
 ### Reminders and push
 
