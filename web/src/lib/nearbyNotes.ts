@@ -31,6 +31,7 @@ export interface NearbyIndex {
 }
 
 /** The live notes' words and how many notes hold each: built once per snapshot of the notes. */
+/** The whole index at once (tests compare the built one with it). @internal */
 export function nearbyIndex(notes: readonly NearbyInput[]): NearbyIndex {
   const b = nearbyBuilder(notes)
   while (!b.step(() => false));
