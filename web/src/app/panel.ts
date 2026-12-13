@@ -7,6 +7,8 @@
 // `PanelHost`, rendered once by the shell, draws whatever is open. With the "Open tasks:
 // In a side panel" preference (task-side-panel) every list keeps such a split too, of the
 // kind `panel`: it is open or closed per device, and only an explicit open reopens it.
+// With "In a dialog" (task-dialog) a task opened anywhere else shows in a centred dialog
+// over the page from 1024 px instead of opening its page.
 import { type ReactNode, useSyncExternalStore } from 'react'
 import type { Task } from '../lib/types'
 import { openTaskPage } from './taskTrail'
@@ -138,6 +140,16 @@ export const SHEET_QUERY = '(min-width: 37.5rem)'
  * beside "No task selected". Between 64 and 90 rem the pane appears only with a task.
  */
 export const SPLIT_EMPTY_QUERY = '(min-width: 90rem)'
+/** Where a task opens in a dialog over the page (task-dialog D2): 1024 px, measured on the window. */
+const DIALOG_QUERY = '(min-width: 64rem)'
+/** The account chose "In a dialog" (task-dialog D1): set by the shell's panel host as the preference loads or changes. */
+let dialogChosen = false
+export function setTaskDialogChosen(on: boolean): void {
+  dialogChosen = on
+}
+/** The docked task shows in a dialog over the page rather than beside the list. */
+let inDialog = false
+
 function docks(): boolean {
   return split && typeof matchMedia !== 'undefined' && matchMedia(SPLIT_QUERY).matches
 }
@@ -163,10 +175,11 @@ export function splitEmptyPane(): (() => ReactNode) | null {
   return splitEmpty
 }
 
-function dock(id: string): void {
-  if (occupant?.kind === 'task' && occupant.id === id) return
+function dock(id: string, dialog = false): void {
+  if (occupant?.kind === 'task' && occupant.id === id && inDialog === dialog) return
   // Opening from closed: where focus goes back to if the panel ends up covering the page.
   if (!occupant) rememberOpener()
+  inDialog = dialog
   occupant = { kind: 'task', id, path: currentPath() }
   syncQuery(id)
   emit()
@@ -184,6 +197,8 @@ export function openTaskPanel(id: string, projectedDate?: string): void {
   const next = projectedDate ? { id, date: projectedDate } : null
   if (next?.date !== projection?.date || next?.id !== projection?.id) { projection = next; emit() }
   if (!docks()) {
+    // "In a dialog" from 1024 px (task-dialog D2): the page stays behind the task.
+    if (dialogChosen && typeof matchMedia !== 'undefined' && matchMedia(DIALOG_QUERY).matches) { dock(id, true); return }
     // 600-899 px: the list keeps its place under a sheet from the end edge.
     if (split && typeof matchMedia !== 'undefined' && matchMedia(SHEET_QUERY).matches) { dock(id); return }
     openTaskPage(id)
@@ -208,6 +223,7 @@ export function closeTaskPanel(): void {
 /** Show something other than a task in the slot (project activity, history, the planning list). */
 export function openPanel(key: string, render: () => ReactNode): void {
   if (!occupant) rememberOpener()
+  inDialog = false
   occupant = { kind: 'custom', key, path: currentPath(), render }
   syncQuery(null)
   emit()
@@ -217,6 +233,7 @@ export function closePanel(): void {
   projection = null
   if (!occupant) return
   occupant = null
+  inDialog = false
   const back = coveredSinceOpen ? focusBack : null
   focusBack = null
   focusFrom = null
@@ -268,6 +285,11 @@ function subscribe(fn: () => void): () => void {
 
 export function usePanel(): PanelOccupant | null {
   return useSyncExternalStore(subscribe, panelOccupant, () => null)
+}
+
+/** Whether the docked task shows in a dialog over the page (task-dialog). */
+export function usePanelInDialog(): boolean {
+  return useSyncExternalStore(subscribe, () => inDialog, () => false)
 }
 
 export function usePanelTaskId(): string | null {
@@ -363,6 +385,8 @@ export function resetPanel(): void {
   splitEmpty = null
   splitKind = 'split'
   sideOpen = null
+  dialogChosen = false
+  inDialog = false
   projection = null
   covering = false
   focusBack = null
