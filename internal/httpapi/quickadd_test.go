@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -133,6 +134,9 @@ func TestQuickAddParseRateLimit(t *testing.T) {
 	e.mustStatus(resp, 429, out)
 	if code := out["error"].(map[string]any)["code"]; code != "rate_limited" {
 		t.Fatalf("code = %v", code)
+	}
+	if ra, _ := strconv.Atoi(resp.Header.Get("Retry-After")); ra < 1 || ra > 60 {
+		t.Fatalf("Retry-After = %q, want 1..60 seconds", resp.Header.Get("Retry-After"))
 	}
 }
 

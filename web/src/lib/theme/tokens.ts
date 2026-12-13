@@ -54,6 +54,21 @@ export const LIST_SIZES = [13, 14, 15] as const
 /** The weights a theme may give task titles (400, the default, is the stylesheet's own). */
 export const TITLE_WEIGHTS = [400, 500, 600, 700] as const
 
+/** The range of a theme's group tint (theme-group-tint): the share of a project's or section's colour in its group header, in percent. */
+export const GROUP_TINT = { min: 5, max: 50 } as const
+
+/**
+ * The group tint each side has without the key, as near as one percent: the
+ * stylesheet's header is the hue's soft step (14 % light, 22 % dark) mixed 50 %
+ * towards the surface. A template writes it, commented, as the value in use.
+ */
+export const DEFAULT_GROUP_TINT = { light: 7, dark: 11 } as const
+
+/** Whether a value is a group tint a theme may set: a whole percent in GROUP_TINT. */
+export function isGroupTint(v: unknown): v is number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= GROUP_TINT.min && v <= GROUP_TINT.max
+}
+
 /** The font stacks of the type families other than the bundled Inter (design D1). */
 export const FONT_STACKS = {
   system: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',

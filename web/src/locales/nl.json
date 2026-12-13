@@ -664,6 +664,7 @@
   "Arrange panels": "Panelen rangschikken",
   "Arrived after a newer change and was never applied": "Kwam na een nieuwere wijziging binnen en is nooit toegepast",
   "Arriving at {place}": "Aankomst bij {place}",
+  "Arrows in the bar": "Pijlen in de balk",
   "Arrows move by day and week, Page Up and Page Down by month.": "Pijltjestoetsen verplaatsen per dag en week, Page Up en Page Down per maand.",
   "As a page": "Als pagina",
   "As in the export": "Zoals in de export",
@@ -2609,6 +2610,7 @@
   "Semibold|weight": "Halfvet",
   "Bold|weight": "Vet",
   "How heavy task titles are: 400, 500, 600 or 700.": "Hoe zwaar taaktitels zijn: 400, 500, 600 of 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Hoe sterk de kleur van een project of sectie de kop kleurt, in procent: 5 tot 50.",
   "Listed on the All projects page, where each can be restored.": "Opgenomen op de pagina Alle projecten, waar je elk project kunt herstellen.",
   "Listening": "Luisteren",
   "Listening {time}": "Luisteren {time}",
@@ -5018,7 +5020,7 @@
   "The quick brown fox jumps over the lazy dog": "De snelle bruine vos springt over de luie hond",
   "The reminder offset must be whole minutes.": "De herinneringsoffset moet hele minuten zijn",
   "The request was rejected because it came from another site.": "Het verzoek is geweigerd omdat het van een andere website kwam",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "De rest wacht op een plek en schuift op volgorde door zodra je een taak afrondt",
+  "The rest wait for a slot and come in by priority when you finish one.": "De rest wacht op een plek en komt op prioriteit binnen als je er een afrondt.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Het herstellen van <span>{archive}</span> op {instant} is mislukt, en de server heeft de vorige gegevens bewaard. {error}",
   "The routine changed while this run waited. Nothing was written.": "De routine is gewijzigd terwijl deze run wachtte. Er is niets geschreven",
   "The routine could not run.": "De routine kon niet draaien",
@@ -8167,5 +8169,8 @@
   "AI may change tasks": "AI mag taken wijzigen",
   "Agents may forward tasks": "Agents mogen taken doorgeven",
   "Your server switch “AI may change tasks” is off.": "Je serverschakelaar “AI mag taken wijzigen” staat uit.",
+  "Time grid": "Tijdraster",
+  "Previous days": "Vorige dagen",
+  "Next days": "Volgende dagen",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}:-links openen zodra {scheme} in Instellingen → Integraties → Links naar andere apps staat."
 }

@@ -1356,6 +1356,8 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
 .ui-load--projected { background: var(--ot-chart-seq-2); }
 .ui-load-swatch { display: inline-block; height: 0.5rem; width: 0.875rem; flex-shrink: 0; border-radius: 9999px; }
 .ui-column { @apply rounded-card bg-sunken p-1.5 dark:border dark:border-default; }
+/* A board dragged by its background with a mouse (board-drag-pan D1): the closed hand, no text selected on the way. */
+[data-board][data-panning], [data-board][data-panning] * { cursor: grabbing; user-select: none; }
 /* The board's "Add a section" column (precision-boards-timeline D4): a dashed outline the height of a column. */
 .ui-column-add { @apply flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col items-stretch gap-2 rounded-card border border-dashed border-input p-1.5 text-meta text-muted sm:w-72; }
 button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus; }

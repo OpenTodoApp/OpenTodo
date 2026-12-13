@@ -652,6 +652,7 @@
   "Arrived after a newer change and was never applied": "新しい変更の後に届いたため、適用されませんでした",
   "Arriving at {place}": "{place} に到着したとき",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "矢印キーでリンクしたノート間を移動、Enter で開く、Space で中央へ、Backspace で戻る、プラスとマイナスでズーム、0 で全体表示。",
+  "Arrows in the bar": "バーに矢印を表示",
   "Arrows move by day and week, Page Up and Page Down by month.": "矢印キーで日・週単位、Page Up と Page Down で月単位に移動します。",
   "As a page": "ページとして",
   "As in the export": "エクスポートのとおり",
@@ -2586,6 +2587,7 @@
   "Semibold|weight": "セミボールド",
   "Bold|weight": "太字",
   "How heavy task titles are: 400, 500, 600 or 700.": "タスクのタイトルの太さ：400、500、600、700。",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "プロジェクトやセクションの色で見出しを染める強さ（パーセント）：5〜50。",
   "Listed on the All projects page, where each can be restored.": "「すべてのプロジェクト」ページに一覧表示され、それぞれ復元できます。",
   "Listening": "聞き取り中",
   "Listening {time}": "聞き取り中 {time}",
@@ -4983,7 +4985,7 @@
   "The quick brown fox jumps over the lazy dog": "いろはにほへと ちりぬるを わかよたれそ つねならむ",
   "The reminder offset must be whole minutes.": "リマインダーのずらし幅は分単位の整数にしてください。",
   "The request was rejected because it came from another site.": "別のサイトからのリクエストのため拒否されました。",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "残りはスロットが空くのを待ち、1つ終えるごとに先着順で入ります。",
+  "The rest wait for a slot and come in by priority when you finish one.": "残りはスロットが空くのを待ち、1つ終えるごとに優先度順で入ります。",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "{instant} の <span>{archive}</span> からの復元に失敗し、サーバーは以前のデータを保持しました。{error}",
   "The routine changed while this run waited. Nothing was written.": "この実行の待機中にルーティンが変更されました。何も書き込まれていません。",
   "The routine could not run.": "ルーティンを実行できませんでした。",
@@ -8167,5 +8169,8 @@
   "AI may change tasks": "AI にタスクの変更を許可",
   "Agents may forward tasks": "エージェントにタスクの受け渡しを許可",
   "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。",
+  "Time grid": "時間グリッド",
+  "Previous days": "前の日",
+  "Next days": "次の日",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: のリンクは、設定 → 連携 → 他のアプリへのリンク に {scheme} を追加すると開けます。"
 }

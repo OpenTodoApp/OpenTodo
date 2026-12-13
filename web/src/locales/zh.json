@@ -652,6 +652,7 @@
   "Arrived after a newer change and was never applied": "在更新的更改之后到达，因此从未被应用",
   "Arriving at {place}": "到达 {place}",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "方向键在相互链接的笔记之间移动，回车打开，空格居中，退格返回，加号和减号缩放，0 显示全部。",
+  "Arrows in the bar": "在栏中显示箭头",
   "Arrows move by day and week, Page Up and Page Down by month.": "方向键按天和周移动，Page Up 和 Page Down 按月移动。",
   "As a page": "作为页面",
   "As in the export": "保持导出文件中的原样",
@@ -2586,6 +2587,7 @@
   "Semibold|weight": "半粗",
   "Bold|weight": "粗体",
   "How heavy task titles are: 400, 500, 600 or 700.": "任务标题的字重：400、500、600 或 700。",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "项目或分区颜色为其标题着色的强度，以百分比表示：5 到 50。",
   "Listed on the All projects page, where each can be restored.": "列在“所有项目”页面中，可在该页面逐一恢复。",
   "Listening": "正在倾听",
   "Listening {time}": "正在倾听 {time}",
@@ -4983,7 +4985,7 @@
   "The quick brown fox jumps over the lazy dog": "敏捷的棕色狐狸跳过懒狗 The quick brown fox jumps over the lazy dog",
   "The reminder offset must be whole minutes.": "提醒的提前或延后必须是整分钟。",
   "The request was rejected because it came from another site.": "请求被拒绝，因为它来自其他网站。",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "其余任务将等待空余名额，并在你完成一项后按先来后到的顺序补入。",
+  "The rest wait for a slot and come in by priority when you finish one.": "其余任务将等待空余名额，并在你完成一项后按优先级补入。",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "于 {instant} 恢复 <span>{archive}</span> 失败，服务器已保留原有数据。{error}",
   "The routine changed while this run waited. Nothing was written.": "在此运行等待期间，例行流程发生了更改。未写入任何内容。",
   "The routine could not run.": "例行流程无法运行。",
@@ -8167,5 +8169,8 @@
   "AI may change tasks": "允许 AI 更改任务",
   "Agents may forward tasks": "允许智能体转交任务",
   "Your server switch “AI may change tasks” is off.": "你的服务器开关“允许 AI 更改任务”已关闭。",
+  "Time grid": "时间网格",
+  "Previous days": "前几天",
+  "Next days": "后几天",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "将 {scheme} 加入 设置 → 集成 → 指向其他应用的链接 后，{scheme}: 链接即可打开。"
 }

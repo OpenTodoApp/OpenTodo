@@ -12,7 +12,7 @@ import { durationPredicate, loadDurationFilter, saveDurationFilter, type Duratio
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
 import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
-import { boardColumns, requestColumns, completedBySection, completedNewestFirst, withCompletedInPlace, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
+import { boardColumns, requestColumns, completedBySection, completedRows, completedNewestFirst, withCompletedInPlace, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
 import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref, useCompletedInPlacePref } from '../../lib/liveData'
 import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
 import { useListDisplay } from './useListDisplay'
@@ -189,6 +189,13 @@ function useTimeColumn(rowTasks: readonly Task[] | null, slotStart: ReturnType<t
   return useMemo(() => !!rowTasks && hasTimeColumn(rowTasks, (x) => slotStart?.(x) != null, deadlinesInColumn), [rowTasks, slotStart, deadlinesInColumn])
 }
 
+/** A project's Completed group: its tasks newest first, and its rows with completed subtasks under their completed parent (completed-subtasks-nested). */
+function useCompletedGroup(shown: boolean, doneBySection: Map<string, Task[]>, taskMap: ReadonlyMap<string, Task>, collapsed: ReadonlySet<string>) {
+  const completedTasks = useMemo(() => (shown ? completedNewestFirst(doneBySection) : NO_TASKS), [shown, doneBySection])
+  const completedTree = useMemo(() => completedRows(completedTasks, taskMap, collapsed), [completedTasks, taskMap, collapsed])
+  return { completedTasks, completedTree }
+}
+
 export function useListModel(route: ListRoute, userId?: string) {
   const allFieldDefs = useFieldDefs()
   const fieldPlacement = useFieldPlacement()
@@ -311,7 +318,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   // keeps them in one Completed group at the end, newest first, closed by default.
   // A reusable list always ends with its ticked items, under Completed, on every device (reusable-lists D7, reusable-completed D1).
   const showCompleted = !!projectId && (showCompletedPref || reusable) && !board && !layout.timeline && !inPlace
-  const completedTasks = useMemo(() => (showCompleted ? completedNewestFirst(doneBySection) : NO_TASKS), [showCompleted, doneBySection])
+  const { completedTasks, completedTree } = useCompletedGroup(showCompleted, doneBySection, taskMap, collapsed)
   // The board shows them in a Completed column at its end (board-completed-column), not in a reusable list.
   const boardDone = useMemo(() => (board && !!projectId && showCompletedPref && !reusable ? completedNewestFirst(doneBySection) : null), [board, projectId, showCompletedPref, reusable, doneBySection])
   // A desk's board can show its requests by status instead of by section, on this device (desk-forms D2).
@@ -433,9 +440,9 @@ export function useListModel(route: ListRoute, userId?: string) {
     sectionHome, sectionsEditable: route.view === 'inbox' || (!!projectId && canEditTasks(roleOf(projectId, memberMap))),
     allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery,
     collapsed, toggleCollapsed, ...layout, tree, columns, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
-    showCompleted, completedTasks, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
+    showCompleted, completedTasks, completedTree, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
     queryFilter: queryKey ? queryFilter : null,
-    /** Habits is on and this is Today (habits-home D3): the strip lists its habits. */
-    todayHabits,
+    /** Habits is on and this is Today (habits-home D3): the strip lists its habits. Today's tiles show on this device (phone-today-tiles-option D1). */
+    todayHabits, tilesShown: listDisplay.tilesShown,
   }
 }

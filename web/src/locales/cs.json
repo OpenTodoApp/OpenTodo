@@ -651,6 +651,7 @@
   "Arrived after a newer change and was never applied": "Dorazilo po novější změně a nikdy se nepoužilo",
   "Arriving at {place}": "Příjezd do {place}",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "Šipky se pohybují mezi propojenými poznámkami, Enter otevírá, Mezerník vystředí, Backspace vrací zpět, plus a minus přibližují a oddalují, 0 přizpůsobí zobrazení.",
+  "Arrows in the bar": "Šipky v liště",
   "Arrows move by day and week, Page Up and Page Down by month.": "Šipky posouvají po dni a týdnu, Page Up a Page Down po měsíci.",
   "As a page": "Jako stránka",
   "As in the export": "Jako v exportu",
@@ -2358,6 +2359,7 @@
   "How do you want to work?": "Jak chceš pracovat?",
   "How good are my estimates?": "Jak dobré jsou mé odhady?",
   "How heavy task titles are: 400, 500, 600 or 700.": "Jak tučné jsou názvy úkolů: 400, 500, 600 nebo 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Jak silně barva projektu nebo sekce tónuje její záhlaví, v procentech: 5 až 50.",
   "How long the audit log keeps events, and whether it records addresses.": "Jak dlouho auditní log uchovává události a zda zaznamenává adresy.",
   "How many": "Kolik",
   "How many items a list has": "Kolik položek seznam má",
@@ -5544,7 +5546,7 @@
   "The recording stops at 60 minutes.": "Nahrávání se zastaví po 60 minutách.",
   "The reminder offset must be whole minutes.": "Posun připomínky musí být celé minuty.",
   "The request was rejected because it came from another site.": "Požadavek byl odmítnut, protože přišel z jiného webu.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Ostatní čekají na slot a přicházejí v pořadí příchodu, když nějaký dokončíš.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Ostatní čekají na slot a přicházejí podle priority, když nějaký dokončíš.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Obnovení <span>{archive}</span> dne {instant} selhalo a server si ponechal svá předchozí data. {error}",
   "The routine changed while this run waited. Nothing was written.": "Rutina se změnila, zatímco tento běh čekal. Nic se nezapsalo.",
   "The routine could not run.": "Rutina nemohla běžet.",
@@ -8167,5 +8169,8 @@
   "AI may change tasks": "AI smí měnit úkoly",
   "Agents may forward tasks": "Agenti smějí předávat úkoly",
   "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý.",
+  "Time grid": "Časová mřížka",
+  "Previous days": "Předchozí dny",
+  "Next days": "Další dny",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací."
 }

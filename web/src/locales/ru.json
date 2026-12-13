@@ -697,6 +697,7 @@
   "Arrived after a newer change and was never applied": "Пришло после более нового изменения и не было применено",
   "Arriving at {place}": "По прибытии в {place}",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "Стрелки перемещают между связанными заметками, Enter открывает, пробел центрирует, Backspace возвращает, плюс и минус масштабируют, 0 вписывает.",
+  "Arrows in the bar": "Стрелки на панели",
   "Arrows move by day and week, Page Up and Page Down by month.": "Стрелки перемещают на день и неделю, Page Up и Page Down — на месяц.",
   "As a page": "Страницей",
   "As in the export": "Как в экспорте",
@@ -2713,6 +2714,7 @@
   "Semibold|weight": "Полужир.",
   "Bold|weight": "Жирный",
   "How heavy task titles are: 400, 500, 600 or 700.": "Насыщенность названий задач: 400, 500, 600 или 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Насколько цвет проекта или раздела окрашивает его заголовок, в процентах: от 5 до 50.",
   "Listed on the All projects page, where each can be restored.": "Показаны на странице «Все проекты», где каждый можно восстановить.",
   "Listening": "Слушаю",
   "Listening {time}": "Слушаю {time}",
@@ -5322,7 +5324,7 @@
   "The quick brown fox jumps over the lazy dog": "Съешь же ещё этих мягких французских булок, да выпей чаю",
   "The reminder offset must be whole minutes.": "Смещение напоминания должно быть целым числом минут.",
   "The request was rejected because it came from another site.": "Запрос отклонён, потому что пришёл с другого сайта.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Остальные ждут свободного места и попадают в список в порядке очереди, когда вы завершаете одну.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Остальные ждут свободного места и попадают в список по приоритету, когда вы завершаете одну.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Восстановление <span>{archive}</span> {instant} не удалось, и сервер сохранил прежние данные. {error}",
   "The routine changed while this run waited. Nothing was written.": "Процедура изменилась, пока этот запуск ожидал. Ничего не записано.",
   "The routine could not run.": "Не удалось запустить процедуру.",
@@ -8167,5 +8169,8 @@
   "AI may change tasks": "ИИ можно менять задачи",
   "Agents may forward tasks": "Агентам можно передавать задачи",
   "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен.",
+  "Time grid": "Сетка времени",
+  "Previous days": "Предыдущие дни",
+  "Next days": "Следующие дни",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Ссылки {scheme}: открываются, когда {scheme} есть в Настройки → Интеграции → Ссылки на другие приложения."
 }
