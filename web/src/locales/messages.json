@@ -2588,6 +2588,7 @@
   ],
   "Back": [
     "web/src/app/AuthScreen.tsx",
+    "web/src/app/HistoryButtons.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
@@ -7548,6 +7549,9 @@
   ],
   "Forms": [
     "web/src/app/desk/DeskDialog.tsx"
+  ],
+  "Forward": [
+    "web/src/app/HistoryButtons.tsx"
   ],
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
     "web/src/lib/boardTemplates.ts"

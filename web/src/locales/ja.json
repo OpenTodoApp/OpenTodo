@@ -8173,6 +8173,7 @@
   "AI may change tasks": "AI にタスクの変更を許可",
   "Agents may forward tasks": "エージェントにタスクの受け渡しを許可",
   "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。",
+  "Forward": "進む",
   "Time grid": "時間グリッド",
   "Previous days": "前の日",
   "Next days": "次の日",
