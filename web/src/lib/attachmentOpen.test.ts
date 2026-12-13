@@ -60,6 +60,18 @@ describe('opening an attachment in the phone app (#1654)', () => {
     expect(clicks[0]).toEqual({ href: 'blob:https://todo.example.com/x', download: 'photo.png', target: '' })
   })
 
+  it('hands a held image over with its type to show it, and as octet-stream for Download (android-view-attachments)', async () => {
+    window.opentodoShell = iosShell
+    await db.attachmentBlobs.put({ id: 'a1', blob: new Blob(['hello'], { type: 'image/png' }) } as never)
+    const types: string[] = []
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { types.push((b as Blob).type); return 'blob:https://todo.example.com/x' })
+    const clicks = clickedAnchors()
+    await openAttachment(file({ mime: 'image/png', name: 'photo.png' }))
+    await openAttachment(file({ mime: 'image/png', name: 'photo.png' }), { download: true })
+    await vi.waitFor(() => expect(clicks).toHaveLength(2))
+    expect(types).toEqual(['image/png', 'application/octet-stream'])
+  })
+
   it('still opens a link attachment in the system browser', async () => {
     window.opentodoShell = iosShell
     const opened = vi.spyOn(window, 'open').mockImplementation(() => null)

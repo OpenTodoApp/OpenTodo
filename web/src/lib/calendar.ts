@@ -400,9 +400,19 @@ export interface GridPrefs {
   planDays: number
   /** "Count meetings in capacity" (meeting-aware-capacity D2): busy event minutes join Day, Week and Month capacity. */
   countEvents: boolean
+  /** Below 640 px the Week is a time grid of PHONE_WEEK_DAYS days instead of the agenda (GitHub issue #2724). */
+  phoneWeekGrid?: boolean
 }
 
-export const DEFAULT_GRID_PREFS: GridPrefs = { startHour: 6, endHour: 22, dayLength: 480, planDays: 14, countEvents: false }
+export const DEFAULT_GRID_PREFS: GridPrefs = { startHour: 6, endHour: 22, dayLength: 480, planDays: 14, countEvents: false, phoneWeekGrid: false }
+
+/** The days the phone's Week time grid shows, from the anchor day (#2724). */
+export const PHONE_WEEK_DAYS = 3
+
+/** The days from `iso` on, `n` of them. */
+export function daysFrom(iso: string, n: number): string[] {
+  return Array.from({ length: n }, (_, i) => addDaysISO(iso, i))
+}
 export const GRID_PREFS_META_KEY = 'calendar.grid'
 
 /** The shortest and longest Plan span a device may store (quarter-view-and-plan-spans D4): two days to a quarter.
@@ -429,5 +439,5 @@ export function normalizeGridPrefs(raw: unknown): GridPrefs {
   }
   const dayLength = int(r.dayLength, SLOT_MINUTES, DAY_MINUTES) ?? DEFAULT_GRID_PREFS.dayLength
   const planDays = validPlanDays(r.planDays) ? r.planDays : DEFAULT_GRID_PREFS.planDays
-  return { startHour, endHour, dayLength, planDays, countEvents: r.countEvents === true }
+  return { startHour, endHour, dayLength, planDays, countEvents: r.countEvents === true, phoneWeekGrid: r.phoneWeekGrid === true }
 }
