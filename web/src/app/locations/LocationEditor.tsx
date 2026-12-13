@@ -8,7 +8,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { isNetworkError, type MapResult } from '../../lib/api'
 import {
   createPlace, formatCoordinates, locationFromPlace, locationLabel, makeLocation, MAX_NAME, openInMapsHref, parseCoordinates,
-  reverseAddress, searchAddress, setTaskLocation, shownLocation, useLivePlaces, useMapsOn, usePlaceRows, type ShownLocation,
+  reverseAddress, searchAddress, setTaskLocation, useLivePlaces, useMapsOn, useShownLocation,
 } from '../../lib/locations'
 import type { Geo, Place, Task, TaskLocation } from '../../lib/types'
 import { Button, coarsePointer, ComboboxPanel, Icon, Input, type AsyncSource } from '../../ui'
@@ -20,13 +20,6 @@ import { messageOf } from '../../lib/errorText'
 /** The live places in their order. */
 export function usePlaces(): Place[] {
   return useLivePlaces()
-}
-
-/** What a task's location shows now: the live linked place, else its own snapshot. */
-export function useShownLocation(task: Pick<Task, 'location'>): ShownLocation | null {
-  const places = usePlaceRows()
-  const map = useMemo(() => new Map(places.map((p) => [p.id, p])), [places])
-  return shownLocation(task, map)
 }
 
 type Item =

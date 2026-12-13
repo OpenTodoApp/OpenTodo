@@ -5,7 +5,7 @@
 // both read the same model (useTaskDetail) and the same parts.
 import { FeatureScopeProvider } from '../../lib/features'
 import { useWorkspaceIdOfTask } from '../../lib/allWorkspaces'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, Suspense } from 'react'
 import { roleOf } from '../../lib/sharing'
 import type { Label, Project, Task } from '../../lib/types'
 import { focusInto, IconButton, overlayDepth, playExit, useMediaQuery } from '../../ui'
@@ -29,9 +29,12 @@ import { act } from '../actionError'
 import { ReadOnlyNote, TaskHead, TaskRelations } from './TaskHead'
 import { useFollowing, useOccurrenceView } from './occurrenceView'
 import { TaskNotes } from './TaskNotes'
-import { TaskPageDialog } from './TaskPageDialog'
+import { lazy } from '../../lib/lazy'
 import { TaskPath } from './TaskPath'
 import { useTaskDetail } from './useTaskDetail'
+
+// Publishing a task page is rare: its dialog is not on the first load.
+const TaskPageDialog = lazy(() => import('./TaskPageDialog').then((m) => ({ default: m.TaskPageDialog })))
 
 export { AddSubtask } from './Subtasks'
 // The habit's page and a day's note show a task note too (habit-notes): from here, so it stays in this chunk.
@@ -156,7 +159,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
         <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
       </div>
       <div ref={setFooter} data-panel-footer className="shrink-0 border-t border-default bg-surface px-4 py-3 empty:hidden" />
-      {m.pageDialog && <TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} />}
+      {m.pageDialog && <Suspense fallback={null}><TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} /></Suspense>}
     </aside>
   )
 }
