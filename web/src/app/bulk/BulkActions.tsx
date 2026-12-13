@@ -122,6 +122,8 @@ interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: 
   edges?: { first: boolean; last: boolean } | null
   /** Habits is on (habits-home D9): Make it a habit for one task. */
   habits?: boolean
+  /** Some ticked task has open subtasks (copy-subtasks): Copy subtasks to project. */
+  subtasks?: boolean
   /** The device's workspaces and every workspace's projects: Move to project lists them all (move-menu-every-workspace). */
   workspaces?: WorkspaceState
   everyProject?: Project[]
@@ -347,6 +349,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
           if (i.value === null && i.workspace && i.key !== INBOX_KEY) { void moveToWorkspace(ids, i.workspace, i.group ?? i.label); return }
           a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
       } },
+      ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
         title: t('Move to section'), placeholder: t('Find a section…'), source: sectionSource(d.sections, projectId),
         getKey: itemKey, getLabel: itemLabel,
@@ -360,6 +363,24 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ] },
     { items: [{ kind: 'action', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete'), tone: 'danger', onSelect: run({ kind: 'trash' }) }] },
   ]
+}
+
+/**
+ * Copy subtasks to project (copy-subtasks, #2738): the open subtasks of the ticked
+ * tasks become tasks of a project, a new one typed in the picker, or the Inbox, one
+ * per title. The code loads when a target is picked.
+ */
+function copySubtasksItem(ids: readonly string[], d: Data): ActionItem {
+  const copy = (target: { projectId: string | null; name: string } | { newProject: string }) => act(import('../../lib/copySubtasks').then(async (m) => {
+    const r = await m.copySubtasks(ids, target)
+    if (r.entry) showUndoToast(r.label, r.entry.id)
+  }))
+  return { kind: 'picker', id: 'copy-subtasks', label: t('Copy subtasks to project'), icon: 'list-checks', picker: {
+    title: t('Copy subtasks to project'), placeholder: t('Find a project…'), source: projectSource(d.projects, { memberships: d.memberships }),
+    getKey: itemKey, getLabel: itemLabel, getPath: itemPath, getKeywords: itemKeywords, rankContext: 'project',
+    onPick: (i: PickerItem) => { copy({ projectId: i.value, name: i.label }) },
+    onCreate: (name: string) => { copy({ newProject: name }) },
+  } }
 }
 
 /** The ticked tasks to another workspace's Inbox, with the rows that stay sliding into place. */
@@ -388,6 +409,7 @@ function useBulkData(ids: readonly string[]): Data {
   // the menu has no tasks (and marks no common label) rather than an earlier selection's.
   const read = useTickedTasks(ids, key)
   const tasks = useMemo(() => (read?.key === key ? read.tasks : []), [read, key])
+  const subtasks = read?.key === key && read.subtasks
   const labels = useAllLabels()
   const labelsLoaded = useLabelsLoaded()
   const projects = useProjects()
@@ -411,7 +433,7 @@ function useBulkData(ids: readonly string[]): Data {
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
+  return { tasks, subtasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**

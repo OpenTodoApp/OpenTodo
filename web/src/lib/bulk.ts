@@ -379,5 +379,9 @@ export function commonSharedProject(tasks: readonly Task[], memberships: Map<str
  */
 export function useTickedTasks(ids: readonly string[], key: string) {
   // `key` is the selection's identity (the ids joined).
-  return useLiveQuery(() => readTicked(ids).then((r) => ({ key, tasks: r.tasks })), [key])
+  return useLiveQuery(() => readTicked(ids).then((r) => {
+    // Any open subtask of the ticked tasks: Copy subtasks to project is offered (copy-subtasks).
+    const ticked = new Set(ids)
+    return { key, tasks: r.tasks, subtasks: r.all.some((c) => !!c.parent_id && ticked.has(c.parent_id) && !c.completed_at) }
+  }), [key])
 }

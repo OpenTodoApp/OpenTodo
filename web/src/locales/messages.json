@@ -2407,6 +2407,7 @@
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/rules/proposal.ts"
   ],
@@ -4339,6 +4340,9 @@
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/ui/CopyButton.tsx"
   ],
+  "Copied {subtasks} to {target}": [
+    "web/src/lib/copySubtasks.ts"
+  ],
   "Copied.": [
     "web/src/app/AppCodeRow.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -4412,6 +4416,9 @@
   ],
   "Copy recovery key": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "Copy subtasks to project": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Copy this code and paste it as a bookmark's address:": [
     "web/src/app/CaptureSettings.tsx"
@@ -6744,6 +6751,12 @@
   "Every {n, plural, one {# month} other {# months}}": [
     "web/src/lib/recurrenceWords.ts"
   ],
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": [
+    "web/src/lib/recurrenceWords.ts"
+  ],
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": [
+    "web/src/lib/recurrenceWords.ts"
+  ],
   "Every {n, plural, one {# week} other {# weeks}}": [
     "web/src/lib/recurrenceWords.ts"
   ],
@@ -8317,6 +8330,7 @@
     "web/src/app/task-list/ListMenu.tsx"
   ],
   "Hide calendar events": [
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/ListMenu.tsx"
   ],
   "Hide delivery log": [
@@ -8974,6 +8988,7 @@
     "web/src/app/titleEdit.ts",
     "web/src/lib/assistant.ts",
     "web/src/lib/assistantBlockData.ts",
+    "web/src/lib/copySubtasks.ts",
     "web/src/lib/dashboard.ts",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/review.ts",
@@ -10943,6 +10958,7 @@
   "Move to Trash": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/projectBulk.tsx",
     "web/src/app/surfaces/listParts.ts"
   ],
   "Move to a project": [
@@ -11039,6 +11055,9 @@
   "Move {notes} to {project}": [
     "web/src/app/notes/NoteBulkActions.tsx"
   ],
+  "Move {projects} to the Trash?": [
+    "web/src/app/projectBulk.tsx"
+  ],
   "Move {tasks} to a project": [
     "web/src/app/palette/registry.ts"
   ],
@@ -11127,6 +11146,9 @@
   ],
   "Moved up: {step}": [
     "web/src/app/routines/RoutineEditor.tsx"
+  ],
+  "Moved {projects} to the Trash": [
+    "web/src/lib/projectsTrash.ts"
   ],
   "Moved “{title}” to {date}.": [
     "web/src/app/assistant/blocks/ProposalShapes.tsx"
@@ -15892,6 +15914,7 @@
   "Restore": [
     "web/src/app/ArchivedProjects.tsx",
     "web/src/app/TrashView.tsx",
+    "web/src/app/projectBulk.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "Restore and restart": [
@@ -15940,6 +15963,9 @@
   ],
   "Restored {field}.": [
     "web/src/app/HistoryPanel.tsx"
+  ],
+  "Restored {projects}": [
+    "web/src/lib/projectsTrash.ts"
   ],
   "Restored {what}.": [
     "web/src/app/task-detail/HistoryTab.tsx"
@@ -16776,6 +16802,9 @@
   "Select a task to see its details here.": [
     "web/src/app/sidePanel.tsx"
   ],
+  "Select all": [
+    "web/src/app/projectBulk.tsx"
+  ],
   "Select notes": [
     "web/src/app/notes/NoteBulkActions.tsx"
   ],
@@ -17343,6 +17372,7 @@
   ],
   "Show calendar events": [
     "web/src/app/calendar/CalendarsToggle.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/ListMenu.tsx"
   ],
   "Show comments": [
@@ -21866,6 +21896,7 @@
   ],
   "Unassigned": [
     "web/src/app/AssigneePicker.tsx",
+    "web/src/app/BoardView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -23718,9 +23749,11 @@
     "web/src/app/profile/PictureCropper.tsx"
   ],
   "Zoom in": [
+    "web/src/app/CalendarView.tsx",
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "Zoom out": [
+    "web/src/app/CalendarView.tsx",
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "Z–A": [
@@ -26844,6 +26877,7 @@
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/projectBulk.tsx",
     "web/src/app/templates/TemplateLibrary.tsx",
+    "web/src/lib/projectsTrash.ts",
     "web/src/lib/undoActions.ts"
   ],
   "{n, plural, one {# project} other {# projects}}, {k} need attention": [
@@ -26914,7 +26948,8 @@
     "web/src/lib/pasteTasks.ts"
   ],
   "{n, plural, one {# subtask} other {# subtasks}}": [
-    "web/src/app/templates/TemplateLibrary.tsx"
+    "web/src/app/templates/TemplateLibrary.tsx",
+    "web/src/lib/copySubtasks.ts"
   ],
   "{n, plural, one {# task added, {k} not in the Inbox} other {# tasks added, {k} not in the Inbox}}": [
     "web/src/app/task-list/afterListAdd.ts"
@@ -27214,6 +27249,9 @@
   ],
   "{n, plural, one {The last send failed: {error}.} other {The last # sends failed: {error}.}}": [
     "web/src/lib/push.ts"
+  ],
+  "{n, plural, one {They go to the Trash with their sub-projects and # open task. You can restore them from the Trash.} other {They go to the Trash with their sub-projects and # open tasks. You can restore them from the Trash.}}": [
+    "web/src/app/projectBulk.tsx"
   ],
   "{n, plural, one {Values on # task are kept but hidden.} other {Values on # tasks are kept but hidden.}}": [
     "web/src/app/FieldsDialog.tsx"

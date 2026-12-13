@@ -69,10 +69,11 @@ export function useTodayView(now: number): LiveToday {
     formatTime: m.dt.formatTime,
     briefing: withoutLate(briefing ?? null),
     events,
+    ...(agenda.toggle !== undefined ? { eventsShown: agenda.toggle } : {}),
     habits: m.todayHabits && habits,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,
-  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, closed, review, deadlineDates])
+  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, closed, review, agenda.toggle, deadlineDates])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
   const { toggleCollapsed } = m
   const fold = useCallback((section: string, open: boolean): boolean => {

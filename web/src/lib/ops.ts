@@ -21,7 +21,7 @@ import { isRequest } from './requests'
 import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
 import { byteLength, MAX_PLAINTEXT_BYTES } from './crypto'
 import { encryptionSnapshot, isContentField } from './e2ee'
-import type { RowEncryption } from './types'
+import type { Membership, RowEncryption } from './types'
 import { t } from './i18n'
 import { uuid } from './ids'
 import { lineageRows } from './lineageRows'
@@ -1504,32 +1504,51 @@ export async function updateProject(id: string, patch: Partial<Omit<Project, 'id
  * open tasks are copied into the owner's Inbox, since a task never leaves its scope.
  */
 export async function deleteProject(id: string): Promise<void> {
-  const project = await db.projects.get(id)
   const memberships = await membershipMap()
-  const shared = memberships.has(id)
-  if (shared && roleOf(id, memberships) !== 'owner') throw new Error(t('only the owner can delete a shared project'))
+  if (memberships.has(id) && roleOf(id, memberships) !== 'owner') throw new Error(t('only the owner can delete a shared project'))
+  await mutateMany(await planDeleteProjects([id], memberships))
+}
+
+/**
+ * The changes that move `ids` to the Trash as deleting each one does (deleteProject),
+ * in one list (trash-several-projects): a sub-project left out moves up to its nearest
+ * ancestor that stays. The caller checks the roles.
+ */
+export async function planDeleteProjects(ids: readonly string[], memberships: Map<string, Membership>, now = Date.now()): Promise<Change[]> {
+  const gone = new Set(ids)
+  const all = await liveProjects()
+  const byId = new Map(all.map((p) => [p.id, p]))
   const changes: Change[] = []
-  const now = Date.now()
-  if (shared) {
-    const tasks = await db.tasks.where('project_id').equals(id).toArray()
-    const live = tasks.filter((task) => !task.deleted_at)
-    changes.push(...copyTasks(live.filter((tk) => !tk.completed_at), null, assignableIn(null, memberships, await currentUserId())).changes)
-    for (const item of live) changes.push({ entity: 'task', entityId: item.id, patch: { deleted_at: now } })
-    // Its standalone notes go to the Trash for everyone, and the owner keeps a
-    // personal copy of each, in the project's workspace (notes-overview D2).
-    for (const note of await db.notes.where('project_id').equals(id).toArray()) {
-      if (note.deleted_at) continue
-      changes.push(copyNoteChange(note, null, project?.workspace_id ?? null))
-      changes.push({ entity: 'note', entityId: note.id, patch: { deleted_at: now } })
+  for (const id of gone) {
+    const project = byId.get(id) ?? await db.projects.get(id)
+    const shared = memberships.has(id)
+    if (shared) {
+      const tasks = await db.tasks.where('project_id').equals(id).toArray()
+      const live = tasks.filter((task) => !task.deleted_at)
+      changes.push(...copyTasks(live.filter((tk) => !tk.completed_at), null, assignableIn(null, memberships, await currentUserId())).changes)
+      for (const item of live) changes.push({ entity: 'task', entityId: item.id, patch: { deleted_at: now } })
+      // Its standalone notes go to the Trash for everyone, and the owner keeps a
+      // personal copy of each, in the project's workspace (notes-overview D2).
+      for (const note of await db.notes.where('project_id').equals(id).toArray()) {
+        if (note.deleted_at) continue
+        changes.push(copyNoteChange(note, null, project?.workspace_id ?? null))
+        changes.push({ entity: 'note', entityId: note.id, patch: { deleted_at: now } })
+      }
     }
   }
-  const parentId = project?.parent_id ?? null
-  for (const p of await liveProjects()) {
-    // A sub-project never inherits itself as parent (only possible inside an unresolved cycle).
-    if (p.parent_id === id && p.id !== id) changes.push({ entity: 'project', entityId: p.id, patch: { parent_id: parentId === p.id ? null : parentId } })
+  // A sub-project left out moves up to the nearest ancestor that is not deleted with it.
+  const stays = (from: string | null, self: string): string | null => {
+    const seen = new Set<string>()
+    let cur = from
+    while (cur && gone.has(cur) && !seen.has(cur)) { seen.add(cur); cur = byId.get(cur)?.parent_id ?? null }
+    return cur && !gone.has(cur) && cur !== self ? cur : null
   }
-  changes.push({ entity: 'project', entityId: id, patch: { deleted_at: now } })
-  await mutateMany(changes)
+  for (const p of all) {
+    // A sub-project never inherits itself as parent (only possible inside an unresolved cycle).
+    if (p.parent_id && gone.has(p.parent_id) && !gone.has(p.id) && p.id !== p.parent_id) changes.push({ entity: 'project', entityId: p.id, patch: { parent_id: stays(p.parent_id, p.id) } })
+  }
+  for (const id of gone) changes.push({ entity: 'project', entityId: id, patch: { deleted_at: now } })
+  return changes
 }
 
 /**
