@@ -13,6 +13,7 @@ import { groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLi
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
+import { habitTarget, isOpenHabit } from './habits'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { deadlineDatesOn } from './deadlineDates'
@@ -110,7 +111,8 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
-    const overdue = !!due && due.date < today
+    // A target habit's series date identifies the occurrence but is never a missed day.
+    const overdue = !!due && due.date < today && !(isOpenHabit(task) && habitTarget(task))
     const project = task.project_id ? names.get(task.project_id) : undefined
     return {
       id: task.id,

@@ -1,0 +1,2 @@
+- [x] 1. Cover weekly and monthly targets, ordinary overdue rows and locked counts in shellPublish.test.ts.
+- [x] 2. Correct Today row classification and run the publisher tests, web build and make check.

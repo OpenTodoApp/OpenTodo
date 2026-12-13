@@ -95,6 +95,22 @@ describe('the widgets\' Today list', () => {
     task('done', { due: { date: today }, completed_at: NOW }),
   ]
 
+  it.each(['week', 'month'] as const)('keeps a %s target out of Earlier without changing its occurrence', (period) => {
+    const due = { date: '2026-12-06', time: '09:00' }
+    const rows = [
+      task('run', { habit: true, recurrence: 'every day', habit_period: period, habit_target: 1, due }),
+      task('scheduled', { habit: true, recurrence: 'every day', due }),
+      task('ordinary', { due }),
+    ]
+    const now = Date.UTC(2026, 11, 13, 12)
+    const w = shellWidget(rows, '2026-12-13', now, false)
+    const run = w.tasks.find((r) => r.id === 'run')
+    expect(run).toMatchObject({ overdue: false, due: due.date, time: '09:00' })
+    expect(run).not.toHaveProperty('date')
+    expect(w.overdue).toBe(2)
+    expect(shellWidget(rows, '2026-12-13', now, true)).toMatchObject({ count: 3, overdue: 2, tasks: [] })
+  })
+
   it('lists today and overdue open tasks with title, time and priority', () => {
     const w = shellWidget(tasks, today, NOW, false)
     expect(w.count).toBe(2)

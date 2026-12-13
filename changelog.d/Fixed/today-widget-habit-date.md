@@ -1,0 +1,1 @@
+- **Weekly and monthly habit targets appear under Today.** The Today widget no longer marks a habit overdue just because its series started on an earlier day.

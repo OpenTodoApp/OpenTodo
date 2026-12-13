@@ -1064,3 +1064,10 @@ The Android and iOS apps SHALL offer "Voice note" among the app icon's quick act
 #### Scenario: Before the first start
 - **WHEN** the user chooses "Voice note" before any server is set
 - **THEN** the first-run screen opens, and the notes page opens once the server is connected
+
+### Requirement: Target habits in the Today widget
+The Today widget SHALL omit the earlier date and overdue status for a weekly or monthly target habit, including the overdue count while locked. It SHALL preserve ordinary overdue tasks and scheduled habits. The rule SHALL work offline from local records and converge on the same display after sync for the same logical day.
+
+#### Scenario: Weekly run
+- **WHEN** a weekly target of one run started on December 6 and appears in Today on December 13
+- **THEN** the widget shows it in Today without December 6 and excludes it from the overdue count
