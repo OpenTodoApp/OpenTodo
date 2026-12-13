@@ -4,7 +4,7 @@
 // editors are the present ones, which open as bottom sheets on a phone; only the
 // date has a sheet of its own. Nothing here writes: every edit goes through the
 // editor or the hook that the desktop page uses.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { t } from '../../lib/i18n'
 import { isSample } from '../../lib/sampleTasks'
 import { roleOf } from '../../lib/sharing'
@@ -27,7 +27,7 @@ import { Subtasks } from '../../app/task-detail/Subtasks'
 import { TaskActionsMenu } from '../../app/task-detail/TaskActionsMenu'
 import { ReadOnlyNote, TaskRelations } from '../../app/task-detail/TaskHead'
 import { TaskNotes } from '../../app/task-detail/TaskNotes'
-import { TaskPageDialog } from '../../app/task-detail/TaskPageDialog'
+import { lazy } from '../../lib/lazy'
 import type { TaskPageViewProps } from '../../app/task-detail/taskPageProps'
 import { type TaskDetailModel, useTaskDetail } from '../../app/task-detail/useTaskDetail'
 import { type Fact, useTaskFacts } from '../../app/task-detail/useTaskFacts'
@@ -36,6 +36,9 @@ import { leaveScreen } from '../transition'
 import { FACT_ROW, type FactModel } from '../components/FactRow'
 import { PhoneTaskView } from './PhoneTaskView'
 import { TaskDateSheet } from './TaskDateSheet'
+
+// Publishing a task page is rare: its dialog is not on the first load.
+const TaskPageDialog = lazy(() => import('../../app/task-detail/TaskPageDialog').then((m) => ({ default: m.TaskPageDialog })))
 
 export function PhoneTaskPage({ taskId, userId, readOnly: viewer, projects, labelMap, nav, onOpen }: TaskPageViewProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -162,7 +165,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
         <PartEditor id={f.pe.open} props={props} m={f.m} anchor={f.pe.anchor} segment={f.pe.segment} onSegment={f.pe.setSegment} onClose={f.pe.close} />
       )}
       {dating && <TaskDateSheet task={task} onClose={() => setDating(false)} />}
-      {m.pageDialog && <TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} />}
+      {m.pageDialog && <Suspense fallback={null}><TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} /></Suspense>}
     </>
   )
 }
