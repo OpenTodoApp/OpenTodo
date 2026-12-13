@@ -3,7 +3,6 @@ package sync
 import (
 	"context"
 	"database/sql"
-	"sort"
 )
 
 // NotePage is one standalone note as a note page needs it (OpenSpec
@@ -54,9 +53,7 @@ func (s *Service) NotePageData(ctx context.Context, publisherID, noteID string) 
 			np.Attachments = append(np.Attachments, a)
 		}
 	}
-	sort.SliceStable(np.Attachments, func(i, j int) bool {
-		return np.Attachments[i].Number("created_at") < np.Attachments[j].Number("created_at")
-	})
+	byCreated(np.Attachments)
 	return np, true, nil
 }
 
@@ -73,8 +70,6 @@ func (s *Service) NoteComments(ctx context.Context, np *NotePage, noteID string)
 			np.Comments = append(np.Comments, c)
 		}
 	}
-	sort.SliceStable(np.Comments, func(i, j int) bool {
-		return np.Comments[i].Number("created_at") < np.Comments[j].Number("created_at")
-	})
+	byCreated(np.Comments)
 	return nil
 }
