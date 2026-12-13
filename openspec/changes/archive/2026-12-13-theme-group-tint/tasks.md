@@ -1,0 +1,5 @@
+# Tasks
+
+- [x] 1.1 `groupTint` in `format.ts` and `internal/themes/themes.go`: a whole number from 5 to 50, anything else refused with `tokens` at `groupTint`; shared examples and `expected.json`; the JSON Schema. Verify: `go test ./internal/themes`; `npx vitest run src/lib/theme/schema.test.ts src/lib/theme/format.test.ts` in web/.
+- [x] 1.2 `derive.ts` carries it, `load.ts` caches it, `apply.ts` and `web/public/appearance.js` write the `.ui-group-tint` rule outside high contrast, `check.ts` measures the header on it, `template.ts` writes it (commented with `DEFAULT_GROUP_TINT` while unset) with its note in every language. Verify: `UPDATE_THEME_TEMPLATES=1 npx vitest run src/lib/theme/template.test.ts`, `go test ./internal/themes` (the templates with every commented line set), `node scripts/i18n-check.mjs`; `apply.test.ts` (the rule, nothing without the key, the cache refuses 80, 30.5 and a string), `appearanceBoot.test.ts` (the boot script writes the same sheet), `derive.test.ts` (the key carried, text on a 50 % tint measured lower).
+- [x] 1.3 `docs/themes.md`, a changelog fragment, `make docs`. Verify: `make docs-check`.

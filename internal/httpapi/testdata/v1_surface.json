@@ -2504,7 +2504,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       },
       "labels": {
         "color": "string",
@@ -3765,7 +3766,8 @@
       "position": "number",
       "start_date": "date",
       "target_date": "date",
-      "title": "objective_title"
+      "title": "objective_title",
+      "weight": "number"
     },
     "goal_link": {
       "created_at": "number",
@@ -5420,7 +5422,8 @@
         "goals[].position": "number",
         "goals[].start_date": "date",
         "goals[].target_date": "date",
-        "goals[].title": "objective_title"
+        "goals[].title": "objective_title",
+        "goals[].weight": "number"
       }
     },
     "GET /api/v1/goals/{id}": {
@@ -5444,7 +5447,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "GET /api/v1/habits": {
@@ -7951,6 +7955,16 @@
         "workspace_id": "nullable_string"
       }
     },
+    "GET /api/v1/views/{id}/tasks": {
+      "policy": "signed-in",
+      "response": {
+        "tasks": "array",
+        "warnings": "array"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/webhooks": {
       "policy": "signed-in",
       "response": {
@@ -8501,7 +8515,8 @@
         "position": "number?",
         "start_date": "date?",
         "target_date": "date?",
-        "title": "objective_title?"
+        "title": "objective_title?",
+        "weight": "number?"
       },
       "response": {
         "color": "string",
@@ -8522,7 +8537,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "PATCH /api/v1/issues/connections/{id}": {
@@ -10143,7 +10159,8 @@
         "position": "number?",
         "start_date": "date?",
         "target_date": "date?",
-        "title": "objective_title?"
+        "title": "objective_title?",
+        "weight": "number?"
       },
       "response": {
         "color": "string",
@@ -10164,7 +10181,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "POST /api/v1/habits/{id}/log": {

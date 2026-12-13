@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { allowUrgentAlarms, announcePainted, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
@@ -481,7 +481,7 @@ function capabilities() {
   const background = { shellVisible: shellVisible(), openAlarmSettings: openAlarmSettings(), allowUrgentAlarms: allowUrgentAlarms(), backgroundDone: backgroundDone() }
   delete window.opentodoShell
   return {
-    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
+    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
     visibleOnly, backgroundOnly, both,
     methods: { openAlarmSettings: 'alarm-settings', allowUrgentAlarms: 'urgent-alarms', backgroundDone: 'background', playCompletionSound: 'completion-sound', painted: 'first-paint' },
     expect: { visible, background, called },
@@ -889,13 +889,37 @@ function themeFixtures(): Record<string, unknown> {
   }
 }
 
+/**
+ * android-app-lock D1: the arguments appLock is called with, from the real calls (none reads the
+ * state, `on` asks first and turns it on, `off` turns it off), and the answers the web app reads.
+ */
+async function appLockCalls() {
+  const calls: unknown[][] = []
+  window.opentodoShell = { bridge: 1, platform: 'android', app: '1.21.0', capabilities: ['app-lock'], appLock: (...args: unknown[]) => { calls.push(args); return 'on' } }
+  await appLock()
+  await appLock('on')
+  await appLock('off')
+  // A shell that does not list it is never called.
+  window.opentodoShell = { bridge: 1, platform: 'android', app: '1.21.0', capabilities: [], appLock: (...args: unknown[]) => { calls.push(args); return 'on' } }
+  const unlisted = await appLock('on')
+  delete window.opentodoShell
+  return {
+    description: 'The app lock (android-app-lock): a shell that lists the capability takes appLock with one of calls (no argument: only read the state; on: ask for a fingerprint or the screen lock, then turn it on; off: turn it off) and answers one of answers, the state after the call. A shell without a screen lock does not list it.',
+    capability: 'app-lock' satisfies ShellCapability,
+    method: 'appLock',
+    calls,
+    answers: ['on', 'off'],
+    unlisted,
+  }
+}
+
 afterEach(() => {
   delete window.opentodoShell
 })
 
 describe('Android bridge fixtures', () => {
-  it('are current (mobile/contract/fixtures)', () => {
-    const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
+  it('are current (mobile/contract/fixtures)', async () => {
+    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })

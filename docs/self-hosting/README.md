@@ -21,7 +21,7 @@ Follow the eight steps in order. Each one is short and links to the page with th
 
 ## 1. Install
 
-One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one static binary from the [releases](https://github.com/OpenTodoApp/OpenTodo/releases). Pick your platform:
+One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one static binary from the [releases](https://github.com/OpenTodoApp/OpenTodo/releases) (Linux, macOS and Windows on amd64 and arm64, FreeBSD on amd64). Pick your platform:
 
 | Platform | Page |
 | --- | --- |

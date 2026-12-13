@@ -178,6 +178,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("quickAddReply", false)
         set(v) = p.edit().putBoolean("quickAddReply", v).apply()
 
+    /** The app lock (android-app-lock): off until the user turns it on in Settings, on this phone only. */
+    var appLock: Boolean
+        get() = p.getBoolean("appLock", false)
+        set(v) = p.edit().putBoolean("appLock", v).apply()
+
     /** The account key, AES-GCM encrypted under the biometric Keystore key: base64 iv and ciphertext. */
     var wrappedKey: Pair<String, String>?
         get() {

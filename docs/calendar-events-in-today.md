@@ -34,6 +34,10 @@ Click an event, or Tab to it and press Enter, to see its time, location and cale
 
 On a day without events, nothing is shown. Events of a calendar you disabled under **Settings → Integrations → Calendars → Feeds** never show. A calendar you unticked under the **Calendars** button of Day and Week stays hidden here in that workspace; **Show calendar events** in that menu, which hides every calendar on one device, doesn't change Today.
 
+## Hide one event
+
+To keep an event off Today without hiding its whole calendar, open it and choose **Hide from Today**. For a repeating event, choose **Hide this one** or **Hide all in this series**. It stays on the calendar and still counts as busy. **Undo** brings it back, and **Show hidden events** in Today's **More actions** menu brings back everything you hid. Hidden events are remembered on this device only.
+
 ## In Upcoming
 
 Upcoming has the same choice, in its own **More actions** menu, next to **Show repeating occurrences**. It is off until you turn it on, saved with your account, and separate from Today's choice.

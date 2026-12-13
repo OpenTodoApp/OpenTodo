@@ -36,6 +36,7 @@ import { LinkedAccountsPanel, SsoPanel } from './SsoPanel'
 import { ProjectInvitePolicyPanel } from './ProjectInvitePolicyPanel'
 import { MfaPolicyPanel, TwoFactorPanel } from './TwoFactorPanel'
 import { EncryptionPanel } from './EncryptionPanel'
+import { AppLockSection } from './AppLockSettings'
 import { AboutSection } from './AboutSection'
 import { TokensSection } from './TokensSection'
 import { WebhooksPanel } from './WebhooksPanel'
@@ -92,6 +93,8 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
         </DemoDisabled>
       </Anchor>
       <Anchor id="encryption"><DemoDisabled on={demo}><EncryptionPanel /></DemoDisabled></Anchor>
+      {/* The Android app's lock (android-app-lock): only where the shell offers it, and never demo-disabled (it is the phone's). */}
+      <AppLockSection />
       <Anchor id="sessions">
         <SessionPanel onLogout={onLogout}><AppSessions /><ConnectedApps /></SessionPanel>
         <ActivityPanel />

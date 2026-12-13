@@ -17,7 +17,7 @@ import { compareByPosition, compareDueThenPriority } from './ordering'
 import { effectiveSection, groupBySection } from './sections'
 import { breadcrumbOf, buildTaskTree } from './subtasks'
 import { effectiveParents, flattenTree, type Tree, type TreeNode } from './tree'
-import { fieldSortId, type FieldDef, type Label, type Project, type Section, type Task } from './types'
+import { fieldSortId, type FieldDef, type Label, type Membership, type Project, type Section, type Task } from './types'
 import { compareTasks, groupTasks, inAnytime, inLater, inToday, inUpcoming, isSomeday, noProjectHeading } from './views'
 import { compareManual } from './viewOrder'
 import type { ListDisplay } from './listDisplay'
@@ -184,6 +184,14 @@ export interface ListColumn {
   completed?: boolean
   /** A desk board's column of one request status (desk-forms D2); '' holds the tasks that are not requests. */
   status?: RequestStatus | ''
+  /** A shared board's column of one member (board-by-assignee); id '' holds the unassigned tasks. */
+  assignee?: BoardPerson
+}
+
+/** A member of a shared project as a board column names them. */
+export interface BoardPerson {
+  id: string
+  name: string
 }
 
 /**
@@ -191,6 +199,9 @@ export interface ListColumn {
  * per-device section fold state it marks the column as unfolded: folded by default.
  */
 export const COMPLETED_COLUMN = '@completed'
+
+/** A board column of a request status or an assignee rather than a section (desk-forms D2, board-by-assignee): its key is a drop target of lib/undoActions. */
+export const isFieldColumn = (key: string | null | undefined): key is string => !!key && (key.startsWith('request:') || key.startsWith('assignee:'))
 
 /** Top-level tasks of a sectioned project with their tree nodes. */
 export interface SectionBucket {
@@ -454,6 +465,26 @@ export function requestColumns(buckets: SectionBucket[] | null, collapsed: reado
   const other = cards.filter((tk) => requestStatusOf(tk) === null)
   const cols: ListColumn[] = other.length ? [{ key: 'request:', section: null, cards: other, status: '' }] : []
   for (const s of REQUEST_STATUSES) cols.push({ key: `request:${s}`, section: null, cards: cards.filter((tk) => requestStatusOf(tk) === s), status: s })
+  if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(collapsed.includes(COMPLETED_COLUMN) ? {} : { folded: true }) })
+  return cols
+}
+
+/** The people of a shared project's board (board-by-assignee): its members in the membership's order; none for a project that is not shared. */
+export function boardPeople(projectId: string, memberships: Map<string, Membership>): BoardPerson[] {
+  return (memberships.get(projectId)?.members ?? []).map((m) => ({ id: m.userId, name: m.name || m.email }))
+}
+
+/**
+ * A shared board by assignee (board-by-assignee): Unassigned first, then one column
+ * per member, each with the cards the sections would show in the sections' order.
+ * A task assigned to someone who is no longer a member is unassigned for the board.
+ * Keys are `assignee:<user id>` (`assignee:` for Unassigned), a drop's target too.
+ */
+export function assigneeColumns(buckets: SectionBucket[] | null, people: readonly BoardPerson[], completed?: readonly Task[] | null, collapsed: readonly string[] = []): ListColumn[] {
+  const cards = (buckets ?? []).flatMap((g) => g.tasks)
+  const known = new Set(people.map((p) => p.id))
+  const of = (tk: Task) => (tk.assignee_id && known.has(tk.assignee_id) ? tk.assignee_id : '')
+  const cols: ListColumn[] = [{ id: '', name: '' }, ...people].map((p) => ({ key: `assignee:${p.id}`, section: null, cards: cards.filter((tk) => of(tk) === p.id), assignee: p }))
   if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(collapsed.includes(COMPLETED_COLUMN) ? {} : { folded: true }) })
   return cols
 }
@@ -1099,6 +1130,36 @@ export const completedOpenKey = (projectId: string) => `project:${projectId}:com
 /** Every completed task of a project, most recently completed first, for its Completed group (project-completed-section). */
 export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
   return [...bySection.values()].flat().sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
+}
+
+/**
+ * The rows of a project's Completed group (completed-subtasks-nested): a completed
+ * subtask whose parent is also in the group is listed under it, indented and folding
+ * with it as in the open list, in the order of the subtasks; the group's top level
+ * keeps `done`'s order (newest first). A completed subtask whose parent is open stays
+ * a row of its own that names its parent.
+ */
+export function completedRows(done: readonly Task[], taskMap: ReadonlyMap<string, Task>, collapsed: ReadonlySet<string>): ListRow[] {
+  const inGroup = new Set(done.map((task) => task.id))
+  const children = new Map<string, Task[]>()
+  const roots: Task[] = []
+  for (const task of done) {
+    if (task.parent_id && task.parent_id !== task.id && inGroup.has(task.parent_id)) appendTo(children, task.parent_id, task)
+    else roots.push(task)
+  }
+  const out: ListRow[] = []
+  const seen = new Set<string>()
+  const walk = (task: Task, depth: number, parent: string | null) => {
+    if (seen.has(task.id)) return
+    seen.add(task.id)
+    const kids = [...(children.get(task.id) ?? [])].sort(compareByPosition)
+    const folded = kids.length > 0 && collapsed.has(task.id)
+    const up = depth === 0 && task.parent_id ? taskMap.get(task.parent_id) : undefined
+    out.push({ task, depth, parent, hasChildren: kids.length > 0, collapsed: folded, breadcrumb: up ? up.title || t('Untitled') : null })
+    if (!folded) for (const kid of kids) walk(kid, depth + 1, task.id)
+  }
+  for (const task of roots) walk(task, 0, null)
+  return out
 }
 
 /**

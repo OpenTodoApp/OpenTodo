@@ -301,24 +301,25 @@ async function runOnce(): Promise<void> {
 }
 
 async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
-  const pending = (await db.outbox.count()) + (await heldCount())
-  alive()
-  publish({ pending })
-  if (isOffline()) {
-    publish({ state: 'offline' })
-    return
-  }
-  // End-to-end encryption (OpenSpec e2ee, design D5): a device without the key
-  // of an encrypted account neither pulls nor pushes.
-  // The same while the server has lost the key record (encryption-state-integrity).
-  const blocked = await syncBlocked()
-  alive()
-  if (blocked) {
-    publish({ state: 'locked', error: null })
-    return
-  }
-  publish({ state: 'syncing', error: null })
+  // A local read that fails (IndexedDB) is reported like any other failure.
   try {
+    const pending = (await db.outbox.count()) + (await heldCount())
+    alive()
+    publish({ pending })
+    if (isOffline()) {
+      publish({ state: 'offline' })
+      return
+    }
+    // End-to-end encryption (OpenSpec e2ee, design D5): a device without the key
+    // of an encrypted account neither pulls nor pushes.
+    // The same while the server has lost the key record (encryption-state-integrity).
+    const blocked = await syncBlocked()
+    alive()
+    if (blocked) {
+      publish({ state: 'locked', error: null })
+      return
+    }
+    publish({ state: 'syncing', error: null })
     const device = await getDeviceId()
     alive()
     // Ops a server limit held back (multi-tenant-host D5) are offered again
