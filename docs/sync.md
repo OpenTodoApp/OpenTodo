@@ -57,6 +57,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | task | `deadline` | `"YYYY-MM-DD"` (a date that exists, no time or zone) or null; the day the task must be finished by, separate from the planned `due` (deadlines) |
 | task | `start` | null (anytime), `"someday"` (parked) or `"YYYY-MM-DD"`, the day before which the task is deferred (someday-and-evening) |
 | task | `evening` | boolean, default false: listed under This Evening in Today (someday-and-evening) |
+| task | `start_time` | `"HH:MM"` (00:00–23:59, floating) or null: the wall time a dated `start` begins at, deferring the task on its start day until then; read only while `start` is a date, and cleared by the app in the batch that makes `start` null or `"someday"` (start-time) |
 | task | `blocked_by` | array of at most 50 distinct task ids, default `[]`: the tasks this one waits for, in its own sharing scope; never its own id (task-dependencies, see [Dependencies](#dependencies)) |
 | task | `recurrence` | recurrence rule string (at most 200 characters, must parse under [the grammar](recurrence.md)) or null |
 | task | `series_id` | string (task id) or null |
