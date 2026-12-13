@@ -233,7 +233,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		if first {
 			s.audit.Record(r.Context(), audit.LoginFailed("", "", audit.ReasonRateLimited))
 		}
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+		refuseLimited(w, s.limiter, ip, "too many attempts, try again later")
 		return
 	}
 	if !s.originAllowed(r) {
