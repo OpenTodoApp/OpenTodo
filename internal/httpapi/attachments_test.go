@@ -417,6 +417,14 @@ func TestAttachmentCreateOverAPI(t *testing.T) {
 	}
 	resp, out = e.do("POST", "/api/v1/tasks/"+task+"/attachments", map[string]any{"url": "javascript:alert(1)"})
 	e.mustStatus(resp, 400, out)
+	// A link to another app is kept as written and named after its scheme (attachment-app-links).
+	resp, out = e.do("POST", "/api/v1/tasks/"+task+"/attachments", map[string]any{"url": "obsidian://open?vault=V&file=Note"})
+	e.mustStatus(resp, 201, out)
+	if out["url"] != "obsidian://open?vault=V&file=Note" || out["name"] != "Obsidian" {
+		t.Fatalf("app link %v", out)
+	}
+	resp, out = e.do("DELETE", "/api/v1/attachments/"+out["id"].(string), nil)
+	e.mustStatus(resp, 204, out)
 	resp, out = e.do("PATCH", "/api/v1/attachments/"+link, map[string]any{"name": "Specification"})
 	e.mustStatus(resp, 200, out)
 	if out["name"] != "Specification" {

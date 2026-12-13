@@ -978,6 +978,7 @@
   "Choose a label": "Vyber štítek",
   "Choose a member": "Vyber člena",
   "Choose a model": "Vyber model",
+  "Choose a moment that has passed.": "Vyberte okamžik, který už nastal.",
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": "Vyber nové heslo pro <strong>{email}</strong>. Všude se odhlásíš a pak se jím můžeš přihlásit.",
   "Choose a passphrase you will enter once on each device. Long and memorable beats short and complex.": "Vyber přístupovou frázi, kterou zadáš jednou na každém zařízení. Dlouhá a zapamatovatelná je lepší než krátká a složitá.",
   "Choose a person": "Vyber osobu",
@@ -1824,6 +1825,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Asistenti všech členů zase vidí tento projekt a, kde je to dovoleno, můžou ho měnit.",
   "Every month": "Každý měsíc",
   "Every month on day {day}": "Každý měsíc v den {day}",
+  "Every month on days {days}": "Každý měsíc ve dnech {days}",
   "Every month on the last day": "Každý měsíc v poslední den",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "Každý měsíc {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} všední den",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "Každý měsíc {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} {wd, select, mon {pondělí} tue {úterý} wed {středu} thu {čtvrtek} fri {pátek} sat {sobotu} other {neděli}}",
@@ -6811,6 +6813,7 @@
   "comments": "komentáře",
   "completed": "dokončeno",
   "completed the task": "dokončil úkol",
+  "completed {when}": "dokončeno {when}",
   "completed|version": "dokončeno",
   "completes": "dokončí",
   "compressed": "komprimováno",
@@ -8163,5 +8166,6 @@
   "e.g. Chore manager": "např. Správce domácích prací",
   "AI may change tasks": "AI smí měnit úkoly",
   "Agents may forward tasks": "Agenti smějí předávat úkoly",
-  "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý."
+  "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací."
 }

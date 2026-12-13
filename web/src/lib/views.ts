@@ -614,7 +614,7 @@ function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: stri
  * labels is listed once, under the first of them in label order, since a list page
  * selects, drags and opens a task by its id.
  */
-export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects'>, once = false): ViewGroup[] {
+export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf'>, once = false): ViewGroup[] {
   const buckets = new Map<string, Task[]>()
   const put = (key: string, task: Task) => {
     const list = buckets.get(key)
@@ -647,6 +647,13 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       }
       return emit([...labels.map((l): [string, string] => [l.id, l.name]), ['none', t('No label')]])
     }
+    case 'workspace': {
+      // Each task under the workspace it belongs to (group-by-workspace), in the workspaces' order.
+      const { workspaces = [], workspaceOf } = ctx
+      if (!workspaceOf || !workspaces.length) return tasks.length ? [{ key: 'all', heading: '', tasks }] : []
+      for (const tk of tasks) put(`ws:${workspaceOf(tk)}`, tk)
+      return emit(workspaces.map((w): [string, string] => [`ws:${w.id}`, w.name]))
+    }
     case 'project': {
       const projects = ctx.projects.filter((p) => !p.deleted_at) as Project[]
       const byId = new Map(projects.map((p) => [p.id, p]))
@@ -660,6 +667,11 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       return emit(order)
     }
   }
+}
+
+/** The Group by choices of a view's display panel: Workspace with several workspaces, or while the view is grouped by it (group-by-workspace). */
+export function viewGroupOptions(workspaces: number, current: GroupBy): readonly GroupBy[] {
+  return workspaces > 1 || current === 'workspace' ? GROUP_BY_OPTIONS : GROUP_BY_OPTIONS.filter((g) => g !== 'workspace')
 }
 
 /** Evaluate one list view: its query through the filter compiler, then its sort and grouping. */

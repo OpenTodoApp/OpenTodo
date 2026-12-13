@@ -21,6 +21,7 @@ import { TaskTimeline } from './TaskTimeline'
 import { Facets } from './Facets'
 import { FieldsGroup } from './FieldsGroup'
 import { BillingSlot } from './BillingSlot'
+import { CompletionHistory } from './CompletionHistory'
 import { Subtasks } from './Subtasks'
 import { TaskActionsMenu } from './TaskActionsMenu'
 import { startFocusOn } from '../focus/startFocus'
@@ -147,6 +148,8 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           {/* Billable and the billing text, for people with Billing on (billable-tasks). */}
           <BillingSlot task={task} readOnly={locked} />
           <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} onToggle={m.toggle} onOpen={onOpen} />
+          {/* When a repeating task was done (completion-history). */}
+          <CompletionHistory task={task} />
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
           <TaskNotes task={task} readOnly={locked} />
         </div>
