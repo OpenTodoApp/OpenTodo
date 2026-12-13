@@ -2401,6 +2401,7 @@
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/rules/proposal.ts"
   ],
@@ -3864,7 +3865,8 @@
   "Collapse {name}": [
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/SidebarProjects.tsx",
-    "web/src/app/SubProjects.tsx"
+    "web/src/app/SubProjects.tsx",
+    "web/src/app/goals/GoalsSidebar.tsx"
   ],
   "Collection URL": [
     "web/src/app/BackupsPanel.tsx"
@@ -5073,7 +5075,8 @@
   ],
   "Deadline {date}, {label}": [
     "web/src/app/TaskRow.tsx",
-    "web/src/app/assistant/blocks/DeadlinesBlock.tsx"
+    "web/src/app/assistant/blocks/DeadlinesBlock.tsx",
+    "web/src/phone/rowModel.tsx"
   ],
   "Deadline {from} → {to}": [
     "web/src/lib/assistant.ts"
@@ -5640,7 +5643,6 @@
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/app/task-list/RowSchedule.tsx",
     "web/src/phone/screens/TaskDateSheet.tsx"
   ],
   "Do today: {title}": [
@@ -6832,7 +6834,8 @@
   "Expand {name}": [
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/SidebarProjects.tsx",
-    "web/src/app/SubProjects.tsx"
+    "web/src/app/SubProjects.tsx",
+    "web/src/app/goals/GoalsSidebar.tsx"
   ],
   "Expected \"&\" or \"|\" before \"{before}\" at position {pos}": [
     "web/src/lib/filter/parse.ts"
@@ -21858,6 +21861,7 @@
   ],
   "Unassigned": [
     "web/src/app/AssigneePicker.tsx",
+    "web/src/app/BoardView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
