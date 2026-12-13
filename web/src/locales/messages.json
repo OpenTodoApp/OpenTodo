@@ -8754,6 +8754,9 @@
   "In a daily note: the previous day": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In a dialog": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -11894,6 +11897,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -18661,6 +18665,7 @@
   ],
   "Task details": [
     "web/src/app/PanelHost.tsx",
+    "web/src/app/task-detail/TaskDialog.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Task lists": [
@@ -19913,7 +19918,7 @@
   "The shared files did not arrive: open the app once so it can receive files, then share again.": [
     "web/src/app/ShareCapture.tsx"
   ],
-  "The side panel needs a window at least 1024 px wide; phones open the page.": [
+  "The side panel and the dialog need a window at least 1024 px wide; phones open the page.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The sidebar you navigate with, and how a task opens.": [
