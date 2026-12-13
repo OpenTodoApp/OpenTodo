@@ -3186,7 +3186,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Cards": [
-    "web/src/app/themes/EditorSections.tsx"
+    "web/src/app/themes/EditorSections.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Cards, rows and dialogs.": [
     "web/src/app/themes/templateText.ts"
@@ -11895,6 +11896,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",

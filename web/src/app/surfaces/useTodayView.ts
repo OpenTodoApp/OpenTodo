@@ -63,7 +63,7 @@ export function useTodayView(now: number): LiveToday {
     groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden,
     collapsedGroups,
     reorderable: (g: ListGroup) => g.key !== 'done' && (byProject ? isTodayProjectGroup(g) : !!g.daySlot),
-    glance: glanceOf(listed, m.allTasks, late, today, now), now,
+    glance: m.tilesShown ? glanceOf(listed, m.allTasks, late, today, now) : null, now,
     formatTime: m.dt.formatTime,
     briefing: withoutLate(briefing ?? null),
     events,

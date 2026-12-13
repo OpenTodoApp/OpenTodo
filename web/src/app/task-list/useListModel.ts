@@ -435,7 +435,7 @@ export function useListModel(route: ListRoute, userId?: string) {
     collapsed, toggleCollapsed, ...layout, tree, columns, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
     showCompleted, completedTasks, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
     queryFilter: queryKey ? queryFilter : null,
-    /** Habits is on and this is Today (habits-home D3): the strip lists its habits. */
-    todayHabits,
+    /** Habits is on and this is Today (habits-home D3): the strip lists its habits. Today's tiles show on this device (phone-today-tiles-option D1). */
+    todayHabits, tilesShown: listDisplay.tilesShown,
   }
 }
