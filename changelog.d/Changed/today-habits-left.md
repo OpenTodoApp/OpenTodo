@@ -1,0 +1,1 @@
+- **Today's "+N" habits link counts what is left.** On a phone or a narrow list, the number after the habit cards now counts the folded habits still to do today, and the link goes once they are all kept (#2088).

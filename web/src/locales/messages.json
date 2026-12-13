@@ -3482,6 +3482,9 @@
   "Choose a model": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
+  "Choose a moment that has passed.": [
+    "web/src/app/task-detail/CompletedAtField.tsx"
+  ],
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": [
     "web/src/app/ResetScreen.tsx"
   ],
@@ -4082,6 +4085,9 @@
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/task-detail/CompletionHistory.tsx",
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -4941,6 +4947,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -6315,6 +6322,9 @@
   "End-to-end encryption is not enabled for this account.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": [
+    "web/src/app/encryptionShared.tsx"
+  ],
   "Ended": [
     "web/src/app/calendar/TodayAgenda.tsx"
   ],
@@ -6613,6 +6623,9 @@
   ],
   "Every month on day {day}": [
     "web/src/app/task-detail/WhenControl.tsx",
+    "web/src/lib/recurrenceWords.ts"
+  ],
+  "Every month on days {days}": [
     "web/src/lib/recurrenceWords.ts"
   ],
   "Every month on the last day": [
@@ -17270,7 +17283,8 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Show all ({n})": [
-    "web/src/app/ActivityPanel.tsx"
+    "web/src/app/ActivityPanel.tsx",
+    "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -21041,6 +21055,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/quickadd/LineDatePicker.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Time (server time)": [
@@ -23053,7 +23068,8 @@
   "Workspace": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
-    "web/src/app/routines/StepCard.tsx"
+    "web/src/app/routines/StepCard.tsx",
+    "web/src/app/views/DisplayPanel.tsx"
   ],
   "Workspace changed": [
     "web/src/app/auditFormat.ts"
@@ -24082,6 +24098,9 @@
   ],
   "completed the task": [
     "web/src/lib/activityRuns.ts"
+  ],
+  "completed {when}": [
+    "web/src/lib/facets.ts"
   ],
   "completed|version": [
     "web/src/lib/historyVersions.ts"
@@ -27663,6 +27682,9 @@
   ],
   "{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": [
+    "web/src/lib/attachmentOpen.ts"
   ],
   "{secret} (stored; type to replace)": [
     "web/src/app/SsoPanel.tsx"
