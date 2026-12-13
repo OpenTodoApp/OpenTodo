@@ -67,6 +67,7 @@ export function useTodayView(now: number): LiveToday {
     formatTime: m.dt.formatTime,
     briefing: withoutLate(briefing ?? null),
     events,
+    ...(agenda.toggle !== undefined ? { eventsShown: agenda.toggle } : {}),
     habits: m.todayHabits && habits,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,

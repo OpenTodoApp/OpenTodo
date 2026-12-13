@@ -57,6 +57,12 @@ export interface SectionInput extends RowInput {
 
 export const intent = (action: ShellTaskIntent['action'], ids: string[], extra: Partial<ShellTaskIntent> = {}): ShellTaskIntent => ({ action, ids, ...extra })
 
+/** The phone menu's "Show calendar events" (today-agenda), for Today or Upcoming: offered while the option is (`shown` defined), as the web menu does. */
+export function eventsItem(view: 'today' | 'upcoming', shown: boolean | undefined): ShellRowAction[] {
+  if (shown === undefined) return []
+  return [{ id: 'events', label: shown ? t('Hide calendar events') : t('Show calendar events'), icon: 'calendar-range', task: intent('events', [], { view, open: !shown }) }]
+}
+
 /** A project's or a label's colour as the light and the row's dot draw it. */
 export const hueHex = (color: string | null | undefined): string | undefined => {
   if (!color) return undefined

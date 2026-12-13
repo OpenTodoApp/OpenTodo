@@ -142,4 +142,15 @@ describe('the today view', () => {
     expect(v.tiles.map((x) => x.kind)).toEqual(['done'])
     expect(todayView({ ...input, briefing: null, groups: [{ key: 'today', heading: null, rows: [] }] }).empty).toEqual({ title: 'Nothing due today.' })
   })
+
+  it('offers Show calendar events in the menu while the web menu does (today-agenda, #2849)', () => {
+    const input: TodayInput = {
+      title: 'Today', groups: [{ key: 'today', heading: null, rows: [] }], today: TODAY,
+      projectMap: new Map(), labelMap: new Map(), progress: new Map(), collapsedGroups: new Set(), reorderable: () => false,
+      glance: { done: 0, total: 0, next: null, late: 0, open: 0 }, formatTime: (x) => x, briefing: null, habits: false, locked: false,
+    }
+    expect(todayView(input).menu.map((a) => a.id)).toEqual(['select'])
+    expect(todayView({ ...input, eventsShown: false }).menu[1]).toEqual({ id: 'events', label: 'Show calendar events', icon: 'calendar-range', task: { action: 'events', ids: [], view: 'today', open: true } })
+    expect(todayView({ ...input, eventsShown: true }).menu[1]).toMatchObject({ label: 'Hide calendar events', task: { open: false } })
+  })
 })
