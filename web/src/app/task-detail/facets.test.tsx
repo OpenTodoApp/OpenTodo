@@ -73,6 +73,35 @@ describe('facet lines', () => {
   })
 })
 
+// When a completed task was completed (OpenSpec change completed-at-edit).
+describe('completion time', () => {
+  it('a completed task reads when it was completed; the part opens Day and Time, and a change is written', async () => {
+    const at = new Date(2026, 9, 12, 14, 5).getTime()
+    const id = await createTask({ title: 'Pay the rent' })
+    await db.tasks.update(id, { completed_at: at })
+    const { container, row, unmount } = await open(id)
+    await waitFor(() => !!row('completed'))
+    expect(lineText(container, 'when')).toMatch(/completed .*14:05/)
+    await click(row('completed'))
+    // The editor loads on first use.
+    await waitFor(() => !!document.querySelector('[data-facet-editor] [data-completed-day]'), 'the Completed editor')
+    const day = document.querySelector<HTMLInputElement>('[data-facet-editor] [data-completed-day]')!
+    expect(day.value).toBe('2026-10-12')
+    await type(day, '2026-10-10')
+    await key(day, 'Enter')
+    await waitFor(async () => (await db.tasks.get(id))?.completed_at === new Date(2026, 9, 10, 14, 5).getTime(), 'the new completion')
+    expect(document.querySelector('[data-facet-editor]')).toBeNull()
+    await unmount()
+  })
+
+  it('an open task has no completion part', async () => {
+    const id = await createTask({ title: 'Open' })
+    const { row, unmount } = await open(id)
+    expect(row('completed')).toBeNull()
+    await unmount()
+  })
+})
+
 // Labels and tracked time (OpenSpec change task-panel-timeline, design D5).
 describe('labels and tracked time', () => {
   const at = (h: number, m: number) => new Date(2026, 9, 14, h, m).getTime()

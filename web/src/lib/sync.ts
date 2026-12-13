@@ -35,6 +35,7 @@ import { createStore } from './store'
 import { holdLiveSnapshots } from './liveSnapshot'
 import { markFirstSyncIdle, perfMarkAfterPaint, REMOTE_APPLIED } from './perfMarks'
 import { planBatches } from './outboxBatches'
+import { quiet, registerStream } from './quietStreams'
 
 /** Poll interval while the live channel is disconnected (the historical default). */
 const INTERVAL_MS = 30_000
@@ -739,7 +740,7 @@ function failLive(es: EventSource): void {
 
 function connectLive(): void {
   // Only the tab that syncs listens for wake-ups (one tab syncs).
-  if (!started || !leader || source || typeof EventSource === 'undefined') return
+  if (!started || !leader || source || typeof EventSource === 'undefined' || quiet()) return
   if (reconnectTimer) {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
@@ -748,7 +749,7 @@ function connectLive(): void {
   if (isOffline()) return
   void getDeviceId().then(
     (device) => {
-      if (!started || !leader || source || isOffline()) return
+      if (!started || !leader || source || isOffline() || quiet()) return
       const es = new EventSource(`${EVENTS_PATH}?device=${encodeURIComponent(device)}`)
       source = es
       openTimer = setTimeout(() => failLive(es), OPEN_TIMEOUT_MS)
@@ -782,6 +783,9 @@ function connectLive(): void {
     () => scheduleReconnect(),
   )
 }
+
+// Closed while the page prints (quietStreams, #2767); reconnecting catches up with a sync.
+registerStream({ close: () => { clearLiveTimers(); closeSource() }, open: connectLive })
 
 /** A wake-up names the server's latest cursor; skip the exchange if we already have it. */
 async function onWakeUp(data: string): Promise<void> {

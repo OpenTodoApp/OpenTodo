@@ -2360,6 +2360,15 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
    element of the block's rows (about 800, 55 ms in the phone profile). */
 @property --block-rows { syntax: '<number>'; inherits: false; initial-value: 25; }
 
+/* An amount habit's day mark (DayMark, habit-mark-sweep): its share is a registered angle, so
+   the conic gradient sweeps to a new share over the moment instead of jumping. Reduced motion
+   keeps only colour transitions, and no motion zeroes the duration, so it changes at once there. */
+@property --share { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+[data-ring="partial"] {
+  background-image: conic-gradient(var(--hue-solid) var(--share), transparent 0);
+  transition-property: --share, color, background-color, border-color;
+}
+
 /* Printing a list (OpenSpec change print-lists): the browser's Print gives the page's title,
    its groups and every row as on screen, black on white in any theme, nothing else. The
    colour tokens are overridden (important, so they win over a custom theme and high
