@@ -149,6 +149,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `theme-title-weight` | A theme can set how heavy task titles are (`titleWeight`), with the control in the theme editor | Shipped in 1.6 |
 | `subtask-panel-order` | Reorder a task's subtasks from the task panel and the task page: drag the handle, Alt+arrows on it, or Move up and Move down | Shipped in 1.6 |
 | `app-links` | Opt-in links to other apps (`zotero:`, `mid:`, `onenote:`…) in notes and origins, checked on the viewer's device | Shipped in 1.6 |
+| `attachment-app-links` | A link attachment can be a link to another app, opened for the viewer's own list | Shipped |
 | `obsidian-plugin` | An Obsidian community plugin, mobile included (built and released; waiting for the directory listing) | Shipped in 1.6 |
 | `obsidian-vault-sync` | Vault sync from inside Obsidian (built; waiting for the manual runs on devices) | Shipped in 1.6 |
 | `voice-ramble` | Speak a brain dump or drop a photo of notes; review the proposed tasks | Shipped in 0.20 |
