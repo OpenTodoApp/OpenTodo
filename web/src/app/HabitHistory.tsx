@@ -11,7 +11,7 @@
 // moving past the month's edge turns the month. One cell holds the tab stop.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon, IconButton, type IconName } from '../ui'
-import { addDaysISO, daysInMonth, logicalToday, weekday, monthName } from '../lib/dates'
+import { addDaysISO, daysInMonth, logicalToday, weekday, weekdayLabel, monthName } from '../lib/dates'
 import { editableDay, monthGrid, type DayState, type HabitOptions } from '../lib/habits'
 import { noteDatesOf } from '../lib/habitNotes'
 import type { DayChoice } from '../lib/habitActions'
@@ -141,7 +141,7 @@ export function HabitHistory({ series, records, today = logicalToday(), onPick, 
         <div role="row" className={row}>
           {header.map((d) => (
             <span key={d} role="columnheader" aria-label={weekday(d)} className={`flex ${hued ? 'h-6 w-full sm:w-8' : 'h-6 w-6'} items-center justify-center text-hint text-muted`}>
-              {weekday(d).slice(0, 2)}
+              {weekdayLabel(d)}
             </span>
           ))}
         </div>

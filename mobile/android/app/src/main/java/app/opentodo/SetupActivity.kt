@@ -156,6 +156,7 @@ class SetupActivity : AppCompatActivity() {
                     HealthCheck.Outcome.NO_NETWORK -> { say(getString(R.string.setup_no_network)); retryWhenOnline(origin) }
                     HealthCheck.Outcome.NOT_OPENTODO -> say(getString(R.string.setup_not_opentodo))
                     HealthCheck.Outcome.UNTRUSTED -> say(getString(R.string.setup_untrusted))
+                    HealthCheck.Outcome.CLIENT_CERT -> say(getString(R.string.setup_client_cert))
                     HealthCheck.Outcome.LOGIN_WALL -> offerSignIn(R.string.setup_login_wall, origin)
                     HealthCheck.Outcome.WEB_PAGE -> offerSignIn(R.string.setup_web_page, origin)
                 }

@@ -8,7 +8,7 @@ import { editableDay, habitGoal, habitStats, threadDays, type DayCell, type Habi
 import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
-import { weekday } from '../../lib/dates'
+import { weekdayLabel } from '../../lib/dates'
 import { Icon, ListGroupHeader, Tooltip, type HueName, ActionMenu } from '../../ui'
 import { act } from '../actionError'
 import { openSetAmount } from './amountStore'
@@ -30,7 +30,7 @@ function Header({ days, today }: { days: readonly string[]; today: string }) {
       <span />
       {days.map((d) => (
         <span key={d} className={`flex flex-col items-center leading-tight ${d === today ? 'text-accent' : 'text-muted'}`} data-board-day={d}>
-          <span className="text-hint">{weekday(d).slice(0, 2)}</span>
+          <span className="text-hint">{weekdayLabel(d)}</span>
           <span className={`text-meta tabular-nums ${d === today ? 'font-semibold' : ''}`}>{Number(d.slice(8))}</span>
         </span>
       ))}

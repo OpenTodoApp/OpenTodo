@@ -1729,6 +1729,7 @@
   "End the run here": "Завершить выполнение здесь",
   "End-to-end encryption": "Сквозное шифрование",
   "End-to-end encryption is not enabled for this account.": "Сквозное шифрование для этого аккаунта не включено.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Сквозному шифрованию нужно защищённое соединение. Откройте сервер по его адресу https.",
   "Ended": "Завершено",
   "Ended by a Stop step": "Завершено шагом «Стоп»",
   "Ended early": "Завершено досрочно",

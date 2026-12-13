@@ -1742,6 +1742,7 @@
   "End the run here": "Ukončit běh tady",
   "End-to-end encryption": "End-to-end šifrování",
   "End-to-end encryption is not enabled for this account.": "End-to-end šifrování není pro tento účet zapnuté.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Koncové šifrování potřebuje zabezpečené připojení. Otevři svůj server na jeho adrese https.",
   "Ended": "Ukončeno",
   "Ended by a Stop step": "Ukončeno krokem Stop",
   "Ended early": "Ukončeno předčasně",

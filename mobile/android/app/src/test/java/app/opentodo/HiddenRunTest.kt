@@ -71,4 +71,20 @@ class HiddenRunTest {
         assertEquals("/?reminder=r+1&action=done&at=1800000000000", ReminderSchedule.actionPath("r 1", "done", 1_800_000_000_000))
         assertEquals("/?reminder=r+1&action=done", ReminderSchedule.actionPath("r 1", "done"))
     }
+
+    /** #2795: widget ticks a run did not store are kept and run again, a few times at most. */
+    @Test fun aWidgetRunThatDidNotStoreItsTicksRunsAgain() {
+        val failed = "{\"added\":[],\"failed\":true}"
+        assertFalse(retriesWidget(heard = true, loadFailed = false, result = "{\"added\":[]}", attempt = 0))
+        assertTrue(retriesWidget(heard = true, loadFailed = false, result = failed, attempt = 0))
+        assertTrue(retriesWidget(heard = false, loadFailed = true, result = null, attempt = 0))
+        assertFalse(retriesWidget(heard = false, loadFailed = true, result = null, attempt = HiddenRunWorker.ACTION_ATTEMPTS - 1))
+        // An older web app that loaded and said nothing may have stored them.
+        assertFalse(notStored(heard = false, loadFailed = false, result = null))
+    }
+
+    @Test fun aRunWaitsLongerForTheServerThanTheLaunchScreen() {
+        assertTrue(HiddenRunWorker.COPY_DEADLINE_MS >= ShellCache.COPY_DEADLINE_MS)
+        assertTrue(HiddenRunWorker.COPY_DEADLINE_MS < HiddenRunWorker.LIMIT_MS)
+    }
 }

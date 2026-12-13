@@ -1731,6 +1731,7 @@
   "End the run here": "Çalıştırmayı burada bitir",
   "End-to-end encryption": "Uçtan uca şifreleme",
   "End-to-end encryption is not enabled for this account.": "Bu hesap için uçtan uca şifreleme etkin değil.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Uçtan uca şifreleme güvenli bir bağlantı gerektirir. Sunucunuzu https adresinden açın.",
   "Ended": "Sona erdi",
   "Ended by a Stop step": "Bir Durdur adımıyla sonlandırıldı",
   "Ended early": "Erken sona erdi",
