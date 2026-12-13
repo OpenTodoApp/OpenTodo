@@ -1731,6 +1731,7 @@
   "End the run here": "Çalıştırmayı burada bitir",
   "End-to-end encryption": "Uçtan uca şifreleme",
   "End-to-end encryption is not enabled for this account.": "Bu hesap için uçtan uca şifreleme etkin değil.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Uçtan uca şifreleme güvenli bir bağlantı gerektirir. Sunucunuzu https adresinden açın.",
   "Ended": "Sona erdi",
   "Ended by a Stop step": "Bir Durdur adımıyla sonlandırıldı",
   "Ended early": "Erken sona erdi",
@@ -1809,6 +1810,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Her üyenin asistanları bu projeyi yeniden görebilir ve izin verildiği ölçüde değiştirebilir.",
   "Every month": "Her ay",
   "Every month on day {day}": "Her ayın {day}. günü",
+  "Every month on days {days}": "Her ay şu günlerde: {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Gelişmiş altında ayarlamadığınız sürece diğer tüm renkler bunlardan türetilir.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Diğer tüm renkler. // ile başlayan bir satır şu an türetilen rengi gösterir;",
   "Every pair reaches AA": "Her çift AA düzeyine ulaşıyor",
@@ -8161,5 +8163,6 @@
   "e.g. Chore manager": "örn. Ev işleri yöneticisi",
   "AI may change tasks": "Yapay zeka görevleri değiştirebilir",
   "Agents may forward tasks": "Ajanlar görevleri devredebilir",
-  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı."
+  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: bağlantıları, {scheme} Ayarlar → Entegrasyonlar → Diğer uygulamalara bağlantılar listesine eklenince açılır."
 }

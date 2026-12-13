@@ -1708,6 +1708,7 @@
   "End the run here": "Termina qui l’esecuzione",
   "End-to-end encryption": "Cifratura end-to-end",
   "End-to-end encryption is not enabled for this account.": "La cifratura end-to-end non è attiva per questo account.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "La crittografia end-to-end richiede una connessione sicura. Apri il tuo server al suo indirizzo https.",
   "Ended": "Terminato",
   "Ended by a Stop step": "Terminata da un passaggio Ferma",
   "Ended early": "Terminata prima",
@@ -1786,6 +1787,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Gli assistenti di tutti i membri potranno di nuovo vedere e, dove consentito, modificare questo progetto.",
   "Every month": "Ogni mese",
   "Every month on day {day}": "Ogni mese il giorno {day}",
+  "Every month on days {days}": "Ogni mese i giorni {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Tutti gli altri colori ne derivano, a meno che tu non li imposti in Avanzate.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Tutti gli altri colori. Una riga che inizia con // mostra il colore derivato ora;",
   "Every pair reaches AA": "Ogni coppia raggiunge AA",
@@ -8161,5 +8163,6 @@
   "e.g. Chore manager": "ad es. Gestore delle faccende",
   "AI may change tasks": "L’IA può modificare le attività",
   "Agents may forward tasks": "Gli agenti possono passare attività",
-  "Your server switch “AI may change tasks” is off.": "Il tuo interruttore del server “L’IA può modificare le attività” è disattivato."
+  "Your server switch “AI may change tasks” is off.": "Il tuo interruttore del server “L’IA può modificare le attività” è disattivato.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "I link {scheme}: si aprono quando {scheme} è in Impostazioni → Integrazioni → Link ad altre app."
 }

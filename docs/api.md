@@ -237,6 +237,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/notes/{id}/append`, `/api/v1/tasks/{id}/note/append` | yes | `{id?, text}` adds Markdown at the end of the note without replacing it → 201 `{entity, entity_id, append_id, body_version}`; see [Appending to a note](#appending-to-a-note); 409 `too_many_appends` past 100 waiting; `read` and `agent` tokens get 403 `insufficient_scope` |
 | PUT/DELETE | `/api/v1/notes/{id}/presence` | no | who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=&device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](sync.md#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/objectives…` | yes | same shape for your quarterly and weekly [objectives](#objectives): `{title, period, position, done_at}`; the list takes `?period=<YYYY-Qn or YYYY-Www>` and `?open=true`; 409 `too_many_objectives` past 5 open in a period |
+| PUT | `/api/v1/daily-notes/{day}` | yes | your daily note of `day` (`YYYY-MM-DD`), the same note the apps open for that day → 200 the note, 200 when it came back from the Trash, 201 when it was created from your Daily notes settings (project, template); see [Daily notes](#daily-notes) |
 | POST | `/api/v1/notes/{id}/to-task` | yes | turn the note into a task in one batch (the note goes to the Trash) → 201 task; on an encrypted account the body carries `{task_id, title, description, notes_doc?}` sealed for that id, else 409 `encryption_enabled` |
 | GET/POST | `/api/v1/{collection}` | yes | the shape the rows above share, for `tasks`, `projects`, `sections`, `fields`, `labels`, `views`, `reminders`, `notes`, `objectives` ([Objectives](#objectives)) and `rules` ([Automation rules](#automation-rules)): list, create; any other name is 404 `not_found` |
 | GET/PATCH/DELETE | `/api/v1/{collection}/{id}` | yes | read, partial update, soft delete one item of those collections |
@@ -958,6 +959,15 @@ curl -sS -X PATCH "$OT/api/v1/notes/<note>" -H "Authorization: Bearer $TOKEN" -H
 
 On an [end-to-end encrypted](e2ee.md) account the server holds no key: text must arrive encrypted (409 `encryption_enabled` for plaintext appends), and `to-task` needs the task id and the title and text sealed for it in the body (`{task_id, title, description, notes_doc?}`); `ot notes` does this for you after `ot encryption unlock`.
 
+#### Daily notes
+
+`PUT /api/v1/daily-notes/{day}` gives you the [daily note](daily-notes.md) of a day (`YYYY-MM-DD`), creating it when the day has none. Its id is derived from you and the day, as in the apps, so the route and your devices never make two notes for one day, and calling it again is safe. It answers 200 with the note when it exists, 200 when it was in the Trash and came back, and 201 when it was created: the day's date as its title, the template of your Daily notes settings filled for that day, its labels and the project for daily notes. The answer has the same shape and `body_version` as `GET /api/v1/notes/{id}`, so you can edit it with `If-Match`. A date that does not exist is 400 `invalid_input`; on an [end-to-end encrypted](e2ee.md) account a note that does not exist yet is 409 `encryption_enabled` (open the day in the app).
+
+```sh
+curl -sS -X PUT "$OT/api/v1/daily-notes/2026-11-12" -H "Authorization: Bearer $TOKEN"
+# 201 {"id":"<note>","day":"2026-11-12","title":"Thursday 11/12/2026","description":"…","body_version":"…","appends":[],…}
+```
+
 ### Objectives
 
 An objective is one short line you pin to a quarter or a week while planning (OpenSpec change `plan-objectives`, see [Objectives](objectives.md)). It has `title` (one line of 1 to 140 characters), `period` (a quarter `YYYY-Qn` or an ISO week `YYYY-Www`; months are refused), `position` (order within its period), `done_at` (Unix ms, `0` while open), `created_at` and `deleted_at`. Objectives are personal: they never reach another member, and another account's id answers 404. A create needs `title` and `period`; anything invalid is 400 `invalid_input` naming the field. A period holds at most 5 open objectives: a sixth create, or a `PATCH` of `period` into a full period, is refused with 409 `too_many_objectives` and nothing is written (devices that were offline together can still end up with more; every device shows them all). `DELETE` is a tombstone. `read` tokens may list and get; `read` and `agent` tokens get 403 `insufficient_scope` on writes. On an [end-to-end encrypted](e2ee.md) account `title` is ciphertext.
@@ -1051,7 +1061,7 @@ A saved view is a named filter query with presentation options (OpenSpec `custom
 | `name` | string | required on create, must not be blank |
 | `query` | string | required on create for list views; must parse under the grammar in [`docs/filters.md`](filters.md), at most 4,096 characters and 64 levels of `(` and `!`; otherwise 400 with the parser's message (`view.query: Unknown term "urgent" at position 6`); may be empty for dashboards |
 | `kind` | `"list"` or `"dashboard"` | default `list`; cannot be changed after creation |
-| `group_by` | `"project"`, `"due"`, `"deadline"`, `"priority"`, `"label"` or `"none"` | default `project` |
+| `group_by` | `"project"`, `"due"`, `"deadline"`, `"priority"`, `"label"`, `"workspace"` or `"none"` | default `project` |
 | `sort_by` | `due`, `priority`, `position`, `created`, `deadline`, `title`, `urgency` or `field:<definition-id>` (canonical UUID) | default `due` (undated tasks last; tasks without a deadline last under `deadline`); `urgency` orders by the [urgency score](urgency-order.md), computed on each device and never stored |
 | `sort_dir` | `"asc"` or `"desc"` | default `asc`; for `priority`, `desc` lists priority 1 first; for `urgency`, `asc` lists the most urgent first (like a rank, so a client without the order shows the view's default order, not its reverse) |
 | `pinned` | boolean | shown in the sidebar's Favourites group (every view is listed in the Views group); default `false` |

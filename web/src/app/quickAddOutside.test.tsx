@@ -12,8 +12,8 @@ import type { Route } from './router'
 
 const TODAY: Route = { view: 'today' }
 let seen: ReturnType<typeof useQuickAddSheet> | null = null
-function Probe() {
-  seen = useQuickAddSheet(TODAY)
+function Probe({ route = TODAY }: { route?: Route }) {
+  seen = useQuickAddSheet(route)
   return null
 }
 
@@ -40,5 +40,19 @@ describe('quick add opened from outside the app', () => {
     await waitFor(() => !!seen?.open, 'the sheet')
     expect(seen!.defaultsRoute).toBe(TODAY)
     expect(withListDefaults({ title: 'Call the plumber' }, seen!.defaultsRoute).due).toBeTruthy()
+  })
+
+  // GitHub issue 2808: the app opens `/?add=` at its root, then the launch opens the start view.
+  it('stays open when the launch opens the start view under it', async () => {
+    history.replaceState(null, '', '/?add=')
+    const root: Route = { view: 'inbox' }
+    const r = await render(<Probe route={root} />)
+    await waitFor(() => !!seen?.open, 'the sheet opened by the address')
+    history.replaceState({ startViewLaunch: true }, '', '/today')
+    await r.rerender(<Probe route={TODAY} />)
+    expect(seen!.open).toBe(true)
+    history.pushState(null, '', '/upcoming')
+    await r.rerender(<Probe route={{ view: 'upcoming' }} />)
+    expect(seen!.open).toBe(false)
   })
 })

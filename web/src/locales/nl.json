@@ -1670,6 +1670,7 @@
   "End the run here": "Ronde hier beëindigen",
   "End-to-end encryption": "End-to-endversleuteling",
   "End-to-end encryption is not enabled for this account.": "End-to-endversleuteling is niet ingeschakeld voor dit account.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "End-to-end-versleuteling vereist een beveiligde verbinding. Open je server via zijn https-adres.",
   "Ended": "Voorbij",
   "Ended by a Stop step": "Beëindigd door een stopstap",
   "Ended early": "Vroegtijdig beëindigd",
@@ -1766,6 +1767,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "De assistenten van elk lid kunnen dit project weer zien en, waar toegestaan, wijzigen.",
   "Every month": "Elke maand",
   "Every month on day {day}": "Elke maand op dag {day}",
+  "Every month on days {days}": "Elke maand op dag {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Alle andere kleuren volgen hieruit, tenzij je ze onder Geavanceerd instelt.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Alle andere kleuren. Een regel die begint met // toont de nu abgeleide kleur;",
   "Every pair reaches AA": "Elk paar haalt AA",
@@ -8161,5 +8163,6 @@
   "e.g. Chore manager": "bijv. Klusjesbeheerder",
   "AI may change tasks": "AI mag taken wijzigen",
   "Agents may forward tasks": "Agents mogen taken doorgeven",
-  "Your server switch “AI may change tasks” is off.": "Je serverschakelaar “AI mag taken wijzigen” staat uit."
+  "Your server switch “AI may change tasks” is off.": "Je serverschakelaar “AI mag taken wijzigen” staat uit.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}:-links openen zodra {scheme} in Instellingen → Integraties → Links naar andere apps staat."
 }

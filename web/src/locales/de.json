@@ -1708,6 +1708,7 @@
   "End the run here": "Lauf hier beenden",
   "End-to-end encryption": "Ende-zu-Ende-Verschlüsselung",
   "End-to-end encryption is not enabled for this account.": "Ende-zu-Ende-Verschlüsselung ist für dieses Konto nicht aktiviert.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Ende-zu-Ende-Verschlüsselung braucht eine sichere Verbindung. Öffne deinen Server über seine https-Adresse.",
   "Ended": "Vorbei",
   "Ended by a Stop step": "Durch einen Stopp-Schritt beendet",
   "Ended early": "Vorzeitig beendet",
@@ -1786,6 +1787,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Die Assistenten aller Mitglieder können dieses Projekt wieder sehen und, wo erlaubt, ändern.",
   "Every month": "Jeden Monat",
   "Every month on day {day}": "Jeden Monat am {day}.",
+  "Every month on days {days}": "Jeden Monat an den Tagen {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Alle anderen Farben folgen daraus, sofern du sie nicht unter Erweitert festlegst.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Alle anderen Farben. Eine Zeile, die mit // beginnt, zeigt die jetzt abgeleitete Farbe;",
   "Every pair reaches AA": "Jedes Paar erreicht AA",
@@ -8161,5 +8163,6 @@
   "e.g. Chore manager": "z. B. Haushaltsmanager",
   "AI may change tasks": "KI darf Aufgaben ändern",
   "Agents may forward tasks": "Agenten dürfen Aufgaben übergeben",
-  "Your server switch “AI may change tasks” is off.": "Dein Server-Schalter „KI darf Aufgaben ändern“ ist aus."
+  "Your server switch “AI may change tasks” is off.": "Dein Server-Schalter „KI darf Aufgaben ändern“ ist aus.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}:-Links öffnen sich, sobald {scheme} unter Einstellungen → Integrationen → Links zu anderen Apps steht."
 }

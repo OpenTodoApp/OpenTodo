@@ -1,0 +1,1 @@
+- **The Docker and email guides show the compose health check.** `test: ["CMD", "/opentodo", "healthcheck"]`, since the image has no shell or curl.

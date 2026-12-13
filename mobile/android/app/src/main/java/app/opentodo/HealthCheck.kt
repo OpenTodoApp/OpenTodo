@@ -8,10 +8,18 @@ import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.URL
+import java.net.Socket
 import java.net.UnknownHostException
+import java.security.Principal
+import java.security.PrivateKey
 import java.security.cert.CertificateException
+import java.security.cert.X509Certificate
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.X509ExtendedKeyManager
 
 /**
  * The first-run check: `GET <origin>/api/v1/health` must answer `{"status":"ok","version":…}`;
@@ -24,9 +32,10 @@ import javax.net.ssl.SSLHandshakeException
 object HealthCheck {
     /**
      * [LOGIN_WALL]: a redirect to a sign-in page, or a page refusing access (401/403);
-     * [WEB_PAGE]: an ordinary web page, which may be a login wall's or simply another site.
+     * [WEB_PAGE]: an ordinary web page, which may be a login wall's or simply another site;
+     * [CLIENT_CERT]: the server asked for a client certificate (mutual TLS), which the app has none of (#2715).
      */
-    enum class Outcome { OK, NO_NETWORK, NOT_OPENTODO, UNTRUSTED, LOGIN_WALL, WEB_PAGE }
+    enum class Outcome { OK, NO_NETWORK, NOT_OPENTODO, UNTRUSTED, LOGIN_WALL, WEB_PAGE, CLIENT_CERT }
 
     data class Answer(val outcome: Outcome, val version: String? = null)
 
@@ -40,7 +49,7 @@ object HealthCheck {
      * before 1.0.1), and the first route's answer stands (a login wall, a web page).
      */
     fun combine(first: Answer, fallback: () -> Answer): Answer {
-        if (first.outcome == Outcome.OK || first.outcome == Outcome.NO_NETWORK || first.outcome == Outcome.UNTRUSTED) return first
+        if (first.outcome == Outcome.OK || first.outcome == Outcome.NO_NETWORK || first.outcome == Outcome.UNTRUSTED || first.outcome == Outcome.CLIENT_CERT) return first
         val second = fallback()
         return if (second.outcome == Outcome.OK) second else first
     }
@@ -56,6 +65,10 @@ object HealthCheck {
         }
         return Outcome.NO_NETWORK
     }
+
+    /** A failed connection, after the server asked for a client certificate or not ([ClientCertProbe]). */
+    fun classify(error: Throwable, clientCertAsked: Boolean): Outcome =
+        if (clientCertAsked) Outcome.CLIENT_CERT else classify(error)
 
     /**
      * Classifies a response to a health route. [location] is the redirect target as
@@ -96,7 +109,9 @@ object HealthCheck {
 
     private fun check(origin: String, path: String, cookies: String?): Answer {
         val conn = try { URL("$origin$path").openConnection() as HttpURLConnection } catch (e: IOException) { return Answer(classify(e)) }
+        val probe = ClientCertProbe()
         return try {
+            if (conn is HttpsURLConnection) conn.sslSocketFactory = probe.socketFactory()
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 10_000
             conn.readTimeout = 10_000
@@ -107,9 +122,38 @@ object HealthCheck {
             val body = if (status == 200) conn.inputStream.use { s -> s.readBytes().take(64 * 1024).toByteArray().toString(Charsets.UTF_8) } else null
             classify(status, body, conn.getHeaderField("Location"), conn.contentType, origin)
         } catch (e: IOException) {
-            Answer(classify(e))
+            Answer(classify(e, probe.asked))
         } finally {
             conn.disconnect()
         }
     }
+}
+
+/**
+ * The check's key manager (#2715): it offers no client certificate, as before, and records whether
+ * the server asked for one, so a server behind mutual TLS is named rather than read as a refused
+ * certificate or no connection. Trust stays the system's, the user's authorities included.
+ */
+internal class ClientCertProbe : X509ExtendedKeyManager() {
+    @Volatile var asked = false
+        private set
+
+    fun socketFactory(): javax.net.ssl.SSLSocketFactory =
+        SSLContext.getInstance("TLS").apply { init(arrayOf(this@ClientCertProbe), null, null) }.socketFactory
+
+    override fun chooseClientAlias(keyType: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?): String? {
+        asked = true
+        return null
+    }
+
+    override fun chooseEngineClientAlias(keyType: Array<out String>?, issuers: Array<out Principal>?, engine: SSLEngine?): String? {
+        asked = true
+        return null
+    }
+
+    override fun getClientAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = null
+    override fun getServerAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = null
+    override fun chooseServerAlias(keyType: String?, issuers: Array<out Principal>?, socket: Socket?): String? = null
+    override fun getCertificateChain(alias: String?): Array<X509Certificate>? = null
+    override fun getPrivateKey(alias: String?): PrivateKey? = null
 }

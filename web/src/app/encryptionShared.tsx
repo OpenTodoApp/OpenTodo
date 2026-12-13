@@ -9,11 +9,19 @@ import { t } from '../lib/i18n'
 import { Button } from '../ui'
 
 export function encryptionMessage(err: unknown): string {
+  // The browser's cryptography exists only over https or on localhost: a server opened at a plain
+  // http address (a home server, the Android app) has none, which read as "offline" (#2842).
+  if (!secureCrypto()) return t('End-to-end encryption needs a secure connection. Open your server at its https address.')
   if (err instanceof WrongSecretError || err instanceof RecoveryKeyFormatError || err instanceof UnlockThrottledError || err instanceof EncryptionConflictError) return err.message
   if (err instanceof ApiError) return err.message
   // fetch() rejects with TypeError when the server is unreachable.
   if (err instanceof TypeError && isNetworkError(err)) return t('You are offline. This needs a connection to your server.')
   return messageOf(err)
+}
+
+/** Whether this page has the browser's cryptography (WebCrypto), which end-to-end encryption needs. */
+export function secureCrypto(): boolean {
+  return typeof crypto !== 'undefined' && !!crypto.subtle
 }
 
 /** The "both lost" path, shared with the unlock screen: states the loss plainly before acting. */

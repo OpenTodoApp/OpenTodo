@@ -1742,6 +1742,7 @@
   "End the run here": "Ukončit běh tady",
   "End-to-end encryption": "End-to-end šifrování",
   "End-to-end encryption is not enabled for this account.": "End-to-end šifrování není pro tento účet zapnuté.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Koncové šifrování potřebuje zabezpečené připojení. Otevři svůj server na jeho adrese https.",
   "Ended": "Ukončeno",
   "Ended by a Stop step": "Ukončeno krokem Stop",
   "Ended early": "Ukončeno předčasně",
@@ -1823,6 +1824,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Asistenti všech členů zase vidí tento projekt a, kde je to dovoleno, můžou ho měnit.",
   "Every month": "Každý měsíc",
   "Every month on day {day}": "Každý měsíc v den {day}",
+  "Every month on days {days}": "Každý měsíc ve dnech {days}",
   "Every month on the last day": "Každý měsíc v poslední den",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "Každý měsíc {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} všední den",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "Každý měsíc {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} {wd, select, mon {pondělí} tue {úterý} wed {středu} thu {čtvrtek} fri {pátek} sat {sobotu} other {neděli}}",
@@ -8161,5 +8163,6 @@
   "e.g. Chore manager": "např. Správce domácích prací",
   "AI may change tasks": "AI smí měnit úkoly",
   "Agents may forward tasks": "Agenti smějí předávat úkoly",
-  "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý."
+  "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací."
 }

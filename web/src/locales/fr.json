@@ -1708,6 +1708,7 @@
   "End the run here": "Terminer l’exécution ici",
   "End-to-end encryption": "Chiffrement de bout en bout",
   "End-to-end encryption is not enabled for this account.": "Le chiffrement de bout en bout n’est pas activé pour ce compte.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Le chiffrement de bout en bout nécessite une connexion sécurisée. Ouvre ton serveur à son adresse https.",
   "Ended": "Terminé",
   "Ended by a Stop step": "Arrêtée par une étape Arrêter",
   "Ended early": "Terminée plus tôt",
@@ -1786,6 +1787,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Les assistants de tous les membres pourront de nouveau voir ce projet et, si c’est permis, le modifier.",
   "Every month": "Chaque mois",
   "Every month on day {day}": "Tous les mois le {day}",
+  "Every month on days {days}": "Tous les mois les {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Toutes les autres couleurs en découlent, sauf si tu les définis dans Avancé.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Toutes les autres couleurs. Une ligne qui commence par // montre la couleur dérivée maintenant ;",
   "Every pair reaches AA": "Chaque paire atteint AA",
@@ -8161,5 +8163,6 @@
   "e.g. Chore manager": "p. ex. Gestionnaire des corvées",
   "AI may change tasks": "L’IA peut modifier les tâches",
   "Agents may forward tasks": "Les agents peuvent confier des tâches",
-  "Your server switch “AI may change tasks” is off.": "Ton interrupteur de serveur “L’IA peut modifier les tâches” est désactivé."
+  "Your server switch “AI may change tasks” is off.": "Ton interrupteur de serveur “L’IA peut modifier les tâches” est désactivé.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Les liens {scheme}: s’ouvrent une fois {scheme} ajouté dans Réglages → Intégrations → Liens vers d’autres apps."
 }

@@ -21,6 +21,7 @@ import { t } from '../lib/i18n'
 import { handleShellUrl, takeQuickAddDraft } from '../lib/shellActions'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
+import { openedByLaunch } from './startView'
 import { isReusable } from '../lib/reusable'
 
 // An empty view's "Add a task" on a touch device opens this sheet (lean-chrome D7,
@@ -60,11 +61,19 @@ export function useQuickAddSheet(route: Route) {
   const [context, setContext] = useState<QuickAddSheetRequest>()
   const [outside, setOutside] = useState(false)
   const openedAt = useRef('')
+  const fromOutside = useRef(false)
   const close = () => { setOpen(false); setContext(undefined) }
   // Navigation and an opening may share a render (holding Inbox opens capture there).
-  useEffect(() => { if (openedAt.current !== location.href) { setOpen(false); setContext(undefined) } }, [route])
   useEffect(() => {
-    const off = onQuickAddSheetRequest((request, from) => { openedAt.current = location.href; setContext(request); setOutside(from === true); setOpen(true) })
+    if (openedAt.current === location.href) return
+    // An opening from outside the app comes at the root, before the launch opens the start view
+    // over it: that move is not the user's and keeps the sheet (#2808).
+    if (fromOutside.current && openedByLaunch()) { fromOutside.current = false; openedAt.current = location.href; return }
+    fromOutside.current = false
+    setOpen(false); setContext(undefined)
+  }, [route])
+  useEffect(() => {
+    const off = onQuickAddSheetRequest((request, from) => { openedAt.current = location.href; fromOutside.current = from === true; setContext(request); setOutside(from === true); setOpen(true) })
     void handleShellUrl(() => requestQuickAddSheet(undefined, true))
     return off
   }, [])
