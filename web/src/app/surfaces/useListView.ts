@@ -116,6 +116,7 @@ export function useListView(path: string): LiveList {
       reorderable: () => false,
       earlierActions: !!m.upcomingToday,
       eventsFor,
+      ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
       ...(m.showCompleted && project ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
       ...(note && project ? { note: { title: note.replace(/^#+\s*/, ''), route: routePath({ view: 'project', id: project.id }) } } : {}),
@@ -123,7 +124,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, deadlineDates])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {

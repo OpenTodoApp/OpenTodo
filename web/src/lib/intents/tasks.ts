@@ -10,7 +10,7 @@ import { taskIndexOf } from '../liveTasks'
 import type { Priority, Task } from '../types'
 import { completeUndoable, trashUndoable } from '../undoActions'
 import { undoBatch } from '../undo'
-import { USER_PREFS_ID } from '../userPrefs'
+import { setTodayEventsShown, setUpcomingEventsShown, USER_PREFS_ID } from '../userPrefs'
 
 type Answer = ShellIntentResult | { error: ShellChannelErrorCode; message?: string }
 
@@ -49,6 +49,12 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
   if (args.action === 'layout') {
     if (!args.route || !args.layout) return { error: 'invalid', message: 'layout needs a route and a layout' }
     return ctx.layout(args.route, args.layout) ? { status: 'applied' } : { error: 'invalid', message: 'not a project layout' }
+  }
+  if (args.action === 'events') {
+    // The menu's "Show calendar events" of Today or Upcoming (today-agenda), as the web menu writes it.
+    if (args.open === undefined || (args.view !== 'today' && args.view !== 'upcoming')) return { error: 'invalid', message: 'events needs a view (today, upcoming) and open' }
+    await (args.view === 'today' ? setTodayEventsShown(args.open) : setUpcomingEventsShown(args.open))
+    return { status: status() }
   }
   if (ids.length === 0 && args.action !== 'sheet') return { error: 'not-found' }
   switch (args.action) {
