@@ -30,6 +30,8 @@ Repeating tasks show a ↻ symbol on the row. To stop repeating, select the **×
 
 Completing a repeating task records that occurrence and moves the task to its next date. **Skip** (<kbd>Shift</kbd>+<kbd>S</kbd>) moves on without recording a completion; **This occurrence only** (<kbd>Shift</kbd>+<kbd>O</kbd>) splits the current occurrence off as a normal task while the series moves on. See [Repeat rules](repeat-rules.md#complete-skip-or-split-off-one-occurrence).
 
+A repeating task's panel lists under **Completed** the days its occurrences were completed, newest first: the last five, and **Show all** for the rest. Skipped occurrences are not in it.
+
 ## Track a habit
 
 Turn on **Track as a habit** under **Repeat** (for rules like `every day`, not `after completion`). The row shows a flame chip with your streak; the task panel shows your best streak and a month grid of done, skipped and missed days, counted on your device.
