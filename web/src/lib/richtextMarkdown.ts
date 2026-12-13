@@ -115,7 +115,7 @@ export function renderInline(runs: Run[], indent = '', pipe = false): string {
         atLineStart = true
       }
       if (!line) return
-      if (r.marks.code) out += codeSpan(pipe ? line.replace(/\|/g, '\\|') : line)
+      if (r.marks.code) out += codeSpan(pipe ? line.split('|').join('\\|') : line)
       else {
         const esc = escapeText(line, inLink, pipe)
         out += atLineStart ? escapeLineStart(esc) : esc
@@ -260,15 +260,19 @@ export function parseMarkdown(src: string, opts: ParseOptions = {}): RNode[] {
   return parseBlocks(src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n'), 0, opts)
 }
 
-/** The cells of a table line, split on unescaped `|`, outer pipes dropped. */
+/**
+ * The cells of a table line, split on `|`, outer pipes dropped. A `|` right after
+ * a backslash is part of the cell: the renderer writes every `|` in a cell as `\|`,
+ * also in code, where the backslash before it stays (code `a\|b` is `a\\|b`).
+ */
 function splitRow(line: string): string[] {
   let s = line.trim()
   if (s.startsWith('|')) s = s.slice(1)
   const cells: string[] = []
   let cur = ''
   for (let i = 0; i < s.length; i++) {
-    if (s[i] === '\\' && i + 1 < s.length) {
-      cur += s[i] + s[i + 1]
+    if (s[i] === '\\' && s[i + 1] === '|') {
+      cur += '\\|'
       i++
     } else if (s[i] === '|') {
       cells.push(cur)

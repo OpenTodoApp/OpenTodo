@@ -248,6 +248,18 @@ test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request', 
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
 })
 
+test('every npm lockfile resolves from the public registry, and every npm package pins it', () => {
+  // A lockfile written behind a private proxy (a work .npmrc) names that host: CI cannot
+  // fetch from it, and it leaks the host into a public repository.
+  const locks = execFileSync('git', ['ls-files', '*package-lock.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)
+  assert.ok(locks.length > 0)
+  for (const lock of locks) {
+    const others = [...read(lock).matchAll(/"resolved": "(https?:\/\/[^/"]+)\//g)].map((m) => m[1]).filter((h) => h !== 'https://registry.npmjs.org')
+    assert.deepEqual([...new Set(others)], [], `${lock} resolves packages from another registry`)
+    assert.match(read(path.join(path.dirname(lock), '.npmrc')), /^registry=https:\/\/registry\.npmjs\.org\/$/m, `${path.dirname(lock)}/.npmrc pins the public registry`)
+  }
+})
+
 test('every workflow has a concurrency group and every job a timeout', () => {
   for (const f of workflowFiles()) {
     const text = read(f)
