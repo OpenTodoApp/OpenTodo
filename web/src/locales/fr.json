@@ -8162,5 +8162,6 @@
   "e.g. Chore manager": "p. ex. Gestionnaire des corvées",
   "AI may change tasks": "L’IA peut modifier les tâches",
   "Agents may forward tasks": "Les agents peuvent confier des tâches",
-  "Your server switch “AI may change tasks” is off.": "Ton interrupteur de serveur “L’IA peut modifier les tâches” est désactivé."
+  "Your server switch “AI may change tasks” is off.": "Ton interrupteur de serveur “L’IA peut modifier les tâches” est désactivé.",
+  "Forward": "Suivant"
 }
