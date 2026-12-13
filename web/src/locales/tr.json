@@ -1005,6 +1005,7 @@
   "Choose a label": "Bir etiket seçin",
   "Choose a member": "Bir üye seçin",
   "Choose a model": "Bir model seçin",
+  "Choose a moment that has passed.": "Geçmiş bir an seçin.",
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": "<strong>{email}</strong> için yeni bir parola seçin. Tüm oturumlardan çıkış yapılacak ve ardından bu parolayla giriş yapabileceksiniz.",
   "Choose a passphrase you will enter once on each device. Long and memorable beats short and complex.": "Her cihazda bir kez gireceğiniz bir parola ifadesi seçin. Uzun ve akılda kalıcı olması kısa ve karmaşık olmasından iyidir.",
   "Choose a person": "Bir kişi seçin",
@@ -1811,6 +1812,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Her üyenin asistanları bu projeyi yeniden görebilir ve izin verildiği ölçüde değiştirebilir.",
   "Every month": "Her ay",
   "Every month on day {day}": "Her ayın {day}. günü",
+  "Every month on days {days}": "Her ay şu günlerde: {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Gelişmiş altında ayarlamadığınız sürece diğer tüm renkler bunlardan türetilir.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Diğer tüm renkler. // ile başlayan bir satır şu an türetilen rengi gösterir;",
   "Every pair reaches AA": "Her çift AA düzeyine ulaşıyor",
@@ -6522,6 +6524,7 @@
   "comments": "yorumlar",
   "completed": "tamamlandı",
   "completed the task": "görevi tamamladı",
+  "completed {when}": "tamamlandı {when}",
   "completed|version": "tamamlandı",
   "completes": "tamamlar",
   "compressed": "sıkıştırılmış",
@@ -8163,5 +8166,6 @@
   "e.g. Chore manager": "örn. Ev işleri yöneticisi",
   "AI may change tasks": "Yapay zeka görevleri değiştirebilir",
   "Agents may forward tasks": "Ajanlar görevleri devredebilir",
-  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı."
+  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: bağlantıları, {scheme} Ayarlar → Entegrasyonlar → Diğer uygulamalara bağlantılar listesine eklenince açılır."
 }
