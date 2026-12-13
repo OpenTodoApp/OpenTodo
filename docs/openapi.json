@@ -21655,9 +21655,9 @@
                     {
                       "clientId": "00000000-0000-4000-8000-000000000019",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000170,
+                      "createdAt": 1794906000176,
                       "id": "00000000-0000-4000-8000-000000000020",
-                      "lastUsedAt": 1794906000173,
+                      "lastUsedAt": 1794906000179,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -27875,14 +27875,14 @@
                       "text": "- decided: green"
                     }
                   ],
-                  "body_version": "1794906000109:server:0a1b2c3d",
-                  "created_at": 1794906000108,
+                  "body_version": "1794906000115:server:0a1b2c3d",
+                  "created_at": 1794906000114,
                   "description": "- fence\n- beds",
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000011",
                   "origin": null,
-                  "position": 1794906000108,
+                  "position": 1794906000114,
                   "priority": 4,
                   "rotation": [],
                   "sector": null,
@@ -31066,9 +31066,9 @@
         "x-opentodo-policy": "signed-in"
       },
       "patch": {
-        "description": "`name`, `color`, `icon` and `parent_id` (`null` clears them), `description` (the project's note, Markdown; editors may write it); or `archived` on its own (`true` archives the project with its sub-projects, `false` unarchives that project; owner or admin only; with any other field 400 `invalid_input`)",
+        "description": "partial update → project, see [Project fields](https://open-todo.app/docs/api/#project-fields); `position` moves it among its siblings, as the app's drag does",
         "externalDocs": {
-          "url": "https://open-todo.app/docs/api/#agent-tokens"
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
         "operationId": "patchProjectsById",
         "parameters": [
@@ -31208,7 +31208,7 @@
         },
         "summary": "Update a project",
         "tags": [
-          "Agent tokens"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in"
       }
@@ -48552,7 +48552,7 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000130,
+                  "created_at": 1794906000136,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-27"
@@ -48562,7 +48562,7 @@
                   "id": "00000000-0000-4000-8000-000000000013",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000126,
+                  "position": 1794906000132,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -48622,9 +48622,9 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000140,
+                  "completed_at": 1794906000146,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000140,
+                  "created_at": 1794906000146,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-20"
@@ -48634,7 +48634,7 @@
                   "id": "00000000-0000-4000-8000-000000000016",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000126,
+                  "position": 1794906000132,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -48694,9 +48694,9 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000135,
+                  "completed_at": 1794906000141,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000135,
+                  "created_at": 1794906000141,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-12-04"
@@ -48706,7 +48706,7 @@
                   "id": "00000000-0000-4000-8000-000000000015",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000126,
+                  "position": 1794906000132,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -49414,7 +49414,7 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000149,
+                  "created_at": 1794906000155,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-25",
@@ -49424,7 +49424,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000017",
                   "origin": null,
-                  "position": 1794906000145,
+                  "position": 1794906000151,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -52263,6 +52263,96 @@
           }
         },
         "summary": "Update a view",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/views/{id}/tasks": {
+      "get": {
+        "description": "the tasks a saved list view matches now, in its sort: `{tasks:[…], warnings:[…]}`, the task shape of `GET /api/v1/tasks`; see [A view's tasks](https://open-todo.app/docs/api/#a-views-tasks)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getViewsByIdTasks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "tasks": [
+                    {
+                      "appends": [],
+                      "body_version": "1794906000034:server:0a1b2c3d",
+                      "created_at": 1794906000033,
+                      "description": "Two litres, dark green.",
+                      "due": {
+                        "date": "2026-11-20",
+                        "time": "10:00"
+                      },
+                      "energy": null,
+                      "estimate_minutes": 30,
+                      "fields": {},
+                      "id": "00000000-0000-4000-8000-000000000005",
+                      "labels": [
+                        "00000000-0000-4000-8000-000000000004"
+                      ],
+                      "origin": null,
+                      "position": 1794906000033,
+                      "priority": 1,
+                      "project_id": "00000000-0000-4000-8000-000000000002",
+                      "rotation": [],
+                      "section_id": "00000000-0000-4000-8000-000000000003",
+                      "sector": null,
+                      "title": "Buy paint for the fence"
+                    }
+                  ],
+                  "warnings": []
+                },
+                "schema": {
+                  "properties": {
+                    "tasks": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "warnings": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "tasks",
+                    "warnings"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List view tasks",
         "tags": [
           "Tasks, projects and other synced data"
         ],
