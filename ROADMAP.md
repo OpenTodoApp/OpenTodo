@@ -56,7 +56,7 @@ Decided, and coming after the short range. At most seven.
 2. **Getting started is easy.** An install guide for people who have never run a server, and one-click paths on the platforms they already have ([#2748](https://github.com/OpenTodoApp/OpenTodo/issues/2748)).
 3. **Families and small groups.** [Project conversations](openspec/changes/project-conversations/): one calm conversation per shared project, where a message can become a task. And accounts for children, without an email address, with a simple view.
 4. **The desk, phase two.** A portal where clients follow their requests, and an email inbox per desk.
-5. **Notes, habits and the day grow.** A fast note editor on the phone; a note or a mood for a habit's day; a habit mark that fills as an amount grows; and Focus, slots and closing the day told as one clear rhythm ([#2750](https://github.com/OpenTodoApp/OpenTodo/issues/2750)).
+5. **Notes, habits and the day grow.** A fast note editor on the phone; a note or a mood for a habit's day; and Focus, slots and closing the day told as one clear rhythm ([#2750](https://github.com/OpenTodoApp/OpenTodo/issues/2750)).
 6. **Stronger security.** The signed web app enforced, credentials and tokens that reach only as far as they should, and an independent review when funding allows ([signed web app](openspec/changes/signed-web-app/), [security review](openspec/changes/external-security-review/)).
 7. **A clear place for the ecosystem.** One page that says what is guaranteed to people who build on OpenTodo and how a community app can join the organization; readable task IDs ([#2631](https://github.com/OpenTodoApp/OpenTodo/issues/2631)); `ot` in every package manager ([package managers](openspec/changes/ot-package-managers/)).
 
