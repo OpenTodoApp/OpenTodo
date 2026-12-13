@@ -4983,7 +4983,7 @@
   "The service answered: “{text}”": "Il servizio ha risposto: «{text}»",
   "The setup token is missing or wrong.": "Il token di configurazione manca o è errato.",
   "The shared files did not arrive: open the app once so it can receive files, then share again.": "I file condivisi non sono arrivati: apri l’app una volta perché possa ricevere file, poi condividi di nuovo.",
-  "The side panel and the dialog need a window at least 1024 px wide; phones open the page.": "Il pannello laterale e la finestra di dialogo richiedono una finestra larga almeno 1024 px; sui telefoni si apre la pagina.",
+  "The side panel and the dialog need a window at least 1024 px wide; phones open the page.": "Il pannello laterale e il dialogo richiedono una finestra larga almeno 1024 px; sui telefoni si apre la pagina.",
   "The sidebar you navigate with, and how a task opens.": "La barra laterale per navigare e come si apre un’attività.",
   "The sign-in attempt expired or had too many wrong codes. Enter your password again.": "Il tentativo di accesso è scaduto o ha avuto troppi codici errati. Inserisci di nuovo la password.",
   "The sign-in provider did not confirm a verified email address.": "Il provider di accesso non ha confermato un indirizzo email verificato.",
