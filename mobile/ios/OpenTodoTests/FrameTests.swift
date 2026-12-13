@@ -167,6 +167,80 @@ final class FrameBarTests: XCTestCase {
                                                safeArea: UIEdgeInsets(top: 0, left: 30, bottom: 0, right: 30))
         XCTAssertEqual(collapsed, CGRect(x: 20, y: 100 - FrameBar.room, width: 0, height: FrameBar.room))
     }
+
+    /// VerticalBarLayout resolves top and bottom rail clearances around occlusions and status bars.
+    func testVerticalBarLayoutResolve() {
+        let outerPortrait = VerticalBarLayout.resolve(
+            bounds: CGRect(x: 0, y: 0, width: 466, height: 678),
+            safeArea: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84),
+            edge: .trailing,
+            occlusions: [CGRect(x: 382, y: 0, width: 84, height: 88)],
+            statusBarFrame: CGRect(x: 382, y: 88, width: 84, height: 72)
+        )
+        XCTAssertEqual(outerPortrait, VerticalBarLayout(edge: .trailing, topClearance: 168, bottomClearance: 8))
+
+        let outerLandscape = VerticalBarLayout.resolve(
+            bounds: CGRect(x: 0, y: 0, width: 678, height: 466),
+            safeArea: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84),
+            edge: .trailing,
+            occlusions: [CGRect(x: 594, y: 382, width: 84, height: 84)]
+        )
+        XCTAssertEqual(outerLandscape, VerticalBarLayout(edge: .trailing, topClearance: 8, bottomClearance: 92))
+
+        let leading = VerticalBarLayout.resolve(
+            bounds: CGRect(x: 0, y: 0, width: 466, height: 678),
+            safeArea: UIEdgeInsets(top: 0, left: 84, bottom: 0, right: 0),
+            edge: .leading,
+            occlusions: [CGRect(x: 0, y: 0, width: 84, height: 90)]
+        )
+        XCTAssertEqual(leading, VerticalBarLayout(edge: .leading, topClearance: 98, bottomClearance: 8))
+
+        XCTAssertEqual(
+            VerticalBarLayout.resolve(bounds: CGRect(x: 0, y: 0, width: 390, height: 844),
+                                      safeArea: UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0),
+                                      edge: .trailing,
+                                      occlusions: []),
+            .none
+        )
+        XCTAssertEqual(
+            VerticalBarLayout.resolve(bounds: CGRect(x: 0, y: 0, width: 466, height: 678),
+                                      safeArea: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84),
+                                      edge: .none,
+                                      occlusions: []),
+            .none
+        )
+    }
+
+    /// FrameHostView places the tab bar inside the vertical rail and drops bottom inset room.
+    func testTabBarFrameAndRoomWithVerticalRail() {
+        let trailingLayout = VerticalBarLayout(edge: .trailing, topClearance: 168, bottomClearance: 8)
+        let trailingFrame = FrameHostView.barFrame(bounds: CGRect(x: 0, y: 0, width: 466, height: 678),
+                                                   safeArea: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84),
+                                                   verticalLayout: trailingLayout)
+        XCTAssertEqual(trailingFrame, CGRect(x: 382, y: 168, width: 84, height: 502))
+
+        let leadingLayout = VerticalBarLayout(edge: .leading, topClearance: 100, bottomClearance: 12)
+        let leadingFrame = FrameHostView.barFrame(bounds: CGRect(x: 0, y: 0, width: 466, height: 678),
+                                                  safeArea: UIEdgeInsets(top: 0, left: 84, bottom: 0, right: 0),
+                                                  verticalLayout: leadingLayout)
+        XCTAssertEqual(leadingFrame, CGRect(x: 0, y: 100, width: 84, height: 566))
+
+        let host = FrameHostView(page: UIView())
+        XCTAssertEqual(host.room, FrameBar.room)
+        host.verticalLayout = trailingLayout
+        XCTAssertEqual(host.room, 0)
+    }
+
+    /// Unfolded iPhone Duo inner displays disable the vertical bar; compact/outer displays keep it.
+    func testStatusBarControllerPrefersHorizontalBarsOnUnfoldedDuo() {
+        XCTAssertFalse(StatusBarController.prefersHorizontalBars(for: CGSize(width: 466, height: 678)))
+        XCTAssertFalse(StatusBarController.prefersHorizontalBars(for: CGSize(width: 678, height: 466)))
+        XCTAssertFalse(StatusBarController.prefersHorizontalBars(for: CGSize(width: 390, height: 844)))
+        XCTAssertFalse(StatusBarController.prefersHorizontalBars(for: CGSize(width: 844, height: 390)))
+        XCTAssertTrue(StatusBarController.prefersHorizontalBars(for: CGSize(width: 669, height: 951)))
+        XCTAssertTrue(StatusBarController.prefersHorizontalBars(for: CGSize(width: 951, height: 669)))
+        XCTAssertFalse(StatusBarController.prefersHorizontalBars(for: .zero))
+    }
 }
 
 private final class NoStore: ThemeStore {

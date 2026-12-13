@@ -62,6 +62,9 @@ final class ShellController: NSObject, ObservableObject {
     private var webViewStart = false
     /// Takes the status bar tap for the page (status-bar-scroll-top).
     let scrollTopDecoy = ScrollTopDecoy()
+    /// Observes vertical rail geometry changes in the web view (iPhone Duo outer display / landscape).
+    private let verticalBarProbe = VerticalBarProbe()
+    private var lastWebVerticalBar: VerticalBarLayout?
     /// The native frame (native-chrome-ios): on an iPhone with iOS 17, around the web view.
     private(set) var frame: FrameController?
 
@@ -118,6 +121,10 @@ final class ShellController: NSObject, ObservableObject {
         webView.scrollView.scrollsToTop = false
         scrollTopDecoy.onTap = { [weak self] in self?.webView.evaluateJavaScript(ScrollTop.script) }
         webView.addSubview(scrollTopDecoy)
+        verticalBarProbe.frame = webView.bounds
+        verticalBarProbe.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        verticalBarProbe.onLayoutChange = { [weak self] in self?.syncWebVerticalBar() }
+        webView.addSubview(verticalBarProbe)
         // No previous, next and Done bar above the keyboard (ios-keyboard-bar D1).
         KeyboardBar.remove(from: webView)
         // Pull to refresh: the gesture every iOS person tries when a page looks stale. A web app
@@ -616,9 +623,35 @@ extension ShellController: WKNavigationDelegate {
         loaded = true
         if let url = webView.url, Origin.same(url, origin) { Prefs.shared.loadedOrigin = Origin.signature(origin) }
         failure = nil
+        syncWebVerticalBar(force: true)
         reveal()
         refresher.endRefreshing()
         handOverShareIfNeeded()
+    }
+
+    /// Pushes iPhone Duo vertical rail geometry (or `.none`) into the web app root element so the
+    /// web tab bar can dock into the outer vertical rail without double-insetting.
+    private func syncWebVerticalBar(force: Bool = false) {
+        guard verticalBarProbe.window != nil else { return }
+        let layout = VerticalBarLayout.measure(in: verticalBarProbe)
+        guard force || layout != lastWebVerticalBar else { return }
+        lastWebVerticalBar = layout
+        guard loaded, let url = webView.url, Origin.same(url, origin) else { return }
+        let top = Int(layout.topClearance.rounded(.up))
+        let bottom = Int(layout.bottomClearance.rounded(.up))
+        let edgeJS: String
+        switch layout.edge {
+        case .leading: edgeJS = "r.dataset.verticalBar='leading';"
+        case .trailing: edgeJS = "r.dataset.verticalBar='trailing';"
+        case .none: edgeJS = "delete r.dataset.verticalBar;"
+        }
+        let js = """
+        (()=>{const r=document.documentElement;if(!r)return;r.dataset.nativeShell='ios';\(edgeJS)\
+        r.style.setProperty('--vertical-bar-top','\(top)px');\
+        r.style.setProperty('--vertical-bar-bottom','\(bottom)px');\
+        window.dispatchEvent(new CustomEvent('opentodo:vertical-bar'));})();
+        """
+        webView.evaluateJavaScript(js)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -867,6 +900,38 @@ final class ScrollTopDecoy: UIScrollView, UIScrollViewDelegate {
     func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
         onTap()
         return false
+    }
+}
+
+/// Observes vertical bar edge and occlusion geometry for `ShellController` without altering layout.
+final class VerticalBarProbe: UIView {
+    var onLayoutChange: () -> Void = {}
+
+    init() {
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+        isAccessibilityElement = false
+        accessibilityElementsHidden = true
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (self: VerticalBarProbe, _) in
+                self.setNeedsLayout()
+            }
+        }
+        #endif
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onLayoutChange()
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
     }
 }
 

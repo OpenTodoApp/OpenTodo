@@ -13,6 +13,8 @@ final class FrameUi: ObservableObject {
     @Published var today = 0
     /// The tab whose list is open, if any.
     @Published var current: ShellTab?
+    /// Active vertical side rail on iPhone Duo outer display, or `.none` on horizontal/standard layouts.
+    @Published var verticalEdge: VerticalBarEdge = .none
 
     static let defaultTabs: [ShellTab] = [.inbox, .today, .upcoming]
 
@@ -75,14 +77,22 @@ struct FrameTabBar: View {
     var body: some View {
         let minimised = ui.minimised && !reduceMotion
         let tabs = FrameUi.order(ui.tabs)
+        if ui.verticalEdge != .none {
+            verticalRail(tabs: tabs, minimised: minimised)
+        } else {
+            horizontalBar(tabs: tabs, minimised: minimised)
+        }
+    }
+
+    private func horizontalBar(tabs: [ShellTab], minimised: Bool) -> some View {
         let scale = min(scaled / 100, FrameBar.maxLabelScale)
         let size = FrameTabBar.sharedLabelSize(labels: tabs.map(Self.label), room: room, scale: scale, kit: kit)
-        HStack(alignment: .bottom, spacing: 8) {
+        return HStack(alignment: .bottom, spacing: 8) {
             HStack(spacing: FrameBar.gap) {
                 ForEach(tabs, id: \.self) { tab in
                     FrameTab(tab: tab, active: tab == ui.current,
                              count: FrameUi.count(of: tab, current: ui.current, inbox: ui.inbox, today: ui.today),
-                             minimised: minimised, labelSize: size,
+                             minimised: minimised, labelSize: size, vertical: false,
                              onTap: { onTap(tab) },
                              onHold: tab == .inbox || tab == .today ? { onHold(tab) } : nil)
                 }
@@ -98,11 +108,41 @@ struct FrameTabBar: View {
             .accessibilityLabel(Text("Primary destinations"))
             .accessibilityIdentifier("frame-tab-bar")
             if ui.add && !minimised {
-                FrameAddButton(onAdd: onAdd)
+                FrameAddButton(onAdd: onAdd, size: 64)
             }
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+        .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
+    }
+
+    private func verticalRail(tabs: [ShellTab], minimised: Bool) -> some View {
+        VStack(spacing: 8) {
+            VStack(spacing: FrameBar.gap) {
+                ForEach(tabs, id: \.self) { tab in
+                    FrameTab(tab: tab, active: tab == ui.current,
+                             count: FrameUi.count(of: tab, current: ui.current, inbox: ui.inbox, today: ui.today),
+                             minimised: true, labelSize: CGFloat(Tokens.TypeScale.hint.size), vertical: true,
+                             onTap: { onTap(tab) },
+                             onHold: tab == .inbox || tab == .today ? { onHold(tab) } : nil)
+                }
+            }
+            .padding(4)
+            .background(Capsule().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.92)))
+            .overlay(Capsule().strokeBorder(kit.color("borderSoft"), lineWidth: 1))
+            .clipShape(Capsule())
+            .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.12), radius: 8, y: 2)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text("Primary destinations"))
+            .accessibilityIdentifier("frame-tab-bar")
+            if ui.add && !minimised {
+                Spacer(minLength: 8)
+                FrameAddButton(onAdd: onAdd, size: 52)
+            }
+        }
+        .padding(.top, 4)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
 
@@ -180,6 +220,7 @@ private struct FrameTab: View {
     let count: Int
     let minimised: Bool
     let labelSize: CGFloat
+    let vertical: Bool
     let onTap: () -> Void
     let onHold: (() -> Void)?
 
@@ -197,7 +238,7 @@ private struct FrameTab: View {
                 .overlay(alignment: .topTrailing) {
                     if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
                 }
-            if !minimised {
+            if !minimised && !vertical {
                 Text(FrameTabBar.label(tab))
                     .font(kit.font(Tokens.TypeScale.hint, weight: nil, scale: labelSize / CGFloat(Tokens.TypeScale.hint.size)))
                     .foregroundColor(tint)
@@ -208,8 +249,9 @@ private struct FrameTab: View {
             }
         }
         // Room above and below inside the pill: its round ends never cut the name.
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: minimised ? 40 : 56)
+        .padding(.vertical, vertical ? 0 : 6)
+        .frame(width: vertical ? 48 : nil, height: vertical ? 44 : nil)
+        .frame(maxWidth: vertical ? nil : .infinity, minHeight: vertical ? nil : (minimised ? 40 : 56))
         .background(active ? Capsule().fill(kit.color("selected")) : nil)
         .contentShape(Capsule())
         .onTapGesture(perform: onTap)
@@ -228,6 +270,7 @@ private struct FrameTab: View {
 
 private struct FrameAddButton: View {
     let onAdd: () -> Void
+    let size: CGFloat
     @Environment(\.kit) private var kit
 
     var body: some View {
@@ -237,12 +280,33 @@ private struct FrameAddButton: View {
                 .resizable()
                 .frame(width: 24, height: 24)
                 .foregroundColor(kit.color("onAccent"))
-                .frame(width: 64, height: 64)
+                .frame(width: size, height: size)
                 .background(Circle().fill(kit.color("accent")))
                 .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Add task"))
         .accessibilityIdentifier("frame-add")
+    }
+}
+
+/// Hosts `FrameTabBar` in either the bottom horizontal slot or the vertical side rail without
+/// double-insetting SwiftUI when `FrameHostView` already positions the rail inside `safeAreaInsets`.
+struct FrameTabBarHost: View {
+    @ObservedObject var ui: FrameUi
+    let onTap: (ShellTab) -> Void
+    let onHold: (ShellTab) -> Void
+    let onAdd: () -> Void
+
+    var body: some View {
+        if ui.verticalEdge == .none {
+            FrameTabBar(ui: ui, onTap: onTap, onHold: onHold, onAdd: onAdd)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(.keyboard)
+        } else {
+            FrameTabBar(ui: ui, onTap: onTap, onHold: onHold, onAdd: onAdd)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .ignoresSafeArea()
+        }
     }
 }

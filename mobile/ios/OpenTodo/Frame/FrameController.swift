@@ -46,6 +46,10 @@ final class FrameHostView: UIView {
     var onLayout: () -> Void = {}
     /// The bounds size changed (rotation, folding or unfolding on iPhone Duo, Split View).
     var onSizeChange: (_ previous: CGSize, _ current: CGSize) -> Void = { _, _ in }
+    /// Active vertical rail layout (iPhone Duo outer display / landscape), or `.none`.
+    var verticalLayout: VerticalBarLayout = .none
+    /// Called when the measured vertical rail layout changes (edge or top/bottom clearances).
+    var onVerticalLayout: (_ layout: VerticalBarLayout) -> Void = { _ in }
     private var lastSize: CGSize = .zero
 
     init(page: UIView) {
@@ -57,34 +61,59 @@ final class FrameHostView: UIView {
         addSubview(over)
         under.isHidden = true
         over.isHidden = true
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (self: FrameHostView, _) in
+                self.setNeedsLayout()
+            }
+        }
+        #endif
     }
 
     required init?(coder: NSCoder) { nil }
 
-    /// The room the tab bar keeps at the bottom: the bar and the home indicator's area.
-    var room: CGFloat { FrameBar.room + (window?.safeAreaInsets.bottom ?? safeAreaInsets.bottom) }
+    /// The room the tab bar keeps at the bottom: the bar and the home indicator's area (0 when in the vertical rail).
+    var room: CGFloat {
+        verticalLayout.edge == .none ? FrameBar.room + (window?.safeAreaInsets.bottom ?? safeAreaInsets.bottom) : 0
+    }
 
-    /// Where the tab bar sits inside `bounds`, keeping clear of the home indicator and any
-    /// asymmetric horizontal safe areas (e.g. iPhone Duo outer display or landscape cutouts).
-    static func barFrame(bounds: CGRect, safeArea: UIEdgeInsets) -> CGRect {
-        let left = max(safeArea.left, 0)
-        let right = max(safeArea.right, 0)
-        let bottom = max(safeArea.bottom, 0)
-        let height = FrameBar.room + bottom
-        let width = max(bounds.width - left - right, 0)
-        return CGRect(x: min(left, bounds.width), y: bounds.height - height, width: width, height: height)
+    /// Where the tab bar sits inside `bounds`, either inside the vertical rail on iPhone Duo
+    /// outer displays or at the bottom keeping clear of the home indicator and horizontal safe areas.
+    static func barFrame(bounds: CGRect, safeArea: UIEdgeInsets, verticalLayout: VerticalBarLayout = .none) -> CGRect {
+        switch verticalLayout.edge {
+        case .leading where safeArea.left > 0:
+            let top = max(verticalLayout.topClearance, 0)
+            let bottom = max(verticalLayout.bottomClearance, 0)
+            return CGRect(x: 0, y: top, width: safeArea.left, height: max(bounds.height - top - bottom, 0))
+        case .trailing where safeArea.right > 0:
+            let top = max(verticalLayout.topClearance, 0)
+            let bottom = max(verticalLayout.bottomClearance, 0)
+            return CGRect(x: max(bounds.width - safeArea.right, 0), y: top, width: safeArea.right, height: max(bounds.height - top - bottom, 0))
+        default:
+            let left = max(safeArea.left, 0)
+            let right = max(safeArea.right, 0)
+            let bottom = max(safeArea.bottom, 0)
+            let height = FrameBar.room + bottom
+            let width = max(bounds.width - left - right, 0)
+            return CGRect(x: min(left, bounds.width), y: bounds.height - height, width: width, height: height)
+        }
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        let insets = window?.safeAreaInsets ?? safeAreaInsets
+        let measured = window != nil ? VerticalBarLayout.measure(in: self) : verticalLayout
+        if measured != verticalLayout {
+            verticalLayout = measured
+            onVerticalLayout(measured)
+        }
         // Bounds and centre, not frames: the layers move by their transforms.
         for v in [under, page, over] + (list.map { [$0] } ?? []) + (sheet.map { [$0] } ?? []) {
             v.bounds = CGRect(origin: .zero, size: bounds.size)
             v.center = CGPoint(x: bounds.midX, y: bounds.midY)
         }
         if let bar {
-            let insets = window?.safeAreaInsets ?? safeAreaInsets
-            bar.frame = Self.barFrame(bounds: bounds, safeArea: insets)
+            bar.frame = Self.barFrame(bounds: bounds, safeArea: insets, verticalLayout: verticalLayout)
             bringSubviewToFront(bar)
         }
         if let sheet { bringSubviewToFront(sheet) }
@@ -243,6 +272,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onSizeChange = { [weak self] previous, current in self?.sizeChanged(from: previous, to: current) }
         view.onLayout = { [weak self] in self?.sendFrame(force: false) }
+        view.onVerticalLayout = { [weak self] layout in
+            self?.ui.verticalEdge = layout.edge
+            self?.host?.safeAreaRegions = layout.edge == .none ? .all : []
+            self?.sendFrame(force: false)
+        }
         let edge = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(edgePan(_:)))
         edge.edges = .left
         edge.delegate = self
@@ -251,19 +285,18 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // The edge is the frame's while it is hosted: the page's scroll waits for it to fail.
         webView.scrollView.panGestureRecognizer.require(toFail: edge)
         let bar = AnyView(ProvideKit(model: kit) { [ui] in
-            FrameTabBar(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
-                        onHold: { [weak self] in self?.hold($0) },
-                        onAdd: { [weak self] in self?.add() })
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .ignoresSafeArea(.keyboard)
+            FrameTabBarHost(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
+                            onHold: { [weak self] in self?.hold($0) },
+                            onAdd: { [weak self] in self?.add() })
         })
         let hosting = UIHostingController(rootView: bar)
         hosting.view.backgroundColor = .clear
         hosting.view.isHidden = true
+        hosting.safeAreaRegions = view.verticalLayout.edge == .none ? .all : []
         host = hosting
         view.bar = hosting.view
-        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer] in
-            ListLayerView(layer: layer, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
+        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer, ui] in
+            ListLayerView(layer: layer, ui: ui).ignoresSafeArea(.keyboard)
         }))
         list.view.backgroundColor = .clear
         list.view.isHidden = true
@@ -1028,11 +1061,11 @@ final class ListLayer: ObservableObject {
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
 struct ListLayerView: View {
     @ObservedObject var layer: ListLayer
-    let bottom: CGFloat
+    @ObservedObject var ui: FrameUi
 
     var body: some View {
         if let s = layer.current {
-            ListScreen(surface: s, bottom: bottom).id(ObjectIdentifier(s))
+            ListScreen(surface: s, bottom: ui.verticalEdge == .none ? FrameBar.room : 0).id(ObjectIdentifier(s))
         }
     }
 }
