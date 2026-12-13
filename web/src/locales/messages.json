@@ -4322,6 +4322,9 @@
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/ui/CopyButton.tsx"
   ],
+  "Copied {subtasks} to {target}": [
+    "web/src/lib/copySubtasks.ts"
+  ],
   "Copied.": [
     "web/src/app/AppCodeRow.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -4395,6 +4398,9 @@
   ],
   "Copy recovery key": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "Copy subtasks to project": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Copy this code and paste it as a bookmark's address:": [
     "web/src/app/CaptureSettings.tsx"
@@ -8931,6 +8937,7 @@
     "web/src/app/titleEdit.ts",
     "web/src/lib/assistant.ts",
     "web/src/lib/assistantBlockData.ts",
+    "web/src/lib/copySubtasks.ts",
     "web/src/lib/dashboard.ts",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/review.ts",
@@ -11895,6 +11902,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -26848,7 +26856,8 @@
     "web/src/lib/pasteTasks.ts"
   ],
   "{n, plural, one {# subtask} other {# subtasks}}": [
-    "web/src/app/templates/TemplateLibrary.tsx"
+    "web/src/app/templates/TemplateLibrary.tsx",
+    "web/src/lib/copySubtasks.ts"
   ],
   "{n, plural, one {# task added, {k} not in the Inbox} other {# tasks added, {k} not in the Inbox}}": [
     "web/src/app/task-list/afterListAdd.ts"

@@ -8162,5 +8162,7 @@
   "e.g. Chore manager": "z. B. Haushaltsmanager",
   "AI may change tasks": "KI darf Aufgaben ändern",
   "Agents may forward tasks": "Agenten dürfen Aufgaben übergeben",
-  "Your server switch “AI may change tasks” is off.": "Dein Server-Schalter „KI darf Aufgaben ändern“ ist aus."
+  "Your server switch “AI may change tasks” is off.": "Dein Server-Schalter „KI darf Aufgaben ändern“ ist aus.",
+  "Copy subtasks to project": "Unteraufgaben in Projekt kopieren",
+  "Copied {subtasks} to {target}": "{subtasks} nach {target} kopiert"
 }

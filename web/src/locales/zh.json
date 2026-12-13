@@ -8162,5 +8162,7 @@
   "e.g. Chore manager": "例如：家务管家",
   "AI may change tasks": "允许 AI 更改任务",
   "Agents may forward tasks": "允许智能体转交任务",
-  "Your server switch “AI may change tasks” is off.": "你的服务器开关“允许 AI 更改任务”已关闭。"
+  "Your server switch “AI may change tasks” is off.": "你的服务器开关“允许 AI 更改任务”已关闭。",
+  "Copy subtasks to project": "将子任务复制到项目",
+  "Copied {subtasks} to {target}": "已将 {subtasks} 复制到 {target}"
 }
