@@ -73,8 +73,23 @@ func (s *Service) NoteComments(ctx context.Context, np *NotePage, noteID string)
 			np.Comments = append(np.Comments, c)
 		}
 	}
-	sort.SliceStable(np.Comments, func(i, j int) bool {
-		return np.Comments[i].Number("created_at") < np.Comments[j].Number("created_at")
-	})
+	sortComments(np.Comments)
 	return nil
+}
+
+// sortComments orders comments oldest first. Comments made in the same
+// millisecond (a reply written with its thread, or a sync batch) put a thread's
+// first comment before replies, then go by id, so the order never depends on
+// how the scope read them.
+func sortComments(list []Entity) {
+	sort.SliceStable(list, func(i, j int) bool {
+		a, b := list[i], list[j]
+		if ta, tb := a.Number("created_at"), b.Number("created_at"); ta != tb {
+			return ta < tb
+		}
+		if ra, rb := StringOf(a["parent_id"]) == "", StringOf(b["parent_id"]) == ""; ra != rb {
+			return ra
+		}
+		return StringOf(a["id"]) < StringOf(b["id"])
+	})
 }

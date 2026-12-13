@@ -1,0 +1,1 @@
+- **A reply on a shared note page no longer shows above its comment.** When a comment and its reply were saved in the same instant, the published page could list the reply first.
