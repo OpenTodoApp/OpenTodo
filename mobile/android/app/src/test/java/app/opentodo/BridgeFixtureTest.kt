@@ -276,6 +276,18 @@ class BridgeFixtureTest {
         assertFalse(Bridge.rootBackHandled("null"))
     }
 
+    /** android-app-lock D1: the web app's calls read, turn on and turn off; the answers are the two states. */
+    @Test fun appLockFollowsTheFixture() {
+        val f = fixture("app-lock.json")
+        assertEquals("app-lock", f.getString("capability"))
+        val calls = f.getJSONArray("calls")
+        val wanted = listOf<Boolean?>(null, true, false)
+        assertEquals(wanted.size, calls.length())
+        for (i in 0 until calls.length()) assertEquals(wanted[i], AppLock.request(calls.getJSONArray(i).optString(0, "")))
+        val answers = f.getJSONArray("answers")
+        assertEquals(listOf(AppLock.answer(true), AppLock.answer(false)), (0 until answers.length()).map { answers.getString(it) })
+    }
+
     /** shell-repairs D5: every kind the web app hands haptic has its feedback; an unknown one has none. */
     @Test fun haptics() {
         val f = fixture("haptics.json")

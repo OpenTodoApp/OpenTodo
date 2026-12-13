@@ -21,14 +21,13 @@ With a limit on, the line under Today's title reads **3 of 5**: the slots in use
 
 ## Who gets a slot
 
-Slots are filled first come, first served:
+Slots are filled by priority, then first come, first served:
 
 1. [today's focus](method/rhythms.md#todays-focus);
 2. the tasks you let in with **Take a slot**, in the order you took them;
-3. **Earlier** tasks, the oldest first;
-4. the other tasks by when they were created, the oldest first.
+3. the others by priority, P1 first; within a priority, **Earlier** tasks oldest first, then the oldest created.
 
-A task captured on a full day waits instead of pushing out a planned one; a priority or a time never reshuffles the slots, nor do [Display options](arrange-built-in-views.md). The Waiting group keeps this order: its first task comes in when you finish one.
+A P1 added to a full day takes a slot and the last task waits. A time never reshuffles the slots, nor do [Display options](arrange-built-in-views.md). The Waiting group keeps this order: its first task comes in when you finish one.
 
 [Blocked](tasks-and-projects.md#wait-for-another-task) tasks and the later steps of a [sequential project](project-flows.md) never take a slot; they stay where they were. Nor do habits.
 

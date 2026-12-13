@@ -148,7 +148,7 @@ The UnifiedPush app and its server see an encrypted message, its size and its ti
 
 ## Saving files
 
-Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
+Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. An attached image or PDF opens in the phone's viewer instead, such as Photos or a PDF viewer, without a copy in Downloads; to keep it, tap the download button next to the attachment. The viewer reads a temporary copy, which the app deletes when you come back to it. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
 
 ## Opening the app
 
@@ -243,6 +243,10 @@ Dictate in quick add with your server's speech service (**Settings → Capture �
 ## Fingerprint unlock
 
 With [end-to-end encryption](e2ee.md#unlock-with-a-fingerprint), the unlock screen offers **Unlock with fingerprint or face next time**.
+
+## App lock
+
+To keep someone holding your unlocked phone out of your tasks, turn on **Settings → Account → Security → App lock**. The app then asks for your fingerprint or face, or the phone's PIN, pattern or password, when it opens and when you come back to it after a minute or more. Android asks once when you turn it on. With the lock on, Android 13 and later show no picture of the app among recent apps. It is a setting of this phone only, and it needs a screen lock on the phone. It doesn't encrypt anything: reminders, widgets and notifications keep showing as before. It is separate from [fingerprint unlock](#fingerprint-unlock), which unlocks an encrypted account.
 
 ## Privacy
 

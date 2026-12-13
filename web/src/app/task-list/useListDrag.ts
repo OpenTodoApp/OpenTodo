@@ -4,7 +4,7 @@
 // list; placing it among other rows needs a manually ordered list.
 import { useCallback, useRef, useState } from 'react'
 import { beginDrag } from '../../lib/dnd'
-import { COMPLETED_COLUMN, type ListGroup, type ListRow } from '../../lib/listGroups'
+import { COMPLETED_COLUMN, isFieldColumn, type ListGroup, type ListRow } from '../../lib/listGroups'
 import type { TaskTarget } from '../../lib/move'
 import { moveRowWithUndo } from '../undoable'
 import { moveTasksUndoable } from '../../lib/undoActions'
@@ -234,7 +234,8 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
           // A top-level drop takes the section of the row it lands beside.
           const at = entry.at
           const beside = typeof at === 'object' ? ('before' in at ? at.before : at.after) : r.task.id
-          const section = entry.parent_id === null ? secs.get(beside) : undefined
+          // A status or assignee column is no section: a card dropped beside one keeps its own (board-by-assignee).
+          const section = entry.parent_id === null && !isFieldColumn(secs.get(beside)) ? secs.get(beside) : undefined
           onReorder?.()
           if (group) {
             const where: TaskTarget = { ...entry, ...(section !== undefined ? { section_id: section } : {}) }
@@ -286,6 +287,8 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
  */
 function completedMove(sectionOf: Map<string, string>, dragId: string, overId: string): string | null {
   const from = sectionOf.get(dragId), to = sectionOf.get(overId)
-  if (to === undefined || (from !== COMPLETED_COLUMN && to !== COMPLETED_COLUMN)) return null
-  return to
+  if (to === undefined) return null
+  if (from === COMPLETED_COLUMN || to === COMPLETED_COLUMN) return to
+  // A card over another status or assignee column goes to that column, as a drop on it does (board-by-assignee).
+  return isFieldColumn(to) && to !== from ? to : null
 }

@@ -51,8 +51,8 @@ const MODE_LABEL = translatedMap<ThemeModePref>({ system: msg('System'), light: 
 const DENSITY_LABEL = translatedMap<Density>({ comfortable: msg('Comfortable'), compact: msg('Compact') })
 const TEXT_SIZE_LABEL = translatedMap<TextSize>({ default: msg('Default'), large: msg('Large'), larger: msg('Larger'), largest: msg('Largest') })
 const PRIORITY_CIRCLE_LABEL = translatedMap<PriorityCircleStyle>({ filled: msg('Filled'), outline: msg('Outline only') })
-const TASK_OPEN: readonly TaskOpenPref[] = ['page', 'panel']
-const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), panel: msg('In a side panel') })
+const TASK_OPEN: readonly TaskOpenPref[] = ['page', 'panel', 'dialog']
+const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), panel: msg('In a side panel'), dialog: msg('In a dialog') })
 
 /** The destinations of the sidebar's More group, as the switches name them (app-shell "Sidebar structure"). */
 export const PROMOTABLE_LABEL = translatedMap<Promotable>({

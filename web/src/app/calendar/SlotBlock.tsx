@@ -15,7 +15,7 @@ import { hueFor, Icon, Popover } from '../../ui'
 import type { useCalendarDrag } from '../calendarDrag'
 import { completeWithUndo } from '../undoable'
 import { act } from '../actionError'
-import { formatTime, PX_PER_MIN, resizeZone } from './grid'
+import { formatTime, resizeZone, useGridScale } from './grid'
 import { SlotDetails } from './SlotDetails'
 
 type DragStart = ReturnType<typeof useCalendarDrag>['start']
@@ -37,6 +37,7 @@ export function SlotBlock({ view, b, past, selected, dragging, dropTarget, onSel
   onOpen: (id: string) => void
   onDragStart: DragStart
 }) {
+  const pxPerMin = useGridScale()
   const [open, setOpen] = useState(false)
   const [editTitle, setEditTitle] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
@@ -50,8 +51,8 @@ export function SlotBlock({ view, b, past, selected, dragging, dropTarget, onSel
     setOpen(true)
   }, [request, view.slot.id])
 
-  const top = b.start * PX_PER_MIN
-  const height = Math.max(MIN_BLOCK_MINUTES * PX_PER_MIN, (Math.min(b.end, DAY_MINUTES) - b.start) * PX_PER_MIN)
+  const top = b.start * pxPerMin
+  const height = Math.max(MIN_BLOCK_MINUTES * pxPerMin, (Math.min(b.end, DAY_MINUTES) - b.start) * pxPerMin)
   const rows = [...view.open, ...view.done]
   const room = Math.max(0, Math.floor((height - HEAD_PX - 2) / ROW_PX))
   const fits = rows.length <= room ? rows.length : Math.max(0, room - 1)

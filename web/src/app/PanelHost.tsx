@@ -2,17 +2,22 @@
 // the task detail panel is rendered. It owns the panel's data (projects, labels,
 // memberships) so every view, and the palette, notifications and reminders, open
 // a task the same way.
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy } from '../lib/lazy'
 import { t } from '../lib/i18n'
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { useLabels, useMembershipMap, useProjects, useTask } from '../lib/localData'
+import { useLabels, useMembershipMap, useProjects, useTask, useUserPrefsRow } from '../lib/localData'
+import { readTaskOpen } from '../lib/userPrefs'
 import { roleOf } from '../lib/sharing'
 import type { Task, User } from '../lib/types'
 import { useMediaQuery } from '../ui'
-import { closePanel, closeTaskPanel, openTaskPanel, SPLIT_EMPTY_QUERY, SPLIT_QUERY, usePanel, usePanelHandlers, useSplitEmptyPane, useSplitKind } from './panel'
+import { closePanel, closeTaskPanel, openTaskPanel, setTaskDialogChosen, SPLIT_EMPTY_QUERY, SPLIT_QUERY, usePanel, usePanelHandlers, usePanelInDialog, useSplitEmptyPane, useSplitKind } from './panel'
 import { navigate } from './router'
 import { PanelResizeHandle, SidePanelClose } from './sidePanel'
 import { TaskDetail } from './TaskDetail'
+
+// The centred dialog's frame (task-dialog), loaded the first time a task opens in it.
+const TaskDialog = lazy(() => import('./task-detail/TaskDialog'))
 
 /** The data every task detail needs (the panel and the expanded page share it). */
 export function useTaskDetailData() {
@@ -34,6 +39,10 @@ export function PanelHost({ user }: { user?: Pick<User, 'id'> }) {
   // A split page with nothing docked keeps its pane ("No task selected", inbox-split D2).
   const empty = useSplitEmptyPane()
   const kind = useSplitKind()
+  // "Open tasks: In a dialog" (task-dialog D1): panel.ts opens tasks in the dialog while it is chosen.
+  const dialogChosen = readTaskOpen(useUserPrefsRow()) === 'dialog'
+  useEffect(() => { setTaskDialogChosen(dialogChosen) }, [dialogChosen])
+  const inDialog = usePanelInDialog()
   const wide = useMediaQuery(SPLIT_QUERY)
   // The Inbox's split shows "No task selected" only with room for it (task-list-width D4);
   // the side panel, which the user opened and closes, keeps its empty pane from 64 rem.
@@ -84,7 +93,7 @@ export function PanelHost({ user }: { user?: Pick<User, 'id'> }) {
   // is about to leave: the pane stays until a task replaces it in one step, so the slot
   // never disappears for a frame (GitHub issue 442).
   if (!shownTask || habit) return emptyPane
-  return (
+  const detail = (
     <TaskDetail
       // Remount per task so pickers and drafts never show the previous task's data.
       key={shownTask.id}
@@ -99,8 +108,11 @@ export function PanelHost({ user }: { user?: Pick<User, 'id'> }) {
       onOpen={openTaskPanel}
       onToggleComplete={handlers.toggleComplete}
       entering={shownTask.id === enteredFor}
+      variant={inDialog ? 'dialog' : 'panel'}
     />
   )
+  if (inDialog) return <Suspense fallback={null}><TaskDialog onClose={closePanel}>{detail}</TaskDialog></Suspense>
+  return detail
 }
 
 /** The slot's frame while a split page has no task docked: where the docked task will stand. */

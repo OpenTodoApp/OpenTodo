@@ -43,7 +43,7 @@ func (s *Service) QueueRuleFired(ctx context.Context, userID, webhookID string, 
 	}
 	now := s.nowMs()
 	id := ids.New()
-	body, err := BuildPayload(id, webhookID, EventRuleFired, now, opsync.RuleDevicePrefix+rule.ID, "task", task, changes)
+	body, err := BuildPayload(id, webhookID, EventRuleFired, now, opsync.RuleDevicePrefix+rule.ID, nil, "task", task, changes)
 	if err != nil {
 		return err
 	}
@@ -110,7 +110,7 @@ func (s *Service) QueueRoutine(ctx context.Context, userID, webhookID string, ru
 	}
 	now := s.nowMs()
 	id := ids.New()
-	body, err := BuildPayload(id, webhookID, EventRuleFired, now, opsync.RuleDevicePrefix+rule.ID, kind, task, nil)
+	body, err := BuildPayload(id, webhookID, EventRuleFired, now, opsync.RuleDevicePrefix+rule.ID, nil, kind, task, nil)
 	if err != nil {
 		return err
 	}
