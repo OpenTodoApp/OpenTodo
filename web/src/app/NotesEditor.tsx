@@ -71,6 +71,12 @@ const SAVE_MS = 400
 const NO_TARGETS: ReturnType<typeof useMentionTargets> = []
 const LOCAL = 'local'
 const REMOTE = 'remote'
+/**
+ * The size of a note not measured yet: measuring encodes the document and renders its
+ * Markdown, which opening a note did twice before it could paint (note-references, issue
+ * #2326); the input cap measures it on the first keystroke instead.
+ */
+const UNKNOWN = -1
 
 /**
  * How full the note is, scaled to MAX_DOC_CHARS (the unit the editor's input cap
@@ -407,7 +413,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     const hooks: EditorHooks = {
       askLink: (current) => envRef.current.askLink(current),
       onEscape: () => { view.current?.dom.blur(); onEscapeRef.current?.() },
-      size: () => size.current,
+      size: () => Math.max(0, size.current === UNKNOWN && ydoc.current && view.current ? (size.current = usage(ydoc.current, view.current.state.doc)) : size.current),
       placeholder: readOnly ? '' : t('Add notes…'),
       suggest: chrome.bridge,
       notify: (m) => envRef.current.notify(m),
@@ -472,7 +478,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     views.set(v.dom, v)
     setMounted((n) => n + 1)
     outlineRef.current.onState(v.state)
-    size.current = usage(doc, v.state.doc)
+    size.current = UNKNOWN
     if (autoFocus !== false && !readOnly) focusAt(v, autoFocus)
     const unwatch = onLeave(() => flush.current('now'))
     return () => {
@@ -516,7 +522,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     const tr = applyBody(v.state, activeBody(d))
     if (tr) v.dispatch(tr)
     sourceRef.current.afterRemote()
-    size.current = usage(d, v.state.doc)
+    size.current = UNKNOWN
   }, [task.notes_doc, unreadable, sourceRef])
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />

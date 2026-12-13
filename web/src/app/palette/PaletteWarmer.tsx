@@ -18,34 +18,7 @@ import { buildEntries, makeTaskEntry } from './index'
 import { inboxParents } from '../../lib/inbox'
 import { paletteNoteEntries, sharedNoteIndex } from './notesSection'
 import { elsewhereOf, prepareEntry } from './usePaletteEntities'
-
-/** Work in one idle moment, in ms: a key pressed meanwhile waits at most about this long. */
-const SLICE_MS = 4
-
-const idle = (fn: (deadline?: IdleDeadline) => void): (() => void) => {
-  if (typeof requestIdleCallback === 'function') {
-    const h = requestIdleCallback(fn)
-    return () => cancelIdleCallback(h)
-  }
-  const h = setTimeout(fn, 50)
-  return () => clearTimeout(h)
-}
-
-/** Runs `step` in idle moments, a slice at a time, until it returns false; then `done`. */
-function inIdleSlices(step: () => boolean, done: () => void): () => void {
-  let cancel = () => {}
-  let stopped = false
-  const run = (deadline?: IdleDeadline) => {
-    const end = performance.now() + SLICE_MS
-    let more = true
-    while (more && !stopped && performance.now() < end && (!deadline || deadline.timeRemaining() > 1)) more = step()
-    if (stopped) return
-    if (more) cancel = idle(run)
-    else done()
-  }
-  cancel = idle(run)
-  return () => { stopped = true; cancel() }
-}
+import { inIdleSlices } from '../../lib/idleSlices'
 
 interface Reading {
   user: User | null; today: string; tasks: readonly Task[]; projects: readonly Project[]; everyProject: readonly Project[]
