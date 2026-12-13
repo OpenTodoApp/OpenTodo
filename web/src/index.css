@@ -2467,3 +2467,114 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
     mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
   }
 }
+
+/* Native iOS shell draws its own content behind the status bar; hiding the Safari PWA strip lets .phone-glow bleed smoothly to the top edge. */
+:root[data-native-shell="ios"] [data-status-bar-backdrop] {
+  display: none;
+}
+:root[data-native-shell="ios"]:not([data-vertical-bar]) [data-testid="demo-banner"] {
+  padding-top: var(--safe-top);
+}
+
+/* iPhone Duo vertical rail (set by the iOS shell on the compact outer display): bleed backgrounds edge-to-edge while keeping content inside horizontal safe areas and docking the tab bar + add button inside the rail. */
+:root[data-vertical-bar] {
+  --add-room: var(--safe-bottom);
+}
+:root[data-vertical-bar] [data-testid="demo-banner"] {
+  padding-inline-start: max(0.75rem, var(--safe-start));
+  padding-inline-end: max(0.25rem, var(--safe-end));
+}
+:root[data-vertical-bar] [data-app-shell] {
+  padding-inline: 0;
+}
+:root[data-vertical-bar] [data-phone-bar] {
+  padding-inline-start: max(0.75rem, var(--safe-start));
+  padding-inline-end: max(0.75rem, var(--safe-end));
+}
+:root[data-vertical-bar] [data-phone-header] {
+  padding-inline-start: max(0.5rem, var(--safe-start));
+  padding-inline-end: max(0.5rem, var(--safe-end));
+}
+:root[data-vertical-bar] [data-phone-list-body] {
+  padding-inline-start: max(1rem, var(--safe-start));
+  padding-inline-end: max(1rem, var(--safe-end));
+}
+:root[data-vertical-bar] [data-phone-list-body] [data-phone-header] {
+  margin-inline-start: calc(-1 * max(1rem, var(--safe-start)));
+  margin-inline-end: calc(-1 * max(1rem, var(--safe-end)));
+}
+:root[data-vertical-bar] #content > :not([data-phone-screen="list"]) {
+  padding-inline-start: var(--safe-start);
+  padding-inline-end: var(--safe-end);
+}
+:root[data-vertical-bar] [data-tab-fade] {
+  display: none;
+}
+:root[data-vertical-bar] [data-tab-bar] {
+  flex-direction: column;
+  width: 3.5rem;
+  padding: 0.25rem;
+  gap: 0.25rem;
+  top: calc(var(--vertical-bar-top, 0px) + 0.5rem);
+  bottom: auto;
+  inset-inline: auto;
+}
+:root[data-vertical-bar="trailing"] [data-tab-bar] {
+  inset-inline-end: calc((var(--safe-end) - 3.5rem) / 2);
+  inset-inline-start: auto;
+}
+:root[data-vertical-bar="leading"] [data-tab-bar] {
+  inset-inline-start: calc((var(--safe-start) - 3.5rem) / 2);
+  inset-inline-end: auto;
+}
+:root[data-vertical-bar] [data-tab-bar] [data-tab] {
+  width: 3rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+}
+:root[data-vertical-bar] [data-tab-bar] [data-tab-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+:root[data-vertical-bar] [data-add-button] {
+  width: 3.25rem;
+  height: 3.25rem;
+  bottom: calc(var(--vertical-bar-bottom, 0px) + 0.75rem) !important;
+  inset-inline: auto;
+}
+:root[data-vertical-bar="trailing"] [data-add-button] {
+  inset-inline-end: calc((var(--safe-end) - 3.25rem) / 2);
+  inset-inline-start: auto;
+}
+:root[data-vertical-bar="leading"] [data-add-button] {
+  inset-inline-start: calc((var(--safe-start) - 3.25rem) / 2);
+  inset-inline-end: auto;
+}
+:root[data-vertical-bar] [data-add-button][data-away] {
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+/* Wide compact viewports without a vertical rail (e.g. Duo unfolded inner portrait): cap floating bottom bar width cleanly centered. */
+@media (min-width: 520px) and (max-width: 767.98px) {
+  :root:not([data-vertical-bar]) [data-tab-bar][data-with-add] {
+    inset-inline-start: max(calc(0.75rem + var(--safe-start)), calc(50% - 16.25rem));
+    inset-inline-end: max(calc(5.25rem + var(--safe-end)), calc(50% - 11.75rem));
+  }
+  :root:not([data-vertical-bar]) [data-tab-bar]:not([data-with-add]) {
+    inset-inline-start: max(calc(0.75rem + var(--safe-start)), calc(50% - 14rem));
+    inset-inline-end: max(calc(0.75rem + var(--safe-end)), calc(50% - 14rem));
+  }
+  :root:not([data-vertical-bar]) [data-add-button] {
+    inset-inline-end: max(calc(0.75rem + var(--safe-end)), calc(50% - 16.25rem));
+  }
+}

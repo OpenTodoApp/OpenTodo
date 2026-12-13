@@ -40,11 +40,16 @@ function useTabBarRoom(bar: { current: HTMLElement | null }): void {
     const root = document.documentElement.style
     // From the bar's top to the screen's bottom: the bar floats, so its own height leaves out the gap under it.
     // A bar that is not drawn (hidden from 48 rem up) takes no room: its box is empty, and its top of 0 would read as the whole screen.
-    const publish = () => { const r = el.getBoundingClientRect(); root.setProperty('--tab-bar-h', r.height ? `${Math.max(0, innerHeight - r.top)}px` : '0px') }
+    // When docked in the iPhone Duo vertical rail, no bottom room is reserved.
+    const publish = () => {
+      if (document.documentElement.dataset.verticalBar) { root.setProperty('--tab-bar-h', '0px'); return }
+      const r = el.getBoundingClientRect(); root.setProperty('--tab-bar-h', r.height ? `${Math.max(0, innerHeight - r.top)}px` : '0px')
+    }
     publish()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(publish) : null
     observer?.observe(el, { box: 'border-box' })
-    return () => { observer?.disconnect(); root.removeProperty('--tab-bar-h') }
+    window.addEventListener('opentodo:vertical-bar', publish)
+    return () => { observer?.disconnect(); window.removeEventListener('opentodo:vertical-bar', publish); root.removeProperty('--tab-bar-h') }
   }, [bar])
 }
 
@@ -120,7 +125,7 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
     {/* The content fades into the page under the bar, so a row's text does not show through it (phone-calm D8). */}
     <div aria-hidden data-tab-fade className="pointer-events-none fixed inset-x-0 bottom-0 z-panel h-[calc(var(--tab-bar-h,5rem)+1.5rem)] bg-linear-to-t from-canvas via-canvas/80 to-transparent md:hidden" />
     <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar data-minimised={minimised || undefined}
-      className={tabBarFrame(withAdd && !minimised)}>
+      data-with-add={(withAdd && !minimised) || undefined} className={tabBarFrame(withAdd && !minimised)}>
       {tabs.map((item) => {
         const active = !!item.route && route.view === item.route.view
         const onClick = () => { if (hold.held.current) { hold.held.current = false; return } tapTab(item.id) }
