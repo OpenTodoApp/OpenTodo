@@ -13,7 +13,7 @@ order: 153
 
 On a phone OpenTodo shows screens designed for a phone, in the apps and in the browser alike. They cover every **task list** (the Inbox, Today, Upcoming, Anytime, Someday, Assigned to me, Completed, a label, a location and a project as a list) and the **task page**. Every other screen keeps its content and gets the same bar, title and task rows.
 
-There is nothing to turn on: every screen narrower than 768 px shows them, and a wider one the screens of a computer.
+Every screen narrower than 768 px shows them, and a wider one the screens of a computer.
 
 ## The task lists
 
@@ -25,7 +25,7 @@ Every list shows the same tasks, groups and order as on a computer.
 - **Selecting.** **Select tasks** turns the circles into tick boxes. The bar at the bottom acts on the ticked tasks; **Close** ends the selection.
 - **Adding.** The add button adds to the list on screen; a list has no add field of its own. A task's menu has **Add task below** and **Add subtask**.
 - **Each list's own parts** stay, such as Today's briefing and the Inbox's **Process**.
-- **At a glance.** Today opens with cards for what is up next, done and late; Upcoming with the next seven days. Tap one to go there; **Reschedule** moves every late task at once.
+- **At a glance.** Today opens with cards for what is up next, done and late, Upcoming with the next seven days. Tap one to go there; **Reschedule** moves all late tasks. **Display options** › **Cards** hides Today's here.
 - **Shortcuts.** Drag a task onto a day of Upcoming's week. Hold **Today** in the tab bar for the day's next task, **Inbox** to add one.
 
 ## The task page
@@ -34,7 +34,7 @@ Every list shows the same tasks, groups and order as on a computer.
 - What the task has is a list of rows: its date, project, priority, labels and so on. Tap a row to change it.
 - What the task does not have yet is a row of small buttons under them: **Deadline**, **Reminder**, **Repeat**, the rest, and **Attach**.
 - Subtasks, custom fields, attachments, comments, activity, time and history follow.
-- The bar has **Back** with the name of the list you came from and the task's menu, which starts with the next and previous task.
+- The bar has **Back** to the list you came from and the task's menu: the next and previous task, or **Arrows in the bar**.
 
 ### Choosing a date
 

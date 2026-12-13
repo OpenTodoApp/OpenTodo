@@ -107,7 +107,7 @@ func (s *Server) handleQuickAddParse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.parseLimiter.allow(u.ID) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many parse requests, try again in a minute")
+		refuseLimited(w, s.parseLimiter, u.ID, "too many parse requests, try again in a minute")
 		return
 	}
 	acct, err := s.parseAccount(r.Context(), u.ID, r.Header.Get("Accept-Language"))

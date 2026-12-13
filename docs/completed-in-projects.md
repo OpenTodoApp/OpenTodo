@@ -21,6 +21,7 @@ The project's completed tasks now stay at the end of the list in a **Completed**
 
 - The group starts closed and its heading shows how many tasks it holds. Click the heading to open or close it; the app remembers which on this device.
 - The most recently completed task comes first.
+- A completed subtask is listed under its completed parent, as in the open list; one whose parent is still open names its parent.
 - Complete a task and it moves into the group. Untick a task in the group and it goes back among the open tasks, in its section.
 
 A section whose tasks are all done no longer offers its own "n completed" while the Completed group is on, because the group already holds those tasks.

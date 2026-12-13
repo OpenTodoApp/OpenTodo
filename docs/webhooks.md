@@ -56,6 +56,7 @@ Every delivery is a `POST` with a JSON body:
   "webhook_id": "0b9a2e4c-…",
   "source": "device",
   "device": "e4656b83-…",
+  "actor": {"id": "3f2a…", "name": "Alice"},
   "data": {
     "task": {
       "id": "…", "title": "Water plants", "description": "", "project_id": null, "parent_id": null,
@@ -78,6 +79,7 @@ Every delivery is a `POST` with a JSON body:
 | `webhook_id` | the webhook that matched, also in `X-OpenTodo-Webhook` |
 | `source` | `device` (a syncing app), `server` (REST API / CLI), `import`, `caldav` or `rule` (an [automation rule](automations.md)). Lets a receiver ignore changes it caused itself |
 | `device` | the device id when `source` is `device` |
+| `actor` | who made the change: `{id, name}`, their account id and name (their email without a name). `null` for a change a [routine](automations.md) made and for `note.created` and `note.updated`, which can gather several people's edits. An import names the person who ran it. `ping` has none |
 | `data.task` / `data.project` / `data.comment` | the entity's current state with the same fields as the [REST API](api.md#task-fields), except the opaque note document `notes_doc` (the note's text is `description`). A comment event carries both `data.comment` and `data.task`, the task as it is now. `ping` carries `data: {}` |
 | `changes` | the fields that changed in this batch with their previous (`from`) and new (`to`) values; `from` is `null` when the field had no value before. `notes_doc` is never listed, and a change that only touched it (a merged note republished with the same text) sends no event |
 
@@ -118,6 +120,7 @@ An import can write tens of thousands of tasks; one delivery per task would floo
   "time": 1760060001000,
   "webhook_id": "…",
   "source": "import",
+  "actor": {"id": "…", "name": "Alice"},
   "data": {
     "import": {
       "id": "<import job id>",

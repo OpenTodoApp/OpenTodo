@@ -750,6 +750,7 @@
   "Arrange": "Disponi",
   "Arrange panels": "Disponi i pannelli",
   "Arrived after a newer change and was never applied": "Arrivata dopo una modifica più recente e mai applicata",
+  "Arrows in the bar": "Frecce nella barra",
   "Arrows move by day and week, Page Up and Page Down by month.": "Le frecce si spostano di giorno e settimana, Pag su e Pag giù di mese.",
   "As a page": "Come pagina",
   "As in the export": "Come nell’esportazione",
@@ -2589,6 +2590,7 @@
   "Semibold|weight": "Semigrassetto",
   "Bold|weight": "Grassetto",
   "How heavy task titles are: 400, 500, 600 or 700.": "Il peso dei titoli delle attività: 400, 500, 600 o 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Quanto il colore di un progetto o di una sezione tinge la sua intestazione, in percentuale: da 5 a 50.",
   "Listed on the All projects page, where each can be restored.": "Elencati nella pagina Tutti i progetti, dove ognuno può essere ripristinato.",
   "Listening": "In ascolto",
   "Listening {time}": "In ascolto {time}",
@@ -4900,7 +4902,7 @@
   "The quick brown fox jumps over the lazy dog": "Quel vituperabile xenofobo zelante assaggia il whisky ed esclama alleluja",
   "The reminder offset must be whole minutes.": "Lo scostamento del promemoria deve essere in minuti interi.",
   "The request was rejected because it came from another site.": "La richiesta è stata rifiutata perché proveniva da un altro sito.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Le altre aspettano un posto ed entrano, in ordine di arrivo, quando ne completi una.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Le altre aspettano un posto ed entrano per priorità quando ne completi una.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Il ripristino di <span>{archive}</span> il {instant} non è riuscito e il server ha mantenuto i dati precedenti. {error}",
   "The routine changed while this run waited. Nothing was written.": "La routine è cambiata mentre questa esecuzione era in attesa. Non è stato scritto nulla.",
   "The routine could not run.": "La routine non è stata eseguita.",
@@ -8168,5 +8170,8 @@
   "Your server switch “AI may change tasks” is off.": "Il tuo interruttore del server “L’IA può modificare le attività” è disattivato.",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, one {Ogni mese} other {Ogni # mesi}} {ordinal, select, first {il primo} second {il secondo} third {il terzo} fourth {il quarto} other {l’ultimo}} giorno feriale",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Ogni mese} other {Ogni # mesi}} {wd, select, mon {{ordinal, select, first {il primo} second {il secondo} third {il terzo} fourth {il quarto} other {l’ultimo}}} tue {{ordinal, select, first {il primo} second {il secondo} third {il terzo} fourth {il quarto} other {l’ultimo}}} wed {{ordinal, select, first {il primo} second {il secondo} third {il terzo} fourth {il quarto} other {l’ultimo}}} thu {{ordinal, select, first {il primo} second {il secondo} third {il terzo} fourth {il quarto} other {l’ultimo}}} fri {{ordinal, select, first {il primo} second {il secondo} third {il terzo} fourth {il quarto} other {l’ultimo}}} sat {{ordinal, select, first {il primo} second {il secondo} third {il terzo} fourth {il quarto} other {l’ultimo}}} other {{ordinal, select, first {la prima} second {la seconda} third {la terza} fourth {la quarta} other {l’ultima}}}} {wd, select, mon {lunedì} tue {martedì} wed {mercoledì} thu {giovedì} fri {venerdì} sat {sabato} other {domenica}}",
+  "Time grid": "Griglia oraria",
+  "Previous days": "Giorni precedenti",
+  "Next days": "Giorni successivi",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "I link {scheme}: si aprono quando {scheme} è in Impostazioni → Integrazioni → Link ad altre app."
 }
