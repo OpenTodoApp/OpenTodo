@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"maps"
 	"slices"
 	"testing"
 )
@@ -20,9 +21,7 @@ func TestViewTasks(t *testing.T) {
 	label := create("/api/v1/labels", map[string]any{"name": "errands"})
 	errand := func(title string, extra map[string]any) string {
 		body := map[string]any{"title": title, "project_id": home, "labels": []any{label}}
-		for k, v := range extra {
-			body[k] = v
-		}
+		maps.Copy(body, extra)
 		return create("/api/v1/tasks", body)
 	}
 	paint := errand("Paint", map[string]any{"priority": 1, "due": map[string]any{"date": "2026-11-20"}})
