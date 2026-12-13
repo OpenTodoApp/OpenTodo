@@ -181,6 +181,10 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 	type callAcc struct {
 		id, name string
 		args     strings.Builder
+		// extra is the call's extra_content, echoed back unchanged: Gemini 3
+		// and later put the thought signature there and refuse the next
+		// round with 400 INVALID_ARGUMENT without it (issue #2921).
+		extra json.RawMessage
 	}
 	var calls []*callAcc
 	var text strings.Builder
@@ -206,9 +210,10 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 					// content parts; read it as raw JSON and split below.
 					Content   json.RawMessage `json:"content"`
 					ToolCalls []struct {
-						Index    *int   `json:"index"`
-						ID       string `json:"id"`
-						Function struct {
+						Index        *int            `json:"index"`
+						ID           string          `json:"id"`
+						ExtraContent json.RawMessage `json:"extra_content"`
+						Function     struct {
 							Name      string `json:"name"`
 							Arguments string `json:"arguments"`
 						} `json:"function"`
@@ -257,6 +262,9 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 					calls[i].name = tc.Function.Name
 				}
 				calls[i].args.WriteString(tc.Function.Arguments)
+				if len(tc.ExtraContent) > 0 && string(tc.ExtraContent) != "null" {
+					calls[i].extra = tc.ExtraContent
+				}
 			}
 			if ch.FinishReason != nil && *ch.FinishReason != "" {
 				finish = *ch.FinishReason
@@ -303,7 +311,11 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 				args = "{}"
 			}
 			r.ToolCalls = append(r.ToolCalls, ToolCall{ID: cl.id, Name: cl.name, Args: json.RawMessage(args)})
-			tcs = append(tcs, map[string]any{"id": cl.id, "type": "function", "function": map[string]any{"name": cl.name, "arguments": args}})
+			tc := map[string]any{"id": cl.id, "type": "function", "function": map[string]any{"name": cl.name, "arguments": args}}
+			if cl.extra != nil {
+				tc["extra_content"] = cl.extra
+			}
+			tcs = append(tcs, tc)
 		}
 		msg := map[string]any{"role": "assistant", "tool_calls": tcs}
 		if text.Len() > 0 {
