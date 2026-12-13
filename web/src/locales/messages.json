@@ -11895,6 +11895,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -15022,9 +15023,6 @@
   ],
   "Raised surface": [
     "web/src/app/themes/tokenNames.ts"
-  ],
-  "Ramble into tasks": [
-    "web/src/app/palette/registry.ts"
   ],
   "Range": [
     "web/src/app/CalendarView.tsx",
@@ -18617,6 +18615,9 @@
   ],
   "Takes turns:": [
     "web/src/app/task-detail/RotationLine.tsx"
+  ],
+  "Talk it into tasks": [
+    "web/src/app/palette/registry.ts"
   ],
   "Tap a time to plan {title}": [
     "web/src/app/calendar/tapPlace.tsx"
