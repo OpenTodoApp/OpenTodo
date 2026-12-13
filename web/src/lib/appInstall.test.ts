@@ -211,6 +211,30 @@ describe('updates while reporting (refusal off)', () => {
     }
   })
 
+  // GitHub issue 2836: behind Cloudflare Tunnel a restarting server answers 502 or 530.
+  it('treats a gateway error as a network failure and records nothing', async () => {
+    const { srv, e } = await installed()
+    const held = e.record()
+    const fetch = srv.fetch
+    for (const status of [502, 530, 429]) {
+      e.fetch = async (p) => (p === '/app-manifest.json' ? new Response('<html>Bad gateway</html>', { status }) : fetch(p))
+      await expect(checkForUpdate(e)).rejects.toThrow()
+      expect(e.record()).toEqual(held)
+    }
+  })
+
+  it('clears a stale "couldn\'t be read" once the installed list reads again', async () => {
+    const { srv, e } = await installed()
+    const list = srv.list
+    srv.list = '<html>not the list</html>'
+    expect(await checkForUpdate(e)).toEqual({ kind: 'unchanged' })
+    expect(e.record().lastCheck).toMatchObject({ passed: false, cause: 'no-list' })
+    srv.list = list
+    expect(await checkForUpdate(e)).toEqual({ kind: 'unchanged' })
+    expect(e.record().lastCheck).toMatchObject({ passed: true, version: '1.3.0' })
+    expect(e.record().lastCheck?.cause).toBeUndefined()
+  })
+
   it('installs a valid update, keeps the previous set and reuses unchanged files', async () => {
     const { srv, e } = await installed()
     await srv.serve(v2)

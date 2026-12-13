@@ -45,7 +45,7 @@ The service worker (`web/src/sw.ts`, `web/src/lib/appInstall.ts`) checks when a 
 3. The version is newer than the newest one the device verified.
 4. Every `install` file downloads with the listed size and hash.
 
-Files go into a staging cache, and one write of the trust record switches to the new set. A network failure leaves the current set in place and records nothing. Lazy files are checked when first loaded. The previous set stays for open tabs. Scripts, workers and stylesheets are never loaded from the server's own addresses (`/api/` and the other data paths), and the worker writes the page's Content-Security-Policy from the signed build, taking only the assistant's `connect-src` origins from the server.
+Files go into a staging cache, and one write of the trust record switches to the new set. A network failure, or a proxy's answer that the server can't be reached (a 5xx such as Cloudflare's 502 or 530, a 408 or 429), leaves the current set in place and records nothing. Lazy files are checked when first loaded. The previous set stays for open tabs. Scripts, workers and stylesheets are never loaded from the server's own addresses (`/api/` and the other data paths), and the worker writes the page's Content-Security-Policy from the signed build, taking only the assistant's `connect-src` origins from the server.
 
 **Trust on first use.** The first install decides the mode: a list signed by a key built into the worker gives **signed** mode; an unsigned one gives **self-built** (or **preview** for the image built from `main`). Self-built moves to signed when a signed list arrives; signed never moves back. The trust record lives in its own IndexedDB database, `opentodo-app`, so signing out and the revoked-device wipe keep it.
 
