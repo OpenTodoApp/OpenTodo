@@ -2605,6 +2605,7 @@
   "Semibold|weight": "Halfvet",
   "Bold|weight": "Vet",
   "How heavy task titles are: 400, 500, 600 or 700.": "Hoe zwaar taaktitels zijn: 400, 500, 600 of 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Hoe sterk de kleur van een project of sectie de kop kleurt, in procent: 5 tot 50.",
   "Listed on the All projects page, where each can be restored.": "Opgenomen op de pagina Alle projecten, waar je elk project kunt herstellen.",
   "Listening": "Luisteren",
   "Listening {time}": "Luisteren {time}",

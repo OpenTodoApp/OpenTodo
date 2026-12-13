@@ -2713,6 +2713,7 @@
   "Semibold|weight": "Yarı kalın",
   "Bold|weight": "Kalın",
   "How heavy task titles are: 400, 500, 600 or 700.": "Görev başlıklarının kalınlığı: 400, 500, 600 veya 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Proje veya bölüm renginin başlığını ne kadar renklendirdiği, yüzde olarak: 5 ile 50 arası.",
   "Listed on the All projects page, where each can be restored.": "Tüm projeler sayfasında listelenir; her biri oradan geri yüklenebilir.",
   "Listening": "Dinleniyor",
   "Listening {time}": "Dinleniyor {time}",

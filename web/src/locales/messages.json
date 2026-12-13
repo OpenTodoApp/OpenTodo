@@ -8430,6 +8430,9 @@
   "How many tasks Today holds, and what you got done. On all your devices.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": [
+    "web/src/app/themes/templateText.ts"
+  ],
   "How much of the Open Loops method the app shows. Synced; never changes a task.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -11891,6 +11894,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",

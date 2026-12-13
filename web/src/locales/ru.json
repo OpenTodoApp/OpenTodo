@@ -2709,6 +2709,7 @@
   "Semibold|weight": "Полужир.",
   "Bold|weight": "Жирный",
   "How heavy task titles are: 400, 500, 600 or 700.": "Насыщенность названий задач: 400, 500, 600 или 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Насколько цвет проекта или раздела окрашивает его заголовок, в процентах: от 5 до 50.",
   "Listed on the All projects page, where each can be restored.": "Показаны на странице «Все проекты», где каждый можно восстановить.",
   "Listening": "Слушаю",
   "Listening {time}": "Слушаю {time}",

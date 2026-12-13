@@ -2586,6 +2586,7 @@
   "Semibold|weight": "Seminegrito",
   "Bold|weight": "Negrito",
   "How heavy task titles are: 400, 500, 600 or 700.": "O peso dos títulos das tarefas: 400, 500, 600 ou 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Quanto a cor de um projeto ou secção tinge o seu cabeçalho, em percentagem: de 5 a 50.",
   "Listed on the All projects page, where each can be restored.": "Listados na página Todos os projetos, onde cada um pode ser restaurado.",
   "Listening": "Ouvindo",
   "Listening {time}": "Ouvindo {time}",

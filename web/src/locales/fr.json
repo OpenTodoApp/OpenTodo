@@ -2588,6 +2588,7 @@
   "Semibold|weight": "Demi-gras",
   "Bold|weight": "Gras",
   "How heavy task titles are: 400, 500, 600 or 700.": "La graisse des titres de tâches : 400, 500, 600 ou 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "La part de la couleur d'un projet ou d'une section dans son en-tête, en pourcentage : de 5 à 50.",
   "Listed on the All projects page, where each can be restored.": "Listés sur la page Tous les projets, où chacun peut être restauré.",
   "Listening": "Écoute en cours",
   "Listening {time}": "Écoute en cours {time}",

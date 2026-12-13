@@ -2582,6 +2582,7 @@
   "Semibold|weight": "セミボールド",
   "Bold|weight": "太字",
   "How heavy task titles are: 400, 500, 600 or 700.": "タスクのタイトルの太さ：400、500、600、700。",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "プロジェクトやセクションの色で見出しを染める強さ（パーセント）：5〜50。",
   "Listed on the All projects page, where each can be restored.": "「すべてのプロジェクト」ページに一覧表示され、それぞれ復元できます。",
   "Listening": "聞き取り中",
   "Listening {time}": "聞き取り中 {time}",
