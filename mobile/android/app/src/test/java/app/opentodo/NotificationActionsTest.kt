@@ -11,6 +11,16 @@ import java.time.ZonedDateTime
 
 /** Unit tests for configurable reminder notification actions (android-notification-actions). */
 class NotificationActionsTest {
+    @Test fun suggestionsCollapseTomorrowOnSundayAndSkipTheCurrentMonday() {
+        val sunday = LocalDateTime.parse("2026-03-29T00:00").toLocalDate()
+        assertEquals(
+            listOf(sunday.atTime(18, 0), sunday.plusDays(1).atTime(9, 0), sunday.plusDays(6).atTime(9, 0)),
+            NotificationActions.suggestedTimes(sunday),
+        )
+        val monday = sunday.plusDays(1)
+        assertEquals(monday.plusWeeks(1).atTime(9, 0), NotificationActions.suggestedTimes(monday).last())
+    }
+
     @Test fun parsesSerializesCapsAndDefaultsCleanly() {
         assertEquals(NotificationActions.DEFAULTS, NotificationActions.parse(null))
         assertEquals(NotificationActions.DEFAULTS, NotificationActions.parse("bad"))

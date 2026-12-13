@@ -3,7 +3,10 @@ package app.opentodo
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -91,6 +94,13 @@ object NotificationActions {
         }
         return next
     }
+
+    fun suggestedTimes(today: LocalDate): List<LocalDateTime> = listOf(
+        today.atTime(18, 0),
+        today.plusDays(1).atTime(9, 0),
+        today.with(TemporalAdjusters.next(DayOfWeek.SATURDAY)).atTime(9, 0),
+        today.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atTime(9, 0),
+    ).distinct().sorted()
 
     /** Reject skipped wall times. On a repeated hour choose the first instant still ahead. */
     fun pickedTarget(local: LocalDateTime, zone: ZoneId, now: Long, fireAt: Long): Long? =

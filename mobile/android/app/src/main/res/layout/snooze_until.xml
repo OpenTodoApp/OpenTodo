@@ -7,6 +7,12 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/snooze_suggestions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp" />
         <DatePicker
             android:id="@+id/snooze_date"
             android:layout_width="wrap_content"

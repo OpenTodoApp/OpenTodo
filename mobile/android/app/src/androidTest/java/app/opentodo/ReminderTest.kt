@@ -185,10 +185,20 @@ class ReminderTest {
 
         ActivityScenario.launch(NotificationActionsActivity::class.java)
         waitForNotification("pick").notification.actions[2].actionIntent.send()
+        onView(withId(R.id.snooze_suggestions)).inRoot(isDialog()).check { view, error ->
+            if (error != null) throw error
+            val buttons = view as android.widget.LinearLayout
+            val tomorrow = context.getString(R.string.widget_tomorrow)
+            val button = (0 until buttons.childCount).map { buttons.getChildAt(it) as android.widget.Button }
+                .single { it.text.startsWith(tomorrow) }
+            assertTrue(button.performClick())
+        }
+        assertTrue(Notifier.isActive(context, r.id, later.fireAt))
         pressDialogButton(android.R.id.button1)
         waitUntil("confirmed snooze") { shown("pick") == null }
         val target = Scheduler.find(context, r.id)!!.fireAt
-        assertTrue(target > System.currentTimeMillis() && target < r.fireAt)
+        val expected = java.time.LocalDate.now().plusDays(1).atTime(9, 0)
+        assertEquals(expected.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), target)
         // WorkManager may also deliver a previous run's retry to this test server.
         val firing = "/?reminder=pick&action=snooze&at=${later.fireAt}"
         assertEquals("$firing&until=$target", server.waitForPath(firing, timeoutMs = 60_000))

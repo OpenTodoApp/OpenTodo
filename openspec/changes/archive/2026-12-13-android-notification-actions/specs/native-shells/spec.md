@@ -31,3 +31,8 @@ A custom snooze SHALL preserve its absolute target across an offline delay and s
 #### Scenario: No valid choice
 - **WHEN** the picker is cancelled, the time is invalid or the notification has been replaced or withdrawn
 - **THEN** no reminder is rescheduled and no newer notification is dismissed
+
+#### Scenario: Prefill the picker from a suggested time
+- **WHEN** a person opens Snooze until…
+- **THEN** Android SHALL offer today at 18:00 while still ahead, tomorrow at 09:00, the coming Saturday and Monday at 09:00 in local time, omitting duplicate or invalid times
+- **AND** choosing a suggestion SHALL fill the editable date and time without scheduling until confirmation
