@@ -5,4 +5,4 @@
 
 ## 2. Docs
 
-- [x] 2.1 `docs/recurring-and-reminders.md` (`make docs`, `make docs-check`)
+- [x] 2.1 `docs/repeat-rules.md` (`make docs`, `make docs-check`)
