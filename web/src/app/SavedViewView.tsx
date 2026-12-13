@@ -7,8 +7,8 @@ import { useDropSelect, useRevealSelected } from './task-list/useDropSelect'
 import { Button, EmptyState, ErrorText, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { parse } from '../lib/filter'
-import { GROUP_BY_OPTIONS, SORT_BY_OPTIONS, type View } from '../lib/types'
-import { displayOptions, runView, updateView, viewOptions, type ViewPatch } from '../lib/views'
+import { SORT_BY_OPTIONS, type View } from '../lib/types'
+import { displayOptions, runView, updateView, viewGroupOptions, viewOptions, type ViewPatch } from '../lib/views'
 import { DashboardView } from './DashboardView'
 import { ViewMark, ViewMenu } from './ViewsView'
 import { useListKeys, type KeyRow } from './useListKeys'
@@ -225,7 +225,8 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
   })
 
   // Group by, Order by and the direction from the keyboard (display-keys): the panel's write.
-  useDisplayKeys({ value: display, groupOptions: GROUP_BY_OPTIONS, sortOptions: SORT_BY_OPTIONS, sortFields: ctx.fields, set: (patch) => updateView(view.id, displayPatch(patch)) })
+  const groupOptions = viewGroupOptions(ctx.workspaces?.length ?? 0, opts.groupBy)
+  useDisplayKeys({ value: display, groupOptions, sortOptions: SORT_BY_OPTIONS, sortFields: ctx.fields, set: (patch) => updateView(view.id, displayPatch(patch)) })
 
   useRevealSelected(selected, wasDropped)
 
@@ -242,7 +243,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
             // Pin and Unpin are items of the view's menu: no button of their own (header-diet).
             menu={<ViewMenu view={view} print={display.layout !== 'board'} />} />
 
-          <ViewToolbar sortFields={ctx.fields} query={view.query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={display}
+          <ViewToolbar sortFields={ctx.fields} groupOptions={groupOptions} query={view.query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={display}
             onDisplay={(patch) => act(updateView(view.id, displayPatch(patch)))}
             colorBy={display.layout === 'board' ? { mode: boardColor.mode, onChange: boardColor.setMode } : undefined}
             onAdd={() => document.querySelector<HTMLButtonElement>('[data-filter-panel] [data-add-condition]')?.click()} />

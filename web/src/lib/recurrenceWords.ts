@@ -30,7 +30,10 @@ function patternWords(r: Rule): string {
         ? t('Every {n, plural, one {# week} other {# weeks}} on {weekday}', { n: r.interval, weekday })
         : t('Every week on {weekday}', { weekday })
     }
-    case 'monthDay': return t('Every month on day {day}', { day: r.monthDay })
+    case 'monthDay':
+      return r.monthDays.length === 1
+        ? t('Every month on day {day}', { day: r.monthDays[0] })
+        : t('Every month on days {days}', { days: formatList(r.monthDays.map(String)) })
     case 'lastDay': return t('Every month on the last day')
     case 'workday':
       return (r.interval ?? 0) > 1

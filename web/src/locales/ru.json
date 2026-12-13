@@ -1002,6 +1002,7 @@
   "Choose a label": "Выберите метку",
   "Choose a member": "Выберите участника",
   "Choose a model": "Выберите модель",
+  "Choose a moment that has passed.": "Выберите момент, который уже прошёл.",
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": "Выберите новый пароль для <strong>{email}</strong>. Вы выйдете на всех устройствах и сможете войти с новым паролем.",
   "Choose a passphrase you will enter once on each device. Long and memorable beats short and complex.": "Выберите парольную фразу, которую вы введёте по разу на каждом устройстве. Длинная и запоминающаяся лучше короткой и сложной.",
   "Choose a person": "Выберите человека",
@@ -1808,6 +1809,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Ассистенты всех участников снова могут видеть этот проект и, где разрешено, изменять его.",
   "Every month": "Каждый месяц",
   "Every month on day {day}": "Каждый месяц {day}-го числа",
+  "Every month on days {days}": "Каждый месяц {days} числа",
   "Every other colour follows from these, unless you set it under Advanced.": "Все остальные цвета выводятся из этих, если не задать их в разделе «Дополнительно».",
   "Every other colour. A line that starts with // shows the colour derived now;": "Все остальные цвета. Строка, начинающаяся с //, показывает цвет, выведенный сейчас;",
   "Every pair reaches AA": "Каждая пара соответствует AA",
@@ -6516,6 +6518,7 @@
   "comments": "комментарии",
   "completed": "выполнено",
   "completed the task": "выполнил(а) задачу",
+  "completed {when}": "выполнено {when}",
   "completed|version": "выполнена",
   "completes": "выполняет",
   "compressed": "сжатый",
@@ -8164,5 +8167,6 @@
   "Agents may forward tasks": "Агентам можно передавать задачи",
   "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен.",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, one {Каждый # месяц} few {Каждые # месяца} many {Каждые # месяцев} other {Каждые # месяца}} {ordinal, select, first {в первый} second {во второй} third {в третий} fourth {в четвёртый} other {в последний}} будний день",
-  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Каждый # месяц} few {Каждые # месяца} many {Каждые # месяцев} other {Каждые # месяца}} {wd, select, mon {{ordinal, select, first {в первый} second {во второй} third {в третий} fourth {в четвёртый} other {в последний}}} tue {{ordinal, select, first {в первый} second {во второй} third {в третий} fourth {в четвёртый} other {в последний}}} thu {{ordinal, select, first {в первый} second {во второй} third {в третий} fourth {в четвёртый} other {в последний}}} wed {{ordinal, select, first {в первую} second {во вторую} third {в третью} fourth {в четвёртую} other {в последнюю}}} fri {{ordinal, select, first {в первую} second {во вторую} third {в третью} fourth {в четвёртую} other {в последнюю}}} sat {{ordinal, select, first {в первую} second {во вторую} third {в третью} fourth {в четвёртую} other {в последнюю}}} other {{ordinal, select, first {в первое} second {во второе} third {в третье} fourth {в четвёртое} other {в последнее}}}} {wd, select, mon {понедельник} tue {вторник} wed {среду} thu {четверг} fri {пятницу} sat {субботу} other {воскресенье}}"
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Каждый # месяц} few {Каждые # месяца} many {Каждые # месяцев} other {Каждые # месяца}} {wd, select, mon {{ordinal, select, first {в первый} second {во второй} third {в третий} fourth {в четвёртый} other {в последний}}} tue {{ordinal, select, first {в первый} second {во второй} third {в третий} fourth {в четвёртый} other {в последний}}} thu {{ordinal, select, first {в первый} second {во второй} third {в третий} fourth {в четвёртый} other {в последний}}} wed {{ordinal, select, first {в первую} second {во вторую} third {в третью} fourth {в четвёртую} other {в последнюю}}} fri {{ordinal, select, first {в первую} second {во вторую} third {в третью} fourth {в четвёртую} other {в последнюю}}} sat {{ordinal, select, first {в первую} second {во вторую} third {в третью} fourth {в четвёртую} other {в последнюю}}} other {{ordinal, select, first {в первое} second {во второе} third {в третье} fourth {в четвёртое} other {в последнее}}}} {wd, select, mon {понедельник} tue {вторник} wed {среду} thu {четверг} fri {пятницу} sat {субботу} other {воскресенье}}",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Ссылки {scheme}: открываются, когда {scheme} есть в Настройки → Интеграции → Ссылки на другие приложения."
 }

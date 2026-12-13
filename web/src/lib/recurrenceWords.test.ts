@@ -22,6 +22,8 @@ describe('ruleWords (repeat-rule-words)', () => {
       ['every mon, wed, fri', 'Every week on Monday, Wednesday and Friday'],
       ['every 2 weeks on saturday', 'Every 2 weeks on Saturday'],
       ['every 15th', 'Every month on day 15'],
+      ['every 1st, 10th', 'Every month on days 1 and 10'],
+      ['every 1st, 15th, 30th for 6 times', 'Every month on days 1, 15 and 30, 6 times'],
       ['every last day', 'Every month on the last day'],
       ['every first weekday', 'Every month on the first weekday'],
       ['every last weekday', 'Every month on the last weekday'],

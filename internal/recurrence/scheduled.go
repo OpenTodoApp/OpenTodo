@@ -40,7 +40,12 @@ func (r Rule) Scheduled(dueDate, date string) bool {
 		n := r.interval
 		return ((floorDiv(weekStart(z)-weekStart(a), 7)%n)+n)%n == 0
 	case kMonthDay:
-		return d == min(r.monthDay, monthLen(y, m))
+		for _, day := range monthDayList(r.monthDays) {
+			if d == min(day, monthLen(y, m)) {
+				return true
+			}
+		}
+		return false
 	case kLastDay:
 		return d == monthLen(y, m)
 	case kWorkday:

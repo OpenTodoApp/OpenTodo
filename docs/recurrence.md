@@ -43,7 +43,7 @@ is stored as `every 2nd tuesday`.
 | month, N months | `every month`, `every 6 months` | Same day of month; a day the month does not have becomes its last day. |
 | year, N years | `every year`, `every 2 years` | Same date; 29 February becomes 28 February in common years. |
 | weekday names | `every monday`, `every mon, wed, fri`, `every tuesday and thursday` | Any set of weekdays, full names or three-letter abbreviations, separated by commas or "and". |
-| day of month | `every 1st`, `every 15th`, `every 31st` | That day of each month; in shorter months the last day. |
+| day of month | `every 1st`, `every 15th`, `every 31st`, `every 1st, 15th`, `every 10th and 25th` | That day of each month, or each of several days, separated by commas or "and" and stored in order (`every 1st, 15th`); in shorter months the last day, once when two of the days fall on it. A 1.0 device cannot read several days ([older devices](#rules-older-devices-read)). |
 | last day | `every last day` | The last day of each month. |
 | ordinal weekday of the month | `every first weekday`, `every 2nd weekday`, `every last weekday` | 1st/first to 4th/fourth or last Monday–Friday of each month. |
 | ordinal weekday | `every 2nd tuesday`, `every first monday`, `every last friday` | 1st/first to 4th/fourth or last of that weekday in each month. |
@@ -132,7 +132,8 @@ the due date keeps on Saturdays. On a task due on another day, with several
 weekdays, or without a due date, the rule keeps its weekdays, the only way to
 say it. A 1.0 device shows such a rule as text, and completing the task
 there ends the series ([stability](stability.md#what-may-change-within-1x)):
-update your devices.
+update your devices. The same goes for several days of the month
+(`every 1st, 15th`), which no 1.0 rule can say.
 
 ## Completing, skipping and editing
 

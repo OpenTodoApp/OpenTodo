@@ -1032,6 +1032,7 @@
   "Choose a label": "Elige una etiqueta",
   "Choose a member": "Elige un miembro",
   "Choose a model": "Elegir un modelo",
+  "Choose a moment that has passed.": "Elige un momento que ya haya pasado.",
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": "Elige una contraseña nueva para <strong>{email}</strong>. Se cerrará tu sesión en todas partes y luego podrás iniciar sesión con ella.",
   "Choose a passphrase you will enter once on each device. Long and memorable beats short and complex.": "Elige una frase de contraseña que introducirás una vez en cada dispositivo. Larga y fácil de recordar es mejor que corta y compleja.",
   "Choose a person": "Elige una persona",
@@ -1787,6 +1788,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Los asistentes de todos los miembros podrán volver a ver y, donde se permita, cambiar este proyecto.",
   "Every month": "Cada mes",
   "Every month on day {day}": "Cada mes el día {day}",
+  "Every month on days {days}": "Cada mes los días {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Los demás colores se derivan de estos, salvo que los fijes en Avanzado.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Todos los demás colores. Una línea que empieza por // muestra el color derivado ahora;",
   "Every pair reaches AA": "Todos los pares alcanzan AA",
@@ -5972,6 +5974,7 @@
   "comments": "comentarios",
   "completed": "completada",
   "completed the task": "completó la tarea",
+  "completed {when}": "completada {when}",
   "completed|version": "completada",
   "completes": "completa",
   "compressed": "comprimido",
@@ -8164,5 +8167,6 @@
   "Agents may forward tasks": "Los agentes pueden pasar tareas",
   "Your server switch “AI may change tasks” is off.": "Tu interruptor de servidor “La IA puede cambiar tareas” está desactivado.",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, one {Cada mes} other {Cada # meses}} el {ordinal, select, first {primer} second {segundo} third {tercer} fourth {cuarto} other {último}} día laborable",
-  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Cada mes} other {Cada # meses}} el {ordinal, select, first {primer} second {segundo} third {tercer} fourth {cuarto} other {último}} {wd, select, mon {lunes} tue {martes} wed {miércoles} thu {jueves} fri {viernes} sat {sábado} other {domingo}}"
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Cada mes} other {Cada # meses}} el {ordinal, select, first {primer} second {segundo} third {tercer} fourth {cuarto} other {último}} {wd, select, mon {lunes} tue {martes} wed {miércoles} thu {jueves} fri {viernes} sat {sábado} other {domingo}}",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Los enlaces {scheme}: se abren cuando {scheme} está en Ajustes → Integraciones → Enlaces a otras apps."
 }

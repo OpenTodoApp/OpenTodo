@@ -18,6 +18,12 @@ const WEEKDAY_OF_MONTH = /^every (?:[1-4](?:st|nd|rd|th)|last) [a-z]+ of [a-z]+(
 const MONTHS_ON = /^every [0-9]+ months on the (?:[1-4](?:st|nd|rd|th)|last) [a-z]+(?: until .*| for .*)?$/
 
 /**
+ * A third, several days of the month (month-days-list): 1.0 reads one day a
+ * month only, so no 1.0 rule gives these dates.
+ */
+const MONTH_DAYS = /^every [0-9]+(?:st|nd|rd|th)(?:, [0-9]+(?:st|nd|rd|th))+(?: until .*| for .*)?$/
+
+/**
  * Null when `rule`, stored for a task due on `due`, is fine: 1.0 reads it, or no rule
  * 1.0 reads gives the same dates (every N weeks, every 7N days or every <weekdays>,
  * with the same end, over 60 occurrences completed on time). Otherwise why not.
@@ -26,7 +32,7 @@ export function check10(rule: string, due: string | null | undefined): string | 
   if (parse10(rule).ok) return null
   const r = parseRule(rule)
   if (!r.ok) return `"${rule}" is not a rule: ${r.error}`
-  if (WEEKDAY_OF_MONTH.test(r.canonical) || MONTHS_ON.test(r.canonical)) return null
+  if (WEEKDAY_OF_MONTH.test(r.canonical) || MONTHS_ON.test(r.canonical) || MONTH_DAYS.test(r.canonical)) return null
   const m = WEEKS_ON.exec(r.canonical)
   if (!m) return `"${rule}" is not readable by 1.0 and not a form this check knows`
   const end = m[3] ?? ''

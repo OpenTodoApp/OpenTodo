@@ -255,6 +255,32 @@ describe('moving from the right-click menu', () => {
   })
 })
 
+describe('moving to another workspace from the right-click menu (#2620)', () => {
+  it('lists every workspace\'s projects, and another workspace\'s No project moves the task there with Undo', async () => {
+    const { storeWorkspaces } = await import('../lib/workspaces')
+    const entry = (id: string, name: string, isDefault: boolean) => ({ id, name, icon: '', color: '', default: isDefault, role: 'owner' as const, ownerId: 'me', members: [], groups: [] })
+    await storeWorkspaces([entry('w-p', 'Personal', true), entry('w-work', 'Work', false)])
+    const { switchTo } = await import('../lib/workspaces')
+    await switchTo('w-work')
+    await createProject({ name: 'Launch' })
+    await switchTo('w-p')
+    const id = await createTask({ title: 'Call mum' })
+    const r = await render(<><TaskListView route={{ view: 'inbox' }} /><ActionToasts /></>)
+    await waitFor(() => r.container.textContent!.includes('Call mum'))
+    await rightClickUntilMenu(() => r.container.querySelector(`[data-task-id="${id}"]`), r.container, 120, 200)
+    await waitFor(() => !!menuItem('Move to project'), 'the Move to project item')
+    await click(menuItem('Move to project')!)
+    const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    await waitFor(() => options().some((o) => o.textContent?.includes('Launch')), 'the other workspace\'s project')
+    expect(document.querySelector('[data-picker-step]')!.textContent).toContain('Work')
+    const workInbox = () => options().filter((o) => o.textContent?.includes('No project'))[1]
+    await act(async () => { workInbox().dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); workInbox().click() })
+    await waitFor(async () => (await db.tasks.get(id))?.workspace_id === 'w-work', 'the task in Work')
+    await waitFor(() => !r.container.querySelector(`[data-task-id="${id}"]`), 'the row leaving the Inbox')
+    await r.unmount()
+  })
+})
+
 describe('the list bindings', () => {
   const ctxOver = (over: Partial<BindingContext> = {}): BindingContext => ({
     route: { view: 'today' }, rows: [], columns: [], board: false, manual: false,

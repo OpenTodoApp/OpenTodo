@@ -18,7 +18,8 @@ export type Rule =
   | Ends & { kind: 'weekday'; days: number; afterCompletion: false }
   /** `every mon, wed`; with `interval` > 1 `every 2 weeks on saturday` (quick-add-weekday-recurrence D1). */
   | Ends & { kind: 'weekdays'; days: number; interval: number; afterCompletion: false }
-  | Ends & { kind: 'monthDay'; monthDay: number; afterCompletion: false }
+  /** `every 15th`; `every 1st, 15th` (month-days-list): the days, 1–31, ascending and distinct. */
+  | Ends & { kind: 'monthDay'; monthDays: number[]; afterCompletion: false }
   | Ends & { kind: 'lastDay'; afterCompletion: false }
   /**
    * The ordinal-th Monday-to-Friday day of the month (1–4, or -1 for the last);
@@ -124,6 +125,22 @@ function parseOrThrow(input: string): Rule {
     i += 2
     return r
   }
+  /** `1st ((, | and | , and) 15th)*` from token i (month-days-list D1): the days, ascending. */
+  const monthDayList = (): number[] => {
+    const days = new Set<number>()
+    for (;;) {
+      const d = numericOrdinal(peek() ?? '')
+      if (d === null) throw new RuleError(t('unexpected "{word}"', { word: toks[i] }))
+      days.add(d)
+      i++
+      let j = i
+      if (toks[j] === ',') j++
+      if (toks[j] === 'and') j++
+      if (j === i) return [...days].sort((a, b) => a - b)
+      if (j >= toks.length) throw new RuleError(t('unexpected "{word}"', { word: toks[i] }))
+      i = j
+    }
+  }
   const tok = peek()
   if (tok === undefined) throw new RuleError(t('missing pattern after "every"'))
   if (tok === 'day' || tok === 'week' || tok === 'month' || tok === 'year') {
@@ -185,8 +202,7 @@ function parseOrThrow(input: string): Rule {
       }
     } else {
       if (num === null) throw new RuleError(t('expected a weekday after "{word}"', { word: tok }))
-      rule = { kind: 'monthDay', monthDay: num, afterCompletion: false, ...ends }
-      i++
+      rule = { kind: 'monthDay', monthDays: monthDayList(), afterCompletion: false, ...ends }
     }
   }
   if (peek() === 'after') {
@@ -225,7 +241,7 @@ export function canonicalOf(r: Rule): string {
       s += WEEKDAY_NAMES.filter((_, wd) => wd > 0 && r.days & (1 << wd)).join(', ')
       break
     case 'monthDay':
-      s += `${r.monthDay}${ordinalSuffix(r.monthDay)}`
+      s += r.monthDays.map((d) => `${d}${ordinalSuffix(d)}`).join(', ')
       break
     case 'lastDay':
       s += 'last day'
@@ -353,7 +369,7 @@ export function nthWeekdayDate(y: number, m: number, ordinal: number, weekday: n
 
 function inMonth(r: Rule, y: number, m: number): number {
   switch (r.kind) {
-    case 'monthDay': return daysFromCivil(y, m, Math.min(r.monthDay, monthLen(y, m)))
+    case 'monthDay': return daysFromCivil(y, m, Math.min(r.monthDays[0], monthLen(y, m)))
     case 'lastDay': return daysFromCivil(y, m, monthLen(y, m))
     case 'workday': return workdayOf(y, m, r.ordinal)
     case 'nthWeekday': return nthWeekdayOf(y, m, r.ordinal, r.weekday)
@@ -444,8 +460,16 @@ function firstAfter(r: Rule, z: number): number {
         const c = nthWeekdayOf(y, r.month, r.ordinal, r.weekday)
         return c > z ? c : nthWeekdayOf(y + 1, r.month, r.ordinal, r.weekday)
       }
-      const c = inMonth(r, y, m)
-      if (c > z) return c
+      if (r.kind === 'monthDay') {
+        // Several days: the first of them, clamped, after z in z's month (month-days-list D2).
+        for (const d of r.monthDays) {
+          const c = daysFromCivil(y, m, Math.min(d, monthLen(y, m)))
+          if (c > z) return c
+        }
+      } else {
+        const c = inMonth(r, y, m)
+        if (c > z) return c
+      }
       return m === 12 ? inMonth(r, y + 1, 1) : inMonth(r, y, m + 1)
     }
   }
