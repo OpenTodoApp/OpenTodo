@@ -39,6 +39,8 @@ Rules are stored in English, whichever language you typed them in. Every detail 
 
 When you complete a repeating task, that occurrence is recorded in **Completed**, and the task moves to its next date. If it was overdue, it jumps to the next date from today, so missed occurrences don't pile up.
 
+The task's panel lists the days you completed it under **Completed**, newest first: the last five, and **Show all** for the rest. Skipped occurrences are not in it.
+
 The buttons under the rule handle the exceptions:
 
 - **Skip** (<kbd>Shift</kbd>+<kbd>S</kbd>) moves to the next date without recording a completion. Use it when this week's run is cancelled.

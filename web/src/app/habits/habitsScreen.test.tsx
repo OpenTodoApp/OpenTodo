@@ -201,7 +201,7 @@ describe('the Today strip', () => {
     expect(card(water).hasAttribute('data-kept-card')).toBe(false)
     await click(add)
     await waitFor(() => card(water).querySelector('[data-strip-measure]')?.textContent === '1 of 8 glasses', 'one glass of eight')
-    expect(card(water).querySelector<HTMLElement>('[data-ring="partial"]')!.style.backgroundImage).toContain('45deg')
+    expect(card(water).querySelector<HTMLElement>('[data-ring="partial"]')!.style.getPropertyValue('--share')).toBe('45deg')
     await r.unmount()
   })
 })
