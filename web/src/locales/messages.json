@@ -8276,11 +8276,17 @@
     "web/src/ui/AccentPicker.tsx",
     "web/src/ui/ColourField.tsx"
   ],
+  "Hidden from Today": [
+    "web/src/app/calendar/HideEventActions.tsx"
+  ],
   "Hide": [
     "web/src/app/FirstDay.tsx",
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Hide all in this series": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide briefing": [
     "web/src/app/task-list/ListMenu.tsx"
@@ -8297,6 +8303,9 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Hide from Today": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide sidebar": [
     "web/src/app/SidebarEdgeToggle.tsx"
@@ -8334,6 +8343,9 @@
   ],
   "Hide the start guide": [
     "web/src/app/FirstDay.tsx"
+  ],
+  "Hide this one": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide what is not now|method": [
     "web/src/lib/method/vocabulary.json"
@@ -11895,6 +11907,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -17329,6 +17342,9 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Show hidden events": [
+    "web/src/app/task-list/ListMenu.tsx"
+  ],
   "Show in All workspaces": [
     "web/src/app/WorkspaceGeneral.tsx"
   ],
@@ -21839,6 +21855,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/bulk/UndoToast.tsx",
     "web/src/app/calendar/EventEditor.tsx",
+    "web/src/app/calendar/HideEventActions.tsx",
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/focus/startFocus.ts",
     "web/src/app/palette/routineCommand.ts",
