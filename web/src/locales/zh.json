@@ -652,6 +652,7 @@
   "Arrived after a newer change and was never applied": "在更新的更改之后到达，因此从未被应用",
   "Arriving at {place}": "到达 {place}",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "方向键在相互链接的笔记之间移动，回车打开，空格居中，退格返回，加号和减号缩放，0 显示全部。",
+  "Arrows in the bar": "在栏中显示箭头",
   "Arrows move by day and week, Page Up and Page Down by month.": "方向键按天和周移动，Page Up 和 Page Down 按月移动。",
   "As a page": "作为页面",
   "As in the export": "保持导出文件中的原样",

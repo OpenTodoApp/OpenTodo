@@ -699,6 +699,7 @@
   "Arrived after a newer change and was never applied": "Daha yeni bir değişiklikten sonra ulaştı ve hiç uygulanmadı",
   "Arriving at {place}": "{place} konumuna varıldığında",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "Ok tuşları bağlantılı notlar arasında gezinir, Enter açar, Space ortalar, Backspace geri gider, artı ve eksi yakınlaştırıp uzaklaştırır, 0 sığdırır.",
+  "Arrows in the bar": "Çubukta oklar",
   "Arrows move by day and week, Page Up and Page Down by month.": "Oklar gün ve haftaya, Page Up ve Page Down aya göre hareket eder.",
   "As a page": "Sayfa olarak",
   "As in the export": "Dışa aktarımdaki gibi",
