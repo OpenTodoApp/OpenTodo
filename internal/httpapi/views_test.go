@@ -86,6 +86,12 @@ func TestViewsCrud(t *testing.T) {
 	if out["group_by"] != "deadline" {
 		t.Fatalf("group_by = %v", out["group_by"])
 	}
+	// So is grouping by workspace (OpenSpec change group-by-workspace).
+	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "workspace"})
+	e.mustStatus(resp, 200, out)
+	if out["group_by"] != "workspace" {
+		t.Fatalf("group_by = %v", out["group_by"])
+	}
 	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "due"})
 	e.mustStatus(resp, 200, out)
 
