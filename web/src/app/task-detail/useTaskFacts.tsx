@@ -21,6 +21,8 @@ import { energyLevelsOn } from '../../lib/energy'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
 import { useTimeSectors } from '../../lib/sectorPrefs'
 import { useUserPrefsRow } from '../../lib/localData'
+import { formatInstant } from '../../lib/dates'
+import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { isNoPriority, priorityAccessibleName, priorityName } from '../../lib/priority'
 
 const TONE: Record<string, string> = {
@@ -64,6 +66,7 @@ export function useTaskFacts(props: PropertiesProps) {
   // Locations off in the current workspace: a set location still shows, none is offered (workspace-feature-switches D4).
   const locationsOn = useFeature('locations')
   const sectorsOn = useTimeSectors()
+  const dt = useDateTimeFormat()
   const due = text('due')
   const partWord = dayPartWord(dayPartOf(task))
   const schedule: Fact[] = [
@@ -74,6 +77,8 @@ export function useTaskFacts(props: PropertiesProps) {
     { id: 'deadline', label: t('Deadline'), icon: 'hourglass', value: text('deadline'), empty: t('Set a deadline'), tone: tone('deadline') },
     { id: 'reminders', label: t('Reminder'), icon: 'alarm-clock', value: text('reminders'), empty: t('Add a reminder') },
     { id: 'repeat', label: t('Repeat'), icon: 'repeat', value: text('repeat'), empty: t('Doesn’t repeat') },
+    // When a completed task was completed, changeable (completed-at-edit).
+    { id: 'completed', label: t('Completed'), icon: 'check', value: task.completed_at ? formatInstant(task.completed_at, 'long', dt.resolved) : null, empty: '', onlySet: true },
   ]
   // A desk request's status and requester (desk-forms D2), first among the details while the project is a desk.
   const status = m.project?.desk ? requestStatusOf(task) : null
