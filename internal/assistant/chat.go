@@ -278,28 +278,7 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 		return Round{}, &ProviderError{Code: CodeProviderError, Msg: "the provider's answer was cut off"}
 	}
 	r.RawStop = finish
-	switch finish {
-	case "stop":
-		r.Stop = StopEndTurn
-	case "tool_calls", "function_call":
-		r.Stop = StopToolUse
-	case "length":
-		r.Stop = StopMaxTokens
-	case "content_filter":
-		r.Stop = StopRefusal
-	case "":
-		// Some compatible servers end the stream without a finish reason.
-		if len(calls) > 0 {
-			r.Stop = StopToolUse
-		} else {
-			r.Stop = StopEndTurn
-		}
-	default:
-		r.Stop = Stop(finish)
-	}
-	if r.Stop == StopEndTurn && len(calls) > 0 {
-		r.Stop = StopToolUse // some servers report "stop" with tool calls
-	}
+	r.Stop = chatStop(finish, len(calls) > 0)
 	if r.Stop == StopToolUse {
 		var tcs []map[string]any
 		for i, cl := range calls {
@@ -326,6 +305,30 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 		c.messages = append(c.messages, msg)
 	}
 	return r, nil
+}
+
+// chatStop reads a chat completion's finish reason.
+func chatStop(finish string, hasCalls bool) Stop {
+	var stop Stop
+	switch finish {
+	case "stop":
+		stop = StopEndTurn
+	case "tool_calls", "function_call":
+		stop = StopToolUse
+	case "length":
+		stop = StopMaxTokens
+	case "content_filter":
+		stop = StopRefusal
+	case "":
+		// Some compatible servers end the stream without a finish reason.
+		stop = StopEndTurn
+	default:
+		stop = Stop(finish)
+	}
+	if stop == StopEndTurn && hasCalls {
+		return StopToolUse // some servers report "stop" with tool calls
+	}
+	return stop
 }
 
 func (c *chatConv) AddToolResults(results []ToolResult) {
