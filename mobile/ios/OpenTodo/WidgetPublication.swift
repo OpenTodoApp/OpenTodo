@@ -9,6 +9,8 @@ import WidgetKit
 enum WidgetPublication {
     static let fileName = "widget.json"
     static let kind = "TodayWidget"
+    /// Headerless Small Today alternative with one extra row.
+    static let todayMoreKind = "TodayMoreWidget"
     /// The Completed widget (completed-widget D1), drawn from the same publication.
     static let completedKind = "CompletedWidget"
     /// The Inbox widget (inbox-widget D1), drawn from the same publication.
@@ -433,6 +435,7 @@ enum WidgetPublication {
     static func reload() {
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
+        WidgetCenter.shared.reloadTimelines(ofKind: todayMoreKind)
         WidgetCenter.shared.reloadTimelines(ofKind: completedKind)
         WidgetCenter.shared.reloadTimelines(ofKind: inboxKind)
         #endif

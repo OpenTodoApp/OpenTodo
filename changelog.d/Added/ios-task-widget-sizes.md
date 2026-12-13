@@ -1,0 +1,1 @@
+- **Small and Large iPhone task widgets.** Today and Inbox now offer a compact square that opens the list and a taller Large widget for more tasks, alongside the existing Medium size. A separate “Today: More” Small widget hides the header to fit another task.
