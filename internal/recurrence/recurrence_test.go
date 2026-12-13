@@ -265,3 +265,19 @@ func TestNthWeekdayDate(t *testing.T) {
 		t.Fatalf("first occurrence %s (%v) disagrees", got, err)
 	}
 }
+
+// month-interval-weekdays: the months follow the due date, like the web's scheduled.
+func TestScheduledEveryNMonthsOnAWeekday(t *testing.T) {
+	r, err := Parse("every 6 months on the last weekday")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for date, want := range map[string]bool{"2027-06-30": true, "2027-03-31": false, "2027-06-29": false} {
+		if got := r.Scheduled("2026-12-31", date); got != want {
+			t.Fatalf("%s: %v, want %v", date, got, want)
+		}
+	}
+	if r.Scheduled("", "2027-06-30") {
+		t.Fatal("scheduled without a due date")
+	}
+}

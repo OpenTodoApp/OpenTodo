@@ -20,10 +20,16 @@ export type Rule =
   | Ends & { kind: 'weekdays'; days: number; interval: number; afterCompletion: false }
   | Ends & { kind: 'monthDay'; monthDay: number; afterCompletion: false }
   | Ends & { kind: 'lastDay'; afterCompletion: false }
-  /** The ordinal-th Monday-to-Friday day of the month (1–4, or -1 for the last). */
-  | Ends & { kind: 'workday'; ordinal: number; afterCompletion: false }
-  /** With `month` (1–12) a yearly rule, `every last sunday of march` (yearly-weekday-of-month); without, monthly. */
-  | Ends & { kind: 'nthWeekday'; ordinal: number; weekday: number; month?: number; afterCompletion: false }
+  /**
+   * The ordinal-th Monday-to-Friday day of the month (1–4, or -1 for the last);
+   * with `interval` > 1 every that many months, `every 6 months on the last weekday` (month-interval-weekdays).
+   */
+  | Ends & { kind: 'workday'; ordinal: number; interval?: number; afterCompletion: false }
+  /**
+   * With `month` (1–12) a yearly rule, `every last sunday of march` (yearly-weekday-of-month); without, monthly,
+   * or with `interval` > 1 every that many months.
+   */
+  | Ends & { kind: 'nthWeekday'; ordinal: number; weekday: number; month?: number; interval?: number; afterCompletion: false }
 
 interface Ends {
   /** YYYY-MM-DD or null. */
@@ -103,11 +109,30 @@ function parseOrThrow(input: string): Rule {
       i = j
     }
   }
+  /** `[the] <ordinal> weekday | <weekday>` after `every N months on` (month-interval-weekdays D1); n ≤ 1 is every month. */
+  const monthOn = (n: number): Rule => {
+    if (peek() === 'the') i++
+    const ord = numericOrdinal(peek() ?? '') ?? (has(WORD_ORDINALS, peek()) ? WORD_ORDINALS[peek()] : null)
+    if (ord === null) throw new RuleError(t('expected a weekday after "{word}"', { word: 'on' }))
+    if (ord > 4) throw new RuleError(t('weekday ordinal must be 1st to 4th or last'))
+    const what = peek(1)
+    const interval = n > 1 ? { interval: n } : {}
+    let r: Rule
+    if (what === 'weekday') r = { kind: 'workday', ordinal: ord, ...interval, afterCompletion: false, ...ends }
+    else if (has(WEEKDAY_ALIASES, what)) r = { kind: 'nthWeekday', ordinal: ord, weekday: WEEKDAY_ALIASES[what], ...interval, afterCompletion: false, ...ends }
+    else throw new RuleError(t('expected a weekday after "{word}"', { word: peek() }))
+    i += 2
+    return r
+  }
   const tok = peek()
   if (tok === undefined) throw new RuleError(t('missing pattern after "every"'))
   if (tok === 'day' || tok === 'week' || tok === 'month' || tok === 'year') {
     rule = { kind: 'interval', interval: 1, unit: tok, afterCompletion: false, ...ends }
     i++
+    if (tok === 'month' && peek() === 'on') {
+      i++
+      rule = monthOn(1)
+    }
     if (tok === 'week' && peek() === 'on') {
       i++
       rule = { kind: 'weekdays', days: weekdayList(), interval: 1, afterCompletion: false, ...ends }
@@ -122,6 +147,10 @@ function parseOrThrow(input: string): Rule {
     if (!(UNITS as string[]).includes(singular)) throw new RuleError(t('expected day(s), week(s), month(s) or year(s) after {word}', { word: tok }))
     rule = { kind: 'interval', interval: n, unit: singular as Unit, afterCompletion: false, ...ends }
     i += 2
+    if (singular === 'month' && peek() === 'on') {
+      i++
+      rule = monthOn(n)
+    }
     // every N weeks on <weekdays> (quick-add-weekday-recurrence D1).
     if (singular === 'week' && peek() === 'on') {
       i++
@@ -202,9 +231,11 @@ export function canonicalOf(r: Rule): string {
       s += 'last day'
       break
     case 'workday':
+      if (monthPhased(r)) s += `${r.interval} months on the `
       s += `${r.ordinal < 0 ? 'last' : `${r.ordinal}${ordinalSuffix(r.ordinal)}`} weekday`
       break
     case 'nthWeekday':
+      if (monthPhased(r)) s += `${r.interval} months on the `
       s += `${r.ordinal < 0 ? 'last' : `${r.ordinal}${ordinalSuffix(r.ordinal)}`} ${WEEKDAY_NAMES[r.weekday]}`
       if (r.month) s += ` of ${MONTH_NAMES[r.month]}`
       break
@@ -353,6 +384,14 @@ function inPhaseAfter(r: Rule & { kind: 'weekdays' }, anchor: number, z: number)
   }
 }
 
+/** Whether z's month is one of an `every N months on …` rule's months, with `anchor` (the due date) setting them; true for any other rule. */
+export function monthlyInPhase(r: Rule, anchor: number, z: number): boolean {
+  if (!monthPhased(r)) return true
+  const [ay, am] = civilFromDays(anchor)
+  const [y, m] = civilFromDays(z)
+  return ((((y * 12 + m) - (ay * 12 + am)) % r.interval) + r.interval) % r.interval === 0
+}
+
 /** Whether `every N weeks on <days>` schedules day z, with `anchor` (the due date) setting the week phase. */
 export function weeklyInPhase(r: Rule & { kind: 'weekdays' }, anchor: number, z: number): boolean {
   if (!(r.days & (1 << isoWeekday(z)))) return false
@@ -360,8 +399,37 @@ export function weeklyInPhase(r: Rule & { kind: 'weekdays' }, anchor: number, z:
   return ((Math.floor((weekStart(z) - weekStart(anchor)) / 7) % r.interval) + r.interval) % r.interval === 0
 }
 
+type MonthPhased = Rule & { kind: 'workday' | 'nthWeekday'; interval: number }
+
+/** A weekday-of-month rule that repeats every N > 1 months. Go: Rule.monthPhased. */
+function monthPhased(r: Rule): r is MonthPhased {
+  return (r.kind === 'workday' || (r.kind === 'nthWeekday' && !r.month)) && (r.interval ?? 0) > 1
+}
+
+/**
+ * For `every N months on the <ordinal> weekday`: the first of its days strictly
+ * after z in a month a multiple of N months from anchor's month (an RRULE with
+ * FREQ=MONTHLY;INTERVAL=N and DTSTART = anchor; month-interval-weekdays D2).
+ * Go: Rule.monthInPhaseAfter.
+ */
+function monthInPhaseAfter(r: MonthPhased, anchor: number, z: number): number {
+  const [ay, am] = civilFromDays(anchor)
+  const [y, m] = civilFromDays(z)
+  const a = ay * 12 + am - 1
+  const n = r.interval
+  let idx = y * 12 + m - 1
+  idx += (((a - idx) % n) + n) % n
+  for (;;) {
+    const iy = Math.floor(idx / 12)
+    const c = inMonth(r, iy, idx - iy * 12 + 1)
+    if (c > z) return c
+    idx += n
+  }
+}
+
 /** First date matching the pattern strictly after day z. */
 function firstAfter(r: Rule, z: number): number {
+  if (monthPhased(r)) return monthInPhaseAfter(r, z, z)
   switch (r.kind) {
     case 'interval':
       return step(r, z, 1)
@@ -402,6 +470,7 @@ export function nextCalendar(rule: Rule | string, due: string | null, today: str
   let c = firstAfter(r, d)
   if (c >= item) return formatDate(c)
   if (r.kind === 'weekdays' && r.interval > 1) return formatDate(inPhaseAfter(r, d, item))
+  if (monthPhased(r)) return formatDate(monthInPhaseAfter(r, d, item))
   if (r.kind !== 'interval') return formatDate(firstAfter(r, item))
   if (r.unit === 'day' || r.unit === 'week') {
     const size = r.unit === 'week' ? 7 * r.interval : r.interval
@@ -443,8 +512,9 @@ export function latestOccurrence(rule: Rule | string, due: string, target: strin
     return k < 1 ? null : formatDate(step(r, d, k))
   }
   const phased = r.kind === 'weekdays' && r.interval > 1
-  const look = phased ? 7 * r.interval + 7 : r.kind === 'weekday' || r.kind === 'weekdays' ? 8 : r.kind === 'nthWeekday' && r.month ? 370 : 32
-  const next = (x: number) => (phased ? inPhaseAfter(r, d, x) : firstAfter(r, x))
+  const months = monthPhased(r) ? r : null
+  const look = phased ? 7 * r.interval + 7 : r.kind === 'weekday' || r.kind === 'weekdays' ? 8 : months ? 31 * months.interval + 31 : r.kind === 'nthWeekday' && r.month ? 370 : 32
+  const next = (x: number) => (phased ? inPhaseAfter(r, d, x) : months ? monthInPhaseAfter(months, d, x) : firstAfter(r, x))
   let last = -1
   for (let c = next(Math.max(d, t - look)); c <= t; c = next(c)) last = c
   return last < 0 ? null : formatDate(last)
@@ -475,8 +545,8 @@ export function firstOccurrence(rule: Rule | string, from: string): string {
   const r = asRule(rule)
   const z = mustDate(from, 'from')
   if (r.kind === 'interval') return from
-  // `every 2 weeks on saturday`: the nearest Saturday, which then sets the week phase.
-  return formatDate(firstAfter(r.kind === 'weekdays' ? { ...r, interval: 1 } : r, z - 1))
+  // `every 2 weeks on saturday`: the nearest Saturday, which then sets the week phase (and months likewise).
+  return formatDate(firstAfter(r.kind === 'weekdays' || monthPhased(r) ? { ...r, interval: 1 } : r, z - 1))
 }
 
 /**

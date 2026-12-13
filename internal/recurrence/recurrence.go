@@ -53,7 +53,7 @@ var unitNames = [...]string{"day", "week", "month", "year"}
 // Rule is a parsed recurrence rule. The zero value is not valid; use Parse.
 type Rule struct {
 	kind            kind
-	interval        int // N for kInterval; for kWeekdays the week interval (0 or 1: every week)
+	interval        int // N for kInterval; for kWeekdays the week interval, for a monthly kWorkday or kNthWeekday the month interval (0 or 1: every week or month)
 	unit            unit
 	days            uint8 // bit (1<<isoWeekday) for kWeekdays / kWeekday
 	monthDay        int   // 1..31 for kMonthDay
@@ -166,6 +166,14 @@ func Parse(input string) (Rule, error) {
 	case tok == "day" || tok == "week" || tok == "month" || tok == "year":
 		r.kind, r.interval, r.unit = kInterval, 1, unitOf(tok)
 		i++
+		if tok == "month" && peek(0) == "on" {
+			// every month on the last weekday is every last weekday.
+			next, err := r.parseMonthOn(toks, i+1, 0)
+			if err != nil {
+				return r, err
+			}
+			i = next
+		}
 		if tok == "week" && peek(0) == "on" {
 			if _, isDay := weekdayAliases[peek(1)]; !isDay {
 				return r, fail("expected a weekday after \"on\"")
@@ -191,6 +199,14 @@ func Parse(input string) (Rule, error) {
 		}
 		r.kind, r.interval, r.unit = kInterval, n, unitOf(singular)
 		i += 2
+		if r.unit == uMonth && peek(0) == "on" {
+			// every N months on the <ordinal> weekday | <weekday> (month-interval-weekdays D1).
+			next, err := r.parseMonthOn(toks, i+1, n)
+			if err != nil {
+				return r, err
+			}
+			i = next
+		}
 		if r.unit == uWeek && peek(0) == "on" {
 			// every N weeks on <weekdays> (quick-add-weekday-recurrence D1).
 			if _, isDay := weekdayAliases[peek(1)]; !isDay {
@@ -314,6 +330,49 @@ func unitOf(s string) unit {
 	return uDay
 }
 
+// parseMonthOn reads `[the] <ordinal> weekday` or `[the] <ordinal> <weekday>`
+// from toks[i] for `every N months on …` and makes r that pattern every n
+// months (n ≤ 1: every month, the plain monthly rule). It returns the index after it.
+func (r *Rule) parseMonthOn(toks []string, i, n int) (int, error) {
+	at := func(k int) string {
+		if k < len(toks) {
+			return toks[k]
+		}
+		return ""
+	}
+	if at(i) == "the" {
+		i++
+	}
+	ord, isWord := wordOrdinals[at(i)]
+	if num, isNum := numericOrdinal(at(i)); isNum {
+		ord, isWord = num, true
+	}
+	if !isWord {
+		return 0, fail("expected a weekday after \"on\"")
+	}
+	if ord > 4 {
+		return 0, fail("weekday ordinal must be 1st to 4th or last")
+	}
+	if n <= 1 {
+		n = 0
+	}
+	if at(i+1) == "weekday" {
+		r.kind, r.ordinal, r.interval = kWorkday, ord, n
+		return i + 2, nil
+	}
+	wd, ok := weekdayAliases[at(i+1)]
+	if !ok {
+		return 0, fail("expected a weekday after %q", at(i))
+	}
+	r.kind, r.ordinal, r.weekday, r.interval = kNthWeekday, ord, wd, n
+	return i + 2, nil
+}
+
+// monthPhased reports a weekday-of-month rule that repeats every N > 1 months.
+func (r Rule) monthPhased() bool {
+	return (r.kind == kWorkday || r.kind == kNthWeekday && r.month == 0) && r.interval > 1
+}
+
 // parseWeekdayList reads `name ((, | and | , and) name)*` starting at toks[i]
 // and returns the weekday mask and the index after the list.
 func parseWeekdayList(toks []string, i int) (uint8, int, error) {
@@ -374,12 +433,18 @@ func (r Rule) Canonical() string {
 	case kLastDay:
 		b.WriteString("last day")
 	case kWorkday:
+		if r.interval > 1 {
+			fmt.Fprintf(&b, "%d months on the ", r.interval)
+		}
 		if r.ordinal < 0 {
 			b.WriteString("last weekday")
 		} else {
 			fmt.Fprintf(&b, "%d%s weekday", r.ordinal, ordinalSuffix(r.ordinal))
 		}
 	case kNthWeekday:
+		if r.interval > 1 {
+			fmt.Fprintf(&b, "%d months on the ", r.interval)
+		}
 		if r.ordinal < 0 {
 			b.WriteString("last")
 		} else {
@@ -602,8 +667,30 @@ func (r Rule) inPhaseAfter(anchor, z int) int {
 	}
 }
 
+// monthInPhaseAfter is, for an "every N months on the <ordinal> weekday" rule,
+// the first of its days strictly after z in a month a multiple of N months from
+// anchor's month, like an iCalendar RRULE with FREQ=MONTHLY;INTERVAL=N and
+// DTSTART = anchor. anchor is the series' current due date, as for weeks
+// (month-interval-weekdays D2).
+func (r Rule) monthInPhaseAfter(anchor, z int) int {
+	ay, am, _ := civilFromDays(anchor)
+	y, m, _ := civilFromDays(z)
+	a, idx, n := ay*12+am-1, y*12+m-1, r.interval
+	idx += ((a-idx)%n + n) % n
+	for {
+		c := r.inMonth(floorDiv(idx, 12), idx-floorDiv(idx, 12)*12+1)
+		if c > z {
+			return c
+		}
+		idx += n
+	}
+}
+
 // firstAfter is the first date matching the pattern strictly after z.
 func (r Rule) firstAfter(z int) int {
+	if r.monthPhased() {
+		return r.monthInPhaseAfter(z, z)
+	}
 	switch r.kind {
 	case kInterval:
 		return r.step(z, 1)
@@ -666,6 +753,9 @@ func (r Rule) Next(due, today string) (string, error) {
 	}
 	if r.kind == kWeekdays && r.interval > 1 {
 		return formatDate(r.inPhaseAfter(d, t)), nil
+	}
+	if r.monthPhased() {
+		return formatDate(r.monthInPhaseAfter(d, t)), nil
 	}
 	if r.kind != kInterval {
 		return formatDate(r.firstAfter(t)), nil
@@ -730,8 +820,8 @@ func (r Rule) First(from string) (string, error) {
 	if r.kind == kInterval {
 		return from, nil
 	}
-	if r.kind == kWeekdays && r.interval > 1 {
-		// The nearest of its days; that date then sets the rule's week phase.
+	if r.kind == kWeekdays && r.interval > 1 || r.monthPhased() {
+		// The nearest of its days; that date then sets the rule's week or month phase.
 		plain := r
 		plain.interval = 0
 		return formatDate(plain.firstAfter(z - 1)), nil

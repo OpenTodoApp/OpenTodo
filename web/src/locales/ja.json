@@ -8162,5 +8162,7 @@
   "e.g. Chore manager": "例：家事マネージャー",
   "AI may change tasks": "AI にタスクの変更を許可",
   "Agents may forward tasks": "エージェントにタスクの受け渡しを許可",
-  "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。"
+  "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。",
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, other {#か月}}ごとの{ordinal, select, first {第1} second {第2} third {第3} fourth {第4} other {最終}}平日",
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, other {#か月}}ごとの{ordinal, select, first {第1} second {第2} third {第3} fourth {第4} other {最終}}{wd, select, mon {月曜日} tue {火曜日} wed {水曜日} thu {木曜日} fri {金曜日} sat {土曜日} other {日曜日}}"
 }
