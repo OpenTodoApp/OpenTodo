@@ -249,6 +249,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         super.onStart()
         // android-app-lock D2: before the first frame, so nothing of the page shows first.
         if (AppLock.locks(Prefs(this).appLock, AppLock.secure(this), awayAt, SystemClock.elapsedRealtime())) lock()
+        // android-view-attachments D2: back from the viewer, its copy of the file goes.
+        saver.returned()
     }
 
     private fun lock() {
@@ -346,12 +348,6 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         super.onNewIntent(intent)
         // Before the web view (a link, a notification, a share at launch): it waits for it.
         if (started) handle(intent) else if (isShare(intent)) pendingShare = intent else setIntent(intent)
-    }
-
-    override fun onStart() {
-        super.onStart()
-        // android-view-attachments D2: back from the viewer, its copy of the file goes.
-        saver.returned()
     }
 
     override fun onResume() {
