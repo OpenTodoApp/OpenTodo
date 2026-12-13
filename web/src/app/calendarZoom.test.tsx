@@ -38,7 +38,7 @@ function wheel(deltaY: number, keys: { ctrlKey?: boolean; metaKey?: boolean } = 
   Object.defineProperties(e, { ctrlKey: { value: !!keys.ctrlKey }, metaKey: { value: !!keys.metaKey } })
   return e
 }
-const stored = async () => ((await getMeta<{ hourHeight?: number }>(GRID_PREFS_META_KEY, null)) ?? {}).hourHeight
+const stored = async () => ((await getMeta<{ hourHeight?: number } | null>(GRID_PREFS_META_KEY, null)) ?? {}).hourHeight
 
 describe('zooming the time grid', () => {
   it('Ctrl + scroll over the grid makes hours taller, and the height is kept on this device', async () => {
