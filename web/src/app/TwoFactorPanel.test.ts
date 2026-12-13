@@ -5,7 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { MfaStatus, TrustedDevice } from '../lib/types'
-import { ReauthDialogView, type ReauthDialogViewProps } from './ReauthDialog'
+import { ReauthDialogView, type ReauthDialogViewProps } from './ReauthDialogView'
 import {
   MfaPolicyPanelView,
   browserName, EnrolmentStepView, groupKey, RecoveryCodesView, TwoFactorPanelView, type TwoFactorPanelViewProps,
