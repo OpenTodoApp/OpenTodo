@@ -1,5 +1,6 @@
 // Today's closed list (OpenSpec change today-closed-list): an optional limit on how
-// many of Today's available tasks it lists, filled first come, first served (D2),
+// many of Today's available tasks it lists, filled by priority, then first come,
+// first served (D2, today-limit-priority),
 // the rest waiting for a slot. Pure functions over local rows: the slots are derived
 // every time Today renders, never stored (D1); the only write is Take a slot, a
 // personal list of ids for the logical day on the review row (D3).
@@ -51,6 +52,8 @@ export interface SlotTask {
   time?: string | null
   /** The deadline, YYYY-MM-DD. */
   deadline?: string | null
+  /** 1 (highest) to 4 (none); anything else reads as 4. */
+  priority?: number
 }
 
 export interface SlotInput {
@@ -78,15 +81,19 @@ export interface SlotFill {
 export const notBlocked = (t: SlotTask): boolean => !t.blocked
 
 const byCreation = (a: SlotTask, b: SlotTask) => a.created_at - b.created_at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-const byDue = (a: SlotTask, b: SlotTask) => {
-  const ad = a.due ?? ''
-  const bd = b.due ?? ''
+const rankOf = (t: SlotTask) => (t.priority === 1 || t.priority === 2 || t.priority === 3 ? t.priority : 4)
+const byFill = (a: SlotTask, b: SlotTask) => {
+  if (rankOf(a) !== rankOf(b)) return rankOf(a) - rankOf(b)
+  if (!!a.earlier !== !!b.earlier) return a.earlier ? -1 : 1
+  const ad = a.earlier ? a.due ?? '' : ''
+  const bd = b.earlier ? b.due ?? '' : ''
   return ad < bd ? -1 : ad > bd ? 1 : byCreation(a, b)
 }
 
 /**
  * Fills Today's slots (D2): today's focus, then the taken tasks in the order taken,
- * then Earlier oldest due first, then the rest oldest created first, ties by id. Only
+ * then the rest by priority, P1 first; within a priority Earlier oldest due first,
+ * then the rest oldest created first, ties by id. Only
  * available tasks count; habits never do. With the limit off every counted task is in
  * the slots and none waits.
  */
@@ -100,8 +107,7 @@ export function fillSlots(input: SlotInput, available: (t: SlotTask) => boolean 
   idsOf(input.review?.focus, input.review?.focus_date, input.today).forEach(push)
   idsOf(input.review?.slots, input.review?.slots_date, input.today).forEach(push)
   const chosen = order.length
-  counted.filter((t) => t.earlier && !seen.has(t.id)).sort(byDue).forEach((t) => push(t.id))
-  counted.filter((t) => !seen.has(t.id)).sort(byCreation).forEach((t) => push(t.id))
+  counted.filter((t) => !seen.has(t.id)).sort(byFill).forEach((t) => push(t.id))
   if (!limit) return { limit: 0, slots: order, waiting: [], chosen: 0 }
   return { limit, slots: order.slice(0, limit), waiting: order.slice(limit), chosen: Math.min(chosen, limit) }
 }

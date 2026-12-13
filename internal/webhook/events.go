@@ -82,22 +82,43 @@ func SourceFor(origin string) string {
 // Payload is the version 1 delivery body. Data and Changes are kept raw so a
 // stored body can be re-encoded with a new delivery id without reordering keys.
 type Payload struct {
-	Version   int             `json:"version"`
-	ID        string          `json:"id"`
-	Event     string          `json:"event"`
-	Time      int64           `json:"time"`
-	WebhookID string          `json:"webhook_id"`
-	Source    string          `json:"source"`
-	Device    string          `json:"device,omitempty"`
-	Data      json.RawMessage `json:"data"`
-	Changes   json.RawMessage `json:"changes"`
+	Version   int    `json:"version"`
+	ID        string `json:"id"`
+	Event     string `json:"event"`
+	Time      int64  `json:"time"`
+	WebhookID string `json:"webhook_id"`
+	Source    string `json:"source"`
+	Device    string `json:"device,omitempty"`
+	// Actor is who made the change (webhook-actor): an Actor, or null for a
+	// change no person made (a routine's). Absent from ping and from bodies
+	// stored before it existed, so a redelivery keeps its bytes.
+	Actor   json.RawMessage `json:"actor,omitempty"`
+	Data    json.RawMessage `json:"data"`
+	Changes json.RawMessage `json:"changes"`
 }
 
-// BuildPayload assembles the body for one event. entity is the current
+// Actor is the person whose change an event reports: their account id and
+// display name (the name, else the email), as the activity endpoint's actor.
+type Actor struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// actorJSON is the envelope's actor: the object, or null without one.
+func actorJSON(a *Actor) json.RawMessage {
+	if a == nil {
+		return json.RawMessage("null")
+	}
+	b, _ := json.Marshal(a)
+	return b
+}
+
+// BuildPayload assembles the body for one event. actor is who made the change
+// (nil for none: null in the body; ping carries no actor). entity is the current
 // materialized record (may be nil if it vanished); changes are the fields that
 // changed with their previous values (null when unknown). related, when given,
 // adds further records to data (a comment event also carries the task).
-func BuildPayload(deliveryID, webhookID, event string, timeMs int64, origin, entityKind string, entity opsync.Entity, changes map[string]opsync.FieldChange, related ...map[string]opsync.Entity) ([]byte, error) {
+func BuildPayload(deliveryID, webhookID, event string, timeMs int64, origin string, actor *Actor, entityKind string, entity opsync.Entity, changes map[string]opsync.FieldChange, related ...map[string]opsync.Entity) ([]byte, error) {
 	data := map[string]any{}
 	if entityKind != "" {
 		data[entityKind] = presentEntity(entityKind, entity)
@@ -123,6 +144,9 @@ func BuildPayload(deliveryID, webhookID, event string, timeMs int64, origin, ent
 	if p.Source == "device" {
 		p.Device = origin
 	}
+	if event != EventPing {
+		p.Actor = actorJSON(actor)
+	}
 	return json.Marshal(p)
 }
 
@@ -140,7 +164,7 @@ type importData struct {
 // BuildImportPayload assembles the body of an import.completed or import.undone
 // delivery: one summary for a whole job, with the projects this receiver's
 // owner can see (projectIDs) instead of one event per written entity.
-func BuildImportPayload(deliveryID, webhookID string, timeMs int64, sum importer.Summary, projectIDs []string) ([]byte, error) {
+func BuildImportPayload(deliveryID, webhookID string, timeMs int64, sum importer.Summary, actor *Actor, projectIDs []string) ([]byte, error) {
 	if projectIDs == nil {
 		projectIDs = []string{}
 	}
@@ -154,7 +178,7 @@ func BuildImportPayload(deliveryID, webhookID string, timeMs int64, sum importer
 		return nil, err
 	}
 	p := Payload{Version: PayloadVersion, ID: deliveryID, Event: sum.Event, Time: timeMs, WebhookID: webhookID,
-		Source: importer.Device, Data: rawData, Changes: json.RawMessage(`{}`)}
+		Source: importer.Device, Actor: actorJSON(actor), Data: rawData, Changes: json.RawMessage(`{}`)}
 	return json.Marshal(p)
 }
 

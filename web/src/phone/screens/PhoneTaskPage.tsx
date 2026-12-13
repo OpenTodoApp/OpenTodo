@@ -8,8 +8,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { isSample } from '../../lib/sampleTasks'
 import { roleOf } from '../../lib/sharing'
+import { useTaskBarArrows } from '../../lib/taskBarArrows'
 import type { Task } from '../../lib/types'
-import { Icon, setPageBar } from '../../ui'
+import { Icon, IconButton, setPageBar } from '../../ui'
 import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
@@ -93,6 +94,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
 }) {
   const f = useTaskFacts(props)
   const [dating, setDating] = useState(false)
+  const [arrows, setArrows] = useTaskBarArrows()
   // The pinned end of the page: the comment composer renders here while Comments is shown.
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
 
@@ -150,7 +152,11 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
           </div>
         )}
         menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen}
-          step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep } : undefined} />}
+          step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep, arrows, onArrows: setArrows } : undefined} />}
+        steps={position && arrows ? <>
+          <IconButton icon="arrow-up" size="sm" label={t('Previous task')} disabled={!nav.hasPrev} onClick={() => nav.onStep(-1)} className="touch-target" data-task-prev />
+          <IconButton icon="arrow-down" size="sm" label={t('Next task')} disabled={!nav.hasNext} onClick={() => nav.onStep(1)} className="touch-target" data-task-next />
+        </> : undefined}
         onBack={onBack} onToggle={() => m.toggle(task)} onFact={openFact} />
       {!readOnly && f.pe.open && (
         <PartEditor id={f.pe.open} props={props} m={f.m} anchor={f.pe.anchor} segment={f.pe.segment} onSegment={f.pe.setSegment} onClose={f.pe.close} />

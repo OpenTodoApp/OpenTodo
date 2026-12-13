@@ -50,6 +50,7 @@ export function slotTaskOf(task: Task, today: string, blocked: { has(id: string)
   return {
     id: task.id, created_at: task.created_at, earlier: overdueInToday(task, today),
     due: task.due ? localDueOf(task.due).date : (task.deadline ?? null), habit: !!task.habit, blocked: blocked.has(task.id),
+    priority: task.priority,
   }
 }
 

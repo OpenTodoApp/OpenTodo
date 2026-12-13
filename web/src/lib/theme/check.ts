@@ -1,7 +1,7 @@
 // The contrast check of a resolved theme (OpenSpec change theme-engine, design
 // D10): the pairs of ui/tokens/pairs.ts measured on the values the theme writes,
 // translucent ones composited over the surface, the past calendar block's fill and
-// the section header tint mixed as the stylesheet mixes them. The same measurement
+// the section header tint mixed as the stylesheet (or the theme's group tint) mixes them. The same measurement
 // as the CI gate in contrast.test.ts, without its stylesheet parser, for the editor's
 // live warnings; the test asserts both agree on every shipped theme. Lazy chunk only.
 import { composite, hexToRgb, labToRgb, lchToLab, ratioOf, rgbToLab, type Lab, type Rgba } from '../colourMath'
@@ -41,8 +41,10 @@ export function checkTheme(t: ResolvedTheme, pairs: readonly Pair[] = [...PAIRS,
     if (c) return c
     const derived = /^(hue-[a-z]+)-(past|tint)$/.exec(n)
     if (derived) {
-      const { ratio: r, base } = DERIVED[derived[2]]
-      const s = get(`${derived[1]}-soft`)
+      // A theme's group tint mixes the hue's solid step into the surface instead (theme-group-tint).
+      const own = derived[2] === 'tint' && t.groupTint ? t.groupTint / 100 : undefined
+      const { ratio: r, base } = own === undefined ? DERIVED[derived[2]] : { ratio: own, base: 'surface' }
+      const s = get(`${derived[1]}-${own === undefined ? 'soft' : 'solid'}`)
       const u = get(base)
       c = { L: s.L * r + u.L * (1 - r), A: s.A * r + u.A * (1 - r), B: s.B * r + u.B * (1 - r), alpha: 1 }
     } else {

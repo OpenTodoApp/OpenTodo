@@ -501,7 +501,7 @@ data class ShellRowAction(
     }
 }
 
-/** One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
 data class ShellRowFact(
     val kind: String,
     val text: String,

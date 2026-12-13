@@ -11,7 +11,7 @@
 import { colourToHex } from './oklch'
 import { THEME_FORMAT, type ThemeDocument } from './format'
 import { themeFileName } from './files'
-import { ALPHA_TOKEN, cssName, DEFAULT_RADIUS, RADIUS_STEPS, TOKEN_GROUPS } from './tokens'
+import { ALPHA_TOKEN, cssName, DEFAULT_GROUP_TINT, DEFAULT_RADIUS, RADIUS_STEPS, TOKEN_GROUPS } from './tokens'
 
 /** Where the published JSON Schema of the format is read from by an editor (never by the app). */
 export const THEME_SCHEMA_URL = 'https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/main/docs/themes/opentodo-theme.schema.json'
@@ -31,7 +31,7 @@ export interface TemplateText {
   /** The lines above the document: what the file is, how to use it, where the format is documented. */
   header: string[]
   /** A note for each top-level key. */
-  key: Record<'opentodoTheme' | 'id' | 'name' | 'author' | 'licence' | 'source' | 'kind' | 'bar' | 'notes' | 'shape' | 'type' | 'titleWeight', string>
+  key: Record<'opentodoTheme' | 'id' | 'name' | 'author' | 'licence' | 'source' | 'kind' | 'bar' | 'notes' | 'shape' | 'type' | 'titleWeight' | 'groupTint', string>
   /** Above the four required seeds, and above the optional status seeds. */
   seeds: string
   statusSeeds: string
@@ -121,8 +121,9 @@ export function themeTemplate(doc: ThemeDocument, resolution: { tokens: Record<s
   out.push(line(I, 'shape', { radius: radius ?? Object.fromEntries(RADIUS_STEPS.map((s) => [s, DEFAULT_RADIUS[s]])) }, text.key.shape, !!doc.shape))
   out.push(line(I, 'type', doc.type ?? { family: 'inter', list: 13 }, text.key.type, !!doc.type))
   out.push(line(I, 'titleWeight', doc.titleWeight ?? 400, text.key.titleWeight, doc.titleWeight !== undefined))
+  out.push(line(I, 'groupTint', doc.groupTint ?? DEFAULT_GROUP_TINT[doc.kind], text.key.groupTint, doc.groupTint !== undefined))
   // Keys of a newer app's format, kept as they are.
-  const KNOWN = new Set(['$schema', 'opentodoTheme', 'id', 'name', 'author', 'licence', 'source', 'kind', 'seeds', 'tokens', 'bar', 'notes', 'shape', 'type', 'titleWeight'])
+  const KNOWN = new Set(['$schema', 'opentodoTheme', 'id', 'name', 'author', 'licence', 'source', 'kind', 'seeds', 'tokens', 'bar', 'notes', 'shape', 'type', 'titleWeight', 'groupTint'])
   for (const [k, v] of Object.entries(doc)) if (!KNOWN.has(k) && v !== undefined) out.push(line(I, k, v, ''))
   out.push('}')
   return out.join('\n') + '\n'
