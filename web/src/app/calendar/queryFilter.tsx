@@ -7,7 +7,7 @@ import { Suspense, useCallback, useMemo } from 'react'
 import { lazy } from '../../lib/lazy'
 import { compile, parse, type FilterContext } from '../../lib/filter'
 import { t } from '../../lib/i18n'
-import { useAllLabels, useAllProjects, useLiveSections, useMetaRead } from '../../lib/localData'
+import { useAllLabels, useAllProjects, useFieldDefs, useFieldPlacement, useLiveSections, useMetaRead } from '../../lib/localData'
 import { CALENDAR_FILTER_KEY, saveQueryFilter, UPCOMING_FILTER_KEY } from '../../lib/deviceFilters'
 import type { Task } from '../../lib/types'
 import { Icon } from '../../ui'
@@ -60,7 +60,12 @@ export function useQueryFilter(key: string, tasks: readonly Task[]): QueryFilter
   const sections = useLiveSections()
   const today = useToday()
   const directory = useAssigneeDirectory()
-  const ctx = useMemo<FilterContext>(() => ({ today, labels, projects, sections, tasks, ...directory }), [today, labels, projects, sections, tasks, directory])
+  // Custom fields, with where each workspace's fields apply: without them every
+  // field term reads as unknown and matches nothing (#2629).
+  const fields = useFieldDefs()
+  const fieldPlacement = useFieldPlacement()
+  const ctx = useMemo<FilterContext>(() => ({ today, labels, projects, sections, tasks, fields, fieldPlacement, ...directory }),
+    [today, labels, projects, sections, tasks, fields, fieldPlacement, directory])
   const test = useMemo(() => {
     if (loading) return NONE
     if (!query.trim()) return null

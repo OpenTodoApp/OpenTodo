@@ -48,7 +48,7 @@ The block shows a stack icon, the title, a count such as *2 of 5 done* and as ma
 
 A slot counts once toward the [day's capacity](place-tasks-on-the-calendar.md): its length, or its tasks' estimates when they add up to more, shown as *50m in 45m* in the warning colour. Month and Plan list its tasks as usual and count the slot the same way.
 
-In Today and other lists, a task in a slot shows the slot's start with the stack icon; its tooltip names the slot. [Re-plan the rest of the day](replan-the-day.md) treats slots as busy time and never moves them. On a phone, the Week shows a slot as one row that expands to its tasks.
+In Today and other lists, a task in a slot shows the slot's start with the stack icon; its tooltip names the slot. **Due date** order lists it at that time. [Re-plan the rest of the day](replan-the-day.md) treats slots as busy time and never moves them. On a phone, the Week shows a slot as one row that expands to its tasks.
 
 ## Sync and other tools
 

@@ -437,6 +437,11 @@ export const api = {
   disableAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/disable`),
   reactivateAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/reactivate`),
   deleteAgent: (id: string) => request<void>('DELETE', `/api/v1/agents/${encodeURIComponent(id)}`),
+  /** The projects one of your agent accounts works in, with its role there (agent-accounts). */
+  listAgentProjects: (id: string) => request<{ projects: { id: string; role: ProjectRole }[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/projects`),
+  /** Adds one of your agent accounts, or a member of the workspace's directory, by id. */
+  addMemberById: (projectId: string, userId: string, role: ProjectRole) =>
+    request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/members`, { userId, role }),
   listAgentTokens: (id: string) => request<{ tokens: ApiToken[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/tokens`),
   createAgentToken: (id: string, name: string, workspaces?: string[]) =>
     request<{ token: ApiToken; secret: string }>('POST', `/api/v1/agents/${encodeURIComponent(id)}/tokens`, workspaces ? { name, scope: 'agent', workspaces } : { name, scope: 'agent' }),
@@ -725,8 +730,8 @@ export const api = {
   speechSettings: () => request<SpeechSettings>('GET', '/api/v1/settings/stt'),
   updateSpeechSettings: (input: SpeechSettingsInput) => request<SpeechSettings>('PUT', '/api/v1/settings/stt', input),
   testSpeechSettings: (draft: SpeechSettingsInput) => request<{ ok: boolean; text?: string; error?: string }>('POST', '/api/v1/settings/stt/test', draft),
-  transcribe: (phrase: Blob, language: string, seconds: number) =>
-    sendRaw<{ text: string }>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}`, phrase, 40_000),
+  transcribe: (phrase: Blob, language: string, seconds: number, via: 'server' | 'own' = 'server') =>
+    sendRaw<{ text: string }>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}${via === 'own' ? '&via=own' : ''}`, phrase, via === 'own' ? 90_000 : 40_000),
 
   // Import runs on the server (docs/import.md): preview is a dry run, start returns a running job.
   previewImport: (file: Blob, filename: string, options: ImportOptions) =>

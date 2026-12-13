@@ -168,6 +168,8 @@ func recordExamples(t *testing.T) (map[string]recordedExample, map[string]any) {
 	x.call("PATCH /api/v1/notes/{id}", "/api/v1/notes/"+note, map[string]any{"title": "Garden plan 2027"}, 200)
 	x.call("POST /api/v1/notes/{id}/append", "/api/v1/notes/"+note+"/append", map[string]any{"text": "- decided: green"}, 201)
 	x.call("GET /api/v1/notes", "/api/v1/notes", nil, 200)
+	x.call("PUT /api/v1/notes/{id}/presence", "/api/v1/notes/"+note+"/presence", map[string]any{"client": "tab-7f3a9c", "device": "laptop", "state": map[string]any{"pos": 12, "before": "Garden plan", "after": ""}}, 200)
+	x.call("DELETE /api/v1/notes/{id}/presence", "/api/v1/notes/"+note+"/presence?client=tab-7f3a9c&device=laptop", nil, 200)
 
 	// A device that is up to date sends one op (from cursor 0 the answer's first
 	// op would be any of a batch's ops, which share a sequence number).

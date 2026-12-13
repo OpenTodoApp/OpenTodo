@@ -9,7 +9,7 @@ import { EditorView } from 'prosemirror-view'
 import { mentionToken, type MentionTarget } from '../../lib/comments'
 import { mentionIds } from '../../lib/editorNotes'
 import { parseMarkdown, renderMarkdown, type RNode } from '../../lib/richtext'
-import { createState, insertBlocks, markdownSlice, modelToPm, pmToModel, schema, type EditorHooks } from '../../lib/richtextEditor'
+import { createState, insertBlocks, modelToPm, pastedText, pmToModel, schema, type EditorHooks } from '../../lib/richtextEditor'
 import { EditorToolbar, openCellMenu, useEditorChrome } from '../EditorChrome'
 import type { CommandEnv } from '../editorCommands'
 import { imageViews } from '../editorImage'
@@ -122,7 +122,7 @@ export default function RichComposerField(p: RichComposerFieldProps) {
       state: createState(nodes, hooks),
       attributes: { id: p.id, role: 'textbox', 'aria-multiline': 'true', 'aria-label': p.label, 'aria-describedby': p.describedBy, class: 'notes-editor composer-editor' },
       nodeViews: imageViews(p.taskId),
-      clipboardTextParser: (text) => markdownSlice(text),
+      clipboardTextParser: (text, _context, plain) => pastedText(text, plain),
       // Ctrl/⌘+Enter posts (props on the view run before the editor's own keys).
       handleKeyDown: (_v, e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.shiftKey) {

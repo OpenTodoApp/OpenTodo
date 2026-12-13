@@ -62,6 +62,8 @@ final class ShellController: NSObject, ObservableObject {
     private var webViewStart = false
     /// Takes the status bar tap for the page (status-bar-scroll-top).
     let scrollTopDecoy = ScrollTopDecoy()
+    /// The native frame (native-chrome-ios): on an iPhone with iOS 17, around the web view.
+    private(set) var frame: FrameController?
 
     init(origin: URL) {
         self.origin = origin
@@ -74,7 +76,8 @@ final class ShellController: NSObject, ObservableObject {
         let bridge = Bridge(origin: origin, actions: BridgeHost(interactive: true))
         bridge.install(into: config.userContentController,
                        app: Version.app,
-                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available))
+                       capabilities: Bridge.capabilities(biometric: BiometricKeyStore.available, share: true, haptics: Haptics.available,
+                                                         frame: FrameController.available))
         WebLocation.install(into: config.userContentController, allowing: origin)
         let port = ChannelPort(origin: origin)
         port.install(into: config.userContentController)
@@ -86,6 +89,12 @@ final class ShellController: NSObject, ObservableObject {
         super.init()
         let theme = self.theme
         port.channel.on("theme") { theme.receive($0) }
+        if FrameController.available {
+            let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            frame = FrameController(webView: web, channel: port.channel, settings: Prefs.shared,
+                                    cold: ColdStart(dir: support, store: Prefs.shared.frameCold, build: Version.app),
+                                    server: Origin.signature(origin), theme: theme)
+        }
         // Hidden over the launch colour until the page has drawn its first frame, or has loaded
         // (shell-first-paint, shell-reveal-on-paint): the app goes from its launch screen to the
         // page with no empty web view between them.
@@ -208,6 +217,7 @@ final class ShellController: NSObject, ObservableObject {
 
     @objc private func pulledToRefresh() {
         webView.reload()
+        watchForAnswerWhileShowing()
     }
 
     /// The refresh control is on the web view only while the shell answers the pull.
@@ -223,6 +233,8 @@ final class ShellController: NSObject, ObservableObject {
     /// The first page: the server's start page, or `path` of it when one was waiting (a quick
     /// action or a notification that launched the app, before this view appeared).
     func load(path: String? = nil) {
+        // The page that showed, if any, is being replaced: a failure of this load is the app's.
+        loaded = false
         flow.started(origin)
         triedCache = false
         cacheLoad = false
@@ -239,7 +251,9 @@ final class ShellController: NSObject, ObservableObject {
     /// empty web view once the launch screen's cap has passed. After `AnswerWatch.deadline`
     /// without an answer the load counts as offline, as a refused connection does: the app
     /// opens from the cache, or the offline screen shows (#2297). Only when the cache holds a
-    /// copy: without one the load waits for the system, so a slow server still opens.
+    /// copy: without one the load waits for the system, so a slow server still opens. With a
+    /// page of the server showing (a pull to refresh, a path opened in it), the load just stops
+    /// and that page stays (#2377).
     private func watchForAnswer() {
         guard Self.hasCopy(loadedOrigin: Prefs.shared.loadedOrigin, origin: origin) else { return }
         let ticket = answers.start()
@@ -247,10 +261,20 @@ final class ShellController: NSObject, ObservableObject {
             try? await Task.sleep(nanoseconds: UInt64(AnswerWatch.deadline * 1_000_000_000))
             guard let self, self.answers.isUnanswered(ticket) else { return }
             self.answers.answered()
+            let showing = self.loaded
             self.webView.stopLoading()
+            self.refresher.endRefreshing()
+            if showing { return }
             self.loaded = false
             self.record(NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))
         }
+    }
+
+    /// The deadline for a load the shell starts over a page of the server that shows (a pull to
+    /// refresh, a path from a widget or a reminder); a sign-in page waits for its own site (#2377).
+    private func watchForAnswerWhileShowing() {
+        guard loaded, foreignHost == nil else { return }
+        watchForAnswer()
     }
 
     /// Opens the app from the web view's own cache, without the network. The portable build
@@ -280,10 +304,21 @@ final class ShellController: NSObject, ObservableObject {
         kind == .offline && !triedCache && !loaded
     }
 
+    /// Whether a navigation that failed before it committed leaves the page that shows in place:
+    /// a reload or a path opened while the server cannot be reached, or one a newer load
+    /// cancelled. WebKit keeps that page alive, and the web app says it is offline itself, so
+    /// the offline screen must not cover it (#2377). Pinned by OfflineStartTests.testAFailedReloadKeepsThePage.
+    static func keepsPage(after error: NSError, cacheLoad: Bool, loaded: Bool) -> Bool {
+        guard loaded else { return false }
+        let kind = failureKind(of: error, cacheLoad: cacheLoad)
+        return kind == .offline || kind == .cancelled
+    }
+
     /// Opens a path of the web app in the same web view, e.g. `/?task=…` from a widget or a reminder.
     func open(path: String) {
         guard let url = URL(string: path, relativeTo: origin)?.absoluteURL else { return }
         webView.load(URLRequest(url: url))
+        watchForAnswerWhileShowing()
     }
 
     /// The domain is one the build declares, so the app-bound rules allow navigation only
@@ -315,7 +350,12 @@ final class ShellController: NSObject, ObservableObject {
     private func showSite(_ url: URL?) {
         guard let url, SignInFlow.originOf(url) != nil else { return }
         foreignHost = allowed(url) ? nil : SignInFlow.hostOf(url)
+        // Over a sign-in page of another origin the frame steps aside, and its site bar stays (D1).
+        frame?.serverPage(foreignHost == nil)
     }
+
+    /// The view that goes on screen: the frame around the web view, or the web view itself.
+    var pageView: UIView { frame?.view ?? webView }
 
     private func record(_ error: Error) {
         let nsError = error as NSError
@@ -561,8 +601,9 @@ extension ShellController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         provisional = false
         cacheLoad = false
-        // Another document: the channel waits for it to speak.
+        // Another document: the channel waits for it to speak, and the frame's screens start over.
         channelPort.pageChanged()
+        frame?.pageChanged()
         showSite(webView.url)
         // Another page: the shell's pull to refresh is back until this page takes it over.
         pull.pageLoaded()
@@ -594,6 +635,8 @@ extension ShellController: WKNavigationDelegate {
         // issue #1188 the provider's redirect ended here, as "The app could not be loaded".
         let nsError = error as NSError
         if nsError.domain == "WebKitErrorDomain" && nsError.code == 102 { return }
+        // A reload or a path opened over a working page, with the server unreachable: the page stays (#2377).
+        if Self.keepsPage(after: nsError, cacheLoad: cacheLoad, loaded: loaded && foreignHost == nil) { return }
         loaded = false
         record(error)
     }
@@ -692,7 +735,7 @@ struct ShellView: View {
         VStack(spacing: 0) {
             // The web view has no address bar: a page of another origin (a sign-in page) is named.
             if let host = shell.foreignHost { SiteBar(host: host) { shell.leaveSignIn() } }
-            WebViewContainer(webView: shell.webView)
+            WebViewContainer(view: shell.pageView)
                 .ignoresSafeArea(edges: shell.foreignHost == nil ? .all : .bottom)
         }
         // The launch screen's colour, behind the web view until it shows (shell-first-paint).
@@ -703,6 +746,8 @@ struct ShellView: View {
         // onChange does not fire for a path set before the view appeared (a cold start).
         .onAppear {
             guard shell.webView.url == nil else { return }
+            // The last list's picture while the page loads (native-chrome-ios D6).
+            shell.frame?.coldStart()
             shell.load(path: model.pendingPath)
             model.pendingPath = nil
         }
@@ -711,6 +756,8 @@ struct ShellView: View {
             shell.open(path: path)
             model.pendingPath = nil
         }
+        // The key commands of the iPad's shortcut overlay reach the page (tablet-shells D1).
+        .focusedSceneValue(\.shortcutSender, { [channel = shell.channelPort.channel] id in KeyCommands.send(channel, id: id) })
     }
 }
 
@@ -824,7 +871,7 @@ final class ScrollTopDecoy: UIScrollView, UIScrollViewDelegate {
 }
 
 struct WebViewContainer: UIViewRepresentable {
-    let webView: WKWebView
-    func makeUIView(context: Context) -> WKWebView { webView }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    let view: UIView
+    func makeUIView(context: Context) -> UIView { view }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }

@@ -324,3 +324,25 @@ describe('keeps slipping', () => {
     await r.unmount()
   })
 })
+
+describe('A year of notes (notes-statistics)', () => {
+  const note = (d: number, o: Record<string, unknown> = {}) => ({ title: '', description: 'a thought', project_id: null, created_at: at(d), deleted_at: null, ...o })
+  it('shows notes written per day under the tasks heatmap, with no streak', async () => {
+    const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" notes={[note(13), note(13), note(14)]} />)
+    const fig = r.container.querySelector('[data-panel="notes-heatmap"]')!
+    expect(fig).not.toBeNull()
+    expect(fig.textContent).toContain('A year of notes')
+    expect(fig.outerHTML).toContain('3 notes written in the last 53 weeks; busiest day')
+    expect(fig.outerHTML).not.toMatch(/streak/i)
+    await r.unmount()
+  })
+
+  it('is absent without notes written, or where Notes is off', async () => {
+    const none = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" notes={[note(13, { template: true })]} />)
+    expect(none.container.querySelector('[data-panel="notes-heatmap"]')).toBeNull()
+    await none.unmount()
+    const off = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
+    expect(off.container.querySelector('[data-panel="notes-heatmap"]')).toBeNull()
+    await off.unmount()
+  })
+})

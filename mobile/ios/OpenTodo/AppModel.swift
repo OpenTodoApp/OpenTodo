@@ -83,12 +83,16 @@ final class AppModel: ObservableObject {
             show(add: query.first { $0.name == "text" }?.value ?? "")
         case "focus":
             // focus-live-activity D4: the Live Activity's tap, Pause and Resume.
-            pendingPath = FocusLink.path(action: query.first { $0.name == "action" }?.value)
+            pendingPath = FocusLink.path(action: query.first { $0.name == "action" }?.value,
+                                         token: query.first { $0.name == "token" }?.value, expected: FocusLink.token)
         case "stats":
             // The Completed widget opens Statistics, as on Android.
             pendingPath = "/stats"
         case "today":
             pendingPath = "/today"
+        case "voice-note":
+            // The icon's Voice note (notes-on-the-go): the notes page with the recording sheet up.
+            pendingPath = "/notes?record=1"
         case "inbox":
             // The Inbox widget opens the Inbox (inbox-widget D1).
             pendingPath = "/inbox"
@@ -113,7 +117,7 @@ final class AppModel: ObservableObject {
     }
 
     /// The quick actions on the app icon (`UIApplicationShortcutItems` in project.yml): Add task
-    /// and Today open the same addresses as the widgets; Change server asks first, because the
+    /// and Today open the same addresses as the widgets, Voice note the notes page recording; Change server asks first, because the
     /// reset discards the web app's storage, and that can hold ops which have not synced yet.
     /// Without a server the first-run screen is already up, so Change server does nothing.
     /// `atLaunch`: the dialog waits for `windowReady()`, since StatusBar replaces the window's
@@ -123,6 +127,7 @@ final class AppModel: ObservableObject {
         switch type {
         case "add-task": handle(url: URL(string: "opentodo://add")!)
         case "today": handle(url: URL(string: "opentodo://today")!)
+        case "voice-note": handle(url: URL(string: "opentodo://voice-note")!)
         case "change-server":
             guard origin != nil else { return false }
             if atLaunch { changeServerAtLaunch = true } else { changeServerRequested = true }

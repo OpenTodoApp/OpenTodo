@@ -157,7 +157,8 @@ func (s *Store) OpenForAgent(ctx context.Context, agentID string) ([]Delegation,
 func (s *Store) Due(ctx context.Context, limit int) ([]Delegation, error) {
 	now := s.now().UnixMilli()
 	return s.list(ctx, `WHERE closed_at IS NULL AND next_due_at <= ? AND agent_user_id IN
-		(SELECT agent_user_id FROM a2a_connections WHERE enabled = 1 AND credential_set = 1) ORDER BY next_due_at LIMIT ?`, now, limit)
+		(SELECT agent_user_id FROM a2a_connections WHERE enabled = 1 AND credential_set = 1)
+		AND agent_user_id NOT IN (SELECT user_id FROM user_status WHERE deactivated_at IS NOT NULL) ORDER BY next_due_at LIMIT ?`, now, limit)
 }
 
 // NextDue is the earliest open delegation of an enabled connection; ok is false
@@ -165,7 +166,8 @@ func (s *Store) Due(ctx context.Context, limit int) ([]Delegation, error) {
 func (s *Store) NextDue(ctx context.Context) (time.Time, bool, error) {
 	var at sql.NullInt64
 	err := s.db.QueryRowContext(ctx, `SELECT MIN(next_due_at) FROM a2a_delegations WHERE closed_at IS NULL AND agent_user_id IN
-		(SELECT agent_user_id FROM a2a_connections WHERE enabled = 1 AND credential_set = 1)`).Scan(&at)
+		(SELECT agent_user_id FROM a2a_connections WHERE enabled = 1 AND credential_set = 1)
+		AND agent_user_id NOT IN (SELECT user_id FROM user_status WHERE deactivated_at IS NOT NULL)`).Scan(&at)
 	if err != nil || !at.Valid {
 		return time.Time{}, false, err
 	}

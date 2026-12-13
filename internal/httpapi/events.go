@@ -124,6 +124,14 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 			if err := rc.Flush(); err != nil {
 				return
 			}
+		case note := <-sub.Presence():
+			// Who is in an open note changed (notes-presence D2): the room as it is now.
+			if _, err := fmt.Fprintf(w, "event: presence\ndata: %s\n\n", s.presenceEvent(note)); err != nil {
+				return
+			}
+			if err := rc.Flush(); err != nil {
+				return
+			}
 		case <-sub.Calendar():
 			// Subscribed calendars changed (calendar-feeds D8): devices refresh their cache.
 			if _, err := fmt.Fprint(w, "event: calendar\ndata: {}\n\n"); err != nil {

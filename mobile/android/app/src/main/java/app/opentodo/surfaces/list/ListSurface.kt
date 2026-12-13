@@ -234,11 +234,18 @@ class ListSurface(
     /** The list's own page is wanted over this screen (its note, its completed tasks in full): the frame shows the page. */
     var pageWanted: () -> Unit = {}
 
+    /** The route the tablet's detail pane shows beside this list, whose row is marked (native-tablet-android D3). */
+    var openRoute by mutableStateOf<String?>(null)
+    /** Whether a route opened now takes the place of the one in the detail pane (no new history entry). */
+    var replacing: () -> Boolean = { false }
+
     /** Opens a route in the web app (a row, a tile, a card): the frame pushes its page; this list's own route shows its page. */
     fun open(route: String) {
         if (route == this.route) return pageWanted()
-        leaving()
-        channel?.intent(NAVIGATE, ShellNavigate(route = route).toJson()) {}
+        if (route == openRoute) return
+        val replace = replacing()
+        if (!replace) leaving()
+        channel?.intent(NAVIGATE, ShellNavigate(route = route, replace = if (replace) true else null).toJson()) {}
     }
 
     /** The header's ☰: the web app opens its menu of places, as the frame's edge swipe does. */

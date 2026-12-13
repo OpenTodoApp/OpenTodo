@@ -39,6 +39,7 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import app.opentodo.frame.ColdStart
 import app.opentodo.frame.Frame
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.content.res.Configuration
 import androidx.activity.BackEventCompat
@@ -305,6 +306,19 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         super.onConfigurationChanged(newConfig)
         // The frame is for windows under 600 dp: a fold opened, a split screen, a rotation.
         frame?.update()
+    }
+
+    /**
+     * A hardware key the native screens do not use reaches the page, so the web app's shortcuts
+     * work beside the tablet's native sidebar and lists as in a browser (native-tablet-android D4).
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // On a tablet a key with Ctrl, Alt or Meta, and every key a native view leaves, is the web
+        // app's: its shortcut registry is the one list of shortcuts (native-tablet-android D4).
+        val toWeb = frame?.tablet == true && ::web.isInitialized && !web.hasFocus()
+        if (toWeb && (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed)) return web.dispatchKeyEvent(event)
+        if (super.dispatchKeyEvent(event)) return true
+        return toWeb && web.dispatchKeyEvent(event)
     }
 
     /** The frame's left-edge swipe comes first; the page gets a cancel for a touch the frame took. */

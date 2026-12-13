@@ -60,3 +60,21 @@ func (r *resolver) newChildScope(taskID string) (scope, reason string, err error
 	}
 	return scope, "", nil
 }
+
+// newNoteChildScope is the scope of a new child of a standalone note: the
+// note's, stored or created in this batch, when the submitter can see it
+// (viewers included), as for a note's attachments (note-attachments D2).
+func (r *resolver) newNoteChildScope(noteID string) (scope, reason string, err error) {
+	if scope, err = r.scopeOfChild("note", noteID); err != nil {
+		return "", "", err
+	}
+	if scope == "" || !r.acc.canSee(scope) {
+		return "", ReasonForbidden, nil
+	}
+	if _, found, err := r.existingChildScope("note", noteID); err != nil {
+		return "", "", err
+	} else if !found && !r.batchNotes[noteID] {
+		return "", ReasonForbidden, nil
+	}
+	return scope, "", nil
+}

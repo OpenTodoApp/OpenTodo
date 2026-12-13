@@ -351,6 +351,25 @@ final class OfflineStartTests: XCTestCase {
                        ShellController.FailurePlan(kind: .other, retryFromCache: false, copyGone: false))
     }
 
+    /// #2377: a pull to refresh or a path opened over a working page, with the server unreachable,
+    /// leaves that page in place instead of covering it with the offline screen.
+    func testAFailedReloadKeepsThePage() {
+        let unreachable = [NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut),
+                           NSError(domain: NSURLErrorDomain, code: NSURLErrorCannotConnectToHost),
+                           NSError(domain: NSPOSIXErrorDomain, code: Int(EHOSTUNREACH)),
+                           NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled)]
+        for error in unreachable {
+            XCTAssertTrue(ShellController.keepsPage(after: error, cacheLoad: false, loaded: true), "\(error.code)")
+            XCTAssertFalse(ShellController.keepsPage(after: error, cacheLoad: false, loaded: false),
+                           "nothing shows yet: the cache or the offline screen, as before")
+        }
+        // A failure the person must act on still shows its screen.
+        let certificate = NSError(domain: NSURLErrorDomain, code: NSURLErrorServerCertificateUntrusted)
+        XCTAssertFalse(ShellController.keepsPage(after: certificate, cacheLoad: false, loaded: true))
+        XCTAssertFalse(ShellController.keepsPage(after: NSError(domain: NSURLErrorDomain, code: NSURLErrorBadURL),
+                                                 cacheLoad: false, loaded: true))
+    }
+
     /// #2297: the deadline only when the cache holds a copy of this origin's app, as on Android.
     func testTheDeadlineNeedsACopy() throws {
         let origin = try XCTUnwrap(URL(string: "https://todo.example.com"))

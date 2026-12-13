@@ -5,7 +5,6 @@
 // D5: a state the sub-page shows in the warning or danger tone carries that tone here
 // too; every other state is neutral text, so the overview stays calm.
 import { api } from '../lib/api'
-import { encryptionSnapshot } from '../lib/e2ee'
 import { currentLanguage, t } from '../lib/i18n'
 import { nativeName } from '../locales'
 import type { User } from '../lib/types'
@@ -25,7 +24,6 @@ export const PAGE_STATUS: Readonly<Record<string, Loader>> = {
   'language/language': async () => nativeName(currentLanguage()),
   'account/profile': async (u) => u.name || null,
   'account/security': async () => ((await api.mfaStatus()).mfa.enrolled ? t('Two-factor on') : warn(t('Two-factor off'))),
-  'account/encryption': async () => onOff(encryptionSnapshot().enabled),
   'notifications/digest': async () => { const d = await api.emailDigest(); return d.available ? onOff(d.enabled) : null },
   'integrations/caldav': async () => onOff((await api.caldavSwitch.get()).enabled),
   'integrations/calendar-feeds': async () => onOff((await api.calendarFeedsSwitch.get()).enabled),
@@ -38,8 +36,18 @@ export const PAGE_STATUS: Readonly<Record<string, Loader>> = {
     return failing ? { text: count(hooks.length), tone: 'danger' } : count(hooks.length)
   },
   'integrations/tokens': async () => count((await api.listTokens()).tokens.length),
-  'integrations/assistant': async () => onOff((await api.getMyAssistant()).enabled),
-  'integrations/mcp': async () => onOff((await api.getMcpSettings()).enabled),
+  // ai-settings-clarity D1: the three ways to use AI, each in the word that says whether it works yet.
+  'ai/assistant': async () => {
+    const a = await api.getMyAssistant()
+    if (!a.enabled || a.reason === 'encryption_enabled') return t('Off')
+    return a.consented ? t('On') : t('Needs your consent')
+  },
+  'ai/apps': async () => {
+    const [status, access] = await Promise.all([api.getMcpSettings(), api.getAgentAccess()])
+    if (!status.enabled) return t('Off')
+    return status.writes_enabled && access.allow_writes ? t('Read and change') : t('Read only')
+  },
+  'ai/agents': async () => count((await api.listAgents()).agents.filter((a) => !a.disabledAt).length),
   'people/users': async () => String((await api.listUsers()).users.length),
   'people/sso': async () => onOff((await api.getOidcSettings()).enabled),
   'server/backups': async () => {

@@ -492,6 +492,127 @@ const shots = [
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape')
     for (const id of p.bulkNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
   } },
+  // Resurface (notes-resurface): a note written "yesterday" (the page's clock a day ahead) comes back first; removed after.
+  { name: 'notes-resurface', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.resurfaceNote = await p.evaluate(async () => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Kitchen ideas', description: 'Open shelves instead of top cupboards, so the window gets the whole wall.\n\n- Oak for the shelves, to match the table\n- Ask the fitters about a socket under the window\n- Paint sample: warm white' }) })).json()).id)
+    await p.clock.install({ time: Date.now() + 86_400_000 })
+    await go(p, demoBase, '/notes/resurface', () => p.locator(`[data-resurface-card="${p.resurfaceNote}"]`).waitFor())
+    await p.mouse.move(900, 700)
+  }, async after(p) {
+    if (p.resurfaceNote) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.resurfaceNote).catch(() => {})
+  } },
+  // The Stream (notes-stream): three short notes written from the composer's API path, the page in Stream mode; removed after.
+  { name: 'notes-stream', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    const add = (description) => p.evaluate(async (d) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: d }) })).json()).id, description)
+    p.streamNotes = [
+      await add('Ask the fitters about a socket under the kitchen window.'),
+      await add('Book club picks for spring:\n\n- The Overstory\n- Piranesi\n- A Gentleman in Moscow'),
+      await add('Idea: one evening a week without screens. Try Thursdays first.'),
+    ]
+    await go(p, demoBase, '/notes?view=stream', () => p.locator('[data-stream-composer]').waitFor())
+    await p.locator('[data-stream-composer-field]').blur().catch(() => {})
+    await p.mouse.move(10, 700); await settle(p, 400)
+  }, async after(p) {
+    await p.evaluate(() => localStorage.removeItem('opentodo.notes.view'))
+    for (const id of p.streamNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
+  } },
+  // Voice notes (voice-notes): a note holding a generated six-second recording and its words, open; removed after.
+  // The demo refuses files, so this one runs on the plain server.
+  { name: 'voice-notes', server: P, async run(p) {
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.voiceNote = await p.evaluate(async () => {
+      // A tone that rises and falls like speech, as 16-bit mono WAV at 8 kHz.
+      const rate = 8000, n = rate * 6, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf)
+      const text = (at, s) => { for (let i = 0; i < s.length; i++) v.setUint8(at + i, s.charCodeAt(i)) }
+      text(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); text(8, 'WAVE'); text(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, 'data'); v.setUint32(40, n * 2, true)
+      for (let i = 0; i < n; i++) { const t = i / rate; const env = Math.max(0, Math.sin(t * 2.3) * Math.sin(t * 7.1)) ** 0.7; v.setInt16(44 + i * 2, Math.sin(t * 2 * Math.PI * 220) * env * 26000, true) }
+      const id = (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Ask the tiler about grout' }) })).json()).id
+      const form = new FormData(); form.append('file', new File([buf], 'Voice note.wav', { type: 'audio/wav' }))
+      const file = await (await fetch(`/api/v1/notes/${id}/attachments`, { method: 'POST', body: form })).json()
+      const description = `![Voice note](attachment:${file.id})\n\nAsk the tiler about grout. Matte, not glossy, and a shade darker than the tiles.\n\nThen call the plumber about moving the sink before Thursday.`
+      await fetch(`/api/v1/notes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) })
+      return id
+    })
+    await go(p, plainBase, `/notes/${p.voiceNote}`, () => p.locator('[data-voice-wave]').first().waitFor())
+    await p.mouse.move(10, 700); await settle(p, 800)
+  }, async after(p) {
+    await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
+  } },
+  // Make a project (note-to-plan): a note with two headings and lists, turned into a project; both removed after.
+  { name: 'note-to-plan', server: P, async run(p) {
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.planNote = await p.evaluate(async () => {
+      const description = 'Small changes, done by March.\n\n## Before the plumber\n\n- Choose the new taps\n- [x] Measure the mirror wall\n- Order grout, matte grey\n\n## Painting\n\n- Pick a colour for the ceiling\n- Buy mould-resistant paint'
+      return (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Bathroom refresh', description }) })).json()).id
+    })
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key]').first().waitFor())
+    await go(p, plainBase, `/notes/${p.planNote}`, () => p.getByText('Choose the new taps').first().waitFor())
+    await p.getByText('Choose the new taps').first().click(); await p.locator('.ProseMirror').first().waitFor()
+    await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.keyboard.type('/project', { delay: 20 })
+    await p.getByRole('option', { name: 'Make a project' }).click()
+    await p.locator('.task-line').nth(4).waitFor()
+    await p.locator('.ProseMirror').first().blur(); await p.mouse.move(10, 700); await settle(p, 1500)
+  }, async after(p) {
+    await p.evaluate(async (nid) => {
+      const project = (await (await fetch('/api/v1/projects')).json()).projects.find((x) => x.name === 'Bathroom refresh')
+      if (project) await fetch(`/api/v1/projects/${project.id}`, { method: 'DELETE' })
+      await fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' })
+    }, p.planNote).catch(() => {})
+  } },
+  // Scan to note (scan-to-note): a receipt photo goes into the note with its text; the browser's text detector is stubbed with the receipt's lines.
+  { name: 'scan-to-note', server: P, async run(p) {
+    await p.addInitScript(() => {
+      globalThis.TextDetector = class { async detect() { return ['Corner Hardware', '2 brushes 11.80', 'Masking tape 3.40', 'Total 15.20'].map((rawValue, i) => ({ rawValue, boundingBox: { top: i * 40, left: 0 } })) } }
+    })
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.scanNote = await p.evaluate(async () => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Painting receipts', description: 'For the bathroom budget.' }) })).json()).id)
+    const png = Buffer.from((await p.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 480; c.height = 300
+      const g = c.getContext('2d'); g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 480, 300); g.fillStyle = '#222'; g.font = '24px monospace'
+      ;['Corner Hardware', '2 brushes      11.80', 'Masking tape    3.40', 'Total          15.20'].forEach((l, i) => g.fillText(l, 40, 70 + i * 55))
+      return c.toDataURL('image/png')
+    })).split(',')[1], 'base64')
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key]').first().waitFor())
+    await go(p, plainBase, `/notes/${p.scanNote}`, () => p.getByText('For the bathroom budget.').first().waitFor())
+    await p.getByText('For the bathroom budget.').first().click(); await p.locator('.ProseMirror').first().waitFor()
+    await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('/scan', { delay: 20 })
+    const chooser = p.waitForEvent('filechooser')
+    await p.getByRole('option', { name: 'Scan text' }).click()
+    await (await chooser).setFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: png })
+    await p.getByText('Total 15.20').first().waitFor()
+    await p.locator('.ProseMirror img').first().waitFor()
+    await p.locator('.ProseMirror').first().blur(); await p.mouse.move(10, 700); await settle(p, 2000)
+  }, async after(p) {
+    await p.evaluate(async (nid) => { await fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }) }, p.scanNote).catch(() => {})
+  } },
+  // Writing together (notes-presence): Bob has a note of the shared project open with his caret in it, Ada opens it too; removed after.
+  { name: 'write-together', server: P, async run(p) {
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.sharedNote = await p.evaluate(async () => {
+      const home = (await (await fetch('/api/v1/projects')).json()).projects.find((x) => x.name === 'Home renovation')
+      const description = 'We meet the fitters on Thursday at nine.\n\n## Before then\n\n- Measure the wall by the window\n- Choose the counter top: oak or stone\n- Ask about taking the old kitchen away\n\nBudget stays under the quote we agreed in May.'
+      return (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Kitchen plan', project_id: home.id, description }) })).json()).id
+    })
+    const bc = await browser.newContext({ viewport: DESKTOP, timezoneId: 'UTC', locale: 'en-GB' }); p.bobContext = bc
+    const login = await bc.request.post(plainBase + '/api/v1/auth/login', { headers: { Origin: plainBase }, data: { email: 'bob@example.com', password: PASSWORD } })
+    if (!login.ok()) throw new Error(`Bob's sign-in: ${login.status()}`)
+    const bp = await bc.newPage()
+    await bp.goto(plainBase + '/notes'); await bp.locator('[data-note-key]').first().waitFor(); await settle(bp, 1500)
+    await bp.goto(`${plainBase}/notes/${p.sharedNote}`); await bp.getByText('oak or stone').first().click()
+    await bp.locator('.ProseMirror').first().getByText('oak or stone').click(); await bp.keyboard.press('End')
+    await go(p, plainBase, '/notes', () => p.locator('[data-note-key]').first().waitFor())
+    await go(p, plainBase, `/notes/${p.sharedNote}`, () => p.getByText('Measure the wall').first().waitFor())
+    await p.getByText('Measure the wall').first().click(); await p.locator('.ProseMirror').first().waitFor()
+    await bp.keyboard.press('ArrowLeft'); await bp.keyboard.press('ArrowRight')
+    await p.locator('.remote-caret').waitFor(); await p.locator('[data-note-presence]').waitFor()
+    await p.mouse.move(10, 700); await settle(p, 800)
+  }, async after(p) {
+    await p.bobContext?.close()
+    await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.sharedNote).catch(() => {})
+  } },
   // Note links (note-links): a new note, `[[` typed and the picker open on a task of the sample data; the note is removed after.
   { name: 'note-links', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
@@ -626,8 +747,9 @@ const shots = [
   // Billable tasks (billable-tasks): Billing on with three snippets, then a task made billable with its
   // billing text and a suggestion open under it. Billing and the snippets sync, so the scene puts them back.
   { name: 'billing', server: D, async run(p) {
-    await go(p, demoBase, '/settings/account/profile', () => p.locator('#billing-switch').waitFor())
-    if ((await p.locator('#billing-switch').getAttribute('aria-checked')) !== 'true') await p.locator('#billing-switch').click()
+    const billing = p.locator('[data-billing-switch] [role="switch"]')
+    await go(p, demoBase, '/settings/features', () => billing.waitFor())
+    if ((await billing.getAttribute('aria-checked')) !== 'true') await billing.click()
     await p.locator('[data-billing-snippets]').fill('Site visit and measurements\nQuote comparison\nCall with the contractor')
     await p.locator('[data-billing-snippets]').blur(); await settle(p, 400)
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
@@ -960,7 +1082,8 @@ const shots = [
   { name: 'plan', server: D, async run(p) { await go(p, demoBase, '/plan', () => p.locator('[data-plan-grid]').waitFor()); await settle(p, 300) } },
   { name: 'comments', server: D, card: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
-    await scrollPanelTo(p, detail(p).getByRole('region', { name: 'Comments, activity, history and time' }), 8)
+    // Comments and changes are one timeline under the task (task-panel-timeline).
+    await scrollPanelTo(p, detail(p).locator('[data-timeline]'), 8)
   } },
   { name: 'notifications', card: true, server: D, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor())
@@ -977,13 +1100,13 @@ const shots = [
   } },
   { name: 'history', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Pick paint colours')
-    // History is a tab of the panel (task-detail-redesign); expand the newest version.
-    const hist = detail(p).getByRole('tab', { name: 'History' }); await hist.scrollIntoViewIfNeeded(); await hist.click(); await settle(p, 1200)
-    await detail(p).getByRole('list', { name: 'Versions' }).getByRole('button', { expanded: false }).first().click().catch(() => {}); await settle(p, 400)
-    await scrollPanelTo(p, hist, 8)
-    const b = await detail(p).boundingBox()
-    return { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 470) }
-  } },
+    // Version history is a dialog from the task's ⋯ menu (task-panel-timeline D4); expand the newest version.
+    await detail(p).getByRole('button', { name: 'Task actions' }).click(); await p.getByRole('menuitem', { name: /^Version history/ }).click()
+    const d = p.locator('[data-task-dialog="history"]'); await d.waitFor(); await settle(p, 1200)
+    await d.getByRole('list', { name: 'Versions' }).getByRole('button', { expanded: false }).first().click().catch(() => {}); await settle(p, 400)
+    const b = await d.boundingBox()
+    return { x: b.x, y: b.y, width: b.width, height: b.height }
+  }, async after(p) { await p.keyboard.press('Escape') } },
   // The time-zone popover of a timed due (task-detail-redesign 5.4).
   { name: 'time-zone', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
@@ -1045,7 +1168,7 @@ const shots = [
     await d.getByRole('textbox').first().fill('chen@example.com').catch(() => {}); await settle(p, 500)
     return clipOf(p, d, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
-  { name: 'settings', server: P, card: true, async run(p) { await go(p, plainBase, '/settings', () => p.getByRole('heading', { name: 'Account', level: 1 }).waitFor()) } },
+  { name: 'settings', server: P, card: true, async run(p) { await go(p, plainBase, '/settings', () => p.getByRole('heading', { name: 'Settings', level: 1 }).waitFor()) } },
   { name: 'settings-security', card: true, server: P, async run(p) {
     await go(p, plainBase, '/settings/account/security', () => p.getByRole('heading', { name: 'Security', level: 1 }).waitFor())
     const h = p.getByRole('heading', { level: 2, name: 'Two-factor authentication' }); await h.waitFor()
@@ -1063,7 +1186,7 @@ const shots = [
   // The built-in catalogue (theme-catalogue): Solarized Light chosen, the Light and Dark lists and the offer of Solarized Dark at night.
   { name: 'theme-catalogue', server: P, async run(p) {
     await p.setViewportSize({ width: DESKTOP.width, height: 1300 })
-    await go(p, plainBase, '/settings/appearance/theme', () => p.locator('[data-theme-card="nord"]').waitFor())
+    await go(p, plainBase, '/settings/appearance/theme', () => p.locator('[data-theme-card="solarized-light"]').waitFor())
     await p.locator('[data-theme-card="solarized-light"]').click(); await p.locator('[data-theme-offer]').waitFor(); await settle(p, 600)
     return clipOf(p, p.locator('#appearance-themes'), 16)
   }, async after(p) { await p.locator('[data-theme-card="opentodo-light"]').click(); await settle(p, 600) } },
@@ -1096,6 +1219,13 @@ const shots = [
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 400 }
+  } },
+  // The AI overview (ai-settings-clarity): the three ways to use AI, each with its line and state, then routines and memory.
+  { name: 'settings-ai', server: P, async run(p) {
+    await go(p, plainBase, '/settings/ai', () => p.locator('[data-settings-overview-list="ai"] [data-settings-status]').first().waitFor())
+    await settle(p, 400)
+    const main = await p.locator('main').boundingBox()
+    return { x: main.x, y: main.y, width: main.width, height: 460 }
   } },
   // Default reminders (default-reminders D8): 30 minutes before a time, 1 day before a date.
   { name: 'settings-default-reminders', server: P, async run(p) {
@@ -1146,7 +1276,7 @@ const shots = [
   } },
   { name: 'members', server: P, async run(p) {
     await go(p, plainBase, '/settings/people/users', () => p.getByRole('heading', { name: 'Users and invitations', level: 1 }).waitFor())
-    const h = p.getByRole('heading', { level: 2, name: 'Members' }); await h.waitFor()
+    const h = p.getByRole('heading', { level: 2, name: 'Users' }); await h.waitFor()
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 380 }
@@ -1265,8 +1395,8 @@ const shots = [
     if (++groceryShots === 2) await groceries(ctx, true)
   } },
   { name: 'assistant-settings', server: 'assistant', async run(p) {
-    await go(p, assistantBase, '/settings/integrations/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
-    const h = p.locator('#assistant-settings-heading'); await h.waitFor(); await p.locator('[data-assistant-owner]').waitFor()
+    await go(p, assistantBase, '/settings/ai/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
+    const h = p.getByRole('heading', { level: 2, name: 'For everyone on this server' }); await h.waitFor(); await p.locator('[data-assistant-owner]').waitFor()
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 560 }
@@ -1280,7 +1410,7 @@ const shots = [
   }, async after(p) { await p.keyboard.press('Escape') } },
   // The owner's switch for the on-device assistant of encrypted accounts (assistant-on-device), not saved.
   { name: 'assistant-device-owner', server: 'assistant', async run(p) {
-    await go(p, assistantBase, '/settings/integrations/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
+    await go(p, assistantBase, '/settings/ai/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
     await p.locator('[data-assistant-owner]').getByRole('button', { name: 'Configure' }).click()
     const group = p.locator('[data-assistant-group="device"]'); await group.waitFor()
     await group.getByLabel('Let encrypted accounts use the assistant from their own device').check()
@@ -1293,8 +1423,8 @@ const shots = [
   } },
   // The assistant card's Memory (assistant-memory): three facts added there, cleared after each shot.
   { name: 'assistant-memory', server: 'assistant', async run(p) {
-    await go(p, assistantBase, '/settings/integrations/assistant', () => p.getByRole('heading', { name: 'Assistant', level: 1 }).waitFor())
-    const group = p.locator('[data-assistant-card-group="assistant-memory"]'); await group.waitFor(); await settle(p, 1500)
+    await go(p, assistantBase, '/settings/ai/routines', () => p.getByRole('heading', { name: 'Routines and memory', level: 1 }).waitFor())
+    const group = p.locator('[data-testid="assistant-memory-section"]'); await group.waitFor(); await settle(p, 1500)
     if (await group.locator('[data-memory-text]').count()) await clearMemory(p)
     for (const text of ['Works Monday to Thursday', 'Mornings are for deep work; meetings after 14:00', 'Anna is my manager']) {
       await group.locator('[data-memory-add]').click()

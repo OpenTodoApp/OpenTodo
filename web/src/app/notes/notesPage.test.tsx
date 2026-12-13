@@ -6,7 +6,7 @@
 // The home (notes-home, tasks 1.2, 2.2, 3.1, 3.2 and 4.1): Pinned and Recent,
 // writing from the search field, pinning from the menus and with `p`, Unlinked.
 import 'fake-indexeddb/auto'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { EditorView } from 'prosemirror-view'
 import { db, useDatabase } from '../../lib/db'
 import { createNote, planNote, trashNote } from '../../lib/noteOps'
@@ -21,7 +21,7 @@ import { PageActions, usePageBar } from '../../ui'
 import { click, flush, key, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { noteViewOf } from '../NotesEditor'
 import { panelOccupant, resetPanel } from '../panel'
-import { navigate } from '../router'
+import { navigate, NOTES_VIEW_KEY } from '../router'
 import { ProjectNote } from '../ProjectNote'
 import { NOTE_FILTERS_KEY, NOTE_TOKENS_KEY, NotesPage } from './NotesPage'
 import { NotePanel } from './NoteEditor'
@@ -425,6 +425,10 @@ describe('the note editor for a standalone note', () => {
     const p = await createProject({ name: 'Family' })
     await db.memberships.put({ projectId: p, role: 'owner', ownerId: ME, members: [{ userId: ME, name: 'Me', email: 'me@x', role: 'owner' }, { userId: 'u-bob', name: 'Bob', email: 'bob@x', role: 'editor' }] } as never)
     const id = await createNote({ title: 'Shopping', project_id: p })
+    // A note of a shared project says who is in it (notes-presence).
+    const presence = vi.fn((_url: RequestInfo | URL) => Promise.resolve(new Response('{"clients":[]}', { headers: { 'Content-Type': 'application/json' } })))
+    vi.stubGlobal('fetch', presence)
+    onTestFinished(() => { vi.unstubAllGlobals() })
     const doc = newDoc()
     doc.transact(() => updateBody(activeBody(doc), [{ type: 'bullet_list', attrs: {}, content: [{ type: 'list_item', attrs: { checked: false }, content: [para('milk ')] }] }]))
     await mutate('note', id, { notes_doc: encodeDoc(doc) })
@@ -443,6 +447,7 @@ describe('the note editor for a standalone note', () => {
     const options = [...listbox()!.querySelectorAll('[role="option"]')].map((o) => o.textContent ?? '')
     expect(options.some((o) => o.includes('Checklist'))).toBe(true)
     for (const missing of ['Mention', 'Image', 'Make subtask']) expect(options.some((o) => o.includes(missing)), missing).toBe(false)
+    expect(presence.mock.calls.some(([url]) => String(url).endsWith(`/api/v1/notes/${id}/presence`))).toBe(true)
   })
 })
 
@@ -476,6 +481,7 @@ describe('writing from the search field', () => {
 
   it('the new note opens with the caret in its body', async () => {
     width = 390
+    localStorage.setItem(NOTES_VIEW_KEY, 'list') // a phone opens the Stream unless the List was chosen (notes-stream D1)
     await createNote({ title: 'Existing' })
     const { container, unmount } = await page()
     await waitFor(() => rows(container).length === 1, 'one row')
@@ -548,6 +554,7 @@ describe('writing from the search field', () => {
 
   it('on a phone the New note row is at least 48 px tall', async () => {
     width = 390
+    localStorage.setItem(NOTES_VIEW_KEY, 'list')
     const { container } = await page()
     await type(search(container), 'Idea')
     await waitFor(() => !!newRow(container), 'the New note row')

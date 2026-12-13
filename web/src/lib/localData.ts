@@ -31,7 +31,7 @@ import { ownIn, Partition, projectsIn, readWorkspaceState, tasksIn, type Workspa
 import { pinnedNoteIds } from './favourites'
 import { dropKept } from './subtasks'
 import type {
-  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -111,6 +111,7 @@ export function usePinnedNoteRows(): Note[] {
 const prefsRow = liveSnapshot('user prefs', async () => (await db.userPrefs.get(USER_PREFS_ID)) ?? null)
 const reviewRow = liveSnapshot('review', async () => (await db.review.get(REVIEW_ID)) ?? null)
 const projectPrefRows = liveSnapshot('project prefs', () => db.prefs.toArray())
+const resurfaceRows = liveSnapshot('resurface', async () => new Map((await db.resurface.toArray()).map((r) => [r.id, r] as const)))
 
 // Stable empty values for callers that render before the first snapshot arrives.
 const NO_PROJECTS: Project[] = []
@@ -260,6 +261,11 @@ export function useProjectPrefsLoaded(): boolean {
 export function useReviewEvery(): ReadonlyMap<string, string> {
   const rows = projectPrefRows.use()
   return rows ? reviewEveryOf(rows) : NO_INTERVALS
+}
+
+/** Resurface's records by note id (notes-resurface D1): undefined while loading. */
+export function useResurfaceRows(): ReadonlyMap<string, Resurface> | undefined {
+  return resurfaceRows.use()
 }
 
 /** The weekly review row: undefined while loading, null when there is none yet. */

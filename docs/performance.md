@@ -221,6 +221,10 @@ timing it, so a slow runner cannot make them fail:
   line with 40 projects and 20 labels (about 0.6 ms measured, the date words and
   project tokens kept between keystrokes;
   `web/src/app/surfaces/quickAddView.perf.test.ts`);
+- the native tablet sidebar's view (`native-tablet-android`), what the app hands
+  the Android tablet frame on each change the sidebar sees, takes under 4 ms of
+  CPU for 220 projects in twenty folders, 60 labels and 30 views
+  (`web/src/app/surfaces/sidebarView.perf.test.ts`);
 - each page of a first sync is written in one local transaction, and two
   devices that receive the same operations in different orders end with the
   same rows;

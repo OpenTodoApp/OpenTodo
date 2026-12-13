@@ -19,6 +19,7 @@ import CommandPalette from './CommandPalette'
 import { filterEntries, hasFilterTerm } from './filterEntries'
 import { buildEntries, makeTaskEntry } from './index'
 import { commands, type PaletteContext } from './registry'
+import { noteComposerOpen } from '../notes/noteComposer'
 import { parse } from '../../lib/filter'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -428,7 +429,7 @@ describe('Notes in search (notes-overview 4.7)', () => {
     await r.unmount()
   })
 
-  it('"Go to Notes" is listed with g e and opens the page; "New note" opens /notes?new=1', async () => {
+  it('"Go to Notes" is listed with g e and opens the page; "New note" opens the composer over the screen', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
     await waitFor(() => !!field(), 'the search field')
@@ -440,8 +441,10 @@ describe('Notes in search (notes-overview 4.7)', () => {
     await r.unmount()
     const base: PaletteContext = { route: { view: 'inbox' }, user, today: '2026-10-31', list: null, filterQuery: null, query: '', vimEnabled: false, showShortcuts: () => {}, focusQuickAdd: () => false }
     expect(commands(base).find((c) => c.label === 'Go to Notes')?.shortcut).toBe('g e')
+    navigate({ view: 'inbox' })
     await commands(base).find((c) => c.label === 'New note')!.run()
-    expect(`${location.pathname}${location.search}`).toBe('/notes?new=1')
+    expect(location.pathname).toBe('/')
+    expect(noteComposerOpen()).toBe(true)
   })
 })
 

@@ -46,7 +46,7 @@ export function MapsServerPanel() {
   return (
     <SettingsSection {...cardCopy('maps-server')} id="maps">
       {s && (
-        <div className="mt-3 space-y-3" data-maps-server>
+        <div className="space-y-4 py-3.5" data-maps-server>
           <Switch label={t('Show maps and address search')} checked={s.enabled} disabled={locked('enabled')}
             description={locked('enabled') ? byVariable('OPENTODO_MAPS') : undefined}
             onChange={(on) => act(save({ enabled: on }))} />
@@ -77,7 +77,7 @@ export function MapsUserSection() {
   if (!allowed) return null
   return (
     <SettingsSection {...cardCopy('maps-user')} id="maps">
-      <div className="mt-3">
+      <div className="py-3.5">
         <Switch label={t('Show maps and address search')} checked={on} onChange={(on) => act(setMapsPref(on))} />
       </div>
     </SettingsSection>

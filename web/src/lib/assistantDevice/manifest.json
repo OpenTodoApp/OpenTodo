@@ -3738,7 +3738,7 @@
     "max_text": 200,
     "messages": {
       "duplicate": "Memory already holds this fact, so nothing was added.",
-      "full": "Memory holds at most 20 items and is full, so nothing was added. Tell the user they can remove items in Settings → Integrations → Assistant → Memory.",
+      "full": "Memory holds at most 20 items and is full, so nothing was added. Tell the user they can remove items in Settings → AI → Routines and memory.",
       "invalid": "text: one fact of 1 to 200 characters",
       "proposed": "Proposed, not applied: the user reviews it and confirms it in the app.",
       "unavailable": "the tool remember is not available in this turn; use only the tools listed"

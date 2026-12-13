@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface']
 
 export interface Op {
   id: string
@@ -430,7 +430,7 @@ export interface MemoryItem extends MemoryItemFields {
 }
 
 /** A task's origin kind; the list is closed (the server refuses any other). */
-export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian' | 'form'
+export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian' | 'form' | 'note'
 
 /**
  * A task's origin (task-origin D1): `url` needs `url`, the other kinds need
@@ -972,6 +972,12 @@ export interface Comment extends CommentFields {
    * `reactions.<account>` op so concurrent reactions never overwrite each other.
    */
   reactions?: Record<string, string[]>
+  /** The standalone note a passage comment is on, instead of a task (note-passage-comments D1); task_id is then "". */
+  note_id?: string | null
+  /** The commented passage, JSON {quote, before, after}, on a thread's first comment (D2). */
+  anchor?: string | null
+  /** When the thread was resolved; null while it is open (D3). */
+  resolved_at?: number | null
   _clock: Clock
 }
 
@@ -1161,6 +1167,21 @@ export type ThemeModePref = 'system' | 'light' | 'dark'
  * design D4): the synced personal `review` entity, one row with id "me". Not
  * content: never encrypted, and it derives no activity event.
  */
+/**
+ * When a note comes back in Resurface (OpenSpec change notes-resurface, D1): one
+ * personal row per note the user has decided on, keyed by the note's id.
+ */
+export interface Resurface extends ResurfaceFields {
+  id: string
+  /** The logical day it is due again (YYYY-MM-DD). */
+  next_day: string
+  /** Its place in the intervals 3, 7, 30, 90 days (0 to 3). */
+  step: number
+  /** The logical day of the latest decision; counts it in that day's few. */
+  seen_day: string
+  _clock: Clock
+}
+
 export interface Review extends ReviewFields {
   id: string
   /** Unix ms of the latest finish; 0 = never. */
@@ -1296,7 +1317,8 @@ export interface User {
  * account data, never an op. `avatarVersion` is 0 without a picture.
  */
 /** Whether the owner connected a speech service, and its host (settings-refresh D7). */
-export interface SpeechService { connected: boolean; host?: string }
+/** `own`: the provider of the user's own key that writes down saved recordings (voice-notes-transcribe). */
+export interface SpeechService { connected: boolean; host?: string; own?: 'openai' | 'gemini' }
 
 /** The owner's view of the speech service: never the key. */
 export interface SpeechSettings {
@@ -2233,6 +2255,7 @@ export type ImportFormat =
   | 'tududi-db'
   | 'vikunja-export'
   | 'ics'
+  | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
@@ -2242,6 +2265,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'omnifocus-csv',
   'notion-csv',
   'ics',
+  'markdown-notes', 'enex',
   'json-items', 'json-lists', 'json-generic', 'csv',
 ]
 
@@ -2306,6 +2330,8 @@ export interface ImportTotals {
   fields?: number
   /** Created live comments (import-own-comments); absent on older jobs. */
   comments?: number
+  /** Created notes (an own export, notes-import); absent on older jobs. */
+  notes?: number
   entities: number
   written: number
   ops: number
@@ -2805,6 +2831,8 @@ export interface NotePageStatus {
   lastOpenedAt: number | null
   encrypted: boolean
   snapshotAt: number | null
+  /** The page shows the note's open passage comments (note-pages-comments D1). */
+  includeComments?: boolean
 }
 
 /** What a note page shows (live from the server, or decrypted from a snapshot). */
@@ -2815,10 +2843,15 @@ export interface NotePageContent {
   /** When the text last changed (Unix ms). */
   changedAt: number
   links: { id: string; name: string; url: string }[]
-  /** Files of a live page; `image` ones are shown in place. */
-  files: { id: string; name: string; size: number | null; image: boolean }[]
+  /** Files of a live page; `image` ones are shown in place, `audio` ones play in place (note-pages-media D1). */
+  files: { id: string; name: string; size: number | null; image: boolean; audio?: boolean }[]
   /** An encrypted page: the note had images or files the page leaves out. */
   omitted?: boolean
+  /**
+   * Open passage threads, when the publisher chose to show them (note-pages-comments D1):
+   * each thread's first comment carries its passage in `quote`, replies follow it.
+   */
+  comments?: { id: string; thread: string; quote?: string; name: string; body: string; createdAt: number }[]
 }
 
 /** A note page as the guest's browser receives it. */

@@ -102,3 +102,10 @@ test('the optional host permission covers only the server origin', () => {
   assert.throws(() => originPattern('javascript:alert(1)'))
 })
 
+
+test('Clip to note opens the capture screen on Note and keeps it through the first run (clip-to-note D3)', () => {
+  const page = { title: 'Oak', text: 'a line', url: 'https://example.org/a', kind: 'note' }
+  assert.equal(new URL(buildShareUrl('https://todo.example.com', page)).searchParams.get('kind'), 'note')
+  assert.equal(new URL(buildShareUrl('https://todo.example.com', { ...page, kind: undefined })).searchParams.get('kind'), null)
+  assert.deepEqual(decodePending(encodePending(page)), page)
+})

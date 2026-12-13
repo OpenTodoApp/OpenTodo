@@ -652,6 +652,57 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(listGroups({ ...inbox, display: d('inbox') })).toEqual(listGroups(inbox))
   })
 
+  // Issue 2608 (slot-list-order): a slotted task sorts at its slot's start, the time its row shows.
+  describe('calendar slots in the Due date order (slot-list-order)', () => {
+    const TOMORROW = '2026-10-15'
+    const wedding1 = task({ title: 'Wedding 1', due: { date: TOMORROW } })
+    const wedding2 = task({ title: 'Wedding 2', due: { date: TOMORROW } })
+    const shower = task({ title: 'Shower', due: { date: TOMORROW } })
+    const dog = task({ title: 'Dog', due: { date: TOMORROW } })
+    const breakfast = task({ title: 'Breakfast', due: { date: TOMORROW, time: '10:45' } })
+    const loose = task({ title: 'Loose', due: { date: TOMORROW } })
+    const starts = new Map([[wedding1.id, '13:30'], [wedding2.id, '13:30'], [shower.id, '08:00'], [dog.id, '08:00']])
+    const slotStart = (x: Task) => starts.get(x.id) ?? null
+    const tasks = [wedding1, wedding2, shower, dog, breakfast, loose]
+    const upcoming = (over: Partial<GroupInput> = {}) => listGroups(input({ view: 'upcoming', tasks, taskMap: new Map(tasks.map((x) => [x.id, x])), slotStart, ...over }))
+    const day = (groups: ListGroup[]) => titles(groups.find((g) => g.key === TOMORROW)!)
+
+    it('Upcoming lists a slot\'s tasks at its start, by default and ascending', () => {
+      const ordered = ['Shower', 'Dog', 'Breakfast', 'Wedding 1', 'Wedding 2', 'Loose']
+      expect(day(upcoming())).toEqual(ordered)
+      expect(day(upcoming({ display: d('upcoming', { sortBy: 'due', sortDir: 'asc' }) }))).toEqual(ordered)
+    })
+
+    it('descending reverses the times; a task without a time or a slot stays first, as before', () => {
+      expect(day(upcoming({ display: d('upcoming', { sortBy: 'due', sortDir: 'desc' }) }))).toEqual(['Loose', 'Wedding 1', 'Wedding 2', 'Breakfast', 'Shower', 'Dog'])
+    })
+
+    it('with day parts on, a slotted task keeps its own part and sorts by the slot\'s start within it', () => {
+      const morningRun = task({ title: 'Run', due: { date: TOMORROW }, day_part: 'morning' })
+      const all = [...tasks, morningRun]
+      // No part of their own: the slots' tasks rank with the untimed ones, before Morning, in slot order.
+      expect(day(upcoming({ tasks: all, dayParts: true }))).toEqual(['Shower', 'Dog', 'Wedding 1', 'Wedding 2', 'Loose', 'Breakfast', 'Run'])
+    })
+
+    it('Manual order keeps placed tasks and orders the others by the slot\'s start', () => {
+      const manualOrder = new Map([[loose.id, 0]])
+      expect(day(upcoming({ display: d('upcoming', { sortBy: 'position' }), manualOrder }))).toEqual(['Loose', 'Shower', 'Dog', 'Breakfast', 'Wedding 1', 'Wedding 2'])
+    })
+
+    it('Today orders its day the same way', () => {
+      const todays = tasks.map((x) => ({ ...x, due: x.due && { ...x.due, date: TODAY } }))
+      const g = listGroups(today(todays, { slotStart: (x) => starts.get(x.id) ?? null }))
+      expect(titles(g.find((x) => x.key === 'today')!)).toEqual(['Shower', 'Dog', 'Breakfast', 'Wedding 1', 'Wedding 2', 'Loose'])
+    })
+
+    it('without slots nothing changes', () => {
+      // The list arrives in the Due date order, as upcomingList sorts it.
+      const sorted = [breakfast, wedding1, wedding2, shower, dog, loose]
+      expect(upcoming({ tasks: sorted, slotStart: undefined })).toEqual(upcoming({ tasks: sorted, slotStart: () => null }))
+      expect(upcoming({ slotStart: undefined, display: d('upcoming', { sortBy: 'due', sortDir: 'desc' }) })).toEqual(upcoming({ slotStart: () => null, display: d('upcoming', { sortBy: 'due', sortDir: 'desc' }) }))
+    })
+  })
+
   it('Today by project: Earlier first with its late task, then the projects, then Blocked folded (D3)', () => {
     const late = task({ title: 'Late', due: { date: '2026-10-13' }, project_id: 'home' })
     const w1 = task({ title: 'W1', due: { date: TODAY }, project_id: 'work' })

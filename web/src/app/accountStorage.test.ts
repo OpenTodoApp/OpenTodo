@@ -26,6 +26,9 @@ const ACCOUNT_DATA: Record<string, string> = {
   'ot.groups.collapsed': '["inbox:p1"]',
   'ot.subprojects.collapsed': '["p1"]',
   'ot.objectives.collapsed': '["o1"]',
+  'ot.quickAddDraft.list': '{"value":"Call the bank about"}',
+  'ot.quickAddDraft.sheet': '{"value":"Pay rent","notes":"IBAN"}',
+  'ot.quickAddDraft.palette': '{"value":"Book flights"}',
 }
 
 function store() {

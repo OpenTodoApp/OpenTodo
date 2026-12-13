@@ -46,7 +46,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
     const calendar = (v: string) => v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan'
     // Anytime is one destination in full or by First task per project (fewer-destinations D1).
     // All notes and Graph: the Notes page's two modes, a note open beside them or not (notes-graph-page D1).
-    const active = calendar(r.view) ? calendar(route.view) : r.view === 'views' ? VIEWS_PAGES.has(route.view) : r.view === 'anytime' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : !route.day && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
+    const active = calendar(r.view) ? calendar(route.view) : r.view === 'views' ? VIEWS_PAGES.has(route.view) : r.view === 'anytime' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : r.resurface ? !!route.resurface : !route.day && !route.resurface && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
     // With "Show shortcut hints" on, the destination prints its `g` key (keyboard-shortcuts "Hints preference").
     const go = hints && !collapsed && badge == null ? GO_KEYS[r.view] : undefined
     const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigateFromSidebar(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : {})} />
@@ -71,8 +71,8 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
-  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view })),
-    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view }))], prefsRow?.sidebar_order ?? '', drawer)
+  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
+    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer)
   return { item, primary, rest }
 }
 
@@ -140,7 +140,8 @@ function reviewMarker(review: Review | null | undefined, method: MethodMode, tod
   return { due, text, marker: due ? <StatusDot label={text} data-review-due /> : null }
 }
 
-type PrimaryRow = { id: string; node: ReactNode; view: Route['view'] }
+/** A primary destination: its node, and its data for the native sidebar (native-tablet-android D2). */
+type PrimaryRow = { id: string; node: ReactNode; view: Route['view']; route: Route; label: string; icon: IconName; count?: number }
 
 /**
  * The primary destinations as drawn (sidebar-polish D3): the fixed six and the promoted

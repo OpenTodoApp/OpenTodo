@@ -14,6 +14,7 @@ import nord from '../../lib/theme/builtin/nord.json'
 import vscodeDark from '../../lib/theme/testdata/vscode/dark.json?raw'
 import { click, render, waitFor } from '../../ui/test-utils'
 import { AppearanceSection } from '../AppearanceSection'
+import { openYourThemes } from '../../test/themeTabs'
 import { navigate } from '../router'
 
 const DARK = { ...(nord as unknown as ThemeDocument), id: 'harbour-dark', name: 'Harbour Dark' }
@@ -41,6 +42,7 @@ function paste(target: EventTarget, text: string): Event {
 
 async function appearance() {
   const r = await render(<AppearanceSection />)
+  await openYourThemes()
   await waitFor(() => !!q('[data-theme-paste]'), 'Your themes')
   return r
 }

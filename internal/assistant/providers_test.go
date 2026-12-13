@@ -417,6 +417,32 @@ func TestCompatibleFinishReasonMapping(t *testing.T) {
 	}
 }
 
+// TestCompatibleStreamsContentParts: reasoning models (Mistral Large) send
+// delta.content as an array of typed parts instead of a string; text parts
+// are read, thinking parts are skipped, and the stream is not an error.
+func TestCompatibleStreamsContentParts(t *testing.T) {
+	var b strings.Builder
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"content": []any{
+		map[string]any{"type": "thinking", "thinking": []any{map[string]any{"type": "text", "text": "let me think"}}, "closed": true},
+	}}}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"content": []any{
+		map[string]any{"type": "text", "text": "Hel"},
+		map[string]any{"type": "text", "text": "lo"},
+	}}}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"content": " world"}, "finish_reason": "stop"}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{}, "usage": map[string]any{"prompt_tokens": 10, "completion_tokens": 3}}))
+	b.WriteString("data: [DONE]\n\n")
+	srv, _ := fakeAnthropic(t, sse(b.String()))
+	f := newFixture(t)
+	res, _, text := run(f, chatFor(srv, Compatible), "hi")
+	if res.Err != nil || res.Stop != StopEndTurn || text != "Hello world" {
+		t.Fatalf("%+v %q", res, text)
+	}
+	if res.Input != 10 || res.Output != 3 {
+		t.Fatalf("usage %d/%d", res.Input, res.Output)
+	}
+}
+
 // effortError is OpenAI's answer to function tools at a model's default
 // reasoning effort in Chat Completions (GPT-6 Luna, issue #2045).
 func effortError(w http.ResponseWriter, _ map[string]any) {

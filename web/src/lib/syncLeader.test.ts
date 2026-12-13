@@ -182,6 +182,49 @@ describe('one tab syncs', () => {
     await until(() => b.syncSnapshot().state === 'idle', 'B to show a working sync again')
   })
 
+  it('a follower takes over when a stalled leader stops making progress', async () => {
+    const a = await tab()
+    tabs.push(a)
+    const databaseName = `sync-leader-stall-${Date.now()}`
+    const dbA = await import('./db')
+    await dbA.useDatabase(databaseName).outbox.add({
+      id: 'queued-2741', entity: 'task', entityId: 'task-2741', field: 'title', value: 'Queued task', ts: 1, device: 'test-device',
+    })
+    // Keep the leader's own watchdog from firing during this test. The follower
+    // must detect stale progress through the ping path on its own.
+    Object.assign(a.EXCHANGE_STALL, { ms: 60, checkMs: 2_000 })
+
+    let hung = false
+    let sentIds: string[] = []
+    const answer = vi.mocked(fetch)
+    const ok = answer.getMockImplementation()!
+    answer.mockImplementation(async (url, init) => {
+      if (url === '/api/v1/sync' && !hung) {
+        hung = true
+        return new Promise<Response>(() => {})
+      }
+      if (url === '/api/v1/sync') {
+        const request = JSON.parse(String(init?.body)) as { ops?: { id: string }[] }
+        sentIds = request.ops?.map((op) => op.id) ?? []
+      }
+      return ok(url, init)
+    })
+    a.startSync()
+    await until(() => hung, 'tab A to start the stalled exchange')
+
+    const b = await tab()
+    tabs.push(b)
+    const dbB = await import('./db')
+    dbB.useDatabase(databaseName)
+    Object.assign(b.LEADER_PROBE, { everyMs: 30, waitMs: 20, misses: 2 })
+    b.startSync()
+    void b.syncNow()
+
+    await until(async () => b.isSyncLeader() && sentIds.includes('queued-2741') && (await dbB.db.outbox.count()) === 0, 'tab B to take over and send the queued edit', 1_000)
+    expect(a.isSyncLeader()).toBe(false)
+    expect(await dbB.db.outbox.count()).toBe(0)
+  })
+
   // sync-exchange-watchdog D1: the watchdog measures progress, so a long pull of many pages is not cut.
   it('an exchange that is slow in total but answers every page is not given up', async () => {
     const answer = vi.mocked(fetch)

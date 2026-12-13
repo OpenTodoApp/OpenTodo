@@ -81,6 +81,8 @@ export default defineConfig({
             files: [{ name: 'files', accept: ['image/*', 'application/pdf', 'text/*', 'audio/*', 'video/*', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.zip'] }],
           },
         },
+        // voice-notes-capture D4: a long press on the installed app's icon offers New voice note.
+        shortcuts: [{ name: 'New voice note', short_name: 'Voice note', url: '/notes?record=1', icons: [{ src: '/pwa-192.png', sizes: '192x192', type: 'image/png' }] }],
         // Rendered from web/src/ui/icons/brand.svg by scripts/brand-icons.mjs (sidebar-v2
         // D3). The paths stay, so installed apps pick up a new mark by content; the
         // maskable icon fills its square, the mark inside the safe zone.

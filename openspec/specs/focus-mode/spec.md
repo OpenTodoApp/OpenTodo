@@ -41,7 +41,7 @@ The notes and the full subtask checklist SHALL be behind one "Notes and subtasks
 - **THEN** the disclosure is open
 
 ### Requirement: Task selection
-Without a task id in the address the Focus screen SHALL take the first open task of today's focus from the Daily check (`weekly-review`); when that list is empty it SHALL offer to choose a task with the smart picker over the user's open tasks. After a task is completed, or when the user picks "Next task", the screen SHALL move to the next open task of today's focus after the current one; when none is left it SHALL say the focus is done and offer the picker. Choosing a task writes nothing.
+Without a task id in the address the Focus screen SHALL take the first open task of today's focus from the Daily check (`weekly-review`); when that list is empty it SHALL offer to choose a task with the smart picker over the user's open tasks. Before anything is typed the picker SHALL list only the tasks of Today, each subtask under its parent, or every open task when Today has none; typing SHALL search all of the user's open tasks, showing a subtask's parent beside it. After a task is completed, or when the user picks "Next task", the screen SHALL move to the next open task of today's focus after the current one; when none is left it SHALL say the focus is done and offer the picker. Choosing a task writes nothing.
 
 #### Scenario: From the focus list
 - **WHEN** today's focus holds the tasks A, B and C and the user presses `g` then `Shift+F`
@@ -54,6 +54,10 @@ Without a task id in the address the Focus screen SHALL take the first open task
 #### Scenario: No focus chosen
 - **WHEN** no focus was chosen today and the user opens `/focus`
 - **THEN** the screen offers the task picker, and in the Open Loops modes a link to the Daily check
+
+#### Scenario: The picker starts from Today
+- **WHEN** Today holds "Prepare report" with its subtask "Draft outline", another task is due next week, and the user opens the picker
+- **THEN** only "Prepare report" and, indented under it, "Draft outline" are listed, and typing "next" finds the task due next week
 
 #### Scenario: Task from the address
 - **WHEN** the user opens `/focus/<id>` of an open task that is not in today's focus

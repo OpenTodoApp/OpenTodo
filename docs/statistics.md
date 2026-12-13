@@ -30,6 +30,7 @@ The panels:
 - **How good are my estimates?** How many times their estimate tasks take, and the projects or labels furthest from it.
 - **What keeps slipping?** Open tasks whose due date was moved later or removed three times or more in 90 days, from this device's history.
 - **A year of done tasks**: the last 53 weeks, shaded by how much you completed.
+- **A year of notes**: the same weeks, shaded by the notes you wrote outside shared projects.
 
 Every chart has **Show as table**, and the arrow keys move through its values. An empty panel collapses to one line.
 

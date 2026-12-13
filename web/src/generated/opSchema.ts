@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
+  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -451,6 +451,11 @@ export interface NoteFields {
    */
   template?: boolean
   /**
+   * When the note was shelved (notes-shelve D1), null while it is on the
+   * page: a shelved note leaves the lists and stays in search.
+   */
+  shelved_at?: number | null
+  /**
    * A daily note's day, YYYY-MM-DD (daily-notes D1); "" for any other
    * note. Set once at creation, only on the note whose id is the
    * name-based id of its author and that day (NameID("daily-note",
@@ -620,6 +625,17 @@ export interface CommentFields {
    * any other task it has no effect. Not content; additive.
    */
   visibility?: string
+  /**
+   * A comment on a passage of a standalone note (OpenSpec change
+   * note-passage-comments, D1): the note, instead of task_id, written once
+   * at creation; anchor is the commented passage as JSON {quote, before,
+   * after} (content), on the thread's first comment only;
+   * resolved_at marks that thread resolved, null while it is open, and
+   * may be written by anyone who can see the comment. Additive.
+   */
+  note_id?: string | null
+  anchor?: string | null
+  resolved_at?: number | null
 }
 
 /**
@@ -1339,7 +1355,10 @@ export interface UserPrefsFields {
    * to ("" for none) and their template: "" the built-in Daily, "none" no
    * template, otherwise a template note's id (an unknown id reads as the
    * built-in Daily and is kept).
+   * Resurface's notes per day (notes-resurface D6): 0 = off; clients read
+   * a non-integer or a value outside 0-20 as 5 and keep the stored value.
    */
+  notes_per_day?: number
   daily_notes?: boolean
   daily_notes_project?: string
   daily_notes_template?: string
@@ -1482,6 +1501,23 @@ export interface MemoryItemFields {
 }
 
 /**
+ * resurface: when a note comes back in Resurface (OpenSpec change
+ * notes-resurface, design D1). One row per note the user has decided on,
+ * entityId = the note's id. Like review and project_prefs it resolves to the
+ * author's personal scope (the scope resolver's default branch), so it syncs
+ * to the user's own devices only, also for a note of a shared project.
+ * next_day is the logical day (YYYY-MM-DD) it is due again, step its place
+ * in the intervals 3, 7, 30, 90 days (0 to 3), seen_day the logical day of
+ * the latest decision. Dates and a count, never user-written content.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface ResurfaceFields {
+  next_day?: string
+  step?: number
+  seen_day?: string
+}
+
+/**
  * review: when the user last finished a weekly review (OpenSpec change
  * `stats-and-review`, design D4). One row with the entityId "me"; like
  * user_prefs it resolves to the author's personal scope (the default branch of
@@ -1556,7 +1592,7 @@ export const OP_DEFAULTS = {
     project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Form, 'id' | '_clock'>,
   note: {
-    title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, day: '', appends: {},
+    title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, shelved_at: null, day: '', appends: {},
   } satisfies Omit<Note, 'id' | '_clock'>,
   label: {
     name: '', color: '#64748b', position: 0, created_at: 0, deleted_at: null, workspace_id: null, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], manual_order: [],
@@ -1568,7 +1604,7 @@ export const OP_DEFAULTS = {
     task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
-    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', reactions: {},
+    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', note_id: null, anchor: null, resolved_at: null, reactions: {},
   } satisfies Omit<Comment, 'id' | '_clock'>,
   attachment: {
     task_id: '', comment_id: null, note_id: null, file_id: null, name: '', mime: 'application/octet-stream', size: 0, sha256: '', url: null, encrypted: false, author_id: '', created_at: 0, uploaded_at: null, deleted_at: null,
@@ -1598,7 +1634,7 @@ export const OP_DEFAULTS = {
     feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], review_every: '', card_notes: false,
   } satisfies Omit<ProjectPrefs, 'id' | '_clock'>,
   user_prefs: {
-    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', billing: '', billing_snippets: '', unlinked_mentions: '',
+    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', billing: '', billing_snippets: '', unlinked_mentions: '',
   } satisfies Omit<UserPrefs, 'id' | '_clock'>,
   objective: {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,
@@ -1615,6 +1651,9 @@ export const OP_DEFAULTS = {
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<MemoryItem, 'id' | '_clock'>,
+  resurface: {
+    next_day: '', step: 0, seen_day: '',
+  } satisfies Omit<Resurface, 'id' | '_clock'>,
   review: {
     completed_at: 0, daily_at: 0, monthly_at: 0, focus_date: '', focus: '', closed_at: 0, tomorrow_note: '', closed_day: '', carry_over: '', slots_date: '', slots: '', focus_slots: '',
   } satisfies Omit<Review, 'id' | '_clock'>,
@@ -1630,7 +1669,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],
   view: ['name', 'query'],
-  comment: ['body', 'guest_name'],
+  comment: ['body', 'guest_name', 'anchor'],
   attachment: ['name', 'mime', 'url'],
   time_entry: ['note'],
   rule: ['name'],

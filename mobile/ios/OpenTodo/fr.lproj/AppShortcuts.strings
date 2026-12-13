@@ -5,3 +5,5 @@
 "Open quick add in ${applicationName}" = "Ouvre l’ajout rapide dans ${applicationName}";
 "What do I have today in ${applicationName}" = "Qu’est-ce que j’ai aujourd’hui dans ${applicationName}";
 "What's on today in ${applicationName}" = "Qu’est-ce qui est prévu aujourd’hui dans ${applicationName}";
+"New note in ${applicationName}" = "Nouvelle note dans ${applicationName}";
+"Record a voice note in ${applicationName}" = "Enregistrer une note vocale dans ${applicationName}";

@@ -2179,6 +2179,10 @@
       "409",
       "listed"
     ],
+    "own_key_missing": [
+      "409",
+      "listed"
+    ],
     "owner_must_transfer": [
       "409",
       "listed"
@@ -2420,6 +2424,7 @@
         "url": "nullable_text"
       },
       "comments": {
+        "anchor": "nullable_text",
         "author_id": "id",
         "body": "string",
         "created_at": "number",
@@ -2428,8 +2433,10 @@
         "guest_name": "nullable_text",
         "id": "string",
         "mentions": "string_list",
+        "note_id": "nullable_string",
         "page_id": "nullable_string",
         "parent_id": "nullable_string",
+        "resolved_at": "nullable_number",
         "task_id": "id",
         "visibility": "string"
       },
@@ -2524,6 +2531,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -2774,6 +2782,7 @@
         "language": "string",
         "maps": "string",
         "method_mode": "string",
+        "notes_per_day": "number",
         "objectives": "string",
         "priority_circle_style": "string",
         "priority_name_1": "string",
@@ -2871,6 +2880,7 @@
       "project_prefs": "array",
       "projects": "array",
       "reminders": "array",
+      "resurface": "array",
       "review": "array",
       "rules": "array",
       "sections": "array",
@@ -3685,6 +3695,7 @@
       "url": "nullable_text"
     },
     "comment": {
+      "anchor": "nullable_text",
       "author_id": "id",
       "body": "string",
       "created_at": "number",
@@ -3692,8 +3703,10 @@
       "edited_at": "nullable_number",
       "guest_name": "nullable_text",
       "mentions": "string_list",
+      "note_id": "nullable_string",
       "page_id": "nullable_string",
       "parent_id": "nullable_string",
+      "resolved_at": "nullable_number",
       "task_id": "id",
       "visibility": "string"
     },
@@ -3809,6 +3822,7 @@
       "notes_doc": "doc",
       "position": "number",
       "project_id": "nullable_string",
+      "shelved_at": "nullable_number",
       "template": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -3872,6 +3886,11 @@
       "radius_m": "radius",
       "task_id": "id",
       "urgent": "bool"
+    },
+    "resurface": {
+      "next_day": "string",
+      "seen_day": "string",
+      "step": "number"
     },
     "review": {
       "carry_over": "string",
@@ -4046,6 +4065,7 @@
       "language": "string",
       "maps": "string",
       "method_mode": "string",
+      "notes_per_day": "number",
       "objectives": "string",
       "priority_circle_style": "string",
       "priority_name_1": "string",
@@ -4270,6 +4290,19 @@
     },
     "DELETE /api/v1/notes/{id}/page": {
       "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/notes/{id}/purge": {
       "policy": "signed-in",
@@ -4682,6 +4715,17 @@
         "last_error": "string",
         "last_ok_at": "number",
         "open_delegations": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents/{id}/projects": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "projects": "array",
+        "projects[].id": "string",
+        "projects[].role": "string"
       },
       "statuses": [
         "200"
@@ -5204,6 +5248,7 @@
         "memory": "array",
         "places": "array",
         "project_prefs": "array",
+        "resurface": "array",
         "review": "array",
         "themes": "array",
         "time_entries": "array",
@@ -6246,6 +6291,7 @@
         "notes[].notes_doc": "doc",
         "notes[].position": "number",
         "notes[].project_id": "nullable_string",
+        "notes[].shelved_at": "nullable_number",
         "notes[].template": "bool",
         "notes[].title": "string",
         "notes[].workspace_id": "nullable_string"
@@ -6265,6 +6311,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -6309,6 +6356,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "lastOpenedAt": "number|null",
         "noteId": "string",
@@ -7452,6 +7500,7 @@
         "pages[].encrypted": "boolean",
         "pages[].expiresAt": "number|null",
         "pages[].id": "string",
+        "pages[].includeComments": "boolean",
         "pages[].includeMap": "boolean",
         "pages[].kind": "string",
         "pages[].label": "string|null",
@@ -8596,6 +8645,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -8612,6 +8662,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -11033,6 +11084,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -11049,6 +11101,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -11089,6 +11142,7 @@
       "policy": "signed-in.full-tokens.recent",
       "request": {
         "expiresInDays": "number|null?",
+        "includeComments": "boolean|null?",
         "label": "string|null?",
         "snapshot": "string",
         "wrappedKey": "string"
@@ -11097,6 +11151,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "link": "string",
         "noteId": "string",
@@ -13121,6 +13176,24 @@
       },
       "response": {
         "ok": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "request": {
+        "client": "string",
+        "device": "string",
+        "state": "object"
+      },
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
       },
       "statuses": [
         "200"

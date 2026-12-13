@@ -188,6 +188,11 @@ func (s *Server) resolvePublic(w http.ResponseWriter, r *http.Request, perLink *
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
 		return nil, opsync.PublicProject{}, errPublicAnswered
 	}
+	// An address that used up its guesses learns nothing, not even from a right one.
+	if s.publicLinkLimiter.blocked(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+		return nil, opsync.PublicProject{}, errPublicAnswered
+	}
 	invalid := func() (*auth.ResolvedPublicLink, opsync.PublicProject, error) {
 		writeError(w, http.StatusNotFound, "link_invalid", auth.ErrPublicLinkInvalid.Error())
 		return nil, opsync.PublicProject{}, errPublicAnswered

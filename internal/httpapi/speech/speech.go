@@ -8,6 +8,7 @@
 package speech
 
 import (
+	"context"
 	"errors"
 	"io"
 	"log/slog"
@@ -16,6 +17,7 @@ import (
 	"regexp"
 	"strconv"
 
+	"github.com/OpenTodoApp/opentodo/internal/assistant"
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/httpapi/httpx"
 	"github.com/OpenTodoApp/opentodo/internal/stt"
@@ -30,6 +32,11 @@ type Routes struct {
 	Demo bool
 	// Allow counts one phrase of an account against its limit (30/minute).
 	Allow func(userID string) bool
+	// Own names the provider that writes down a user's saved recordings on
+	// their own key, or "" (voice-notes-transcribe D2). Nil: none.
+	Own func(ctx context.Context, userID string) string
+	// TranscribeOwn writes down one piece with the user's own key.
+	TranscribeOwn func(ctx context.Context, userID string, audio []byte, contentType, language string) (string, error)
 }
 
 // Register adds the routes behind their policies.
@@ -41,16 +48,22 @@ func (s *Routes) Register(mux httpx.Router) {
 }
 
 // Status is what every user learns from /me: whether a service is connected
-// and its host, named in the recogniser statement.
+// and its host, named in the recogniser statement, and which provider writes
+// down saved recordings on their own key ("own", when there is one).
 func (s *Routes) Status(r *http.Request) map[string]any {
 	if s.Demo {
 		return map[string]any{"connected": false}
 	}
-	v, err := s.STT.View(r.Context())
-	if err != nil || !v.Connected {
-		return map[string]any{"connected": false}
+	out := map[string]any{"connected": false}
+	if v, err := s.STT.View(r.Context()); err == nil && v.Connected {
+		out = map[string]any{"connected": true, "host": v.Host}
 	}
-	return map[string]any{"connected": true, "host": v.Host}
+	if s.Own != nil {
+		if p := s.Own(r.Context(), httpx.UserFrom(r.Context()).ID); p != "" {
+			out["own"] = p
+		}
+	}
+	return out
 }
 
 func (s *Routes) handleGetSTT(w http.ResponseWriter, r *http.Request) {
@@ -150,6 +163,10 @@ func (s *Routes) handleTranscribe(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, http.StatusBadRequest, "invalid_input", "audio: the phrase could not be read")
 		return
 	}
+	if r.URL.Query().Get("via") == "own" {
+		s.transcribeOwn(w, r, u.ID, audio, mt, lang)
+		return
+	}
 	text, err := s.STT.Transcribe(r.Context(), audio, mt, lang)
 	switch {
 	case err == nil:
@@ -158,6 +175,26 @@ func (s *Routes) handleTranscribe(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, http.StatusConflict, "stt_not_configured", "no speech-to-text service is connected")
 	case errors.Is(err, stt.ErrUnavailable):
 		// The stage names no address and no content; nothing about the phrase is logged.
+		httpx.WriteError(w, http.StatusBadGateway, "stt_unavailable", err.Error())
+	default:
+		httpx.Internal(w, s.Log, err)
+	}
+}
+
+// transcribeOwn sends one piece of a saved recording to the provider of the
+// user's own key (voice-notes-transcribe D2). Nothing about it is logged.
+func (s *Routes) transcribeOwn(w http.ResponseWriter, r *http.Request, userID string, audio []byte, mt, lang string) {
+	if s.TranscribeOwn == nil {
+		httpx.WriteError(w, http.StatusConflict, "own_key_missing", "no own OpenAI or Gemini key is in use")
+		return
+	}
+	text, err := s.TranscribeOwn(r.Context(), userID, audio, mt, lang)
+	switch {
+	case err == nil:
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{"text": text})
+	case errors.Is(err, assistant.ErrNoOwnTranscriber):
+		httpx.WriteError(w, http.StatusConflict, "own_key_missing", "no own OpenAI or Gemini key is in use")
+	case errors.Is(err, assistant.ErrTranscribeFailed):
 		httpx.WriteError(w, http.StatusBadGateway, "stt_unavailable", err.Error())
 	default:
 		httpx.Internal(w, s.Log, err)

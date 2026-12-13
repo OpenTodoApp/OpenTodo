@@ -116,6 +116,20 @@ export async function notesToTasks(ids: readonly string[]): Promise<NoteBulkResu
   return batch(changes, t('{n, plural, one {# note turned into a task} other {# notes turned into tasks}}', { n }))
 }
 
+/**
+ * Shelve or unshelve (notes-shelve D4): `shelved_at` per note that is not already
+ * there, in one batch; a single note's menu and `e` use it too.
+ */
+export async function shelveNotes(ids: readonly string[], on: boolean): Promise<NoteBulkResult> {
+  const notes = (await liveNotes(ids)).filter((n) => !!n.shelved_at !== on)
+  const now = Date.now()
+  const changes: ProposedChange[] = notes.map((n) => ({ entity: 'note', entityId: n.id, patch: { shelved_at: on ? now : null }, base: { shelved_at: n.shelved_at ?? null } }))
+  const label = notes.length === 1
+    ? (on ? t('Shelved') : t('Unshelved'))
+    : on ? t('{notes} shelved', { notes: notesWord(notes.length) }) : t('{notes} unshelved', { notes: notesWord(notes.length) })
+  return batch(changes, label)
+}
+
 /** Move to Trash (D3): `deleted_at` per note. */
 export async function trashNotes(ids: readonly string[]): Promise<NoteBulkResult> {
   const notes = await liveNotes(ids)

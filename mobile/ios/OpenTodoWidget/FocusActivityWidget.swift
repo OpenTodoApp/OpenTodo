@@ -86,8 +86,8 @@ struct FocusActionLink: View {
     let stale: Bool
 
     var body: some View {
-        if !stale, let action = state.action {
-            Link(destination: FocusLink.url(action)) {
+        if !stale, let action = state.action, let token = state.token {
+            Link(destination: FocusLink.url(action, token: token)) {
                 Label(action == .pause ? String(localized: "Pause") : String(localized: "Resume"),
                       systemImage: action == .pause ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.semibold))

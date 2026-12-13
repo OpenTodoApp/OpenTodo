@@ -27,6 +27,7 @@ import { appLinkActivation, isAppLink, useAppLinkSchemes } from '../lib/appLinks
 import type { Origin } from '../lib/types'
 import type { RowLink } from '../lib/attachments'
 import { act } from './actionError'
+import { openNoteOrigin } from './noteOrigin'
 
 /** The text a chip reads as (lib/taskOrigin `originText`): never an import's id. */
 export { originText }
@@ -81,6 +82,16 @@ export function OriginChip({ origin, quiet = false, iconOnly = false, attached =
   // A link's name holds the host it shows (WCAG 2.5.3 Label in Name; row-link-label-in-name).
   const label = imported ? text : attached ? t('Open link {name}', { name: origin.title ? `${origin.title}, ${text}` : text }) : t('Opens the source {text}', { text })
   const from = imported ? text : t('From {text}', { text })
+  // A note of this app opens in the app by its id (note-tasks D2).
+  const noteId = origin.kind === 'note' ? origin.id : undefined
+  if (noteId) {
+    return withTip(
+      <button type="button" data-origin={origin.kind} aria-label={label} className={`mt-0.5 shrink-0 cursor-pointer ${LINK} ${quiet ? TOUCH : ''}`}
+        onClick={(e) => { stop(e); void openNoteOrigin(noteId) }} onPointerDown={stop}>
+        {face}
+      </button>,
+    )
+  }
   const link = originLink(origin)
   if (link?.app) {
     // A link into another app this viewer allowed: through openAppLink, which asks

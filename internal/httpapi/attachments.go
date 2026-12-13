@@ -20,6 +20,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -41,9 +42,25 @@ var inlineTypes = map[string]bool{
 	"application/pdf": true, "text/plain": true,
 }
 
-func inlineType(mt string) bool {
-	mt = strings.ToLower(strings.TrimSpace(mt))
-	return inlineTypes[mt] || strings.HasPrefix(mt, "audio/") || strings.HasPrefix(mt, "video/")
+// mediaSubtype is an audio or video subtype served inline: one plain token, so
+// a stored type such as "video/x,text/html" never reaches a browser that reads
+// the last entry of a list.
+var mediaSubtype = regexp.MustCompile(`^(audio|video)/[a-z0-9][a-z0-9.+-]*$`)
+
+// inlineType is the Content-Type to serve mt inline with, and whether it is
+// served inline at all: mt must parse as one media type, and only the parsed
+// type is sent (with its charset for text/plain).
+func inlineType(mt string) (string, bool) {
+	base, params, err := mime.ParseMediaType(mt)
+	if err != nil || !(inlineTypes[base] || mediaSubtype.MatchString(base)) {
+		return "", false
+	}
+	if cs := params["charset"]; base == "text/plain" && cs != "" {
+		if typ := mime.FormatMediaType(base, map[string]string{"charset": cs}); typ != "" {
+			return typ, true
+		}
+	}
+	return base, true
 }
 
 // registerAttachmentRoutes mounts the routes (services.Build wires the blob
@@ -404,8 +421,8 @@ func (s *Server) handleAttachmentContent(w http.ResponseWriter, r *http.Request)
 	encrypted := string(a["encrypted"]) == "true"
 	disposition := "attachment"
 	ctype := "application/octet-stream"
-	if !encrypted && inlineType(mt) && r.URL.Query().Get("download") != "1" {
-		disposition, ctype = "inline", mt
+	if typ, ok := inlineType(mt); ok && !encrypted && r.URL.Query().Get("download") != "1" {
+		disposition, ctype = "inline", typ
 	}
 	h := w.Header()
 	h.Set("Content-Type", ctype)

@@ -119,18 +119,23 @@ describe('UserAssistantSettings', () => {
   const render = (over: Partial<Parameters<typeof UserAssistantSettings>[0]> = {}) => renderToStaticMarkup(
     <UserAssistantSettings status={status} usage={{ month: '2026-10', input_tokens: 80000, output_tokens: 10000, total_tokens: 90000, turns: 12, cap: 500000, resets_at: '2026-11-01' }}
       autoApply={false} suggestAfterAdd={false} onSuggestAfterAdd={noop} connected busy={false} error={null} cleared={false} onWithdraw={noop} onOwnKey={noop} onAutoApply={noop} onClear={noop} {...over} />)
-  it('shows consent, usage, own key, auto-apply (off) and clearing conversations', () => {
+  it('shows consent, usage and own key on the assistant page', () => {
     const html = render()
     expect(html).toContain('Withdraw consent')
     expect(html).toContain('90,000 tokens in 12 answers · 18%')
     // The reset date follows the date format (date-time-preferences).
     expect(html).toContain(`resets ${formatDate('2026-11-01', 'compact')}`)
     expect(html).toContain('Your key is saved')
-    expect(html).toContain('Apply small changes without review (this device)')
+    expect(html).toContain('Accepted')
+    // Auto-apply and clearing conversations live on This device (settings-calm, Connections split).
+    expect(html).not.toContain('Small changes without review')
+  })
+  it('shows auto-apply (off) and clearing conversations on This device', () => {
+    const html = render({ part: 'device' })
+    expect(html).toContain('Small changes without review')
     expect(html).not.toMatch(/type="checkbox"[^>]*checked=""/)
     expect(html).toContain('Clear conversations on this device')
     expect(html).toContain('role="switch"')
-    expect(html).toContain('Accepted')
   })
   it('explains an encrypted account', () => {
     expect(render({ status: { ...status, reason: 'encryption_enabled', available: false } })).toContain('end-to-end encrypted')
@@ -144,12 +149,12 @@ describe('UserAssistantSettings suggest-after-add row (assistant-suggest-after-a
   })
 
   it('shows the Suggest after adding row with its description, and the switch reflects the value', async () => {
-    const off = await render(<UserAssistantSettings {...props(false, noop)} />)
+    const off = await render(<UserAssistantSettings part="device" {...props(false, noop)} />)
     expect(off.container.textContent).toContain('Suggest after adding')
     expect(off.container.textContent).toContain('This device: after an add, the assistant proposes a title, project, subtasks. You review.')
     expect(off.container.querySelector('[role="switch"][aria-checked="false"]')).toBeTruthy()
     await off.unmount()
-    const on = await render(<UserAssistantSettings {...props(true, noop)} />)
+    const on = await render(<UserAssistantSettings part="device" {...props(true, noop)} />)
     expect(on.container.querySelector('[role="switch"][aria-checked="true"]')).toBeTruthy()
     await on.unmount()
   })
@@ -160,7 +165,7 @@ describe('UserAssistantSettings suggest-after-add row (assistant-suggest-after-a
 
   it('toggling the row calls onSuggestAfterAdd with the opposite value', async () => {
     const onSuggestAfterAdd = vi.fn()
-    const view = await render(<UserAssistantSettings {...props(false, onSuggestAfterAdd)} />)
+    const view = await render(<UserAssistantSettings part="device" {...props(false, onSuggestAfterAdd)} />)
     await click(suggestSwitch(view.container))
     expect(onSuggestAfterAdd).toHaveBeenCalledWith(true)
     await view.unmount()
@@ -282,5 +287,28 @@ describe('Assistant card structure (settings-refresh D9; in-app-assistant "Assis
     const groups = [...form.matchAll(/data-assistant-group="([^"]+)"/g)].map((m) => m[1])
     expect(groups).toEqual(['Provider', 'Limits', 'device'])
     expect(form.indexOf('Monthly tokens per person')).toBeGreaterThan(form.indexOf('data-assistant-group="Limits"'))
+  })
+})
+
+// OpenSpec change ai-settings-clarity, ai-settings "AI pages": this device's rows close the Assistant page.
+describe('This device on the Assistant page', () => {
+  it('shows the device rows under "This device" while the assistant is on, and nothing of them while it is off', async () => {
+    const { api } = await import('../lib/api')
+    const { default: AssistantSettingsSection } = await import('./assistant/AssistantSettings')
+    const { waitFor } = await import('../ui/test-utils')
+    vi.spyOn(api, 'getAssistantSettings').mockResolvedValue({ enabled: true } as Awaited<ReturnType<typeof api.getAssistantSettings>>)
+    vi.spyOn(api, 'assistantUsage').mockResolvedValue(null as never)
+    const mine = vi.spyOn(api, 'getMyAssistant').mockResolvedValue(status)
+    const on = await render(<AssistantSettingsSection isOwner={false} part="assistant" />)
+    await waitFor(() => !!on.container.querySelector('#assistant-device'), 'the device rows')
+    expect(on.container.querySelector('#assistant-device')?.textContent).toContain('This device')
+    expect(on.container.textContent).toContain('Apply small changes without review')
+    await on.unmount()
+    mine.mockResolvedValue({ ...status, enabled: false, available: false, reason: 'disabled', consented: false })
+    const off = await render(<AssistantSettingsSection isOwner={false} part="assistant" />)
+    await waitFor(() => mine.mock.calls.length >= 2 && !!off.container.querySelector('[data-testid="assistant-you-section"]'), 'the page')
+    expect(off.container.querySelector('#assistant-device')).toBeNull()
+    await off.unmount()
+    vi.restoreAllMocks()
   })
 })

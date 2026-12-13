@@ -107,7 +107,7 @@ export interface AgentAccess {
 
 /** Label for a token's scope in the token list. @internal */
 export function scopeLabel(scope: TokenScope | undefined): string {
-  if (scope === 'agent') return t('assistant, can make changes')
+  if (scope === 'agent') return t('AI app, can make changes')
   if (scope === 'admin') return t('admin')
   return scope === 'read' ? t('read-only') : t('full access')
 }
@@ -126,6 +126,19 @@ export function connectionSnippet(endpoint: string, token?: string | null): stri
   return JSON.stringify({
     mcpServers: {
       opentodo: { type: 'http', url: endpoint, headers: { Authorization: `Bearer ${token || '<your token>'}` } },
+    },
+  }, null, 2)
+}
+
+/**
+ * Claude Desktop's claude_desktop_config.json starts only local commands and
+ * skips an entry with a URL (#2745): the entry runs the `ot mcp` bridge, given
+ * the server and the token through its environment (docs/mcp.md).
+ */
+export function desktopSnippet(endpoint: string, token?: string | null): string {
+  return JSON.stringify({
+    mcpServers: {
+      opentodo: { command: 'ot', args: ['mcp'], env: { OPENTODO_URL: endpoint.replace(/\/mcp\/?$/, ''), OPENTODO_TOKEN: token || '<your token>' } },
     },
   }, null, 2)
 }

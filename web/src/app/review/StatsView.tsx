@@ -11,6 +11,9 @@ import { useMe } from '../../lib/sharing'
 import { comparisonOf, PERIOD_KINDS, PERIOD_LABELS, periodFor, sharedIds, type DashboardPeriod, type Period } from '../../lib/stats'
 import { buildModel, completedAt, completedIn, createdIn, dashboardOf, inShare, labelsUsed, lateIn, timeOf, trackedTasksIn, type Breakdown, type Dashboard, type DashboardModel, type ListedEntry, type Range, type StatRecord } from '../../lib/dashboard'
 import { slippingFrom, useSlipRows } from '../../lib/statsSlipping'
+import { useFeature } from '../../lib/features'
+import { notesHeatmap, type NoteLike } from '../../lib/notesHeatmap'
+import { useNoteRows } from '../../lib/noteRows'
 import type { Label, Membership, Project, Task, TimeEntry } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { HelpLink } from '../help/HelpLink'
@@ -25,6 +28,7 @@ import { Details, group, type DetailData, type DetailItem } from './StatsDetail'
 import { formatMinutes } from '../../lib/duration'
 import { useLiveEntries, useMinuteNow } from '../../lib/timeEntries'
 import { useTimeExport } from './timeExport'
+import { heatColumnLabels, heatMonthRows, heatTableHead, YearOfNotes } from './YearOfNotes'
 import { t } from '../../lib/i18n'
 import { readEnum, writeString } from '../../lib/deviceStorage'
 import { resettable } from '../../lib/moduleState'
@@ -137,8 +141,10 @@ interface PanelProps {
 }
 
 /** The screen's content for given rows; the view below feeds it live rows. */
-export function StatsContent({ tasks, projects, labels = [], memberships, me, today, weekStart, dayStart = 0, period, entries, now, slipping = [], returnTo = null }: {
+export function StatsContent({ tasks, projects, labels = [], memberships, me, today, weekStart, dayStart = 0, period, entries, now, slipping = [], returnTo = null, notes }: {
   tasks: readonly Task[]
+  /** Standalone notes, where Notes is on (notes-statistics D4). */
+  notes?: readonly NoteLike[]
   projects: readonly Project[]
   labels?: readonly Label[]
   memberships: readonly Membership[]
@@ -165,6 +171,9 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
   const words = useWords(names)
   const vs = versus(period)
   const panel: PanelProps = { dash, model, range, words }
+  const noteHeat = useMemo(() => notes && notesHeatmap(notes, {
+    today, weekStart, dayStart, shared: sharedIds(memberships), deletedProjects: new Set(projects.filter((p) => p.deleted_at).map((p) => p.id)),
+  }), [notes, today, weekStart, dayStart, memberships, projects])
   return (
     // One well of the column surface holds the cards (statistics-inspect D2); its width, not the window's, sets the columns (D1).
     <div className="@container/stats space-y-3" data-stats-content>
@@ -181,11 +190,12 @@ export function StatsContent({ tasks, projects, labels = [], memberships, me, to
           <KeepsSlipping slipping={slipping} projectOf={words.project} />
         </div>
         <YearOfDone {...panel} weekStart={weekStart} streak={dash.tiles.streak.current} />
+        {noteHeat && <YearOfNotes heat={noteHeat} weekStart={weekStart} />}
       </div>
       <p className="flex flex-wrap items-center gap-2 px-2 text-meta text-muted" data-testid="stats-local">
         {range.start === range.end
-          ? t('{date}. Computed on this device from your tasks; nothing is sent anywhere.', { date: formatDate(range.start, 'long') })
-          : t('{date} – {date2}. Computed on this device from your tasks; nothing is sent anywhere.', { date: formatDate(range.start, 'long'), date2: formatDate(range.end, 'long') })}
+          ? t('{date}. Computed on this device; nothing is sent anywhere.', { date: formatDate(range.start, 'long') })
+          : t('{date} – {date2}. Computed on this device; nothing is sent anywhere.', { date: formatDate(range.start, 'long'), date2: formatDate(range.end, 'long') })}
         <HelpLink screen="stats" topic={t('Statistics')} />
       </p>
     </div>
@@ -460,29 +470,16 @@ function YearOfDone({ dash, model, words, weekStart, streak }: PanelProps & { we
   const canSelect = useCallback((r: number, c: number) => (weeks[c]?.[r]?.count ?? 0) > 0, [weeks])
   const day = pick.selected ? weeks[pick.selected.c]?.[pick.selected.r] ?? null : null
   const rows = useMemo(() => (day ? completedIn(model, { start: day.date, end: day.date }) : null), [day, model])
-  const days = weeks.flat().filter((d): d is HeatDay => d !== null)
   const summary = busiest
     ? t('{total} completed in the last 53 weeks; busiest day {date} with {n}; current streak {streak, plural, one {# day} other {# days}}.', { total, date: formatDate(busiest.date, 'long'), n: busiest.count, streak })
     : t('Nothing completed in the last 53 weeks.')
-  // One row per month with the completions per day of the month.
-  const months = new Map<string, string[]>()
-  for (const d of days) {
-    const key = d.date.slice(0, 7)
-    const row = months.get(key) ?? Array.from({ length: 31 }, () => '')
-    row[Number(d.date.slice(8)) - 1] = String(d.count)
-    months.set(key, row)
-  }
-  const columnLabels = weeks.map((col) => {
-    const first = col.find((d) => d && Number(d.date.slice(8)) <= 7 && d.date.slice(8) === '01') ?? col.find((d) => d?.date.slice(8) === '01')
-    return first ? monthName(first.date, 'short') : ''
-  })
   const detail: DetailData | null = day && rows && day.count > 0 ? {
     key: `day:${day.date}`, title: tip(day), groups: [group(rows, doneWord(words, { oneDay: true, project: true }))], onClose: pick.clear,
   } : null
   return (
     <ChartFigure title={title} summary={summary} className="col-span-full" testId="heatmap" detail={detail}
-      table={{ head: [t('Month'), ...Array.from({ length: 31 }, (_, i) => String(i + 1))], rows: [...months.entries()].map(([m, r]) => [monthName(m, 'long', true), ...r]) }}>
-      <Heatmap weeks={weeks} tip={tip} summary={summary} columnLabels={columnLabels} selected={pick.selected} onSelect={pick.onSelect} canSelect={canSelect}
+      table={{ head: heatTableHead(), rows: heatMonthRows(weeks) }}>
+      <Heatmap weeks={weeks} tip={tip} summary={summary} columnLabels={heatColumnLabels(weeks)} selected={pick.selected} onSelect={pick.onSelect} canSelect={canSelect}
         rowLabels={Array.from({ length: 7 }, (_, i) => weekdayName((weekStart + i) % 7, 'short'))} />
     </ChartFigure>
   )
@@ -575,6 +572,8 @@ export function StatsView() {
   const today = useToday()
   const weekStart = useDateTimeFormat().resolved.weekStart
   const tasks = useAllTaskRows()
+  const notes = useNoteRows()
+  const notesOn = useFeature('notes')
   // Deleted projects too: their tasks are in the Trash with them and must not count.
   const projects = useAllProjects()
   const labels = useAllLabels()
@@ -617,7 +616,7 @@ export function StatsView() {
       {/* One row: the title, the period button and the page's menu (header-diet). */}
       <PageHeader title={t('Statistics')} titleRef={title} titleTabIndex={-1} actions={chooser} barActions overflow={exportItem} />
       {ready && <StatsContent tasks={tasks} projects={projects} labels={labels} memberships={memberships} me={me} today={today} weekStart={weekStart}
-        dayStart={currentDayStart()} entries={entries} now={now} period={period} slipping={slipping} returnTo={returnTo} />}
+        dayStart={currentDayStart()} entries={entries} now={now} period={period} slipping={slipping} returnTo={returnTo} notes={notesOn ? notes : undefined} />}
     </PageBody>
   )
 }

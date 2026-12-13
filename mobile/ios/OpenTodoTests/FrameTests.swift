@@ -1,0 +1,665 @@
+import UIKit
+import WebKit
+import XCTest
+@testable import OpenTodo
+
+/// native-chrome-ios tasks 1.1, 1.3, 1.5: the frame's screens follow the web history (the same
+/// cases as the Android app's NavStackTest), the bar's order and names, and the cold start's rules.
+final class NavStackTests: XCTestCase {
+    private final class Pic {
+        let name: String
+        init(_ name: String) { self.name = name }
+    }
+
+    private var dropped: [String] = []
+    private lazy var stack = NavStack<Pic>(pictures: 3) { [unowned self] in dropped.append($0.name) }
+
+    func testTheFirstPageIsShownAsItIs() {
+        XCTAssertEqual(stack.navigated("/today", depth: 0, step: .replace), .none)
+        XCTAssertEqual(stack.count, 1)
+    }
+
+    func testATaskIsPushedAndBackPopsToTheList() {
+        stack.navigated("/upcoming", depth: 0, step: .replace)
+        XCTAssertEqual(stack.navigated("/task/a", depth: 2, step: .push), .push)
+        XCTAssertEqual(stack.below?.route, "/upcoming")
+        XCTAssertEqual(stack.navigated("/upcoming", depth: 0, step: .pop), .pop)
+        XCTAssertEqual(stack.count, 1)
+        XCTAssertEqual(stack.top?.route, "/upcoming")
+    }
+
+    func testALinkInsideAPageIsAPushEvenToAList() {
+        stack.navigated("/upcoming", depth: 0, step: .replace)
+        stack.navigated("/task/a", depth: 2, step: .push)
+        XCTAssertEqual(stack.navigated("/project/p", depth: 0, step: .push), .push)
+        XCTAssertEqual(stack.count, 3)
+    }
+
+    func testASwitchBetweenListsHasNoMove() {
+        stack.navigated("/today", depth: 0, step: .replace)
+        XCTAssertEqual(stack.navigated("/upcoming", depth: 0, step: .push), .none)
+        XCTAssertEqual(stack.navigated("/today", depth: 0, step: .pop), .none)
+    }
+
+    func testARepeatedReportChangesNothing() {
+        stack.navigated("/today", depth: 0, step: .replace)
+        stack.navigated("/task/a", depth: 2, step: .push)
+        XCTAssertEqual(stack.navigated("/task/a", depth: 2, step: .push), .none)
+        XCTAssertEqual(stack.count, 2)
+    }
+
+    func testAStepBackOverSeveralEntriesDropsTheirPictures() {
+        stack.navigated("/today", depth: 0, step: .replace)
+        stack.navigated("/settings", depth: 1, step: .push); stack.keep(Pic("settings"))
+        stack.navigated("/settings/you", depth: 2, step: .push); stack.keep(Pic("you"))
+        XCTAssertEqual(stack.navigated("/today", depth: 0, step: .pop), .pop)
+        XCTAssertEqual(stack.count, 1)
+        XCTAssertEqual(dropped.sorted(), ["settings", "you"])
+    }
+
+    func testAPopToARouteNotOnTheStackReplacesTheTop() {
+        stack.navigated("/task/a", depth: 2, step: .replace)
+        XCTAssertEqual(stack.navigated("/today", depth: 0, step: .pop), .pop)
+        XCTAssertEqual(stack.count, 1)
+        XCTAssertEqual(stack.top?.route, "/today")
+    }
+
+    func testAtMostThreePicturesAreKeptHere() {
+        stack.navigated("/today", depth: 0, step: .replace); stack.keep(Pic("p0"))
+        for i in 1...4 {
+            stack.navigated("/task/\(i)", depth: 2, step: .push)
+            stack.keep(Pic("p\(i)"))
+        }
+        XCTAssertEqual(dropped, ["p0", "p1"])
+        XCTAssertEqual(stack.top?.picture?.name, "p4")
+        // A new picture of the same screen replaces its old one.
+        stack.keep(Pic("p4b"))
+        XCTAssertTrue(dropped.contains("p4"))
+    }
+
+    func testForgettingPicturesKeepsTheScreens() {
+        stack.navigated("/today", depth: 0, step: .replace); stack.keep(Pic("a"))
+        stack.navigated("/task/1", depth: 2, step: .push); stack.keep(Pic("b"))
+        stack.forgetPictures()
+        XCTAssertEqual(stack.count, 2)
+        XCTAssertNil(stack.top?.picture)
+        stack.clear()
+        XCTAssertEqual(stack.count, 0)
+    }
+
+    /// D1: an iPhone with the setting on, over the server's own pages; an iPad or a sign-in page has no frame.
+    func testWhereTheFrameIsDrawn() {
+        XCTAssertTrue(NavStack<Pic>.framed(setting: true, phone: true, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: false, phone: true, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: true, phone: false, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: true, phone: true, onServerPage: false))
+    }
+}
+
+@MainActor
+final class FrameBarTests: XCTestCase {
+    func testTheTabOfARoute() {
+        XCTAssertEqual(FrameUi.tabOf("/"), .inbox)
+        XCTAssertEqual(FrameUi.tabOf("/?task=1"), .inbox)
+        XCTAssertEqual(FrameUi.tabOf("/today#top"), .today)
+        XCTAssertEqual(FrameUi.tabOf("/upcoming"), .upcoming)
+        XCTAssertNil(FrameUi.tabOf("/project/p"))
+        XCTAssertNil(FrameUi.tabOf("/search"))
+    }
+
+    func testThePersonsOrderWithSearchLast() {
+        XCTAssertEqual(FrameUi.order(nil), [.inbox, .today, .upcoming, .search])
+        XCTAssertEqual(FrameUi.order([]), [.inbox, .today, .upcoming, .search])
+        XCTAssertEqual(FrameUi.order([.today, .upcoming, .inbox]), [.today, .upcoming, .inbox, .search])
+        XCTAssertEqual(FrameUi.order([.search, .upcoming, .upcoming]), [.upcoming, .search])
+    }
+
+    func testCountsShowOnTheListsNotOnTheOneOpen() {
+        XCTAssertEqual(FrameUi.count(of: .inbox, current: .today, inbox: 3, today: 5), 3)
+        XCTAssertEqual(FrameUi.count(of: .today, current: .today, inbox: 3, today: 5), 0)
+        XCTAssertEqual(FrameUi.count(of: .upcoming, current: nil, inbox: 3, today: 5), 0)
+    }
+
+    func testVoiceOverHearsTheCount() {
+        XCTAssertEqual(FrameTabBar.spokenName(.upcoming, count: 0), "Upcoming")
+        XCTAssertEqual(FrameTabBar.spokenName(.inbox, count: 1), "Inbox, 1 task")
+        XCTAssertEqual(FrameTabBar.spokenName(.today, count: 4), "Today, 4 tasks")
+    }
+
+    /// native-lists-polish D6: one size for every name, the largest that fits, never under 100%.
+    func testEveryNameTakesOneSize() {
+        let kit = KitValues(theme: KitTheme(store: NoStore()), systemDark: false)
+        let labels = FrameUi.order(nil).map(FrameTabBar.label)
+        let min = CGFloat(Tokens.TypeScale.hint.size)
+        XCTAssertEqual(FrameTabBar.sharedLabelSize(labels: labels, room: 0, scale: 1.5, kit: kit), min)
+        XCTAssertEqual(FrameTabBar.sharedLabelSize(labels: labels, room: 2000, scale: 1.5, kit: kit), min * 1.5, accuracy: 0.01)
+        XCTAssertEqual(FrameTabBar.sharedLabelSize(labels: labels, room: 40, scale: 1.5, kit: kit), min)
+        let middle = FrameTabBar.sharedLabelSize(labels: labels, room: 330, scale: 1.5, kit: kit)
+        XCTAssertGreaterThanOrEqual(middle, min)
+        XCTAssertLessThanOrEqual(middle, min * 1.5)
+    }
+
+    func testTheFrameIsListedOnlyWhereItIsOffered() {
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("frame"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, surfaces: false, frame: true).contains("frame"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: false, frame: true).contains("frame"))
+    }
+}
+
+private final class NoStore: ThemeStore {
+    func load() -> String? { nil }
+    func save(_ json: String) {}
+}
+
+final class MemoryColdStore: ColdStartStore {
+    var server: String?
+    var build: String?
+    var counts: String?
+    var route: String?
+    var day: String?
+}
+
+final class ColdStartTests: XCTestCase {
+    private var dir: URL!
+    private let store = MemoryColdStore()
+    private let counts = ShellCounts(inbox: 2, today: 5, locked: false, tabs: [.today, .inbox, .upcoming])
+
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("cold-\(UUID().uuidString)")
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    private func cold(build: String = "1.2.0") -> ColdStart { ColdStart(dir: dir, store: store, build: build) }
+
+    /// The store is written on the main queue once the file is in place.
+    private func keep(_ c: ColdStart, route: String = "/today", day: String? = "2026-12-09") {
+        c.keep(jpeg: Data([0xFF, 0xD8, 0xFF]), server: "https://todo.example", counts: counts, route: route, day: day)
+        c.flush()
+        let written = expectation(description: "store")
+        DispatchQueue.main.async { written.fulfill() }
+        wait(for: [written], timeout: 2)
+    }
+
+    /// D4: the native Today's view is read back only with its picture's server and build, and goes with it.
+    func testTheKeptViewFollowsThePicturesRules() throws {
+        let c = cold()
+        keep(c)
+        c.keepView(Data("{}".utf8))
+        c.flush()
+        XCTAssertEqual(c.loadView(server: "https://todo.example"), Data("{}".utf8))
+        XCTAssertNil(c.loadView(server: "https://other.example"))
+        XCTAssertNil(cold(build: "1.3.0").loadView(server: "https://todo.example"))
+        c.keepView(nil)
+        c.flush()
+        XCTAssertNil(c.loadView(server: "https://todo.example"))
+        c.keepView(Data("{}".utf8))
+        c.forget()
+        c.flush()
+        XCTAssertNil(c.loadView(server: "https://todo.example"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent(ColdStart.viewFile).path))
+    }
+
+    func testAPictureIsReadBackForItsServerAndBuild() throws {
+        let c = cold()
+        keep(c)
+        let (data, read) = try XCTUnwrap(c.loadData(server: "https://todo.example", today: "2026-12-09"))
+        XCTAssertEqual(data, Data([0xFF, 0xD8, 0xFF]))
+        XCTAssertEqual(read, counts)
+        XCTAssertEqual(c.route, "/today")
+        XCTAssertNil(c.loadData(server: "https://other.example", today: "2026-12-09"))
+        // An update's first launch never shows the old build's page.
+        XCTAssertNil(cold(build: "1.3.0").loadData(server: "https://todo.example", today: "2026-12-09"))
+    }
+
+    func testAPictureOfTodayIsNotDrawnTheNextDay() {
+        let c = cold()
+        keep(c)
+        XCTAssertNil(c.loadData(server: "https://todo.example", today: "2026-12-10"))
+        keep(c, route: "/", day: nil)
+        XCTAssertNotNil(c.loadData(server: "https://todo.example", today: "2026-12-10"))
+    }
+
+    func testForgettingDeletesThePicture() {
+        let c = cold()
+        keep(c)
+        c.forget()
+        c.flush()
+        XCTAssertNil(store.server)
+        XCTAssertNil(c.loadData(server: "https://todo.example", today: "2026-12-09"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent(ColdStart.file).path))
+    }
+
+    func testOnlyAListOfAnOpenAccountIsKept() {
+        XCTAssertTrue(ColdStart.mayKeep(hosted: true, depth: 0, counts: counts))
+        XCTAssertFalse(ColdStart.mayKeep(hosted: false, depth: 0, counts: counts))
+        XCTAssertFalse(ColdStart.mayKeep(hosted: true, depth: 2, counts: counts))
+        XCTAssertFalse(ColdStart.mayKeep(hosted: true, depth: 0, counts: nil))
+        XCTAssertFalse(ColdStart.mayKeep(hosted: true, depth: 0, counts: ShellCounts(inbox: 0, today: 0, locked: true)))
+        XCTAssertFalse(ColdStart.mayKeep(hosted: true, depth: 0, counts: ShellCounts(inbox: 1, today: 1, locked: false, encrypted: true)))
+    }
+
+    func testTheDayIsTheLocalCalendarDay() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Rome")!
+        // 23:30 UTC on 8 December is already the 9th in Rome.
+        let date = Date(timeIntervalSince1970: 1_796_772_600)
+        XCTAssertEqual(ColdStart.day(date, calendar: calendar), "2026-12-09")
+    }
+}
+
+/// native-chrome-ios task 1.4: the frame driven by a fake page over the channel.
+@MainActor
+final class FrameControllerTests: XCTestCase {
+    private final class Settings: FrameSettings {
+        var nativeScreens = false
+    }
+
+    private var n = 0
+    private var sent: [[String: Any]] = []
+    private var channel: SurfaceChannel!
+    private var settings: Settings!
+    private var frame: FrameController!
+    private var store: MemoryColdStore!
+    private var dir: URL!
+
+    override func setUp() async throws {
+        n = 0
+        sent = []
+        channel = SurfaceChannel { [unowned self] in n += 1; return "m\(n)" }
+        settings = Settings()
+        store = MemoryColdStore()
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("frame-\(UUID().uuidString)")
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        frame = FrameController(webView: web, channel: channel, settings: settings,
+                                cold: ColdStart(dir: dir, store: store, build: "1"), server: "https://todo.example",
+                                theme: KitTheme(store: NoStore()), reduceMotion: { true })
+        frame.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        frame.view.layoutIfNeeded()
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    private func page(_ name: String, _ data: String? = nil) {
+        n += 1
+        let body = data.map { #","data":\#($0)"# } ?? ""
+        channel.receive(#"{"v":2,"id":"p\#(n)","kind":"event","name":"\#(name)"\#(body)}"#)
+    }
+
+    private var frames: [[String: Any]] { sent.filter { $0["kind"] as? String == "event" && $0["name"] as? String == "frame" }.compactMap { $0["data"] as? [String: Any] } }
+
+    func testReadySendsTheFrameAndTheSettingTurnsItOn() {
+        page("ready")
+        XCTAssertEqual(frames.last?["setting"] as? Bool, false)
+        XCTAssertEqual(frames.last?["hosted"] as? Bool, false)
+        XCTAssertFalse(frame.hosted)
+
+        page("frame-setting", #"{"on":true}"#)
+        XCTAssertTrue(settings.nativeScreens)
+        XCTAssertTrue(frame.hosted)
+        XCTAssertEqual(frames.last?["hosted"] as? Bool, true)
+        // The bar's room and the home indicator's area, in CSS pixels.
+        XCTAssertGreaterThanOrEqual(frames.last?["insetBottom"] as? Int ?? 0, Int(FrameBar.room))
+        // Hosted, the frame follows the counts for the bar.
+        XCTAssertTrue(sent.contains { $0["kind"] as? String == "subscribe" && $0["name"] as? String == "counts" })
+    }
+
+    func testTheBarFollowsChromeCountsAndRoute() throws {
+        settings.nativeScreens = true
+        page("ready")
+        let sub = try XCTUnwrap(sent.first { $0["kind"] as? String == "subscribe" }?["id"] as? String)
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":{"inbox":3,"today":1,"locked":false,"tabs":["today","inbox","upcoming"]}}"#)
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertTrue(frame.ui.shown)
+        XCTAssertTrue(frame.ui.add)
+        XCTAssertEqual(frame.ui.inbox, 3)
+        XCTAssertEqual(frame.ui.tabs, [.today, .inbox, .upcoming])
+        XCTAssertEqual(frame.ui.current, .today)
+        page("chrome", #"{"shown":false,"minimised":false,"add":false}"#)
+        XCTAssertFalse(frame.ui.shown)
+    }
+
+    func testASignInPageTakesTheFrameAway() {
+        settings.nativeScreens = true
+        page("ready")
+        XCTAssertTrue(frame.hosted)
+        frame.serverPage(false)
+        XCTAssertFalse(frame.hosted)
+        XCTAssertEqual(frames.last?["hosted"] as? Bool, false)
+        XCTAssertEqual(frames.last?["insetBottom"] as? Int, 0)
+        frame.serverPage(true)
+        XCTAssertTrue(frame.hosted)
+    }
+
+    func testTheStackFollowsTheHistoryAndStartsOverWithANewPage() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        XCTAssertEqual(frame.screens, 2)
+        XCTAssertTrue(frame.canGoBack)
+        frame.pageChanged()
+        XCTAssertEqual(frame.screens, 0)
+        XCTAssertFalse(frame.canGoBack)
+    }
+
+    /// Back without a picture to drag (here, Reduce Motion) goes to the web app at once.
+    func testBackIsAnIntent() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        frame.backStarted()
+        XCTAssertFalse(frame.dragging)
+        frame.back()
+        XCTAssertEqual(sent.last?["kind"] as? String, "intent")
+        XCTAssertEqual(sent.last?["name"] as? String, "back")
+    }
+
+    private var lastIntent: [String: Any]? { sent.last { $0["kind"] as? String == "intent" } }
+
+    func testATapAndAHoldAreTheTabIntent() {
+        settings.nativeScreens = true
+        page("ready")
+        frame.tab(.upcoming, hold: false)
+        XCTAssertEqual(lastIntent?["name"] as? String, "tab")
+        XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["tab"] as? String, "upcoming")
+        XCTAssertNil((lastIntent?["args"] as? [String: Any])?["hold"])
+        frame.tab(.inbox, hold: true)
+        XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["hold"] as? Bool, true)
+    }
+
+    /// D4: the edge at a tab's root opens the page's menu; on a pushed screen it goes back.
+    func testTheEdgeOpensTheMenuAtARootAndGoesBackAbove() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        frame.edgeStarted()
+        XCTAssertEqual(lastIntent?["name"] as? String, "open-drawer")
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        frame.edgeStarted()
+        XCTAssertEqual(lastIntent?["name"] as? String, "back")
+    }
+
+    /// D6: the launch draws the last list's picture; it goes when the page is on another screen.
+    func testTheColdPictureGoesWhenThePageIsElsewhere() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/"
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertTrue(frame.coldShowing)
+        XCTAssertTrue(frame.ui.shown)
+        XCTAssertEqual(frame.ui.inbox, 2)
+        page("navigated", #"{"route":"/upcoming","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertFalse(frame.coldShowing)
+        // The launch opened another screen: the next one will not show this picture.
+        XCTAssertNil(store.server)
+    }
+
+    func testALockForgetsTheColdStart() {
+        store.server = "https://todo.example"
+        store.build = "1"
+        settings.nativeScreens = true
+        page("ready")
+        page("locked")
+        XCTAssertNil(store.server)
+    }
+
+    // MARK: - The native Today (native-today-ios)
+
+    private func fixture(_ name: String) throws -> String {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contract/fixtures").appendingPathComponent(name)
+        let f = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        return try XCTUnwrap(f["data"] as? String)
+    }
+
+    private var todaySub: String? { sent.last { $0["kind"] as? String == "subscribe" && $0["name"] as? String == "today" }?["id"] as? String }
+
+    /// D3: on Today the native list stands in for the page, steps aside while the page covers it,
+    /// and a row's tap is the web app's `navigate`.
+    func testTodayIsDrawnNativelyUntilThePageCoversIt() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let sub = try XCTUnwrap(todaySub)
+        // Waiting for its first view, the list's canvas shows rather than the page.
+        XCTAssertTrue(frame.listShown)
+        let data = try fixture("today-seeded.json")
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+        XCTAssertTrue(frame.listShown)
+        XCTAssertNotNil(frame.today.view)
+
+        page("covered", #"{"covered":true}"#)
+        XCTAssertFalse(frame.listShown)
+        page("covered", #"{"covered":false}"#)
+        XCTAssertTrue(frame.listShown)
+
+        frame.today.open("/task/call")
+        XCTAssertEqual(lastIntent?["name"] as? String, "navigate")
+        XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["route"] as? String, "/task/call")
+        page("navigated", #"{"route":"/task/call","canGoBack":true,"depth":1,"step":"push"}"#)
+        XCTAssertFalse(frame.listShown)
+        XCTAssertTrue(sent.contains { $0["kind"] as? String == "unsubscribe" && $0["id"] as? String == sub })
+        // Back on Today it shows again, with the view it had.
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"pop"}"#)
+        XCTAssertTrue(frame.listShown)
+    }
+
+    func testALockedTodayLeavesThePage() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let sub = try XCTUnwrap(todaySub)
+        let data = try fixture("today-locked.json")
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+        XCTAssertFalse(frame.listShown)
+    }
+
+    func testAnotherTabHasNoNativeList() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/upcoming","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertFalse(frame.listShown)
+        XCTAssertNil(todaySub)
+    }
+
+    /// D4: a launch draws the kept Today, and a complete made before the page is up is sent once it is.
+    func testALaunchDrawsTheKeptTodayAndItsIntentsWaitForThePage() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/today"
+        store.day = ColdStart.day()
+        store.counts = #"{"inbox":2,"today":3,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        let kept = try fixture("today-seeded.json")
+        try Data(kept.utf8).write(to: dir.appendingPathComponent(ColdStart.viewFile))
+
+        channel.disconnect()
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertTrue(frame.listShown)
+        XCTAssertFalse(frame.coldShowing, "the list itself, not its picture")
+        XCTAssertTrue(frame.ui.shown)
+        let call = try XCTUnwrap(frame.today.view?.sections[1].rows[0])
+        frame.today.act(try XCTUnwrap(call.actions.first { $0.id == "complete" }), section: "today")
+        XCTAssertFalse(frame.today.items.contains { $0.id == "row:call" })
+
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertEqual(sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == "task" }.count, 1)
+        XCTAssertTrue(frame.listShown)
+    }
+
+    // MARK: - The native lists (native-lists-ios)
+
+    private func listSub(_ route: String) -> String? {
+        sent.last { $0["kind"] as? String == "subscribe" && $0["name"] as? String == "list" && ($0["args"] as? [String: Any])?["route"] as? String == route }?["id"] as? String
+    }
+
+    private func answer(_ sub: String, _ fixtureName: String) throws {
+        let data = try fixture(fixtureName)
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+    }
+
+    /// D1: a route the page says is a list is drawn natively, a board is not, and a list shown
+    /// before is drawn at once on the way back.
+    func testTheListsAreNativeByRoute() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        try answer(try XCTUnwrap(listSub("/")), "list-inbox.json")
+        XCTAssertEqual(frame.shownList, "/")
+
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":false}"#)
+        XCTAssertNil(frame.shownList, "a board is the web page")
+        XCTAssertNil(listSub("/project/home"))
+
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        XCTAssertEqual(frame.currentList?.route, nil)
+        // Only the list shown follows its view.
+        XCTAssertTrue(sent.contains { $0["kind"] as? String == "unsubscribe" && $0["id"] as? String == listSub("/") })
+
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        XCTAssertEqual(frame.shownList, "/", "drawn from its last view at once")
+        XCTAssertNotNil(frame.currentList?.view)
+    }
+
+    /// The list's own page over it (its completed tasks in full): the page shows until the route changes.
+    func testTheListsOwnPageShowsOverIt() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        try answer(try XCTUnwrap(listSub("/project/home")), "list-project.json")
+        XCTAssertEqual(frame.shownList, "/project/home")
+        frame.currentList?.open("/project/home")
+        XCTAssertNil(frame.shownList)
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        XCTAssertEqual(frame.shownList, "/project/home")
+    }
+
+    /// D2: a launch draws the kept project from its view, for its route.
+    func testALaunchDrawsTheKeptList() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/project/home"
+        store.counts = #"{"inbox":2,"today":3,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        let kept = try fixture("list-project.json")
+        try Data(kept.utf8).write(to: dir.appendingPathComponent(ColdStart.viewFile))
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertEqual(frame.shownList, "/project/home")
+        XCTAssertFalse(frame.coldShowing)
+    }
+
+    // MARK: - The native quick add (native-quick-add-ios)
+
+    private func intents(_ name: String) -> [[String: Any]] { sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == name } }
+    private var addQueries: [[String: Any]] { sent.filter { $0["kind"] as? String == "query" && $0["name"] as? String == "quick-add" } }
+
+    /// D4: the add button opens the native sheet where it adds a task, and the web sheet elsewhere.
+    func testTheAddButtonOpensTheNativeSheetWhereItAddsATask() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.add()
+        XCTAssertTrue(frame.quickAdd.shown)
+        XCTAssertFalse(frame.ui.shown, "the bar steps aside for the sheet")
+        XCTAssertEqual((addQueries.last?["args"] as? [String: Any])?["route"] as? String, "/project/home")
+        XCTAssertTrue(intents("open-quick-add").isEmpty)
+        frame.quickAdd.close()
+        XCTAssertTrue(frame.ui.shown)
+
+        // Notes: the add button adds a note, in the web sheet.
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":false}"#)
+        frame.add()
+        XCTAssertFalse(frame.quickAdd.shown)
+        XCTAssertEqual(intents("open-quick-add").count, 1)
+    }
+
+    /// D4: the Inbox hold goes to the Inbox and opens the sheet over it; an older web app keeps the hold.
+    func testTheInboxHoldOpensTheSheetOverTheInbox() {
+        settings.nativeScreens = true
+        page("ready")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        frame.hold(.inbox)
+        XCTAssertEqual((intents("tab").last?["args"] as? [String: Any])?["hold"] as? Bool, true)
+        XCTAssertFalse(frame.quickAdd.shown)
+
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.hold(.inbox)
+        XCTAssertNil((intents("tab").last?["args"] as? [String: Any])?["hold"])
+        XCTAssertTrue(frame.quickAdd.shown)
+        XCTAssertEqual((addQueries.last?["args"] as? [String: Any])?["route"] as? String, "/")
+    }
+
+    /// D4: a locked answer gives way to the web sheet, and a lock drops the line.
+    func testALockedAccountsAddOpensTheWebSheet() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.add()
+        let q = try XCTUnwrap(addQueries.last?["id"] as? String)
+        let data = try fixture("quick-add-plain.json").replacingOccurrences(of: #""locked":false"#, with: #""locked":true"#)
+        channel.receive(#"{"v":2,"id":"\#(q)","kind":"answer","data":\#(data)}"#)
+        XCTAssertFalse(frame.quickAdd.shown)
+        XCTAssertEqual(intents("open-quick-add").count, 1)
+
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.add()
+        frame.quickAdd.edit(text: "Secret", caret: 6)
+        page("locked")
+        XCTAssertFalse(frame.quickAdd.shown)
+        XCTAssertEqual(frame.quickAdd.text, "")
+    }
+
+    /// D4: a section's "+" in a native list opens the sheet for that section.
+    func testASectionsPlusOpensTheSheetForItsSection() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        let list = try XCTUnwrap(frame.currentList)
+        let add = try XCTUnwrap(list.addWanted)
+        add("section:s-later")
+        XCTAssertTrue(frame.quickAdd.shown)
+        let args = try XCTUnwrap(addQueries.last?["args"] as? [String: Any])
+        XCTAssertEqual(args["route"] as? String, "/project/home")
+        XCTAssertEqual(args["section"] as? String, "section:s-later")
+    }
+
+    func testNoColdStartWithoutAPictureOrTheSetting() {
+        XCTAssertFalse(frame.coldStart())
+        settings.nativeScreens = true
+        XCTAssertFalse(frame.coldStart())
+        XCTAssertFalse(frame.coldShowing)
+    }
+}

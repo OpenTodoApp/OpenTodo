@@ -33,7 +33,7 @@ A viewer of a shared project reads the facts as text, with the checkbox and **De
 
 ## Open tasks beside the list
 
-To keep tasks beside the list, choose **In a side panel** under **Settings → Appearance → Task details**. From 1024 px wide every list has a panel with the task's facts, subtasks, attachments, notes and activity:
+To keep tasks beside the list, choose **In a side panel** under **Settings → Appearance → Layout**. From 1024 px wide every list has a panel with the task's facts, subtasks, attachments, notes and activity:
 
 - It follows the selection: click a task or move to it with <kbd>j</kbd> / <kbd>k</kbd>. Editing another row keeps it. <kbd>Enter</kbd> on the task shown opens its page.
 - It never closes by itself. Its **×** or <kbd>Esc</kbd> inside it closes it; it stays closed until you click a task or press <kbd>Enter</kbd> on one.

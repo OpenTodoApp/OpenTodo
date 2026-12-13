@@ -673,3 +673,24 @@ func TestStatusReachesChannelsWithTheEvent(t *testing.T) {
 		}
 	}
 }
+
+// A stored token goes only to the address it was entered for: moving a Gotify
+// channel to another address without its token is refused and changes nothing;
+// with a token, or for a channel without one, the move is fine.
+func TestNewAddressNeedsItsToken(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	g := h.create("u1", Input{Kind: new(KindGotify), URL: new(h.recv.srv.URL), Token: new("gotify-secret-token")})
+	if _, _, _, err := h.svc.Update(ctx, "u1", g.ID, Input{URL: new(h.recv.srv.URL + "/elsewhere")}); err == nil || !strings.Contains(err.Error(), "token") {
+		t.Fatalf("move without the token: %v", err)
+	}
+	if cur, _ := h.svc.Get(ctx, "u1", g.ID); cur.URL != g.URL {
+		t.Fatalf("url changed to %q", cur.URL)
+	}
+	if _, _, _, err := h.svc.Update(ctx, "u1", g.ID, Input{URL: new(h.recv.srv.URL + "/elsewhere"), Token: new("other-token")}); err != nil {
+		t.Fatalf("move with a token: %v", err)
+	}
+	if _, _, _, err := h.svc.Update(ctx, "u1", g.ID, Input{Name: new("Renamed")}); err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+}

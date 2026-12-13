@@ -296,15 +296,18 @@ data class ShellTabPress(
 /** The `navigate` intent: open a route of the web app, a path as `navigated` reports it. */
 data class ShellNavigate(
     val route: String,
+    val replace: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("route", route)
+        replace?.let { put("replace", it) }
     }
 
     companion object {
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellNavigate = ShellNavigate(
             route = ContractJson.str(ContractJson.need(o, "route", "ShellNavigate.route"), "ShellNavigate.route", 1, 2000),
+            replace = o.opt("replace")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigate.replace") },
         )
 
         fun parse(json: String): ShellNavigate = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellNavigate"))
@@ -343,11 +346,13 @@ data class ShellFrame(
     val setting: Boolean,
     val hosted: Boolean,
     val insetBottom: Long? = null,
+    val sidebar: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("setting", setting)
         put("hosted", hosted)
         insetBottom?.let { put("insetBottom", it) }
+        sidebar?.let { put("sidebar", it) }
     }
 
     companion object {
@@ -356,6 +361,7 @@ data class ShellFrame(
             setting = ContractJson.bool(ContractJson.need(o, "setting", "ShellFrame.setting"), "ShellFrame.setting"),
             hosted = ContractJson.bool(ContractJson.need(o, "hosted", "ShellFrame.hosted"), "ShellFrame.hosted"),
             insetBottom = o.opt("insetBottom")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetBottom") },
+            sidebar = o.opt("sidebar")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellFrame.sidebar") },
         )
 
         fun parse(json: String): ShellFrame = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFrame"))
@@ -933,6 +939,105 @@ data class ShellListEvent(
     }
 }
 
+/** An entry of the native sidebar (native-tablet-android D2): the route it opens, its title and icon as the web sidebar draws them, a project's, label's or view's colour (`hue`, `#rrggbb`, as a list's), its open-task count and the count's words, its depth in the project tree, whether it has children folded under it (`folded`, absent for a leaf), and the name a screen reader reads. */
+data class ShellSidebarEntry(
+    val id: String,
+    val route: String,
+    val title: String,
+    val icon: String? = null,
+    val hue: String? = null,
+    val count: Long? = null,
+    val depth: Long? = null,
+    val folded: Boolean? = null,
+    val a11y: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("route", route)
+        put("title", title)
+        icon?.let { put("icon", it) }
+        hue?.let { put("hue", it) }
+        count?.let { put("count", it) }
+        depth?.let { put("depth", it) }
+        folded?.let { put("folded", it) }
+        put("a11y", a11y)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellSidebarEntry = ShellSidebarEntry(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellSidebarEntry.id"), "ShellSidebarEntry.id", 1, 200),
+            route = ContractJson.str(ContractJson.need(o, "route", "ShellSidebarEntry.route"), "ShellSidebarEntry.route", 1, 2000),
+            title = ContractJson.str(ContractJson.need(o, "title", "ShellSidebarEntry.title"), "ShellSidebarEntry.title", 0, 300),
+            icon = o.opt("icon")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellSidebarEntry.icon", 0, 60) },
+            hue = o.opt("hue")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellSidebarEntry.hue", 0, 40) },
+            count = o.opt("count")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellSidebarEntry.count") },
+            depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellSidebarEntry.depth") },
+            folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellSidebarEntry.folded") },
+            a11y = ContractJson.str(ContractJson.need(o, "a11y", "ShellSidebarEntry.a11y"), "ShellSidebarEntry.a11y", 0, 600),
+        )
+
+        fun parse(json: String): ShellSidebarEntry = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSidebarEntry"))
+    }
+}
+
+/** A group of the native sidebar: More, Favourites, Projects, Labels or Views, with its title, whether it is folded on this device (absent: it does not fold), and its entries in the web sidebar's order (a folded project's children left out). */
+data class ShellSidebarGroup(
+    val id: String,
+    val title: String,
+    val folded: Boolean? = null,
+    val entries: List<ShellSidebarEntry>,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("title", title)
+        folded?.let { put("folded", it) }
+        put("entries", org.json.JSONArray().also { a -> entries.forEach { a.put(it.toJson()) } })
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellSidebarGroup = ShellSidebarGroup(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellSidebarGroup.id"), "ShellSidebarGroup.id", 1, 60),
+            title = ContractJson.str(ContractJson.need(o, "title", "ShellSidebarGroup.title"), "ShellSidebarGroup.title", 0, 120),
+            folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellSidebarGroup.folded") },
+            entries = ContractJson.list(ContractJson.need(o, "entries", "ShellSidebarGroup.entries"), "ShellSidebarGroup.entries", 2000) { v, a -> ShellSidebarEntry.fromJson(ContractJson.obj(v, a)) },
+        )
+
+        fun parse(json: String): ShellSidebarGroup = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSidebarGroup"))
+    }
+}
+
+/** The `sidebar` view (native-tablet-android D2): the primary destinations in the person's order, the groups below them, the selected entry's route, and the menu's entries (New project, Settings). With an encrypted account locked, `locked` is true and only the destinations and their counts are given. */
+data class ShellSidebarView(
+    val destinations: List<ShellSidebarEntry>,
+    val groups: List<ShellSidebarGroup>,
+    val selected: String? = null,
+    val menu: List<ShellSidebarEntry>,
+    val locked: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("destinations", org.json.JSONArray().also { a -> destinations.forEach { a.put(it.toJson()) } })
+        put("groups", org.json.JSONArray().also { a -> groups.forEach { a.put(it.toJson()) } })
+        selected?.let { put("selected", it) }
+        put("menu", org.json.JSONArray().also { a -> menu.forEach { a.put(it.toJson()) } })
+        locked?.let { put("locked", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellSidebarView = ShellSidebarView(
+            destinations = ContractJson.list(ContractJson.need(o, "destinations", "ShellSidebarView.destinations"), "ShellSidebarView.destinations", 20) { v, a -> ShellSidebarEntry.fromJson(ContractJson.obj(v, a)) },
+            groups = ContractJson.list(ContractJson.need(o, "groups", "ShellSidebarView.groups"), "ShellSidebarView.groups", 8) { v, a -> ShellSidebarGroup.fromJson(ContractJson.obj(v, a)) },
+            selected = o.opt("selected")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellSidebarView.selected", 0, 2000) },
+            menu = ContractJson.list(ContractJson.need(o, "menu", "ShellSidebarView.menu"), "ShellSidebarView.menu", 8) { v, a -> ShellSidebarEntry.fromJson(ContractJson.obj(v, a)) },
+            locked = o.opt("locked")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellSidebarView.locked") },
+        )
+
+        fun parse(json: String): ShellSidebarView = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSidebarView"))
+    }
+}
+
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
 data class ShellListRef(
     val route: String,
@@ -1286,6 +1391,24 @@ data class ShellQuickAdd(
         )
 
         fun parse(json: String): ShellQuickAdd = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAdd"))
+    }
+}
+
+/** The `shortcut` intent: a key command of the shell (the iPad's shortcut overlay) runs the page's shortcut with this registry id (`web/src/lib/shortcuts.ts`), as its own key would. */
+data class ShellShortcut(
+    val id: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellShortcut = ShellShortcut(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellShortcut.id"), "ShellShortcut.id", 0, 64, Regex("^[a-z]+\\.[a-z-]+\$")),
+        )
+
+        fun parse(json: String): ShellShortcut = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellShortcut"))
     }
 }
 

@@ -25,7 +25,7 @@ Tiles, fonts and icons are kept under `<data>/cache/maps`, at most 200 MB, the l
 
 ## Turn maps off or change providers
 
-As the owner, open **Settings → Server → Maps**: switch maps off, or set another map style URL and Photon server. Each field can also be set by a variable, which wins over Settings and shows there as read-only:
+As the owner, open **Settings → Server → Defaults**: switch maps off, or set another map style URL and Photon server. Each field can also be set by a variable, which wins over Settings and shows there as read-only:
 
 | Variable | Meaning |
 | --- | --- |

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
@@ -184,6 +185,29 @@ func (s *Service) RemoveWorkspaceMember(ctx context.Context, actorID, wsID, targ
 	})
 }
 
+// withInheritingGrants adds to projects (the workspace's own, by their
+// workspace_id) every project userID holds a direct grant on that is in wsID
+// only through its parent (projectWorkspace).
+func withInheritingGrants(ctx context.Context, tx *sql.Tx, wsID, userID string, projects []string) ([]string, error) {
+	granted, err := store.AppendRows(ctx, tx, nil, store.ScanString, `SELECT project_id FROM project_grants WHERE subject_kind = 'user' AND subject_id = ? ORDER BY project_id`, userID)
+	if err != nil {
+		return nil, err
+	}
+	for _, pid := range granted {
+		if slices.Contains(projects, pid) {
+			continue
+		}
+		ws, err := projectWorkspace(ctx, tx, pid)
+		if err != nil {
+			return nil, err
+		}
+		if ws == wsID {
+			projects = append(projects, pid)
+		}
+	}
+	return projects, nil
+}
+
 // removeFromWorkspace drops targetID's membership, groups and grants in the
 // workspace and recomputes the projects that changed.
 func (s *Service) removeFromWorkspace(ctx context.Context, tx *sql.Tx, actorID, wsID, targetID string, ch *DirectoryChange) error {
@@ -200,6 +224,11 @@ func (s *Service) removeFromWorkspace(ctx context.Context, tx *sql.Tx, actorID, 
 	}
 	projects, err := workspaceProjectIDs(ctx, tx, wsID)
 	if err != nil {
+		return err
+	}
+	// A sub-project with no workspace_id of its own is in the workspace through
+	// its parent: the person's grants there end too.
+	if projects, err = withInheritingGrants(ctx, tx, wsID, targetID, projects); err != nil {
 		return err
 	}
 	for _, pid := range projects {

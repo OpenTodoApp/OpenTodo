@@ -35,8 +35,10 @@ func runHost(cfg config.Config, log *slog.Logger) error {
 	srv := &http.Server{Addr: cfg.Addr, Handler: h, ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout: 60 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second}
 	srv.RegisterOnShutdown(h.CloseStreams)
-	// Archives move through the operator interface: no write deadline there.
-	op := &http.Server{Addr: cfg.Host.OperatorAddr, Handler: h.OperatorHandler(), ReadHeaderTimeout: 10 * time.Second}
+	// The main server's deadlines; the archive routes lift them for their own
+	// connection once the token checks out (archives take longer).
+	op := &http.Server{Addr: cfg.Host.OperatorAddr, Handler: h.OperatorHandler(), ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout: 60 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second}
 
 	go h.RunSweeper(ctx)
 	schedDone := make(chan struct{})

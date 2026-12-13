@@ -27,7 +27,7 @@ Tasks, comments, projects, notes, tracked time, frames and slots, your [memory i
 
 ## Your key and your usage
 
-- **Your key stays in this browser.** It is never synced or sent to the OpenTodo server, and is deleted at sign-out. Like any page that calls a provider itself, the app's page can read it. Each device is set up on its own; change it in **Settings → Integrations → Assistant → On this device**.
+- **Your key stays in this browser.** It is never synced or sent to the OpenTodo server, and is deleted at sign-out. Like any page that calls a provider itself, the app's page can read it. Each device is set up on its own; change it in **Settings → AI → Assistant → On this device**.
 - **No connection to the server needed.** With a model server on the same computer, the assistant also answers while the OpenTodo server is unreachable.
 - **Usage stays on the device.** Each answer shows its tokens with "your key"; nothing is reported, and the owner's monthly allowance does not apply.
 
@@ -39,6 +39,6 @@ Anthropic accepts requests from a browser (OpenTodo sends its `anthropic-dangero
 
 ## For the server owner
 
-**Settings → Integrations → Assistant → Configure → Let encrypted accounts use the assistant from their own device** is off by default. Tick the providers devices may call; for **A model server**, list up to 10 addresses, one origin per line: `https://host[:port]`, or `http://localhost:port` (also `127.0.0.1` and `[::1]`) for a model on the person's own computer. It needs the assistant's main switch but no provider or key of yours, and your keys are never used for it.
+**Settings → AI → Assistant → Configure → Let encrypted accounts use the assistant from their own device** is off by default. Tick the providers devices may call; for **A model server**, list up to 10 addresses, one origin per line: `https://host[:port]`, or `http://localhost:port` (also `127.0.0.1` and `[::1]`) for a model on the person's own computer. It needs the assistant's main switch but no provider or key of yours, and your keys are never used for it.
 
 While it is on, every page of the server may connect to the allowed providers: the page's Content-Security-Policy (`connect-src`) gains exactly their origins, never a wildcard, and none when it is off. The installed app picks up the change on its next page load. It is always off on the public demo.

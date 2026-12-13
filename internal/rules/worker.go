@@ -54,6 +54,12 @@ func (e *Engine) process(ctx context.Context, ev Event) error {
 	if paused, err := e.Store.UserPaused(ctx, ev.UserID); err != nil || paused {
 		return err
 	}
+	// A deactivated account's routines, shared ones included, do not run: its
+	// data stays unchanged and nothing is sent in its name.
+	var deactivated bool
+	if err := e.db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM user_status WHERE user_id = ? AND deactivated_at IS NOT NULL)`, ev.UserID).Scan(&deactivated); err != nil || deactivated {
+		return err
+	}
 	list, err := e.loadRules(ctx, ev.UserID)
 	if err != nil {
 		return err

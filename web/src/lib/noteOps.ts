@@ -16,6 +16,8 @@ import type { ProposedChange } from './assistantTypes'
 import { db, type AssistantUndo } from './db'
 import { t } from './i18n'
 import { uuid } from './ids'
+import { firstLineOf } from './noteCapture'
+import { titleFrom } from './voice/liveText'
 import { copyNoteChange, foldNote, getDeviceId, mutate, mutateMany, planTask, type Change } from './ops'
 import { activeBody, decodeDoc, encodeDoc } from './richtext'
 import { membershipMap, scopeOf } from './sharing'
@@ -106,6 +108,38 @@ export async function noteToTask(noteId: string, now = Date.now()): Promise<Conv
   return { id: changes[0].entityId, entry, label }
 }
 
+/**
+ * The title a task made from a note takes (note-tasks D3): the note's title, else
+ * its first line, else "Untitled note".
+ */
+export function taskTitleOf(note: Pick<Note, 'title' | 'description'>): string {
+  return note.title.trim() || firstLineOf(note.description ?? '', 500) || t('Untitled note')
+}
+
+/**
+ * The task a note makes while the note stays (note-tasks D1, D3): its title, project
+ * and labels, no text, and the origin `{kind: "note"}` pointing back at the note.
+ */
+export async function planMakeTask(noteId: string): Promise<ProposedChange[]> {
+  await foldNote('note', noteId)
+  const note = await liveNote(noteId)
+  const title = taskTitleOf(note)
+  const { change } = await planTask({
+    title, project_id: note.project_id, labels: note.labels ?? [],
+    origin: { kind: 'note', id: noteId, title: [...title].slice(0, 500).join('') },
+  })
+  // Without a project the task stays in the note's workspace, not the current one.
+  if (!note.project_id) change.patch.workspace_id = note.workspace_id ?? null
+  return [{ ...change, create: true }]
+}
+
+/** Makes a task from a note and keeps the note, in one batch with one Undo. */
+export async function makeTaskFromNote(noteId: string): Promise<Converted> {
+  const changes = await planMakeTask(noteId)
+  const label = t('Task made')
+  return { id: changes[0].entityId, entry: await undoable(changes, label), label }
+}
+
 /** The task's document with the content of its visible body deleted, or null when it has none this device can read. */
 function clearedDoc(value: string | undefined): string | null {
   const doc = decodeDoc(value ?? '')
@@ -194,4 +228,11 @@ export async function toggleNoteLabel(noteId: string, labelId: string): Promise<
   if (!note) return
   const labels = note.labels ?? []
   await mutate('note', noteId, { labels: labels.includes(labelId) ? labels.filter((l) => l !== labelId) : [...labels, labelId] })
+}
+
+/** A voice note still called "Voice note" takes its title from the words, as live text does (voice-notes-transcribe D3). */
+export async function nameAfterWords(noteId: string, paragraphs: readonly string[]): Promise<void> {
+  const note = await db.notes.get(noteId)
+  const title = titleFrom(paragraphs.join(' '))
+  if (note && !note.deleted_at && note.title === t('Voice note') && title) await mutate('note', noteId, { title })
 }

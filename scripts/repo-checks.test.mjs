@@ -1173,10 +1173,10 @@ test('the iOS app carries its Face ID usage text', () => {
   assert.ok(catalog.strings?.NSFaceIDUsageDescription, 'InfoPlist.xcstrings translates NSFaceIDUsageDescription')
 })
 
-// icon-quick-actions (#2041): neither shell is compiled here, so the declarations are checked.
+// icon-quick-actions (#2041), Voice note from notes-on-the-go: neither shell is compiled here, so the declarations are checked.
 // Android: the order, each action's address (MainActivity opens `opentodo-open:<path>`), the
 // trampoline that hands it to the running app, and a label in every language. iOS: the Info.plist against project.yml, and every title translated.
-test('both shells offer Add task, Today and Change server on the app icon', () => {
+test('both shells offer Add task, Today, Voice note and Change server on the app icon', () => {
   const xml = read('mobile/android/app/src/main/res/xml/shortcuts.xml')
   const android = [...xml.matchAll(/<shortcut\b([\s\S]*?)<\/shortcut>/g)].map(([, s]) => ({
     id: /android:shortcutId="([^"]+)"/.exec(s)?.[1],
@@ -1186,9 +1186,9 @@ test('both shells offer Add task, Today and Change server on the app icon', () =
     target: /android:targetClass="([^"]+)"/.exec(s)?.[1],
     long: /android:shortcutLongLabel="@string\/([^"]+)"/.exec(s)?.[1],
   }))
-  assert.deepEqual(android.map((s) => s.id), ['add_task', 'today', 'change_server'])
-  assert.deepEqual(android.map((s) => s.data), ['opentodo-open:/?add=', 'opentodo-open:/today', undefined])
-  assert.deepEqual(android.map((s) => s.action), ['android.intent.action.VIEW', 'android.intent.action.VIEW', 'app.opentodo.CHANGE_SERVER'])
+  assert.deepEqual(android.map((s) => s.id), ['add_task', 'today', 'voice_note', 'change_server'])
+  assert.deepEqual(android.map((s) => s.data), ['opentodo-open:/?add=', 'opentodo-open:/today', 'opentodo-open:/notes?record=1', undefined])
+  assert.deepEqual(android.map((s) => s.action), ['android.intent.action.VIEW', 'android.intent.action.VIEW', 'android.intent.action.VIEW', 'app.opentodo.CHANGE_SERVER'])
   for (const s of android) {
     assert.equal(s.target, 'app.opentodo.ShortcutActivity', `${s.id} starts the trampoline, not a cleared MainActivity`)
     assert.ok(s.long, `${s.id} has a long label`)
@@ -1200,7 +1200,7 @@ test('both shells offer Add task, Today and Change server on the app icon', () =
     for (const label of new Set(android.flatMap((s) => [s.label, s.long]))) assert.match(strings, new RegExp(`<string name="${label}">[^<]+</string>`), `${dir} labels ${label}`)
   }
 
-  const want = [['add-task', 'Add task'], ['today', 'Today'], ['change-server', 'Change server']]
+  const want = [['add-task', 'Add task'], ['today', 'Today'], ['voice-note', 'Voice note'], ['change-server', 'Change server']]
   const plist = read('mobile/ios/OpenTodo/Info.plist')
   const block = /<key>UIApplicationShortcutItems<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(plist)?.[1] ?? ''
   const items = [...block.matchAll(/<dict>([\s\S]*?)<\/dict>/g)].map(([, d]) => [

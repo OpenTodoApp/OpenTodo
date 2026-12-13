@@ -299,6 +299,11 @@ func (s *Server) resolveForm(w http.ResponseWriter, r *http.Request) (liveForm, 
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
 		return liveForm{}, false
 	}
+	// An address that used up its guesses learns nothing, not even from a right one.
+	if s.limiter.blocked(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+		return liveForm{}, false
+	}
 	l, err := s.auth.LookupFormLink(ctx, r.PathValue("token"))
 	if errors.Is(err, auth.ErrFormLinkInvalid) {
 		// Guessing links costs as much as guessing passwords.

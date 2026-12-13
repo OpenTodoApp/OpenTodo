@@ -57,7 +57,7 @@ func (rp resolvedPage) request() bool {
 }
 
 // lookupPage runs the limits and checks every public page route shares, task
-// and note pages alike (lifecycle requirement): the client address limit, the
+// and note pages alike (lifecycle requirement): the client address limits, the
 // secret (unknown ones charged to the sign-in limiter), the page's own limit
 // and the publisher's account. On failure it has answered and returns ok=false.
 func (s *Server) lookupPage(w http.ResponseWriter, r *http.Request, perPage *rateLimiter) (*auth.ResolvedTaskPage, bool) {
@@ -65,6 +65,11 @@ func (s *Server) lookupPage(w http.ResponseWriter, r *http.Request, perPage *rat
 	ip := clientIP(r)
 	if !s.pages.addr.allow(ip) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
+		return nil, false
+	}
+	// An address that used up its guesses learns nothing, not even from a right one.
+	if s.limiter.blocked(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
 		return nil, false
 	}
 	p, err := s.auth.LookupTaskPage(r.Context(), r.PathValue("secret"))
@@ -509,21 +514,26 @@ func (s *Server) handleTaskPageFile(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "", info.ModTime(), f)
 }
 
-// pageMap answers a page's map request after the cheap checks: a valid page
-// that shows its map, on a server with maps on. Tiles do not re-read the task.
+// pageMap answers a page's map request after the checks of every page route
+// (lookupPage, resolveTask): a usable live task page that shows its map, of a
+// task with a place, on a server with maps on.
 func (s *Server) pageMap(w http.ResponseWriter, r *http.Request) bool {
-	publicHeaders(w)
-	if !s.pages.addr.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
+	p, ok := s.lookupPage(w, r, s.pages.maps)
+	if !ok {
 		return false
 	}
-	p, err := s.auth.LookupTaskPage(r.Context(), r.PathValue("secret"))
-	if err != nil || p.Kind == "note" || !p.IncludeMap || p.IsRequestPage || p.PublisherDeactivated || !s.mapRoutes.Available(r.Context()) {
+	if p.Kind == "note" || !p.IncludeMap || p.IsRequestPage || !s.mapRoutes.Available(r.Context()) {
 		writeError(w, http.StatusNotFound, "page_invalid", auth.ErrTaskPageInvalid.Error())
 		return false
 	}
-	if !s.pages.maps.allow(p.ID) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "this page is used too often, try again later")
+	rp, ok := s.resolveTask(w, r, p)
+	if !ok {
+		return false
+	}
+	// A request's place stays internal (desk-forms D6); an encrypted task's
+	// location is ciphertext here, set or not like any other.
+	if rp.request() || isNullish(rp.tp.Task["location"]) {
+		writeError(w, http.StatusNotFound, "page_invalid", auth.ErrTaskPageInvalid.Error())
 		return false
 	}
 	return true

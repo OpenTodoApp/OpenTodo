@@ -213,6 +213,7 @@
                   "oidc_link_required",
                   "oidc_state_invalid",
                   "other_workspace",
+                  "own_key_missing",
                   "owner_must_transfer",
                   "page_invalid",
                   "page_not_encrypted",
@@ -631,6 +632,13 @@
             "description": "The note's project, or null for a personal note; decides its scope.",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "shelved_at": {
+            "description": "When the note was shelved (notes-shelve D1), null while it is on the page: a shelved note leaves the lists and stays in search.",
+            "type": [
+              "number",
               "null"
             ]
           },
@@ -1996,7 +2004,7 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "put": {
-        "description": "`{card_url, token?}` → the same shape. `card_url` must serve an Agent Card that offers HTTP+JSON at A2A 1.0; a bad card or address → 400 `invalid_input`; `token` is write-only (omitted keeps the stored credential, `\"\"` is refused); while the owner switch is off → 404 `a2a_disabled`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "description": "`{card_url, token?}` → the same shape. `card_url` must serve an Agent Card that offers HTTP+JSON at A2A 1.0; a bad card or address → 400 `invalid_input`; `token` is write-only (omitted keeps the stored credential, `\"\"` is refused; a card whose endpoint is at another origin than the stored one needs a `token`, 400 `invalid_input`); while the owner switch is off → 404 `a2a_disabled`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -2187,6 +2195,79 @@
           }
         },
         "summary": "Agent disable",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/agents/{id}/projects": {
+      "get": {
+        "description": "`{projects: [{id, role}]}`: the projects the owned agent account is a member of. Add it with `POST /api/v1/projects/{id}/members` `{userId, role}` (at once, no invitation), remove it with `DELETE /api/v1/projects/{id}/members/{userId}`; unknown or not owned → 404 `not_found`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getAgentsByIdProjects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "projects": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "role": "member"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "projects": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "role"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "projects"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List agent projects",
         "tags": [
           "Your account and credentials"
         ],
@@ -11952,6 +12033,9 @@
                   "project_prefs": [
                     {}
                   ],
+                  "resurface": [
+                    {}
+                  ],
                   "review": [
                     {}
                   ],
@@ -12062,6 +12146,12 @@
                       },
                       "type": "array"
                     },
+                    "resurface": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "review": {
                       "items": {
                         "type": "object"
@@ -12110,6 +12200,7 @@
                     "memory",
                     "places",
                     "project_prefs",
+                    "resurface",
                     "review",
                     "themes",
                     "time_entries",
@@ -17592,7 +17683,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "patch": {
-        "description": "any of the fields above except `provider`; a `token` needs a fresh sign-in (`403 reauth_required`) and clears a stop for a token reason; `enabled: true` clears any stop",
+        "description": "any of the fields above except `provider`; a `token` needs a fresh sign-in (`403 reauth_required`) and clears a stop for a token reason; a new `host` needs its `token` in the same request (`400 invalid_input`, field `token`), since a token goes only to the host it was entered for; `enabled: true` clears any stop",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#issue-connections"
         },
@@ -19599,7 +19690,7 @@
     },
     "/api/v1/me/agent-access": {
       "get": {
-        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Allow AI assistants to make changes\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -21564,9 +21655,9 @@
                     {
                       "clientId": "00000000-0000-4000-8000-000000000019",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000166,
+                      "createdAt": 1794906000170,
                       "id": "00000000-0000-4000-8000-000000000020",
-                      "lastUsedAt": 1794906000169,
+                      "lastUsedAt": 1794906000173,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -26339,6 +26430,12 @@
                       "null"
                     ]
                   },
+                  "shelved_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "template": {
                     "type": "boolean"
                   },
@@ -26584,6 +26681,12 @@
                   "project_id": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "shelved_at": {
+                    "type": [
+                      "number",
                       "null"
                     ]
                   },
@@ -27144,6 +27247,7 @@
                   "encrypted": false,
                   "expiresAt": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "includeComments": false,
                   "label": "example",
                   "lastOpenedAt": 1794906000000,
                   "noteId": "00000000-0000-4000-8000-000000000001",
@@ -27166,6 +27270,9 @@
                     },
                     "id": {
                       "type": "string"
+                    },
+                    "includeComments": {
+                      "type": "boolean"
                     },
                     "label": {
                       "type": [
@@ -27197,6 +27304,7 @@
                     "encrypted",
                     "expiresAt",
                     "id",
+                    "includeComments",
                     "label",
                     "lastOpenedAt",
                     "noteId",
@@ -27243,6 +27351,7 @@
             "application/json": {
               "example": {
                 "expiresInDays": 1,
+                "includeComments": false,
                 "label": "example",
                 "snapshot": "example",
                 "wrappedKey": "example"
@@ -27252,6 +27361,12 @@
                   "expiresInDays": {
                     "type": [
                       "number",
+                      "null"
+                    ]
+                  },
+                  "includeComments": {
+                    "type": [
+                      "boolean",
                       "null"
                     ]
                   },
@@ -27286,6 +27401,7 @@
                   "encrypted": false,
                   "expiresAt": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "includeComments": false,
                   "label": "example",
                   "link": "example",
                   "noteId": "00000000-0000-4000-8000-000000000001",
@@ -27304,6 +27420,9 @@
                     },
                     "id": {
                       "type": "string"
+                    },
+                    "includeComments": {
+                      "type": "boolean"
                     },
                     "label": {
                       "type": [
@@ -27325,6 +27444,7 @@
                     "encrypted",
                     "expiresAt",
                     "id",
+                    "includeComments",
                     "label",
                     "link",
                     "noteId",
@@ -27432,6 +27552,192 @@
           "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/notes/{id}/presence": {
+      "delete": {
+        "description": "who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=\u0026device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](https://open-todo.app/docs/sync/#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteNotesByIdPresence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "clients": []
+                },
+                "schema": {
+                  "properties": {
+                    "clients": {
+                      "items": {
+                        "properties": {
+                          "client": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "additionalProperties": true,
+                            "type": "object"
+                          },
+                          "user_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "client",
+                          "name",
+                          "user_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "clients"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete note presence",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "put": {
+        "description": "who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=\u0026device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](https://open-todo.app/docs/sync/#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putNotesByIdPresence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "client": "tab-7f3a9c",
+                "device": "laptop",
+                "state": {
+                  "after": "",
+                  "before": "Garden plan",
+                  "pos": 12
+                }
+              },
+              "schema": {
+                "properties": {
+                  "client": {
+                    "type": "string"
+                  },
+                  "device": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "client",
+                  "device",
+                  "state"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "clients": []
+                },
+                "schema": {
+                  "properties": {
+                    "clients": {
+                      "items": {
+                        "properties": {
+                          "client": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "additionalProperties": true,
+                            "type": "object"
+                          },
+                          "user_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "client",
+                          "name",
+                          "user_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "clients"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update note presence",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
       }
     },
     "/api/v1/notes/{id}/purge": {
@@ -27569,14 +27875,14 @@
                       "text": "- decided: green"
                     }
                   ],
-                  "body_version": "1794906000105:server:0a1b2c3d",
-                  "created_at": 1794906000104,
+                  "body_version": "1794906000109:server:0a1b2c3d",
+                  "created_at": 1794906000108,
                   "description": "- fence\n- beds",
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000011",
                   "origin": null,
-                  "position": 1794906000104,
+                  "position": 1794906000108,
                   "priority": 4,
                   "rotation": [],
                   "sector": null,
@@ -28045,7 +28351,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "patch": {
-        "description": "any field above except `kind`; `token` and `userKey` replace the stored ones; `rotateSecret: true` gives a webhook channel a new signing secret, returned once as `secret`; `enabled: true` clears a stop and the failure count",
+        "description": "any field above except `kind`; `token` and `userKey` replace the stored ones; a new `url` for an ntfy or Gotify channel with a stored token needs its `token` too (`400 invalid_input`, field `token`), or `\"\"` to clear it; `rotateSecret: true` gives a webhook channel a new signing secret, returned once as `secret`; `enabled: true` clears a stop and the failure count",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#notification-channels"
         },
@@ -32610,7 +32916,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects)",
+        "description": "`{email, role, subprojects?}` → 201 membership (shares the project on first use) when the account already shares a project or workspace with you, otherwise **202 `{pending: true}`**, also for an address without an account: the person is invited and becomes a member when they accept (see [Membership invitations](https://open-todo.app/docs/api/#membership-invitations)); 400 `invalid_input` for anything but one address; recorded as `project.member_added` or `member_invitation.created`; adding by email is limited to 30 attempts per account per hour, together with workspace members (429 `rate_limited`); `subprojects: true` also adds the person to the project's sub-projects and the answer adds `subprojects`, see [Sub-projects](https://open-todo.app/docs/api/#including-sub-projects); `{userId, role}` instead of `email` adds one of your agent accounts at once, or in a created workspace a member of its directory",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -45814,7 +46120,7 @@
                   "ops": [],
                   "purged": [],
                   "rejected": [],
-                  "serverTime": 1794906000082,
+                  "serverTime": 1794906000086,
                   "trashRetentionDays": 0,
                   "workspaces": [
                     {
@@ -46198,6 +46504,7 @@
                       "encrypted": false,
                       "expiresAt": 1794906000000,
                       "id": "00000000-0000-4000-8000-000000000001",
+                      "includeComments": false,
                       "includeMap": false,
                       "kind": "example",
                       "label": "example",
@@ -46234,6 +46541,9 @@
                           },
                           "id": {
                             "type": "string"
+                          },
+                          "includeComments": {
+                            "type": "boolean"
                           },
                           "includeMap": {
                             "type": "boolean"
@@ -46295,6 +46605,7 @@
                           "encrypted",
                           "expiresAt",
                           "id",
+                          "includeComments",
                           "includeMap",
                           "kind",
                           "label",
@@ -48241,7 +48552,7 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000126,
+                  "created_at": 1794906000130,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-27"
@@ -48251,7 +48562,7 @@
                   "id": "00000000-0000-4000-8000-000000000013",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000126,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -48311,9 +48622,9 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000136,
+                  "completed_at": 1794906000140,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000136,
+                  "created_at": 1794906000140,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-20"
@@ -48323,7 +48634,7 @@
                   "id": "00000000-0000-4000-8000-000000000016",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000126,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -48383,9 +48694,9 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000131,
+                  "completed_at": 1794906000135,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000131,
+                  "created_at": 1794906000135,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-12-04"
@@ -48395,7 +48706,7 @@
                   "id": "00000000-0000-4000-8000-000000000015",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000126,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -49103,7 +49414,7 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000145,
+                  "created_at": 1794906000149,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-25",
@@ -49113,7 +49424,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000017",
                   "origin": null,
-                  "position": 1794906000141,
+                  "position": 1794906000145,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -50863,7 +51174,7 @@
     },
     "/api/v1/users/{id}/deactivate": {
       "post": {
-        "description": "→ `{user}`; revokes sessions, tokens, pending invitations and reset links\n\nThe owner and admins. Needs a session or an admin token; full tokens are refused. Needs a recently confirmed session or second factor.",
+        "description": "→ `{user}`; revokes sessions, tokens, connected assistants' grants, pending invitations and reset links\n\nThe owner and admins. Needs a session or an admin token; full tokens are refused. Needs a recently confirmed session or second factor.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#administration-owner-and-admins"
         },
@@ -51960,7 +52271,7 @@
     },
     "/api/v1/voice/transcribe": {
       "post": {
-        "description": "the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable`\n\nRefuses read and agent tokens.",
+        "description": "the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; `?via=own` writes it down with the caller's own OpenAI or Gemini key instead (only while the owner allows member keys; Gemini takes `audio/wav`), `409 own_key_missing` without one; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#speech-to-text"
         },
@@ -56852,7 +57163,7 @@
       "name": "Administration (owner and admins)"
     },
     {
-      "description": "An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **Assistants may make changes** and the user's **Changes to my tasks** are both on:",
+      "description": "An `agent` token may write through REST on this fixed list of routes only, and only while the owner's **AI may change tasks** and the user's **Let AI apps and agents change my tasks** are both on:",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#agent-tokens"
       },
@@ -56908,7 +57219,7 @@
       "name": "Calendar sync"
     },
     {
-      "description": "The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Task lists**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `\"\"` to follow the server) and always wins. `GET /api/v1/auth/status` carries `\"rowClick\": {\"default\": \"select\"}` for a signed-in caller.",
+      "description": "The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Defaults**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `\"\"` to follow the server) and always wins. `GET /api/v1/auth/status` carries `\"rowClick\": {\"default\": \"select\"}` for a signed-in caller.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#click-a-task-to"
       },
@@ -57041,7 +57352,7 @@
       "name": "Server themes"
     },
     {
-      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?}` for every user.",
+      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](https://open-todo.app/docs/voice-notes/#the-words) can be written down with the user's own key.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#speech-to-text"
       },

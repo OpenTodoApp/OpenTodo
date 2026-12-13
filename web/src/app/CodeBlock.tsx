@@ -45,7 +45,8 @@ export function CodeBlock({ text, lang }: { text: string; lang?: string }) {
       <div className="md-code__bar">
         <CopyCode text={text} />
       </div>
-      <pre className="overflow-x-auto rounded-control bg-sunken dark:bg-raised p-2 font-mono text-meta" data-scroll-x><code>{text}</code></pre>
+      {/* Focusable so a keyboard can scroll a long line (axe scrollable-region-focusable). */}
+      <pre tabIndex={0} aria-label={t('Code')} className="overflow-x-auto rounded-control bg-sunken dark:bg-raised p-2 font-mono text-meta focus-visible:outline-2 focus-visible:outline-focus" data-scroll-x><code>{text}</code></pre>
     </div>
   )
 }

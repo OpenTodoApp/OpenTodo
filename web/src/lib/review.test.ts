@@ -171,7 +171,7 @@ describe('review steps', () => {
   })
 
   it('opens on the first step that is not done', () => {
-    const all = { clear: true, sweep: true, back: true, waiting: true, projects: true, ahead: true, someday: true }
+    const all = { clear: true, sweep: true, notes: true, back: true, waiting: true, projects: true, ahead: true, someday: true }
     expect(firstUnfinished({ ...all, back: false, projects: false })).toBe('back')
     expect(firstUnfinished(all)).toBe('ahead')
   })

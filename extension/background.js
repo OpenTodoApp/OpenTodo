@@ -11,16 +11,19 @@ const ext = globalThis.browser ?? globalThis.chrome
 
 const MENU_ID = 'opentodo-add'
 const SHOT_ID = 'opentodo-screenshot'
+const CLIP_ID = 'opentodo-clip'
 
 ext.runtime.onInstalled.addListener(() => {
   // Titles follow the browser's interface language (_locales; OpenSpec app-localization D10).
   ext.contextMenus.create({ id: MENU_ID, title: ext.i18n.getMessage('actionTitle'), contexts: ['page', 'selection', 'link', 'image'] })
   ext.contextMenus.create({ id: SHOT_ID, title: ext.i18n.getMessage('menuScreenshot'), contexts: ['page'] })
+  ext.contextMenus.create({ id: CLIP_ID, title: ext.i18n.getMessage('menuClip'), contexts: ['page', 'selection'] })
 })
 
 ext.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU_ID) void fromMenu(info, tab)
   if (info.menuItemId === SHOT_ID) void screenshot(tab)
+  if (info.menuItemId === CLIP_ID) void capture(tab, { ...captureFromMenu(info, tab), kind: 'note' })
 })
 
 /**
@@ -65,7 +68,7 @@ async function selectionOf(tab) {
 async function capture(tab, ready) {
   const c = ready ?? captureFromTab(tab, await selectionOf(tab))
   // An image's address leads the text, as in the popup.
-  const page = { title: c.title, url: c.url, text: descriptionOf({ imageUrl: c.imageUrl, text: c.text, keepUrl: false }) }
+  const page = { title: c.title, url: c.url, text: descriptionOf({ imageUrl: c.imageUrl, text: c.text, keepUrl: false }), ...(c.kind === 'note' ? { kind: 'note' } : {}) }
   const { server } = await ext.storage.sync.get('server')
   if (!server) {
     // First run: the options page carries the capture in its own URL (never stored)

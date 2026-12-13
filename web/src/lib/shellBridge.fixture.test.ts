@@ -36,6 +36,9 @@ import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
+import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
+import { buildProjectTree } from './projects'
+import type { Label, Project, View } from './types'
 import { resolveDateTime } from './dates'
 import type { ListGroup, ListRow } from './listGroups'
 import css from '../index.css?raw'
@@ -723,6 +726,49 @@ function listFixtures(): Record<string, unknown> {
   }
 }
 
+/**
+ * The `sidebar` view (native-tablet-android D2) from the real builder: the seeded account's places,
+ * favourites, a project tree with a sub-project, labels and a filter, and the same account locked.
+ * The tablet's native sidebar (SidebarSurface, TabletShots) draws these.
+ */
+function sidebarFixtures(): Record<string, unknown> {
+  const project = (id: string, name: string, color: string, parent: string | null = null, position = 0): Project =>
+    ({ id, name, color, position, archived: false, parent_id: parent, created_at: 1, deleted_at: null }) as Project
+  const projects = [project('home', 'Zuhause', 'blue', null, 0), project('garden', 'Garden', 'green', 'home', 0), project('work', 'Work', 'orange', null, 1), project('trip', 'Lisbon trip', 'violet', null, 2)]
+  const input = (locked: boolean): SidebarInput => ({
+    primary: [
+      { id: 'inbox', route: { view: 'inbox' }, label: 'Inbox', icon: 'inbox', count: 3 },
+      { id: 'today', route: { view: 'today' }, label: 'Today', icon: 'calendar-check', count: 2 },
+      { id: 'upcoming', route: { view: 'upcoming' }, label: 'Upcoming', icon: 'calendar-days' },
+    ],
+    more: [{ id: 'completed', route: { view: 'completed' }, label: 'Completed', icon: 'circle-check-big' }],
+    favourites: [{ kind: 'project', id: 'work', item: projects[2] }],
+    tree: buildProjectTree(projects),
+    collapsed: new Set(),
+    projectCounts: new Map([['home', 3], ['garden', 1], ['work', 4], ['trip', 6]]),
+    labels: [{ id: 'l1', name: 'errand', color: 'green' } as Label, { id: 'l2', name: 'waiting', color: 'amber' } as Label],
+    labelCounts: new Map([['l1', 2]]),
+    views: [{ id: 'v1', name: 'Quick wins' } as View],
+    viewCounts: new Map([['v1', { ok: true, count: 5 }]]),
+    open: { more: false, projects: true, labels: true, filters: true },
+    route: '/today',
+    locked,
+  })
+  const view = (description: string, locked: boolean) => {
+    const v = sidebarView(input(locked))
+    return {
+      description: `The sidebar view (native-tablet-android D2): ${description}`,
+      view: 'sidebar',
+      data: JSON.stringify(v),
+      expect: { destinations: v.destinations.map((d) => d.title), groups: v.groups.map((g) => ({ id: g.id, entries: g.entries.length, folded: g.folded ?? false })), selected: v.selected ?? null, locked: v.locked ?? false },
+    }
+  }
+  return {
+    'sidebar-seeded.json': view('the places with their counts, More folded, a favourite, a project with a sub-project, labels and a filter; Today selected.', false),
+    'sidebar-locked.json': view('a locked encrypted account: the places and their counts only.', true),
+  }
+}
+
 /** The `quick-add` view (native-quick-add D1): a line's preview as the native sheet draws it. */
 function quickAddFixtures(): Record<string, unknown> {
   const projects = [{ id: 'home', name: 'Home', color: '#2563eb' }, { id: 'work', name: 'Work' }]
@@ -850,7 +896,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', () => {
     const want: Record<string, string> = { 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -894,6 +940,7 @@ describe('Android bridge fixtures', () => {
   it('channel messages and views follow the contract (mobile/contract/schema/channel.json)', () => {
     for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
     for (const [name, f] of Object.entries({ ...todayFixtures(), ...listFixtures() }) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
+    for (const [name, f] of Object.entries(sidebarFixtures()) as [string, { data: string }][]) expect(validate('ShellSidebarView', JSON.parse(f.data)), name).toBeNull()
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellQuickAddLine', JSON.parse(f.line)), name).toBeNull()

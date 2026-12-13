@@ -136,6 +136,34 @@ func (u *chatUsage) tokens() Tokens {
 	return t
 }
 
+// contentText reads a stream chunk's delta.content: a plain string on most
+// servers, an array of typed parts on reasoning models (Mistral Large sends
+// [{"type":"thinking",...},{"type":"text","text":...}]). Only text parts count;
+// thinking and other part types are skipped. An unrecognised shape yields nil.
+func contentText(raw json.RawMessage) []string {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	var s string
+	if err := json.Unmarshal(raw, &s); err == nil {
+		return []string{s}
+	}
+	var parts []struct {
+		Type string `json:"type"`
+		Text string `json:"text"`
+	}
+	if err := json.Unmarshal(raw, &parts); err == nil {
+		var out []string
+		for _, p := range parts {
+			if p.Type == "text" {
+				out = append(out, p.Text)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
 // maxStreamLine bounds one SSE line (a tool call's arguments arrive in pieces).
 const maxStreamLine = 1 << 20
 
@@ -173,7 +201,10 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 		var chunk struct {
 			Choices []struct {
 				Delta struct {
-					Content   *string `json:"content"`
+					// Content is a string on most servers, but reasoning
+					// models (Mistral Large, ...) send an array of typed
+					// content parts; read it as raw JSON and split below.
+					Content   json.RawMessage `json:"content"`
 					ToolCalls []struct {
 						Index    *int   `json:"index"`
 						ID       string `json:"id"`
@@ -200,9 +231,11 @@ func (c *chatConv) Next(ctx context.Context, onText func(string)) (Round, error)
 			r.Tokens = chunk.Usage.tokens()
 		}
 		for _, ch := range chunk.Choices {
-			if ch.Delta.Content != nil && *ch.Delta.Content != "" {
-				text.WriteString(*ch.Delta.Content)
-				onText(*ch.Delta.Content)
+			for _, s := range contentText(ch.Delta.Content) {
+				if s != "" {
+					text.WriteString(s)
+					onText(s)
+				}
 			}
 			for _, tc := range ch.Delta.ToolCalls {
 				i := len(calls)

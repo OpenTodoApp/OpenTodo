@@ -281,6 +281,11 @@ export function isImage(mime: string): boolean {
   return /^image\/(png|jpeg|gif|webp|avif|svg\+xml)$/.test(mime)
 }
 
+/** Audio types a note plays in place (voice-notes D3). */
+export function isAudio(mime: string): boolean {
+  return /^audio\/(webm|ogg|mp4|mpeg|aac|wav|x-wav|x-m4a)$/.test(mime)
+}
+
 /**
  * The address a link attachment may open: a decrypted link never passed the
  * server's URL check, so only http(s) opens (attachment-client-hardening D3).
@@ -289,9 +294,13 @@ export function linkHref(url: string): string | null {
   return safeUrl(url)
 }
 
-/** The types the server shows in the browser (design D6); the rest download. */
+/**
+ * The types the server shows in the browser (design D6); the rest download.
+ * An audio or video subtype is one plain token, as the server requires: a list
+ * such as "video/x,text/html" is read by browsers as its last entry.
+ */
 export function isInlineType(mime: string): boolean {
-  return /^(image\/(png|jpeg|gif|webp|avif)|application\/pdf|text\/plain|audio\/.+|video\/.+)$/.test(mime)
+  return /^(image\/(png|jpeg|gif|webp|avif)|application\/pdf|text\/plain|(audio|video)\/[a-z0-9][a-z0-9.+-]*)$/.test(mime)
 }
 
 // ---- uploading ----

@@ -21,9 +21,9 @@ This is an umbrella change. It holds the architecture, the rules every step foll
   - **Phase 1, foundations:** `bridge-contract` (bridge version 2: one schema, generated types for TypeScript, Swift and Kotlin, and live queries, intents and events) and `native-kit` (tokens, the account's theme at runtime, and the shared row, circle, section and sheet components in Compose and SwiftUI). Screenshots of SwiftUI surfaces come from CI on every pull request, because the project has no Mac with Xcode.
   - **Phase 2, the Android frame and Today:** `native-chrome-android` (a native tab bar, add button and navigation stack that host the web pages) and `native-today-android` (the first native list), behind the device switch **Native screens**.
   - **Phase 3, the Android daily set:** `native-lists-android` (Inbox, Upcoming, a project, a label) and `native-quick-add` (a native quick-add sheet on both platforms, with the parse coming from the web app).
-  - **Phase 4, Android tablets and Wear OS:** `tablet-shells` (existing), `native-tablet-android` (list and detail side by side) and `wear-companion` (a Wear OS app with a tile, a complication, today's list, completing a task and adding one by voice).
+  - **Phase 4, Android tablets:** `tablet-shells` (existing) and `native-tablet-android` (list and detail side by side). There is no Wear OS app (design D8).
   - **Phase 5, iPhone and iPad:** `native-chrome-ios`, `native-today-ios`, `native-lists-ios` and `native-tablet-ios`. Mostly a translation of the Android steps, checked by CI screenshots, TestFlight on the owner's iPhone, and rented Mac days.
-  - **Phase 6, Apple Watch:** `watch-companion-ios`, the Wear OS app's counterpart (WatchConnectivity, complications, voice capture).
+  - **Phase 6, Apple Watch:** `watch-companion-ios`, an Apple Watch companion (WatchConnectivity, complications, voice capture).
   - **Phase 7, beyond:** native screens on by default, App Intents that complete and search through the engine, the task page in native, and more screens only by the promotion rule (design D7).
 
 Not **BREAKING**. No new environment variable. No op field and no change to the op log format: every surface writes through the web app's existing operations. The server does not change for this plan. The bridge gains a version 2 alongside version 1, and an older shell or an older web app keeps today's behaviour.
@@ -34,7 +34,8 @@ Not **BREAKING**. No new environment variable. No op field and no change to the 
 - Rewriting screens that are rarely used or that change often: Settings, the assistant, integrations, the theme editor, statistics, the calendar's setup screens, notes. They stay web inside the app.
 - The desktop shell (`desktop-shell`) and the browser extension.
 - Removing the web phone screens: the installed web app and browsers keep them. A native surface replaces a web screen only inside the apps.
-- A Google service in the F-Droid build. The Wear OS channel and its consequences are decided in design D8.
+- A Google service in the F-Droid build.
+- A Wear OS app (decided with the owner on 2026-12-11, design D8).
 - Any change to the server, its routes or its image.
 
 ROADMAP.md: a new milestone, "Native surfaces". It continues "Shells that feel native" and takes in `tablet-shells` and `focus-live-activity`.
@@ -53,5 +54,5 @@ None in this change. The steps modify `native-shells` (bridge version 2, the nat
 
 - Planning and docs only in this change: `openspec/changes/*`, `ROADMAP.md`, `mobile/AUDIT.md`, `mobile/README.md`, `AGENTS.md` and `docs/contributing/`.
 - The steps touch `mobile/android` (Jetpack Compose arrives as an AndroidX dependency, so the "AndroidX only" rule holds), `mobile/ios` (SwiftUI, no third-party code), a new `mobile/wear` module and a watchOS target, `web/src/lib/shell*` (bridge version 2), and a new `mobile/contract/` for the schema and its generator.
-- CI: an iOS screenshot job on pull requests that touch `mobile/ios`, and a Wear OS build in the Android job.
-- Store listings gain tablet and watch screenshots. Play and the App Store declare watch support.
+- CI: an iOS screenshot job on pull requests that touch `mobile/ios`.
+- Store listings gain tablet and watch screenshots. The App Store declares watch support.

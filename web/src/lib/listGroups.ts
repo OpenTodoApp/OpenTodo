@@ -522,6 +522,11 @@ export interface GroupInput {
   todayContextFilter?: { me: string | null; matches: (task: Task) => boolean }
   /** A project's list layout with sub-projects (subproject-inline): the Sub-projects group and the tasks of the open ones. */
   subProjectList?: SubProjectList
+  /**
+   * The start (`HH:MM`) of the calendar slot that shows a task without a due time, else null
+   * (calendar-slots D8). Today's and Upcoming's Due date order sorts the task at it (slot-list-order D1).
+   */
+  slotStart?: (task: Task) => string | null
 }
 
 /** A project's sub-projects as its list shows them (subproject-inline D1). */
@@ -575,18 +580,45 @@ function nodeRow(p: GroupInput): (n: TreeNode<Task>) => ListRow {
  * Today's and Upcoming's chosen order (builtin-view-options D2), or null for their own: due, then
  * priority. While day parts are on, Due date ranks a day's tasks by part (day-manual-order D4).
  * Manual order is the shared day order, the rest by Due date (D1); `rank` absent, Today's default.
+ * A task in a calendar slot sorts at the slot's start under Due date (slot-list-order D1, D2).
  */
 function dayOrder(p: GroupInput, d: ListDisplay | undefined, rank?: ReadonlyMap<string, number>): ((a: Task, b: Task) => number) | null {
   const parts = !!p.dayParts
+  const slotTimed = slotTimedOf(p.slotStart)
+  const byDue = parts ? compareDueWithParts(false, p.slotStart) : slotTimed ? viaSlot(slotTimed, compareDueThenPriority) : compareDueThenPriority
   if (d?.sortBy === 'position' && rank) {
-    const asc = compareManual(rank, parts ? compareDueWithParts() : compareDueThenPriority)
+    const asc = compareManual(rank, byDue)
     return d.sortDir === 'desc' ? (a, b) => asc(b, a) : asc
   }
   if (d && d.sortBy !== 'due' && d.sortBy !== 'position') return displayOrder(d, undefined, p.projects, p.fields, p.score, p.fieldPlacement)
   const desc = d?.sortBy === 'due' && d.sortDir === 'desc'
-  if (parts) return compareDueWithParts(desc)
-  return desc ? displayOrder(d, undefined) : null
+  if (parts) return compareDueWithParts(desc, p.slotStart)
+  if (desc) {
+    const order = displayOrder(d, undefined)
+    return order && slotTimed ? viaSlot(slotTimed, order) : order
+  }
+  return slotTimed ? byDue : null
 }
+
+/**
+ * A task as the Due date order reads it (slot-list-order D1): with its slot's start as its due
+ * time when it has none of its own. Nothing is written; the copy only feeds the comparator.
+ */
+function slotTimedOf(slotStart: GroupInput['slotStart']): ((task: Task) => Task) | null {
+  if (!slotStart) return null
+  const timed = new WeakMap<Task, Task>()
+  return (task) => {
+    let out = timed.get(task)
+    if (!out) {
+      const start = task.due && !task.due.time ? slotStart(task) : null
+      out = start ? { ...task, due: { ...task.due!, time: start } } : task
+      timed.set(task, out)
+    }
+    return out
+  }
+}
+
+const viaSlot = (timed: (task: Task) => Task, order: (a: Task, b: Task) => number) => (a: Task, b: Task) => order(timed(a), timed(b))
 
 /**
  * A group's rows in Today or Upcoming (builtin-view-options D3, D5): in the chosen order;

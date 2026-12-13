@@ -84,7 +84,7 @@ describe('Custom accent', () => {
   it('by keyboard: the tile opens the picker, arrows move through the swatches, Space picks one batch, Escape returns to the tile', async () => {
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
     await waitFor(() => !!tile('custom'), 'the Custom tile')
-    expect(tile('custom').textContent).toContain('Choose a colour')
+    expect(tile('custom').textContent).toContain('Custom')
     // From Graphite, the arrow moves onto Custom without selecting it (no colour yet).
     await click(tile('graphite'))
     await waitFor(() => tile('graphite').getAttribute('aria-checked') === 'true', 'graphite')

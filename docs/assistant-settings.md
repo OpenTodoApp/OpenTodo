@@ -1,6 +1,6 @@
 ---
 title: Assistant settings
-summary: Your part of Settings → Integrations → Assistant, using your own Anthropic, OpenAI or Gemini key instead of the server's, and letting small changes skip the review.
+summary: Your part of Settings → AI → Assistant, using your own Anthropic, OpenAI or Gemini key instead of the server's, and letting small changes skip the review.
 audience: user
 section: Guides
 specs: []
@@ -11,7 +11,7 @@ order: 79
 
 <picture><source srcset="images/assistant-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/assistant-settings-light.webp" alt="Settings, Integrations, the Assistant card: the provider and model in use, this month's usage, and the switch Small changes without review."></picture>
 
-**Settings → Integrations → Assistant** holds your consent, which assistant you use, this month's usage, **Small changes without review** (this device), **Clear conversations on this device**, which are stored only on this device, and [Memory](assistant-memory.md). The owner's part of the card is described in [Set up the assistant](assistant-setup.md).
+**Settings → AI → Assistant** holds your consent, which assistant you use, this month's usage, **Small changes without review** (this device), **Clear conversations on this device**, which are stored only on this device, and [Memory](assistant-memory.md). The owner's part of the card is described in [Set up the assistant](assistant-setup.md).
 
 Your consent also covers the [AI steps of routines](routines.md#ai-steps), which send what they read to the same provider on a schedule, while you may not be looking. If you accepted before routines had AI steps, **Accept for routines** asks again; your chats keep working meanwhile. The usage counts the month's routine calls separately too.
 
@@ -21,7 +21,7 @@ The [list of what may be sent](assistant-privacy.md#before-your-first-message) o
 
 ## Use your own provider and key
 
-When the server owner turns on **Let members bring their own key**, **Settings → Integrations → Assistant** shows **Which assistant you use**:
+When the server owner turns on **Let members bring their own key**, **Settings → AI → Assistant** shows **Which assistant you use**:
 
 - **The server's assistant**: the provider and model the owner set up. This is the default.
 - **My own provider and key**: choose **Anthropic (Claude)**, **OpenAI** or **Google Gemini**, a model, and paste an API key from your own account, then select **Save my provider**. For Anthropic you pick one of the offered models; for OpenAI and Gemini you type the model id (up to 100 characters: letters, digits, `.`, `_`, `:` and `-`, for example `gpt-4.1-mini` or `gemini-2.5-flash`). **Test connection** sends one tiny request with the provider, model and key on screen to check them, before or after you save (up to 5 tests in 10 minutes). Testing never saves anything.
@@ -38,6 +38,6 @@ Answers on your own key are paid by you; how they count is explained under [Cost
 
 ## Small changes without review
 
-The switch **Settings → Integrations → Assistant → Small changes without review** (this device) is off by default. When it is on, a proposal that touches at most 3 existing tasks and only changes completion, due dates, priority or labels is applied at once, with an Undo notice. Anything else, including every new task, every move to another project or section, every deletion and every text edit, is always shown for [review](assistant-ask.md#ask-and-review).
+The switch **Settings → AI → Assistant → Small changes without review** (this device) is off by default. When it is on, a proposal that touches at most 3 existing tasks and only changes completion, due dates, priority or labels is applied at once, with an Undo notice. Anything else, including every new task, every move to another project or section, every deletion and every text edit, is always shown for [review](assistant-ask.md#ask-and-review).
 
 To have the assistant propose improvements to each task you add, see [Suggest after adding](assistant-suggest-after-add.md).
