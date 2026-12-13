@@ -22,7 +22,7 @@ func TestDocFieldsLeftOutOfDeliveries(t *testing.T) {
 		t.Fatalf("doc-only change kept fields %v", only.Fields)
 	}
 	entity := opsync.Entity{"id": json.RawMessage(`"t1"`), "description": json.RawMessage(`"b"`), "notes_doc": json.RawMessage(`"ydoc:v1:BBBB"`)}
-	body, err := BuildPayload("d1", "w1", "task.updated", 1, "server", "task", entity, got.Fields)
+	body, err := BuildPayload("d1", "w1", "task.updated", 1, "server", nil, "task", entity, got.Fields)
 	if err != nil {
 		t.Fatal(err)
 	}
