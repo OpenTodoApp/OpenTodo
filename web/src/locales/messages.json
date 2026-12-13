@@ -3189,7 +3189,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Cards": [
-    "web/src/app/themes/EditorSections.tsx"
+    "web/src/app/themes/EditorSections.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Cards, rows and dialogs.": [
     "web/src/app/themes/templateText.ts"

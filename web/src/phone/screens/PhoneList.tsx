@@ -75,8 +75,8 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
 
   const isToday = route.view === 'today'
   const late = (() => { const e = groups.find((g) => g.key === 'earlier'); return e ? e.count ?? e.rows.length : 0 })()
-  // The day's numbers for the tiles' ring in the bar and the closed day (phone-delight D1, D9); the time does not change them.
-  const day = useMemo(() => isToday ? glanceOf(s.listedTasks, m.allTasks, late, today, 0) : null, [isToday, s.listedTasks, m.allTasks, late, today])
+  // The day's numbers for the tiles' ring in the bar (phone-delight D1, D9); the time does not change them. Hidden tiles take the ring with them (phone-today-tiles-option D1).
+  const day = useMemo(() => isToday && m.tilesShown ? glanceOf(s.listedTasks, m.allTasks, late, today, 0) : null, [isToday, m.tilesShown, s.listedTasks, m.allTasks, late, today])
   const doneNow = useMemo(() => isToday ? doneToday(m.allTasks, today) : 0, [isToday, m.allTasks, today])
   const openNow = isToday ? s.listedTasks.filter((x) => !x.completed_at).length : 0
   useDayClosed(isToday && s.ready, openNow, doneNow)
@@ -107,7 +107,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
             <ListHeader route={route} title={s.title} label={currentLabel} meta={s.meta} subtitle={s.methodSubtitle} briefing={isToday ? withoutLate(s.briefing) : s.briefing} briefBriefing actions={null} phone={phoneActions} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle} />
           )}
 
-          {route.view === 'today' && <TodayGlance listed={s.listedTasks} all={m.allTasks} late={late} today={today}
+          {route.view === 'today' && m.tilesShown && <TodayGlance listed={s.listedTasks} all={m.allTasks} late={late} today={today}
             onLate={() => s.listRoot.current?.querySelector('[data-group="earlier"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             onDone={!groups.some((g) => g.key === 'done') ? undefined : () => {
               // Open the Done today group, folded by default, then bring it into view (phone-calm D6).
