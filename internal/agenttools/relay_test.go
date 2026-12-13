@@ -152,3 +152,23 @@ func TestRelayedToolListIsPlain(t *testing.T) {
 		}
 	}
 }
+
+func TestMarkIndexBounds(t *testing.T) {
+	for _, c := range []struct {
+		s    string
+		n    int
+		want int
+		ok   bool
+	}{
+		{"0", 1, 0, true},
+		{"z", 36, 35, true},
+		{"10", 36, 0, false},
+		{"", 3, 0, false},
+		{"zzzzzzzzzzzzzzzzzzzz", 3, 0, false},
+	} {
+		got, ok := markIndex(c.s, c.n)
+		if got != c.want || ok != c.ok {
+			t.Errorf("markIndex(%q, %d) = %d, %v; want %d, %v", c.s, c.n, got, ok, c.want, c.ok)
+		}
+	}
+}
