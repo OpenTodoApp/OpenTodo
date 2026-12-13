@@ -4900,7 +4900,7 @@
   "The quick brown fox jumps over the lazy dog": "Franz jagt im komplett verwahrlosten Taxi quer durch Bayern",
   "The reminder offset must be whole minutes.": "Der Erinnerungsversatz muss ganze Minuten betragen.",
   "The request was rejected because it came from another site.": "Die Anfrage wurde abgelehnt, weil sie von einer anderen Website kam.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Der Rest wartet auf einen Platz und rückt der Reihe nach nach, sobald du eine Aufgabe erledigst.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Der Rest wartet auf einen Platz und rückt nach Priorität nach, sobald du eine Aufgabe erledigst.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Die Wiederherstellung von <span>{archive}</span> am {instant} ist fehlgeschlagen, und der Server hat seine vorherigen Daten behalten. {error}",
   "The routine changed while this run waited. Nothing was written.": "Die Routine wurde geändert, während dieser Lauf wartete. Es wurde nichts geschrieben.",
   "The routine could not run.": "Die Routine konnte nicht laufen.",

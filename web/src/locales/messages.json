@@ -19651,7 +19651,7 @@
   "The request was rejected because it came from another site.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": [
+  "The rest wait for a slot and come in by priority when you finish one.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": [

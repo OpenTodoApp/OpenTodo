@@ -4900,7 +4900,7 @@
   "The quick brown fox jumps over the lazy dog": "Luís argüia à Júlia que «brações, fé, chá, óxido, pôr, zângão» eram palavras do português",
   "The reminder offset must be whole minutes.": "O desvio do lembrete tem de ser em minutos inteiros.",
   "The request was rejected because it came from another site.": "A requisição foi recusada porque veio de outro site.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "As demais esperam uma vaga e entram, por ordem de chegada, quando você conclui uma.",
+  "The rest wait for a slot and come in by priority when you finish one.": "As demais esperam uma vaga e entram por prioridade quando você conclui uma.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "A restauração de <span>{archive}</span> em {instant} falhou, e o servidor manteve os dados anteriores. {error}",
   "The routine changed while this run waited. Nothing was written.": "A rotina mudou enquanto esta execução aguardava. Nada foi gravado.",
   "The routine could not run.": "A rotina não pôde ser executada.",

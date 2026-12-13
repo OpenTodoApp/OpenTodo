@@ -5321,7 +5321,7 @@
   "The quick brown fox jumps over the lazy dog": "Pchnąć w tę łódź jeża lub ośm skrzyń fig",
   "The reminder offset must be whole minutes.": "Przesunięcie przypomnienia musi być w pełnych minutach.",
   "The request was rejected because it came from another site.": "Żądanie odrzucono, ponieważ pochodziło z innej witryny.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Pozostałe czekają na wolny slot i wchodzą po kolei, gdy ukończysz jedno z zadań.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Pozostałe czekają na miejsce i wchodzą według priorytetu, gdy jedno ukończysz.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Przywracanie <span>{archive}</span> {instant} nie powiodło się, a serwer zachował poprzednie dane. {error}",
   "The routine changed while this run waited. Nothing was written.": "Rutyna zmieniła się, gdy to uruchomienie czekało. Nic nie zostało zapisane.",
   "The routine could not run.": "Nie udało się uruchomić rutyny.",

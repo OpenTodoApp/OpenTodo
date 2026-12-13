@@ -4982,7 +4982,7 @@
   "The quick brown fox jumps over the lazy dog": "いろはにほへと ちりぬるを わかよたれそ つねならむ",
   "The reminder offset must be whole minutes.": "リマインダーのずらし幅は分単位の整数にしてください。",
   "The request was rejected because it came from another site.": "別のサイトからのリクエストのため拒否されました。",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "残りはスロットが空くのを待ち、1つ終えるごとに先着順で入ります。",
+  "The rest wait for a slot and come in by priority when you finish one.": "残りはスロットが空くのを待ち、1つ終えるごとに優先度順で入ります。",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "{instant} の <span>{archive}</span> からの復元に失敗し、サーバーは以前のデータを保持しました。{error}",
   "The routine changed while this run waited. Nothing was written.": "この実行の待機中にルーティンが変更されました。何も書き込まれていません。",
   "The routine could not run.": "ルーティンを実行できませんでした。",

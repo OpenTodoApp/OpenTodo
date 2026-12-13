@@ -4900,7 +4900,7 @@
   "The quick brown fox jumps over the lazy dog": "Porte ce vieux whisky au juge blond qui fume",
   "The reminder offset must be whole minutes.": "Le décalage du rappel doit être un nombre entier de minutes.",
   "The request was rejected because it came from another site.": "La requête a été refusée car elle provenait d’un autre site.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Les autres attendent un créneau et entrent, dans l’ordre d’arrivée, quand tu en termines un.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Les autres attendent un créneau et entrent par priorité quand tu en termines un.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "La restauration de <span>{archive}</span> le {instant} a échoué, et le serveur a conservé ses données précédentes. {error}",
   "The routine changed while this run waited. Nothing was written.": "La routine a changé pendant que cette exécution attendait. Rien n’a été écrit.",
   "The routine could not run.": "La routine n’a pas pu s’exécuter.",

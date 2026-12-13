@@ -5321,7 +5321,7 @@
   "The quick brown fox jumps over the lazy dog": "Съешь же ещё этих мягких французских булок, да выпей чаю",
   "The reminder offset must be whole minutes.": "Смещение напоминания должно быть целым числом минут.",
   "The request was rejected because it came from another site.": "Запрос отклонён, потому что пришёл с другого сайта.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Остальные ждут свободного места и попадают в список в порядке очереди, когда вы завершаете одну.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Остальные ждут свободного места и попадают в список по приоритету, когда вы завершаете одну.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Восстановление <span>{archive}</span> {instant} не удалось, и сервер сохранил прежние данные. {error}",
   "The routine changed while this run waited. Nothing was written.": "Процедура изменилась, пока этот запуск ожидал. Ничего не записано.",
   "The routine could not run.": "Не удалось запустить процедуру.",
