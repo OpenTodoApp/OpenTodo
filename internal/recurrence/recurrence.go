@@ -226,10 +226,10 @@ func Parse(input string) (Rule, error) {
 		if !isWord && !isNum {
 			return r, fail("unknown pattern %q", tok)
 		}
+		if isNum {
+			ord = num
+		}
 		if peek(1) == "weekday" {
-			if isNum {
-				ord = num
-			}
 			if ord > 4 {
 				return r, fail("weekday ordinal must be 1st to 4th or last")
 			}
@@ -238,9 +238,6 @@ func Parse(input string) (Rule, error) {
 			break
 		}
 		if wd, ok := weekdayAliases[peek(1)]; ok {
-			if isNum {
-				ord = num
-			}
 			if ord > 4 {
 				return r, fail("weekday ordinal must be 1st to 4th or last")
 			}

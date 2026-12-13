@@ -236,10 +236,7 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 			return plain(uWeek)
 		}
 		mask, ok := parseDayMask(byday)
-		if !ok {
-			return Rule{}, false
-		}
-		if mask == 0 {
+		if !ok || mask == 0 {
 			return Rule{}, false
 		}
 		if interval > 1 {
@@ -262,20 +259,7 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 		case !hasDay && !hasMonthDay && !hasSetpos:
 			return plain(uMonth)
 		case hasMonthDay && !hasDay && !hasSetpos && strings.Contains(monthday, ","):
-			// Several days of the month (month-days-list D3), each 1 to 31, every month.
-			if interval > 1 {
-				return Rule{}, false
-			}
-			var mask uint32
-			for v := range strings.SplitSeq(monthday, ",") {
-				n, err := strconv.Atoi(v)
-				if err != nil || n < 1 || n > 31 {
-					return Rule{}, false
-				}
-				mask |= 1 << n
-			}
-			r.kind, r.monthDays = kMonthDay, mask
-			return r, true
+			return r.withMonthDays(monthday, interval)
 		case hasMonthDay && !hasDay && !hasSetpos:
 			n, err := strconv.Atoi(monthday)
 			if err != nil {
@@ -335,6 +319,24 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 		return plain(uYear)
 	}
 	return Rule{}, false
+}
+
+// withMonthDays reads a BYMONTHDAY list of several days (month-days-list D3),
+// each 1 to 31, every month.
+func (r Rule) withMonthDays(list string, interval int) (Rule, bool) {
+	if interval > 1 {
+		return Rule{}, false
+	}
+	var mask uint32
+	for v := range strings.SplitSeq(list, ",") {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 1 || n > 31 {
+			return Rule{}, false
+		}
+		mask |= 1 << n
+	}
+	r.kind, r.monthDays = kMonthDay, mask
+	return r, true
 }
 
 func dayIndex(s string) int {

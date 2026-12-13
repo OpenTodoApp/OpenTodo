@@ -28,6 +28,7 @@
   {"input": "Every 10th and 1st", "canonical": "every 1st, 10th"},
   {"input": "every 1st, 15th, and 30th for 6 times", "canonical": "every 1st, 15th, 30th for 6 times"},
   {"input": "every 15th, 15th", "canonical": "every 15th"},
+  {"input": "every 10th and 25th", "canonical": "every 10th, 25th"},
   {"input": "every 31st", "canonical": "every 31st"},
   {"input": "every 22nd", "canonical": "every 22nd"},
   {"input": "every 2nd", "canonical": "every 2nd"},
