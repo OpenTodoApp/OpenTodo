@@ -1708,6 +1708,7 @@
   "End the run here": "Terminar la ejecución aquí",
   "End-to-end encryption": "Cifrado de extremo a extremo",
   "End-to-end encryption is not enabled for this account.": "El cifrado de extremo a extremo no está activado en esta cuenta.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "El cifrado de extremo a extremo necesita una conexión segura. Abre tu servidor en su dirección https.",
   "Ended": "Terminado",
   "Ended by a Stop step": "Terminada por un paso Detener",
   "Ended early": "Terminó antes",

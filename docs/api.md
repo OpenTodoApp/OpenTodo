@@ -237,6 +237,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/notes/{id}/append`, `/api/v1/tasks/{id}/note/append` | yes | `{id?, text}` adds Markdown at the end of the note without replacing it → 201 `{entity, entity_id, append_id, body_version}`; see [Appending to a note](#appending-to-a-note); 409 `too_many_appends` past 100 waiting; `read` and `agent` tokens get 403 `insufficient_scope` |
 | PUT/DELETE | `/api/v1/notes/{id}/presence` | no | who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=&device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](sync.md#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/objectives…` | yes | same shape for your quarterly and weekly [objectives](#objectives): `{title, period, position, done_at}`; the list takes `?period=<YYYY-Qn or YYYY-Www>` and `?open=true`; 409 `too_many_objectives` past 5 open in a period |
+| PUT | `/api/v1/daily-notes/{day}` | yes | your daily note of `day` (`YYYY-MM-DD`), the same note the apps open for that day → 200 the note, 200 when it came back from the Trash, 201 when it was created from your Daily notes settings (project, template); see [Daily notes](#daily-notes) |
 | POST | `/api/v1/notes/{id}/to-task` | yes | turn the note into a task in one batch (the note goes to the Trash) → 201 task; on an encrypted account the body carries `{task_id, title, description, notes_doc?}` sealed for that id, else 409 `encryption_enabled` |
 | GET/POST | `/api/v1/{collection}` | yes | the shape the rows above share, for `tasks`, `projects`, `sections`, `fields`, `labels`, `views`, `reminders`, `notes`, `objectives` ([Objectives](#objectives)) and `rules` ([Automation rules](#automation-rules)): list, create; any other name is 404 `not_found` |
 | GET/PATCH/DELETE | `/api/v1/{collection}/{id}` | yes | read, partial update, soft delete one item of those collections |
@@ -957,6 +958,15 @@ curl -sS -X PATCH "$OT/api/v1/notes/<note>" -H "Authorization: Bearer $TOKEN" -H
 `POST /api/v1/notes/{id}/to-task` turns a note into a task in one change: a new task with the note's title, text, project and labels, and the note in the Trash (201 with the task). The apps' Undo works on it like on any edit.
 
 On an [end-to-end encrypted](e2ee.md) account the server holds no key: text must arrive encrypted (409 `encryption_enabled` for plaintext appends), and `to-task` needs the task id and the title and text sealed for it in the body (`{task_id, title, description, notes_doc?}`); `ot notes` does this for you after `ot encryption unlock`.
+
+#### Daily notes
+
+`PUT /api/v1/daily-notes/{day}` gives you the [daily note](daily-notes.md) of a day (`YYYY-MM-DD`), creating it when the day has none. Its id is derived from you and the day, as in the apps, so the route and your devices never make two notes for one day, and calling it again is safe. It answers 200 with the note when it exists, 200 when it was in the Trash and came back, and 201 when it was created: the day's date as its title, the template of your Daily notes settings filled for that day, its labels and the project for daily notes. The answer has the same shape and `body_version` as `GET /api/v1/notes/{id}`, so you can edit it with `If-Match`. A date that does not exist is 400 `invalid_input`; on an [end-to-end encrypted](e2ee.md) account a note that does not exist yet is 409 `encryption_enabled` (open the day in the app).
+
+```sh
+curl -sS -X PUT "$OT/api/v1/daily-notes/2026-11-12" -H "Authorization: Bearer $TOKEN"
+# 201 {"id":"<note>","day":"2026-11-12","title":"Thursday 11/12/2026","description":"…","body_version":"…","appends":[],…}
+```
 
 ### Objectives
 

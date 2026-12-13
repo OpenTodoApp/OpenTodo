@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/rules"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -32,6 +34,82 @@ func (s *Server) registerNoteRoutes(mux *routes) {
 	mux.handle("POST /api/v1/notes/{id}/append", signedIn, s.appendHandler("note"))
 	mux.handle("POST /api/v1/tasks/{id}/note/append", signedIn, s.appendHandler("task"))
 	mux.handle("POST /api/v1/notes/{id}/to-task", signedIn, s.handleNoteToTask)
+	mux.handle("PUT /api/v1/daily-notes/{day}", signedIn, s.handleDailyNote)
+}
+
+// handleDailyNote answers the token's user's daily note of a day, creating it
+// when the day has none (OpenSpec change rest-daily-note): the note with the
+// name-based id of the user and the day, as every device creates it, so the
+// route and the apps never make two notes of one day. An existing note answers
+// 200, one in the Trash comes back and answers 200, a new one 201 with the
+// title, the filled template, its labels and the project of the Daily notes
+// settings, as the routine step writes it.
+func (s *Server) handleDailyNote(w http.ResponseWriter, r *http.Request) {
+	day := r.PathValue("day")
+	if _, err := time.Parse("2006-01-02", day); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_input", "day: give a date as YYYY-MM-DD")
+		return
+	}
+	ctx := r.Context()
+	uid := userFrom(ctx).ID
+	id := opsync.DailyNoteID(uid, day)
+	existing, err := s.sync.Get(ctx, uid, "note", id)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if existing != nil && !existing.Deleted() {
+		if err := s.annotateProjects(ctx, "note", existing); err != nil {
+			s.internal(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, existing)
+		return
+	}
+	if existing != nil {
+		s.writeFieldsAt(w, r, "note", id, map[string]json.RawMessage{"deleted_at": json.RawMessage("null")}, http.StatusOK, nil, s.opTS())
+		return
+	}
+	if s.refuseIfEncrypted(w, r, "this account uses end-to-end encryption: open the day's note in the app") {
+		return
+	}
+	prefs, err := s.sync.Get(ctx, uid, "user_prefs", "me")
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if prefs == nil {
+		prefs = opsync.Entity{}
+	}
+	liveNote := func(ref string) (opsync.Entity, bool) {
+		n, err := s.sync.Get(ctx, uid, "note", ref)
+		return n, err == nil && n != nil && !n.Deleted()
+	}
+	now := s.now()
+	clock := now.In(s.tzLocation(ctx, uid)).Format("15:04")
+	title, text, labels := rules.DailyDraft(prefs, liveNote, day, clock)
+	raw := func(v any) json.RawMessage { b, _ := json.Marshal(v); return b }
+	body := map[string]json.RawMessage{
+		"title": raw(title), "description": raw(text), "day": raw(day), "labels": raw(labels),
+		"created_at": raw(now.UnixMilli()), "position": raw(now.UnixMilli()), "project_id": json.RawMessage("null"),
+	}
+	if pid := prefs.String("daily_notes_project"); pid != "" {
+		if p, err := s.sync.Get(ctx, uid, "project", pid); err != nil {
+			s.internal(w, err)
+			return
+		} else if p != nil && !p.Deleted() {
+			body["project_id"] = raw(pid)
+		}
+	}
+	reachDefaults(ctx, "note", body)
+	if msg, err := s.checkNoteBody(ctx, uid, body); err != nil {
+		s.internal(w, err)
+		return
+	} else if msg != "" {
+		writeError(w, http.StatusBadRequest, "invalid_input", msg)
+		return
+	}
+	s.writeFieldsAt(w, r, "note", id, body, http.StatusCreated, nil, s.opTS())
 }
 
 // annotateBody gives every task, project and note representation its body

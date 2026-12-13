@@ -370,6 +370,20 @@ final class OfflineStartTests: XCTestCase {
                                                  cacheLoad: false, loaded: true))
     }
 
+    /// #2641: back in the foreground, a page whose process is gone, or whose app root is empty,
+    /// opens again; a working page, a page without the app root and a script error leave it.
+    func testAPageThatIsGoneOpensAgain() {
+        let terminated = NSError(domain: WKError.errorDomain, code: WKError.Code.webContentProcessTerminated.rawValue)
+        XCTAssertTrue(ShellController.pageGone(probe: nil, error: terminated))
+        let invalidated = NSError(domain: WKError.errorDomain, code: WKError.Code.webViewInvalidated.rawValue)
+        XCTAssertTrue(ShellController.pageGone(probe: nil, error: invalidated))
+        XCTAssertTrue(ShellController.pageGone(probe: 0, error: nil), "an empty app root")
+        XCTAssertFalse(ShellController.pageGone(probe: 3, error: nil))
+        XCTAssertFalse(ShellController.pageGone(probe: -1, error: nil), "a page without the app root")
+        let script = NSError(domain: WKError.errorDomain, code: WKError.Code.javaScriptExceptionOccurred.rawValue)
+        XCTAssertFalse(ShellController.pageGone(probe: nil, error: script))
+    }
+
     /// #2297: the deadline only when the cache holds a copy of this origin's app, as on Android.
     func testTheDeadlineNeedsACopy() throws {
         let origin = try XCTUnwrap(URL(string: "https://todo.example.com"))

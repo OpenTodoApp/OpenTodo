@@ -37,6 +37,7 @@ import { inToday, upcomingDate } from '../../lib/views'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { hasTimeColumn } from '../../lib/rowTime'
+import { useDeadlineDates } from '../../lib/deadlineDates'
 import { useUnusedSlots } from '../../lib/rowSlots'
 import { useRowLinks } from '../useCommentCounts'
 import { localDueOf } from '../../lib/dates'
@@ -180,6 +181,12 @@ function dateShownOf(rows: readonly ListGroup['rows'][number][], timeColumn: boo
     if (!day || !task.due || task.due.tz || task.start || task.evening || task.day_part) return true
     return localDueOf(task.due).date !== day || (!!task.due.time && !timeColumn)
   }
+}
+
+/** The time column (rows-v2 D2) of the list's rows; none for a board (null). A deadline shown as a date, or hidden, is never in the column, so it reserves none (#2718). */
+function useTimeColumn(rowTasks: readonly Task[] | null, slotStart: ReturnType<typeof useSlotStart>, display: ListDisplay | undefined): boolean {
+  const deadlinesInColumn = !useDeadlineDates() && !display?.hidden?.includes('deadline')
+  return useMemo(() => !!rowTasks && hasTimeColumn(rowTasks, (x) => slotStart?.(x) != null, deadlinesInColumn), [rowTasks, slotStart, deadlinesInColumn])
 }
 
 export function useListModel(route: ListRoute, userId?: string) {
@@ -397,7 +404,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   // The time column (rows-v2 D2): one fact of the whole list, from its visible rows; cards have none.
   // A task a calendar slot holds shows the slot's start there (calendar-slots D8).
   const rowTasks = useMemo(() => rows.map((r) => r.task), [rows])
-  const timeColumn = useMemo(() => !board && hasTimeColumn(rowTasks, (x) => slotStart?.(x) != null), [board, rowTasks, slotStart])
+  const timeColumn = useTimeColumn(board ? null : rowTasks, slotStart, display)
   // The property column's slots no row uses (sidebar-brand-and-row-grid D2): one fact of the whole list, like the time column.
   // A row under a heading that names its day shows no date words (Upcoming's days): its date slot stays empty.
   const dateShown = useMemo(() => dateShownOf(rows, timeColumn), [rows, timeColumn])

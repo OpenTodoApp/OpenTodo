@@ -20,6 +20,7 @@ import { encryptionSnapshot, onEncryptionChange } from './e2ee'
 import { publishGeofences } from './geofences'
 import { has, publishWidget, scheduleReminders, shell, shellVisible, type ShellPermission, type ShellReminder, type ShellWidgetData, type ShellWidgetDetails } from './shell'
 import { heldAway, inQuietProject, type ProjectLink } from './reminderWatcher'
+import { nextRepeatFireAt } from './repeatReminder'
 import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
@@ -57,7 +58,10 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const out: ShellReminder[] = []
-  for (const r of reminders) {
+  for (const stored of reminders) {
+    // A repeating task left open reminds again on its next occurrence day (missed-occurrence-reminders).
+    const next = stored.fire_at != null && stored.fire_at < now ? nextRepeatFireAt(stored, byId.get(stored.task_id), now) : null
+    const r = next === null ? stored : { ...stored, fire_at: next }
     if (r.deleted_at || r.fire_at == null || r.fire_at < now || r.fire_at > now + WEEK_MS) continue
     if (r.dismissed_at != null && r.dismissed_at >= r.fire_at) continue
     if (heldAway(opts.away, r.fire_at)) continue

@@ -83,6 +83,8 @@ services:
       - OPENTODO_EMAIL_IMAP_PASSWORD_FILE=/run/secrets/opentodo_imap_password
     secrets:
       - opentodo_imap_password
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
 secrets:
   opentodo_imap_password:
     file: ./imap_password.txt

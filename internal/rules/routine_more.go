@@ -25,8 +25,11 @@ func (st *runState) prefs() opsync.Entity {
 }
 
 // lang is the account's interface language for library text ("en" by default).
-func (st *runState) lang() string {
-	l := st.prefs().String("language")
+func (st *runState) lang() string { return PrefsLang(st.prefs()) }
+
+// PrefsLang is the interface language a preferences row names ("en" by default).
+func PrefsLang(prefs opsync.Entity) string {
+	l := prefs.String("language")
 	if l == "" || l == "system" {
 		return "en"
 	}

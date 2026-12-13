@@ -1653,6 +1653,7 @@
   "End the run here": "在此结束运行",
   "End-to-end encryption": "端到端加密",
   "End-to-end encryption is not enabled for this account.": "此账户未启用端到端加密。",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "端到端加密需要安全连接。请通过 https 地址打开你的服务器。",
   "Ended": "已结束",
   "Ended by a Stop step": "由停止步骤结束",
   "Ended early": "提前结束",

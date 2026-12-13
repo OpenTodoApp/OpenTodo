@@ -2,7 +2,7 @@
 // e2ee, tasks 4.1 and 4.2): the pure views are rendered to static markup for
 // each state.
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { WrongSecretError } from '../lib/crypto'
 import type { EncryptionSnapshot } from '../lib/e2ee'
 import { UnlockThrottledError } from '../lib/e2ee'
@@ -99,6 +99,17 @@ describe('EncryptionView', () => {
     expect(html).toMatch(/role="alert".*nope.*role="status".*done/)
     expect(encryptionMessage(new WrongSecretError())).toMatch(/not correct/)
     expect(encryptionMessage(new UnlockThrottledError(Date.now() + 30_000))).toMatch(/Try again in 30 seconds/)
+    expect(encryptionMessage(new TypeError('Failed to fetch'))).toMatch(/offline/)
+  })
+
+  // GitHub issue 2842: a page at a plain http address has no crypto.subtle; that is not "offline".
+  it('names the missing secure connection, not a lost one', () => {
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) })
+    try {
+      expect(encryptionMessage(new TypeError('Cannot read properties of undefined (reading \'importKey\')'))).toMatch(/needs a secure connection/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 
