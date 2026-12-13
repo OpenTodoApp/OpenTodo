@@ -3145,6 +3145,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
@@ -4917,6 +4918,7 @@
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
@@ -13248,6 +13250,10 @@
   "One task, or one task per line": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Ongoing": [
+    "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/goals/GoalsScreen.tsx"
+  ],
   "Only": [
     "web/src/app/away/AwayDialog.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -16421,6 +16427,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
@@ -22868,6 +22875,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Weight": [
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/goals/GoalPage.tsx"
   ],
   "Welcome note": [
@@ -23741,9 +23749,11 @@
     "web/src/app/profile/PictureCropper.tsx"
   ],
   "Zoom in": [
+    "web/src/app/CalendarView.tsx",
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "Zoom out": [
+    "web/src/app/CalendarView.tsx",
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "Z–A": [

@@ -30,6 +30,10 @@
 - [x] 5.2 Update the habits spec delta (`specs/habits/spec.md`: empty-state starters, side-panel form, four-tile part of the day, no example chips, daily target step) and `docs/habits.md`, and add the `changelog.d/Changed/habit-form.md` fragment. Verify: `openspec validate goals --strict`, `make docs && make docs-check`.
 - [ ] 5.3 Run `make check` and `make bundle-budget` to verify all backend, frontend, lint, and bundle-size gates pass. Verify: `make check && make bundle-budget`.
 
+## 6. After a first day of use (#2794)
+
+- [x] 6.1 Show "Ongoing" for a goal with no target date; give sub-goals a weight (`goal.weight`); let metric entries be logged for an earlier date, edited and removed; make Week, Month and Quarter the calendar period (week from the week start setting) and span the chart's x axis over it. Verify: `npx vitest run src/lib/goals.test.ts` in `web/`.
+
 ## Workflow follow-up
 
 - Archive the change with `/opsx:archive` once implemented, reviewed, and shipped.

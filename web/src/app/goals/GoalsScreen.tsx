@@ -59,7 +59,7 @@ export default function GoalsScreen({ id }: { id?: string } = {}) {
                 >
                   <div className="min-w-0">
                     <span className="block truncate text-body font-medium text-default">{g.title}</span>
-                    <span className="text-meta text-muted">{g.start_date ?? '–'} → {g.target_date ?? '–'}</span>
+                    <span className="text-meta text-muted">{g.start_date ?? '–'} → {g.target_date ?? t('Ongoing')}</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
                     <span className="text-meta text-muted">{ev.onPace ? t('On pace') : t('Behind pace')}</span>

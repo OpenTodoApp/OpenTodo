@@ -370,6 +370,7 @@ export interface Goal extends GoalFields {
   target_date: string | null
   parent_id: string | null
   counts_towards_parent: boolean
+  weight: number
   pinned_to_today: boolean
   color: string
   icon: string | null
