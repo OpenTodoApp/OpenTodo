@@ -19,7 +19,12 @@ beforeEach(async () => {
 describe('shell address actions', () => {
   it('retains the original snooze instant after delayed background delivery', async () => {
     const until = Date.UTC(2026, 9, 20, 10)
-    await applyReminderAction('late-snooze', 'snooze', until + 60_000, undefined, until)
+    history.replaceState(null, '', `/?reminder=late-snooze&action=snooze&at=100&until=${until}`)
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(until + 60_000)
+    try {
+      await handleShellUrl(() => false)
+      expect(location.search).toBe('')
+    } finally { clock.mockRestore() }
     expect((await db.reminders.get('late-snooze'))?.fire_at).toBe(until)
   })
 

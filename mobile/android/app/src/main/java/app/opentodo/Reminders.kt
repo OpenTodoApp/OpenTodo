@@ -188,6 +188,13 @@ object Notifier {
 
     /** [fireAt] names the firing the button answers (android-urgent-alarms D2: once); for a location reminder, the crossing. */
     private fun action(context: Context, id: String, action: String, fireAt: Long): PendingIntent {
+        if (action == ReminderNotificationAction.SNOOZE_UNTIL.wire) {
+            val picker = Intent(context, SnoozeUntilActivity::class.java)
+                .setData(Uri.parse("opentodo-snooze:" + Uri.encode(id) + "?" + fireAt))
+                .putExtra("id", id).putExtra("fireAt", fireAt)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return PendingIntent.getActivity(context, 0, picker, PendingIntent.FLAG_IMMUTABLE)
+        }
         val intent = Intent(context, NotificationActionReceiver::class.java)
             .setData(Uri.parse("opentodo-action:" + Uri.encode(id) + "?" + action))
             .putExtra("id", id).putExtra("action", action).putExtra("fireAt", fireAt)
@@ -305,6 +312,16 @@ object Notifier {
     private const val EXTRA_REMINDER = "app.opentodo.reminderId"
     private const val EXTRA_TASK = "app.opentodo.taskId"
 
+    /** A picker may outlive the notification, or another firing may replace it. */
+    fun isActive(context: Context, id: String, fireAt: Long): Boolean {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        val shown = try { nm.activeNotifications } catch (e: RuntimeException) { return false }
+        return shown.any {
+            it.id == notificationId(id) && it.notification.`when` == fireAt &&
+                it.notification.extras?.getString(EXTRA_REMINDER) == id
+        }
+    }
+
     /** The reminder and the task a notification is about, so a withdrawal can find it. */
     private fun names(reminderId: String, taskId: String) = Bundle().apply {
         putString(EXTRA_REMINDER, reminderId)
@@ -383,18 +400,25 @@ class NotificationActionReceiver : BroadcastReceiver() {
  */
 object ReminderActions {
     @Synchronized
-    fun run(context: Context, id: String, action: String, fireAt: Long) {
+    fun run(context: Context, id: String, action: String, fireAt: Long, picked: Long? = null) {
         val parsed = ReminderNotificationAction.fromWire(action) ?: return
-        NotificationManagerCompat.from(context).cancel(Notifier.notificationId(id))
-        AlarmActivity.answered(id)
         val now = System.currentTimeMillis()
+        if (parsed == ReminderNotificationAction.SNOOZE_UNTIL) {
+            if (picked == null || picked <= now || ReminderSchedule.sameFiring(fireAt, picked)) return
+            if (parsed !in NotificationActions.available(context) || !Notifier.isActive(context, id, fireAt)) return
+        }
         val prefs = Prefs(context)
         val acted = UrgentAlarms.firstAnswer(prefs.remindersActed, id, fireAt, now) ?: return
         prefs.remindersActed = acted
-        if (parsed.isSnooze && parsed != ReminderNotificationAction.SNOOZE_10M) {
-            NotificationActions.snoozeTargetMs(parsed, now)?.let { Scheduler.rescheduleLocal(context, id, it) }
+        NotificationManagerCompat.from(context).cancel(Notifier.notificationId(id))
+        AlarmActivity.answered(id)
+        val target = when (parsed) {
+            ReminderNotificationAction.SNOOZE_UNTIL -> picked
+            ReminderNotificationAction.SNOOZE_10M -> null // Existing relative snooze on every server.
+            else -> NotificationActions.snoozeTargetMs(parsed, now)
         }
-        HiddenRun.enqueueOnce(context, NotificationActions.actionPath(id, parsed, fireAt, now))
+        if (target != null) Scheduler.rescheduleLocal(context, id, target)
+        HiddenRun.enqueueOnce(context, NotificationActions.actionPath(id, parsed, fireAt, now, target = target))
     }
 }
 

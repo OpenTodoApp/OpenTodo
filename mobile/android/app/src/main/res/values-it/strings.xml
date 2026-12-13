@@ -141,6 +141,9 @@
     <string name="action_snooze_1h">Tra 1 ora</string>
     <string name="action_snooze_3h">Tra 3 ore</string>
     <string name="action_snooze_tomorrow">Domani 9:00</string>
+    <string name="action_snooze_until">Posticipa…</string>
+    <string name="notif_action_remove">Rimuovi</string>
+    <string name="notif_action_add">Aggiungi</string>
     <string name="notif_actions_title">Azioni di notifica</string>
     <string name="notif_actions_configure">Configura</string>
     <string name="notif_actions_preview">Pulsanti selezionati (%1$d/%2$d)</string>

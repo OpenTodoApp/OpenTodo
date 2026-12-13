@@ -142,7 +142,14 @@
             </intent-filter>
         </service>
 
-        <!-- android-notification-actions: native sheet to configure reminder notification buttons. -->
+        <!-- android-notification-actions: notification picker and action settings. -->
+        <activity
+            android:name=".SnoozeUntilActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTodo.Picker" />
+
         <activity
             android:name=".NotificationActionsActivity"
             android:excludeFromRecents="true"

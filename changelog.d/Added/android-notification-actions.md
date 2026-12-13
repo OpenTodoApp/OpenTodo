@@ -1,1 +1,1 @@
-- **Configurable Android reminder notification actions.** Choose 1 to 3 custom buttons (such as Done, Snooze 10 min, Snooze 1 hour, Tomorrow, or Dismiss) for reminder notifications from in-app Settings. Use the configured snooze instant after a delayed delivery. Servers advertising the older widget contract offer Done, 10-minute snooze and Dismiss.
+- **Choose the buttons on Android reminder notifications.** In Settings → Notifications, pick up to three actions. Keep a fixed delay beside **Snooze until…** to choose a date and time when the reminder appears.

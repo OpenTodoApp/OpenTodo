@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -22,10 +23,9 @@ enum class ReminderNotificationAction(
     SNOOZE_1H("snooze_1h", snoozeMinutes = 60L),
     SNOOZE_3H("snooze_3h", snoozeMinutes = 180L),
     SNOOZE_TOMORROW("snooze_tomorrow", tomorrowMorning = true),
+    SNOOZE_UNTIL("snooze_until"),
     DISMISS("dismiss"),
     ;
-
-    val isSnooze: Boolean get() = snoozeMinutes != null || tomorrowMorning
 
     companion object {
         fun fromWire(s: String?): ReminderNotificationAction? = when (s) {
@@ -73,6 +73,30 @@ object NotificationActions {
         Prefs(context).notificationActions = if (clean == DEFAULTS) null else toJson(clean)
     }
 
+    /** Replacing a button with another selected action swaps their positions. */
+    fun replaceSlot(
+        current: List<ReminderNotificationAction>,
+        slot: Int,
+        action: ReminderNotificationAction?,
+    ): List<ReminderNotificationAction> {
+        val next = current.toMutableList()
+        if (action == null) {
+            if (next.size > 1 && slot in next.indices) next.removeAt(slot)
+        } else if (slot == next.size && slot < MAX_ACTIONS && action !in next) {
+            next.add(action)
+        } else if (slot in next.indices) {
+            val other = next.indexOf(action)
+            if (other >= 0) next[other] = next[slot]
+            next[slot] = action
+        }
+        return next
+    }
+
+    /** Reject skipped wall times. On a repeated hour choose the first instant still ahead. */
+    fun pickedTarget(local: LocalDateTime, zone: ZoneId, now: Long, fireAt: Long): Long? =
+        zone.rules.getValidOffsets(local).map { local.toInstant(it).toEpochMilli() }
+            .firstOrNull { it > now && !ReminderSchedule.sameFiring(fireAt, it) }
+
     /** Computes the target Unix ms for a snooze action, or null for non-snooze actions. */
     fun snoozeTargetMs(
         action: ReminderNotificationAction,
@@ -94,14 +118,12 @@ object NotificationActions {
         fireAt: Long = 0L,
         now: Long = System.currentTimeMillis(),
         zone: ZoneId = ZoneId.systemDefault(),
+        target: Long? = snoozeTargetMs(action, now, zone),
     ): String = when {
         action == ReminderNotificationAction.DONE -> ReminderSchedule.actionPath(id, "done", fireAt)
         action == ReminderNotificationAction.DISMISS -> ReminderSchedule.actionPath(id, "dismiss", fireAt)
         action == ReminderNotificationAction.SNOOZE_10M -> ReminderSchedule.actionPath(id, "snooze", fireAt)
-        else -> {
-            val until = snoozeTargetMs(action, now, zone)
-            ReminderSchedule.actionPath(id, "snooze", fireAt) + (if (until != null) "&until=$until" else "")
-        }
+        else -> ReminderSchedule.actionPath(id, "snooze", fireAt) + "&until=${requireNotNull(target)}"
     }
 
     fun labelRes(action: ReminderNotificationAction): Int = when (action) {
@@ -111,6 +133,7 @@ object NotificationActions {
         ReminderNotificationAction.SNOOZE_1H -> R.string.action_snooze_1h
         ReminderNotificationAction.SNOOZE_3H -> R.string.action_snooze_3h
         ReminderNotificationAction.SNOOZE_TOMORROW -> R.string.action_snooze_tomorrow
+        ReminderNotificationAction.SNOOZE_UNTIL -> R.string.action_snooze_until
         ReminderNotificationAction.DISMISS -> R.string.action_dismiss
     }
 

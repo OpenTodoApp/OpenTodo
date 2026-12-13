@@ -253,7 +253,10 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   if (!action) return null
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
-  if (action.kind === 'reminder') p.delete('at')
+  if (action.kind === 'reminder') {
+    p.delete('at')
+    if (action.action === 'snooze') p.delete('until')
+  }
   if (action.kind === 'add') p.delete('id')
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
