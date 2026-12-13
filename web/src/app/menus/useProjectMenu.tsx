@@ -18,7 +18,6 @@ import { keysOf } from '../../lib/shortcuts'
 import { openAssistantWith, useAssistantStatus } from '../../lib/assistantStatus'
 import type { Project } from '../../lib/types'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
-import { HistoryPanel } from '../HistoryPanel'
 import { closePanel, openPanel, usePanelOccupantKey } from '../panel'
 import { PanelFrame } from '../PanelFrame'
 import { moveTargets, projectMenuGroups } from './projectMenu'
@@ -28,15 +27,16 @@ import { useIsFavourite } from '../useFavourites'
 import { useOtherWorkspaces } from '../workspaceNav'
 import { PanelBoundary } from '../PanelBoundary'
 
-// The menu's dialogs and the Activity panel are not on the first load.
+// The menu's dialogs and the Activity and History panels are not on the first load.
 const FieldsDialog = preloadable(() => import('../FieldsDialog').then((m) => ({ default: m.FieldsDialog })))
 const DeskDialog = preloadable(() => import('../desk/DeskDialog').then((m) => ({ default: m.DeskDialog })))
 const ProjectActivity = preloadable(() => import('../ProjectActivity').then((m) => ({ default: m.ProjectActivity })))
+const HistoryPanel = preloadable(() => import('../HistoryPanel').then((m) => ({ default: m.HistoryPanel })))
 const ShareDialog = preloadable(() => import('../ShareDialog').then((m) => ({ default: m.ShareDialog })))
 const DuplicateProjectDialog = preloadable(() => import('../TemplateDialogs').then((m) => ({ default: m.DuplicateProjectDialog })))
 const SaveTemplateDialog = preloadable(() => import('../TemplateDialogs').then((m) => ({ default: m.SaveTemplateDialog })))
 /** Fetches them ahead (the shell, once idle). */
-export const preloadProjectMenu = () => Promise.all([FieldsDialog.preload(), ProjectActivity.preload(), ShareDialog.preload(), DuplicateProjectDialog.preload(), SaveTemplateDialog.preload()])
+export const preloadProjectMenu = () => Promise.all([FieldsDialog.preload(), ProjectActivity.preload(), HistoryPanel.preload(), ShareDialog.preload(), DuplicateProjectDialog.preload(), SaveTemplateDialog.preload()])
 
 const ACTIVITY_PANEL = 'project-activity'
 const HISTORY_PANEL = 'project-history'
@@ -80,7 +80,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
 
   // Activity and History are occupants of the shell's panel slot (app-shell "The panel slot has an address").
   const showActivity = () => (occupant === ACTIVITY_PANEL ? closePanel() : openPanel(ACTIVITY_PANEL, () => <PanelFrame title={t('Activity')} testId="project-activity"><Suspense fallback={<Skeleton shape="row" count={4} />}><ProjectActivity project={project} /></Suspense></PanelFrame>))
-  const showHistory = () => (occupant === HISTORY_PANEL ? closePanel() : openPanel(HISTORY_PANEL, () => <PanelFrame title={t('History')} testId="project-history"><HistoryPanel entity="project" id={project.id} readOnly={!editable} embedded /></PanelFrame>))
+  const showHistory = () => (occupant === HISTORY_PANEL ? closePanel() : openPanel(HISTORY_PANEL, () => <PanelFrame title={t('History')} testId="project-history"><Suspense fallback={<Skeleton shape="row" count={4} />}><HistoryPanel entity="project" id={project.id} readOnly={!editable} embedded /></Suspense></PanelFrame>))
 
   const panels: ActionGroup = { items: [
     ...(o.page?.before ?? []),

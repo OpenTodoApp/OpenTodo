@@ -5,6 +5,7 @@
 // and its own snapshot otherwise (design D2). Maps and address search go through
 // the server's map proxy and are on unless the server or the user turned them off.
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo } from 'react'
 import { api, type MapResult } from './api'
 import { db, getMeta, setMeta } from './db'
 import { useFeature } from './features'
@@ -217,6 +218,13 @@ const NO_PLACES: Place[] = []
 /** Every place row, deleted ones included (a task's linked place may be gone). */
 export function usePlaceRows(): Place[] {
   return useLiveQuery(() => db.places.toArray(), [], NO_PLACES) ?? NO_PLACES
+}
+
+/** What a task's location shows now: the live linked place, else its own snapshot. */
+export function useShownLocation(task: Pick<Task, 'location'>): ShownLocation | null {
+  const places = usePlaceRows()
+  const map = useMemo(() => new Map(places.map((p) => [p.id, p])), [places])
+  return shownLocation(task, map)
 }
 
 /** The live places in their order. */
