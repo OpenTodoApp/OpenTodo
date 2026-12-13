@@ -11457,6 +11457,9 @@
   "Next day or week": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Next days": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Next due": [
     "web/src/app/ProjectsTable.tsx"
   ],
@@ -11895,6 +11898,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -14429,6 +14433,9 @@
   ],
   "Previous day or week": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Previous days": [
+    "web/src/app/CalendarView.tsx"
   ],
   "Previous month": [
     "web/src/app/HabitHistory.tsx",
@@ -21062,6 +21069,9 @@
   "Time format": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Time grid": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Time of day": [
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -23054,7 +23064,8 @@
   "Workspace": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
-    "web/src/app/routines/StepCard.tsx"
+    "web/src/app/routines/StepCard.tsx",
+    "web/src/app/views/DisplayPanel.tsx"
   ],
   "Workspace changed": [
     "web/src/app/auditFormat.ts"
