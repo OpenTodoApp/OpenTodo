@@ -8187,6 +8187,8 @@
   "Previous days": "الأيام السابقة",
   "Next days": "الأيام التالية",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "تُفتح روابط {scheme}: بعد إضافة {scheme} في الإعدادات ← التكاملات ← روابط إلى تطبيقات أخرى.",
+  "App lock": "قفل التطبيق",
+  "Ask for your fingerprint or screen lock when the app opens.": "اطلب بصمتك أو قفل الشاشة عند فتح التطبيق.",
   "Copy subtasks to project": "نسخ المهام الفرعية إلى مشروع",
   "Copied {subtasks} to {target}": "نُسخت {subtasks} إلى {target}"
 }

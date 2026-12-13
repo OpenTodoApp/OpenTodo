@@ -8187,6 +8187,8 @@
   "Previous days": "Jours précédents",
   "Next days": "Jours suivants",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Les liens {scheme}: s’ouvrent une fois {scheme} ajouté dans Réglages → Intégrations → Liens vers d’autres apps.",
+  "App lock": "Verrouillage de l’app",
+  "Ask for your fingerprint or screen lock when the app opens.": "Demander votre empreinte ou le verrouillage de l’écran à l’ouverture de l’app.",
   "Copy subtasks to project": "Copier les sous-tâches dans un projet",
   "Copied {subtasks} to {target}": "{subtasks} copiées vers {target}"
 }

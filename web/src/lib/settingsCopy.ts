@@ -189,6 +189,14 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/linked-accounts',
     notices: { offline: msg('Offline: linked accounts are managed on the server.') },
   },
+  // The Android app's lock (android-app-lock D1): the shell's switch for this phone.
+  'app-lock': {
+    title: msg('App lock'),
+    icon: 'fingerprint',
+    description: msg('Ask for your fingerprint or screen lock when the app opens.'),
+    learnMore: 'android-app',
+    rows: { phone: { label: msg('On this phone') } },
+  },
   e2ee: {
     title: msg('End-to-end encryption'),
     icon: 'lock',

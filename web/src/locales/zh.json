@@ -8187,6 +8187,8 @@
   "Previous days": "前几天",
   "Next days": "后几天",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "将 {scheme} 加入 设置 → 集成 → 指向其他应用的链接 后，{scheme}: 链接即可打开。",
+  "App lock": "应用锁",
+  "Ask for your fingerprint or screen lock when the app opens.": "打开应用时要求指纹或屏幕锁。",
   "Copy subtasks to project": "将子任务复制到项目",
   "Copied {subtasks} to {target}": "已将 {subtasks} 复制到 {target}"
 }

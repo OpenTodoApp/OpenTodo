@@ -89,6 +89,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   security: { section: 'account', page: 'security', keywords: 'webauthn passkey' },
   linked: { section: 'account', page: 'security', keywords: 'sso oidc' },
   e2ee: { section: 'account', page: 'security', keywords: 'e2ee passphrase recovery key' },
+  'app-lock': { section: 'account', page: 'security', keywords: 'android fingerprint face pin biometric privacy' },
   activity: { section: 'account', page: 'security', keywords: 'sessions sign-ins' },
   // Workspaces
   'workspaces-list': { section: 'workspaces', keywords: 'workspace team' },

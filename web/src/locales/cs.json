@@ -8187,6 +8187,8 @@
   "Previous days": "Předchozí dny",
   "Next days": "Další dny",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací.",
+  "App lock": "Zámek aplikace",
+  "Ask for your fingerprint or screen lock when the app opens.": "Při otevření aplikace vyžadovat otisk prstu nebo zámek obrazovky.",
   "Copy subtasks to project": "Kopírovat podúkoly do projektu",
   "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}"
 }
