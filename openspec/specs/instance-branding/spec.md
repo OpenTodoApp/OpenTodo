@@ -62,11 +62,15 @@ The sidebar's header SHALL show the current workspace, not the instance. An unbr
 - **THEN** the tab title is "Today – Acme Tasks"
 
 ### Requirement: Powered by OpenTodo
-On a branded instance the sign-in card's footer SHALL read "Powered by OpenTodo <version> · AGPL-3.0 · no tracking, no telemetry"; an unbranded instance keeps "OpenTodo <version> · AGPL-3.0 · no tracking, no telemetry". Settings → About SHALL be unchanged.
+On a branded instance the sign-in card's footer SHALL read "Powered by OpenTodo · AGPL-3.0 · no tracking, no telemetry"; an unbranded instance keeps "OpenTodo · AGPL-3.0 · no tracking, no telemetry". The footer SHALL NOT name the server's version, which the server tells only once signed in. Settings → About SHALL be unchanged.
 
 #### Scenario: Footer
 - **WHEN** a visitor opens the sign-in screen of an instance with a logo
 - **THEN** the footer starts with "Powered by OpenTodo"
+
+#### Scenario: No version before sign-in
+- **WHEN** a visitor opens the sign-in screen of a server running 1.4.0
+- **THEN** the footer reads "OpenTodo · AGPL-3.0 · no tracking, no telemetry" and "1.4.0" appears nowhere on the screen
 
 ### Requirement: Themes on the Branding card
 Settings → Server → Branding SHALL let the owner choose the instance's default light and dark theme with a preview, and manage the instance themes (add from a theme file, offer a copy of one of the owner's custom themes, remove), see `themes` "Instance default theme" and "Instance themes". The card SHALL show the contrast warnings of a theme as the theme editor does and SHALL ask the owner to confirm before making a theme with warnings the default. Like the rest of Branding, it is server state, unavailable offline, showing the last values read-only.

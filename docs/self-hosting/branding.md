@@ -55,7 +55,7 @@ The sign-in, invitation and password-reset screens, emails, the install splash a
 
 ## What stays
 
-- The sign-in screen's footer reads **Powered by OpenTodo <version> · AGPL-3.0 · no tracking, no telemetry** on a branded server.
+- The sign-in screen's footer reads **Powered by OpenTodo · AGPL-3.0 · no tracking, no telemetry** on a branded server.
 - **Settings → About**, the source link and the documentation are unchanged.
 - Colours, the accent and the typeface stay each person's choice under **Settings → Appearance**; the server's default theme only applies while a person has not chosen one.
 
