@@ -5,10 +5,14 @@
 // was left. Each stream registers how it closes and opens again, and checks `quiet()`
 // before it connects.
 
+import { resettable } from './moduleState'
+
 type Stream = { close: () => void; open: () => void }
 
 const streams = new Set<Stream>()
 let held = 0
+// The streams stay registered: sync and relay register theirs when imported.
+resettable('quietStreams', () => { held = 0 })
 
 /** Registers a stream; returns the function that removes it. */
 export function registerStream(stream: Stream): () => void {
