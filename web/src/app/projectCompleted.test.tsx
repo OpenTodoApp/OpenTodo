@@ -130,8 +130,8 @@ describe('completed subtasks in the Completed group (completed-subtasks-nested, 
     const trip = await createTask({ title: 'Pack boxes', project_id: pid })
     const tape = await createTask({ title: 'Buy tape', project_id: pid, parent_id: trip })
     const call = await createTask({ title: 'Call back', project_id: pid, parent_id: await createTask({ title: 'Book van', project_id: pid }) })
-    // Apart by a few milliseconds each, so the newest-first order never falls to a tie.
-    const later = () => new Promise((resolve) => setTimeout(resolve, 5))
+    // Each completion in a later millisecond, so the newest-first order never falls to a tie.
+    const later = (t = Date.now()) => waitFor(() => Date.now() > t, 'the next millisecond')
     await setTaskCompleted(tape, true)
     await later()
     await setTaskCompleted(call, true)
