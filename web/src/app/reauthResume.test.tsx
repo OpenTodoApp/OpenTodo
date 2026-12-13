@@ -6,7 +6,8 @@
 // remembered, once, for this tab; the server still checks the fresh sign-in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { click, flush, render, type as typeText, waitFor } from '../ui/test-utils'
-import { ReauthHost, ssoReauthUrl } from './ReauthDialog'
+import { ReauthHost } from './ReauthDialog'
+import { ssoReauthUrl } from './ReauthDialogView'
 import { TokensSection } from './TokensSection'
 import { AssistantsPanel } from './AssistantsPanel'
 import { promptReauth } from '../lib/api'
