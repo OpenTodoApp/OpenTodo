@@ -283,7 +283,8 @@ object Notifier {
         for (sbn in shown) {
             val extras = sbn.notification.extras ?: continue
             val reminderId = extras.getString(EXTRA_REMINDER) ?: continue
-            if (extras.getString(EXTRA_TASK) !in taskIds) continue
+            val taskId = extras.getString(EXTRA_TASK) ?: continue
+            if (taskId !in taskIds) continue
             nm.cancel(sbn.tag, sbn.id)
             AlarmActivity.answered(reminderId)
             closed = true
