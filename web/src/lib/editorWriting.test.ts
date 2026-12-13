@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { TextSelection, type EditorState, type Transaction } from 'prosemirror-state'
 import { renderMarkdown, type RNode } from './richtext'
 import { createState, pastedText, pmToModel, schema, type EditorHooks } from './richtextEditor'
-import { markerDecorations } from './editorMarkers'
+import { caretAfterMark, markerDecorations, stepOutOfMarks } from './editorMarkers'
 import { quotesFor, typographyRules } from './editorTypography'
 import { grammarOf, highlightDecorations, highlightRuns, loadGrammar } from './editorHighlight'
 
@@ -119,6 +119,53 @@ describe('markers around the caret', () => {
     expect(widgets(state).map((w) => w.text).sort()).toEqual(['**', '**', '_', '_'])
     state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, state.doc.firstChild!.content.size)))
     expect(widgets(state).map((w) => w.text)).toEqual(['[', '](https://x.y/z)'])
+  })
+
+  // The caret's side of each marker: widgets before it have a negative side.
+  const sides = (state: EditorState) => markerDecorations(state).map((d) => ({ at: d.from, text: (d as unknown as { type: { toDOM: () => HTMLElement } }).type.toDOM().textContent, before: ((d as unknown as { type: { side: number } }).type.side) < 0 }))
+  const lastWordBold: RNode = { type: 'paragraph', attrs: {}, runs: [{ text: 'call ', marks: {} }, { text: 'vet', marks: { strong: {} } }] }
+
+  it('at the end of a bold last word the caret is inside, and steps out without moving (#2914)', () => {
+    const v = fakeView(createState([lastWordBold], hooks()))
+    const end = 1 + 'call vet'.length
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, end)))
+    // **vet|**: typing here is bold.
+    expect(sides(v.state)).toEqual([{ at: 6, text: '**', before: true }, { at: end, text: '**', before: false }])
+    expect(press(v, 'ArrowRight')).toBe(true)
+    expect(v.state.selection.head).toBe(end)
+    // **vet**|: the closing marker is before the caret and typing is plain.
+    expect(sides(v.state)).toEqual([{ at: 6, text: '**', before: true }, { at: end, text: '**', before: true }])
+    typeText(v, ' now')
+    expect(md(v)).toBe('call **vet** now')
+    // Outside already: the key moves the caret as usual.
+    expect(stepOutOfMarks(v.state)).toBe(false)
+  })
+
+  it('Bold turned off at the caret, or a link\'s end, puts the marker before the caret', () => {
+    let state = createState([lastWordBold], hooks())
+    state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 9)).removeStoredMark(schema.marks.strong))
+    expect(sides(state)[1]).toEqual({ at: 9, text: '**', before: true })
+    const link: RNode = { type: 'paragraph', attrs: {}, runs: [{ text: 'see ', marks: {} }, { text: 'map', marks: { link: { href: 'https://x.y' } } }] }
+    state = createState([link], hooks())
+    state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 8)))
+    expect(sides(state)[1]).toEqual({ at: 8, text: '](https://x.y)', before: true })
+    // At a span's start, typing is plain: the opening marker is after the caret.
+    state = createState([bold], hooks())
+    state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 10)))
+    expect(sides(state)[0]).toEqual({ at: 10, text: '**', before: false })
+  })
+
+  it('bold on the line\'s last word from the row leaves the caret after it, typing plain (#2914)', () => {
+    const v = fakeView(createState([p('call vet')], hooks()))
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 6, 9)).addMark(6, 9, schema.marks.strong.create()))
+    v.dispatch(caretAfterMark(v.state, schema.marks.strong)!)
+    expect(v.state.selection.empty && v.state.selection.head).toBe(9)
+    typeText(v, ' now')
+    expect(md(v)).toBe('call **vet** now')
+    // A word with text after it keeps its selection.
+    const w = fakeView(createState([p('call vet now')], hooks()))
+    w.dispatch(w.state.tr.setSelection(TextSelection.create(w.state.doc, 6, 9)).addMark(6, 9, schema.marks.strong.create()))
+    expect(caretAfterMark(w.state, schema.marks.strong)).toBeNull()
   })
 
   it('a heading shows its level; markers are never text', () => {

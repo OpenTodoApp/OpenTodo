@@ -52,6 +52,9 @@ describe('Formatting toggle on computers', () => {
     v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 11, 15)))
     await click(row(container)!.querySelector<HTMLElement>('button[aria-label="Bold"]')!)
     expect(md(v)).toBe('make this **bold**')
+    // The line's last word: the caret goes after it, outside the bold (#2914).
+    expect(v.state.selection.empty && v.state.selection.head).toBe(15)
+    expect(v.state.storedMarks).toEqual([])
     v.dom.blur()
     await flush()
     expect(row(container)).not.toBeNull()

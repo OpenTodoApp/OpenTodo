@@ -8,7 +8,8 @@ import type { EditorView } from 'prosemirror-view'
 import { mentionCandidates, mentionToken, type MentionTarget } from '../lib/comments'
 import { insertMention } from '../lib/editorNotes'
 import { dismissSuggest, type Suggest, type SuggestBridge } from '../lib/editorSuggest'
-import { formattingAt, onViewUpdate } from '../lib/richtextEditor'
+import { formattingAt, onViewUpdate, schema } from '../lib/richtextEditor'
+import { caretAfterMark } from '../lib/editorMarkers'
 import { t } from '../lib/i18n'
 import { Icon, IconButton, type IconName, Menu, MenuItem, Popover, useAnchored, useMediaQuery } from '../ui'
 import { editorCommands, filterCommands, tableCommands, type CommandEnv, type EditorCommand } from './editorCommands'
@@ -236,6 +237,10 @@ export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, 
   const run = (cmdId: string) => {
     if (!view.hasFocus()) view.focus()
     byId(cmdId).run(view, env)
+    // Bold or italic on the line's last word: the caret goes after it, typing on plain (#2914).
+    const type = cmdId === 'bold' ? schema.marks.strong : cmdId === 'italic' ? schema.marks.em : null
+    const after = type && caretAfterMark(view.state, type)
+    if (after) view.dispatch(after)
   }
   const more = commands.filter((c) => !ROW_COMMANDS.some((r) => r.id === c.id) && (c.available ? c.available(view, env) : true))
   const items = () => Array.from(row.current?.querySelectorAll<HTMLElement>('[data-toolbar-item]') ?? [])
