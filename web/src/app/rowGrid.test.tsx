@@ -182,6 +182,12 @@ describe('the part of the day in the time column (D4)', () => {
     expect(hasTimeColumn([task({ evening: true, completed_at: 1 })])).toBe(false)
     expect(hasTimeColumn([task({})])).toBe(false)
   })
+
+  it('A deadline gives the column only where the column shows it (#2718)', () => {
+    expect(hasTimeColumn([task({ deadline: '2026-10-20' }), task({})])).toBe(true)
+    expect(hasTimeColumn([task({ deadline: '2026-10-20' }), task({})], undefined, false)).toBe(false)
+    expect(hasTimeColumn([task({ deadline: '2026-10-20', due: { date: '2026-10-16', time: '09:00' } })], undefined, false)).toBe(true)
+  })
 })
 
 describe('Project at the row\'s end', () => {

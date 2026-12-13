@@ -19,6 +19,7 @@ import { sealText } from './e2eeEnvelope'
 import { hlcNow } from './hlc'
 import { getMeta, setMeta } from './db'
 import { currentKey, isContentField, onEncryptionChange, encryptionSnapshot } from './e2ee'
+import { quiet, registerStream } from './quietStreams'
 import { getDeviceId } from './ops'
 import { onLeadership } from './sync'
 import type { Entity } from './types'
@@ -266,6 +267,9 @@ function disconnect(): void {
   publish({ connected: false, busy: false })
 }
 
+// Closed while the page prints (quietStreams, #2767).
+registerStream({ close: disconnect, open: () => void connect() })
+
 const wanted = () => snapshot.get().optedIn || snapshot.get().routines
 
 /** What this device announces for routines: routines, and ai when the on-device assistant can run routine steps. */
@@ -280,13 +284,13 @@ async function capabilities(): Promise<string> {
 }
 
 async function connect(): Promise<void> {
-  if (source || !started || !leading || !wanted() || !encryptionSnapshot().unlocked) return
+  if (source || !started || !leading || !wanted() || !encryptionSnapshot().unlocked || quiet()) return
   if (typeof EventSource === 'undefined' || !crypto?.subtle) return
   const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']) as CryptoKeyPair
   const pub = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey))
   const device = await getDeviceId()
   const caps = await capabilities()
-  if (source || !leading || !wanted()) return
+  if (source || !leading || !wanted() || quiet()) return
   const es = new EventSource(`${EVENTS_PATH}?device=${encodeURIComponent(device)}&key=${b64url(pub)}${caps ? `&caps=${caps}` : ''}`)
   source = es
   // The stream key, once hello's exchange is done: the server sends requests
