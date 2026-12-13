@@ -4082,6 +4082,7 @@
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/task-detail/CompletionHistory.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -6314,6 +6315,9 @@
   ],
   "End-to-end encryption is not enabled for this account.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": [
+    "web/src/app/encryptionShared.tsx"
   ],
   "Ended": [
     "web/src/app/calendar/TodayAgenda.tsx"
@@ -17266,7 +17270,8 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Show all ({n})": [
-    "web/src/app/ActivityPanel.tsx"
+    "web/src/app/ActivityPanel.tsx",
+    "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
     "web/src/app/routines/RoutinesView.tsx"

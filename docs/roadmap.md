@@ -305,6 +305,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `habits-board` | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | Shipped in 1.10 |
 | `today-habits-cards` | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | Shipped in 1.13 |
 | `habits-space` | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | Shipped in 1.18 |
+| `habit-mark-sweep` | An amount habit's mark sweeps to its new share instead of jumping | Shipped |
 
 ## Shells that feel native
 

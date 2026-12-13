@@ -154,9 +154,13 @@ const SERVER_PAGES = [/^\/app\/sign-in$/]
 const TASK_PAGES = [/^\/t\//, /^\/n\//, /^\/routine-emails\//]
 // A public list page (public-links D7) is the app, with the server's headers.
 const PUBLIC_LIST = /^\/public\//
+// A login wall's own addresses on the app's host (Cloudflare Access's
+// /cdn-cgi/access/authorized callback, oauth2-proxy's /oauth2/callback): answered
+// with the app shell, the wall never set its cookie and the app stayed offline.
+const WALL_PATHS = [/^\/cdn-cgi\//, /^\/oauth2\//]
 // The server's own addresses: never a script, a worker or a stylesheet, and a page from one is the server's document (design D7).
 // The signed list is one: the page reads the server's own (lib/workerChange.ts).
-const DATA_PATHS = [/^\/api\//, /^\/healthz/, /^\/dav\//, /^\/feeds\//, /^\/oauth\//, /^\/\.well-known\//, /^\/mcp(\/|$)/, /^\/branding\//, /^\/manifest\.webmanifest$/, /^\/app-manifest\.json$/, PUBLIC_LIST]
+const DATA_PATHS = [/^\/api\//, /^\/healthz/, /^\/dav\//, /^\/feeds\//, /^\/oauth\//, /^\/\.well-known\//, /^\/mcp(\/|$)/, /^\/branding\//, /^\/manifest\.webmanifest$/, /^\/app-manifest\.json$/, PUBLIC_LIST, ...WALL_PATHS]
 const CODE_DESTINATIONS = new Set(['script', 'worker', 'sharedworker', 'style', 'serviceworker'])
 
 

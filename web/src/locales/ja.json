@@ -1653,6 +1653,7 @@
   "End the run here": "ここで実行を終了",
   "End-to-end encryption": "エンドツーエンド暗号化",
   "End-to-end encryption is not enabled for this account.": "このアカウントではエンドツーエンド暗号化が有効になっていません。",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "エンドツーエンド暗号化には安全な接続が必要です。サーバーを https のアドレスで開いてください。",
   "Ended": "終了",
   "Ended by a Stop step": "停止ステップで終了",
   "Ended early": "早期に終了",
