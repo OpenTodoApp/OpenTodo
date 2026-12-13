@@ -70,6 +70,7 @@ On first start the app asks for your server's address, the one you open in the b
 - **Not an OpenTodo server**: the address answers, but not like OpenTodo. Check for typos.
 - **Behind a login page**: the server sits behind a login wall (see [below](#behind-a-login-page-pangolin-authelia-and-others)). Tap **Sign in here**, sign in to the wall, and the app connects by itself.
 - **Certificate not trusted**: the phone doesn't trust the server's certificate. If your server uses its own certificate authority, install it in Android's security settings; the app trusts certificates you installed there.
+- **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS), which the app can't offer yet. Use OpenTodo in your browser instead.
 - **Address refused**: the app needs `https://`. Plain `http://` works only for addresses on your own network (such as `192.168.1.4:8080` or `nas.local`), after a warning.
 
 An address on your own network also shows **This address only works on your home network**, with a link to [reaching OpenTodo from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
@@ -147,13 +148,13 @@ The UnifiedPush app and its server see an encrypted message, its size and its ti
 
 ## Saving files
 
-Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
+Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. An attached image or PDF opens in the phone's viewer instead, such as Photos or a PDF viewer, without a copy in Downloads; to keep it, tap the download button next to the attachment. The viewer reads a temporary copy, which the app deletes when you come back to it. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
 
 ## Opening the app
 
 The app opens on its icon over the app's background colour, light or dark with the phone, and keeps that until the page is ready, so no blank screen comes between them. A server that takes longer than five seconds gets the page as far as it has loaded; one that can't be reached gets the usual message.
 
-Long-press the app icon for **Add task** (quick add), **Today** or [**Change server**](#connect-to-your-server).
+Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
 
 ## Back
 
@@ -242,6 +243,10 @@ Dictate in quick add with your server's speech service (**Settings → Capture �
 ## Fingerprint unlock
 
 With [end-to-end encryption](e2ee.md#unlock-with-a-fingerprint), the unlock screen offers **Unlock with fingerprint or face next time**.
+
+## App lock
+
+To keep someone holding your unlocked phone out of your tasks, turn on **Settings → Account → Security → App lock**. The app then asks for your fingerprint or face, or the phone's PIN, pattern or password, when it opens and when you come back to it after a minute or more. Android asks once when you turn it on. With the lock on, Android 13 and later show no picture of the app among recent apps. It is a setting of this phone only, and it needs a screen lock on the phone. It doesn't encrypt anything: reminders, widgets and notifications keep showing as before. It is separate from [fingerprint unlock](#fingerprint-unlock), which unlocks an encrypted account.
 
 ## Privacy
 

@@ -53,7 +53,7 @@ var (
 )
 
 var (
-	knownKeys     = []string{"$schema", "opentodoTheme", "id", "name", "author", "licence", "source", "kind", "seeds", "tokens", "bar", "notes", "shape", "type", "titleWeight"}
+	knownKeys     = []string{"$schema", "opentodoTheme", "id", "name", "author", "licence", "source", "kind", "seeds", "tokens", "bar", "notes", "shape", "type", "titleWeight", "groupTint"}
 	requiredSeeds = []string{"canvas", "surface", "text", "accent"}
 	radiusSteps   = []string{"chip", "control", "card", "surface", "popover"}
 	families      = []string{"inter", "system", "serif", "mono"}
@@ -164,6 +164,12 @@ func validate(v any) {
 	if w, ok := d["titleWeight"]; ok {
 		if n, ok := w.(float64); !ok || !slices.Contains(titleWeights, n) {
 			fail("type", "titleWeight")
+		}
+	}
+	// The group tint (theme-group-tint): a whole percent from 5 to 50.
+	if g, ok := d["groupTint"]; ok {
+		if n, ok := g.(float64); !ok || n != math.Trunc(n) || n < 5 || n > 50 {
+			fail("tokens", "groupTint")
 		}
 	}
 	for _, k := range sortedKeys(d) {

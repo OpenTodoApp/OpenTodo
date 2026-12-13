@@ -211,9 +211,15 @@ object UnifiedPush {
         data class Reminder(val reminder: ShellReminder) : Message()
         /** The server's test push (`{type:"test"}`): the test notification. */
         object Test : Message()
+        /**
+         * `{type:"withdraw", taskId, seriesId?}` (withdraw-reminder-pushes): the task was
+         * completed; its reminder notifications close. [taskIds] is the task and, for a
+         * completed occurrence, its series, whose reminders name the series.
+         */
+        data class Withdraw(val taskIds: Set<String>) : Message()
     }
 
-    /** The message of a decrypted payload; null for anything that is neither a reminder nor the test. */
+    /** The message of a decrypted payload; null for anything that is not a reminder, a withdrawal or the test. */
     fun message(plain: ByteArray, now: Long): Message? {
         val o = try { JSONObject(String(plain, Charsets.UTF_8)) } catch (e: Exception) { return null }
         return when (o.optString("type")) {
@@ -225,6 +231,12 @@ object UnifiedPush {
                 val fireAt = o.optLong("fireAt", -1).let { if (it < 0) now else it }
                 val title = if (o.has("title") && !o.isNull("title")) o.optString("title").take(200).ifEmpty { null } else null
                 Message.Reminder(ShellReminder(id, taskId, fireAt, title))
+            }
+            "withdraw" -> {
+                fun id(key: String): String? =
+                    if (o.has(key) && !o.isNull(key)) o.optString(key).takeIf { it.isNotEmpty() && it.length <= 100 } else null
+                val taskId = id("taskId") ?: return null
+                Message.Withdraw(setOfNotNull(taskId, id("seriesId")))
             }
             else -> null
         }

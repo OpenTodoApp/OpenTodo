@@ -3,7 +3,8 @@
 // checkbox does, a completed card moved to a section reopens there in one batch.
 // A move to another column is one step with Undo (undo-coverage).
 import { useCallback, type RefObject } from 'react'
-import { COMPLETED_COLUMN } from '../../lib/listGroups'
+import { COMPLETED_COLUMN, isFieldColumn } from '../../lib/listGroups'
+import { dropTasks } from '../taskDrop'
 import { effectiveSection, setSectionCollapsed } from '../../lib/sections'
 import { reopenInto } from './boardReopen'
 import type { Section, Task } from '../../lib/types'
@@ -22,6 +23,11 @@ export function useBoardMoves(projectId: string | null, collapsedSections: reado
   }, [projectId, collapsedSections])
   /** Move a top-level task to a section ('' = none); a no-op when it is already there. */
   const moveToSection = useCallback((task: Task, key: string) => {
+    // A status or assignee column sets that field as a drop on it does; a completed card stays in Completed (board-by-assignee).
+    if (isFieldColumn(key)) {
+      if (!task.completed_at) act(dropTasks(key, [task.id]))
+      return
+    }
     if (key === COMPLETED_COLUMN) {
       if (!task.completed_at) act(complete.current(task.id, true))
       return

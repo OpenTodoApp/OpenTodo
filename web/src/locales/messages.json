@@ -537,6 +537,9 @@
   "A read-only page anyone with the link can open": [
     "web/src/app/notes/NoteRow.tsx"
   ],
+  "A recording from {time} was not saved ({length}).": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "A repository or project was not found.": [
     "web/src/app/IssuesPanel.tsx"
   ],
@@ -623,7 +626,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "A star helps other people find it.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "A star on GitHub helps other people find it.": [
     "web/src/lib/settingsCopy.ts"
@@ -1408,6 +1411,9 @@
   "Add to focus": [
     "web/src/app/focus/FocusPicker.tsx"
   ],
+  "Add to note": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "Add to today’s focus": [
     "web/src/app/focus/focusRequest.tsx"
   ],
@@ -1423,6 +1429,9 @@
   "Add to {slot} {time}, {day}": [
     "web/src/app/task-list/RowSwipe.tsx"
   ],
+  "Add to {title}": [
+    "web/src/app/ShareCapture.tsx"
+  ],
   "Add to {workspace}…": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -1437,6 +1446,9 @@
   ],
   "Add your first task": [
     "web/src/app/FirstRun.tsx"
+  ],
+  "Add your own OpenAI or Gemini key to transcribe with it.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "Add {input}": [
     "web/src/app/routines/StepCard.tsx"
@@ -1821,6 +1833,9 @@
   "Also at": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "Also here: {names}": [
+    "web/src/app/notePresenceView.tsx"
+  ],
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -2081,6 +2096,9 @@
   "App icon badge": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "App lock": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "App password": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
@@ -2253,6 +2271,9 @@
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
+  "Arrows in the bar": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Arrows move by day and week, Page Up and Page Down by month.": [
     "web/src/app/datetime/DateField.tsx"
   ],
@@ -2290,8 +2311,11 @@
     "web/src/app/assistant/AssistantComposer.tsx",
     "web/src/app/palette/BarParts.tsx"
   ],
+  "Ask for your fingerprint or screen lock when the app opens.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Ask questions and see what other people build.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Ask the assistant": [
     "web/src/app/assistant/AskEntry.tsx",
@@ -2383,6 +2407,7 @@
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/rules/proposal.ts"
   ],
@@ -2570,6 +2595,7 @@
   ],
   "Back": [
     "web/src/app/AuthScreen.tsx",
+    "web/src/app/HistoryButtons.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
@@ -2922,7 +2948,7 @@
     "web/src/app/themes/templateText.ts"
   ],
   "Buy me a coffee": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "By its trigger": [
     "web/src/app/routines/RunHistory.tsx"
@@ -3096,7 +3122,7 @@
     "web/src/app/PasswordSection.tsx",
     "web/src/app/PendingInvitations.tsx",
     "web/src/app/PlanView.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/RestoreSection.tsx",
     "web/src/app/RuleEditor.tsx",
@@ -3125,10 +3151,13 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/noteCommentsView.tsx",
+    "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -3169,7 +3198,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Cards": [
-    "web/src/app/themes/EditorSections.tsx"
+    "web/src/app/themes/EditorSections.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Cards, rows and dialogs.": [
     "web/src/app/themes/templateText.ts"
@@ -3419,7 +3449,7 @@
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationsSettings.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/TwoFactorPanel.tsx"
   ],
@@ -3464,6 +3494,9 @@
   ],
   "Choose a model": [
     "web/src/app/assistant/AssistantSettings.tsx"
+  ],
+  "Choose a moment that has passed.": [
+    "web/src/app/task-detail/CompletedAtField.tsx"
   ],
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": [
     "web/src/app/ResetScreen.tsx"
@@ -3724,6 +3757,7 @@
     "web/src/app/ThemeAbout.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NotePageDialog.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/review/StatsDetail.tsx",
     "web/src/app/routines/AddStep.tsx",
@@ -3811,7 +3845,8 @@
     "web/src/app/assistant/DisclosureNotice.tsx"
   ],
   "Code": [
-    "web/src/app/AuthScreen.tsx"
+    "web/src/app/AuthScreen.tsx",
+    "web/src/app/CodeBlock.tsx"
   ],
   "Code block": [
     "web/src/app/editorCommands.ts"
@@ -3820,7 +3855,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Code from your authenticator app": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Collapse all": [
     "web/src/app/ProjectsView.tsx",
@@ -3837,7 +3872,8 @@
   "Collapse {name}": [
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/SidebarProjects.tsx",
-    "web/src/app/SubProjects.tsx"
+    "web/src/app/SubProjects.tsx",
+    "web/src/app/goals/GoalsSidebar.tsx"
   ],
   "Collection URL": [
     "web/src/app/BackupsPanel.tsx"
@@ -3908,6 +3944,8 @@
   ],
   "Comment": [
     "web/src/app/RelayConfirm.tsx",
+    "web/src/app/editorCommands.ts",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
@@ -3944,9 +3982,11 @@
   ],
   "Comments": [
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
-    "web/src/lib/activity.ts"
+    "web/src/lib/activity.ts",
+    "web/src/page/NotePageScreen.tsx"
   ],
   "Comments and notes": [
     "web/src/lib/shortcuts.ts"
@@ -4059,6 +4099,9 @@
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/task-detail/CompletionHistory.tsx",
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -4137,7 +4180,7 @@
     "web/src/app/EmailScreens.tsx"
   ],
   "Confirm it's you": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Confirm permanent deletion": [
     "web/src/app/TrashView.tsx"
@@ -4146,7 +4189,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Confirm with {provider} instead": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Confirm your account": [
     "web/src/app/EmailScreens.tsx"
@@ -4253,7 +4296,7 @@
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/assistant/ComposerCapture.tsx",
@@ -4297,6 +4340,9 @@
     "web/src/app/assistant/MessageActions.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/ui/CopyButton.tsx"
+  ],
+  "Copied {subtasks} to {target}": [
+    "web/src/lib/copySubtasks.ts"
   ],
   "Copied.": [
     "web/src/app/AppCodeRow.tsx",
@@ -4371,6 +4417,9 @@
   ],
   "Copy recovery key": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "Copy subtasks to project": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Copy this code and paste it as a bookmark's address:": [
     "web/src/app/CaptureSettings.tsx"
@@ -4875,6 +4924,7 @@
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
@@ -4918,6 +4968,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -5038,7 +5089,8 @@
   ],
   "Deadline {date}, {label}": [
     "web/src/app/TaskRow.tsx",
-    "web/src/app/assistant/blocks/DeadlinesBlock.tsx"
+    "web/src/app/assistant/blocks/DeadlinesBlock.tsx",
+    "web/src/phone/rowModel.tsx"
   ],
   "Deadline {from} → {to}": [
     "web/src/lib/assistant.ts"
@@ -5527,9 +5579,16 @@
     "web/src/app/SettingsSaveBar.tsx",
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/calendar/EventEditor.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/ui/patterns/SaveBar.tsx"
+  ],
+  "Discard it": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
+  "Discard this recording?": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Discard unsaved changes?": [
     "web/src/app/SettingsSaveBar.tsx"
@@ -5598,7 +5657,6 @@
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/app/task-list/RowSchedule.tsx",
     "web/src/phone/screens/TaskDateSheet.tsx"
   ],
   "Do today: {title}": [
@@ -5650,6 +5708,7 @@
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/objectives/ReviewObjectives.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -6284,6 +6343,9 @@
   "End-to-end encryption is not enabled for this account.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": [
+    "web/src/app/encryptionShared.tsx"
+  ],
   "Ended": [
     "web/src/app/calendar/TodayAgenda.tsx"
   ],
@@ -6510,6 +6572,9 @@
   "Events of these calendars appear next to your tasks.": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
+  "Evernote notes (.enex)": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Every 2 weeks": [
     "web/src/lib/reviewCadence.ts"
   ],
@@ -6579,6 +6644,9 @@
   ],
   "Every month on day {day}": [
     "web/src/app/task-detail/WhenControl.tsx",
+    "web/src/lib/recurrenceWords.ts"
+  ],
+  "Every month on days {days}": [
     "web/src/lib/recurrenceWords.ts"
   ],
   "Every month on the last day": [
@@ -6685,6 +6753,12 @@
   "Every {n, plural, one {# month} other {# months}}": [
     "web/src/lib/recurrenceWords.ts"
   ],
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": [
+    "web/src/lib/recurrenceWords.ts"
+  ],
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": [
+    "web/src/lib/recurrenceWords.ts"
+  ],
   "Every {n, plural, one {# week} other {# weeks}}": [
     "web/src/lib/recurrenceWords.ts"
   ],
@@ -6780,7 +6854,8 @@
   "Expand {name}": [
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/SidebarProjects.tsx",
-    "web/src/app/SubProjects.tsx"
+    "web/src/app/SubProjects.tsx",
+    "web/src/app/goals/GoalsSidebar.tsx"
   ],
   "Expected \"&\" or \"|\" before \"{before}\" at position {pos}": [
     "web/src/lib/filter/parse.ts"
@@ -7497,6 +7572,9 @@
   ],
   "Forms": [
     "web/src/app/desk/DeskDialog.tsx"
+  ],
+  "Forward": [
+    "web/src/app/HistoryButtons.tsx"
   ],
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
     "web/src/lib/boardTemplates.ts"
@@ -8238,16 +8316,23 @@
     "web/src/ui/AccentPicker.tsx",
     "web/src/ui/ColourField.tsx"
   ],
+  "Hidden from Today": [
+    "web/src/app/calendar/HideEventActions.tsx"
+  ],
   "Hide": [
     "web/src/app/FirstDay.tsx",
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
+  "Hide all in this series": [
+    "web/src/app/calendar/HideEventActions.tsx"
+  ],
   "Hide briefing": [
     "web/src/app/task-list/ListMenu.tsx"
   ],
   "Hide calendar events": [
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/ListMenu.tsx"
   ],
   "Hide delivery log": [
@@ -8259,6 +8344,9 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Hide from Today": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide sidebar": [
     "web/src/app/SidebarEdgeToggle.tsx"
@@ -8296,6 +8384,9 @@
   ],
   "Hide the start guide": [
     "web/src/app/FirstDay.tsx"
+  ],
+  "Hide this one": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide what is not now|method": [
     "web/src/lib/method/vocabulary.json"
@@ -8395,6 +8486,9 @@
   ],
   "How many tasks Today holds, and what you got done. On all your devices.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": [
+    "web/src/app/themes/templateText.ts"
   ],
   "How much of the Open Loops method the app shows. Synced; never changes a task.": [
     "web/src/lib/settingsCopy.ts"
@@ -8717,6 +8811,9 @@
   "In a daily note: the previous day": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In a dialog": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8893,6 +8990,7 @@
     "web/src/app/titleEdit.ts",
     "web/src/lib/assistant.ts",
     "web/src/lib/assistantBlockData.ts",
+    "web/src/lib/copySubtasks.ts",
     "web/src/lib/dashboard.ts",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/review.ts",
@@ -9204,7 +9302,7 @@
     "web/src/app/ProjectInviteScreen.tsx"
   ],
   "Join the community on Discord": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Join workspace": [
     "web/src/app/WorkspaceInviteScreen.tsx"
@@ -9290,6 +9388,9 @@
   ],
   "Keep open": [
     "web/src/app/task-list/ListChrome.tsx"
+  ],
+  "Keep recording": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Keep text literally": [
     "web/src/lib/shortcuts.ts"
@@ -10215,6 +10316,9 @@
   "Made by": [
     "web/src/app/RestoreSection.tsx"
   ],
+  "Made the project {name}": [
+    "web/src/app/notePlanCommand.ts"
+  ],
   "Made with a newer version": [
     "web/src/app/routines/RoutinePage.tsx",
     "web/src/app/routines/RoutinesView.tsx"
@@ -10237,6 +10341,9 @@
   "Maintenance ended for {name}": [
     "web/src/app/menus/reviewMenu.ts",
     "web/src/app/review/ProjectWalk.tsx"
+  ],
+  "Make a project": [
+    "web/src/app/editorCommands.ts"
   ],
   "Make a routine": [
     "web/src/app/RuleEditor.tsx",
@@ -10401,6 +10508,9 @@
   ],
   "Markdown": [
     "web/src/app/editorCommands.ts"
+  ],
+  "Markdown notes (Obsidian, Bear, a folder of .md files)": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "Markdown source of the note": [
     "web/src/app/ProjectNote.tsx",
@@ -10850,6 +10960,7 @@
   "Move to Trash": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/projectBulk.tsx",
     "web/src/app/surfaces/listParts.ts"
   ],
   "Move to a project": [
@@ -10946,6 +11057,9 @@
   "Move {notes} to {project}": [
     "web/src/app/notes/NoteBulkActions.tsx"
   ],
+  "Move {projects} to the Trash?": [
+    "web/src/app/projectBulk.tsx"
+  ],
   "Move {tasks} to a project": [
     "web/src/app/palette/registry.ts"
   ],
@@ -11034,6 +11148,9 @@
   ],
   "Moved up: {step}": [
     "web/src/app/routines/RoutineEditor.tsx"
+  ],
+  "Moved {projects} to the Trash": [
+    "web/src/lib/projectsTrash.ts"
   ],
   "Moved “{title}” to {date}.": [
     "web/src/app/assistant/blocks/ProposalShapes.tsx"
@@ -11364,6 +11481,11 @@
   "New view cleared": [
     "web/src/app/FilterView.tsx"
   ],
+  "New voice note": [
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
+    "web/src/app/palette/registry.ts"
+  ],
   "New webhook": [
     "web/src/app/WebhooksPanel.tsx"
   ],
@@ -11402,6 +11524,9 @@
   "Next day or week": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Next days": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Next due": [
     "web/src/app/ProjectsTable.tsx"
   ],
@@ -11429,7 +11554,8 @@
   "Next task": [
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Next task of today's focus": [
     "web/src/lib/shortcuts.ts"
@@ -11730,6 +11856,9 @@
     "web/src/app/AgentAccessRow.tsx",
     "web/src/app/palette/registry.ts"
   ],
+  "No microphone was found.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "No microphone was found. Connect one, or keep typing.": [
     "web/src/lib/voice/controller.ts"
   ],
@@ -11837,6 +11966,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -12004,6 +12134,9 @@
   "No templates yet.": [
     "web/src/app/notes/TemplatePicker.tsx"
   ],
+  "No text was found in the photo.": [
+    "web/src/app/noteScanCommand.ts"
+  ],
   "No thanks": [
     "web/src/app/method/MethodModeChooser.tsx"
   ],
@@ -12043,6 +12176,9 @@
   ],
   "No webhooks yet.": [
     "web/src/app/routines/words.tsx"
+  ],
+  "No words were heard.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
   ],
   "No workspace is shown here.": [
     "web/src/app/AllWorkspacesEmpty.tsx"
@@ -13003,6 +13139,9 @@
   "On the Notes page: pin or unpin the focused note, or the ticked notes": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On the Notes page: record a voice note": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "On the Notes page: shelve or unshelve the focused note, or the ticked notes": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -13118,6 +13257,10 @@
   "One task, or one task per line": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Ongoing": [
+    "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/goals/GoalsScreen.tsx"
+  ],
   "Only": [
     "web/src/app/away/AwayDialog.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -13228,6 +13371,7 @@
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-list/afterListAdd.ts",
@@ -13284,7 +13428,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Open an issue on GitHub. Every report is read.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Open as a new view: {query}": [
     "web/src/app/palette/filterEntries.ts"
@@ -13357,6 +13501,9 @@
     "web/src/app/assistant/blocks/ProjectBlock.tsx",
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/method/placeRows.tsx"
+  ],
+  "Open questions": [
+    "web/src/app/notes/WeekInNotes.tsx"
   ],
   "Open recurring task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -13489,7 +13636,7 @@
     "web/src/app/AboutSection.tsx"
   ],
   "OpenTodo is free and open source, made by one person in the open. It is yours now: your server, your data, no subscription.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "OpenTodo is free software (AGPL-3.0). No telemetry, no tracking, no subscription.": [
     "web/src/app/SettingsView.tsx"
@@ -13589,7 +13736,7 @@
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
   "Or sponsor on GitHub": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Orange": [
     "web/src/lib/colourNames.ts"
@@ -13890,7 +14037,7 @@
     "web/src/app/AuthScreen.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/OutgoingEmailPanel.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -13950,7 +14097,9 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Pause": [
-    "web/src/app/focus/FocusView.tsx"
+    "web/src/app/VoicePlayer.tsx",
+    "web/src/app/focus/FocusView.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Pause all routines": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -13962,6 +14111,7 @@
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/SharedRoutine.tsx",
     "web/src/lib/reviewCadence.ts",
@@ -14233,8 +14383,14 @@
   "Plans from {source}": [
     "web/src/app/calendar/FrameBand.tsx"
   ],
+  "Play": [
+    "web/src/app/VoicePlayer.tsx"
+  ],
   "Play a short sound when you complete a task.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Playback speed {speed}×": [
+    "web/src/app/VoicePlayer.tsx"
   ],
   "Please enter a name": [
     "web/src/app/NamePrompt.tsx",
@@ -14350,6 +14506,9 @@
   "Previous day or week": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Previous days": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Previous month": [
     "web/src/app/HabitHistory.tsx",
     "web/src/app/MonthView.tsx",
@@ -14364,7 +14523,8 @@
   ],
   "Previous task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Previous week": [
     "web/src/app/CalendarView.tsx",
@@ -15029,6 +15189,9 @@
   "Readable copy": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Readers see the open comments on passages, with names.": [
+    "web/src/app/notes/NotePageDialog.tsx"
+  ],
   "Reads everything you can; every change is refused.": [
     "web/src/app/TokensSection.tsx"
   ],
@@ -15088,9 +15251,15 @@
   "Reconnect {name}": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
+  "Record": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "Record client addresses (IP)": [
     "web/src/app/AuditPanel.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Recording": [
+    "web/src/app/editorCommands.ts"
   ],
   "Recovery code": [
     "web/src/app/AuthScreen.tsx"
@@ -15459,6 +15628,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/RowSwipe.tsx",
@@ -15569,6 +15739,7 @@
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Reply": [
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx",
     "web/src/page/TaskPageScreen.tsx"
@@ -15731,6 +15902,12 @@
   "Resize the task panel": [
     "web/src/app/sidePanel.tsx"
   ],
+  "Resolve": [
+    "web/src/app/noteCommentsView.tsx"
+  ],
+  "Resolved ({count})": [
+    "web/src/app/noteCommentsView.tsx"
+  ],
   "Resolved|request": [
     "web/src/lib/requests.ts"
   ],
@@ -15743,6 +15920,7 @@
   "Restore": [
     "web/src/app/ArchivedProjects.tsx",
     "web/src/app/TrashView.tsx",
+    "web/src/app/projectBulk.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "Restore and restart": [
@@ -15792,6 +15970,9 @@
   "Restored {field}.": [
     "web/src/app/HistoryPanel.tsx"
   ],
+  "Restored {projects}": [
+    "web/src/lib/projectsTrash.ts"
+  ],
   "Restored {what}.": [
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
@@ -15816,6 +15997,7 @@
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitSection.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/routines/RoutinesView.tsx"
   ],
   "Resurface": [
@@ -16252,6 +16434,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/locations/LocationEditor.tsx",
@@ -16288,6 +16471,9 @@
   ],
   "Save for reuse": [
     "web/src/app/locations/LocationEditor.tsx"
+  ],
+  "Save it": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Save my key": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -16373,7 +16559,14 @@
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/ResetScreen.tsx",
-    "web/src/app/ShareCapture.tsx"
+    "web/src/app/ShareCapture.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
+  "Scan": [
+    "web/src/app/noteScanCommand.ts"
+  ],
+  "Scan text": [
+    "web/src/app/editorCommands.ts"
   ],
   "Scan this QR code, or enter the key by hand.": [
     "web/src/app/TwoFactorPanel.tsx"
@@ -16615,6 +16808,9 @@
   ],
   "Select a task to see its details here.": [
     "web/src/app/sidePanel.tsx"
+  ],
+  "Select all": [
+    "web/src/app/projectBulk.tsx"
   ],
   "Select notes": [
     "web/src/app/notes/NoteBulkActions.tsx"
@@ -17062,7 +17258,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Share feedback or report a problem": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Share project": [
     "web/src/app/ProjectHeader.tsx"
@@ -17162,7 +17358,8 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Show all ({n})": [
-    "web/src/app/ActivityPanel.tsx"
+    "web/src/app/ActivityPanel.tsx",
+    "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -17182,7 +17379,11 @@
   ],
   "Show calendar events": [
     "web/src/app/calendar/CalendarsToggle.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/ListMenu.tsx"
+  ],
+  "Show comments": [
+    "web/src/app/notes/NotePageDialog.tsx"
   ],
   "Show completed tasks": [
     "web/src/app/ProjectHeader.tsx",
@@ -17216,6 +17417,9 @@
   "Show full task titles": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Show hidden events": [
+    "web/src/app/task-list/ListMenu.tsx"
   ],
   "Show in All workspaces": [
     "web/src/app/WorkspaceGeneral.tsx"
@@ -17786,6 +17990,8 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/noteCommentsView.tsx",
+    "web/src/app/notePresenceView.tsx",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -17914,7 +18120,7 @@
     "web/src/app/notes/NoteSearchField.tsx"
   ],
   "Star OpenTodo on GitHub": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Start": [
     "web/src/app/RuleEditor.tsx",
@@ -18016,7 +18222,7 @@
     "web/src/app/task-detail/TrackMenuItem.tsx"
   ],
   "Start using OpenTodo": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Start view": [
     "web/src/lib/settingsCopy.ts"
@@ -18549,6 +18755,7 @@
   ],
   "Task details": [
     "web/src/app/PanelHost.tsx",
+    "web/src/app/task-detail/TaskDialog.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Task lists": [
@@ -18615,6 +18822,7 @@
     "web/src/app/focus/FocusParts.tsx"
   ],
   "Task updated": [
+    "web/src/lib/completedAtUndo.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
@@ -18845,7 +19053,7 @@
     "web/src/app/AboutSection.tsx"
   ],
   "Thanks for installing OpenTodo": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Thanks, we got your request.": [
     "web/src/app/desk/FormBuilder.tsx"
@@ -19336,6 +19544,9 @@
   "The map provider did not answer. Try again later.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "The microphone is not allowed for this site. Allow it in the browser’s site settings, then try again.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "The microphone is used only while you dictate; the browser asks for permission the first time.": [
     "web/src/app/VoiceSettings.tsx"
   ],
@@ -19427,6 +19638,9 @@
   "The person needs an account on this server.": [
     "web/src/app/WorkspaceMembers.tsx"
   ],
+  "The photo is in the note. To get its text, turn on the assistant with a model that reads photos.": [
+    "web/src/app/notes/scanToNote.ts"
+  ],
   "The picture could not be saved. Try again.": [
     "web/src/app/profile/PictureDialog.tsx"
   ],
@@ -19506,13 +19720,22 @@
   "The quick brown fox jumps over the lazy dog": [
     "web/src/app/themes/EditorSections.tsx"
   ],
+  "The recording goes to {host}, the speech service of this server.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
+  "The recording goes to {provider} with your own key.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
+  "The recording stops at 60 minutes.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "The reminder offset must be whole minutes.": [
     "web/src/app/actionError.ts"
   ],
   "The request was rejected because it came from another site.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": [
+  "The rest wait for a slot and come in by priority when you finish one.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": [
@@ -19786,7 +20009,7 @@
   "The shared files did not arrive: open the app once so it can receive files, then share again.": [
     "web/src/app/ShareCapture.tsx"
   ],
-  "The side panel needs a window at least 1024 px wide; phones open the page.": [
+  "The side panel and the dialog need a window at least 1024 px wide; phones open the page.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The sidebar you navigate with, and how a task opens.": [
@@ -20131,8 +20354,14 @@
   "This browser cannot open this photo. Try a JPEG or PNG.": [
     "web/src/lib/assistantImages.ts"
   ],
+  "This browser cannot play this recording.": [
+    "web/src/app/VoicePlayer.tsx"
+  ],
   "This browser cannot read theme links. Download the theme and import it instead.": [
     "web/src/lib/theme/files.ts"
+  ],
+  "This browser cannot read this recording.": [
+    "web/src/app/notes/TranscribeDialog.tsx"
   ],
   "This browser cannot receive push notifications (private windows and some browsers cannot). Reminders still appear inside the app.": [
     "web/src/lib/push.ts"
@@ -20142,6 +20371,9 @@
   ],
   "This browser cannot recognise {name}; listening in the browser’s default language instead.": [
     "web/src/lib/voice/controller.ts"
+  ],
+  "This browser cannot record here.": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "This browser cannot share its position.": [
     "web/src/app/locations/LocationEditor.tsx"
@@ -20166,10 +20398,10 @@
     "web/src/app/PublicListScreen.tsx"
   ],
   "This change needs a recent sign-in. Enter your current code from your authenticator app to continue.": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "This change needs a recent sign-in. Enter your password to continue.": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "This change would move the item out of its project’s sharing.": [
     "web/src/lib/i18n/errors.ts"
@@ -20463,7 +20695,7 @@
     "web/src/app/PublicListScreen.tsx"
   ],
   "This message will not appear again. You can open it from Settings → About.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "This model reads images": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -20736,6 +20968,9 @@
   "This server was restored from a backup. Sign in again; sessions started after the backup ended.": [
     "web/src/lib/restore.ts"
   ],
+  "This server's speech service": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "This server’s speech service ({host})": [
     "web/src/app/VoiceSettings.tsx"
   ],
@@ -20882,6 +21117,9 @@
   "TickTick backup (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Tidy the words": [
+    "web/src/app/VoicePlayer.tsx"
+  ],
   "Tie this habit to something you already do every day so you remember automatically.": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -20898,6 +21136,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/quickadd/LineDatePicker.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Time (server time)": [
@@ -20917,6 +21156,9 @@
   ],
   "Time format": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Time grid": [
+    "web/src/app/CalendarView.tsx"
   ],
   "Time of day": [
     "web/src/app/task-detail/WhenControl.tsx",
@@ -21381,6 +21623,13 @@
   "Tracking {text}": [
     "web/src/app/TrackingIndicator.tsx"
   ],
+  "Transcribe": [
+    "web/src/app/VoicePlayer.tsx",
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
+  "Transcribe with": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "Transfer": [
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -21411,6 +21660,7 @@
   "Try again": [
     "web/src/app/EmailScreens.tsx",
     "web/src/app/TwoFactorPanel.tsx",
+    "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Try the demo": [
@@ -21653,6 +21903,7 @@
   ],
   "Unassigned": [
     "web/src/app/AssigneePicker.tsx",
+    "web/src/app/BoardView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -21687,6 +21938,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/bulk/UndoToast.tsx",
     "web/src/app/calendar/EventEditor.tsx",
+    "web/src/app/calendar/HideEventActions.tsx",
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/focus/startFocus.ts",
     "web/src/app/palette/routineCommand.ts",
@@ -22009,6 +22261,7 @@
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/FavouritesGroup.tsx",
     "web/src/app/NotesEditor.tsx",
+    "web/src/app/ShareCapture.tsx",
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/assistant/blocks/NoteBlock.tsx",
     "web/src/app/notes-graph/GraphView.tsx",
@@ -22021,6 +22274,7 @@
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/notes/TemplatePicker.tsx",
+    "web/src/app/notes/WeekInNotes.tsx",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -22211,7 +22465,7 @@
     "web/src/app/AuthScreen.tsx"
   ],
   "Use an app code instead": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Use as template": [
     "web/src/app/notes/NoteRow.tsx"
@@ -22242,7 +22496,7 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Use my password instead": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Use one to sign in if you lose your phone. Each works once.": [
     "web/src/lib/settingsCopy.ts"
@@ -22448,6 +22702,15 @@
   "Voice capture is unavailable right now. Typing works as usual.": [
     "web/src/lib/voice/controller.ts"
   ],
+  "Voice note": [
+    "web/src/app/NotesEditor.tsx",
+    "web/src/app/VoicePlayer.tsx",
+    "web/src/app/notes/VoiceNoteDialog.tsx",
+    "web/src/lib/noteOps.ts"
+  ],
+  "Voice note saved": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
   "Wait a minute, then try again.": [
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx"
@@ -22482,6 +22745,9 @@
   ],
   "Waiting for the first sync": [
     "web/src/app/CalendarSyncPanel.tsx"
+  ],
+  "Waiting for the microphone…": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Waiting in {group}": [
     "web/src/app/calendar/SectorGroups.tsx"
@@ -22577,6 +22843,9 @@
   "Week calendar": [
     "web/src/app/CalendarView.tsx"
   ],
+  "Week in notes, {range}": [
+    "web/src/app/notes/WeekInNotes.tsx"
+  ],
   "Week of {date}": [
     "web/src/app/review/StatsView.tsx",
     "web/src/lib/assistantBlocks.ts"
@@ -22614,6 +22883,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Weight": [
+    "web/src/app/goals/GoalForm.tsx",
     "web/src/app/goals/GoalPage.tsx"
   ],
   "Welcome note": [
@@ -22680,6 +22950,9 @@
   ],
   "What to do with “{title}”": [
     "web/src/app/objectives/ReviewObjectives.tsx"
+  ],
+  "What was heard": [
+    "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "What will happen": [
     "web/src/app/RestoreSection.tsx"
@@ -22882,7 +23155,8 @@
   "Workspace": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
-    "web/src/app/routines/StepCard.tsx"
+    "web/src/app/routines/StepCard.tsx",
+    "web/src/app/views/DisplayPanel.tsx"
   ],
   "Workspace changed": [
     "web/src/app/auditFormat.ts"
@@ -23008,6 +23282,12 @@
   "Write to the requester": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
+  "Writing down part {n} of {total}…": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
+  "Writing down…": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "Writing the text of your import on this device…": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -23047,6 +23327,7 @@
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/noteCommentsView.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -23466,6 +23747,9 @@
   "Your zone": [
     "web/src/app/task-detail/ZoneControl.tsx"
   ],
+  "Your {provider} key": [
+    "web/src/app/notes/TranscribeDialog.tsx"
+  ],
   "Yours alone. Share its projects by email, or create a workspace for a team.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -23473,9 +23757,11 @@
     "web/src/app/profile/PictureCropper.tsx"
   ],
   "Zoom in": [
+    "web/src/app/CalendarView.tsx",
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "Zoom out": [
+    "web/src/app/CalendarView.tsx",
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "Z–A": [
@@ -23490,11 +23776,15 @@
   "a Markdown vault": [
     "web/src/lib/history.ts"
   ],
+  "a browser that can record": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "a calendar app (CalDAV)": [
     "web/src/lib/history.ts"
   ],
   "a comment needs some text": [
-    "web/src/lib/comments.ts"
+    "web/src/lib/comments.ts",
+    "web/src/lib/noteComments.ts"
   ],
   "a deleted note": [
     "web/src/app/routines/words.tsx"
@@ -23897,6 +24187,9 @@
   ],
   "completed the task": [
     "web/src/lib/activityRuns.ts"
+  ],
+  "completed {when}": [
+    "web/src/lib/facets.ts"
   ],
   "completed|version": [
     "web/src/lib/historyVersions.ts"
@@ -25160,7 +25453,8 @@
     "web/src/app/routines/words.tsx"
   ],
   "sign in to comment": [
-    "web/src/lib/comments.ts"
+    "web/src/lib/comments.ts",
+    "web/src/lib/noteComments.ts"
   ],
   "sign in to react": [
     "web/src/lib/comments.ts"
@@ -25904,6 +26198,9 @@
   "{attempts, plural, one {# attempt} other {# attempts}}": [
     "web/src/app/WebhooksPanel.tsx"
   ],
+  "{at} of {length}": [
+    "web/src/app/VoicePlayer.tsx"
+  ],
   "{at} of {n}: {title}": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
@@ -25951,6 +26248,9 @@
   ],
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": [
+    "web/src/app/notes/WeekInNotes.tsx"
   ],
   "{count} members match “{name}”": [
     "web/src/app/ParseChips.tsx"
@@ -26432,6 +26732,9 @@
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/templates/TemplateLibrary.tsx"
   ],
+  "{n, plural, one {# line was left: at most 100 at once.} other {# lines were left: at most 100 at once.}}": [
+    "web/src/app/notePlanCommand.ts"
+  ],
   "{n, plural, one {# line was left: at most 50 at once.} other {# lines were left: at most 50 at once.}}": [
     "web/src/app/NotesEditor.tsx"
   ],
@@ -26512,6 +26815,7 @@
   ],
   "{n, plural, one {# note} other {# notes}}": [
     "web/src/app/DailyNotesSettings.tsx",
+    "web/src/app/ImportScreen.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
@@ -26581,6 +26885,7 @@
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/projectBulk.tsx",
     "web/src/app/templates/TemplateLibrary.tsx",
+    "web/src/lib/projectsTrash.ts",
     "web/src/lib/undoActions.ts"
   ],
   "{n, plural, one {# project} other {# projects}}, {k} need attention": [
@@ -26651,7 +26956,8 @@
     "web/src/lib/pasteTasks.ts"
   ],
   "{n, plural, one {# subtask} other {# subtasks}}": [
-    "web/src/app/templates/TemplateLibrary.tsx"
+    "web/src/app/templates/TemplateLibrary.tsx",
+    "web/src/lib/copySubtasks.ts"
   ],
   "{n, plural, one {# task added, {k} not in the Inbox} other {# tasks added, {k} not in the Inbox}}": [
     "web/src/app/task-list/afterListAdd.ts"
@@ -26951,6 +27257,9 @@
   ],
   "{n, plural, one {The last send failed: {error}.} other {The last # sends failed: {error}.}}": [
     "web/src/lib/push.ts"
+  ],
+  "{n, plural, one {They go to the Trash with their sub-projects and # open task. You can restore them from the Trash.} other {They go to the Trash with their sub-projects and # open tasks. You can restore them from the Trash.}}": [
+    "web/src/app/projectBulk.tsx"
   ],
   "{n, plural, one {Values on # task are kept but hidden.} other {Values on # tasks are kept but hidden.}}": [
     "web/src/app/FieldsDialog.tsx"
@@ -27467,6 +27776,9 @@
   ],
   "{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": [
+    "web/src/lib/attachmentOpen.ts"
   ],
   "{secret} (stored; type to replace)": [
     "web/src/app/SsoPanel.tsx"

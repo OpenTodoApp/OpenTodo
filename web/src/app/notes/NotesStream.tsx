@@ -13,7 +13,9 @@ import { firstLineOf, readCapture, type CaptureChip } from '../../lib/noteCaptur
 import type { NoteEntry } from '../../lib/noteList'
 import { keysOf } from '../../lib/shortcuts'
 import type { Label, Project } from '../../lib/types'
-import { Button, Icon, IconButton, LabelChips, ListGroupHeader } from '../../ui'
+import { Button, Icon, IconButton, LabelChips, ListGroupHeader, Tooltip } from '../../ui'
+import { canRecord } from '../../lib/voice/support'
+import { openVoiceNote } from './voiceNote'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { loadQuickAddSettings, onQuickAddSettingsChange } from '../../lib/nlp'
 import { VoiceButton, VoiceNotice } from '../quickadd/VoiceParts'
@@ -110,6 +112,8 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef, o
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (onEscape) onEscape(); else e.currentTarget.blur() }
   }
   const open = focused || !!text || voice.listening
+  // A voice note from the Stream (voice-notes-capture D2); the sheet saves it as a note of its own.
+  const recordable = useMemo(() => canRecord(), [])
   return (
     <div className={bare ? '' : 'rounded-card border border-input bg-surface focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30'} data-composer-frame={bare ? undefined : ''} data-stream-composer>
       <textarea ref={field} rows={1} autoFocus={autoFocus} data-stream-composer-field value={text} placeholder={t('New note')} aria-label={t('New note')}
@@ -123,6 +127,14 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef, o
               onDismiss={() => setDismissed((s) => new Set(s).add(c.token))} />
           ))}
           <span className="min-w-0 flex-1" />
+          {recordable && (
+            <Tooltip label={t('New voice note')} shortcut={keysOf('notes.record')}>
+              <button type="button" className="shrink-0 rounded-full p-1.5 text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised" aria-label={t('New voice note')}
+                onMouseDown={(e) => e.preventDefault()} onClick={() => openVoiceNote()} data-stream-record>
+                <Icon name="audio-lines" />
+              </button>
+            </Tooltip>
+          )}
           {voice.enabled && <VoiceButton voice={voice} label={t('Dictate a note')} />}
           <Button size="sm" className="ms-auto" variant={empty ? 'ghost' : 'primary'} disabled={empty || saving} onMouseDown={(e) => e.preventDefault()} onClick={() => void save()}
             data-stream-save>{t('Save')}</Button>
@@ -186,7 +198,7 @@ export function StreamEntry({ entry, project, labels, pinned, current, onOpen, m
       <div className="pointer-events-none relative">
         {entry.title.trim() && <p className="user-text text-prose font-semibold text-strong" data-stream-title>{entry.title}</p>}
         {/* Cut after 8 lines, the last one fading out so a cut block never reads as broken. */}
-        <div ref={body} className={`stream-text user-text max-w-[42rem] text-prose text-default [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto ${expanded ? '' : 'overflow-hidden'}`}
+        <div ref={body} className={`stream-text user-text max-w-[42rem] text-prose text-default [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_pre]:pointer-events-auto [&_[data-voice-player]]:pointer-events-auto ${expanded ? '' : 'overflow-hidden'}`}
           style={expanded ? undefined : { maxHeight: `${ENTRY_LINES * 1.5}rem`, ...(long ? { maskImage: 'linear-gradient(to bottom, black calc(100% - 1.5rem), transparent)' } : {}) }} data-stream-text>
           {entry.text.trim() ? <Markdown source={entry.text} taskId={noteParent(entry.id)} /> : !entry.title.trim() && <p className="text-faint">{t('Untitled note')}</p>}
         </div>

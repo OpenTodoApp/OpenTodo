@@ -1,0 +1,1 @@
+- **A completed task's reminder notification goes away in the Android app too.** When you, or someone you share the task with, complete it elsewhere, its notification on the phone closes, and an urgent alarm stops. This needs notifications through UnifiedPush.

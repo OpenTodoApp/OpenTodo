@@ -1,1 +1,0 @@
-- **Native lists on iPhone (beta).** With **Native screens** on, Inbox, Upcoming and projects on an iPhone are drawn by the app itself, like Today: swipe, hold and drag the tasks, jump to a day from Upcoming's week strip, and come back to a list at once. iOS 17 or later.

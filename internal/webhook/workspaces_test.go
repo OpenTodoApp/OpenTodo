@@ -20,7 +20,7 @@ func TestPayloadCarriesWorkspace(t *testing.T) {
 		{"project", opsync.Entity{"id": json.RawMessage(`"p1"`), "workspace_id": json.RawMessage(`"w-work"`)}, `"w-work"`},
 		{"task", opsync.Entity{"id": json.RawMessage(`"t1"`), "title": json.RawMessage(`"x"`)}, "null"},
 	} {
-		body, err := BuildPayload("d1", "w1", c.kind+".updated", 1, "dev", c.kind, c.e, nil)
+		body, err := BuildPayload("d1", "w1", c.kind+".updated", 1, "dev", nil, c.kind, c.e, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

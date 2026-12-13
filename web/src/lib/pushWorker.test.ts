@@ -18,7 +18,7 @@ const HOUR = 3_600_000
 
 interface Scope {
   listeners: Record<string, (ev: unknown) => void>
-  shown: { title: string; options: Record<string, unknown> }[]
+  shown: { title: string; options: Record<string, unknown>; closed?: boolean }[]
   messages: unknown[]
   fetches: { url: string; body: unknown }[]
   opened: string[]
@@ -38,7 +38,10 @@ function loadWorker(opts: { windows?: { focused: boolean }[]; maxActions?: numbe
     navigator: badge ? { setAppBadge: async (n: number) => { badge.push(n) }, clearAppBadge: async () => { badge.push('clear') } } : {},
     addEventListener: (type: string, fn: (ev: unknown) => void) => (scope.listeners[type] = fn),
     clients: { matchAll: async () => windows, openWindow: vi.fn(async (url: string) => scope.opened.push(url)) },
-    registration: { showNotification: async (title: string, options: Record<string, unknown>) => scope.shown.push({ title, options }) },
+    registration: {
+      showNotification: async (title: string, options: Record<string, unknown>) => scope.shown.push({ title, options }),
+      getNotifications: async () => scope.shown.filter((s) => !s.closed).map((s) => ({ data: s.options.data, close: () => (s.closed = true) })),
+    },
   }
   const fetchStub = async (url: string, init: { body: string }) => {
     const body = JSON.parse(init.body)
@@ -189,6 +192,32 @@ describe('service worker reminder handlers', () => {
     expect(sw.fetches).toEqual([])
     expect(sw.messages).toMatchObject([{ type: 'reminders:changed', reminderIds: [reminderId] }])
     expect(await db.outbox.count()).toBe(1)
+  })
+})
+
+describe('withdrawn reminder notifications (withdraw-reminder-pushes)', () => {
+  it('a withdrawal closes the completed task’s reminder notifications and shows nothing', async () => {
+    const { taskId, reminderId, now } = await setup()
+    const other = await createTask({ title: 'Water the plants' })
+    const otherReminder = await addReminder(other, { kind: 'absolute', fire_at: now - 1000 })
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId: otherReminder, taskId: other, fireAt: now - 1000 }))
+    await dispatch(sw, 'push', pushEvent({ type: 'assigned', taskId, actorName: 'Ben' }))
+    expect(sw.shown).toHaveLength(3)
+    await dispatch(sw, 'push', pushEvent({ type: 'withdraw', taskId }))
+    expect(sw.shown).toHaveLength(3)
+    expect(sw.shown.map((s) => !!s.closed)).toEqual([true, false, false])
+  })
+
+  it('a completed occurrence closes the notifications of its series’ reminders', async () => {
+    const { taskId, reminderId, now } = await setup()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
+    await dispatch(sw, 'push', pushEvent({ type: 'withdraw', taskId: 'occurrence-1', seriesId: taskId }))
+    expect(sw.shown[0].closed).toBe(true)
   })
 })
 

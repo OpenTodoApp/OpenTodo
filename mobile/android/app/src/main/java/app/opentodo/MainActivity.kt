@@ -21,6 +21,7 @@ import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.webkit.ClientCertRequest
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
@@ -47,6 +48,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -57,7 +60,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -68,6 +70,13 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var systemTextZoom = 100
     private lateinit var errorView: View
     private lateinit var errorText: TextView
+    /** android-app-lock D2: the cover over everything while the app is locked. */
+    private lateinit var lockView: View
+    private var unlocking = false
+    /** While locked, Back leaves the app instead of moving in the page beneath. */
+    private val lockBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { moveTaskToBack(true) }
+    }
     private lateinit var siteBar: View
     private lateinit var siteHost: TextView
     private var flow: SignInFlow? = null
@@ -91,6 +100,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var offlineRetried = false
     @Volatile private var shellRefreshStarted = false
     private var mainFrameFailed = false
+    /** The server asked for a client certificate (mutual TLS), which the app cannot offer (#2715). */
+    private var clientCertAsked = false
     /** A page of the server that nothing answered yet opens from the copy or the error screen (android-unreachable-server). */
     private val answer = AnswerWatch()
     private val mainThread = Handler(Looper.getMainLooper())
@@ -165,6 +176,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         setContentView(R.layout.activity_main)
         errorView = findViewById(R.id.error)
         errorText = findViewById(R.id.error_text)
+        lockView = findViewById(R.id.lock)
+        findViewById<Button>(R.id.unlock).setOnClickListener { askToUnlock() }
         findViewById<Button>(R.id.retry).setOnClickListener {
             errorView.visibility = View.GONE
             // The launch screen again while the server is asked, so its answer or the copy follows it.
@@ -226,8 +239,77 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 }
             }
         })
+        // Added last, so it comes first while the app is locked.
+        onBackPressedDispatcher.addCallback(this, lockBack)
         if (cold) OneShotPreDrawListener.add(root) { root.post { if (!isDestroyed) { created(hold = false); begin() } } }
         else begin()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // android-app-lock D2: before the first frame, so nothing of the page shows first.
+        if (AppLock.locks(Prefs(this).appLock, AppLock.secure(this), awayAt, SystemClock.elapsedRealtime())) lock()
+        // android-view-attachments D2: back from the viewer, its copy of the file goes.
+        saver.returned()
+    }
+
+    private fun lock() {
+        if (lockView.visibility == View.VISIBLE) return
+        lockView.visibility = View.VISIBLE
+        lockView.bringToFront()
+        lockBack.isEnabled = true
+        coveredForAccessibility(true)
+    }
+
+    private fun unlock() {
+        lockView.visibility = View.GONE
+        lockBack.isEnabled = false
+        coveredForAccessibility(false)
+    }
+
+    /** Screen readers skip what the cover hides. */
+    private fun coveredForAccessibility(covered: Boolean) {
+        val root = findViewById<ViewGroup>(R.id.root)
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i)
+            if (child !== lockView) child.importantForAccessibility =
+                if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
+    }
+
+    /** The system prompt: a fingerprint or face, or the phone's PIN, pattern or password. */
+    private fun askWhoHolds(done: (Boolean) -> Unit) {
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.biometric_unlock_title))
+            .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+            .build()
+        try {
+            BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = done(true)
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = done(false)
+            }).authenticate(info)
+        } catch (e: RuntimeException) {
+            done(false)
+        }
+    }
+
+    /** A cancelled prompt keeps the cover, whose button asks again. */
+    private fun askToUnlock() {
+        if (unlocking || lockView.visibility != View.VISIBLE) return
+        // The screen lock was removed since: nothing could answer the prompt, so nobody is locked out.
+        if (!AppLock.secure(this)) return unlock()
+        unlocking = true
+        askWhoHolds { ok -> unlocking = false; if (ok) unlock() }
+    }
+
+    override fun confirmAppLock(done: (Boolean) -> Unit) {
+        if (!AppLock.secure(this)) return done(false)
+        askWhoHolds(done)
+    }
+
+    /** android-app-lock D4: with the lock on, Android 13+ shows no picture of the app among the recent apps. */
+    private fun hideFromRecents() {
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!Prefs(this).appLock)
     }
 
     /** Whether the web view existed when the first frame was drawn, for the headless entry's test. */
@@ -274,14 +356,18 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
+        hideFromRecents()
+        askToUnlock()
     }
 
     override fun onStop() {
         frame?.stopped()
+        awayAt = SystemClock.elapsedRealtime()
         super.onStop()
     }
 
     override fun onPause() {
+        hideFromRecents()
         frame?.paused()
         Focus.foreground = false
         bridge?.channel?.takeIf { it.connected }?.event("hidden")
@@ -653,6 +739,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             // sign-in pages out of the back history.
             CookieManager.getInstance().flush()
             if (cameFromSignIn) { cameFromSignIn = false; view.clearHistory() }
+            if (!mainFrameFailed) clientCertAsked = false
             if (!mainFrameFailed && !serveOffline) scheduleShellRefresh()
             // The code and its verifier go only to a page of the server that loaded: a login
             // wall on another origin returned above, and a failed load drops them.
@@ -689,7 +776,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 return
             }
             retryUrl = url
-            showError(getString(R.string.error_offline))
+            showError(getString(if (clientCertAsked) R.string.error_client_cert else R.string.error_offline))
+        }
+
+        // #2715: no client certificate is offered (the system's answer too), but the failed load
+        // that follows says why instead of "offline".
+        override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+            clientCertAsked = true
+            request.cancel()
         }
 
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
@@ -843,13 +937,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The copy's answer to a request of the server while the copy is served, or null for the network. */
     private fun fromCopy(request: WebResourceRequest): WebResourceResponse? {
         if (!serveOffline) return null
-        val store = shell ?: return null
-        val path = request.url.path ?: return null
-        return when (ShellCache.serve(request.method, path, store.paths())) {
-            ShellCache.Serve.PASS -> null
-            ShellCache.Serve.SHELL -> cachedResponse("index.html", document = true)
-            ShellCache.Serve.FILE -> ShellCache.relative(path)?.let { cachedResponse(it, document = false) }
-        }
+        return ShellCopy.answer(shell ?: return null, request)
     }
 
     /**
@@ -888,16 +976,6 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 showError(getString(R.string.error_offline))
             }
         }
-    }
-
-    /** A saved copy of one file. A document (the app shell) also gets the page's content security policy. */
-    private fun cachedResponse(path: String, document: Boolean): WebResourceResponse? {
-        val store = shell ?: return null
-        val bytes = store.read(path) ?: return null
-        val headers = HashMap<String, String>()
-        headers["Cache-Control"] = "no-store"
-        if (document) store.csp()?.replace("\n", " ")?.let { headers["Content-Security-Policy"] = it }
-        return WebResourceResponse(ShellCache.mime(path), ShellCache.charset(path), 200, "OK", headers, ByteArrayInputStream(bytes))
     }
 
     /** After a real page from the server: refresh the phone's copy, once, off the main thread. */
@@ -1121,6 +1199,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     companion object {
+        /** android-app-lock D2: when the app last left the screen, for this process; null until it did. */
+        private var awayAt: Long? = null
         const val ACTION_CHANGE_SERVER = "app.opentodo.CHANGE_SERVER"
         private const val STATE_SSO = "sso_pending"
     }

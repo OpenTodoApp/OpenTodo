@@ -82,6 +82,14 @@
 		</dict>
 		<dict>
 			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>mic</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Voice note</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>voice-note</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
 			<string>server.rack</string>
 			<key>UIApplicationShortcutItemTitle</key>
 			<string>Change server</string>

@@ -467,6 +467,15 @@ var Schema = map[string]map[string]Field{
 		// sees). Written once when the comment is created and never changed; on
 		// any other task it has no effect. Not content; additive.
 		"visibility": {Kind: kString, Default: `""`},
+		// A comment on a passage of a standalone note (OpenSpec change
+		// note-passage-comments, D1): the note, instead of task_id, written once
+		// at creation; anchor is the commented passage as JSON {quote, before,
+		// after} (content), on the thread's first comment only;
+		// resolved_at marks that thread resolved, null while it is open, and
+		// may be written by anyone who can see the comment. Additive.
+		"note_id":     {Kind: kNullableString, Default: `null`},
+		"anchor":      {Kind: kNullableText, Default: `null`, Content: true},
+		"resolved_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// attachment: a file or link on a task or one of its comments (OpenSpec change
 	// attachments, design D1). Metadata only: the bytes live under
@@ -1061,6 +1070,7 @@ var Schema = map[string]map[string]Field{
 		"target_date":           {Kind: kDate, Default: `null`},
 		"parent_id":             {Kind: kNullableString, Default: `null`},
 		"counts_towards_parent": {Kind: kBool, Default: `false`},
+		"weight":                {Kind: kNumber, Default: `1`}, // its share of the parent's progress, like a link's
 		"pinned_to_today":       {Kind: kBool, Default: `false`},
 		"color":                 {Kind: kString, Default: `""`},
 		"icon":                  {Kind: kNullableString, Default: `null`},

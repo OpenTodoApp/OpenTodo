@@ -1,1 +1,0 @@
-- **Deactivating an account ends its connected assistants' access for good.** Before, an assistant connected through OAuth (Claude, ChatGPT, Gemini) could refresh its access again once the account was reactivated.

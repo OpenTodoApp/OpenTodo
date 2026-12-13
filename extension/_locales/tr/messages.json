@@ -19,6 +19,9 @@
     "message": "Ekran görüntüsünü OpenTodo’ya ekle",
     "description": "Context-menu entry that captures a screenshot."
   },
+  "menuClip": {
+    "message": "OpenTodo'da nota kırp"
+  },
   "optionsTitle": {
     "message": "OpenTodo Yakalama ayarları",
     "description": "Options page title."

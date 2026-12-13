@@ -372,8 +372,29 @@ export function describeDeadline(deadline: string | null | undefined, today = lo
   return { label, tone: late ? 'overdue' : days <= 7 ? 'soon' : 'later' }
 }
 
-export function weekday(iso: string): string {
-  return fmt({ weekday: 'long' }).format(dateOf(iso))
+/** The weekday of `iso` by name. Use `short` for a compact label, never a slice of the long name (#2816). */
+export function weekday(iso: string, style: 'long' | 'short' | 'narrow' = 'long'): string {
+  return fmt({ weekday: style }).format(dateOf(iso))
+}
+
+const narrowDistinct = new Map<string, boolean>()
+
+/**
+ * The weekday of `iso` for a narrow column (a week board, a month grid): the
+ * locale's short name, or its narrow one when the short name is long (Arabic)
+ * and the seven narrow names tell the days apart. Never a slice of the long
+ * name, which reads the same for every day in some languages (#2816).
+ */
+export function weekdayLabel(iso: string): string {
+  const short = weekday(iso, 'short')
+  if ([...short.replace(/\.$/, '')].length <= 4) return short
+  const key = dateLocale ?? ''
+  let distinct = narrowDistinct.get(key)
+  if (distinct === undefined) {
+    distinct = new Set([0, 1, 2, 3, 4, 5, 6].map((wd) => weekdayName(wd, 'narrow'))).size === 7
+    narrowDistinct.set(key, distinct)
+  }
+  return distinct ? weekday(iso, 'narrow') : short
 }
 
 export function formatShort(iso: string, p: ResolvedDateTime = current): string {

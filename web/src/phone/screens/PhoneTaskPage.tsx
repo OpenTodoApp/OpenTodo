@@ -4,12 +4,13 @@
 // editors are the present ones, which open as bottom sheets on a phone; only the
 // date has a sheet of its own. Nothing here writes: every edit goes through the
 // editor or the hook that the desktop page uses.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { t } from '../../lib/i18n'
 import { isSample } from '../../lib/sampleTasks'
 import { roleOf } from '../../lib/sharing'
+import { useTaskBarArrows } from '../../lib/taskBarArrows'
 import type { Task } from '../../lib/types'
-import { Icon, setPageBar } from '../../ui'
+import { Icon, IconButton, setPageBar } from '../../ui'
 import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
@@ -26,7 +27,7 @@ import { Subtasks } from '../../app/task-detail/Subtasks'
 import { TaskActionsMenu } from '../../app/task-detail/TaskActionsMenu'
 import { ReadOnlyNote, TaskRelations } from '../../app/task-detail/TaskHead'
 import { TaskNotes } from '../../app/task-detail/TaskNotes'
-import { TaskPageDialog } from '../../app/task-detail/TaskPageDialog'
+import { lazy } from '../../lib/lazy'
 import type { TaskPageViewProps } from '../../app/task-detail/taskPageProps'
 import { type TaskDetailModel, useTaskDetail } from '../../app/task-detail/useTaskDetail'
 import { type Fact, useTaskFacts } from '../../app/task-detail/useTaskFacts'
@@ -35,6 +36,9 @@ import { leaveScreen } from '../transition'
 import { FACT_ROW, type FactModel } from '../components/FactRow'
 import { PhoneTaskView } from './PhoneTaskView'
 import { TaskDateSheet } from './TaskDateSheet'
+
+// Publishing a task page is rare: its dialog is not on the first load.
+const TaskPageDialog = lazy(() => import('../../app/task-detail/TaskPageDialog').then((m) => ({ default: m.TaskPageDialog })))
 
 export function PhoneTaskPage({ taskId, userId, readOnly: viewer, projects, labelMap, nav, onOpen }: TaskPageViewProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -93,6 +97,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
 }) {
   const f = useTaskFacts(props)
   const [dating, setDating] = useState(false)
+  const [arrows, setArrows] = useTaskBarArrows()
   // The pinned end of the page: the comment composer renders here while Comments is shown.
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
 
@@ -150,13 +155,17 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
           </div>
         )}
         menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen}
-          step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep } : undefined} />}
+          step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep, arrows, onArrows: setArrows } : undefined} />}
+        steps={position && arrows ? <>
+          <IconButton icon="arrow-up" size="sm" label={t('Previous task')} disabled={!nav.hasPrev} onClick={() => nav.onStep(-1)} className="touch-target" data-task-prev />
+          <IconButton icon="arrow-down" size="sm" label={t('Next task')} disabled={!nav.hasNext} onClick={() => nav.onStep(1)} className="touch-target" data-task-next />
+        </> : undefined}
         onBack={onBack} onToggle={() => m.toggle(task)} onFact={openFact} />
       {!readOnly && f.pe.open && (
         <PartEditor id={f.pe.open} props={props} m={f.m} anchor={f.pe.anchor} segment={f.pe.segment} onSegment={f.pe.setSegment} onClose={f.pe.close} />
       )}
       {dating && <TaskDateSheet task={task} onClose={() => setDating(false)} />}
-      {m.pageDialog && <TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} />}
+      {m.pageDialog && <Suspense fallback={null}><TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} /></Suspense>}
     </>
   )
 }

@@ -1,1 +1,0 @@
-- **The iPhone app stays open when a reload can't reach the server.** A pull to refresh, or a task opened from a reminder or a widget, while the server is off no longer waits a minute and then covers the working app with "No connection to your server."; the app stays on its page with your local data and syncs once the server answers.

@@ -15,6 +15,8 @@
 // first under Pinned, the others under Recent (D4); typed text offers New note
 // "<text>" as the first row, under the cursor when no note matches (D3); Source
 // gains Unlinked, read from the note-links index (D5); `p` pins the focused note.
+import { canRecord } from '../../lib/voice/support'
+import { openVoiceNote } from './voiceNote'
 import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { lazy } from '../../lib/lazy'
 import { encryptionSnapshot, onEncryptionChange } from '../../lib/e2ee'
@@ -371,6 +373,9 @@ function NotesStreamEntry({ entry, openId, pinned, editable, projectById, labelB
     menu={<NoteRowMenu entry={entry} pinned={pinned} editable={editable} onPin={onPin} />} />
 }
 
+/** `r` on the Notes page (voice-notes-capture D2), where the browser can record. */
+const recordVoiceNote = () => { if (canRecord()) openVoiceNote() }
+
 export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const route = useRoute()
   const desktopWide = useMediaQuery(DESKTOP_HEADER_QUERY)
@@ -503,7 +508,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   useShortcutScope('view', {
     // In the Stream, New note is the composer (notes-stream D2).
     'notes.new': () => (streamMode ? composer.current?.focus() : newNote()),
-    'notes.from-template': fromTemplate.open,
+    'notes.from-template': fromTemplate.open, 'notes.record': recordVoiceNote,
     'notes.search': openSearch,
     'notes.view-mode': () => switchMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]),
   }, { view: 'notes', enabled: !phonePage })

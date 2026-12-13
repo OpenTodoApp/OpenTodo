@@ -19,6 +19,9 @@
     "message": "把截图添加到 OpenTodo",
     "description": "Context-menu entry that captures a screenshot."
   },
+  "menuClip": {
+    "message": "剪藏到 OpenTodo 笔记"
+  },
   "optionsTitle": {
     "message": "OpenTodo Capture 设置",
     "description": "Options page title."

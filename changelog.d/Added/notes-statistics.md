@@ -1,1 +1,0 @@
-- **Statistics** gains **A year of notes**, a heatmap of the notes you wrote per day over the last 53 weeks, under the year of done tasks. No streaks, no scores; computed on your device.

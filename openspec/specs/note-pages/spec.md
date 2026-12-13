@@ -48,11 +48,15 @@ The publisher, and the owner and admins of a shared project, SHALL read a note's
 - **THEN** the response is 401 `unauthorized`
 
 ### Requirement: What a note page shows
-`GET /api/v1/pages/{secret}` SHALL need no authentication and no cookie, and for a note page SHALL answer `kind: "note"` with the note's title, its Markdown text, the time its text last changed, its live attachments (images on the inline allow-list served inline and every other file as a download through `GET /api/v1/pages/{secret}/files/{fileId}`) and the server time. Links to notes, tasks and projects in the text SHALL be served as their text with the target removed. It SHALL serve no labels, project, author email, account ids, Linked references or other item. It reads the server's materialised state, so a guest sees the note as last synced.
+`GET /api/v1/pages/{secret}` SHALL need no authentication and no cookie, and for a note page SHALL answer `kind: "note"` with the note's title, its Markdown text, the time its text last changed, its live attachments (images on the inline allow-list and audio recordings served inline, marked `image` or `audio`, and every other file as a download through `GET /api/v1/pages/{secret}/files/{fileId}`; `?download=1` always downloads) and the server time. Links to notes, tasks and projects in the text SHALL be served as their text with the target removed. It SHALL serve no labels, project, author email, account ids, Linked references or other item. It reads the server's materialised state, so a guest sees the note as last synced.
 
 #### Scenario: Live page
 - **WHEN** a guest requests the route for an unencrypted note with an embedded photo
 - **THEN** the response is 200 with `kind: "note"`, the title, the text, the photo listed, `serverTime`, and no `Set-Cookie` header
+
+#### Scenario: Voice note
+- **WHEN** a guest requests the route for a note with an embedded recording of type `audio/webm`
+- **THEN** the recording is listed with `audio: true` and its file route answers it inline as `audio/webm`
 
 #### Scenario: Link to another note
 - **WHEN** the note's text holds `[Door code](?note=<id>)`
@@ -67,7 +71,7 @@ The publisher, and the owner and admins of a shared project, SHALL read a note's
 - **THEN** the response is 404 `page_invalid` with the same shape as for task pages
 
 ### Requirement: The note page
-Opening `/n/<secret>` SHALL show, without sign-in, a page built for reading: the title as the heading, when it last changed in plain words, the text formatted with its checklists shown but not tickable, the images in place and the files as downloads, and a notice that anyone with the link can read it. It SHALL keep no local copy, refresh every 60 seconds while visible, say when the server cannot be reached or the page is no longer available, and be usable at 360 px without horizontal scrolling, entirely by keyboard, announced to screen readers, in light and dark following the system and in the guest's browser language among the app's languages. Its responses SHALL carry the headers of `task-pages` "Task pages are private and not indexed" and SHALL load nothing from another host.
+Opening `/n/<secret>` SHALL show, without sign-in, a page built for reading: the title as the heading, when it last changed in plain words, the text formatted with its checklists shown but not tickable, the images in place, embedded recordings as players that load only when played, and the files as downloads, and a notice that anyone with the link can read it. It SHALL keep no local copy, refresh every 60 seconds while visible, say when the server cannot be reached or the page is no longer available, and be usable at 360 px without horizontal scrolling, entirely by keyboard, announced to screen readers, in light and dark following the system and in the guest's browser language among the app's languages. Its responses SHALL carry the headers of `task-pages` "Task pages are private and not indexed" and SHALL load nothing from another host.
 
 #### Scenario: Phone
 - **WHEN** a guest opens a note page with a wide photo on a 360 px phone
@@ -133,3 +137,14 @@ Every request to a note page SHALL re-check it: it SHALL answer 404 `page_invali
 #### Scenario: Moved into a shared project
 - **WHEN** the author moves a published personal note into a project shared with others
 - **THEN** the old link answers 404 `page_invalid` and the copy in the shared project has no page
+
+### Requirement: Passage comments on a note page
+Publishing a note page SHALL offer to show the note's passage comments, off by default and not offered for an end-to-end encrypted note. When chosen, the live page SHALL show each open thread: the commented passage, then each comment in order with the member's display name and time. Resolved threads and deleted comments SHALL NOT show, readers SHALL NOT be able to reply, and a page published without the choice SHALL show no comments. The note page status SHALL say whether the page shows comments.
+
+#### Scenario: Comments chosen
+- **WHEN** the publisher turns on Show comments and publishes a note with an open thread and a resolved one
+- **THEN** a guest sees the open thread's passage and its comments with names, and nothing of the resolved one
+
+#### Scenario: Not chosen
+- **WHEN** a note with open threads is published without Show comments
+- **THEN** the page shows the note without any comment

@@ -1,1 +1,0 @@
-- **Attachments open in the browser only when their type is one plain media type.** A shared project's member could give a file a type that made the browser show it as a web page on the server's address. Such files now download, and new attachments with such a type are refused.

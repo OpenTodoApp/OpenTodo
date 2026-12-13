@@ -15,6 +15,10 @@
    { "file": "web/src/app/task-list/todayGroupDrop.ts", "item": "today-reparent-context" },
    { "file": "web/src/app/task-list/todayGroupDrop.ts", "item": "today-promote-context" }
   ] },
+  { "id": "voice-wave", "what": "A recording's waveform in a note (voice-notes D3): drag along it to seek.", "alternatives": [
+   { "file": "web/src/app/VoicePlayer.tsx", "contains": "onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); atPointer(e) }}" },
+   { "file": "web/src/app/VoicePlayer.tsx", "contains": "onKeyDown={onKey}" }
+  ] },
   { "id": "compact-row", "what": "A task in the Plan, the month and the calendar's lanes: drag to another day or time.", "alternatives": [
    { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" },
    { "file": "web/src/app/bulk/BulkActions.tsx", "item": "pick-date" }

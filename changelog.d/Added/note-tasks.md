@@ -1,1 +1,0 @@
-- **Make task** on a note makes a task and keeps the note: the task takes the note's title, project and labels, and its chip opens the note again. Under an open note, **Tasks from this note** lists them, and the Stream counts each note's open tasks. Press `t` on a focused note, or use its menu.

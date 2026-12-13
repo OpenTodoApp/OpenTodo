@@ -176,6 +176,8 @@ function PickerStep({ picker, onBack, onDone, onConfirm }: { picker: PickerSpec<
         <span className="text-meta font-semibold text-muted">{title}</span>
       </div>
       <ComboboxPanel {...cfg} label={title} placeholder={placeholder} emptyText={emptyText} renderLeading={renderLeading}
+        // Creating from the query ("Create “Shopping”") is a pick too: it closes the menu.
+        onCreate={cfg.onCreate && (async (query: string) => { await cfg.onCreate?.(query); onDone() })}
         onPick={async (item) => {
           const next = await onPick(item)
           // A multiple picker (bulk labels) stays open for more picks.

@@ -52,7 +52,7 @@ func run(in, out string) error {
 		if err != nil {
 			return err
 		}
-		return os.WriteFile(out, b, 0o644)
+		return os.WriteFile(out, b, 0o600)
 	case bytes.HasPrefix(data, []byte("SQLite format 3\x00")):
 		return s.sqlite(in, out)
 	case isJSON(data):
@@ -60,13 +60,13 @@ func run(in, out string) error {
 		if err != nil {
 			return err
 		}
-		return os.WriteFile(out, b, 0o644)
+		return os.WriteFile(out, b, 0o600)
 	default:
 		b, err := s.csvFile(data)
 		if err != nil {
 			return err
 		}
-		return os.WriteFile(out, b, 0o644)
+		return os.WriteFile(out, b, 0o600)
 	}
 }
 
@@ -440,7 +440,7 @@ func (s *scrubber) sqlite(in, out string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(out, src, 0o644); err != nil {
+	if err := os.WriteFile(out, src, 0o600); err != nil {
 		return err
 	}
 	db, err := sql.Open("sqlite", out)

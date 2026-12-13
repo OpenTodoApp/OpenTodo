@@ -137,7 +137,7 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
       {error && <ErrorText>{t('Not a rule I understand: {error}. The previous rule is kept.', { error })}</ErrorText>}
       {preview.length > 0 && (
         <p className="text-meta text-muted" data-recurrence-preview>
-          {t('Next: {join}', { join: preview.map((d) => `${weekday(d).slice(0, 3)} ${formatShort(d)}`).join(' · ') })}
+          {t('Next: {join}', { join: preview.map((d) => `${weekday(d, 'short')} ${formatShort(d)}`).join(' · ') })}
         </p>
       )}
       {parsed?.ok && preview.length === 0 && <p className="text-meta text-muted">{t('No further occurrences: the next completion ends the series.')}</p>}

@@ -5,7 +5,7 @@
 import { Button, DESKTOP_HEADER_QUERY, useMediaQuery, useWide } from '../ui'
 import { requestQuickAddSheet } from './QuickAddSheet'
 import type { ReactNode } from 'react'
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { lazy } from '../lib/lazy'
 import type { Label, Project, Section, Task } from '../lib/types'
 import { AddSection, SectionHeader, SectionMark, SectionQuickAdd } from './Sections'
@@ -13,6 +13,7 @@ import { t } from '../lib/i18n'
 import { resettable } from '../lib/moduleState'
 import { isGhost } from './motion'
 import { requestStatusName, type RequestStatus } from '../lib/requests'
+import { panBoard } from './boardPan'
 
 export interface BoardColumn {
   /** Section id, or '' for "No section". */
@@ -25,7 +26,12 @@ export interface BoardColumn {
   completed?: boolean
   /** A desk board's request status column (desk-forms D2): a drop sets the status; '' holds the other tasks. */
   status?: RequestStatus | ''
+  /** A shared board's column of one member (board-by-assignee): a drop assigns; id '' holds the unassigned tasks and a drop there unassigns. */
+  assignee?: { id: string; name: string }
 }
+
+/** A column of a status or an assignee rather than a section: no quick add, no fold, no section to move. */
+const byField = (col: BoardColumn) => col.status !== undefined || col.assignee !== undefined
 
 /** The drop target key of a section ('' = "No section"); shared with the list headings. */
 export const sectionTarget = (key: string) => `section:${key}`
@@ -83,7 +89,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   onFold?: (key: string, folded: boolean) => void
 }) {
   const sections = columns.filter((c) => c.section)
-  const nameOf = (col: BoardColumn) => (col.status !== undefined ? (col.status ? requestStatusName(col.status) : t('Not a request')) : col.completed ? t('Completed') : col.section ? col.section.name || t('Untitled section') : t('No section'))
+  const nameOf = (col: BoardColumn) => (col.assignee ? col.assignee.name || t('Unassigned') : col.status !== undefined ? (col.status ? requestStatusName(col.status) : t('Not a request')) : col.completed ? t('Completed') : col.section ? col.section.name || t('Untitled section') : t('No section'))
   // The pager and the page bar know only unfolded columns (D9).
   const open = columns.filter((c) => !c.folded)
   const names = open.map(nameOf)
@@ -96,6 +102,8 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   }
   const wide = useWide()
   const scroller = useRef<HTMLDivElement>(null)
+  // A mouse drags the background to pan (board-drag-pan D1).
+  const boardRef = useCallback((el: HTMLDivElement | null) => { scroller.current = el; return panBoard(el) }, [])
   const [current, setCurrent] = useState(0)
   const announcement = useSyncExternalStore(subscribeNote, () => boardNote, () => '')
   useEffect(() => () => announceOnBoard(''), [])
@@ -144,7 +152,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
     {/* Columns stretch to the board's height, so every band runs to the bottom (precision-boards-timeline D1).
         A held card scrolls the row at its sides and a column's cards at their top and bottom (phone-board D1).
         Every snap point stops a flick (snap-always, also on the strip and "Add a section" in index.css): a quick one passed a column. */}
-    <div ref={scroller} onScroll={wide ? undefined : onScroll} onPointerDown={touched} onWheel={touched} data-edge-scroll="x" className="-mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-scroll-x>
+    <div ref={boardRef} onScroll={wide ? undefined : onScroll} onPointerDown={touched} onWheel={touched} data-edge-scroll="x" className="-mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-scroll-x>
       {columns.map((col) => {
         const idx = sections.findIndex((c) => c.key === col.key)
         const name = nameOf(col)
@@ -154,8 +162,8 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
         return (
           <section
             key={col.key || 'none'}
-            data-drop-target={col.status !== undefined ? undefined : sectionTarget(col.key)}
-            data-task-drop={col.status ? col.key : undefined}
+            data-drop-target={byField(col) ? undefined : sectionTarget(col.key)}
+            data-task-drop={col.status || col.assignee ? col.key : undefined}
             data-column={col.key}
             aria-label={col.completed ? t('{name}, {n, plural, one {# completed task} other {# completed tasks}}', { name, n: open }) : t('{name}, {n, plural, one {# open task} other {# open tasks}}', { name, n: open })}
             data-column-completed={col.completed || undefined}
@@ -163,14 +171,14 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
           >
             <SectionHeader
               section={col.section}
-              name={col.completed || col.status !== undefined ? name : undefined}
+              name={col.completed || byField(col) ? name : undefined}
               count={open}
               layout="board"
               editable={editable}
               first={idx <= 0}
               last={idx === sections.length - 1}
-              onAdd={col.completed || col.status !== undefined ? undefined : (e) => addTo(col, e.currentTarget)}
-              onFold={onFold && col.status === undefined ? () => onFold(col.key, true) : undefined}
+              onAdd={col.completed || byField(col) ? undefined : (e) => addTo(col, e.currentTarget)}
+              onFold={onFold && !byField(col) ? () => onFold(col.key, true) : undefined}
             />
             {/* Cards lift on hover and focus; the dragged one fades while its placeholder shows where it lands. */}
             <ul className="ui-cards--lift min-h-0 space-y-1.5 overflow-y-auto px-0.5 pb-1" data-edge-scroll="y">
@@ -178,7 +186,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
               {placeholder?.key === col.key && <li aria-hidden data-drop-placeholder className="ui-drop-placeholder" style={{ height: placeholder.height }} />}
             </ul>
             {/* "Add a task" ends every column's cards (D2); the header's plus opens the same field. */}
-            {editable && !col.completed && col.status === undefined && addingTo !== col.key && (
+            {editable && !col.completed && !byField(col) && addingTo !== col.key && (
               <Button variant="ghost" size="sm" icon="plus" className="w-full justify-start text-muted" data-column-add={col.key} onClick={(e) => addTo(col, e.currentTarget)}>
                 {t('Add a task')}
               </Button>
@@ -189,7 +197,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
           </section>
         )
       })}
-      {editable && !columns.some((c) => c.status !== undefined) && <AddSection projectId={project.id} layout="board" />}
+      {editable && !columns.some(byField) && <AddSection projectId={project.id} layout="board" />}
     </div>
     </>
   )

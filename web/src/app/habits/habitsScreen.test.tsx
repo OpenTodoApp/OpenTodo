@@ -183,6 +183,27 @@ describe('the Today strip', () => {
     expect(stripGrid(358, 16, 4)).toEqual({ cols: 4, shown: 4, stacked: true })
   })
 
+  it('"+N" counts the folded habits still to do, and goes once they are all kept (today-habits-left)', async () => {
+    const ids: string[] = []
+    for (const title of ['A', 'B', 'C', 'D', 'E']) ids.push(await habit(title, 'every day', '2026-11-11'))
+    // A 358 px phone list: three stacked cards, D and E folded.
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(358)
+    try {
+      const r = await render(<TaskListView route={{ view: 'today' }} />)
+      const more = () => document.querySelector<HTMLElement>('[data-strip-more]')
+      await waitFor(() => more()?.textContent === '+2', '+2')
+      await completeTask(ids[3], { today: '2026-11-11' })
+      await waitFor(() => more()?.textContent === '+1', '+1')
+      expect(more()!.getAttribute('aria-label')).toBe('1 more habit')
+      await completeTask(ids[4], { today: '2026-11-11' })
+      await waitFor(() => more() === null, 'no "+N"')
+      expect(document.querySelectorAll('[data-strip-chip]')).toHaveLength(3)
+      await r.unmount()
+    } finally {
+      width.mockRestore()
+    }
+  })
+
   it('A card shows the measure and keeps the mark of the day: tinted when kept, an amount filled by its share (today-habits-cards D1)', async () => {
     const read = await habit('Read', 'every day', '2026-11-08')
     for (const d of ['08', '09', '10', '11']) await completeTask(read, { today: `2026-11-${d}` })
@@ -205,7 +226,7 @@ describe('the Today strip', () => {
     expect(card(water).hasAttribute('data-kept-card')).toBe(false)
     await click(add)
     await waitFor(() => card(water).querySelector('[data-strip-measure]')?.textContent === '1 of 8 glasses', 'one glass of eight')
-    expect(card(water).querySelector<HTMLElement>('[data-ring="partial"]')!.style.backgroundImage).toContain('45deg')
+    expect(card(water).querySelector<HTMLElement>('[data-ring="partial"]')!.style.getPropertyValue('--share')).toBe('45deg')
     await r.unmount()
   })
 })

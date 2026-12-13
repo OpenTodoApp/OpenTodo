@@ -1,1 +1,0 @@
-- **Resurface** brings a few older notes back each day, one at a time: keep each (it comes back after 3, 7, 30, then 90 days), make a task of it or shelve it. Open it from the Notes sidebar or with `g b`; the weekly review gains a **Notes** step, and **Settings → General → Notes** sets how many notes a day (or Off).

@@ -1,1 +1,0 @@
-- **The iPhone app's App Store submission no longer stops on a release note with angle brackets.** Apple refused What's New for 1.18.0 because `/f/<token>` read as markup; the TestFlight build was not affected.

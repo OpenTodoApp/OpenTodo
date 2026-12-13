@@ -59,6 +59,8 @@ import { assistantStatus, openAssistantWith } from '../../lib/assistantStatus'
 import { connectedNow } from '../../lib/noteLinks'
 import { openConnections } from '../signals'
 import { openNoteComposer } from '../notes/noteComposer'
+import { openVoiceNote } from '../notes/voiceNote'
+import { canRecord } from '../../lib/voice/support'
 import { noteAssistantCommands } from '../notes/noteAssistant'
 import type { FeatureId } from '../../lib/features'
 import { ROUTE_FEATURES } from '../screens'
@@ -169,7 +171,7 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
  * here and not on a gated route is always offered.
  */
 export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
-  'go:daily-note': 'notes', 'new:note': 'notes',
+  'go:daily-note': 'notes', 'new:note': 'notes', 'new:voice-note': 'notes',
   'new:frame': 'calendar', 'new:slot': 'calendar', 'replan:day': 'calendar',
   'go:habits': 'habits', 'habit:new': 'habits',
   'task:focus': 'focus',
@@ -181,6 +183,7 @@ export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
 function noteCommands(ctx: PaletteContext): Command[] {
   return [
     { id: 'new:note', label: t('New note'), icon: 'notebook-pen', keywords: 'note create add write memo', run: () => openNoteComposer() },
+    ...(canRecord() ? [{ id: 'new:voice-note', label: t('New voice note'), icon: 'mic' as const, keywords: 'voice record audio memo speak', run: () => openVoiceNote() }] : []),
     ...(ctx.dailyNotes ? [
       { id: 'go:daily-note', label: t('Open today\'s note'), icon: 'notebook-pen' as const, shortcut: keysOf('go.dailyNote'), keywords: 'daily note journal today diary', run: () => navigate({ view: 'notes', day: logicalToday() }) },
     ] : []),

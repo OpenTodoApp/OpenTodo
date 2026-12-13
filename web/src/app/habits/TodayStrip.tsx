@@ -6,7 +6,9 @@
 // rest of the card opens the habit. A wide list shows the mark beside the title and
 // its measure, each card as wide as it needs up to 16 rem, flowing onto more rows
 // (#2682); a narrow one stacks the mark over the title on one row of an even grid,
-// what does not fit folded into a "+N" link that opens Habits. No heading, count or fold. On the first load: no thread, no menu, no form.
+// what does not fit folded into a "+N" link that opens Habits, N the folded habits
+// still to do (today-habits-left), none once they are all kept. No heading, count or
+// fold. On the first load: no thread, no menu, no form.
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
@@ -101,7 +103,8 @@ export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[];
   // Before the first measure (and in tests without layout) every card is drawn, wide.
   const grid = size.width > 0 ? stripGrid(size.width, size.rem, cards.length) : null
   const shown = grid ? cards.slice(0, grid.shown) : cards
-  const more = cards.length - shown.length
+  // "+N" counts the folded habits still to do; once they are all kept it goes (today-habits-left).
+  const more = cards.slice(shown.length).filter((c) => !c.kept).length
   const stacked = grid?.stacked ?? false
   // Titles line up: while any shown card has a measure, every wide card's text is at least
   // a title and a measure tall, so a title on two lines fills that space instead of adding a row.

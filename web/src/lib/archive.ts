@@ -110,6 +110,9 @@ export interface ArchivedProject {
   canRestore: boolean
 }
 
+/** The Archived tab's order: by name, then id. */
+export const byArchivedOrder = (a: Project, b: Project): number => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
+
 /** Archived, non-deleted projects sorted by name, with what the list shows for each. */
 export function archivedProjects(
   projects: Iterable<Project>, tasks: Iterable<Task>, memberships: Map<string, Membership> = new Map(),
@@ -123,7 +126,7 @@ export function archivedProjects(
   }
   return all
     .filter((p) => p.archived && !p.deleted_at)
-    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .sort(byArchivedOrder)
     .map((p) => {
       const parent = p.parent_id ? byId.get(p.parent_id) : undefined
       return {

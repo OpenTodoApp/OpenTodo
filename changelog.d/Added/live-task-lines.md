@@ -1,1 +1,0 @@
-- **Task lines in notes**: a line that links to a task (as **Make tasks** leaves it) shows the task's circle. Tick it in the note to complete the task; completing the task anywhere else ticks the line.

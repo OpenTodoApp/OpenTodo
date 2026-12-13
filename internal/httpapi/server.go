@@ -67,6 +67,10 @@ type Server struct {
 	blobs *blobs.Store
 	// attachmentLimiter caps uploads per account (120/hour, attachments D5).
 	attachmentLimiter *rateLimiter
+	// presence is who has which note open (notes-presence), in memory only; its
+	// limiter caps updates per account (600/minute: a caret moving for a minute).
+	presence        presenceRooms
+	presenceLimiter *rateLimiter
 	// uploadsMu makes one account's upload room checks take turns, so of two
 	// parallel uploads into one free slot exactly one gets it. The bytes they
 	// hold live in the sync service's ledger (opsync.QuotaHolds), which a
@@ -367,9 +371,11 @@ func (s *Server) wireServices() {
 	if s.set.DavPush != nil {
 		s.set.DavPush.Changes = s.dav.PushChanges
 	}
-	s.speech = &speech.Routes{STT: s.stt, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo, Allow: s.limit("speech", 30, time.Minute).allow}
+	s.speech = &speech.Routes{STT: s.stt, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo, Allow: s.limit("speech", 30, time.Minute).allow,
+		Own: s.ownTranscriber, TranscribeOwn: s.transcribeOwn}
 	s.mapRoutes = &maproutes.Routes{Maps: s.maps, Settings: s.settings, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo,
 		Allow: s.limit("maps.search", maproutes.SearchesPerMinute, time.Minute).allow}
+	s.presenceLimiter = s.limit("presence", 600, time.Minute)
 	if s.attachmentLimiter == nil {
 		s.attachmentLimiter = s.limit("attachment.upload", 120, time.Hour)
 	}

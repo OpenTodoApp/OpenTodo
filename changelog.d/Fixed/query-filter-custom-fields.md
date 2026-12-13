@@ -1,1 +1,0 @@
-- **A project's, Upcoming's and the Calendar's filter find tasks by custom field.** A query such as `paid = true` or `client = Acme` listed nothing there; it worked only on the Filters page ([#2629](https://github.com/OpenTodoApp/OpenTodo/issues/2629)).

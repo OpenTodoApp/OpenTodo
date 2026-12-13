@@ -2179,6 +2179,10 @@
       "409",
       "listed"
     ],
+    "own_key_missing": [
+      "409",
+      "listed"
+    ],
     "owner_must_transfer": [
       "409",
       "listed"
@@ -2420,6 +2424,7 @@
         "url": "nullable_text"
       },
       "comments": {
+        "anchor": "nullable_text",
         "author_id": "id",
         "body": "string",
         "created_at": "number",
@@ -2428,8 +2433,10 @@
         "guest_name": "nullable_text",
         "id": "string",
         "mentions": "string_list",
+        "note_id": "nullable_string",
         "page_id": "nullable_string",
         "parent_id": "nullable_string",
+        "resolved_at": "nullable_number",
         "task_id": "id",
         "visibility": "string"
       },
@@ -2497,7 +2504,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       },
       "labels": {
         "color": "string",
@@ -3688,6 +3696,7 @@
       "url": "nullable_text"
     },
     "comment": {
+      "anchor": "nullable_text",
       "author_id": "id",
       "body": "string",
       "created_at": "number",
@@ -3695,8 +3704,10 @@
       "edited_at": "nullable_number",
       "guest_name": "nullable_text",
       "mentions": "string_list",
+      "note_id": "nullable_string",
       "page_id": "nullable_string",
       "parent_id": "nullable_string",
+      "resolved_at": "nullable_number",
       "task_id": "id",
       "visibility": "string"
     },
@@ -3755,7 +3766,8 @@
       "position": "number",
       "start_date": "date",
       "target_date": "date",
-      "title": "objective_title"
+      "title": "objective_title",
+      "weight": "number"
     },
     "goal_link": {
       "created_at": "number",
@@ -4280,6 +4292,19 @@
     },
     "DELETE /api/v1/notes/{id}/page": {
       "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/notes/{id}/purge": {
       "policy": "signed-in",
@@ -5397,7 +5422,8 @@
         "goals[].position": "number",
         "goals[].start_date": "date",
         "goals[].target_date": "date",
-        "goals[].title": "objective_title"
+        "goals[].title": "objective_title",
+        "goals[].weight": "number"
       }
     },
     "GET /api/v1/goals/{id}": {
@@ -5421,7 +5447,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "GET /api/v1/habits": {
@@ -6333,6 +6360,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "lastOpenedAt": "number|null",
         "noteId": "string",
@@ -7476,6 +7504,7 @@
         "pages[].encrypted": "boolean",
         "pages[].expiresAt": "number|null",
         "pages[].id": "string",
+        "pages[].includeComments": "boolean",
         "pages[].includeMap": "boolean",
         "pages[].kind": "string",
         "pages[].label": "string|null",
@@ -7925,6 +7954,16 @@
         "subtasks": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "GET /api/v1/views/{id}/tasks": {
+      "policy": "signed-in",
+      "response": {
+        "tasks": "array",
+        "warnings": "array"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/webhooks": {
       "policy": "signed-in",
@@ -8476,7 +8515,8 @@
         "position": "number?",
         "start_date": "date?",
         "target_date": "date?",
-        "title": "objective_title?"
+        "title": "objective_title?",
+        "weight": "number?"
       },
       "response": {
         "color": "string",
@@ -8497,7 +8537,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "PATCH /api/v1/issues/connections/{id}": {
@@ -10118,7 +10159,8 @@
         "position": "number?",
         "start_date": "date?",
         "target_date": "date?",
-        "title": "objective_title?"
+        "title": "objective_title?",
+        "weight": "number?"
       },
       "response": {
         "color": "string",
@@ -10139,7 +10181,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "POST /api/v1/habits/{id}/log": {
@@ -11117,6 +11160,7 @@
       "policy": "signed-in.full-tokens.recent",
       "request": {
         "expiresInDays": "number|null?",
+        "includeComments": "boolean|null?",
         "label": "string|null?",
         "snapshot": "string",
         "wrappedKey": "string"
@@ -11125,6 +11169,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "link": "string",
         "noteId": "string",
@@ -13031,6 +13076,12 @@
         "200"
       ]
     },
+    "PUT /api/v1/daily-notes/{day}": {
+      "policy": "signed-in",
+      "statuses": [
+        "200"
+      ]
+    },
     "PUT /api/v1/encryption/keys": {
       "policy": "signed-in.credential",
       "request": {
@@ -13149,6 +13200,24 @@
       },
       "response": {
         "ok": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "request": {
+        "client": "string",
+        "device": "string",
+        "state": "object"
+      },
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
       },
       "statuses": [
         "200"

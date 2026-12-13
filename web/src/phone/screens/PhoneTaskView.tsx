@@ -39,6 +39,8 @@ export interface PhoneTaskViewProps {
   /** Subtasks, custom fields, attachments and the conversation, drawn by the screen. */
   rest?: ReactNode
   menu?: ReactNode
+  /** Previous and next task in the bar, before the menu, while this device keeps them there (phone-task-bar-arrows D1). */
+  steps?: ReactNode
   onBack: () => void
   onToggle: () => void
   onFact: (id: string) => void
@@ -55,7 +57,7 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
   return (
     // The conversation's tab bar pins just under the bar: it reads the bar's height here, as on the desktop page.
     <div data-phone-screen="task" className="min-h-full bg-canvas [--panel-header-h:calc(3rem+max(0.25rem,var(--safe-top)))]">
-      {/* Back and the menu, nothing else (phone-calm D2): the next and previous task are in the menu. */}
+      {/* Back and the menu (phone-calm D2): the next and previous task are in the menu, or beside it when this device asks (phone-task-bar-arrows D1). */}
       <PhoneHeader shown title=""
         lead={(
           <button type="button" onClick={p.onBack} aria-label={p.backLabel ? undefined : t('Back to the list')} data-page-back
@@ -63,7 +65,7 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
             <Icon name="chevron-left" size="md" /><span className="max-w-[8rem] truncate">{p.backLabel}</span>
           </button>
         )}
-        trailing={p.menu} />
+        trailing={<>{p.steps}{p.menu}</>} />
 
       <div className="flex flex-col gap-5 px-4 pb-8 pt-3">
         {p.notice}

@@ -10,6 +10,7 @@ import { parseRgba, toHex } from '../../ui/tokens/resolve'
 import { composite } from '../colourMath'
 import { deriveTheme, radiusScale, type ResolvedTheme } from './derive'
 import { checkTheme } from './check'
+import type { Pair } from '../../ui/tokens/pairs'
 import { modeTokens } from './generate'
 import { CSS_TOKENS } from './tokens'
 import type { ThemeDocument, ThemeKind } from './format'
@@ -75,6 +76,16 @@ describe('derivation from seeds', () => {
     expect(deriveTheme({ ...base, type: { family: 'inter', list: 13 } })).not.toHaveProperty('font')
     expect(deriveTheme({ ...base, titleWeight: 600 })).toMatchObject({ titleWeight: 600 })
     expect(deriveTheme({ ...base, titleWeight: 400 })).not.toHaveProperty('titleWeight')
+    expect(deriveTheme({ ...base, groupTint: 30 })).toMatchObject({ groupTint: 30 })
+    expect(deriveTheme(base)).not.toHaveProperty('groupTint')
+  })
+
+  it("measures a section header on the theme's group tint (theme-group-tint)", () => {
+    const base = sweepDocument(SWEEP[1])
+    const onTint: Pair[] = [{ fg: 'text', bg: 'hue-red-tint', min: 21, kind: 'text' }]
+    const ratio = (t: ResolvedTheme) => checkTheme(t, onTint)[0].ratio
+    // More of the colour in the header: the text stands out less against it.
+    expect(ratio(deriveTheme({ ...base, groupTint: 50 }))).toBeLessThan(ratio(deriveTheme(base)))
   })
 
   it('the sweep exercises the searches: pale accents and middle-band tones move', () => {

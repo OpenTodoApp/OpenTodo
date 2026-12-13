@@ -27,7 +27,7 @@ The command palette (`Ctrl+K`, `⌘K` on a Mac) finds notes too, in a **Notes** 
 
 While you type, the first row reads **New note "…"** with your text. When no note matches, it is already chosen: press <kbd>Enter</kbd> and the note is created with that title and opens with the caret in its text, so you can go on writing. When notes match, <kbd>Enter</kbd> opens the best match; press <kbd>↑</kbd> first to create the note instead. The new note goes into the project of an `in:` chip and gets the labels of the `@` chips. **Undo** removes it.
 
-From any other screen, **New note** in the command palette opens a note field on top: type, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to save, or <kbd>Esc</kbd> to close and keep the draft.
+From any other screen, **New note** in the command palette opens the [Stream](notes-stream.md)'s note field on top: type, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to save, or <kbd>Esc</kbd> to close and keep the draft.
 
 ## Pinned notes
 

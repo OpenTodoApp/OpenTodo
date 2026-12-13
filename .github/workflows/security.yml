@@ -4,13 +4,15 @@ name: Security scans
 # the TypeScript and JavaScript clients, gosec for the Go code, and govulncheck for
 # known vulnerabilities the Go code reaches (2026-12 audit). Results go to
 # the repository's code scanning (Security tab). The findings on main are the
-# baseline; code scanning marks a pull request that adds a new one, so old
-# findings never block and new ones are seen before they merge. Weekly runs pick
-# up new queries for unchanged code.
+# baseline. The main ruleset's code scanning rule refuses a pull request that adds
+# a high or critical CodeQL alert or a gosec error, so old findings never block and
+# new ones cannot merge. Weekly runs pick up new queries for unchanged code.
 on:
   push:
     branches: [main]
   pull_request:
+  # The rule needs results for the commit the merge queue builds, or the queue waits.
+  merge_group:
   schedule:
     - cron: "41 4 * * 1"
   workflow_dispatch:

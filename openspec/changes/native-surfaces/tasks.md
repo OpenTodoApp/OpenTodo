@@ -52,7 +52,7 @@ This is an umbrella change. Its own tasks are planning, docs and checks. Each st
 
 ## 8. Phase 5: iPhone and iPad
 
-- [ ] 8.1 Write `native-chrome-ios`, `native-today-ios`, `native-lists-ios` and `native-tablet-ios`, each naming its Android counterpart and the tasks that need a rented Mac. Verified by `make openspec-validate`.
+- [x] 8.1 Write `native-chrome-ios`, `native-today-ios`, `native-lists-ios` and `native-tablet-ios`, each naming its Android counterpart and the tasks that need a rented Mac. Verified by `make openspec-validate`. `native-tablet-ios` written 2026-12-12.
 - [ ] 8.2 `native-chrome-ios` and `native-today-ios` archived. Verified by the CI screenshots and a TestFlight run on the iPhone.
 - [ ] 8.3 `native-lists-ios` and `native-quick-add` (iOS half) done. Verified by the CI screenshots and the device check on the iPhone.
 - [ ] 8.4 `tablet-shells` (iPad half) and `native-tablet-ios` archived. Verified by iPad simulator rows on a rented Mac, recorded as such.

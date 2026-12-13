@@ -1,1 +1,0 @@
-- **German: Settings → Features names Goals "Vorhaben".** Its description said "Ziele", the German name of Objectives ([#2766](https://github.com/OpenTodoApp/OpenTodo/issues/2766)).

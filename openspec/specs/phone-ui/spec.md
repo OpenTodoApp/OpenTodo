@@ -6,7 +6,7 @@ Defines the screens a phone shows below 768 px: screens designed for a phone, dr
 ## Requirements
 
 ### Requirement: Today at a glance
-Below 768 px, Today in the phone UI SHALL show up to three tiles under its title and above its list: Done today, a ring of the tasks completed today out of those and the day's open tasks; Up next, the first open task of today at a time still ahead, or when none is, the day's first open task without a time; and Late, the number of tasks from earlier days. Tapping Up next SHALL open that task's page; tapping Late SHALL scroll the list to the Earlier group. A tile with nothing to show SHALL be left out, and on a day with no task and nothing late there SHALL be no tiles. The tiles SHALL count only what Today lists and the tasks completed today, so they agree with the list, also while Done today is hidden. Presentation only: no tile writes anything.
+Below 768 px, Today in the phone UI SHALL show up to three tiles under its title and above its list: Done today, a ring of the tasks completed today out of those and the day's open tasks; Up next, the first open task of today at a time still ahead, or when none is, the day's first open task without a time; and Late, the number of tasks from earlier days. Tapping Up next SHALL open that task's page; tapping Late SHALL scroll the list to the Earlier group. A tile with nothing to show SHALL be left out, and on a day with no task and nothing late there SHALL be no tiles. The tiles SHALL count only what Today lists and the tasks completed today, so they agree with the list, also while Done today is hidden. Presentation only: no tile writes anything. The person SHALL be able to hide the tiles on the device with **Cards**, Show or Hide, in Today's Display options below 768 px; Show is the default. While they are hidden, Today SHALL show no tile and the bar SHALL show no ring for them, the Android app's native Today SHALL show no tile, and the rest of Today SHALL be as before. The choice SHALL be stored on the device only, never synced, and SHALL work offline; Reset of the display options SHALL leave it as it is.
 
 #### Scenario: A day in progress
 - **WHEN** Today lists three tasks at 11:00, 14:00 and 18:00 and one from yesterday, one task was completed this morning, and it is 12:30
@@ -23,6 +23,10 @@ Below 768 px, Today in the phone UI SHALL show up to three tiles under its title
 #### Scenario: An empty day
 - **WHEN** Today has no task and nothing is late
 - **THEN** no tile is shown
+
+#### Scenario: Cards hidden
+- **WHEN** the person sets Cards to Hide in Today's Display options on a phone
+- **THEN** Today shows no Up next, Done today or Late tile and no ring in the bar, its list starts under the title and the briefing, and another device of the person still shows the tiles
 
 ### Requirement: Upcoming's week
 Below 768 px, Upcoming in the phone UI SHALL show the next seven days, from tomorrow, as a row of day pills under its title, each with its short weekday, its date and one dot per task up to three. A day with tasks SHALL scroll the list to that day's group when tapped; a day without SHALL be shown without a card and SHALL NOT be offered. Each day's name for assistive technology SHALL start with its visible weekday and date and end with its number of tasks. The counts SHALL be the day groups Upcoming lists.
@@ -115,18 +119,22 @@ On a phone the task page SHALL show as rows only the facts the task has, the dat
 - **THEN** the sheet ends with Choose files… and Add a link…
 
 ### Requirement: The task page's bar, Back and the menu
-On a phone the task page's bar SHALL hold Back, named by the list the task was opened from, and the task's menu, and no other control. When the task was opened from a list, the menu SHALL start with Next task, carrying the task's place in the list ("4 of 10"), and Previous task, each disabled at the list's end; `j` and `k` SHALL step as before. The menu SHALL NOT offer Attach or Add a link, which the Add row holds.
+On a phone the task page's bar SHALL hold Back, named by the list the task was opened from, and the task's menu, and no other control unless the person keeps the arrows there. When the task was opened from a list, the menu SHALL start with Next task, carrying the task's place in the list ("4 of 10"), and Previous task, each disabled at the list's end, followed by **Arrows in the bar**, a check item that is off by default; `j` and `k` SHALL step as before. While Arrows in the bar is on, the bar SHALL hold Previous task and Next task between Back and the menu, each one tap and disabled at the list's end, and the menu SHALL leave out its Next task and Previous task and carry the place in the list on Arrows in the bar. The choice SHALL be stored on the device only, never synced, and SHALL work offline. The menu SHALL NOT offer Attach or Add a link, which the Add row holds.
 
 #### Scenario: Step from the menu
 - **WHEN** the person opens the fourth of ten tasks of Today on a phone, opens the menu and chooses Next task
 - **THEN** the fifth task's page shows in place, and its menu says "5 of 10" once, under Next task
+
+#### Scenario: Arrows kept in the bar
+- **WHEN** the person turns on Arrows in the bar in the menu of the fourth of ten tasks of Today, then taps the bar's Next task
+- **THEN** the fifth task's page shows with Previous task and Next task in its bar, its menu offers no Next task or Previous task and says "5 of 10" on Arrows in the bar, and another device of the person still shows Back and the menu alone
 
 #### Scenario: Attach from the Add row only
 - **WHEN** the person opens the menu of a task they may change on a phone
 - **THEN** the menu offers neither Attach nor Add a link, and the Add row at the end of the cards offers both
 
 ### Requirement: Labels and Show on rows on phone rows
-Below 768 px a task row of a list SHALL end its line of facts with the task's labels as one fact: their names in the task's order, separated by commas, after a tag icon, ending with an ellipsis when they do not fit, leaving out deleted labels and the label whose page is open. The row SHALL keep at most four facts, in this order: when, subtasks, repeat, project, labels. The row SHALL follow the list's Show on rows (OpenSpec `list-display-options` "Display options on project and label pages", `builtin-view-options` "Display options on Today, Upcoming and the Inbox"): with Labels off it SHALL show no labels, with Date off no date, with Project off no project; every property is shown until the person turns it off. The task page SHALL still show every label. Presentation only: nothing is written, so it is the same offline and on every device that has synced the list's choice.
+Below 768 px a task row of a list SHALL end its line of facts with the task's labels as one fact: their names in the task's order, separated by commas, after a tag icon, ending with an ellipsis when they do not fit, leaving out deleted labels and the label whose page is open. The row SHALL show the task's deadline as a fact right after the date, in the words of the desktop row: an hourglass and the countdown (`3d`, `Today`, `2d over`), or the date when the account shows deadlines as dates, in the danger colour once the deadline has come, has passed or falls before the task's date and muted otherwise, with the accessible name "Deadline <date>, <countdown>"; a completed task SHALL NOT show it. The row SHALL keep at most four facts, in this order: when, deadline, subtasks, repeat, project, labels. The row SHALL follow the list's Show on rows (OpenSpec `list-display-options` "Display options on project and label pages", `builtin-view-options` "Display options on Today, Upcoming and the Inbox"): with Labels off it SHALL show no labels, with Deadline off no deadline, with Date off no date, with Project off no project; every property is shown until the person turns it off. The task page SHALL still show every label. Presentation only: nothing is written, so it is the same offline and on every device that has synced the list's choice.
 
 #### Scenario: Labels on a phone row
 - **WHEN** the Inbox is open on a 390 px screen and a task in it has the labels "store" and "errand"
@@ -143,3 +151,11 @@ Below 768 px a task row of a list SHALL end its line of facts with the task's la
 #### Scenario: Four facts at most
 - **WHEN** a repeating task with a date, subtasks, a project and a label is listed on a phone
 - **THEN** its row shows the date, the subtasks, the repeat and the project, and the labels are on its task page
+
+#### Scenario: A deadline on a phone row
+- **WHEN** Today is open on a 390 px screen and a task planned for today has its deadline in three days
+- **THEN** its row shows the date, then an hourglass and "3d", and a screen reader hears "Deadline" with the date and "3d"
+
+#### Scenario: A passed deadline
+- **WHEN** a task's deadline was two days ago and it is listed on a phone
+- **THEN** its row shows "2d over" in the danger colour, and once it is completed the row shows no deadline

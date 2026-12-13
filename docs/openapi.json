@@ -213,6 +213,7 @@
                   "oidc_link_required",
                   "oidc_state_invalid",
                   "other_workspace",
+                  "own_key_missing",
                   "owner_must_transfer",
                   "page_invalid",
                   "page_not_encrypted",
@@ -418,6 +419,9 @@
           },
           "title": {
             "type": "string"
+          },
+          "weight": {
+            "type": "number"
           }
         },
         "required": [
@@ -11336,6 +11340,57 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
+    "/api/v1/daily-notes/{day}": {
+      "put": {
+        "description": "your daily note of `day` (`YYYY-MM-DD`), the same note the apps open for that day → 200 the note, 200 when it came back from the Trash, 201 when it was created from your Daily notes settings (project, template); see [Daily notes](https://open-todo.app/docs/api/#daily-notes)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putDailyNotesByDay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "appends": [],
+                  "body_version": "1794906000119:server:0a1b2c3d",
+                  "created_at": 1794906000118,
+                  "day": "2026-11-17",
+                  "description": "## Plan\n- [ ] \n\n## Notes\n\n## How it went\n",
+                  "id": "00000000-0000-4000-8000-000000000012",
+                  "labels": [],
+                  "position": 1794906000118,
+                  "project_id": null,
+                  "title": "Tuesday 11/17/2026"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Replace a daily note",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/demo/sandbox": {
       "post": {
         "description": "[demo instance](https://open-todo.app/docs/self-hosting/demo/) only (absent otherwise): `{token}` from `auth/status` → 201 `{user}` + cookie for a new private sandbox. Requires a same-origin `Origin` header; 403 `demo_token` (missing, forged, expired or used token), 403 `bad_origin`, 429 `rate_limited` (5 per address per hour), 503 `demo_busy`\n\nNo authentication.",
@@ -14093,7 +14148,8 @@
                       "position": 1,
                       "start_date": "2026-11-20",
                       "target_date": "2026-11-20",
-                      "title": "Buy paint for the fence"
+                      "title": "Buy paint for the fence",
+                      "weight": 1
                     }
                   ]
                 },
@@ -14151,7 +14207,8 @@
                 "position": 1,
                 "start_date": "2026-11-20",
                 "target_date": "2026-11-20",
-                "title": "Buy paint for the fence"
+                "title": "Buy paint for the fence",
+                "weight": 1
               },
               "schema": {
                 "properties": {
@@ -14233,6 +14290,9 @@
                   },
                   "title": {
                     "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
                   }
                 },
                 "type": "object"
@@ -14264,7 +14324,8 @@
                   "position": 1,
                   "start_date": "2026-11-20",
                   "target_date": "2026-11-20",
-                  "title": "Buy paint for the fence"
+                  "title": "Buy paint for the fence",
+                  "weight": 1
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Goal"
@@ -14352,7 +14413,8 @@
                   "position": 1,
                   "start_date": "2026-11-20",
                   "target_date": "2026-11-20",
-                  "title": "Buy paint for the fence"
+                  "title": "Buy paint for the fence",
+                  "weight": 1
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Goal"
@@ -14407,7 +14469,8 @@
                 "position": 1,
                 "start_date": "2026-11-20",
                 "target_date": "2026-11-20",
-                "title": "Buy paint for the fence"
+                "title": "Buy paint for the fence",
+                "weight": 1
               },
               "schema": {
                 "properties": {
@@ -14489,6 +14552,9 @@
                   },
                   "title": {
                     "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
                   }
                 },
                 "type": "object"
@@ -14520,7 +14586,8 @@
                   "position": 1,
                   "start_date": "2026-11-20",
                   "target_date": "2026-11-20",
-                  "title": "Buy paint for the fence"
+                  "title": "Buy paint for the fence",
+                  "weight": 1
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Goal"
@@ -14563,7 +14630,7 @@
                       "current_date": "2026-11-17",
                       "day_part": null,
                       "graduated_at": null,
-                      "id": "00000000-0000-4000-8000-000000000012",
+                      "id": "00000000-0000-4000-8000-000000000013",
                       "kept": 0,
                       "kept_days": 0,
                       "kept_of": 0,
@@ -14638,7 +14705,7 @@
                     "current_date": "2026-11-17",
                     "day_part": null,
                     "graduated_at": null,
-                    "id": "00000000-0000-4000-8000-000000000012",
+                    "id": "00000000-0000-4000-8000-000000000013",
                     "kept": 0,
                     "kept_days": 0,
                     "kept_of": 0,
@@ -21652,11 +21719,11 @@
                 "example": {
                   "grants": [
                     {
-                      "clientId": "00000000-0000-4000-8000-000000000019",
+                      "clientId": "00000000-0000-4000-8000-000000000020",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000166,
-                      "id": "00000000-0000-4000-8000-000000000020",
-                      "lastUsedAt": 1794906000169,
+                      "createdAt": 1794906000180,
+                      "id": "00000000-0000-4000-8000-000000000021",
+                      "lastUsedAt": 1794906000183,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -26550,9 +26617,8 @@
         "x-opentodo-policy": "signed-in"
       },
       "get": {
-        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends`",
         "externalDocs": {
-          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+          "url": "https://open-todo.app/docs/api/#daily-notes"
         },
         "operationId": "getNotesById",
         "parameters": [
@@ -26621,7 +26687,7 @@
         },
         "summary": "Get a note",
         "tags": [
-          "Tasks, projects and other synced data"
+          "Daily notes"
         ],
         "x-opentodo-policy": "signed-in"
       },
@@ -27246,6 +27312,7 @@
                   "encrypted": false,
                   "expiresAt": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "includeComments": false,
                   "label": "example",
                   "lastOpenedAt": 1794906000000,
                   "noteId": "00000000-0000-4000-8000-000000000001",
@@ -27268,6 +27335,9 @@
                     },
                     "id": {
                       "type": "string"
+                    },
+                    "includeComments": {
+                      "type": "boolean"
                     },
                     "label": {
                       "type": [
@@ -27299,6 +27369,7 @@
                     "encrypted",
                     "expiresAt",
                     "id",
+                    "includeComments",
                     "label",
                     "lastOpenedAt",
                     "noteId",
@@ -27345,6 +27416,7 @@
             "application/json": {
               "example": {
                 "expiresInDays": 1,
+                "includeComments": false,
                 "label": "example",
                 "snapshot": "example",
                 "wrappedKey": "example"
@@ -27354,6 +27426,12 @@
                   "expiresInDays": {
                     "type": [
                       "number",
+                      "null"
+                    ]
+                  },
+                  "includeComments": {
+                    "type": [
+                      "boolean",
                       "null"
                     ]
                   },
@@ -27388,6 +27466,7 @@
                   "encrypted": false,
                   "expiresAt": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "includeComments": false,
                   "label": "example",
                   "link": "example",
                   "noteId": "00000000-0000-4000-8000-000000000001",
@@ -27406,6 +27485,9 @@
                     },
                     "id": {
                       "type": "string"
+                    },
+                    "includeComments": {
+                      "type": "boolean"
                     },
                     "label": {
                       "type": [
@@ -27427,6 +27509,7 @@
                     "encrypted",
                     "expiresAt",
                     "id",
+                    "includeComments",
                     "label",
                     "link",
                     "noteId",
@@ -27534,6 +27617,192 @@
           "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/notes/{id}/presence": {
+      "delete": {
+        "description": "who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=\u0026device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](https://open-todo.app/docs/sync/#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteNotesByIdPresence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "clients": []
+                },
+                "schema": {
+                  "properties": {
+                    "clients": {
+                      "items": {
+                        "properties": {
+                          "client": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "additionalProperties": true,
+                            "type": "object"
+                          },
+                          "user_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "client",
+                          "name",
+                          "user_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "clients"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete note presence",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "put": {
+        "description": "who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=\u0026device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](https://open-todo.app/docs/sync/#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putNotesByIdPresence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "client": "tab-7f3a9c",
+                "device": "laptop",
+                "state": {
+                  "after": "",
+                  "before": "Garden plan",
+                  "pos": 12
+                }
+              },
+              "schema": {
+                "properties": {
+                  "client": {
+                    "type": "string"
+                  },
+                  "device": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "client",
+                  "device",
+                  "state"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "clients": []
+                },
+                "schema": {
+                  "properties": {
+                    "clients": {
+                      "items": {
+                        "properties": {
+                          "client": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "additionalProperties": true,
+                            "type": "object"
+                          },
+                          "user_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "client",
+                          "name",
+                          "user_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "clients"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update note presence",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
       }
     },
     "/api/v1/notes/{id}/purge": {
@@ -27671,14 +27940,14 @@
                       "text": "- decided: green"
                     }
                   ],
-                  "body_version": "1794906000105:server:0a1b2c3d",
-                  "created_at": 1794906000104,
+                  "body_version": "1794906000115:server:0a1b2c3d",
+                  "created_at": 1794906000114,
                   "description": "- fence\n- beds",
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000011",
                   "origin": null,
-                  "position": 1794906000104,
+                  "position": 1794906000114,
                   "priority": 4,
                   "rotation": [],
                   "sector": null,
@@ -30862,9 +31131,9 @@
         "x-opentodo-policy": "signed-in"
       },
       "patch": {
-        "description": "`name`, `color`, `icon` and `parent_id` (`null` clears them), `description` (the project's note, Markdown; editors may write it); or `archived` on its own (`true` archives the project with its sub-projects, `false` unarchives that project; owner or admin only; with any other field 400 `invalid_input`)",
+        "description": "partial update → project, see [Project fields](https://open-todo.app/docs/api/#project-fields); `position` moves it among its siblings, as the app's drag does",
         "externalDocs": {
-          "url": "https://open-todo.app/docs/api/#agent-tokens"
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
         "operationId": "patchProjectsById",
         "parameters": [
@@ -31004,7 +31273,7 @@
         },
         "summary": "Update a project",
         "tags": [
-          "Agent tokens"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in"
       }
@@ -45916,7 +46185,7 @@
                   "ops": [],
                   "purged": [],
                   "rejected": [],
-                  "serverTime": 1794906000082,
+                  "serverTime": 1794906000086,
                   "trashRetentionDays": 0,
                   "workspaces": [
                     {
@@ -46300,6 +46569,7 @@
                       "encrypted": false,
                       "expiresAt": 1794906000000,
                       "id": "00000000-0000-4000-8000-000000000001",
+                      "includeComments": false,
                       "includeMap": false,
                       "kind": "example",
                       "label": "example",
@@ -46336,6 +46606,9 @@
                           },
                           "id": {
                             "type": "string"
+                          },
+                          "includeComments": {
+                            "type": "boolean"
                           },
                           "includeMap": {
                             "type": "boolean"
@@ -46397,6 +46670,7 @@
                           "encrypted",
                           "expiresAt",
                           "id",
+                          "includeComments",
                           "includeMap",
                           "kind",
                           "label",
@@ -48343,23 +48617,23 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000126,
+                  "created_at": 1794906000140,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-27"
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000013",
+                  "id": "00000000-0000-4000-8000-000000000014",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000136,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000014",
+                  "series_id": "00000000-0000-4000-8000-000000000015",
                   "skipped": false,
                   "title": "Water the plants and the herbs"
                 }
@@ -48413,25 +48687,25 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000136,
+                  "completed_at": 1794906000150,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000136,
+                  "created_at": 1794906000150,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-20"
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000016",
+                  "id": "00000000-0000-4000-8000-000000000017",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000136,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000014",
+                  "series_id": "00000000-0000-4000-8000-000000000015",
                   "skipped": false,
                   "title": "Water the plants"
                 }
@@ -48485,25 +48759,25 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
-                  "completed_at": 1794906000131,
+                  "completed_at": 1794906000145,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000131,
+                  "created_at": 1794906000145,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-12-04"
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000015",
+                  "id": "00000000-0000-4000-8000-000000000016",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000122,
+                  "position": 1794906000136,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000014",
+                  "series_id": "00000000-0000-4000-8000-000000000015",
                   "skipped": true,
                   "title": "Water the plants"
                 }
@@ -49205,7 +49479,7 @@
                   "appends": [],
                   "body_version": "0",
                   "completed_at": null,
-                  "created_at": 1794906000145,
+                  "created_at": 1794906000159,
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-25",
@@ -49213,9 +49487,9 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000017",
+                  "id": "00000000-0000-4000-8000-000000000018",
                   "origin": null,
-                  "position": 1794906000141,
+                  "position": 1794906000155,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -49225,7 +49499,7 @@
                   "skipped": false,
                   "split_from": {
                     "date": "2026-11-25",
-                    "series": "00000000-0000-4000-8000-000000000018"
+                    "series": "00000000-0000-4000-8000-000000000019"
                   },
                   "title": "Study with Ada"
                 }
@@ -52060,9 +52334,99 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/views/{id}/tasks": {
+      "get": {
+        "description": "the tasks a saved list view matches now, in its sort: `{tasks:[…], warnings:[…]}`, the task shape of `GET /api/v1/tasks`; see [A view's tasks](https://open-todo.app/docs/api/#a-views-tasks)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getViewsByIdTasks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "tasks": [
+                    {
+                      "appends": [],
+                      "body_version": "1794906000034:server:0a1b2c3d",
+                      "created_at": 1794906000033,
+                      "description": "Two litres, dark green.",
+                      "due": {
+                        "date": "2026-11-20",
+                        "time": "10:00"
+                      },
+                      "energy": null,
+                      "estimate_minutes": 30,
+                      "fields": {},
+                      "id": "00000000-0000-4000-8000-000000000005",
+                      "labels": [
+                        "00000000-0000-4000-8000-000000000004"
+                      ],
+                      "origin": null,
+                      "position": 1794906000033,
+                      "priority": 1,
+                      "project_id": "00000000-0000-4000-8000-000000000002",
+                      "rotation": [],
+                      "section_id": "00000000-0000-4000-8000-000000000003",
+                      "sector": null,
+                      "title": "Buy paint for the fence"
+                    }
+                  ],
+                  "warnings": []
+                },
+                "schema": {
+                  "properties": {
+                    "tasks": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "warnings": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "tasks",
+                    "warnings"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List view tasks",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/voice/transcribe": {
       "post": {
-        "description": "the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable`\n\nRefuses read and agent tokens.",
+        "description": "the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; `?via=own` writes it down with the caller's own OpenAI or Gemini key instead (only while the owner allows member keys; Gemini takes `audio/wav`), `409 own_key_missing` without one; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#speech-to-text"
         },
@@ -57017,6 +57381,13 @@
       "name": "Click a task to"
     },
     {
+      "description": "`PUT /api/v1/daily-notes/{day}` gives you the [daily note](https://open-todo.app/docs/daily-notes/) of a day (`YYYY-MM-DD`), creating it when the day has none. Its id is derived from you and the day, as in the apps, so the route and your devices never make two notes for one day, and calling it again is safe. It answers 200 with the note when it exists, 200 when it was in the Trash and came back, and 201 when it was created: the day's date as its title, the template of your Daily notes settings filled for that day, its labels and the project for daily notes. The answer has the same shape and `body_version` as `GET /api/v1/notes/{id}`, so you can edit it with `If-Match`. A date that does not exist is 400 `invalid_input`; on an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account a note that does not exist yet is 409 `encryption_enabled` (open the day in the app).",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#daily-notes"
+      },
+      "name": "Daily notes"
+    },
+    {
       "description": "For an account with end-to-end encryption, a device the user opted in answers the decrypt and encrypt steps of [MCP tool calls](https://open-todo.app/docs/mcp/#encrypted-accounts) (OpenSpec `mcp-device-relay`). The server never holds the key; relayed text exists only in memory during the call and is never stored, logged or audited. Session cookies only (no API tokens); every route is refused on a demo instance.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#device-relay"
@@ -57143,7 +57514,7 @@
       "name": "Server themes"
     },
     {
-      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?}` for every user.",
+      "description": "Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](https://open-todo.app/docs/self-hosting/speech-to-text/), [quick add](https://open-todo.app/docs/quick-add/)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](https://open-todo.app/docs/voice-notes/#the-words) can be written down with the user's own key.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#speech-to-text"
       },

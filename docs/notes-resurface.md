@@ -3,7 +3,7 @@ title: Resurface older notes
 summary: Get a few older notes back each day, one at a time, and keep each, make a task of it or shelve it.
 audience: user
 section: Guides
-specs: [notes-resurface, weekly-review]
+specs: [notes-resurface, weekly-review, week-in-notes]
 screens: [notes-resurface]
 order: 17
 ---
@@ -40,3 +40,5 @@ In **Settings → General → Notes**, choose **Notes per day**: 3, 5 (the defau
 ## In the weekly review
 
 The [weekly review](review-and-statistics.md) has a **Notes** step after Mind sweep. It offers every note whose day has come, beyond today's few, with the same three choices.
+
+With the [assistant](assistant.md) on, the step also offers to **Sum up** the notes of this week. The assistant reads the notes you wrote or changed in the last seven days and proposes a new note, "Week in notes", with what they were about, links to them and the questions they leave open, plus tasks for what they say to do. You review the proposal before anything changes ([Proposals](assistant-proposals.md)).

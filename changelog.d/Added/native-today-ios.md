@@ -1,1 +1,0 @@
-- **Native Today on iPhone (beta).** With **Native screens** on, Today on an iPhone is drawn by the app itself: swipe right to complete, swipe left to schedule, hold a task for its actions or to drag it, and pull down to sync. The last Today shows at once when the app starts. iOS 17 or later.

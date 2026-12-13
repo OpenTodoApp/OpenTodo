@@ -73,6 +73,12 @@ class Bridge(
         fun painted() {}
         /** text-size D3: the page applies `textScale` to its root, so the web view's text zoom goes to 100 (main thread). */
         fun textScaleApplied() {}
+        /**
+         * android-app-lock D1: the user turns the lock on; done(true) once they passed the
+         * prompt (fingerprint, face or screen lock), so nobody is locked out by a switch they
+         * could not answer. The default refuses.
+         */
+        fun confirmAppLock(done: (Boolean) -> Unit) = done(false)
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -105,6 +111,7 @@ class Bridge(
         sdkInt = Build.VERSION.SDK_INT,
         biometric = host != null && BiometricKeyStore.available(context),
         surfaces = channel != null,
+        appLock = host != null && AppLock.secure(context),
     )
 
     /** False on a WebView too old for origin-restricted injection: the app then runs as the plain web app. */
@@ -149,6 +156,17 @@ class Bridge(
                 answer(key?.let { android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP).also { _ -> it.fill(0) } })
             }
             "biometricForget" -> BiometricKeyStore.forget(context)
+            // android-app-lock D1: turning it on asks first; off and reading never do.
+            "appLock" -> {
+                val prefs = Prefs(context)
+                when (AppLock.request(args.optString(0, ""))) {
+                    true -> if (host == null) answer(AppLock.answer(prefs.appLock)) else main.post {
+                        host.confirmAppLock { ok -> if (ok) prefs.appLock = true; answer(AppLock.answer(prefs.appLock)) }
+                    }
+                    false -> { prefs.appLock = false; answer(AppLock.OFF) }
+                    null -> answer(AppLock.answer(prefs.appLock))
+                }
+            }
             "openExternal" -> args.optString(0).takeIf { externalLink(it) }?.let { host?.openExternal(it) }
             // app-links D6: only a scheme on the viewer's list the page passes, never a denied one.
             "openAppLink" -> args.optString(0).takeIf { AppLink.allows(AppLink.list(args.optString(1, "[]")), it) }?.let { url -> main.post { host?.openAppLink(url) } }
@@ -224,7 +242,7 @@ class Bridge(
          * The capability list, by what the bridge has: geofences never in the Play build,
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
-        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true): List<String> {
+        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true, appLock: Boolean = false): List<String> {
             val caps = mutableListOf("reminders", "widgets")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
@@ -237,6 +255,8 @@ class Bridge(
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"
+            // android-app-lock D1: only where the phone has a screen lock to fall back to.
+            if (hasScreen && appLock) caps += "app-lock"
             if (background && !hasScreen) caps += "background"
             return caps
         }
@@ -315,6 +335,7 @@ class Bridge(
                 biometricStore: function (key) { return call('biometricStore', [String(key)]) },
                 biometricRead: function () { return call('biometricRead', []) },
                 biometricForget: function () { send('biometricForget', []) },
+                appLock: function (state) { return call('appLock', state == null ? [] : [String(state)]) },
                 openExternal: function (url) { send('openExternal', [String(url)]) },
                 openAppLink: function (url, schemes) { send('openAppLink', [String(url), String(schemes)]) },
                 setSystemBars: function (json) { send('setSystemBars', [String(json)]) },

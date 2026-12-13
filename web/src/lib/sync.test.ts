@@ -887,6 +887,21 @@ describe('server errors (test-integrity)', () => {
   })
 })
 
+describe('local read errors', () => {
+  it('a failing first read of the outbox shows a sync error; the next exchange runs', async () => {
+    await mutate('task', 't1', { title: 'Offline edit' })
+    vi.spyOn(db.outbox, 'count').mockRejectedValueOnce(new Error('IndexedDB is unavailable'))
+    await expect(syncNow()).resolves.toBeUndefined()
+    expect(syncSnapshot().state).toBe('error')
+    expect(syncSnapshot().error).toBe('IndexedDB is unavailable')
+    expect(syncCalls).not.toHaveBeenCalled()
+    await syncNow()
+    expect(syncCalls).toHaveBeenCalledTimes(1)
+    expect(await db.outbox.count()).toBe(0)
+    expect(syncSnapshot().state).toBe('idle')
+  })
+})
+
 describe('sign-out during an exchange (client-sync-robustness)', () => {
   it('an exchange still waiting for the server writes nothing after sign-out', async () => {
     await mutate('task', 't1', { title: 'Mine' })

@@ -625,6 +625,17 @@ export interface CommentFields {
    * any other task it has no effect. Not content; additive.
    */
   visibility?: string
+  /**
+   * A comment on a passage of a standalone note (OpenSpec change
+   * note-passage-comments, D1): the note, instead of task_id, written once
+   * at creation; anchor is the commented passage as JSON {quote, before,
+   * after} (content), on the thread's first comment only;
+   * resolved_at marks that thread resolved, null while it is open, and
+   * may be written by anyone who can see the comment. Additive.
+   */
+  note_id?: string | null
+  anchor?: string | null
+  resolved_at?: number | null
 }
 
 /**
@@ -1428,6 +1439,7 @@ export interface GoalFields {
   target_date?: string | null
   parent_id?: string | null
   counts_towards_parent?: boolean
+  weight?: number
   pinned_to_today?: boolean
   color?: string
   icon?: string | null
@@ -1593,7 +1605,7 @@ export const OP_DEFAULTS = {
     task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
-    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', reactions: {},
+    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', note_id: null, anchor: null, resolved_at: null, reactions: {},
   } satisfies Omit<Comment, 'id' | '_clock'>,
   attachment: {
     task_id: '', comment_id: null, note_id: null, file_id: null, name: '', mime: 'application/octet-stream', size: 0, sha256: '', url: null, encrypted: false, author_id: '', created_at: 0, uploaded_at: null, deleted_at: null,
@@ -1629,7 +1641,7 @@ export const OP_DEFAULTS = {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Objective, 'id' | '_clock'>,
   goal: {
-    title: '', start_date: null, target_date: null, parent_id: null, counts_towards_parent: false, pinned_to_today: false, color: '', icon: null, metric_kind: '', metric_start: null, metric_target: null, metric_unit: '', metric_direction: '', metric_window_weeks: 0, done_at: 0, position: 0, created_at: 0, deleted_at: null,
+    title: '', start_date: null, target_date: null, parent_id: null, counts_towards_parent: false, weight: 1, pinned_to_today: false, color: '', icon: null, metric_kind: '', metric_start: null, metric_target: null, metric_unit: '', metric_direction: '', metric_window_weeks: 0, done_at: 0, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Goal, 'id' | '_clock'>,
   goal_link: {
     goal_id: '', target_kind: '', target_id: '', weight: 1, position: 0, created_at: 0, deleted_at: null,
@@ -1658,7 +1670,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],
   view: ['name', 'query'],
-  comment: ['body', 'guest_name'],
+  comment: ['body', 'guest_name', 'anchor'],
   attachment: ['name', 'mime', 'url'],
   time_entry: ['note'],
   rule: ['name'],

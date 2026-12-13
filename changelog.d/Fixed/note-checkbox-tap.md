@@ -1,1 +1,0 @@
-- **Tapping a checklist box in a note ticks it on a phone.** The tap opened the note for editing instead, and the formatting row that appeared moved the box away from the finger ([#2621](https://github.com/OpenTodoApp/OpenTodo/issues/2621)).

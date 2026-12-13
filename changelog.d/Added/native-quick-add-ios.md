@@ -1,1 +1,0 @@
-- **Native quick add on iPhone (beta).** With **Native screens** on, the add button on an iPhone opens the app's own quick add with the keyboard already up: the words it understands are tinted and shown as chips, the tools add a date, priority, project or label, and the sheet stays open for the next task. A section's **+** adds into that section. iOS 17 or later.

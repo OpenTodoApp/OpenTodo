@@ -35,6 +35,8 @@ func TestMicrosoftToDoRecurrencePatterns(t *testing.T) {
 			"every 2 years"},
 		{"fourth thursday of november", due("2026-11-26") + `"recurrence":{"pattern":{"type":"relativeYearly","interval":1,"month":11,"daysOfWeek":["thursday"],"index":"fourth"},"range":{"type":"noEnd"}}`,
 			"every 4th thursday of november"},
+		{"every 2 months on the 2nd thursday", due("2026-11-12") + `"recurrence":{"pattern":{"type":"relativeMonthly","interval":2,"daysOfWeek":["thursday"],"index":"second"},"range":{"type":"noEnd"}}`,
+			"every 2 months on the 2nd thursday"},
 		{"until", due("2026-11-03") + `"recurrence":{"pattern":{"type":"daily","interval":1},"range":{"type":"endDate","startDate":"2026-11-03","endDate":"2026-12-31"}}`,
 			"every day until 2026-12-31"},
 		{"count", due("2026-11-03") + `"recurrence":{"pattern":{"type":"daily","interval":3},"range":{"type":"numbered","numberOfOccurrences":4}}`,
@@ -53,10 +55,9 @@ func TestMicrosoftToDoRecurrencePatterns(t *testing.T) {
 
 func TestMicrosoftToDoRecurrenceTheGrammarCannotSay(t *testing.T) {
 	for name, pattern := range map[string]string{
-		"two weekdays of the month":          `{"type":"relativeMonthly","interval":1,"daysOfWeek":["monday","friday"],"index":"first"}`,
-		"every 2 months on the 2nd thursday": `{"type":"relativeMonthly","interval":2,"daysOfWeek":["thursday"],"index":"second"}`,
-		"weeks counted from sunday":          `{"type":"weekly","interval":2,"daysOfWeek":["sunday","monday"],"firstDayOfWeek":"sunday"}`,
-		"unknown type":                       `{"type":"hourly","interval":1}`,
+		"two weekdays of the month": `{"type":"relativeMonthly","interval":1,"daysOfWeek":["monday","friday"],"index":"first"}`,
+		"weeks counted from sunday": `{"type":"weekly","interval":2,"daysOfWeek":["sunday","monday"],"firstDayOfWeek":"sunday"}`,
+		"unknown type":              `{"type":"hourly","interval":1}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := taskRow(t, parseIn(t, msTodoTaskJSON(`"status":"notStarted","dueDateTime":{"dateTime":"2026-11-02T00:00:00","timeZone":"UTC"},"recurrence":{"pattern":`+pattern+`,"range":{"type":"noEnd"}}`), ""), "Task")
