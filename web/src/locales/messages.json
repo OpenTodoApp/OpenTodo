@@ -2268,6 +2268,9 @@
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
+  "Arrows in the bar": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Arrows move by day and week, Page Up and Page Down by month.": [
     "web/src/app/datetime/DateField.tsx"
   ],
@@ -11484,7 +11487,8 @@
   "Next task": [
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Next task of today's focus": [
     "web/src/lib/shortcuts.ts"
@@ -11895,6 +11899,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -14444,7 +14449,8 @@
   ],
   "Previous task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Previous week": [
     "web/src/app/CalendarView.tsx",

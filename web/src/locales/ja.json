@@ -652,6 +652,7 @@
   "Arrived after a newer change and was never applied": "新しい変更の後に届いたため、適用されませんでした",
   "Arriving at {place}": "{place} に到着したとき",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "矢印キーでリンクしたノート間を移動、Enter で開く、Space で中央へ、Backspace で戻る、プラスとマイナスでズーム、0 で全体表示。",
+  "Arrows in the bar": "バーに矢印を表示",
   "Arrows move by day and week, Page Up and Page Down by month.": "矢印キーで日・週単位、Page Up と Page Down で月単位に移動します。",
   "As a page": "ページとして",
   "As in the export": "エクスポートのとおり",
