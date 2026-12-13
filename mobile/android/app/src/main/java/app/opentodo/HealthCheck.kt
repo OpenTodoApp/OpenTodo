@@ -33,7 +33,8 @@ object HealthCheck {
     /**
      * [LOGIN_WALL]: a redirect to a sign-in page, or a page refusing access (401/403);
      * [WEB_PAGE]: an ordinary web page, which may be a login wall's or simply another site;
-     * [CLIENT_CERT]: the server asked for a client certificate (mutual TLS), which the app has none of (#2715).
+     * [CLIENT_CERT]: the server asked for a client certificate (mutual TLS) and refused the connection: none
+     * was chosen yet, or the one offered was not accepted (#2715, android-client-certificates).
      */
     enum class Outcome { OK, NO_NETWORK, NOT_OPENTODO, UNTRUSTED, LOGIN_WALL, WEB_PAGE, CLIENT_CERT }
 
@@ -102,14 +103,15 @@ object HealthCheck {
     /**
      * Blocking; call off the main thread. Redirects are not followed (another origin is another
      * server). [cookies]: the web view's cookies for the server, so a login wall the person got
-     * through in the app lets the check through too.
+     * through in the app lets the check through too. [offer]: the client certificate chosen for
+     * the server (android-client-certificates), offered when the server asks.
      */
-    fun check(origin: String, cookies: String? = null): Answer =
-        combine(check(origin, PATHS[0], cookies)) { check(origin, PATHS[1], cookies) }
+    fun check(origin: String, cookies: String? = null, offer: ClientCerts.Offer? = null): Answer =
+        combine(check(origin, PATHS[0], cookies, offer)) { check(origin, PATHS[1], cookies, offer) }
 
-    private fun check(origin: String, path: String, cookies: String?): Answer {
+    private fun check(origin: String, path: String, cookies: String?, offer: ClientCerts.Offer?): Answer {
         val conn = try { URL("$origin$path").openConnection() as HttpURLConnection } catch (e: IOException) { return Answer(classify(e)) }
-        val probe = ClientCertProbe()
+        val probe = ClientCertProbe(offer)
         return try {
             if (conn is HttpsURLConnection) conn.sslSocketFactory = probe.socketFactory()
             conn.instanceFollowRedirects = false
@@ -130,11 +132,12 @@ object HealthCheck {
 }
 
 /**
- * The check's key manager (#2715): it offers no client certificate, as before, and records whether
- * the server asked for one, so a server behind mutual TLS is named rather than read as a refused
- * certificate or no connection. Trust stays the system's, the user's authorities included.
+ * The check's key manager (#2715): it offers the certificate chosen for the server, if any
+ * (android-client-certificates), and records whether the server asked for one, so a server behind
+ * mutual TLS is named rather than read as a refused certificate or no connection. Trust stays the
+ * system's, the user's authorities included.
  */
-internal class ClientCertProbe : X509ExtendedKeyManager() {
+internal class ClientCertProbe(private val offer: ClientCerts.Offer? = null) : X509ExtendedKeyManager() {
     @Volatile var asked = false
         private set
 
@@ -143,17 +146,17 @@ internal class ClientCertProbe : X509ExtendedKeyManager() {
 
     override fun chooseClientAlias(keyType: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?): String? {
         asked = true
-        return null
+        return offer?.alias
     }
 
     override fun chooseEngineClientAlias(keyType: Array<out String>?, issuers: Array<out Principal>?, engine: SSLEngine?): String? {
         asked = true
-        return null
+        return offer?.alias
     }
 
-    override fun getClientAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = null
+    override fun getClientAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = offer?.let { arrayOf(it.alias) }
     override fun getServerAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = null
     override fun chooseServerAlias(keyType: String?, issuers: Array<out Principal>?, socket: Socket?): String? = null
-    override fun getCertificateChain(alias: String?): Array<X509Certificate>? = null
-    override fun getPrivateKey(alias: String?): PrivateKey? = null
+    override fun getCertificateChain(alias: String?): Array<X509Certificate>? = offer?.takeIf { it.alias == alias }?.chain
+    override fun getPrivateKey(alias: String?): PrivateKey? = offer?.takeIf { it.alias == alias }?.key
 }

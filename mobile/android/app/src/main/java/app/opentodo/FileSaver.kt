@@ -110,7 +110,7 @@ class FileSaver(private val activity: AppCompatActivity) {
                 val server = origin ?: return
                 val d = dir(activity)
                 background {
-                    val fetched = Download.fetch(url, server, userAgent, d, disposition, mimeType) { CookieManager.getInstance().getCookie(it) }
+                    val fetched = Download.fetch(url, server, userAgent, d, disposition, mimeType, secure = { ClientCerts.secure(activity, it) }) { CookieManager.getInstance().getCookie(it) }
                     // The page cannot know how a download it only linked to ended, so the shell says it.
                     activity.runOnUiThread {
                         if (fetched == null) failed()

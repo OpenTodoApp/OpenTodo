@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
+	"strings"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -103,6 +105,80 @@ func (w *world) inWorkspace(ws string) *world {
 		}
 	}
 	return &b
+}
+
+// Labels belong to a workspace, so moving a project to another workspace
+// gives its tasks that workspace's label of the same name. A routine of every
+// workspace (fix-every-workspace-routine) therefore reads a label in its
+// trigger and condition as that label in each of the owner's workspaces: the
+// live labels with its name (trimmed, any case) whose workspace the owner
+// belongs to. A routine of one workspace or of a shared project keeps the
+// one label it names.
+
+// everywhere reports a world that is not narrowed to a workspace or a shared
+// project: an every-workspace routine's.
+func (w *world) everywhere() bool { return w.workspace == "" && w.project == "" }
+
+// namesakes maps each label id to the ids of the labels with its name in the
+// owner's workspaces, itself included; nil with one workspace or none alike.
+func (w *world) namesakes() map[string][]string {
+	if !w.everywhere() {
+		return nil
+	}
+	if w.kin != nil {
+		return w.kin
+	}
+	w.kin = map[string][]string{}
+	part := w.partition()
+	if len(part.Known) < 2 {
+		return w.kin
+	}
+	byName := map[string][]string{}
+	for id, name := range w.labelName {
+		if ws := w.labelWs[id]; ws != "" && !part.Known[ws] {
+			continue // a workspace the owner does not belong to
+		}
+		key := strings.ToLower(strings.TrimSpace(name))
+		if key != "" {
+			byName[key] = append(byName[key], id)
+		}
+	}
+	for _, ids := range byName {
+		if len(ids) < 2 {
+			continue
+		}
+		slices.Sort(ids)
+		for _, id := range ids {
+			w.kin[id] = ids
+		}
+	}
+	return w.kin
+}
+
+// sameLabel reports whether a task's or note's label have stands for the
+// label want that a routine names: the same id, or for an every-workspace
+// routine a namesake in another of the owner's workspaces.
+func (w *world) sameLabel(want, have string) bool {
+	return want == have || want != "" && slices.Contains(w.namesakes()[have], want)
+}
+
+// withNamesakes is a task's or note's labels with their namesakes added, so a
+// condition's any, all and none read each label as its name in every
+// workspace for an every-workspace routine; labels as given otherwise.
+func (w *world) withNamesakes(labels []string) []string {
+	kin := w.namesakes()
+	if len(kin) == 0 {
+		return labels
+	}
+	out := slices.Clone(labels)
+	for _, id := range labels {
+		for _, k := range kin[id] {
+			if !slices.Contains(out, k) {
+				out = append(out, k)
+			}
+		}
+	}
+	return out
 }
 
 // worldOf is the world one rule runs in for Run now, a test and a device's

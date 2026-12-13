@@ -187,7 +187,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             val base = origin
             val failed = retryUrl
             retryUrl = null
-            if (base != null) load(ShellCache.retryUrl(failed, web.url, base)) else web.reload()
+            val again = { if (base != null) load(ShellCache.retryUrl(failed, web.url, base)) else web.reload() }
+            // A certificate request the person cancelled is asked again (android-client-certificates D2).
+            if (clientCertAsked) WebView.clearClientCertPreferences { again() } else again()
         }
         findViewById<Button>(R.id.sign_in).setOnClickListener { errorView.visibility = View.GONE; backToServer() }
         findViewById<Button>(R.id.change_server).setOnClickListener { confirmChangeServer() }
@@ -560,7 +562,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** OpenTodo's own single sign-on: in a Custom Tab when the server announces it, otherwise in the web view as before. */
     private fun beginSystemSignIn(start: String, base: String) {
         io.execute {
-            val (status, body) = SystemSignIn.askServer(base)
+            val (status, body) = SystemSignIn.askServer(base) { ClientCerts.secure(this, it) }
             runOnUiThread {
                 // No browser to name (none installed, none default): the old way, in the web view.
                 val browser = if (SystemSignIn.supported(body)) signInBrowser() else null
@@ -779,11 +781,11 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             showError(getString(if (clientCertAsked) R.string.error_client_cert else R.string.error_offline))
         }
 
-        // #2715: no client certificate is offered (the system's answer too), but the failed load
-        // that follows says why instead of "offline".
+        // #2715 (android-client-certificates D2): the certificate chosen for the host, else Android's
+        // picker; cancelled, the failed load that follows says why instead of "offline".
         override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
             clientCertAsked = true
-            request.cancel()
+            ClientCerts.answer(this@MainActivity, this@MainActivity, request)
         }
 
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
@@ -987,7 +989,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         shellRefreshStarted = true
         val cookies = CookieManager.getInstance().getCookie(base)
         io.execute {
-            if (!ShellCache.refresh(base, cookies, store)) shellRefreshStarted = false
+            if (!ShellCache.refresh(base, cookies, store) { ClientCerts.secure(this, it) }) shellRefreshStarted = false
         }
     }
 
@@ -1009,12 +1011,21 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     private fun confirmChangeServer() {
         reveal()
+        // A client certificate chosen for this server can be forgotten on its own (android-client-certificates D4).
+        val certKey = origin?.let { ClientCerts.keyOf(it) }?.takeIf { ClientCerts.alias(this, it) != null }
         AlertDialog.Builder(this)
             .setTitle(R.string.change_server)
             .setMessage(R.string.change_server_confirm)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.change_server) { _, _ -> forgetServer(); setup.launch(Intent(this, SetupActivity::class.java)) }
+            .apply { if (certKey != null) setNeutralButton(R.string.client_cert_forget) { _, _ -> forgetCertificate(certKey) } }
             .show()
+    }
+
+    /** "Forget certificate": the next request of the server asks again, in the picker. */
+    private fun forgetCertificate(key: String) {
+        ClientCerts.forget(this, key)
+        WebView.clearClientCertPreferences { if (!isDestroyed) web.reload() }
     }
 
     /** "Change server": the old server's storage, schedule, location reminders, widget data, push registration and stored key go. */
@@ -1030,6 +1041,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         NotificationManagerCompat.from(this).cancelAll()
         WidgetStore.clear(this)
         BiometricKeyStore.forget(this)
+        ClientCerts.forget(this)
         Push.forget(this)
         HiddenRun.cancel(this)
         shell?.clear()

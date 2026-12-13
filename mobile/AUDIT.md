@@ -295,7 +295,11 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from 
 | `formatting-row-pressed` 2.1 | Bold and Checklist show as pressed; the screen reader reads Bold as on | either | 5 min | |
 | `first-copy-skeleton` 1.3 | Sign in on a fresh device to a large account: loading rows, then the tasks, never an empty screen | either | 5 min | |
 | `task-completion-sound` 3.2 (device half) | The completion sound in Normal and Silent (iPhone), Normal, Silent and Vibrate (Android), with music playing | iPhone, Android | 5 min | |
+<<<<<<< HEAD
 | `upcoming-widget-options` 2.2 | The Upcoming widget with Start with Today on and off, Show repeating occurrences on and off (a projected date has no circle and opens its task), Upcoming ordered by title; a widget from the previous release ticking a projected date completes nothing | Android | 10 min | Not run: no device or emulator where the change was made; unit tests and the CI emulator only |
+=======
+| `android-client-certificates` 2.3 | Against a server behind mutual TLS with a `.p12` installed in Android's settings: first run opens the picker and connects; cancel, then Choose certificate; a refused certificate; reopen the app and a widget tick offline then online without a prompt; a download; Change server → Forget certificate asks again; removing the certificate in Android's settings asks again | Android, a proxy requiring client certificates | 20 min | Not run: no device or emulator where the change was made; unit tests and the CI build only |
+>>>>>>> origin/main
 
 ### Owner reviews (on a phone, no checklist)
 

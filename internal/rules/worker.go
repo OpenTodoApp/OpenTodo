@@ -85,6 +85,9 @@ func (e *Engine) process(ctx context.Context, ev Event) error {
 		if w == nil {
 			continue // a shared routine's project is in the Trash
 		}
+		if !labelTriggered(w, r, ev) {
+			continue
+		}
 		if ruleval.IsNoteKind(ev.Kind) {
 			e.processNote(ctx, w, r, ev)
 			continue
@@ -126,7 +129,9 @@ func (e *Engine) process(ctx context.Context, ev Event) error {
 }
 
 // triggered reports whether an event is one of the rule's trigger: the kind,
-// the named label, and never the rule's own batch.
+// the named label, and never the rule's own batch. A routine of every
+// workspace also takes another label here; labelTriggered keeps its
+// namesakes once the world is loaded.
 func triggered(r *rule, ev Event) bool {
 	if ev.RuleID != "" {
 		return ev.RuleID == r.ID
@@ -136,10 +141,26 @@ func triggered(r *rule, ev Event) bool {
 	}
 	switch ev.Kind {
 	case ruleval.LabelAdded, ruleval.LabelRemoved, ruleval.NoteLabelAdded:
-		return r.Trigger.LabelID == ev.LabelID
+		return r.Trigger.LabelID == ev.LabelID || r.everyWorkspace()
 	}
 	return true
 }
+
+// labelTriggered reports whether a label event names the rule's label: the
+// same label, or for a routine of every workspace a label with its name in
+// another of the owner's workspaces (fix-every-workspace-routine).
+func labelTriggered(w *world, r *rule, ev Event) bool {
+	switch {
+	case ev.RuleID != "":
+		return true
+	case ev.Kind == ruleval.LabelAdded, ev.Kind == ruleval.LabelRemoved, ev.Kind == ruleval.NoteLabelAdded:
+		return w.sameLabel(r.Trigger.LabelID, ev.LabelID)
+	}
+	return true
+}
+
+// everyWorkspace reports a personal routine of every workspace.
+func (r *rule) everyWorkspace() bool { return !r.Shared && r.WorkspaceID == "" }
 
 // forEvent keeps a task event to its rules: a shared project's event to that
 // project's routines, any other to the author's personal rules
