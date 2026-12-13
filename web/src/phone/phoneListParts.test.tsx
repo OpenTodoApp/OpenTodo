@@ -560,8 +560,8 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     // The unplaced samples and the third's subtask; the one due today is Today's.
     await waitFor(() => rowIds().length === 3 && !inList('[data-empty-state]'), 'the sample tasks in the phone list')
     expect(allInList('[data-phone-row] [data-row-title]').map((el) => el.textContent)).toContain('Tick me off when you have read this')
-    // The Inbox's one number counts the third's subtask too (state-fixes).
-    await waitFor(() => !!document.body.textContent?.includes('3 to sort'), 'the samples counted in the head')
+    // The Inbox's one number counts the top-level tasks: the third's subtask is under it (count-top-level-tasks).
+    await waitFor(() => !!document.body.textContent?.includes('2 to sort'), 'the samples counted in the head')
     // Offered once.
     await waitFor(() => !offer(), 'the offer gone')
     closeStartGuide()

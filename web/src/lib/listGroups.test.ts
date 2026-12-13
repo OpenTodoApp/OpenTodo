@@ -345,10 +345,11 @@ describe('listGroups', () => {
     const buckets = sectionBuckets('p', tree, [s1, s2])
     const base = input({ view: 'project', projectId: 'p', tasks: split.active, laterTasks: split.later, tree, buckets, sectionCount: 2 })
     // Folded by default: each Later shows its count and no rows; "No section" is listed for its Later alone.
+    // A task counts once with its subtasks (count-top-level-tasks): s1's Later is Deferred with Sub.
     const folded = listGroups(base)
     expect(folded.map((g) => [g.key, g.count, g.folded ?? null, titles(g)])).toEqual([
       ['section:', 0, null, []], ['later:', 2, true, []],
-      ['section:s1', 1, null, ['Active']], ['later:s1', 2, true, []],
+      ['section:s1', 1, null, ['Active']], ['later:s1', 1, true, []],
       ['section:s2', 0, null, []], ['later:s2', 1, true, []],
     ])
     expect(folded[3]).toMatchObject({ heading: 'Later', laterOf: 's1', openKey: laterOpenKey('p', 's1') })
