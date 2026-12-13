@@ -70,6 +70,7 @@ On first start the app asks for your server's address, the one you open in the b
 - **Not an OpenTodo server**: the address answers, but not like OpenTodo. Check for typos.
 - **Behind a login page**: the server sits behind a login wall (see [below](#behind-a-login-page-pangolin-authelia-and-others)). Tap **Sign in here**, sign in to the wall, and the app connects by itself.
 - **Certificate not trusted**: the phone doesn't trust the server's certificate. If your server uses its own certificate authority, install it in Android's security settings; the app trusts certificates you installed there.
+- **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS), which the app can't offer yet. Use OpenTodo in your browser instead.
 - **Address refused**: the app needs `https://`. Plain `http://` works only for addresses on your own network (such as `192.168.1.4:8080` or `nas.local`), after a warning.
 
 An address on your own network also shows **This address only works on your home network**, with a link to [reaching OpenTodo from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.

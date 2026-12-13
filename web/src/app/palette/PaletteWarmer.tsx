@@ -15,6 +15,7 @@ import type { Label, Note, Project, Task, User, View } from '../../lib/types'
 import type { WorkspaceState } from '../../lib/workspaces'
 import { useToday, useViews } from '../useViews'
 import { buildEntries, makeTaskEntry } from './index'
+import { inboxParents } from '../../lib/inbox'
 import { paletteNoteEntries, sharedNoteIndex } from './notesSection'
 import { elsewhereOf, prepareEntry } from './usePaletteEntities'
 
@@ -59,7 +60,7 @@ function warmUp(r: Reading, done: () => void): () => void {
   let entry: ((task: Task) => ReturnType<ReturnType<typeof makeTaskEntry>>) | null = null
   let at = 0
   const tasks = () => {
-    entry ??= makeTaskEntry(projects, r.today, elsewhereOf(r.state, r.everyProject, r.tasks))
+    entry ??= makeTaskEntry(projects, r.today, elsewhereOf(r.state, r.everyProject, r.tasks), inboxParents(r.tasks))
     for (const end = Math.min(at + 50, r.tasks.length); at < end; at++) if (!r.tasks[at].deleted_at) prepareEntry(entry(r.tasks[at]))
     return at < r.tasks.length
   }

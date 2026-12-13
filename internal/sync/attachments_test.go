@@ -32,7 +32,9 @@ func TestValidateAttachmentOps(t *testing.T) {
 		{"name", `"report.pdf"`, true}, {"name", `""`, false}, {"name", `"a/b.png"`, false}, {"name", `"a\\b.png"`, false},
 		{"name", mustJSON(string(make([]rune, 256))), false}, {"name", `"enc:v1:abc/def=="`, true},
 		{"url", `"https://example.com/x"`, true}, {"url", `"http://example.com"`, true}, {"url", `null`, true},
-		{"url", `"javascript:alert(1)"`, false}, {"url", `"file:///etc/passwd"`, false}, {"url", `"ftp://x"`, false},
+		{"url", `"javascript:alert(1)"`, false}, {"url", `"file:///etc/passwd"`, false}, {"url", `"https://"`, false}, {"url", `"data:text/html,x"`, false},
+		// A link to another app (attachment-app-links); a hidden character makes it none.
+		{"url", `"obsidian://open?vault=V&file=Note"`, true}, {"url", `"zotero://select/items/ABC"`, true}, {"url", `"zotero://select/\u202eA"`, false},
 		{"size", `0`, true}, {"size", `1048576`, true}, {"size", `-1`, false}, {"size", `1.5`, false},
 		{"uploaded_at", `null`, true}, {"encrypted", `"yes"`, false},
 	}

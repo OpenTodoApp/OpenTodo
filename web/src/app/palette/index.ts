@@ -3,6 +3,7 @@
 // projection of the notes), projects by name and path, plus labels, saved views and
 // dashboards and the Settings sections the user can see.
 import { describeDue } from '../../lib/dates'
+import { inboxParents, isInboxTask, type InboxParentOf } from '../../lib/inbox'
 import { UNDECRYPTABLE } from '../../lib/e2ee'
 import { originText } from '../../lib/originText'
 import { originOf } from '../../lib/taskOrigin'
@@ -36,12 +37,14 @@ function projectPath(p: Project, byId: Map<string, Project>): string[] {
 }
 
 /** A task's entry: title and notes text, project, due date and origin id and title (task-origin D10) as secondary text. */
-export function makeTaskEntry(projects: readonly Project[], today?: string, elsewhere?: IndexSource['elsewhere']): (task: Task) => Entry {
+export function makeTaskEntry(projects: readonly Project[], today?: string, elsewhere?: IndexSource['elsewhere'], parentOf?: InboxParentOf): (task: Task) => Entry {
   const byId = new Map(projects.map((p) => [p.id, p]))
   return (tk) => {
     const ws = elsewhere?.('task', tk)
     const undecryptable = !!tk._e2ee?.raw?.title
-    const project = tk.project_id ? byId.get(tk.project_id)?.name ?? t('Project') : t('Inbox')
+    // "Inbox" only for a task the Inbox lists: one without a project that is scheduled,
+    // done or under a placed parent is elsewhere (GitHub issue 2848).
+    const project = tk.project_id ? byId.get(tk.project_id)?.name ?? t('Project') : isInboxTask(tk, parentOf) ? t('Inbox') : t('No project')
     const due = describeDue(tk.due, today)?.label
     const origin = originOf(tk)
     return {
@@ -60,7 +63,7 @@ export function makeTaskEntry(projects: readonly Project[], today?: string, else
 export function buildEntries(src: IndexSource): Entry[] {
   const byId = new Map(src.projects.map((p) => [p.id, p]))
   const live = (task: Task) => !task.deleted_at
-  const taskEntry = makeTaskEntry(src.projects, src.today, src.elsewhere)
+  const taskEntry = makeTaskEntry(src.projects, src.today, src.elsewhere, inboxParents(src.tasks))
   const tasks = src.tasks.filter(live)
   const projectEntry = (p: Project): Entry => {
     const path = projectPath(p, byId)
