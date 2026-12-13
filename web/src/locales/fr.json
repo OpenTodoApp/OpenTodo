@@ -750,6 +750,7 @@
   "Arrange": "Disposer",
   "Arrange panels": "Disposer les panneaux",
   "Arrived after a newer change and was never applied": "Arrivée après une modification plus récente et jamais appliquée",
+  "Arrows in the bar": "Flèches dans la barre",
   "Arrows move by day and week, Page Up and Page Down by month.": "Les flèches se déplacent par jour et par semaine, Page précédente et Page suivante par mois.",
   "As a page": "En page",
   "As in the export": "Comme dans l’export",
@@ -2591,6 +2592,7 @@
   "Semibold|weight": "Demi-gras",
   "Bold|weight": "Gras",
   "How heavy task titles are: 400, 500, 600 or 700.": "La graisse des titres de tâches : 400, 500, 600 ou 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "La part de la couleur d'un projet ou d'une section dans son en-tête, en pourcentage : de 5 à 50.",
   "Listed on the All projects page, where each can be restored.": "Listés sur la page Tous les projets, où chacun peut être restauré.",
   "Listening": "Écoute en cours",
   "Listening {time}": "Écoute en cours {time}",
@@ -4900,7 +4902,7 @@
   "The quick brown fox jumps over the lazy dog": "Porte ce vieux whisky au juge blond qui fume",
   "The reminder offset must be whole minutes.": "Le décalage du rappel doit être un nombre entier de minutes.",
   "The request was rejected because it came from another site.": "La requête a été refusée car elle provenait d’un autre site.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Les autres attendent un créneau et entrent, dans l’ordre d’arrivée, quand tu en termines un.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Les autres attendent un créneau et entrent par priorité quand tu en termines un.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "La restauration de <span>{archive}</span> le {instant} a échoué, et le serveur a conservé ses données précédentes. {error}",
   "The routine changed while this run waited. Nothing was written.": "La routine a changé pendant que cette exécution attendait. Rien n’a été écrit.",
   "The routine could not run.": "La routine n’a pas pu s’exécuter.",
@@ -8167,5 +8169,8 @@
   "Agents may forward tasks": "Les agents peuvent confier des tâches",
   "Your server switch “AI may change tasks” is off.": "Ton interrupteur de serveur “L’IA peut modifier les tâches” est désactivé.",
   "Forward": "Suivant",
+  "Time grid": "Grille horaire",
+  "Previous days": "Jours précédents",
+  "Next days": "Jours suivants",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Les liens {scheme}: s’ouvrent une fois {scheme} ajouté dans Réglages → Intégrations → Liens vers d’autres apps."
 }

@@ -381,3 +381,29 @@ func (m Multi) MemberInvited(ctx context.Context, e MemberInvited) {
 
 // MemberInvited implements InvitationSink.
 func (Nop) MemberInvited(context.Context, MemberInvited) {}
+
+// Completed is emitted once per task completed in a committed batch, whoever
+// completed it and whoever it is assigned to (OpenSpec change
+// withdraw-reminder-pushes). SeriesID is set for the occurrence record of a
+// repeating task: its reminders live on the series. It is not a notification
+// for a person: a sink uses it to withdraw what is no longer needed, such as a
+// reminder's notification on the devices that showed it.
+type Completed struct {
+	TaskID   string `json:"taskId"`
+	SeriesID string `json:"seriesId,omitempty"`
+	At       int64  `json:"at"`
+}
+
+// CompletedSink is implemented by sinks that also handle completions; like
+// MentionSink it is separate from Sink so existing sinks keep compiling.
+type CompletedSink interface {
+	TaskCompleted(ctx context.Context, e Completed)
+}
+
+// TaskCompleted fans the event out to every sink that implements CompletedSink.
+func (m Multi) TaskCompleted(ctx context.Context, e Completed) {
+	fan(m, func(s CompletedSink) { s.TaskCompleted(ctx, e) })
+}
+
+// TaskCompleted implements CompletedSink.
+func (Nop) TaskCompleted(context.Context, Completed) {}

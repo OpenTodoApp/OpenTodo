@@ -699,6 +699,7 @@
   "Arrived after a newer change and was never applied": "Daha yeni bir değişiklikten sonra ulaştı ve hiç uygulanmadı",
   "Arriving at {place}": "{place} konumuna varıldığında",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "Ok tuşları bağlantılı notlar arasında gezinir, Enter açar, Space ortalar, Backspace geri gider, artı ve eksi yakınlaştırıp uzaklaştırır, 0 sığdırır.",
+  "Arrows in the bar": "Çubukta oklar",
   "Arrows move by day and week, Page Up and Page Down by month.": "Oklar gün ve haftaya, Page Up ve Page Down aya göre hareket eder.",
   "As a page": "Sayfa olarak",
   "As in the export": "Dışa aktarımdaki gibi",
@@ -2716,6 +2717,7 @@
   "Semibold|weight": "Yarı kalın",
   "Bold|weight": "Kalın",
   "How heavy task titles are: 400, 500, 600 or 700.": "Görev başlıklarının kalınlığı: 400, 500, 600 veya 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Proje veya bölüm renginin başlığını ne kadar renklendirdiği, yüzde olarak: 5 ile 50 arası.",
   "Listed on the All projects page, where each can be restored.": "Tüm projeler sayfasında listelenir; her biri oradan geri yüklenebilir.",
   "Listening": "Dinleniyor",
   "Listening {time}": "Dinleniyor {time}",
@@ -5326,7 +5328,7 @@
   "The quick brown fox jumps over the lazy dog": "Pijamalı hasta yağız şoföre çabucak güvendi",
   "The reminder offset must be whole minutes.": "Hatırlatıcı sapması tam dakika olmalıdır.",
   "The request was rejected because it came from another site.": "İstek başka bir siteden geldiği için reddedildi.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Geri kalanı bir yer açılmasını bekler ve birini bitirdiğinizde ilk gelen ilk girer sırasıyla gelir.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Geri kalanı bir yer açılmasını bekler ve birini bitirdiğinizde önceliğe göre gelir.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "{instant} tarihinde <span>{archive}</span> geri yüklemesi başarısız oldu ve sunucu önceki verilerini korudu. {error}",
   "The routine changed while this run waited. Nothing was written.": "Bu çalıştırma beklerken rutin değişti. Hiçbir şey yazılmadı.",
   "The routine could not run.": "Rutin çalıştırılamadı.",
@@ -8167,5 +8169,8 @@
   "Agents may forward tasks": "Ajanlar görevleri devredebilir",
   "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı.",
   "Forward": "İleri",
+  "Time grid": "Zaman ızgarası",
+  "Previous days": "Önceki günler",
+  "Next days": "Sonraki günler",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: bağlantıları, {scheme} Ayarlar → Entegrasyonlar → Diğer uygulamalara bağlantılar listesine eklenince açılır."
 }

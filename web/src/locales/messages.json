@@ -2268,6 +2268,9 @@
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
+  "Arrows in the bar": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Arrows move by day and week, Page Up and Page Down by month.": [
     "web/src/app/datetime/DateField.tsx"
   ],
@@ -3187,7 +3190,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Cards": [
-    "web/src/app/themes/EditorSections.tsx"
+    "web/src/app/themes/EditorSections.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Cards, rows and dialogs.": [
     "web/src/app/themes/templateText.ts"
@@ -8447,6 +8451,9 @@
   "How many tasks Today holds, and what you got done. On all your devices.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": [
+    "web/src/app/themes/templateText.ts"
+  ],
   "How much of the Open Loops method the app shows. Synced; never changes a task.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -11470,6 +11477,9 @@
   "Next day or week": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Next days": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Next due": [
     "web/src/app/ProjectsTable.tsx"
   ],
@@ -11497,7 +11507,8 @@
   "Next task": [
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Next task of today's focus": [
     "web/src/lib/shortcuts.ts"
@@ -14444,6 +14455,9 @@
   "Previous day or week": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Previous days": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Previous month": [
     "web/src/app/HabitHistory.tsx",
     "web/src/app/MonthView.tsx",
@@ -14458,7 +14472,8 @@
   ],
   "Previous task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Previous week": [
     "web/src/app/CalendarView.tsx",
@@ -19656,7 +19671,7 @@
   "The request was rejected because it came from another site.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": [
+  "The rest wait for a slot and come in by priority when you finish one.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": [
@@ -21077,6 +21092,9 @@
   ],
   "Time format": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Time grid": [
+    "web/src/app/CalendarView.tsx"
   ],
   "Time of day": [
     "web/src/app/task-detail/WhenControl.tsx",

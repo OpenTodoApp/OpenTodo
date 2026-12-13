@@ -59,7 +59,7 @@ func (snap *snapshot) waitingForSlot(limit int, rev closedlist.Review, today, no
 		in.Tasks = append(in.Tasks, closedlist.Task{
 			ID: str(t, "id"), CreatedAt: int64(t.Number("created_at")), Earlier: date < today, Due: date,
 			Habit: t.Bool("habit"), Blocked: !states.Available(str(t, "id")),
-			Time: clock, Deadline: t.String("deadline"),
+			Time: clock, Deadline: t.String("deadline"), Priority: int(t.Number("priority")),
 		})
 	}
 	f := closedlist.Compute(in, nil)

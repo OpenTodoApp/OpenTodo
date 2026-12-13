@@ -65,6 +65,16 @@ describe('applyTheme', () => {
     expect(validApplied({ ...nord(), titleWeight: '600;color:red' })).toBe(false)
   })
 
+  it('writes a group tint only as a whole percent from 5 to 50, never under high contrast (theme-group-tint)', () => {
+    const tinted = toApplied(deriveTheme({ ...NORD, groupTint: 30 }), 'h3')
+    expect(themeCss(tinted)).toContain('html:root[data-ot-theme]:not([data-contrast="high"]) .ui-group-tint{background:color-mix(in oklab,var(--hue-solid) 30%,var(--ot-surface))}')
+    expect(themeCss(nord())).not.toContain('.ui-group-tint')
+    expect(validApplied(tinted)).toBe(true)
+    expect(validApplied({ ...nord(), groupTint: 80 })).toBe(false)
+    expect(validApplied({ ...nord(), groupTint: 30.5 })).toBe(false)
+    expect(validApplied({ ...nord(), groupTint: '30%;color:red' })).toBe(false)
+  })
+
   it('removes the sheet for an OpenTodo theme', () => {
     applyTheme(nord())
     applyTheme(null)

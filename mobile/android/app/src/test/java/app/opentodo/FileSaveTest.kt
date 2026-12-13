@@ -24,6 +24,12 @@ class FileSaveTest {
 
     private fun files(): List<File> = dir.listFiles()?.toList() ?: emptyList()
 
+    /** android-view-attachments D1: images and PDFs are shown, everything else saved. */
+    @Test fun imagesAndPdfsAreViewed() {
+        for (t in listOf("image/jpeg", "image/png", "image/webp", "IMAGE/GIF", "application/pdf", "application/pdf; name=x")) assertTrue(t, FileSave.views(t))
+        for (t in listOf("image/svg+xml", "application/octet-stream", "text/plain", "application/zip", "", null, "image")) assertFalse(t.toString(), FileSave.views(t))
+    }
+
     @Test fun twoChunksMakeOneFile() {
         assertEquals(FileSave.Step.More, save.accept(call("f", byteArrayOf(1, 2, 3), false)))
         val whole = save.accept(call("f", byteArrayOf(4, 5), true)) as FileSave.Step.Whole
