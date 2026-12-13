@@ -45,7 +45,8 @@ export interface UndoableResult {
   label: string
 }
 
-async function apply(changes: Change[], label: string): Promise<UndoableResult> {
+/** Apply changes as one step of undo history, labelled for the toast. */
+export async function apply(changes: Change[], label: string): Promise<UndoableResult> {
   await getDeviceId()
   const entry = await applyBatch(await toProposed(changes, await membershipMap()), { source: 'action', label })
   return { entry, label }
@@ -395,13 +396,17 @@ export async function moveUndoable(id: string, projectId: string | null, targetN
  * Move tasks dropped on a sidebar project or the Inbox (OpenSpec change
  * ux-feedback-2, project-organization "Drop a task on a project"): as the Move
  * action does, as one batch; tasks already in that project are left alone, and
- * tasks dropped on the Inbox lose their schedule (inbox-drop-unplaces).
+ * tasks dropped on the Inbox lose their schedule (inbox-drop-unplaces). With
+ * `toWorkspace` and no project, they go to that workspace's Inbox and only their
+ * workspace changes, as one task's move does (move-menu-every-workspace).
  */
-export async function moveManyUndoable(ids: readonly string[], projectId: string | null, targetName: string, now = Date.now(), sectionId?: string | null): Promise<UndoableResult> {
+export async function moveManyUndoable(ids: readonly string[], projectId: string | null, targetName: string, now = Date.now(), sectionId?: string | null, toWorkspace?: string): Promise<UndoableResult> {
   const { tasks, all } = await readTicked(ids)
-  const repeating = projectId === null ? repeatingStays(tasks, all) : []
+  const workspace = projectId === null && toWorkspace !== undefined ? workspaceIdFor(toWorkspace, (await readWorkspaceState()).list) : undefined
+  const repeating = projectId === null && workspace === undefined ? repeatingStays(tasks, all) : []
   const moving = projectId === null ? tasks : tasks.filter((task) => (task.project_id ?? null) !== projectId)
-  const changes = planMove(moving, all, { projectId, inbox: true, ...(sectionId !== undefined ? { sectionId } : {}) }, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
+  const target = workspace !== undefined ? { projectId: null, workspace } : { projectId, inbox: true, ...(sectionId !== undefined ? { sectionId } : {}) }
+  const changes = planMove(moving, all, target, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
   if (!changes.length) return { entry: null, label: inboxLabel(targetName, repeating, false) }
   return apply(changes, inboxLabel(targetName, repeating, true))
 }
