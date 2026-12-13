@@ -3,7 +3,7 @@
 // ordered list of parts. The words are the list row's (describeDue, the deadline
 // countdown, formatMinutes), expanded where the panel has room, so the row and the
 // panel tell the same story. Pure: everything the words need comes in `ctx`.
-import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatTime, hhmmOfMinutes, logicalToday, type ResolvedDateTime } from './dates'
+import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatInstant, formatTime, hhmmOfMinutes, logicalToday, type ResolvedDateTime } from './dates'
 import { formatMinutes } from './duration'
 import { t } from './i18n'
 import { ruleWords } from './recurrenceWords'
@@ -137,6 +137,8 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   // Nothing set: one part that reads so, and opens Do on.
   if (!due && !when.some((p) => p.id !== 'evening')) when.unshift({ id: 'due', text: t('Not scheduled'), segment: 'due', empty: true })
   else if (!due && !sector) when.unshift({ id: 'due', text: t('No date'), segment: 'due', empty: true })
+  // When a completed task was completed, last; it opens its own editor (completed-at-edit).
+  if (task.completed_at) when.push({ id: 'completed', text: t('completed {when}', { when: formatInstant(task.completed_at, 'long', ctx.dateTime) }) })
 
   // How: priority, estimate, energy (task-energy), tracked time.
   // No priority (level 4, unnamed) is the faint placeholder the other unset parts use (priority-none).
