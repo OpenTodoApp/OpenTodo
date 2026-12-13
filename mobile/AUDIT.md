@@ -295,6 +295,7 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from 
 | `formatting-row-pressed` 2.1 | Bold and Checklist show as pressed; the screen reader reads Bold as on | either | 5 min | |
 | `first-copy-skeleton` 1.3 | Sign in on a fresh device to a large account: loading rows, then the tasks, never an empty screen | either | 5 min | |
 | `task-completion-sound` 3.2 (device half) | The completion sound in Normal and Silent (iPhone), Normal, Silent and Vibrate (Android), with music playing | iPhone, Android | 5 min | |
+| `upcoming-widget-options` 2.2 | The Upcoming widget with Start with Today on and off, Show repeating occurrences on and off (a projected date has no circle and opens its task), Upcoming ordered by title; a widget from the previous release ticking a projected date completes nothing | Android | 10 min | Not run: no device or emulator where the change was made; unit tests and the CI emulator only |
 
 ### Owner reviews (on a phone, no checklist)
 

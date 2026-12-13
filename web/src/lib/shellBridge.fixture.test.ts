@@ -16,6 +16,7 @@ import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
 import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
 import { progressMap } from './subtasks'
+import { projectedOccurrences } from './occurrences'
 import { parseRoute } from '../app/router'
 import { shellBadge } from './appBadge'
 import { focusPayload } from './focus/shellPublish'
@@ -220,11 +221,15 @@ function fixtures(): Record<string, Fixture> {
   // A row's details as the shells read them: null when not published (widget-rows-like-app D1).
   const details = (t: { deadline?: string; subtasks?: { done: number; total: number } }) => ({ deadline: t.deadline ?? null, subtasks: t.subtasks ?? null })
   const inboxExpect = (i: typeof widget.inbox) => ({ count: i.count, rows: i.tasks.map((t) => ({ id: t.id, title: t.title ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, i.count - i.tasks.length) })
-  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, u.count - u.tasks.length) })
+  const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, ...details(t), projected: t.projected ?? false })), more: Math.max(0, u.count - u.tasks.filter((t) => !t.projected).length) })
   const projectsExpect = (ps: typeof widget.projects) => ps.map((p) => ({ id: p.id, name: p.name ?? null, count: p.count, rows: p.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, due: t.due ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, p.count - p.tasks.length) }))
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
   const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox), projects: projectsExpect(widget.projects) }
   const datesWidget = { ...widget, deadlineDates: true as const }
+  // Upcoming's own options (upcoming-widget-options): Start with Today, and Show repeating occurrences with a series every 2 days.
+  const series = task('water', { title: 'Gießen 🌱', due: { date: '2026-10-23' }, recurrence: 'every 2 days', project_id: 'home' } as Partial<Task>)
+  const projections = projectedOccurrences([series], [series], TODAY, '2026-10-23', '2026-10-27')
+  const optionsWidget = { ...widget, upcoming: shellUpcoming([...all, series], TODAY, false, null, projects, progress, { withToday: true, projections }) }
   const completedWidget = { ...widget, completed: shellCompleted(doneTasks, [], [], null, TODAY, false) }
   const completedLocked = { ...locked, completed: shellCompleted(doneTasks, [], [], null, TODAY, true) }
   // The app icon badge (ios-app-icon-badge D1, D2): the counts of the next 7 days, and when the shell reads which.
@@ -295,6 +300,11 @@ function fixtures(): Record<string, Fixture> {
       description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1); the sidebar's projects in its order, each with its name, count and tasks in the project's order with their due date and time (android-project-widget D1). Each row's details, as the app's row: the deadline as stored and the subtasks done of all, when set (widget-rows-like-app D1); deadlineDates absent, so the shells write a deadline as the countdown.",
       method: 'publishWidget', payload: JSON.stringify(widget), now: NOW,
       expect: widgetExpect,
+    },
+    'widget-upcoming-options.json': {
+      description: "Upcoming as the person set it up in the app (upcoming-widget-options): Start with Today, so Today's tasks lead under today (Earlier first) and are counted; Show repeating occurrences, so each day's projected dates of a repeating task follow its tasks, marked projected, outside the count and drawn without a completion circle (a tap opens the series' task). A projection's due is its own date, so a shell that ignores projected and ticks it completes nothing.",
+      method: 'publishWidget', payload: JSON.stringify(optionsWidget), now: NOW,
+      expect: { ...widgetExpect, upcoming: upcomingExpect(optionsWidget.upcoming) },
     },
     'widget-deadline-dates.json': {
       description: 'The account shows deadlines as dates (deadline-dates D1): the same lists with deadlineDates true, so the shells write a row\'s deadline as its date in the countdown\'s place, and still say the countdown in its accessible name (widget-rows-like-app D2).',

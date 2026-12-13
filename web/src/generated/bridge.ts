@@ -660,6 +660,8 @@ export interface ShellWidgetUpcomingRow {
   priority: number
   deadline?: string
   subtasks?: ShellWidgetSubtasks
+  /** A projected date of a repeating task (Show repeating occurrences, series-occurrences D4; upcoming-widget-options D2): read-only, drawn without a completion circle, after the day's tasks and outside `count`. `id` is the series' task, `due` the projected date. */
+  projected?: true
 }
 
 /** A row of the Inbox widget. */
