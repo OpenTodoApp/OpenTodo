@@ -419,6 +419,9 @@
           },
           "title": {
             "type": "string"
+          },
+          "weight": {
+            "type": "number"
           }
         },
         "required": [
@@ -14094,7 +14097,8 @@
                       "position": 1,
                       "start_date": "2026-11-20",
                       "target_date": "2026-11-20",
-                      "title": "Buy paint for the fence"
+                      "title": "Buy paint for the fence",
+                      "weight": 1
                     }
                   ]
                 },
@@ -14152,7 +14156,8 @@
                 "position": 1,
                 "start_date": "2026-11-20",
                 "target_date": "2026-11-20",
-                "title": "Buy paint for the fence"
+                "title": "Buy paint for the fence",
+                "weight": 1
               },
               "schema": {
                 "properties": {
@@ -14234,6 +14239,9 @@
                   },
                   "title": {
                     "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
                   }
                 },
                 "type": "object"
@@ -14265,7 +14273,8 @@
                   "position": 1,
                   "start_date": "2026-11-20",
                   "target_date": "2026-11-20",
-                  "title": "Buy paint for the fence"
+                  "title": "Buy paint for the fence",
+                  "weight": 1
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Goal"
@@ -14353,7 +14362,8 @@
                   "position": 1,
                   "start_date": "2026-11-20",
                   "target_date": "2026-11-20",
-                  "title": "Buy paint for the fence"
+                  "title": "Buy paint for the fence",
+                  "weight": 1
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Goal"
@@ -14408,7 +14418,8 @@
                 "position": 1,
                 "start_date": "2026-11-20",
                 "target_date": "2026-11-20",
-                "title": "Buy paint for the fence"
+                "title": "Buy paint for the fence",
+                "weight": 1
               },
               "schema": {
                 "properties": {
@@ -14490,6 +14501,9 @@
                   },
                   "title": {
                     "type": "string"
+                  },
+                  "weight": {
+                    "type": "number"
                   }
                 },
                 "type": "object"
@@ -14521,7 +14535,8 @@
                   "position": 1,
                   "start_date": "2026-11-20",
                   "target_date": "2026-11-20",
-                  "title": "Buy paint for the fence"
+                  "title": "Buy paint for the fence",
+                  "weight": 1
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Goal"
