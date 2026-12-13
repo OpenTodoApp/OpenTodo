@@ -520,7 +520,7 @@ export function describeEvent(ev: ActivityEvent, name: (id: string) => string, p
     case 'time_tracked': return ev.minutes !== undefined ? t('tracked {time}', { time: formatMinutes(ev.minutes) }) : t('tracked time')
     case 'time_changed': return t('changed tracked time')
     default: {
-      const fields = ev.changes.filter((c) => canon(c.from) !== canon(c.to)).map((c) => FIELD_LABELS[c.field] ?? fieldValueLabel(c.field) ?? c.field)
+      const fields = [...new Set(ev.changes.filter((c) => canon(c.from) !== canon(c.to)).map((c) => FIELD_LABELS[c.field] ?? fieldValueLabel(c.field) ?? c.field))]
       return fields.length ? t('changed {fields}', { fields: fields.join(', ') }) : t('edited')
     }
   }
@@ -530,7 +530,7 @@ const FIELD_LABELS = translatedMap<string>({
   title: msg('the title'), description: msg('the notes'), priority: msg('the priority'), labels: msg('the labels'), parent_id: msg('the parent task'),
   position: msg('the order'), estimate_minutes: msg('the estimate'), recurrence: msg('the repeat rule'), name: msg('the name'), color: msg('the colour'),
   series_id: msg('the series'), deadline: msg('the deadline'),
-  start: msg('when it starts'), evening: msg('This Evening'), origin: msg('the origin'),
+  start: msg('when it starts'), start_time: msg('when it starts'), evening: msg('This Evening'), origin: msg('the origin'),
   day_part: msg('the part of the day'), sector: msg('the time sector'),
 })
 

@@ -99,6 +99,11 @@ var Schema = map[string]map[string]Field{
 		// someday-and-evening); additive.
 		"start":   {Kind: kStart, Default: `null`},
 		"evening": {Kind: kBool, Default: `false`},
+		// The wall time a dated start begins at (OpenSpec change start-time,
+		// design D1): null (the whole start day) or a floating "HH:MM". Read
+		// only while start is a date; clients clear it in the batch that makes
+		// start null or someday. Not content; additive.
+		"start_time": {Kind: kNullableClock, Default: `null`},
 		// Draw the task as a span from its start date to its do-on date
 		// (OpenSpec change multi-day-tasks, design D1). Only drawing changes:
 		// start keeps deferring and due stays the do-on date, and a flag

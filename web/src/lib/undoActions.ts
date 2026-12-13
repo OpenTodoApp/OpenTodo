@@ -10,7 +10,7 @@ import { formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
@@ -209,7 +209,7 @@ export async function calendarEditUndoable(id: string, patch: Partial<Task>): Pr
   if (task.recurrence) return seriesEditUndoable(id, patch, label)
   if (!Object.keys(changed).length) return { entry: null, label: '' }
   if (changed.due && !('start' in patch) && task.start === 'someday') changed.start = null
-  return apply([{ entity: 'task', entityId: id, patch: changed }], label)
+  return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, changed) }], label)
 }
 
 /** Rename one task, as one step of undo history named with both titles (OpenSpec change undo-rename). */
@@ -635,7 +635,7 @@ export async function parkUndoable(id: string): Promise<UndoableResult> {
   const patch: Partial<Task> = { start: 'someday' }
   if (task.due) patch.due = null
   if (task.evening) patch.evening = false
-  return apply([{ entity: 'task', entityId: id, patch }], t('Moved to Someday'))
+  return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, patch) }], t('Moved to Someday'))
 }
 
 /** The toast after a part is set: "Moved to Morning", "Moved to Any time". */
