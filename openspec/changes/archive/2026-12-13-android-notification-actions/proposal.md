@@ -11,7 +11,9 @@ Android reminder notifications currently show a fixed set of buttons (`Done`, `1
 - Render the user's chosen buttons on reminder notifications in `Reminders.kt` and handle custom snooze durations cleanly (re-arming the local alarm immediately and syncing via `HiddenRun`).
 - Provide a Compose Native Kit configuration sheet (`NotificationActionsActivity`) reachable from in-app **Settings → Notifications**.
 
+- Allow each slot to use a fixed action or a native date and time picker. Location notifications and the full-screen alarm controls are out of scope. This extends Android reminders without a separate roadmap item.
+
 ## Impact
 
 - Affected specs: `native-shells`
-- No server, op-log, API, bridge contract, or third-party dependency changes.
+- The optional snoozeUntil capability in the widget publication gates absolute targets. No new dependency or op field.

@@ -136,6 +136,9 @@
     <string name="action_snooze_1h">Over 1 uur</string>
     <string name="action_snooze_3h">Over 3 uur</string>
     <string name="action_snooze_tomorrow">Morgen 9:00</string>
+    <string name="action_snooze_until">Later…</string>
+    <string name="notif_action_remove">Verwijderen</string>
+    <string name="notif_action_add">Toevoegen</string>
     <string name="notif_actions_title">Meldingsacties</string>
     <string name="notif_actions_configure">Instellen</string>
     <string name="notif_actions_preview">Gekozen knoppen (%1$d/%2$d)</string>

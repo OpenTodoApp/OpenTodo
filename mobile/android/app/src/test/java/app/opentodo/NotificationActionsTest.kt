@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
@@ -27,6 +29,34 @@ class NotificationActionsTest {
         )
         // Legacy "snooze" wire maps to SNOOZE_10M
         assertEquals(ReminderNotificationAction.SNOOZE_10M, ReminderNotificationAction.fromWire("snooze"))
+    }
+
+    @Test fun replacesFixedAndPickerSlotsIndependently() {
+        val fixed = ReminderNotificationAction.SNOOZE_30M
+        val picker = ReminderNotificationAction.SNOOZE_UNTIL
+        val first = NotificationActions.replaceSlot(NotificationActions.DEFAULTS, 1, fixed)
+        val both = NotificationActions.replaceSlot(first, 2, picker)
+        assertEquals(listOf(ReminderNotificationAction.DONE, fixed, picker), NotificationActions.parse(NotificationActions.toJson(both)))
+        assertEquals(listOf(ReminderNotificationAction.DONE, picker, fixed), NotificationActions.replaceSlot(both, 1, picker))
+        assertEquals(first.take(2), NotificationActions.replaceSlot(both, 2, null))
+        assertEquals(both, NotificationActions.replaceSlot(both.take(2), 2, picker))
+        assertEquals(both.take(1), NotificationActions.replaceSlot(both.take(1), 0, null))
+    }
+
+    @Test fun picksAnExactFutureInstantAndRejectsInvalidOrDuplicateFirings() {
+        val zone = ZoneId.of("Europe/Berlin")
+        val gap = LocalDateTime.of(2026, 3, 29, 2, 30)
+        assertNull(NotificationActions.pickedTarget(gap, zone, 0, 0))
+        val repeated = LocalDateTime.of(2026, 10, 25, 2, 30)
+        val first = repeated.toInstant(ZoneOffset.ofHours(2)).toEpochMilli()
+        val second = first + 3_600_000L
+        assertEquals(first, NotificationActions.pickedTarget(repeated, zone, first - 60_000L, 0))
+        val target = NotificationActions.pickedTarget(repeated, zone, first, 0)
+        assertEquals(second, target)
+        assertNull(NotificationActions.pickedTarget(repeated, zone, second, 0))
+        assertNull(NotificationActions.pickedTarget(repeated, zone, second - 1, second - 1))
+        assertEquals("/?reminder=r1&action=snooze&at=100&until=$second",
+            NotificationActions.actionPath("r1", ReminderNotificationAction.SNOOZE_UNTIL, 100, target = target))
     }
 
     @Test fun computesSnoozeTargetsAndActionPaths() {

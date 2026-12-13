@@ -1264,7 +1264,7 @@ The iPhone app SHALL offer Lock Screen widgets that draw today as a dial: a circ
 - **THEN** the dial shows only the hands, and the rectangular widget names the first open task without minutes
 
 ### Requirement: Configurable Android reminder notification actions
-The Android shell SHALL let the user configure which 1 to 3 action buttons appear on reminder notifications (`Done`, `10 min`, `30 min`, `1 hour`, `3 hours`, `Tomorrow 9:00`, `Dismiss`).
+The Android shell SHALL let the user configure which 1 to 3 action buttons appear on reminder notifications (`Done`, `10 min`, `30 min`, `1 hour`, `3 hours`, `Tomorrow 9:00`, `Snooze until…`, `Dismiss`).
 
 #### Scenario: Choosing custom notification actions
 - **WHEN** the user opens Notification actions from Settings → Notifications and selects up to 3 actions
@@ -1282,3 +1282,15 @@ A custom snooze SHALL preserve its absolute target across an offline delay and s
 
 - **WHEN** a snooze action arrives after its target
 - **THEN** the original instant is retained
+
+#### Scenario: Replace one slot
+- **WHEN** a person replaces the second button with a fixed delay and the third with Snooze until…
+- **THEN** the first button stays in place and the two snooze actions are available side by side
+
+#### Scenario: Choose a date and time
+- **WHEN** the person confirms a valid future local date and time for a still active reminder
+- **THEN** Android queues that exact instant offline and the engine syncs it through the same reminder operation as a fixed snooze
+
+#### Scenario: No valid choice
+- **WHEN** the picker is cancelled, the time is invalid or the notification has been replaced or withdrawn
+- **THEN** no reminder is rescheduled and no newer notification is dismissed
