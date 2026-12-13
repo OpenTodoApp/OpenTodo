@@ -8162,5 +8162,6 @@
   "e.g. Chore manager": "например, Домашние дела",
   "AI may change tasks": "ИИ можно менять задачи",
   "Agents may forward tasks": "Агентам можно передавать задачи",
-  "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен."
+  "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Ссылки {scheme}: открываются, когда {scheme} есть в Настройки → Интеграции → Ссылки на другие приложения."
 }

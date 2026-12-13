@@ -8162,5 +8162,6 @@
   "e.g. Chore manager": "ex.: Gerente de tarefas domésticas",
   "AI may change tasks": "A IA pode alterar tarefas",
   "Agents may forward tasks": "Agentes podem repassar tarefas",
-  "Your server switch “AI may change tasks” is off.": "Seu interruptor do servidor “A IA pode alterar tarefas” está desativado."
+  "Your server switch “AI may change tasks” is off.": "Seu interruptor do servidor “A IA pode alterar tarefas” está desativado.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "As ligações {scheme}: abrem quando {scheme} está em Configurações → Integrações → Ligações para outras apps."
 }

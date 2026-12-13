@@ -8162,5 +8162,6 @@
   "e.g. Chore manager": "ad es. Gestore delle faccende",
   "AI may change tasks": "L’IA può modificare le attività",
   "Agents may forward tasks": "Gli agenti possono passare attività",
-  "Your server switch “AI may change tasks” is off.": "Il tuo interruttore del server “L’IA può modificare le attività” è disattivato."
+  "Your server switch “AI may change tasks” is off.": "Il tuo interruttore del server “L’IA può modificare le attività” è disattivato.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "I link {scheme}: si aprono quando {scheme} è in Impostazioni → Integrazioni → Link ad altre app."
 }
