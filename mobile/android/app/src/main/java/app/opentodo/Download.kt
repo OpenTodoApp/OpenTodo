@@ -102,7 +102,8 @@ object Download {
      * null and leaves no file: an address off [origin], a redirect that leaves it, a status
      * outside 200..299 or a broken transfer. [cookies] gives the web view's cookies for an
      * address, asked again for every redirect. [disposition] and [mimeType] are the web
-     * view's own reading of the response, used when the fetched one names none.
+     * view's own reading of the response, used when the fetched one names none. [secure] prepares
+     * each connection (the client certificate chosen for the server, android-client-certificates).
      */
     fun fetch(
         url: String,
@@ -111,6 +112,7 @@ object Download {
         dir: File,
         disposition: String? = null,
         mimeType: String? = null,
+        secure: (HttpURLConnection) -> Unit = {},
         cookies: (String) -> String?,
     ): Fetched? {
         var address = url.trim()
@@ -118,6 +120,7 @@ object Download {
             if (decide(address, origin) != Decision.FETCH) return null
             val conn = try { URL(address).openConnection() as HttpURLConnection } catch (e: Exception) { return null }
             try {
+                secure(conn)
                 conn.instanceFollowRedirects = false
                 conn.connectTimeout = TIMEOUT_MS
                 conn.readTimeout = TIMEOUT_MS

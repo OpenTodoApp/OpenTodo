@@ -161,9 +161,10 @@ object SystemSignIn {
     fun supported(healthBody: String?): Boolean =
         try { JSONObject(healthBody ?: "").optBoolean("app_sso", false) } catch (e: Exception) { false }
 
-    /** The server's health answer (on a background thread): its status and body, or nulls when there is none. */
-    fun askServer(server: String): Pair<Int?, String?> = try {
+    /** The server's health answer (on a background thread): its status and body, or nulls when there is none. [secure]: the client certificate (android-client-certificates). */
+    fun askServer(server: String, secure: (HttpURLConnection) -> Unit = {}): Pair<Int?, String?> = try {
         val conn = URL("$server/api/v1/health").openConnection() as HttpURLConnection
+        secure(conn)
         conn.connectTimeout = 10_000
         conn.readTimeout = 10_000
         conn.useCaches = false

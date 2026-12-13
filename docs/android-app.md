@@ -70,7 +70,7 @@ On first start the app asks for your server's address, the one you open in the b
 - **Not an OpenTodo server**: the address answers, but not like OpenTodo. Check for typos.
 - **Behind a login page**: the server sits behind a login wall (see [below](#behind-a-login-page-pangolin-authelia-and-others)). Tap **Sign in here**, sign in to the wall, and the app connects by itself.
 - **Certificate not trusted**: the phone doesn't trust the server's certificate. If your server uses its own certificate authority, install it in Android's security settings; the app trusts certificates you installed there.
-- **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS), which the app can't offer yet. Use OpenTodo in your browser instead.
+- **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS). Android's certificate picker opens; choose your certificate and the app connects (see [below](#client-certificates-mutual-tls)).
 - **Address refused**: the app needs `https://`. Plain `http://` works only for addresses on your own network (such as `192.168.1.4:8080` or `nas.local`), after a warning.
 
 An address on your own network also shows **This address only works on your home network**, with a link to [reaching OpenTodo from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
@@ -78,6 +78,12 @@ An address on your own network also shows **This address only works on your home
 Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off, the phone in flight mode, or away from home when the server only answers on your home network (the app waits three seconds for it). That includes a server at a plain http address on your own network.
 
 To use another server, long-press the app icon and choose **Change server**. This removes the current server's data from the phone (the offline copy, scheduled reminders, widget data and fingerprint unlock); changes not yet synced are lost.
+
+## Client certificates (mutual TLS)
+
+When your server, or a proxy in front of it, requires a client certificate, install the certificate on the phone first: in Android's settings, **Security**, then **Encryption and credentials**, **Install a certificate**, **VPN and app user certificate** (the names vary a little between phones), and pick the `.p12` file with its password. The first time the server asks, the app opens Android's picker; choose the certificate there. The app remembers the choice for that server and uses it for the pages, the offline copy, downloads and the background runs of the widgets and reminders. It keeps only the certificate's name: the key stays in Android's store.
+
+If you cancel the picker, the app says the server asks for a client certificate; **Try again** opens the picker again. A certificate the server refuses is forgotten, and the first-run screen offers **Choose certificate**. To use another certificate, long-press the app icon, choose **Change server**, then **Forget certificate**: the next request asks again. **Change server** itself forgets the certificate too.
 
 ## Behind a login page (Pangolin, Authelia and others)
 

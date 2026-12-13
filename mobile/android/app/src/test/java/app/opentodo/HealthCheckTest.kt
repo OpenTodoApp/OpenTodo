@@ -74,6 +74,32 @@ class HealthCheckTest {
         assertEquals(Outcome.CLIENT_CERT, HealthCheck.combine(HealthCheck.Answer(Outcome.CLIENT_CERT)) { throw AssertionError("asked") }.outcome)
     }
 
+    /** android-client-certificates D3: the chosen certificate is offered when the server asks, and only it. */
+    @Test fun theChosenCertificateIsOffered() {
+        val key = java.security.KeyPairGenerator.getInstance("RSA").apply { initialize(1024) }.generateKeyPair().private
+        val offer = ClientCerts.Offer("home-ca", key, emptyArray())
+        val probe = ClientCertProbe(offer)
+        assertEquals("home-ca", probe.chooseClientAlias(arrayOf("RSA"), null, null))
+        assertEquals(true, probe.asked)
+        assertEquals(key, probe.getPrivateKey("home-ca"))
+        assertEquals(null, probe.getPrivateKey("other"))
+        assertEquals("home-ca", Offering(offer).chooseClientAlias(null, null, null))
+        assertEquals(null, Offering(offer).getCertificateChain("other"))
+    }
+
+    /** android-client-certificates D2: one alias per host and port. */
+    @Test fun aliasesPerHostAndPort() {
+        assertEquals("todo.example.com:443", ClientCerts.key("Todo.Example.com.", -1))
+        assertEquals("todo.example.com:8443", ClientCerts.key("todo.example.com", 8443))
+        assertEquals("todo.example.com:443", ClientCerts.keyOf("https://todo.example.com"))
+        assertEquals("todo.example.com:8443", ClientCerts.keyOf("https://todo.example.com:8443"))
+        assertEquals(null, ClientCerts.keyOf("http://todo.example.com"))
+        val map = mapOf("todo.example.com:443" to "home-ca", "nas.local:8443" to "nas")
+        assertEquals(map, ClientCerts.parse(ClientCerts.toJson(map)))
+        assertEquals(emptyMap<String, String>(), ClientCerts.parse("not json"))
+        assertEquals(emptyMap<String, String>(), ClientCerts.parse("""{"a:443":""}"""))
+    }
+
     /** Against a local server: the real request, the real classification. */
     @Test fun localServer() {
         fun serve(response: String): Int {
