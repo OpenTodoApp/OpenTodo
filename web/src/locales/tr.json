@@ -1810,6 +1810,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Her üyenin asistanları bu projeyi yeniden görebilir ve izin verildiği ölçüde değiştirebilir.",
   "Every month": "Her ay",
   "Every month on day {day}": "Her ayın {day}. günü",
+  "Every month on days {days}": "Her ay şu günlerde: {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Gelişmiş altında ayarlamadığınız sürece diğer tüm renkler bunlardan türetilir.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Diğer tüm renkler. // ile başlayan bir satır şu an türetilen rengi gösterir;",
   "Every pair reaches AA": "Her çift AA düzeyine ulaşıyor",

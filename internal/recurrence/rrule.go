@@ -33,7 +33,11 @@ func (r Rule) RRULE() string {
 		}
 		parts = append(parts, "BYDAY="+dayList(r.days))
 	case kMonthDay:
-		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY="+strconv.Itoa(r.monthDay))
+		days := []string{}
+		for _, d := range monthDayList(r.monthDays) {
+			days = append(days, strconv.Itoa(d))
+		}
+		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY="+strings.Join(days, ","))
 	case kLastDay:
 		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY=-1")
 	case kWorkday:
@@ -257,6 +261,21 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 		switch {
 		case !hasDay && !hasMonthDay && !hasSetpos:
 			return plain(uMonth)
+		case hasMonthDay && !hasDay && !hasSetpos && strings.Contains(monthday, ","):
+			// Several days of the month (month-days-list D3), each 1 to 31, every month.
+			if interval > 1 {
+				return Rule{}, false
+			}
+			var mask uint32
+			for v := range strings.SplitSeq(monthday, ",") {
+				n, err := strconv.Atoi(v)
+				if err != nil || n < 1 || n > 31 {
+					return Rule{}, false
+				}
+				mask |= 1 << n
+			}
+			r.kind, r.monthDays = kMonthDay, mask
+			return r, true
 		case hasMonthDay && !hasDay && !hasSetpos:
 			n, err := strconv.Atoi(monthday)
 			if err != nil {
@@ -272,7 +291,7 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 			case n == -1:
 				r.kind = kLastDay
 			case n >= 1 && n <= 31:
-				r.kind, r.monthDay = kMonthDay, n
+				r.kind, r.monthDays = kMonthDay, 1<<n
 			default:
 				return Rule{}, false
 			}

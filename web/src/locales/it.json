@@ -1787,6 +1787,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Gli assistenti di tutti i membri potranno di nuovo vedere e, dove consentito, modificare questo progetto.",
   "Every month": "Ogni mese",
   "Every month on day {day}": "Ogni mese il giorno {day}",
+  "Every month on days {days}": "Ogni mese i giorni {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Tutti gli altri colori ne derivano, a meno che tu non li imposti in Avanzate.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Tutti gli altri colori. Una riga che inizia con // mostra il colore derivato ora;",
   "Every pair reaches AA": "Ogni coppia raggiunge AA",

@@ -1749,6 +1749,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "すべてのメンバーのアシスタントが、このプロジェクトを再び見られるようになり、許可されていれば変更もできます。",
   "Every month": "毎月",
   "Every month on day {day}": "毎月{day}日",
+  "Every month on days {days}": "毎月{days}日",
   "Every other colour follows from these, unless you set it under Advanced.": "「詳細設定」で設定しない限り、ほかの色はすべてここから決まります。",
   "Every other colour. A line that starts with // shows the colour derived now;": "ほかのすべての色。// で始まる行は現在導出されている色を示します。",
   "Every pair reaches AA": "すべての組み合わせが AA を満たしています",
