@@ -1,11 +1,10 @@
 // Shared measures of the Day and Week grids (OpenSpec `time-blocking`).
 import { createContext, useContext } from 'react'
-import { DAY_MINUTES, MAX_HOUR_PX, MIN_HOUR_PX, formatTime as toHHMM } from '../../lib/calendar'
+import { MAX_HOUR_PX, MIN_HOUR_PX, formatTime as toHHMM } from '../../lib/calendar'
 import { formatTime as formatWallTime } from '../../lib/dates'
 
 /** 48 px per hour, 12 px per 15-minute slot: the grid's height before it is zoomed. */
 export const PX_PER_MIN = 0.8
-export const GRID_HEIGHT = DAY_MINUTES * PX_PER_MIN
 
 /** An hour's height scaled by `factor`, held within the bounds (grid-zoom D2); unrounded, so slow pinches add up. */
 export function zoomHour(hourPx: number, factor: number): number {
