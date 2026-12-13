@@ -3,7 +3,7 @@ import { db, useDatabase } from '../db'
 import { createTask, resetDeviceId } from '../ops'
 import { setCurrentUserId } from '../sharing'
 import { FOCUS_DEFAULTS, type FocusPrefs } from './prefs'
-import { breakSession, canExtend, extendSession, finishIfDue, resumeLeft, startFocus, startSession } from './session'
+import { breakSession, canExtend, completeSession, extendSession, finishIfDue, leaveSession, pauseSession, resumeLeft, resumeSession, startFocus, startSession } from './session'
 import { readFocus } from './state'
 
 // Start focus and extending a session (OpenSpec focus-everywhere, tasks 2.1 and
@@ -120,5 +120,58 @@ describe('extend a finished session', () => {
     // A break the user started is not extended.
     await breakSession(auto, at(30))
     expect(canExtend(await readFocus(), at(30))).toBe(false)
+  })
+})
+
+describe('a Flowtime session across tasks (#2130)', () => {
+  const flow: FocusPrefs = { ...FOCUS_DEFAULTS, mode: 'flowtime', flowRatio: 5 }
+  const spans = async () => (await entries()).map((e) => [e.task_id, e.started_at, e.ended_at])
+
+  it('Next task: the count goes on and each task gets its own entry', async () => {
+    const first = await startSession(report, flow, at(0))
+    await leaveSession(anna, flow, at(20))
+    const s = await readFocus()
+    expect(s).toMatchObject({ taskId: anna, phase: 'work', startedAt: first.startedAt, accumulatedMs: 20 * MIN, resumedAt: at(20) })
+    expect(await spans()).toEqual([[report, at(0), at(20)], [anna, at(20), null]])
+    // The break is sized by the whole session: 50 minutes at 1:5 is 10.
+    const b = await breakSession(flow, at(50))
+    expect(b).toMatchObject({ phase: 'break', plannedMs: 10 * MIN, ended: { kind: 'work', workedMs: 50 * MIN } })
+    expect(await spans()).toEqual([[report, at(0), at(20)], [anna, at(20), at(50)]])
+  })
+
+  it('Completing the task moves the session to the next one, without a done state', async () => {
+    await startSession(report, flow, at(0))
+    const s = await completeSession(report, anna, flow, at(15))
+    expect(s).toMatchObject({ taskId: anna, phase: 'work', accumulatedMs: 15 * MIN, ended: null })
+    expect(await spans()).toEqual([[report, at(0), at(15)], [anna, at(15), null]])
+  })
+
+  it('Completing the last task still ends the session with the time worked', async () => {
+    await startSession(report, flow, at(0))
+    expect(await completeSession(report, null, flow, at(15))).toMatchObject({ phase: 'done', ended: { kind: 'complete', workedMs: 15 * MIN } })
+  })
+
+  it('A paused session moves paused, with no entry until it resumes', async () => {
+    await startSession(report, flow, at(0))
+    await pauseSession(at(10))
+    await leaveSession(anna, flow, at(12))
+    expect(await readFocus()).toMatchObject({ taskId: anna, phase: 'work', resumedAt: null, accumulatedMs: 10 * MIN })
+    await resumeSession(at(14))
+    expect(await spans()).toEqual([[report, at(0), at(10)], [anna, at(14), null]])
+  })
+
+  it('Start focus on another task carries the session, and Undo brings it back', async () => {
+    await startSession(report, flow, at(0))
+    const r = await startFocus(anna, flow, { now: at(5) })
+    if (r.kind !== 'started') throw new Error('not started')
+    expect(r.state).toMatchObject({ taskId: anna, accumulatedMs: 5 * MIN })
+    await resumeLeft(r.left!, at(6))
+    expect(await readFocus()).toMatchObject({ taskId: report, accumulatedMs: 5 * MIN, resumedAt: at(6) })
+  })
+
+  it('Pomodoro still starts over on the next task', async () => {
+    await startSession(report, FOCUS_DEFAULTS, at(0))
+    await leaveSession(anna, FOCUS_DEFAULTS, at(10))
+    expect(await readFocus()).toMatchObject({ taskId: anna, phase: 'idle' })
   })
 })

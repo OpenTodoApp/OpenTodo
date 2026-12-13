@@ -327,12 +327,21 @@ class UnifiedPushTest {
         assertEquals(UnifiedPush.Message.Test, message("""{"type":"test","testId":"abc","sentAt":1800000000000}"""))
     }
 
+    @Test fun aWithdrawalNamesTheTaskAndItsSeries() {
+        assertEquals(UnifiedPush.Message.Withdraw(setOf("t1")), message("""{"type":"withdraw","taskId":"t1"}"""))
+        assertEquals(UnifiedPush.Message.Withdraw(setOf("t1")), message("""{"type":"withdraw","taskId":"t1","seriesId":null}"""))
+        assertEquals(UnifiedPush.Message.Withdraw(setOf("t1")), message("""{"type":"withdraw","taskId":"t1","seriesId":""}"""))
+        // A completed occurrence: its series' reminders name the series.
+        assertEquals(UnifiedPush.Message.Withdraw(setOf("occ", "s1")), message("""{"type":"withdraw","taskId":"occ","seriesId":"s1"}"""))
+    }
+
     @Test fun anythingElseShowsNothing() {
         for (bad in listOf(
             "", "not json", "[]", "null", "{}", """{"type":"other"}""", """{"type":"Reminder","reminderId":"r","taskId":"t"}""",
             """{"type":"reminder"}""", """{"type":"reminder","reminderId":"r1"}""", """{"type":"reminder","taskId":"t1"}""",
             """{"type":"reminder","reminderId":"","taskId":"t1"}""", """{"type":"reminder","reminderId":"${"r".repeat(101)}","taskId":"t1"}""",
             """{"type":"reminder","reminderId":"r1","taskId":"${"t".repeat(101)}"}""",
+            """{"type":"withdraw"}""", """{"type":"withdraw","taskId":""}""", """{"type":"withdraw","taskId":"${"t".repeat(101)}"}""",
         )) assertNull(bad, message(bad))
         assertNull(UnifiedPush.message(byteArrayOf(0xff.toByte(), 0xfe.toByte(), 0x00), 0))
     }

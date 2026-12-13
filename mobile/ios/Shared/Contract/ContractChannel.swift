@@ -496,7 +496,7 @@ public struct ShellRowAction: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour.
+/// One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour.
 public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
     public var kind: String
     public var text: String

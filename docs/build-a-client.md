@@ -125,12 +125,10 @@ Some validation errors add `field`. Branch on `code`, not on the human-readable 
 
 A refused request answers **429 `rate_limited`** (or `account_locked` after repeated failed sign-ins). The documented windows include 10 login attempts a minute per address, 60 quick-add parses a minute per account, 60 new comments a minute and 30 email invitations an hour ([behaviour notes](api.md#behaviour-notes)).
 
-`Retry-After` is sent by some limits and not by others. Verified in the current code: `account_locked`, the live-stream `busy` 503, calendar feeds, routine runs and the assistant's own limits set it; the login and quick-add limits return 429 **without** it ([`internal/httpapi/auth_handlers.go`](../internal/httpapi/auth_handlers.go), [`quickadd.go`](../internal/httpapi/quickadd.go), [`accountlock.go`](../internal/httpapi/accountlock.go)). So:
+`Retry-After` is sent by the limits a client meets in normal use: failed sign-ins, quick-add parses, `account_locked`, the live-stream `busy` 503, calendar feeds, routine runs, agent writes and the assistant. Some other limits still answer 429 without it. So:
 
 1. If `Retry-After` is present, wait at least that many seconds (or until that HTTP date).
 2. Otherwise back off exponentially with jitter and a cap; do not retry immediately.
-
-This gap is recorded in [Open questions](#open-questions).
 
 ### 11. Fail safely on the network
 
@@ -343,10 +341,9 @@ The answer is not a request body for `POST /api/v1/tasks`. `fields.labels` is `[
 
 These are the places where the code and the prose still leave a client author guessing. They are questions for the maintainer, not license to invent behavior.
 
-1. **`Retry-After` on 429.** Some limits set it and some do not (login and quick-add currently do not). Should third-party clients always back off when it is absent, and should the API reference say which limits set it? The guide currently says "use it when present, back off otherwise".
-2. **Generated sync schema.** `docs/openapi.json` types an op's `value` as a string and marks `actor` and `seq` as required on **input**, while the server accepts inline JSON `value` and ignores/stamps `actor` and `seq`. Should the generator special-case `Op`, or should clients keep reading [sync.md](sync.md#operation) for the op envelope?
-3. **Sync pressure.** `/api/v1/sync` has no documented per-account rate limit, while the web app polls every 30 s (5 min with live updates) and the Obsidian plugin pushes every 60 s. Is there a recommended floor for a third-party poller?
-4. **Feature discovery.** `features` is client-to-server only. Is that permanent, or will a server eventually advertise supported features so a client can avoid sending a feature it cannot use?
+1. **Generated sync schema.** `docs/openapi.json` types an op's `value` as a string and marks `actor` and `seq` as required on **input**, while the server accepts inline JSON `value` and ignores/stamps `actor` and `seq`. Should the generator special-case `Op`, or should clients keep reading [sync.md](sync.md#operation) for the op envelope?
+2. **Sync pressure.** `/api/v1/sync` has no documented per-account rate limit, while the web app polls every 30 s (5 min with live updates) and the Obsidian plugin pushes every 60 s. Is there a recommended floor for a third-party poller?
+3. **Feature discovery.** `features` is client-to-server only. Is that permanent, or will a server eventually advertise supported features so a client can avoid sending a feature it cannot use?
 
 ## References
 

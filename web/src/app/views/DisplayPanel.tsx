@@ -72,6 +72,8 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   sortFields?: readonly FieldDef[]
   /** A board's Colour by (calendar-clarity "Colour by on boards"): a device choice for every board, not part of the view. */
   colorBy?: { mode: ColorByMode; onChange: (mode: ColorByMode) => void }
+  /** Today's tiles on a phone (phone-today-tiles-option D1): a device choice, not part of the list's options. */
+  tiles?: { shown: boolean; onChange: (on: boolean) => void }
   /** Puts every option back (builtin-view-options D7); given only while an option differs from the default. */
   onReset?: () => void
 }

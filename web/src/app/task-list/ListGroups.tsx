@@ -419,7 +419,8 @@ export interface GroupedListProps {
   projects: Project[]
   labels: Label[]
   /** The project's Completed group at the end of the list (project-completed-section). */
-  completed?: { tasks: Task[]; open: boolean; onToggle: () => void }
+  /** A project's Completed group: its tasks (the count) and its rows, completed subtasks under their completed parent (completed-subtasks-nested). */
+  completed?: { tasks: Task[]; rows?: readonly Row[]; open: boolean; onToggle: () => void }
   /** The always-visible actions of Today's Earlier group, for its task ids (page-rhythm D6). */
   earlierActions?: (ids: readonly string[]) => ReactNode
   /** Upcoming's calendar events for a day, drawn above its tasks and outside the count. */
@@ -842,7 +843,7 @@ function CompletedGroup({ c, rowList, renderRow, fieldColumns }: { c: NonNullabl
   return (
     <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-3" data-completed-group>
       <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={completedCount} collapsed={!c.open} onToggle={c.onToggle} />
-      {c.open && rowList(renderListRows(c.tasks.map((task) => flatRow(task)), renderRow))}
+      {c.open && rowList(renderListRows(c.rows ?? c.tasks.map((task) => flatRow(task)), renderRow))}
     </section>
   )
 }

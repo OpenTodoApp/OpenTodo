@@ -25,6 +25,7 @@ import { t } from '../lib/i18n'
 import { StartGuideMoreItem, StartGuideMoreMenuItems } from './FirstDay'
 import { SidebarSchedule } from './calendar/SidebarSchedule'
 import { useShownSpace } from '../lib/sidebarSpace'
+import { shell } from '../lib/shell'
 import { SpaceSwitch } from './SpaceSwitch'
 import { useFeatures } from '../lib/features'
 import { MoreMenu, useDestinations } from './sidebarDestinations'
@@ -41,6 +42,10 @@ const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ de
 /** The Habits space's groups (habits-space D5), loaded when the space is first shown. */
 const HabitsSidebar = lazy(() => import('./habits/HabitsSidebar').then((m) => ({ default: m.HabitsSidebar })))
 const GoalsSidebar = lazy(() => import('./goals/GoalsSidebar').then((m) => ({ default: m.GoalsSidebar })))
+/** Back and Forward (installed-app-history D1): their own chunk, loaded in the installed app only. */
+const HistoryButtons = lazy(() => import('./HistoryButtons').then((m) => ({ default: m.HistoryButtons })))
+/** Keeps the two buttons' room while their chunk loads, so the header row does not shift. */
+const HISTORY_SLOT = <><span aria-hidden="true" className="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm invisible" /><span aria-hidden="true" className="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm invisible" /></>
 
 /**
  * From 768 px with a fine pointer, More is a menu row after the primary destinations
@@ -77,6 +82,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const moreAsMenu = useMediaQuery(MORE_MENU_QUERY)
   // Below 768 px the sidebar is the phone drawer, under a tab bar with Today, Inbox and Upcoming (phone-v2 D7).
   const drawer = !useMediaQuery('(min-width: 48rem)')
+  // The installed app's own window has no browser bar (installed-app-history D2); a native shell draws its own Back.
+  const installed = (useMediaQuery('(display-mode: standalone)') || (navigator as Navigator & { standalone?: boolean }).standalone === true) && shell() === null
   const projectCountMode = useMediaQuery('(pointer: coarse)') ? 'always' : 'hover'
   const scroller = useRef<HTMLDivElement>(null)
   useScrollEdges(scroller)
@@ -134,7 +141,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
             the rail stacks the same three at its top (D3). The phone drawer leaves adding to the add button. */}
         <SidebarHeader left={<WorkspaceControl route={route} />} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
           collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addSlot={!drawer}
-          onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')} />
+          onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')}
+          nav={installed && !drawer ? <Suspense fallback={HISTORY_SLOT}><HistoryButtons /></Suspense> : undefined} />
       </div>
       <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
       {/* The block above the groups: its top padding, not the scroller's, keeps a focus ring's room at the top edge while the group headers stick at 0. */}
