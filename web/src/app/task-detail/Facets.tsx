@@ -31,6 +31,7 @@ import { LocationEditor, useShownLocation } from '../locations/LocationEditor'
 import { LocationPreview } from '../locations/LocationPreview'
 import { setTaskLocation, locationLabel } from '../../lib/locations'
 import { requestAttach } from './attachRequest'
+import { CompletedAtField } from './CompletedAtField'
 import { FacetEditor } from './FacetEditor'
 import { FacetLine } from './FacetLine'
 import { usePropertiesModel, type PropertiesModel } from './usePropertiesModel'
@@ -259,6 +260,8 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
       ))
     case 'estimate':
       return frame('clock', t('Estimate'), <EstimateField task={task} />, task.estimate_minutes !== null ? () => act(estimateUndoable(task.id, null)) : undefined)
+    case 'completed':
+      return frame('check', t('Completed'), <CompletedAtField task={task} onDone={onClose} />)
     case 'request':
       return frame('inbox', t('Request status'), <RequestStatusChoice task={task} onChosen={onClose} />)
     case 'energy':

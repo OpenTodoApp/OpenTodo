@@ -3482,6 +3482,9 @@
   "Choose a model": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
+  "Choose a moment that has passed.": [
+    "web/src/app/task-detail/CompletedAtField.tsx"
+  ],
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": [
     "web/src/app/ResetScreen.tsx"
   ],
@@ -4082,6 +4085,8 @@
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -4941,6 +4946,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -21037,6 +21043,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/quickadd/LineDatePicker.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Time (server time)": [
@@ -24078,6 +24085,9 @@
   ],
   "completed the task": [
     "web/src/lib/activityRuns.ts"
+  ],
+  "completed {when}": [
+    "web/src/lib/facets.ts"
   ],
   "completed|version": [
     "web/src/lib/historyVersions.ts"
