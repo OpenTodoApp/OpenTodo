@@ -18,7 +18,7 @@ A goal is a dated target ("Run a half marathon by June", "Keep sleep above 7 hou
 
 ## Goals space and trackers
 
-- **Goals space**: open from the sidebar space switch to see active goals, their progress, dates and pace, or open any goal's dashboard.
+- **Goals space**: open from the sidebar space switch to see active goals, their progress, dates and pace, or open any goal's dashboard. Sub-goals sit under their parent in the sidebar; fold a parent with its chevron (remembered on this device).
 - **Today trackers**: enable **Pin tracker to Today** on a goal to show a compact progress tracker on Today.
 - **Habits overview trackers**: when both Habits and Goals are on and at least one open goal links to a habit, the Habits screen shows compact trackers for those habit-linked goals.
 

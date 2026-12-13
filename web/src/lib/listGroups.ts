@@ -1102,6 +1102,36 @@ export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
 }
 
 /**
+ * The rows of a project's Completed group (completed-subtasks-nested): a completed
+ * subtask whose parent is also in the group is listed under it, indented and folding
+ * with it as in the open list, in the order of the subtasks; the group's top level
+ * keeps `done`'s order (newest first). A completed subtask whose parent is open stays
+ * a row of its own that names its parent.
+ */
+export function completedRows(done: readonly Task[], taskMap: ReadonlyMap<string, Task>, collapsed: ReadonlySet<string>): ListRow[] {
+  const inGroup = new Set(done.map((task) => task.id))
+  const children = new Map<string, Task[]>()
+  const roots: Task[] = []
+  for (const task of done) {
+    if (task.parent_id && task.parent_id !== task.id && inGroup.has(task.parent_id)) appendTo(children, task.parent_id, task)
+    else roots.push(task)
+  }
+  const out: ListRow[] = []
+  const seen = new Set<string>()
+  const walk = (task: Task, depth: number, parent: string | null) => {
+    if (seen.has(task.id)) return
+    seen.add(task.id)
+    const kids = [...(children.get(task.id) ?? [])].sort(compareByPosition)
+    const folded = kids.length > 0 && collapsed.has(task.id)
+    const up = depth === 0 && task.parent_id ? taskMap.get(task.parent_id) : undefined
+    out.push({ task, depth, parent, hasChildren: kids.length > 0, collapsed: folded, breadcrumb: up ? up.title || t('Untitled') : null })
+    if (!folded) for (const kid of kids) walk(kid, depth + 1, task.id)
+  }
+  for (const task of roots) walk(task, 0, null)
+  return out
+}
+
+/**
  * A project's open tasks with its completed ones added, for a list that keeps them in
  * place (completed-in-place D1): the tree then puts each under its parent and in its
  * section by position, as if it were open. `keep` is the view's query and duration

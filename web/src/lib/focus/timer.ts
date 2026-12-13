@@ -195,6 +195,18 @@ export function complete(s: FocusState, now: number, nextTaskId: string | null, 
   }
 }
 
+/** Whether moving to another task carries the session on (#2130): a Flowtime work session, running or paused. */
+export const carriesOn = (s: FocusState | null | undefined): s is FocusState => !!s && s.mode === 'flowtime' && s.phase === 'work'
+
+/**
+ * A Flowtime session moves on to `taskId` (#2130): the count goes on from the same
+ * start, as one session, and the stretch is split at `now` the way a pause and a
+ * resume split it, so each task gets its own time entry.
+ */
+export function carryOn(s: FocusState, taskId: string, now: number): FocusState {
+  return { ...s, taskId, accumulatedMs: elapsed(s, now), resumedAt: s.resumedAt !== null ? now : null, entryId: null, ended: null }
+}
+
 /** Continuous work of the running session, pauses excluded (the break reminder's count). */
 export function continuousWork(s: FocusState, now: number): number {
   return s.phase === 'work' ? elapsed(s, now) : 0

@@ -7,7 +7,7 @@
 // The OpenTodo themes write no sheet at all: the default path is exactly the
 // stylesheet. First-load code; the derivation is lazy (load.ts).
 import { readJSON, removeItem, writeJSON } from '../deviceStorage'
-import { CSS_TOKENS, RADIUS_STEPS, type RadiusStep } from './tokens'
+import { CSS_TOKENS, isGroupTint, RADIUS_STEPS, type RadiusStep } from './tokens'
 import type { ThemeKind } from './format'
 
 /** A resolved theme as cached on the device and applied (derive.ts ResolvedTheme plus its source hash). */
@@ -22,6 +22,7 @@ export interface AppliedTheme {
   font?: string
   list?: 14 | 15
   titleWeight?: 500 | 600 | 700
+  groupTint?: number
 }
 
 export const THEME_STYLE_ID = 'ot-theme'
@@ -43,6 +44,7 @@ export function validApplied(t: unknown): t is AppliedTheme {
   if (o.font !== undefined && (typeof o.font !== 'string' || !FONT.test(o.font))) return false
   if (o.list !== undefined && o.list !== 14 && o.list !== 15) return false
   if (o.titleWeight !== undefined && o.titleWeight !== 500 && o.titleWeight !== 600 && o.titleWeight !== 700) return false
+  if (o.groupTint !== undefined && !isGroupTint(o.groupTint)) return false
   return true
 }
 
@@ -50,6 +52,8 @@ export function validApplied(t: unknown): t is AppliedTheme {
  * The style sheet of a theme. Colours go in a rule that does not match under high
  * contrast; shape and type in one that does (they do not affect contrast). The
  * selector outranks every mode and accent block of index.css, whatever the order.
+ * A group tint (theme-group-tint) replaces the header tint of `.ui-group-tint` with
+ * that share of the group's colour on the surface, also not under high contrast.
  * public/appearance.js writes the same text (appearanceBoot.test.ts compares them).
  */
 export function themeCss(t: AppliedTheme): string {
@@ -61,6 +65,7 @@ export function themeCss(t: AppliedTheme): string {
   if (t.list) shape.push(`--ot-text-list:${t.list / 16}rem`)
   if (t.titleWeight) shape.push(`--ot-title-weight:${t.titleWeight}`)
   if (shape.length) css += `html:root[data-ot-theme]{${shape.join(';')}}`
+  if (isGroupTint(t.groupTint)) css += `html:root[data-ot-theme]:not([data-contrast="high"]) .ui-group-tint{background:color-mix(in oklab,var(--hue-solid) ${t.groupTint}%,var(--ot-surface))}`
   return css
 }
 
