@@ -264,15 +264,15 @@ describe('weeks and placement', () => {
 
 describe('grid preferences', () => {
   it('defaults to 06:00–22:00 and 8 hours', () => {
-    expect(normalizeGridPrefs(undefined)).toEqual({ startHour: 6, endHour: 22, dayLength: 480, planDays: 14, countEvents: false })
+    expect(normalizeGridPrefs(undefined)).toEqual({ startHour: 6, endHour: 22, dayLength: 480, planDays: 14, countEvents: false, hourHeight: 48 })
     expect(normalizeGridPrefs('junk')).toEqual(DEFAULT_GRID_PREFS)
   })
 
   it('keeps valid values and repairs invalid ones', () => {
-    expect(normalizeGridPrefs({ startHour: 8, endHour: 18, dayLength: 360 })).toEqual({ startHour: 8, endHour: 18, dayLength: 360, planDays: 14, countEvents: false })
+    expect(normalizeGridPrefs({ startHour: 8, endHour: 18, dayLength: 360 })).toEqual({ startHour: 8, endHour: 18, dayLength: 360, planDays: 14, countEvents: false, hourHeight: 48 })
     expect(normalizeGridPrefs({ startHour: 7.5, endHour: 30, dayLength: 0 })).toEqual(DEFAULT_GRID_PREFS)
-    expect(normalizeGridPrefs({ startHour: 23 })).toEqual({ startHour: 23, endHour: 24, dayLength: 480, planDays: 14, countEvents: false })
-    expect(normalizeGridPrefs({ endHour: 4 })).toEqual({ startHour: 3, endHour: 4, dayLength: 480, planDays: 14, countEvents: false })
+    expect(normalizeGridPrefs({ startHour: 23 })).toEqual({ startHour: 23, endHour: 24, dayLength: 480, planDays: 14, countEvents: false, hourHeight: 48 })
+    expect(normalizeGridPrefs({ endHour: 4 })).toEqual({ startHour: 3, endHour: 4, dayLength: 480, planDays: 14, countEvents: false, hourHeight: 48 })
     expect(normalizeGridPrefs({ startHour: 18, endHour: 9 })).toEqual(DEFAULT_GRID_PREFS)
   })
 
@@ -296,6 +296,16 @@ describe('grid preferences', () => {
     expect(normalizeGridPrefs({ countEvents: 'true' }).countEvents).toBe(false)
     expect(normalizeGridPrefs({ countEvents: 1 }).countEvents).toBe(false)
     expect(normalizeGridPrefs({ countEvents: null }).countEvents).toBe(false)
+  })
+
+  it('keeps an hour height within its bounds, else 48 px (grid-zoom D2)', () => {
+    expect(normalizeGridPrefs({}).hourHeight).toBe(48)
+    expect(normalizeGridPrefs({ hourHeight: 96.4 }).hourHeight).toBe(96)
+    expect(normalizeGridPrefs({ hourHeight: 24 }).hourHeight).toBe(24)
+    expect(normalizeGridPrefs({ hourHeight: 192 }).hourHeight).toBe(192)
+    expect(normalizeGridPrefs({ hourHeight: 10 }).hourHeight).toBe(48)
+    expect(normalizeGridPrefs({ hourHeight: 500 }).hourHeight).toBe(48)
+    expect(normalizeGridPrefs({ hourHeight: '96' }).hourHeight).toBe(48)
   })
 })
 

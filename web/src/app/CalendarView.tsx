@@ -6,7 +6,7 @@
 // lib/liveData, and the columns, agenda, planning list and keys live in ./calendar.
 import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from '../ui'
 import { CalendarLoading } from './calendar/calendarLoading'
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { calendarTasks, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
 import { fitInFrame, frameTarget, framesByDate, useFrames, type PlacedFrame } from '../lib/frames'
@@ -34,7 +34,8 @@ import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
 import { DayColumn, DayHeader, HourGutter } from './calendar/DayColumn'
-import { formatTime, PX_PER_MIN, type Placement, type Preview } from './calendar/grid'
+import { formatTime, GridScale, type Placement, type Preview } from './calendar/grid'
+import { useGridZoom } from './calendar/useGridZoom'
 import { PlanSplit, usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
 import { TapPlaceBar, usePlacementReturn, useTapPlace, type PlaceFrom } from './calendar/tapPlace'
 import { useCalendarKeys } from './calendar/useCalendarKeys'
@@ -168,13 +169,8 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // The Calendar destination remembers Day or Week on this device (ux-overhaul).
   useEffect(() => rememberCalendarMode(mode), [mode])
 
-  // Start at the grid start hour; the hours before and after stay reachable by scrolling.
-  // Only the time grid: the phone agenda is a list of days and starts at its first day.
-  useLayoutEffect(() => {
-    if (!scroller.current) return
-    const agenda = mode === 'week' && !wide
-    scroller.current.scrollTop = agenda ? 0 : Math.max(0, prefs.startHour * 60 * PX_PER_MIN - 8)
-  }, [prefs.startHour, mode, wide])
+  // Ctrl/⌘ + scroll and pinch zoom the hours of the time grid (grid-zoom); the grid opens at its start hour.
+  const zoom = useGridZoom(scroller, prefs, mode === 'day' || wide, mode)
 
   /** The planning-list task being placed with the keys, to give focus back to the list after. */
   const placeFrom = useRef<PlaceFrom | null>(null)
@@ -213,7 +209,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // After a placement from the list: focus back on it, or for a tap placement the list itself back (D2).
   usePlacementReturn(placing, placeFrom, scroller, tap.end)
 
-  const { drag, start } = useCalendarDrag({ pxPerMinute: PX_PER_MIN, scroller, onDrop: (id, target) => {
+  const { drag, start } = useCalendarDrag({ pxPerMinute: zoom.pxPerMin, scroller, onDrop: (id, target) => {
     if (isEventDrag(id)) commitEvent(id, target)
     else if (!commitProjectionDrop(id, target, toHHMM)) commit(id, target)
   } })
@@ -314,6 +310,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
     {rp.missed > 0 && !previewing && <MenuItem label={t('Re-plan the rest of the day')} icon="calendar-clock" data-replan-item onSelect={rp.start} />}
     <MenuItem label={t('Frames…')} icon="rows-2" description={t('Shade the hours you keep for one kind of work')} data-frames-item onSelect={() => requestFrames()} />
     <MenuItem label={t('New slot')} icon="layers" description={t('One block for several small tasks')} data-new-slot onSelect={newSlotHere} />
+    {(mode === 'day' || wide) && <ZoomItems zoom={zoom} />}
     {chrome.overflow}
   </>
   const rangeActions = <>
@@ -339,10 +336,10 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
             <WeekAgenda days={days} today={today} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
               onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} />
           ) : (
-            <CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
+            <GridScale.Provider value={zoom.pxPerMin}><CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
               subMap={feeds.subMap} zone={zone} selectedId={selectedId} expanded={expanded} setExpanded={setExpanded} drag={drag} dragTask={dragTask}
               placing={placing} placingTask={placingTask} replanFor={previewing && desktopHead ? rp.ghostsFor : undefined} onSelect={select} onOpen={open} onDragStart={dragStart}
-              onTapTime={tap.onTapTime} events={events} eventCommands={eventCommands} />
+              onTapTime={tap.onTapTime} events={events} eventCommands={eventCommands} /></GridScale.Provider>
           )}
         </div>
         {tap.tapping && placingTask && <TapPlaceBar title={placingTask.title} onCancel={() => setPlacing(null)} />}
@@ -363,6 +360,14 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
       )}
     </PageBody></CalendarLoading.Provider>
   )
+}
+
+/** Zoom in and out in the ⋯ menu, the way to zoom without a gesture (grid-zoom D4); they stay open to press again. */
+function ZoomItems({ zoom }: { zoom: ReturnType<typeof useGridZoom> }) {
+  return <>
+    <MenuItem label={t('Zoom in')} icon="plus" keepOpen disabled={!zoom.zoomIn} data-grid-zoom="in" onSelect={() => zoom.zoomIn?.()} />
+    <MenuItem label={t('Zoom out')} icon="minus" keepOpen disabled={!zoom.zoomOut} data-grid-zoom="out" onSelect={() => zoom.zoomOut?.()} />
+  </>
 }
 
 /**
