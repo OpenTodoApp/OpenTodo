@@ -940,6 +940,7 @@
   "Choose a label": "ラベルを選択",
   "Choose a member": "メンバーを選択",
   "Choose a model": "モデルを選択",
+  "Choose a moment that has passed.": "過ぎた日時を選んでください。",
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": "<strong>{email}</strong> の新しいパスワードを決めてください。すべての端末からサインアウトされ、その後新しいパスワードでサインインできます。",
   "Choose a passphrase you will enter once on each device. Long and memorable beats short and complex.": "各端末で一度だけ入力するパスフレーズを決めてください。短く複雑なものより、長く覚えやすいものが良いです。",
   "Choose a person": "メンバーを選択",
@@ -1749,6 +1750,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "すべてのメンバーのアシスタントが、このプロジェクトを再び見られるようになり、許可されていれば変更もできます。",
   "Every month": "毎月",
   "Every month on day {day}": "毎月{day}日",
+  "Every month on days {days}": "毎月{days}日",
   "Every other colour follows from these, unless you set it under Advanced.": "「詳細設定」で設定しない限り、ほかの色はすべてここから決まります。",
   "Every other colour. A line that starts with // shows the colour derived now;": "ほかのすべての色。// で始まる行は現在導出されている色を示します。",
   "Every pair reaches AA": "すべての組み合わせが AA を満たしています",
@@ -6098,6 +6100,7 @@
   "comments": "コメント",
   "completed": "完了",
   "completed the task": "タスクを完了しました",
+  "completed {when}": "完了 {when}",
   "completed|version": "完了",
   "completes": "完了する",
   "compressed": "圧縮済み",
@@ -8165,5 +8168,6 @@
   "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。",
   "Time grid": "時間グリッド",
   "Previous days": "前の日",
-  "Next days": "次の日"
+  "Next days": "次の日",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: のリンクは、設定 → 連携 → 他のアプリへのリンク に {scheme} を追加すると開けます。"
 }

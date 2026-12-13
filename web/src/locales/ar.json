@@ -987,6 +987,7 @@
   "Choose a label": "اختر وسمًا",
   "Choose a member": "اختر عضوًا",
   "Choose a model": "اختر نموذجًا",
+  "Choose a moment that has passed.": "اختر وقتًا قد مضى.",
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": "اختر كلمة مرور جديدة لـ <strong>{email}</strong>. سيُسجَّل خروجك من كل مكان ويمكنك بعدها تسجيل الدخول بها.",
   "Choose a passphrase you will enter once on each device. Long and memorable beats short and complex.": "اختر عبارة مرور ستُدخلها مرة واحدة على كل جهاز. الطويلة سهلة التذكّر أفضل من القصيرة المعقّدة.",
   "Choose a person": "اختر شخصًا",
@@ -1805,6 +1806,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "يستطيع مساعدو كل عضو رؤية هذا المشروع مجددًا، وتغييره حيث يُسمح.",
   "Every month": "كل شهر",
   "Every month on day {day}": "كل شهر في اليوم {day}",
+  "Every month on days {days}": "كل شهر في الأيام {days}",
   "Every month on the last day": "كل شهر في اليوم الأخير",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "كل شهر في يوم العمل {ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "كل شهر في {wd, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}} {ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}",
@@ -6619,6 +6621,7 @@
   "comments": "التعليقات",
   "completed": "مكتملة",
   "completed the task": "أكمل المهمة",
+  "completed {when}": "اكتملت {when}",
   "completed|version": "مكتملة",
   "completes": "يكمل",
   "compressed": "مضغوط",
@@ -8165,5 +8168,6 @@
   "Your server switch “AI may change tasks” is off.": "مفتاح الخادم لديك “يمكن للذكاء الاصطناعي تغيير المهام” متوقف.",
   "Time grid": "شبكة الوقت",
   "Previous days": "الأيام السابقة",
-  "Next days": "الأيام التالية"
+  "Next days": "الأيام التالية",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "تُفتح روابط {scheme}: بعد إضافة {scheme} في الإعدادات ← التكاملات ← روابط إلى تطبيقات أخرى."
 }
