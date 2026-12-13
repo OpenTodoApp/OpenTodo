@@ -48,6 +48,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -68,6 +70,13 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var systemTextZoom = 100
     private lateinit var errorView: View
     private lateinit var errorText: TextView
+    /** android-app-lock D2: the cover over everything while the app is locked. */
+    private lateinit var lockView: View
+    private var unlocking = false
+    /** While locked, Back leaves the app instead of moving in the page beneath. */
+    private val lockBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { moveTaskToBack(true) }
+    }
     private lateinit var siteBar: View
     private lateinit var siteHost: TextView
     private var flow: SignInFlow? = null
@@ -167,6 +176,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         setContentView(R.layout.activity_main)
         errorView = findViewById(R.id.error)
         errorText = findViewById(R.id.error_text)
+        lockView = findViewById(R.id.lock)
+        findViewById<Button>(R.id.unlock).setOnClickListener { askToUnlock() }
         findViewById<Button>(R.id.retry).setOnClickListener {
             errorView.visibility = View.GONE
             // The launch screen again while the server is asked, so its answer or the copy follows it.
@@ -228,8 +239,75 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 }
             }
         })
+        // Added last, so it comes first while the app is locked.
+        onBackPressedDispatcher.addCallback(this, lockBack)
         if (cold) OneShotPreDrawListener.add(root) { root.post { if (!isDestroyed) { created(hold = false); begin() } } }
         else begin()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // android-app-lock D2: before the first frame, so nothing of the page shows first.
+        if (AppLock.locks(Prefs(this).appLock, AppLock.secure(this), awayAt, SystemClock.elapsedRealtime())) lock()
+    }
+
+    private fun lock() {
+        if (lockView.visibility == View.VISIBLE) return
+        lockView.visibility = View.VISIBLE
+        lockView.bringToFront()
+        lockBack.isEnabled = true
+        coveredForAccessibility(true)
+    }
+
+    private fun unlock() {
+        lockView.visibility = View.GONE
+        lockBack.isEnabled = false
+        coveredForAccessibility(false)
+    }
+
+    /** Screen readers skip what the cover hides. */
+    private fun coveredForAccessibility(covered: Boolean) {
+        val root = findViewById<ViewGroup>(R.id.root)
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i)
+            if (child !== lockView) child.importantForAccessibility =
+                if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
+    }
+
+    /** The system prompt: a fingerprint or face, or the phone's PIN, pattern or password. */
+    private fun askWhoHolds(done: (Boolean) -> Unit) {
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.biometric_unlock_title))
+            .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+            .build()
+        try {
+            BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = done(true)
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = done(false)
+            }).authenticate(info)
+        } catch (e: RuntimeException) {
+            done(false)
+        }
+    }
+
+    /** A cancelled prompt keeps the cover, whose button asks again. */
+    private fun askToUnlock() {
+        if (unlocking || lockView.visibility != View.VISIBLE) return
+        // The screen lock was removed since: nothing could answer the prompt, so nobody is locked out.
+        if (!AppLock.secure(this)) return unlock()
+        unlocking = true
+        askWhoHolds { ok -> unlocking = false; if (ok) unlock() }
+    }
+
+    override fun confirmAppLock(done: (Boolean) -> Unit) {
+        if (!AppLock.secure(this)) return done(false)
+        askWhoHolds(done)
+    }
+
+    /** android-app-lock D4: with the lock on, Android 13+ shows no picture of the app among the recent apps. */
+    private fun hideFromRecents() {
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!Prefs(this).appLock)
     }
 
     /** Whether the web view existed when the first frame was drawn, for the headless entry's test. */
@@ -276,14 +354,18 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
+        hideFromRecents()
+        askToUnlock()
     }
 
     override fun onStop() {
         frame?.stopped()
+        awayAt = SystemClock.elapsedRealtime()
         super.onStop()
     }
 
     override fun onPause() {
+        hideFromRecents()
         frame?.paused()
         Focus.foreground = false
         bridge?.channel?.takeIf { it.connected }?.event("hidden")
@@ -1115,6 +1197,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     companion object {
+        /** android-app-lock D2: when the app last left the screen, for this process; null until it did. */
+        private var awayAt: Long? = null
         const val ACTION_CHANGE_SERVER = "app.opentodo.CHANGE_SERVER"
         private const val STATE_SSO = "sso_pending"
     }

@@ -8162,5 +8162,7 @@
   "e.g. Chore manager": "örn. Ev işleri yöneticisi",
   "AI may change tasks": "Yapay zeka görevleri değiştirebilir",
   "Agents may forward tasks": "Ajanlar görevleri devredebilir",
-  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı."
+  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı.",
+  "App lock": "Uygulama kilidi",
+  "Ask for your fingerprint or screen lock when the app opens.": "Uygulama açılırken parmak izini veya ekran kilidini iste."
 }

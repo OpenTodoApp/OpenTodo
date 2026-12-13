@@ -8162,5 +8162,7 @@
   "e.g. Chore manager": "например, Домашние дела",
   "AI may change tasks": "ИИ можно менять задачи",
   "Agents may forward tasks": "Агентам можно передавать задачи",
-  "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен."
+  "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен.",
+  "App lock": "Блокировка приложения",
+  "Ask for your fingerprint or screen lock when the app opens.": "Запрашивать отпечаток пальца или блокировку экрана при открытии приложения."
 }

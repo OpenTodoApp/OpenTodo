@@ -244,6 +244,10 @@ Dictate in quick add with your server's speech service (**Settings → Capture �
 
 With [end-to-end encryption](e2ee.md#unlock-with-a-fingerprint), the unlock screen offers **Unlock with fingerprint or face next time**.
 
+## App lock
+
+To keep someone holding your unlocked phone out of your tasks, turn on **Settings → Account → Security → App lock**. The app then asks for your fingerprint or face, or the phone's PIN, pattern or password, when it opens and when you come back to it after a minute or more. Android asks once when you turn it on. With the lock on, Android 13 and later show no picture of the app among recent apps. It is a setting of this phone only, and it needs a screen lock on the phone. It doesn't encrypt anything: reminders, widgets and notifications keep showing as before. It is separate from [fingerprint unlock](#fingerprint-unlock), which unlocks an encrypted account.
+
 ## Privacy
 
 No trackers, no analytics, no advertising. The app stores the server address, the scheduled reminders, the watched places of your location reminders, the widget data and, if you turned on fingerprint unlock, the encrypted account key, only in its private storage, excluded from Android backup. With [delivery through UnifiedPush](#on-time-through-unifiedpush) turned on, it also keeps that registration and its key there, and your server sends encrypted reminders through the UnifiedPush server you chose; nothing else leaves the phone.

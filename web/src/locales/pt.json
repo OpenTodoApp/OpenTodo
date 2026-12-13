@@ -8162,5 +8162,7 @@
   "e.g. Chore manager": "ex.: Gerente de tarefas domésticas",
   "AI may change tasks": "A IA pode alterar tarefas",
   "Agents may forward tasks": "Agentes podem repassar tarefas",
-  "Your server switch “AI may change tasks” is off.": "Seu interruptor do servidor “A IA pode alterar tarefas” está desativado."
+  "Your server switch “AI may change tasks” is off.": "Seu interruptor do servidor “A IA pode alterar tarefas” está desativado.",
+  "App lock": "Bloqueio do app",
+  "Ask for your fingerprint or screen lock when the app opens.": "Pedir sua digital ou o bloqueio de tela ao abrir o app."
 }

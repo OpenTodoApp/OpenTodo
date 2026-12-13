@@ -2096,6 +2096,9 @@
   "App icon badge": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "App lock": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "App password": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
@@ -2304,6 +2307,9 @@
   "Ask about your tasks…": [
     "web/src/app/assistant/AssistantComposer.tsx",
     "web/src/app/palette/BarParts.tsx"
+  ],
+  "Ask for your fingerprint or screen lock when the app opens.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Ask questions and see what other people build.": [
     "web/src/app/WelcomeDialog.tsx"
