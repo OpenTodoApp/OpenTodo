@@ -956,6 +956,7 @@
   "Choose a label": "Kies een label",
   "Choose a member": "Kies een lid",
   "Choose a model": "Kies een model",
+  "Choose a moment that has passed.": "Kies een moment dat al voorbij is.",
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": "Kies een nieuw wachtwoord voor <strong>{email}</strong>. Je wordt overal afgemeld en kunt je daarna daarmee aanmelden.",
   "Choose a passphrase you will enter once on each device. Long and memorable beats short and complex.": "Kies een toegangszin die je één keer op elk apparaat invoert. Lang en makkelijk te onthouden wint van kort en ingewikkeld.",
   "Choose a person": "Kies een persoon",
@@ -1767,6 +1768,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "De assistenten van elk lid kunnen dit project weer zien en, waar toegestaan, wijzigen.",
   "Every month": "Elke maand",
   "Every month on day {day}": "Elke maand op dag {day}",
+  "Every month on days {days}": "Elke maand op dag {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Alle andere kleuren volgen hieruit, tenzij je ze onder Geavanceerd instelt.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Alle andere kleuren. Een regel die begint met // toont de nu abgeleide kleur;",
   "Every pair reaches AA": "Elk paar haalt AA",
@@ -6148,6 +6150,7 @@
   "comments": "reacties",
   "completed": "voltooid",
   "completed the task": "voltooide de taak",
+  "completed {when}": "voltooid {when}",
   "completed|version": "voltooid",
   "completes": "voltooit",
   "compressed": "gecomprimeerd",
@@ -8163,5 +8166,6 @@
   "AI may change tasks": "AI mag taken wijzigen",
   "Agents may forward tasks": "Agents mogen taken doorgeven",
   "Your server switch “AI may change tasks” is off.": "Je serverschakelaar “AI mag taken wijzigen” staat uit.",
-  "Forward": "Vooruit"
+  "Forward": "Vooruit",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}:-links openen zodra {scheme} in Instellingen → Integraties → Links naar andere apps staat."
 }
