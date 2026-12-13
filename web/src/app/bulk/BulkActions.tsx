@@ -11,11 +11,13 @@ import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMem
 import { lazy } from '../../lib/lazy'
 import type { Step } from '../../lib/move'
 import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign, reviewMove, staysScheduledLabel, type BulkAction, type ReviewPlan, useTickedTasks } from '../../lib/bulk'
-import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
+import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
-import { dayPartUndoable, energyUndoable } from '../../lib/undoActions'
+import { dayPartUndoable, energyUndoable, moveManyUndoable } from '../../lib/undoActions'
 import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
-import { itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
+import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
+import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
+import type { WorkspaceState } from '../../lib/workspaces'
 import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
@@ -105,6 +107,7 @@ const tasksWord = (n: number) => t('{n, plural, one {# task} other {# tasks}}', 
 const itemKey = (i: PickerItem) => i.key
 const itemLabel = (i: PickerItem) => i.label
 const itemPath = (i: PickerItem) => i.path
+const itemGroup = (i: PickerItem) => i.group
 
 interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: Section[]; memberships: Map<string, Membership>; runningTask?: string | null; dayParts?: boolean
   /** Energy levels on (task-energy D3): the Energy submenu. */
@@ -121,6 +124,9 @@ interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: 
   habits?: boolean
   /** Some ticked task has open subtasks (copy-subtasks): Copy subtasks to project. */
   subtasks?: boolean
+  /** The device's workspaces and every workspace's projects: Move to project lists them all (move-menu-every-workspace). */
+  workspaces?: WorkspaceState
+  everyProject?: Project[]
   /** The current workspace has Time tracking and Focus off (workspace-feature-switches D4): no Start tracking or Start focus. */
   trackingOff?: boolean
   focusOff?: boolean }
@@ -334,9 +340,14 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     { items: [
       ...(n === 1 ? [...addItems(ids[0], a.reorder, d.edges), ...reorderItem(ids[0], a.reorder, d.edges), ...(a.reorder?.contextActions?.(d.tasks[0]) ?? [])] : []),
       { kind: 'picker', id: 'move', label: t('Move to project'), icon: 'folder-input', picker: {
-        title: t('Move to project'), placeholder: t('Find a project…'), source: projectSource(d.projects, { memberships: d.memberships }),
-        getKey: itemKey, getLabel: itemLabel, getPath: itemPath, getKeywords: itemKeywords, rankContext: 'project',
-        onPick: (i: PickerItem) => { a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
+        title: t('Move to project'), placeholder: t('Find a project…'),
+        // Every workspace's projects, grouped, the current one first, as in the task's project picker (move-menu-every-workspace).
+        source: d.workspaces ? projectsByWorkspace(d.workspaces, d.everyProject ?? d.projects, { memberships: d.memberships }) : projectSource(d.projects, { memberships: d.memberships }),
+        getKey: itemKey, getLabel: itemLabel, getPath: itemPath, getKeywords: itemKeywords, getGroup: itemGroup, rankContext: 'project',
+        onPick: (i: PickerItem) => {
+          // Another workspace's "No project": only the workspace changes, at once with Undo, as from the task's picker.
+          if (i.value === null && i.workspace && i.key !== INBOX_KEY) { void moveToWorkspace(ids, i.workspace, i.group ?? i.label); return }
+          a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
       } },
       ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
@@ -372,6 +383,12 @@ function copySubtasksItem(ids: readonly string[], d: Data): ActionItem {
   } }
 }
 
+/** The ticked tasks to another workspace's Inbox, with the rows that stay sliding into place. */
+async function moveToWorkspace(ids: readonly string[], workspace: string, name: string) {
+  const r = await withListTransition(ids.length, () => moveManyUndoable(ids, null, name, Date.now(), undefined, workspace))
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
 /** Removes the label when every ticked task has it, otherwise adds it to the ones lacking it. */
 async function labelToggle(ids: readonly string[], labelId: string) {
   const { tasks } = await readTicked(ids)
@@ -396,6 +413,8 @@ function useBulkData(ids: readonly string[]): Data {
   const labels = useAllLabels()
   const labelsLoaded = useLabelsLoaded()
   const projects = useProjects()
+  const everyProject = useProjectsOfEveryWorkspace()
+  const workspaces = useWorkspaceState()
   const sections = useLiveSections()
   const memberMap = useMembershipMapOrLoading()
   const memberships = memberMap ?? NO_MEMBER_MAP
@@ -414,7 +433,7 @@ function useBulkData(ids: readonly string[]): Data {
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, subtasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
+  return { tasks, subtasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**

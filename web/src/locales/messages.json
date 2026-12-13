@@ -626,7 +626,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "A star helps other people find it.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "A star on GitHub helps other people find it.": [
     "web/src/lib/settingsCopy.ts"
@@ -2306,7 +2306,7 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Ask questions and see what other people build.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Ask the assistant": [
     "web/src/app/assistant/AskEntry.tsx",
@@ -2937,7 +2937,7 @@
     "web/src/app/themes/templateText.ts"
   ],
   "Buy me a coffee": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "By its trigger": [
     "web/src/app/routines/RunHistory.tsx"
@@ -3111,7 +3111,7 @@
     "web/src/app/PasswordSection.tsx",
     "web/src/app/PendingInvitations.tsx",
     "web/src/app/PlanView.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/RestoreSection.tsx",
     "web/src/app/RuleEditor.tsx",
@@ -3436,7 +3436,7 @@
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationsSettings.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/TwoFactorPanel.tsx"
   ],
@@ -3481,6 +3481,9 @@
   ],
   "Choose a model": [
     "web/src/app/assistant/AssistantSettings.tsx"
+  ],
+  "Choose a moment that has passed.": [
+    "web/src/app/task-detail/CompletedAtField.tsx"
   ],
   "Choose a new password for <strong>{email}</strong>. You will be signed out everywhere and can then sign in with it.": [
     "web/src/app/ResetScreen.tsx"
@@ -3839,7 +3842,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Code from your authenticator app": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Collapse all": [
     "web/src/app/ProjectsView.tsx",
@@ -4083,6 +4086,8 @@
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/listView.ts",
     "web/src/app/task-detail/CompletionHistory.tsx",
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -4161,7 +4166,7 @@
     "web/src/app/EmailScreens.tsx"
   ],
   "Confirm it's you": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Confirm permanent deletion": [
     "web/src/app/TrashView.tsx"
@@ -4170,7 +4175,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Confirm with {provider} instead": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Confirm your account": [
     "web/src/app/EmailScreens.tsx"
@@ -4277,7 +4282,7 @@
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/assistant/ComposerCapture.tsx",
@@ -4948,6 +4953,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -6623,6 +6629,9 @@
   ],
   "Every month on day {day}": [
     "web/src/app/task-detail/WhenControl.tsx",
+    "web/src/lib/recurrenceWords.ts"
+  ],
+  "Every month on days {days}": [
     "web/src/lib/recurrenceWords.ts"
   ],
   "Every month on the last day": [
@@ -9249,7 +9258,7 @@
     "web/src/app/ProjectInviteScreen.tsx"
   ],
   "Join the community on Discord": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Join workspace": [
     "web/src/app/WorkspaceInviteScreen.tsx"
@@ -13360,7 +13369,7 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Open an issue on GitHub. Every report is read.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Open as a new view: {query}": [
     "web/src/app/palette/filterEntries.ts"
@@ -13568,7 +13577,7 @@
     "web/src/app/AboutSection.tsx"
   ],
   "OpenTodo is free and open source, made by one person in the open. It is yours now: your server, your data, no subscription.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "OpenTodo is free software (AGPL-3.0). No telemetry, no tracking, no subscription.": [
     "web/src/app/SettingsView.tsx"
@@ -13668,7 +13677,7 @@
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
   "Or sponsor on GitHub": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Orange": [
     "web/src/lib/colourNames.ts"
@@ -13969,7 +13978,7 @@
     "web/src/app/AuthScreen.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/OutgoingEmailPanel.tsx",
-    "web/src/app/ReauthDialog.tsx",
+    "web/src/app/ReauthDialogView.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -17178,7 +17187,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Share feedback or report a problem": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Share project": [
     "web/src/app/ProjectHeader.tsx"
@@ -18036,7 +18045,7 @@
     "web/src/app/notes/NoteSearchField.tsx"
   ],
   "Star OpenTodo on GitHub": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Start": [
     "web/src/app/RuleEditor.tsx",
@@ -18138,7 +18147,7 @@
     "web/src/app/task-detail/TrackMenuItem.tsx"
   ],
   "Start using OpenTodo": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Start view": [
     "web/src/lib/settingsCopy.ts"
@@ -18737,6 +18746,7 @@
     "web/src/app/focus/FocusParts.tsx"
   ],
   "Task updated": [
+    "web/src/lib/completedAtUndo.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
@@ -18967,7 +18977,7 @@
     "web/src/app/AboutSection.tsx"
   ],
   "Thanks for installing OpenTodo": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "Thanks, we got your request.": [
     "web/src/app/desk/FormBuilder.tsx"
@@ -20312,10 +20322,10 @@
     "web/src/app/PublicListScreen.tsx"
   ],
   "This change needs a recent sign-in. Enter your current code from your authenticator app to continue.": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "This change needs a recent sign-in. Enter your password to continue.": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "This change would move the item out of its project’s sharing.": [
     "web/src/lib/i18n/errors.ts"
@@ -20609,7 +20619,7 @@
     "web/src/app/PublicListScreen.tsx"
   ],
   "This message will not appear again. You can open it from Settings → About.": [
-    "web/src/app/WelcomeDialog.tsx"
+    "web/src/app/WelcomeNote.tsx"
   ],
   "This model reads images": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -21050,6 +21060,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/quickadd/LineDatePicker.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Time (server time)": [
@@ -22373,7 +22384,7 @@
     "web/src/app/AuthScreen.tsx"
   ],
   "Use an app code instead": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Use as template": [
     "web/src/app/notes/NoteRow.tsx"
@@ -22404,7 +22415,7 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Use my password instead": [
-    "web/src/app/ReauthDialog.tsx"
+    "web/src/app/ReauthDialogView.tsx"
   ],
   "Use one to sign in if you lose your phone. Each works once.": [
     "web/src/lib/settingsCopy.ts"
@@ -23062,7 +23073,8 @@
   "Workspace": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
-    "web/src/app/routines/StepCard.tsx"
+    "web/src/app/routines/StepCard.tsx",
+    "web/src/app/views/DisplayPanel.tsx"
   ],
   "Workspace changed": [
     "web/src/app/auditFormat.ts"
@@ -24091,6 +24103,9 @@
   ],
   "completed the task": [
     "web/src/lib/activityRuns.ts"
+  ],
+  "completed {when}": [
+    "web/src/lib/facets.ts"
   ],
   "completed|version": [
     "web/src/lib/historyVersions.ts"
@@ -27673,6 +27688,9 @@
   ],
   "{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": [
+    "web/src/lib/attachmentOpen.ts"
   ],
   "{secret} (stored; type to replace)": [
     "web/src/app/SsoPanel.tsx"

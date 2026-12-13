@@ -30,6 +30,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/blobs"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/origin"
 	"github.com/OpenTodoApp/opentodo/internal/settings"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -563,7 +564,10 @@ func (s *Server) createAttachment(w http.ResponseWriter, r *http.Request, parent
 		}
 		name := strings.TrimSpace(in.Name)
 		if name == "" {
-			if u, err := url.Parse(in.URL); err == nil {
+			if scheme, ok := origin.AppLinkScheme(in.URL); ok {
+				// A link to another app is named after its scheme ("Obsidian"), as the app names it.
+				name = strings.ToUpper(scheme[:1]) + scheme[1:]
+			} else if u, err := url.Parse(in.URL); err == nil {
 				name = u.Host + u.Path
 			}
 		}

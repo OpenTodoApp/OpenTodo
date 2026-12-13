@@ -70,6 +70,13 @@ describe('facetsOf', () => {
     expect(texts(facetsOf({ ...base, due: { date: '2026-10-15' }, estimate_minutes: 90 } as Task, ctx({ local: { date: '2026-10-15' } })).when)[0]).toBe('Tomorrow')
   })
 
+  it('a completed task ends its When line with when it was completed (completed-at-edit)', () => {
+    const at = new Date(2026, 9, 12, 14, 5).getTime()
+    const f = facetsOf({ ...base, completed_at: at } as Task, ctx())
+    expect(f.when.at(-1)).toEqual({ id: 'completed', text: expect.stringMatching(/^completed .*12 Oct.*14:05$/) })
+    expect(facetsOf(base, ctx()).when.some((p) => p.id === 'completed')).toBe(false)
+  })
+
   it('a future start reads "from", a past one "since", a parked task "Someday"', () => {
     expect(texts(facetsOf({ ...base, start: '2026-10-20' } as Task, ctx()).when)).toContain('from Tue 20 Oct')
     expect(texts(facetsOf({ ...base, start: '2026-10-10' } as Task, ctx()).when)).toContain('since Sat 10 Oct')

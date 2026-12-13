@@ -152,7 +152,7 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
       if (rule.interval > 1 && !dueDate) return false
       return weeklyInPhase(rule, dueDate ? dayOf(dueDate) : z, z)
     case 'monthDay':
-      return d === Math.min(rule.monthDay, daysInMonth(y, m))
+      return rule.monthDays.some((day) => d === Math.min(day, daysInMonth(y, m)))
     case 'lastDay':
       return d === daysInMonth(y, m)
     case 'workday': {
