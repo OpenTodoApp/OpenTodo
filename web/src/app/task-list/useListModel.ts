@@ -37,6 +37,7 @@ import { inToday, upcomingDate } from '../../lib/views'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { hasTimeColumn } from '../../lib/rowTime'
+import { useDeadlineDates } from '../../lib/deadlineDates'
 import { useUnusedSlots } from '../../lib/rowSlots'
 import { useRowLinks } from '../useCommentCounts'
 import { localDueOf } from '../../lib/dates'
@@ -397,7 +398,10 @@ export function useListModel(route: ListRoute, userId?: string) {
   // The time column (rows-v2 D2): one fact of the whole list, from its visible rows; cards have none.
   // A task a calendar slot holds shows the slot's start there (calendar-slots D8).
   const rowTasks = useMemo(() => rows.map((r) => r.task), [rows])
-  const timeColumn = useMemo(() => !board && hasTimeColumn(rowTasks, (x) => slotStart?.(x) != null), [board, rowTasks, slotStart])
+  // A deadline shown as a date, or hidden, is never in the column, so it reserves none (#2718).
+  const deadlineDates = useDeadlineDates()
+  const deadlinesInColumn = !deadlineDates && !display?.hidden?.includes('deadline')
+  const timeColumn = useMemo(() => !board && hasTimeColumn(rowTasks, (x) => slotStart?.(x) != null, deadlinesInColumn), [board, rowTasks, slotStart, deadlinesInColumn])
   // The property column's slots no row uses (sidebar-brand-and-row-grid D2): one fact of the whole list, like the time column.
   // A row under a heading that names its day shows no date words (Upcoming's days): its date slot stays empty.
   const dateShown = useMemo(() => dateShownOf(rows, timeColumn), [rows, timeColumn])
