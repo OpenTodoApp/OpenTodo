@@ -87,12 +87,19 @@ final class NavStackTests: XCTestCase {
         XCTAssertEqual(stack.count, 0)
     }
 
-    /// D1: an iPhone with the setting on, over the server's own pages; an iPad or a sign-in page has no frame.
+    /// Width-based phone frame rule (matching Android's 600 dp threshold): active on compact phone widths
+    /// including iPhone Duo's 466 pt outer display, and inactive at 600 pt and above (iPhone Duo's
+    /// 669×951 pt portrait / 951×669 pt landscape inner display, or iPad).
     func testWhereTheFrameIsDrawn() {
-        XCTAssertTrue(NavStack<Pic>.framed(setting: true, phone: true, onServerPage: true))
-        XCTAssertFalse(NavStack<Pic>.framed(setting: false, phone: true, onServerPage: true))
-        XCTAssertFalse(NavStack<Pic>.framed(setting: true, phone: false, onServerPage: true))
-        XCTAssertFalse(NavStack<Pic>.framed(setting: true, phone: true, onServerPage: false))
+        XCTAssertTrue(NavStack<Pic>.framed(setting: true, widthPt: 390, onServerPage: true))
+        XCTAssertTrue(NavStack<Pic>.framed(setting: true, widthPt: 466, onServerPage: true))
+        XCTAssertTrue(NavStack<Pic>.framed(setting: true, widthPt: 599, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: true, widthPt: 0, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: true, widthPt: 600, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: true, widthPt: 669, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: true, widthPt: 951, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: false, widthPt: 390, onServerPage: true))
+        XCTAssertFalse(NavStack<Pic>.framed(setting: true, widthPt: 390, onServerPage: false))
     }
 }
 
@@ -144,6 +151,21 @@ final class FrameBarTests: XCTestCase {
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, surfaces: false, frame: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: false, frame: true).contains("frame"))
+    }
+
+    /// Asymmetric safe areas (e.g. iPhone Duo outer display / landscape cutouts) keep the tab bar inside horizontal insets.
+    func testTabBarFrameRespectsAsymmetricSafeAreas() {
+        let standard = FrameHostView.barFrame(bounds: CGRect(x: 0, y: 0, width: 390, height: 844),
+                                              safeArea: UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0))
+        XCTAssertEqual(standard, CGRect(x: 0, y: 844 - (FrameBar.room + 34), width: 390, height: FrameBar.room + 34))
+
+        let asymmetric = FrameHostView.barFrame(bounds: CGRect(x: 0, y: 0, width: 466, height: 678),
+                                                safeArea: UIEdgeInsets(top: 20, left: 16, bottom: 21, right: 44))
+        XCTAssertEqual(asymmetric, CGRect(x: 16, y: 678 - (FrameBar.room + 21), width: 406, height: FrameBar.room + 21))
+
+        let collapsed = FrameHostView.barFrame(bounds: CGRect(x: 0, y: 0, width: 20, height: 100),
+                                               safeArea: UIEdgeInsets(top: 0, left: 30, bottom: 0, right: 30))
+        XCTAssertEqual(collapsed, CGRect(x: 20, y: 100 - FrameBar.room, width: 0, height: FrameBar.room))
     }
 }
 
@@ -661,5 +683,210 @@ final class FrameControllerTests: XCTestCase {
         settings.nativeScreens = true
         XCTAssertFalse(frame.coldStart())
         XCTAssertFalse(frame.coldShowing)
+    }
+
+    // MARK: - iPhone Duo fold / unfold resizability
+
+    /// Unfolding from the outer display (466×678 pt) to the inner display (669×951 pt portrait /
+    /// 951×669 pt landscape) steps cleanly out of the phone frame without dropping navigation state,
+    /// and folding back restores it.
+    func testUnfoldingToInnerDisplayStepsOutOfThePhoneFrameAndFoldingBackRestoresIt() throws {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        frame.view.layoutIfNeeded()
+        settings.nativeScreens = true
+        page("ready")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let sub = try XCTUnwrap(todaySub)
+        channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(try fixture("today-seeded.json"))}"#)
+        XCTAssertTrue(frame.hosted)
+        XCTAssertTrue(frame.ui.shown)
+        XCTAssertTrue(frame.listShown)
+        XCTAssertEqual(frames.last?["hosted"] as? Bool, true)
+
+        // Unfold to inner display portrait (669×951 pt): phone frame steps aside.
+        frame.view.frame = CGRect(x: 0, y: 0, width: 669, height: 951)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.hosted)
+        XCTAssertFalse(frame.ui.shown)
+        XCTAssertFalse(frame.listShown)
+        XCTAssertEqual(frames.last?["hosted"] as? Bool, false)
+        XCTAssertEqual(frames.last?["insetBottom"] as? Int, 0)
+        XCTAssertEqual(frame.screens, 1, "navigation state survives the resize")
+
+        // Rotate inner display to landscape (951×669 pt): stays out of the phone frame.
+        frame.view.frame = CGRect(x: 0, y: 0, width: 951, height: 669)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.hosted)
+
+        // Fold back to outer display (466×678 pt): phone frame and native Today return.
+        frame.view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        frame.view.layoutIfNeeded()
+        XCTAssertTrue(frame.hosted)
+        XCTAssertTrue(frame.ui.shown)
+        XCTAssertTrue(frame.listShown)
+        XCTAssertEqual(frames.last?["hosted"] as? Bool, true)
+    }
+
+    /// Launching unfolded on the inner display does not draw a stretched outer-display cold-start snapshot.
+    func testNoColdStartWhenLaunchedUnfolded() throws {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 669, height: 951)
+        frame.view.layoutIfNeeded()
+        settings.nativeScreens = true
+        try writeColdSnapshot()
+        XCTAssertFalse(frame.coldStart())
+        XCTAssertFalse(frame.coldShowing)
+        XCTAssertFalse(frame.hosted)
+    }
+
+    /// Unfolding while the native quick-add sheet is open closes the sheet cleanly as the phone frame steps aside.
+    func testQuickAddClosesWhenUnfoldingToInnerDisplay() {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        frame.view.layoutIfNeeded()
+        settings.nativeScreens = true
+        page("ready")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true,"addTask":true}"#)
+        frame.add()
+        XCTAssertTrue(frame.quickAdd.shown)
+
+        frame.view.frame = CGRect(x: 0, y: 0, width: 669, height: 951)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.quickAdd.shown)
+        XCTAssertFalse(frame.hosted)
+    }
+
+    private func writeColdSnapshot(route: String = "/") throws {
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = route
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+    }
+
+    /// `ShellView.onAppear` can call `coldStart()` before the first layout pass (`bounds == .zero`):
+    /// cold start defers until the real width is known and draws on compact launches (`466×678`).
+    func testColdStartDefersUntilInitialLayoutAndDrawsWhenFolded() throws {
+        let ch = SurfaceChannel { self.n += 1; return "f\(self.n)" }
+        let fresh = FrameController(webView: WKWebView(frame: .zero), channel: ch, settings: settings,
+                                    cold: ColdStart(dir: dir, store: store, build: "1"), server: "https://todo.example",
+                                    theme: KitTheme(store: NoStore()), reduceMotion: { true })
+        settings.nativeScreens = true
+        try writeColdSnapshot()
+
+        XCTAssertFalse(fresh.coldStart(), "width is not laid out yet")
+        XCTAssertFalse(fresh.coldShowing)
+
+        fresh.view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        fresh.view.layoutIfNeeded()
+        XCTAssertTrue(fresh.coldShowing)
+        XCTAssertTrue(fresh.hosted)
+        XCTAssertTrue(fresh.ui.shown)
+    }
+
+    /// Deferred cold start stays suppressed when the first layout pass is unfolded (`669×951`).
+    func testDeferredColdStartDoesNotDrawWhenInitialLayoutIsUnfolded() throws {
+        let ch = SurfaceChannel { self.n += 1; return "f\(self.n)" }
+        let fresh = FrameController(webView: WKWebView(frame: .zero), channel: ch, settings: settings,
+                                    cold: ColdStart(dir: dir, store: store, build: "1"), server: "https://todo.example",
+                                    theme: KitTheme(store: NoStore()), reduceMotion: { true })
+        settings.nativeScreens = true
+        try writeColdSnapshot()
+
+        XCTAssertFalse(fresh.coldStart())
+        fresh.view.frame = CGRect(x: 0, y: 0, width: 669, height: 951)
+        fresh.view.layoutIfNeeded()
+        XCTAssertFalse(fresh.coldShowing)
+        XCTAssertFalse(fresh.hosted)
+    }
+
+    /// Unfolding while a folded cold-start JPEG is displayed clears the overlay immediately without stretching.
+    func testUnfoldingDuringColdStartClearsOverlayImmediately() throws {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        frame.view.layoutIfNeeded()
+        settings.nativeScreens = true
+        try writeColdSnapshot()
+
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertTrue(frame.coldShowing)
+        XCTAssertFalse(frame.view.over.isHidden)
+        XCTAssertNotNil(frame.view.over.image)
+
+        frame.view.frame = CGRect(x: 0, y: 0, width: 669, height: 951)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.coldShowing)
+        XCTAssertFalse(frame.hosted)
+        XCTAssertTrue(frame.view.over.isHidden)
+        XCTAssertNil(frame.view.over.image)
+    }
+
+    /// Unfolding while a folded cold-start native list view (`coldList`) is displayed before `ready`
+    /// hides the kept list and tab bar cleanly.
+    func testUnfoldingDuringColdListClearsKeptListImmediately() throws {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        frame.view.layoutIfNeeded()
+        settings.nativeScreens = true
+        try writeColdSnapshot(route: "/today")
+        try Data(try fixture("today-seeded.json").utf8).write(to: dir.appendingPathComponent(ColdStart.viewFile))
+
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertFalse(frame.coldShowing)
+        XCTAssertTrue(frame.listShown)
+        XCTAssertTrue(frame.hosted)
+
+        frame.view.frame = CGRect(x: 0, y: 0, width: 951, height: 669)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.listShown)
+        XCTAssertFalse(frame.hosted)
+        XCTAssertFalse(frame.ui.shown)
+    }
+
+    /// Unfolding mid-edge-swipe cancels the drag, resets `dragging`, and unhides the web view.
+    func testUnfoldingMidEdgeSwipeCancelsDragAndRestoresWebView() {
+        let ch = SurfaceChannel { self.n += 1; return "m\(self.n)" }
+        ch.connect { _ in }
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
+        let motion = FrameController(webView: web, channel: ch, settings: settings,
+                                     cold: ColdStart(dir: dir, store: store, build: "1"), server: "https://todo.example",
+                                     theme: KitTheme(store: NoStore()), reduceMotion: { false })
+        motion.view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        motion.view.layoutIfNeeded()
+        settings.nativeScreens = true
+        ch.receive(#"{"v":2,"id":"p1","kind":"event","name":"ready"}"#)
+        ch.receive(#"{"v":2,"id":"p2","kind":"event","name":"navigated","data":{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}}"#)
+        ch.receive(#"{"v":2,"id":"p3","kind":"event","name":"navigated","data":{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}}"#)
+
+        // Capture a synchronous snapshot of the top screen, then begin an interactive edge-back swipe.
+        motion.view.list?.isHidden = false
+        motion.paused()
+        motion.view.list?.isHidden = true
+        motion.backStarted()
+        XCTAssertTrue(motion.dragging)
+        XCTAssertTrue(web.isHidden)
+
+        motion.view.frame = CGRect(x: 0, y: 0, width: 669, height: 951)
+        motion.view.layoutIfNeeded()
+        XCTAssertFalse(motion.dragging)
+        XCTAssertFalse(motion.hosted)
+        XCTAssertFalse(web.isHidden)
+        XCTAssertTrue(motion.view.over.isHidden)
+        XCTAssertTrue(motion.view.under.isHidden)
+    }
+
+    /// Backgrounding after using the app unfolded forgets any stale cold-start snapshot from an earlier folded session.
+    func testStoppedWhileUnfoldedForgetsStaleColdStartSnapshot() throws {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 669, height: 951)
+        frame.view.layoutIfNeeded()
+        settings.nativeScreens = true
+        try writeColdSnapshot()
+
+        page("ready")
+        XCTAssertFalse(frame.hosted)
+        frame.stopped()
+        XCTAssertNil(store.server)
     }
 }

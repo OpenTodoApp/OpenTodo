@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// How the frame shows a route change (native-chrome-android D1, native-chrome-ios).
@@ -96,8 +97,13 @@ final class NavStack<P: AnyObject> {
         }
     }
 
-    /// The frame draws the chrome with the setting on, on an iPhone, over the server's own pages (native-chrome-ios D1).
-    static func framed(setting: Bool, phone: Bool, onServerPage: Bool) -> Bool {
-        setting && phone && onServerPage
+    /// The widest window that uses the phone frame, in points (same 600 pt breakpoint as Android's `NavStack.framed`).
+    static var phoneMaxWidth: CGFloat { 600 }
+
+    /// The frame draws the phone chrome with the setting on, in a window under 600 pt, over the server's own pages.
+    /// Uses window width rather than device idiom so an unfolded iPhone Duo (669×951 pt portrait, 951×669 pt landscape)
+    /// steps out of the phone frame cleanly.
+    static func framed(setting: Bool, widthPt: CGFloat, onServerPage: Bool) -> Bool {
+        setting && widthPt > 0 && widthPt < Self.phoneMaxWidth && onServerPage
     }
 }

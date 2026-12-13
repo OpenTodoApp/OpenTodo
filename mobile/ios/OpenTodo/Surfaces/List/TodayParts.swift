@@ -518,13 +518,14 @@ struct RowCard: View {
     let last: Bool
     let indent: CGFloat
     @Environment(\.kit) private var kit
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let r = Tokens.Radius.phoneCard
         ZStack(alignment: .topLeading) {
             RowCardShape(top: first ? r : 0, bottom: last ? r : 0).fill(ListLook.card(kit))
             if !first {
-                kit.color("borderSoft").frame(height: 1 / UIScreen.main.scale).padding(.leading, 48 + indent)
+                kit.color("borderSoft").frame(height: 1 / max(displayScale, 1)).padding(.leading, 48 + indent)
             }
         }
     }

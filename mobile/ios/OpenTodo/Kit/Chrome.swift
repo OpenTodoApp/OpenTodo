@@ -70,6 +70,7 @@ struct PageHeader<Leading: View, Trailing: View>: View {
     @ViewBuilder var leading: () -> Leading
     @ViewBuilder var trailing: () -> Trailing
     @Environment(\.kit) private var kit
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -86,9 +87,9 @@ struct PageHeader<Leading: View, Trailing: View>: View {
             ZStack(alignment: .bottom) {
                 Rectangle().fill(.ultraThinMaterial).opacity(t)
                 kit.color("canvas").opacity(0.85 * t)
-                kit.color("borderSoft").frame(height: 1 / UIScreen.main.scale).opacity(t)
+                kit.color("borderSoft").frame(height: 1 / max(displayScale, 1)).opacity(t)
             }
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .horizontal])
         )
         .animation(reduceMotion ? nil : .timingCurve(Tokens.Ease.calm.x1, Tokens.Ease.calm.y1, Tokens.Ease.calm.x2, Tokens.Ease.calm.y2, duration: Double(Tokens.Duration.ui) / 1000), value: shown)
     }
@@ -135,7 +136,7 @@ struct Sheet<Header: View, Content: View>: View {
                 content()
             }
             .background(
-                UnevenRoundedTop(radius: Tokens.Radius.popover).fill(kit.color("surface")).ignoresSafeArea(edges: .bottom)
+                UnevenRoundedTop(radius: Tokens.Radius.popover).fill(kit.color("surface")).ignoresSafeArea(edges: [.bottom, .horizontal])
             )
             .offset(y: offset)
         }
