@@ -57,7 +57,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -843,13 +842,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The copy's answer to a request of the server while the copy is served, or null for the network. */
     private fun fromCopy(request: WebResourceRequest): WebResourceResponse? {
         if (!serveOffline) return null
-        val store = shell ?: return null
-        val path = request.url.path ?: return null
-        return when (ShellCache.serve(request.method, path, store.paths())) {
-            ShellCache.Serve.PASS -> null
-            ShellCache.Serve.SHELL -> cachedResponse("index.html", document = true)
-            ShellCache.Serve.FILE -> ShellCache.relative(path)?.let { cachedResponse(it, document = false) }
-        }
+        return ShellCopy.answer(shell ?: return null, request)
     }
 
     /**
@@ -888,16 +881,6 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 showError(getString(R.string.error_offline))
             }
         }
-    }
-
-    /** A saved copy of one file. A document (the app shell) also gets the page's content security policy. */
-    private fun cachedResponse(path: String, document: Boolean): WebResourceResponse? {
-        val store = shell ?: return null
-        val bytes = store.read(path) ?: return null
-        val headers = HashMap<String, String>()
-        headers["Cache-Control"] = "no-store"
-        if (document) store.csp()?.replace("\n", " ")?.let { headers["Content-Security-Policy"] = it }
-        return WebResourceResponse(ShellCache.mime(path), ShellCache.charset(path), 200, "OK", headers, ByteArrayInputStream(bytes))
     }
 
     /** After a real page from the server: refresh the phone's copy, once, off the main thread. */
