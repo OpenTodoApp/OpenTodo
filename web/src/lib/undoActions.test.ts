@@ -6,6 +6,7 @@ import { addReminder } from './reminders'
 import { deadlineFireAt } from './reminderTime'
 import type { OnDropRule } from './types'
 import { redoBatch, topUndo, undoBatch } from './undo'
+import { completedAtUndoable } from './completedAtUndo'
 import { assigneeUndoable, calendarEditUndoable, deadlineUndoable, dropOnPanel, dropUndoable, estimateUndoable, eveningUndoable, parkUndoable, priorityUndoable } from './undoActions'
 
 let n = 0
@@ -138,6 +139,27 @@ describe('estimateUndoable', () => {
     expect((await db.tasks.get(id))!.estimate_minutes).toBe(45)
     await undoBatch(r.entry!.id)
     expect((await db.tasks.get(id))!.estimate_minutes ?? null).toBeNull()
+  })
+})
+
+// OpenSpec change completed-at-edit: when a completed task was completed, changed as one step.
+describe('completedAtUndoable', () => {
+  it('moves the completion and keeps who completed it; undo puts it back', async () => {
+    const id = await createTask({ title: 'Pay the rent' })
+    await updateTask(id, { completed_at: 1_800_000_000_000, completed_by: 'u1' })
+    const r = await completedAtUndoable(id, 1_700_000_000_000)
+    expect(r.label).toBe('Task updated')
+    expect(await db.tasks.get(id)).toMatchObject({ completed_at: 1_700_000_000_000, completed_by: 'u1' })
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(id))!.completed_at).toBe(1_800_000_000_000)
+  })
+
+  it('an open task, or the same instant, records nothing', async () => {
+    const id = await createTask({ title: 'Pay the rent' })
+    expect((await completedAtUndoable(id, 1_700_000_000_000)).entry).toBeNull()
+    expect((await db.tasks.get(id))!.completed_at).toBeNull()
+    await updateTask(id, { completed_at: 1_800_000_000_000 })
+    expect((await completedAtUndoable(id, 1_800_000_000_000)).entry).toBeNull()
   })
 })
 
