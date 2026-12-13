@@ -5,7 +5,8 @@
 // Habits screen's day mark in the habit's hue and checks in (or takes it back); the
 // rest of the card opens the habit. A wide list shows the mark beside the title and
 // its measure; a narrow one stacks the mark over the title. The cards share one row
-// on an even grid; what does not fit folds into a "+N" card that opens Habits. No
+// on an even grid; what does not fit folds into a "+N" card that opens Habits, N the
+// folded habits still to do (today-habits-left), none once they are all kept. No
 // heading, count or fold. On the first load: no thread, no menu, no form.
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -100,7 +101,8 @@ export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[];
   // Before the first measure (and in tests without layout) every card is drawn, wide.
   const grid = size.width > 0 ? stripGrid(size.width, size.rem, cards.length) : null
   const shown = grid ? cards.slice(0, grid.shown) : cards
-  const more = cards.length - shown.length
+  // "+N" counts the folded habits still to do; once they are all kept it goes (today-habits-left).
+  const more = cards.slice(shown.length).filter((c) => !c.kept).length
   const stacked = grid?.stacked ?? false
   // Titles line up: while any shown card has a measure, every wide card keeps its line.
   const measured = !stacked && shown.some((c) => cardMeasure(c.stats, c.task.habit_unit))

@@ -4082,6 +4082,7 @@
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/task-detail/CompletionHistory.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/task-list/useListShortcuts.ts",
@@ -11894,6 +11895,7 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -17269,7 +17271,8 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Show all ({n})": [
-    "web/src/app/ActivityPanel.tsx"
+    "web/src/app/ActivityPanel.tsx",
+    "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -27662,6 +27665,9 @@
   ],
   "{r} marks it reviewed, {q} adds a next action, {e} sets how often it comes up.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": [
+    "web/src/lib/attachmentOpen.ts"
   ],
   "{secret} (stored; type to replace)": [
     "web/src/app/SsoPanel.tsx"

@@ -8162,5 +8162,6 @@
   "e.g. Chore manager": "örn. Ev işleri yöneticisi",
   "AI may change tasks": "Yapay zeka görevleri değiştirebilir",
   "Agents may forward tasks": "Ajanlar görevleri devredebilir",
-  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı."
+  "Your server switch “AI may change tasks” is off.": "Sunucu anahtarınız “Yapay zeka görevleri değiştirebilir” kapalı.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: bağlantıları, {scheme} Ayarlar → Entegrasyonlar → Diğer uygulamalara bağlantılar listesine eklenince açılır."
 }
