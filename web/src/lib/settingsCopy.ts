@@ -322,7 +322,7 @@ export const SETTINGS_COPY = {
     description: msg('How many tasks Today holds, and what you got done. On all your devices.'),
     learnMore: 'settings/today-limit',
     rows: {
-      limit: { label: msg('Today holds'), description: msg('The rest wait for a slot and come in, first come, first served, when you finish one.') },
+      limit: { label: msg('Today holds'), description: msg('The rest wait for a slot and come in by priority when you finish one.') },
       done: { label: msg('Show done today'), description: msg('A folded list of what you completed today, at the end of Today.') },
     },
   },

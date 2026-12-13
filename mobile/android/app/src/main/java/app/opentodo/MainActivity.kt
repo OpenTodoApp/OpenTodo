@@ -348,6 +348,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         if (started) handle(intent) else if (isShare(intent)) pendingShare = intent else setIntent(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        // android-view-attachments D2: back from the viewer, its copy of the file goes.
+        saver.returned()
+    }
+
     override fun onResume() {
         super.onResume()
         Focus.foreground = true

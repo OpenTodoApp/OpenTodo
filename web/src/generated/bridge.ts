@@ -156,7 +156,7 @@ export interface ShellRowAction {
   task: ShellTaskIntent
 }
 
-/** One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
 export interface ShellRowFact {
   kind: string
   text: string

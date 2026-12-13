@@ -135,7 +135,7 @@ The board SHALL render from local data and SHALL be navigable by keyboard.
 - **THEN** the columns and their cards render from local data, and a card can be selected and opened with the keyboard alone
 
 ### Requirement: Board scrolling and phone layout
-The board SHALL be the content column's own scroller: columns fill the available height and each column scrolls alone, the page does not. Below 640 px columns SHALL be 88 % of the screen width with snapping and a dot pager, and the current column's name SHALL be in the page bar.
+The board SHALL be the content column's own scroller: columns fill the available height and each column scrolls alone, the page does not. Below 640 px columns SHALL be 88 % of the screen width with snapping and a dot pager, and the current column's name SHALL be in the page bar. With a mouse, pressing the main button on a board's empty background (not a card, a column's heading, a folded column or a control) and moving it SHALL pan the board, on a project's board and a saved view's board: the row of columns sideways and the column under the press up and down, with a closed-hand pointer and no text selected while it pans. A press that moves less than a few pixels SHALL stay a click, and the click that ends a pan SHALL do nothing else. Dragging a card or a column's heading, touch, pens and a press with a modifier key SHALL behave as before. Presentation only: nothing is written.
 
 #### Scenario: Page keeps still while a column scrolls
 - **WHEN** the user scrolls a column that holds more cards than fit the screen height
@@ -144,6 +144,14 @@ The board SHALL be the content column's own scroller: columns fill the available
 #### Scenario: Current column named on a phone
 - **WHEN** the user swipes to the second column of a board on a 390 px screen
 - **THEN** the column snaps into place at 88 % of the screen width, the page bar shows that column's name and the second pager dot is current
+
+#### Scenario: Drag the background to pan
+- **WHEN** the user presses the mouse on the empty space below the cards of a board's second column and drags it to the left and up
+- **THEN** the board scrolls toward its later columns and that column's cards scroll down, and releasing the mouse opens nothing
+
+#### Scenario: A card keeps its drag
+- **WHEN** the user presses the mouse on a card of a board and drags it
+- **THEN** the card is dragged as before and the board does not pan
 
 ### Requirement: Move tasks between sections
 The user SHALL be able to move a task to another section by dragging it onto a column or heading, by pressing Shift+Left or Shift+Right on the selected task in the board, and by choosing a section in the task detail panel. While a card is dragged over a column, that column SHALL show a dashed placeholder of the dragged card's height, with an edge that meets 3:1 against the column surface, at the end of the column where the card will land, and the dragged card's origin SHALL stay visible at reduced opacity until the drop. A move SHALL set the task's section and place it last in the target column, SHALL apply locally at once and work offline, and SHALL converge so two devices moving the same task resolve to the newer move.

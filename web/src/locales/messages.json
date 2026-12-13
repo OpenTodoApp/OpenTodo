@@ -2271,6 +2271,9 @@
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
+  "Arrows in the bar": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Arrows move by day and week, Page Up and Page Down by month.": [
     "web/src/app/datetime/DateField.tsx"
   ],
@@ -3192,7 +3195,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Cards": [
-    "web/src/app/themes/EditorSections.tsx"
+    "web/src/app/themes/EditorSections.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Cards, rows and dialogs.": [
     "web/src/app/themes/templateText.ts"
@@ -3865,7 +3869,8 @@
   "Collapse {name}": [
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/SidebarProjects.tsx",
-    "web/src/app/SubProjects.tsx"
+    "web/src/app/SubProjects.tsx",
+    "web/src/app/goals/GoalsSidebar.tsx"
   ],
   "Collection URL": [
     "web/src/app/BackupsPanel.tsx"
@@ -5074,7 +5079,8 @@
   ],
   "Deadline {date}, {label}": [
     "web/src/app/TaskRow.tsx",
-    "web/src/app/assistant/blocks/DeadlinesBlock.tsx"
+    "web/src/app/assistant/blocks/DeadlinesBlock.tsx",
+    "web/src/phone/rowModel.tsx"
   ],
   "Deadline {from} → {to}": [
     "web/src/lib/assistant.ts"
@@ -5641,7 +5647,6 @@
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/app/task-list/RowSchedule.tsx",
     "web/src/phone/screens/TaskDateSheet.tsx"
   ],
   "Do today: {title}": [
@@ -6833,7 +6838,8 @@
   "Expand {name}": [
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/SidebarProjects.tsx",
-    "web/src/app/SubProjects.tsx"
+    "web/src/app/SubProjects.tsx",
+    "web/src/app/goals/GoalsSidebar.tsx"
   ],
   "Expected \"&\" or \"|\" before \"{before}\" at position {pos}": [
     "web/src/lib/filter/parse.ts"
@@ -8291,11 +8297,17 @@
     "web/src/ui/AccentPicker.tsx",
     "web/src/ui/ColourField.tsx"
   ],
+  "Hidden from Today": [
+    "web/src/app/calendar/HideEventActions.tsx"
+  ],
   "Hide": [
     "web/src/app/FirstDay.tsx",
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
+  "Hide all in this series": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide briefing": [
     "web/src/app/task-list/ListMenu.tsx"
@@ -8312,6 +8324,9 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Hide from Today": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide sidebar": [
     "web/src/app/SidebarEdgeToggle.tsx"
@@ -8349,6 +8364,9 @@
   ],
   "Hide the start guide": [
     "web/src/app/FirstDay.tsx"
+  ],
+  "Hide this one": [
+    "web/src/app/calendar/HideEventActions.tsx"
   ],
   "Hide what is not now|method": [
     "web/src/lib/method/vocabulary.json"
@@ -8448,6 +8466,9 @@
   ],
   "How many tasks Today holds, and what you got done. On all your devices.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": [
+    "web/src/app/themes/templateText.ts"
   ],
   "How much of the Open Loops method the app shows. Synced; never changes a task.": [
     "web/src/lib/settingsCopy.ts"
@@ -11472,6 +11493,9 @@
   "Next day or week": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Next days": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Next due": [
     "web/src/app/ProjectsTable.tsx"
   ],
@@ -11499,7 +11523,8 @@
   "Next task": [
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Next task of today's focus": [
     "web/src/lib/shortcuts.ts"
@@ -14446,6 +14471,9 @@
   "Previous day or week": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Previous days": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Previous month": [
     "web/src/app/HabitHistory.tsx",
     "web/src/app/MonthView.tsx",
@@ -14460,7 +14488,8 @@
   ],
   "Previous task": [
     "web/src/app/task-detail/TaskActionsMenu.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx"
+    "web/src/app/task-detail/TaskPageView.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Previous week": [
     "web/src/app/CalendarView.tsx",
@@ -17345,6 +17374,9 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Show hidden events": [
+    "web/src/app/task-list/ListMenu.tsx"
+  ],
   "Show in All workspaces": [
     "web/src/app/WorkspaceGeneral.tsx"
   ],
@@ -19658,7 +19690,7 @@
   "The request was rejected because it came from another site.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": [
+  "The rest wait for a slot and come in by priority when you finish one.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": [
@@ -21080,6 +21112,9 @@
   "Time format": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Time grid": [
+    "web/src/app/CalendarView.tsx"
+  ],
   "Time of day": [
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -21857,6 +21892,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/bulk/UndoToast.tsx",
     "web/src/app/calendar/EventEditor.tsx",
+    "web/src/app/calendar/HideEventActions.tsx",
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/focus/startFocus.ts",
     "web/src/app/palette/routineCommand.ts",
