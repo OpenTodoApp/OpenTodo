@@ -317,6 +317,19 @@ Before an image is published, CI starts it the way Coolify does (health check, o
 
 `GET /healthz` returns `{"status":"ok","version":"..."}`, and so does `GET /api/v1/health` for proxies that keep `/healthz` for themselves ([Pomerium, Cloud Run](#proxies-that-answer-healthz-themselves-pomerium-cloud-run)). The image defines a `HEALTHCHECK` that runs `/opentodo healthcheck`, which works without curl or a shell.
 
+The repository's `docker-compose.yml` repeats it, so a compose file of your own can copy it. The image has no shell, curl or wget, so the test runs the binary itself:
+
+```yaml
+services:
+  opentodo:
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+```
+
 ## Resource usage
 
 Idle memory is around 20 MB (18 MB measured on a fresh instance); the static binary is about 41 MB with the web app embedded, and the image adds only the distroless base (about 5 MB, most of it time-zone data); a pull downloads about 13 MB. A Raspberry Pi 3 or any 1 vCPU / 512 MB VPS is plenty. How the server, the app and phones are held to account with 10,000 tasks (memory during a first sync, an export, start-up time, a Raspberry Pi 4) is in [Performance budgets](../performance.md).
