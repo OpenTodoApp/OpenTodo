@@ -83,6 +83,8 @@ describe('completion time', () => {
     await waitFor(() => !!row('completed'))
     expect(lineText(container, 'when')).toMatch(/completed .*14:05/)
     await click(row('completed'))
+    // The editor loads on first use.
+    await waitFor(() => !!document.querySelector('[data-facet-editor] [data-completed-day]'), 'the Completed editor')
     const day = document.querySelector<HTMLInputElement>('[data-facet-editor] [data-completed-day]')!
     expect(day.value).toBe('2026-10-12')
     await type(day, '2026-10-10')

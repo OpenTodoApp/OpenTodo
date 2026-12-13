@@ -45,7 +45,8 @@ export interface UndoableResult {
   label: string
 }
 
-async function apply(changes: Change[], label: string): Promise<UndoableResult> {
+/** Apply changes as one step of undo history, labelled for the toast. */
+export async function apply(changes: Change[], label: string): Promise<UndoableResult> {
   await getDeviceId()
   const entry = await applyBatch(await toProposed(changes, await membershipMap()), { source: 'action', label })
   return { entry, label }
@@ -171,16 +172,6 @@ async function plainEditUndoable(id: string, patch: Partial<Task>, label: string
   const changed = changedFields(task, patch)
   if (!Object.keys(changed).length) return { entry: null, label: '' }
   return apply([{ entity: 'task', entityId: id, patch: changed }], label)
-}
-
-/**
- * Change when a completed task was completed (OpenSpec change completed-at-edit), as one step
- * of undo history. Who completed it stays as it was; an open task, or the same instant, records nothing.
- */
-export async function completedAtUndoable(id: string, at: number): Promise<UndoableResult> {
-  const task = await db.tasks.get(id)
-  if (!task?.completed_at || task.completed_at === at) return { entry: null, label: '' }
-  return apply([{ entity: 'task', entityId: id, patch: { completed_at: at, completed_by: task.completed_by ?? null } }], t('Task updated'))
 }
 
 /** Set or with null clear one task's location, as one step of undo history (OpenSpec change undo-panel-extras). */

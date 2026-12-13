@@ -4,11 +4,11 @@
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Task } from '../../lib/types'
-import { completedAtUndoable } from '../../lib/undoActions'
+import { completedAtUndoable } from '../../lib/completedAtUndo'
 import { key, render, type } from '../../ui/test-utils'
 import { CompletedAtField, completedInstant, completedParts } from './CompletedAtField'
 
-vi.mock('../../lib/undoActions', () => ({ completedAtUndoable: vi.fn(async () => ({ entry: null, label: '' })) }))
+vi.mock('../../lib/completedAtUndo', () => ({ completedAtUndoable: vi.fn(async () => ({ entry: null, label: '' })) }))
 
 const AT = new Date(2026, 9, 12, 14, 5).getTime()
 const task = { id: 't1', completed_at: AT } as Task
