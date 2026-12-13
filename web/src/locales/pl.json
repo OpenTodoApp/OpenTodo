@@ -8179,6 +8179,8 @@
   "AI may change tasks": "AI może zmieniać zadania",
   "Agents may forward tasks": "Agenci mogą przekazywać zadania",
   "Your server switch “AI may change tasks” is off.": "Twój przełącznik serwera “AI może zmieniać zadania” jest wyłączony.",
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, one {Co miesiąc} few {Co # miesiące} many {Co # miesięcy} other {Co # miesiąca}} w {ordinal, select, first {pierwszy} second {drugi} third {trzeci} fourth {czwarty} other {ostatni}} dzień roboczy",
+  "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Co miesiąc} few {Co # miesiące} many {Co # miesięcy} other {Co # miesiąca}} w {wd, select, mon {{ordinal, select, first {pierwszy} second {drugi} third {trzeci} fourth {czwarty} other {ostatni}}} tue {{ordinal, select, first {pierwszy} second {drugi} third {trzeci} fourth {czwarty} other {ostatni}}} thu {{ordinal, select, first {pierwszy} second {drugi} third {trzeci} fourth {czwarty} other {ostatni}}} fri {{ordinal, select, first {pierwszy} second {drugi} third {trzeci} fourth {czwarty} other {ostatni}}} other {{ordinal, select, first {pierwszą} second {drugą} third {trzecią} fourth {czwartą} other {ostatnią}}}} {wd, select, mon {poniedziałek} tue {wtorek} wed {środę} thu {czwartek} fri {piątek} sat {sobotę} other {niedzielę}}",
   "Forward": "Dalej",
   "Time grid": "Siatka godzin",
   "Previous days": "Poprzednie dni",
