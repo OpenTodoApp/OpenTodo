@@ -13058,6 +13058,12 @@
         "200"
       ]
     },
+    "PUT /api/v1/daily-notes/{day}": {
+      "policy": "signed-in",
+      "statuses": [
+        "200"
+      ]
+    },
     "PUT /api/v1/encryption/keys": {
       "policy": "signed-in.credential",
       "request": {
