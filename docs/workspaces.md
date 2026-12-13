@@ -12,7 +12,7 @@ card: settings-workspaces
 
 <picture><source srcset="images/workspace-switcher-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/workspace-switcher-light.webp" alt="The workspace switcher open at the top of the sidebar: Personal and Family with their Inbox and Today counts, New workspace and Manage workspaces."></picture>
 
-A workspace is a separate room with its own projects, labels, filters and people. Keep your job in **Work** and the household in **Family**, and switch between them.
+A workspace is a separate room with its own projects, labels, filters and people. Keep your job in **Work** and the household in **Family**.
 
 ## Your default workspace
 
@@ -22,7 +22,7 @@ Every account starts with one workspace, **Personal**, which holds everything yo
 
 Select the workspace name at the top of the sidebar to open the switcher. It lists [All workspaces](all-workspaces.md), then your workspaces with their Inbox and Today counts. Pick one and every list, count, search and quick add shows that workspace. A dot on the name means another workspace has updates.
 
-Your choice is remembered on each device. From the keyboard, open search with <kbd>Ctrl</kbd>+<kbd>K</kbd> and type **Switch to workspace**. Opening a link or a notification from another workspace switches for you.
+Each device remembers your choice. Or press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type **Switch to workspace**. Opening a link or a notification from another workspace switches for you.
 
 ## Create a workspace
 
@@ -35,12 +35,12 @@ Open **Settings → Workspaces** and pick a workspace: it opens beside the list,
 - **General**: the name, colour and icon, then **Transfer**, **Delete** or **Leave**.
 - **Features**: [what it shows](workspace-features.md).
 - **Members**: add people by their account's email as **member** or **admin**; someone new to you is [asked first](roles-and-assignments.md#when-someone-is-asked-first).
-- **Groups**: make groups such as **Adults**. Open a group to rename it, add people by searching their name, or remove them. Deleting a group first tells you which projects lose access through it.
+- **Groups**: make groups such as **Adults**. Open a group to rename it, add people by name, or remove them. Deleting a group first tells you which projects lose access through it.
 - **Invites**: create a link that adds whoever opens it, as a member or (for the owner) an admin, valid for 1 hour, 1 day, 7 days or 30 days.
 
 <picture><source srcset="images/settings-workspaces-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-workspaces-light.webp" alt="Settings, Workspaces: Personal and Family with their roles, and the Family workspace's name and colour."></picture>
 
-Projects stay private until you share them. In a workspace you created, the Share dialog lists its members by name and its groups: share **House** with **Adults** as editor and everyone in the group can edit it. Someone outside the workspace cannot be added to its projects. In your default workspace you share by email, as before.
+Projects stay private until you share them. In a workspace you created, the Share dialog lists its members by name and its groups: share **House** with **Adults** as editor and everyone in the group can edit it. Someone outside the workspace cannot be added to its projects. In your default workspace you share by email.
 
 ## Mention a group
 
