@@ -437,8 +437,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
         toggleCheck(v, nodePos)
         return true
       },
-      handleDOMEvents: { ...linkTapHandlers(),
-        ...linkClicks(),
+      handleDOMEvents: { ...linkClicks(),
         contextmenu: (pv, event) => !readOnly && openCellMenu(pv, event, chrome.openTableMenu),
         focus: () => {
           setEditing(true)
@@ -475,7 +474,9 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     size.current = usage(doc, v.state.doc)
     if (autoFocus !== false && !readOnly) focusAt(v, autoFocus)
     const unwatch = onLeave(() => flush.current('now'))
+    const unlistenTaps = listenLinkTaps(v)
     return () => {
+      unlistenTaps()
       sourceRef.current.leave() // eslint-disable-line react-hooks/exhaustive-deps -- the source mode as it is when the note closes
       flush.current('now')
       unwatch()
@@ -589,21 +590,29 @@ function NoteStatus({ size, error }: { size: string | null; error: string | null
  * opens it in the app, a web or mail address in a new tab (in the apps, the system
  * browser); any other address does nothing, as it renders as no link.
  */
-/** The editor's touch handlers: a tap on a link opens it; the caret and the keyboard stay away. */
-function linkTapHandlers() {
+/**
+ * The editor's touch handlers: a tap on a link opens it; the caret and the keyboard
+ * stay away. Listeners of their own on the editor, not handleDOMEvents: ProseMirror
+ * listens to touchend passively, where preventDefault does nothing. Returns the
+ * removal.
+ */
+function listenLinkTaps(pv: EditorView): () => void {
   const taps = linkTaps()
   const checks = checkTaps()
-  return {
-    touchstart: (pv: EditorView, event: TouchEvent) => { if (pv.editable) { taps.start(event); checks.start(pv, event) } return false },
-    touchend: (pv: EditorView, event: TouchEvent) => {
-      // A tap on a check item's box ticks it before the editor takes focus (#2621).
-      if (pv.editable && checks.end(pv, event)) return true
-      const a = pv.editable ? taps.end(event) : null
-      if (!a) return false
-      event.preventDefault()
-      openTapped(pv, a)
-      return true
-    },
+  const start = (event: TouchEvent) => { if (pv.editable) { taps.start(event); checks.start(pv, event) } }
+  const end = (event: TouchEvent) => {
+    // A tap on a check item's box ticks it before the editor takes focus (#2621).
+    if (!pv.editable || checks.end(pv, event)) return
+    const a = taps.end(event)
+    if (!a) return
+    event.preventDefault()
+    openTapped(pv, a)
+  }
+  pv.dom.addEventListener('touchstart', start, { passive: true })
+  pv.dom.addEventListener('touchend', end)
+  return () => {
+    pv.dom.removeEventListener('touchstart', start)
+    pv.dom.removeEventListener('touchend', end)
   }
 }
 
