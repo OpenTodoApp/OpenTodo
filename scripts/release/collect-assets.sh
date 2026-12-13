@@ -8,7 +8,7 @@
 # (ot-package-managers: .deb, .rpm and .apk for amd64 and arm64), plus the API description
 # (openapi-description) from the checkout with the release's version. Anything
 # else an artifact holds (the web app's build chunks, reports, a debug APK) stays
-# out, and a release without all twelve binaries or all six packages fails.
+# out, and a release without all fourteen binaries or all six packages fails.
 # Usage: scripts/release/collect-assets.sh <artifacts-dir> <out-dir>
 set -eu
 artifacts=${1:?artifacts directory}
@@ -19,7 +19,7 @@ ver='v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?'
 # A package's version as its format writes it: 1.16.0-1 (.deb), 1.16.0-1 (.rpm), 1.16.0-r1 (.apk),
 # with a candidate's suffix in that format's own spelling (1.16.0~rc.1).
 pkgver='[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.~+-]*'
-allowed="^((opentodo|ot)-(linux|darwin)-(amd64|arm64)|(opentodo|ot)-windows-(amd64|arm64)\.exe|opentodo-browser-extension-(chrome|firefox)\.zip|opentodo-(agent|mcp)-skill\.zip|opentodo-android-${ver}\.(apk|aab)|opentodo-site-bundle-${ver}\.tar\.gz|opentodo-web-manifest-${ver}\.json|opentodo-cli_${pkgver}_(amd64|arm64)\.deb|opentodo-cli-${pkgver}\.(x86_64|aarch64)\.rpm|opentodo-cli_${pkgver}_(x86_64|aarch64)\.apk)$"
+allowed="^((opentodo|ot)-(linux|darwin)-(amd64|arm64)|(opentodo|ot)-freebsd-amd64|(opentodo|ot)-windows-(amd64|arm64)\.exe|opentodo-browser-extension-(chrome|firefox)\.zip|opentodo-(agent|mcp)-skill\.zip|opentodo-android-${ver}\.(apk|aab)|opentodo-site-bundle-${ver}\.tar\.gz|opentodo-web-manifest-${ver}\.json|opentodo-cli_${pkgver}_(amd64|arm64)\.deb|opentodo-cli-${pkgver}\.(x86_64|aarch64)\.rpm|opentodo-cli_${pkgver}_(x86_64|aarch64)\.apk)$"
 
 # Release files sit at the top of their artifact, never deeper.
 for f in $(find "$artifacts" -mindepth 2 -maxdepth 2 -type f | sort); do
@@ -34,7 +34,7 @@ done
 
 missing=0
 for b in opentodo ot; do
-  for p in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64 windows-amd64.exe windows-arm64.exe; do
+  for p in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64 windows-amd64.exe windows-arm64.exe freebsd-amd64; do
     if [ ! -f "$out/$b-$p" ]; then
       echo "missing release binary $b-$p" >&2
       missing=1
