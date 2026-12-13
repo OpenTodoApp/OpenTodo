@@ -8168,5 +8168,8 @@
   "AI may change tasks": "AI smí měnit úkoly",
   "Agents may forward tasks": "Agenti smějí předávat úkoly",
   "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý.",
+  "Time grid": "Časová mřížka",
+  "Previous days": "Předchozí dny",
+  "Next days": "Další dny",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací."
 }

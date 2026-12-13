@@ -8168,5 +8168,8 @@
   "AI may change tasks": "يمكن للذكاء الاصطناعي تغيير المهام",
   "Agents may forward tasks": "يمكن للوكلاء تسليم المهام",
   "Your server switch “AI may change tasks” is off.": "مفتاح الخادم لديك “يمكن للذكاء الاصطناعي تغيير المهام” متوقف.",
+  "Time grid": "شبكة الوقت",
+  "Previous days": "الأيام السابقة",
+  "Next days": "الأيام التالية",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "تُفتح روابط {scheme}: بعد إضافة {scheme} في الإعدادات ← التكاملات ← روابط إلى تطبيقات أخرى."
 }

@@ -8168,5 +8168,8 @@
   "AI may change tasks": "L’IA peut modifier les tâches",
   "Agents may forward tasks": "Les agents peuvent confier des tâches",
   "Your server switch “AI may change tasks” is off.": "Ton interrupteur de serveur “L’IA peut modifier les tâches” est désactivé.",
+  "Time grid": "Grille horaire",
+  "Previous days": "Jours précédents",
+  "Next days": "Jours suivants",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Les liens {scheme}: s’ouvrent une fois {scheme} ajouté dans Réglages → Intégrations → Liens vers d’autres apps."
 }

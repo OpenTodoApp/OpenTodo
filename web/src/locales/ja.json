@@ -8168,5 +8168,8 @@
   "AI may change tasks": "AI にタスクの変更を許可",
   "Agents may forward tasks": "エージェントにタスクの受け渡しを許可",
   "Your server switch “AI may change tasks” is off.": "サーバーのスイッチ“AI にタスクの変更を許可”がオフです。",
+  "Time grid": "時間グリッド",
+  "Previous days": "前の日",
+  "Next days": "次の日",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: のリンクは、設定 → 連携 → 他のアプリへのリンク に {scheme} を追加すると開けます。"
 }
