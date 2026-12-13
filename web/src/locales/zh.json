@@ -2586,6 +2586,7 @@
   "Semibold|weight": "半粗",
   "Bold|weight": "粗体",
   "How heavy task titles are: 400, 500, 600 or 700.": "任务标题的字重：400、500、600 或 700。",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "项目或分区颜色为其标题着色的强度，以百分比表示：5 到 50。",
   "Listed on the All projects page, where each can be restored.": "列在“所有项目”页面中，可在该页面逐一恢复。",
   "Listening": "正在倾听",
   "Listening {time}": "正在倾听 {time}",

@@ -8447,6 +8447,9 @@
   "How many tasks Today holds, and what you got done. On all your devices.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": [
+    "web/src/app/themes/templateText.ts"
+  ],
   "How much of the Open Loops method the app shows. Synced; never changes a task.": [
     "web/src/lib/settingsCopy.ts"
   ],
