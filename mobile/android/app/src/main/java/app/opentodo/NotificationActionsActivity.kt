@@ -45,33 +45,39 @@ import app.opentodo.kit.Tokens
 class NotificationActionsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        val prefs = Prefs(this)
         val initial = NotificationActions.configured(this)
         val available = NotificationActions.available(this)
-        val theme = KitTheme(object : ThemeStore {
-            override fun load() = prefs.theme
-            override fun save(json: String) { prefs.theme = json }
-        })
-
-        setContentView(
-            ComposeView(this).apply {
-                setContent {
-                    ProvideKit(theme) {
-                        NotificationActionsSheet(
-                            initial = initial,
-                            available = available,
-                            onDismiss = { finish() },
-                            onSave = { selected ->
-                                NotificationActions.save(this@NotificationActionsActivity, selected)
-                                finish()
-                            },
-                        )
-                    }
-                }
-            },
-        )
+        setNotificationContent {
+            NotificationActionsSheet(
+                initial = initial,
+                available = available,
+                onDismiss = { finish() },
+                onSave = { selected ->
+                    NotificationActions.save(this, selected)
+                    finish()
+                },
+            )
+        }
     }
+}
+
+internal fun ComponentActivity.setNotificationContent(content: @Composable () -> Unit) {
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    val prefs = Prefs(this)
+    val theme = KitTheme(object : ThemeStore {
+        override fun load() = prefs.theme
+        override fun save(json: String) { prefs.theme = json }
+    })
+
+    setContentView(
+        ComposeView(this).apply {
+            setContent {
+                ProvideKit(theme) {
+                    content()
+                }
+            }
+        },
+    )
 }
 
 @Composable
@@ -89,32 +95,7 @@ private fun NotificationActionsSheet(
     Sheet(
         onDismiss = onDismiss,
         header = {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BasicText(
-                    text = stringResource(R.string.notif_actions_title),
-                    modifier = Modifier.weight(1f),
-                    style = kit.text(Tokens.Type.TITLE, "textStrong"),
-                )
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-                        .background(kit.color("accent"))
-                        .clickable(
-                            remember { MutableInteractionSource() },
-                            kit.ripple,
-                            role = Role.Button,
-                            onClick = { onSave(selected.toList()) },
-                        )
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                ) {
-                    BasicText(stringResource(android.R.string.ok), style = kit.text(Tokens.Type.H3, "onAccent"))
-                }
-            }
+            NotificationHeader(stringResource(R.string.notif_actions_title)) { onSave(selected.toList()) }
         },
     ) {
         Column(
@@ -164,6 +145,38 @@ private fun NotificationActionsSheet(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun NotificationHeader(title: String, enabled: Boolean = true, onConfirm: () -> Unit) {
+    val kit = Kit.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = kit.text(Tokens.Type.TITLE, "textStrong"),
+        )
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                .background(kit.color(if (enabled) "accent" else "faint"))
+                .clickable(
+                    remember { MutableInteractionSource() },
+                    kit.ripple,
+                    role = Role.Button,
+                    enabled = enabled,
+                    onClick = onConfirm,
+                )
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+        ) {
+            BasicText(stringResource(android.R.string.ok), style = kit.text(Tokens.Type.H3, "onAccent"))
         }
     }
 }
