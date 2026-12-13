@@ -1,0 +1,1 @@
+- **Finnish iOS localization.** Native app, widget and App Shortcut strings now have Finnish translations, including singular and plural task counts.

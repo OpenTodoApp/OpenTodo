@@ -1,0 +1,8 @@
+/* Finnish phrases for the App Shortcuts. */
+
+"Open Today in ${applicationName}" = "Avaa Tänään appissa ${applicationName}";
+"Open quick add in ${applicationName}" = "Avaa pikalisäys appissa ${applicationName}";
+"What do I have today in ${applicationName}" = "Mitä minulla on tänään appissa ${applicationName}";
+"What's on today in ${applicationName}" = "Mitä tänään on appissa ${applicationName}";
+"New note in ${applicationName}" = "Uusi muistiinpano appissa ${applicationName}";
+"Record a voice note in ${applicationName}" = "Nauhoita äänimuistio appissa ${applicationName}";
