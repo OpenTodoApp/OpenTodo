@@ -216,6 +216,9 @@ func TestScheduled(t *testing.T) {
 		{"every year", "2026-02-28", "2024-02-28", true},
 		{"every day", "", "2026-10-14", false},
 		{"every day until 2026-10-20", "2026-10-14", "2026-10-21", false},
+		{"every 1st, 15th", "", "2026-10-15", true},
+		{"every 1st, 15th", "", "2026-10-14", false},
+		{"every 15th, 31st", "", "2027-02-28", true},
 	}
 	for _, c := range cases {
 		r, err := recurrence.Parse(c.rule)

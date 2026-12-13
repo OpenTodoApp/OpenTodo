@@ -3,6 +3,7 @@
 // lays the list out; this only starts it. The native shells' web views do not print,
 // so there the item is left out.
 import { t } from '../../lib/i18n'
+import { holdStreams } from '../../lib/quietStreams'
 import { shell } from '../../lib/shell'
 import { MenuItem, type ActionItem } from '../../ui'
 
@@ -11,9 +12,21 @@ export function canPrint(): boolean {
   return !shell()
 }
 
-/** Prints the page once the menu has closed, so the printout never shows it. */
+/** How long the streams stay closed at most when a browser never says the print ended. */
+export const PRINT_QUIET_MS = 60_000
+
+/**
+ * Prints the page once the menu has closed, so the printout never shows it. The live
+ * streams close first: Safari waits for every open load before it shows the print sheet
+ * (#2767). They open again once the print ends.
+ */
 export function printList(): void {
-  requestAnimationFrame(() => window.print())
+  requestAnimationFrame(() => {
+    const reopen = holdStreams()
+    window.addEventListener('afterprint', reopen, { once: true })
+    setTimeout(reopen, PRINT_QUIET_MS)
+    window.print()
+  })
 }
 
 /** The item for menus described as data (the project, label and saved view menus), or none. */
