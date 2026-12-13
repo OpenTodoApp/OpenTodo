@@ -8178,5 +8178,7 @@
   "Time grid": "Сетка времени",
   "Previous days": "Предыдущие дни",
   "Next days": "Следующие дни",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Ссылки {scheme}: открываются, когда {scheme} есть в Настройки → Интеграции → Ссылки на другие приложения."
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Ссылки {scheme}: открываются, когда {scheme} есть в Настройки → Интеграции → Ссылки на другие приложения.",
+  "Copy subtasks to project": "Копировать подзадачи в проект",
+  "Copied {subtasks} to {target}": "Скопировано в {target}: {subtasks}"
 }

@@ -8178,5 +8178,7 @@
   "Time grid": "Grille horaire",
   "Previous days": "Jours précédents",
   "Next days": "Jours suivants",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Les liens {scheme}: s’ouvrent une fois {scheme} ajouté dans Réglages → Intégrations → Liens vers d’autres apps."
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Les liens {scheme}: s’ouvrent une fois {scheme} ajouté dans Réglages → Intégrations → Liens vers d’autres apps.",
+  "Copy subtasks to project": "Copier les sous-tâches dans un projet",
+  "Copied {subtasks} to {target}": "{subtasks} copiées vers {target}"
 }

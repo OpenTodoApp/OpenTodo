@@ -8178,5 +8178,7 @@
   "Time grid": "Časová mřížka",
   "Previous days": "Předchozí dny",
   "Next days": "Další dny",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací."
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací.",
+  "Copy subtasks to project": "Kopírovat podúkoly do projektu",
+  "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}"
 }

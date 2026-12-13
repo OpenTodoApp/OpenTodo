@@ -8178,5 +8178,7 @@
   "Time grid": "Zaman ızgarası",
   "Previous days": "Önceki günler",
   "Next days": "Sonraki günler",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: bağlantıları, {scheme} Ayarlar → Entegrasyonlar → Diğer uygulamalara bağlantılar listesine eklenince açılır."
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: bağlantıları, {scheme} Ayarlar → Entegrasyonlar → Diğer uygulamalara bağlantılar listesine eklenince açılır.",
+  "Copy subtasks to project": "Alt görevleri projeye kopyala",
+  "Copied {subtasks} to {target}": "{subtasks} {target} hedefine kopyalandı"
 }

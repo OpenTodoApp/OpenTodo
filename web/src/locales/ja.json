@@ -8178,5 +8178,7 @@
   "Time grid": "時間グリッド",
   "Previous days": "前の日",
   "Next days": "次の日",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: のリンクは、設定 → 連携 → 他のアプリへのリンク に {scheme} を追加すると開けます。"
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: のリンクは、設定 → 連携 → 他のアプリへのリンク に {scheme} を追加すると開けます。",
+  "Copy subtasks to project": "サブタスクをプロジェクトにコピー",
+  "Copied {subtasks} to {target}": "{subtasks}を {target} にコピーしました"
 }

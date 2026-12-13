@@ -8178,5 +8178,7 @@
   "Time grid": "时间网格",
   "Previous days": "前几天",
   "Next days": "后几天",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "将 {scheme} 加入 设置 → 集成 → 指向其他应用的链接 后，{scheme}: 链接即可打开。"
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "将 {scheme} 加入 设置 → 集成 → 指向其他应用的链接 后，{scheme}: 链接即可打开。",
+  "Copy subtasks to project": "将子任务复制到项目",
+  "Copied {subtasks} to {target}": "已将 {subtasks} 复制到 {target}"
 }

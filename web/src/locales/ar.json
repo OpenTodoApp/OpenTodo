@@ -8178,5 +8178,7 @@
   "Time grid": "شبكة الوقت",
   "Previous days": "الأيام السابقة",
   "Next days": "الأيام التالية",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "تُفتح روابط {scheme}: بعد إضافة {scheme} في الإعدادات ← التكاملات ← روابط إلى تطبيقات أخرى."
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "تُفتح روابط {scheme}: بعد إضافة {scheme} في الإعدادات ← التكاملات ← روابط إلى تطبيقات أخرى.",
+  "Copy subtasks to project": "نسخ المهام الفرعية إلى مشروع",
+  "Copied {subtasks} to {target}": "نُسخت {subtasks} إلى {target}"
 }

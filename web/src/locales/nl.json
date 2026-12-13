@@ -8178,5 +8178,7 @@
   "Time grid": "Tijdraster",
   "Previous days": "Vorige dagen",
   "Next days": "Volgende dagen",
-  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}:-links openen zodra {scheme} in Instellingen → Integraties → Links naar andere apps staat."
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}:-links openen zodra {scheme} in Instellingen → Integraties → Links naar andere apps staat.",
+  "Copy subtasks to project": "Subtaken naar project kopiëren",
+  "Copied {subtasks} to {target}": "{subtasks} gekopieerd naar {target}"
 }
