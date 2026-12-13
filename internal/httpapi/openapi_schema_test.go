@@ -64,6 +64,7 @@ var kindSchemas = map[string]schema{
 	"offset_minutes":   {"type": []any{"integer", "null"}, "description": "Minutes relative to the due time (negative: before)."},
 	"instant":          {"type": []any{"integer", "null"}, "description": "A point in time in Unix milliseconds."},
 	"radius":           {"type": []any{"number", "null"}, "description": "A radius in metres."},
+	"repeat_minutes":   {"type": []any{"integer", "null"}, "minimum": 15, "maximum": 1440, "description": "Fires again every that many minutes after its time until the task is completed."},
 	"bool":             {"type": "boolean"},
 	"priority":         {"type": "integer", "enum": []any{1, 2, 3, 4}, "description": "1 is the highest, 4 the default."},
 	"string_list":      {"type": "array", "items": schema{"type": "string"}},

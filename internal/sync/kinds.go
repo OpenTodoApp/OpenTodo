@@ -170,6 +170,10 @@ const (
 	// ciphertext, the presets may be null.
 	kFormFields
 	kFormPresets
+	// kRepeatMinutes is null or a whole number of minutes from MinReminderRepeat
+	// to MaxReminderRepeat (reminder.repeat_minutes, OpenSpec change
+	// repeating-reminders, design D1).
+	kRepeatMinutes
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -226,6 +230,24 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kRequester:       orNull(checkRequester),
 	kFormFields:      checkFormFields,
 	kFormPresets:     orNull(checkFormPresets),
+	kRepeatMinutes:   orNull(checkRepeatMinutes),
+}
+
+// MinReminderRepeat and MaxReminderRepeat bound a repeating reminder's interval
+// in minutes (repeating-reminders D1): a quarter of an hour to a day.
+const (
+	MinReminderRepeat = 15
+	MaxReminderRepeat = 1440
+)
+
+// checkRepeatMinutes accepts a whole number of minutes from MinReminderRepeat
+// to MaxReminderRepeat (repeating-reminders D1).
+func checkRepeatMinutes(raw json.RawMessage) error {
+	var n int64
+	if err := json.Unmarshal(raw, &n); err != nil || n < MinReminderRepeat || n > MaxReminderRepeat {
+		return fmt.Errorf("must be null or a whole number of minutes from %d to %d", MinReminderRepeat, MaxReminderRepeat)
+	}
+	return nil
 }
 
 // checkRadius accepts a whole number of metres from MinReminderRadius to

@@ -876,6 +876,15 @@
               "null"
             ]
           },
+          "repeat_minutes": {
+            "description": "A repeating reminder (OpenSpec change repeating-reminders, design D1): null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its fire_at has passed, a time reminder fires again every that many minutes while its task is open; the firings are derived, never written (internal/push interval.go). Not content.",
+            "maximum": 1440,
+            "minimum": 15,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "task_id": {
             "description": "An id: a UUID, or for some entities a name-based id.",
             "type": "string"
@@ -36459,6 +36468,15 @@
                       "null"
                     ]
                   },
+                  "repeat_minutes": {
+                    "description": "Fires again every that many minutes after its time until the task is completed.",
+                    "maximum": 1440,
+                    "minimum": 15,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "task_id": {
                     "description": "An id: a UUID, or for some entities a name-based id.",
                     "type": "string"
@@ -36670,6 +36688,15 @@
                     "description": "A radius in metres.",
                     "type": [
                       "number",
+                      "null"
+                    ]
+                  },
+                  "repeat_minutes": {
+                    "description": "Fires again every that many minutes after its time until the task is completed.",
+                    "maximum": 1440,
+                    "minimum": 15,
+                    "type": [
+                      "integer",
                       "null"
                     ]
                   },

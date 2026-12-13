@@ -943,6 +943,8 @@ export interface Reminder extends ReminderFields {
   radius_m?: number | null
   /** Rings as an alarm in the iPhone app (ios-urgent-alarms); absent on rows from older clients. */
   urgent?: boolean
+  /** Fires again every that many minutes, 15–1,440, until the task is completed (repeating-reminders); absent on rows from older clients. */
+  repeat_minutes?: number | null
   _clock: Clock
 }
 
