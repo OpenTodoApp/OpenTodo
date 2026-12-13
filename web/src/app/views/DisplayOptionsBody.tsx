@@ -17,7 +17,7 @@ const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
 
 /** The panel's content; also rendered on its own in stories and tests. */
-export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, sortFields = [], colorBy, onReset }: DisplayPanelProps<V>) {
+export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, sortFields = [], colorBy, tiles, onReset }: DisplayPanelProps<V>) {
   const [more, setMore] = useState(false)
   // After Reset its button goes: focus moves to the panel's first control (D7).
   const body = useRef<HTMLDivElement>(null)
@@ -81,6 +81,13 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             onChange={(e) => onChange({ showCompleted: e.target.value === 'show' })}>
             <option value="hide">{t('Hide')}</option>
             <option value="show">{t('Show')}</option>
+          </select>
+        </OptionRow>}
+        {tiles && <OptionRow label={t('Cards')}>
+          <select className="ui-input w-full py-1 text-meta" aria-label={t('Cards')} value={tiles.shown ? 'show' : 'hide'} data-display-tiles
+            onChange={(e) => tiles.onChange(e.target.value === 'show')}>
+            <option value="show">{t('Show')}</option>
+            <option value="hide">{t('Hide')}</option>
           </select>
         </OptionRow>}
         {value.subtasks !== undefined && (

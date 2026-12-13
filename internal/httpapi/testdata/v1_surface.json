@@ -7955,6 +7955,16 @@
         "workspace_id": "nullable_string"
       }
     },
+    "GET /api/v1/views/{id}/tasks": {
+      "policy": "signed-in",
+      "response": {
+        "tasks": "array",
+        "warnings": "array"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/webhooks": {
       "policy": "signed-in",
       "response": {
@@ -13062,6 +13072,12 @@
     },
     "PUT /api/v1/comments/{id}/reactions": {
       "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/daily-notes/{day}": {
+      "policy": "signed-in",
       "statuses": [
         "200"
       ]

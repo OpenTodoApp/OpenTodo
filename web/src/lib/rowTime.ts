@@ -8,10 +8,15 @@ import type { Task } from './types'
 
 type ColumnFields = Pick<Task, 'due' | 'deadline' | 'completed_at'> & Partial<Pick<Task, 'evening' | 'day_part'>>
 
-/** Whether the task has a value for the column: a due time, or, while open, a part of the day or a deadline. */
-export function hasColumnValue(task: ColumnFields): boolean {
+/**
+ * Whether the task has a value for the column: a due time, or, while open, a part of
+ * the day or a deadline. `deadlines` false: the list's rows never put the deadline in
+ * the column (deadlines shown as dates, deadline-dates D1, or hidden by the list's
+ * display options), so a deadline alone reserves no column (#2718).
+ */
+export function hasColumnValue(task: ColumnFields, deadlines = true): boolean {
   if (task.due?.time) return true
-  return !task.completed_at && (!!task.deadline || !!task.evening || task.day_part === 'morning' || task.day_part === 'afternoon')
+  return !task.completed_at && ((deadlines && !!task.deadline) || !!task.evening || task.day_part === 'morning' || task.day_part === 'afternoon')
 }
 
 /**
@@ -19,8 +24,8 @@ export function hasColumnValue(task: ColumnFields): boolean {
  * it. `slotted` adds the tasks a calendar slot holds, which show the slot's start
  * (calendar-slots D8).
  */
-export function hasTimeColumn<T extends ColumnFields>(tasks: Iterable<T>, slotted?: (task: T) => boolean): boolean {
-  for (const task of tasks) if (hasColumnValue(task) || (slotted && !task.completed_at && slotted(task))) return true
+export function hasTimeColumn<T extends ColumnFields>(tasks: Iterable<T>, slotted?: (task: T) => boolean, deadlines = true): boolean {
+  for (const task of tasks) if (hasColumnValue(task, deadlines) || (slotted && !task.completed_at && slotted(task))) return true
   return false
 }
 

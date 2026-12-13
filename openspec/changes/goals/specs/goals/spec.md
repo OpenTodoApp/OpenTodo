@@ -89,6 +89,17 @@ While Goals is on, any open goal with `pinned_to_today` enabled SHALL appear as 
 - **WHEN** a user enables Pin to Today on a goal
 - **THEN** a compact tracker for that goal appears on Today and disappears when unpinned or when Goals is turned off
 
+### Requirement: Sub-goals in the sidebar
+The Goals space's sidebar SHALL list each open sub-goal under its open parent goal, indented one level per depth like sub-projects, siblings in goal order; a sub-goal whose parent is completed, deleted or missing SHALL be listed at the top level. A goal with open sub-goals SHALL carry a chevron that folds and unfolds them, also with Left and Right on its row. Which goals are folded SHALL be stored on the device only, never written to the op log, and SHALL default to unfolded. While a goal's page is open, its folded ancestors SHALL be shown unfolded without changing what is stored.
+
+#### Scenario: Folding a goal on one device
+- **WHEN** a user folds "Fitness", which has the open sub-goal "Run", and reloads
+- **THEN** "Run" stays hidden on this device, and another device still lists "Run" under "Fitness"
+
+#### Scenario: Opening a folded sub-goal
+- **WHEN** "Fitness" is folded and the user opens "Run" from the Goals screen
+- **THEN** the sidebar shows "Run" under "Fitness", and "Fitness" is folded again once another goal is opened
+
 ### Requirement: Goals HTTP API
 The server SHALL expose authenticated routes under `/api/v1/goals` (`GET /api/v1/goals`, `POST /api/v1/goals`, `PATCH /api/v1/goals/{id}`, `DELETE /api/v1/goals/{id}`, and metric entry endpoints) registered with the `signedIn` policy. All writes SHALL go through the op log (`ApplyStrict` + `NotifyApplied`).
 

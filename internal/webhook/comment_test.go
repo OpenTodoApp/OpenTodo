@@ -15,7 +15,7 @@ func TestCommentPayloadCarriesTheTask(t *testing.T) {
 		"created_at": json.RawMessage(`10`),
 	}
 	task := opsync.Entity{"id": json.RawMessage(`"t1"`), "title": json.RawMessage(`"Call the bank"`), "project_id": json.RawMessage(`"P"`)}
-	body, err := BuildPayload("d1", "w1", "comment.updated", 20, "agent:tok", "comment", comment,
+	body, err := BuildPayload("d1", "w1", "comment.updated", 20, "agent:tok", nil, "comment", comment,
 		map[string]opsync.FieldChange{"body": fc(`"Need a decision"`, `"Called, left a message"`), "edited_at": fc("null", "20")},
 		map[string]opsync.Entity{"task": task})
 	if err != nil {

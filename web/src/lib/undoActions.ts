@@ -12,10 +12,10 @@ import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seri
 import { lineageRows } from './lineageRows'
 import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
-import { currentUserId, memberName, membershipMap } from './sharing'
+import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
 import { planRule, ruleParts, type RuleNames } from './rules'
-import type { Due, Project, Task, View } from './types'
+import type { Due, Membership, Project, Task, View } from './types'
 import { applyBatch } from './undo'
 import type { ProposedChange } from './assistantTypes'
 import { compileView } from './views'
@@ -45,7 +45,8 @@ export interface UndoableResult {
   label: string
 }
 
-async function apply(changes: Change[], label: string): Promise<UndoableResult> {
+/** Apply changes as one step of undo history, labelled for the toast. */
+export async function apply(changes: Change[], label: string): Promise<UndoableResult> {
   await getDeviceId()
   const entry = await applyBatch(await toProposed(changes, await membershipMap()), { source: 'action', label })
   return { entry, label }
@@ -321,9 +322,25 @@ export function deadlineUndoable(id: string, deadline: string | null): Promise<U
  * change undo-assignee). The step is named with the member's name, or "you" for the person.
  */
 export async function assigneeUndoable(id: string, assignee: string | null): Promise<UndoableResult> {
-  const name = assignee && assignee !== await currentUserId() ? memberName(assignee, await membershipMap()) ?? t('Former member') : null
-  const label = !assignee ? t('Unassigned') : name ? t('Assigned to {name}', { name }) : t('Assigned to you')
-  return plainEditUndoable(id, { assignee_id: assignee }, label)
+  return plainEditUndoable(id, { assignee_id: assignee }, await assigneeLabel(assignee, await membershipMap()))
+}
+
+async function assigneeLabel(assignee: string | null, memberships: Map<string, Membership>): Promise<string> {
+  const name = assignee && assignee !== await currentUserId() ? memberName(assignee, memberships) ?? t('Former member') : null
+  return !assignee ? t('Unassigned') : name ? t('Assigned to {name}', { name }) : t('Assigned to you')
+}
+
+/**
+ * Tasks dropped on a shared board's assignee column (board-by-assignee): assigned to that
+ * member, or with null unassigned, as one step with Undo. A task in a project the member
+ * may not be assigned in, or already theirs, is left as it is.
+ */
+export async function assignManyUndoable(ids: readonly string[], assignee: string | null): Promise<UndoableResult> {
+  const [{ tasks }, memberships, me] = await Promise.all([readTicked(ids), membershipMap(), currentUserId()])
+  const changes: Change[] = tasks.filter((task) => (task.assignee_id ?? null) !== assignee && (!assignee || assignableIn(task.project_id, memberships, me).has(assignee)))
+    .map((task) => ({ entity: 'task', entityId: task.id, patch: { assignee_id: assignee } }))
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, await assigneeLabel(assignee, memberships))
 }
 
 /** Move one task and its subtasks to the Trash. */
@@ -379,13 +396,17 @@ export async function moveUndoable(id: string, projectId: string | null, targetN
  * Move tasks dropped on a sidebar project or the Inbox (OpenSpec change
  * ux-feedback-2, project-organization "Drop a task on a project"): as the Move
  * action does, as one batch; tasks already in that project are left alone, and
- * tasks dropped on the Inbox lose their schedule (inbox-drop-unplaces).
+ * tasks dropped on the Inbox lose their schedule (inbox-drop-unplaces). With
+ * `toWorkspace` and no project, they go to that workspace's Inbox and only their
+ * workspace changes, as one task's move does (move-menu-every-workspace).
  */
-export async function moveManyUndoable(ids: readonly string[], projectId: string | null, targetName: string, now = Date.now(), sectionId?: string | null): Promise<UndoableResult> {
+export async function moveManyUndoable(ids: readonly string[], projectId: string | null, targetName: string, now = Date.now(), sectionId?: string | null, toWorkspace?: string): Promise<UndoableResult> {
   const { tasks, all } = await readTicked(ids)
-  const repeating = projectId === null ? repeatingStays(tasks, all) : []
+  const workspace = projectId === null && toWorkspace !== undefined ? workspaceIdFor(toWorkspace, (await readWorkspaceState()).list) : undefined
+  const repeating = projectId === null && workspace === undefined ? repeatingStays(tasks, all) : []
   const moving = projectId === null ? tasks : tasks.filter((task) => (task.project_id ?? null) !== projectId)
-  const changes = planMove(moving, all, { projectId, inbox: true, ...(sectionId !== undefined ? { sectionId } : {}) }, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
+  const target = workspace !== undefined ? { projectId: null, workspace } : { projectId, inbox: true, ...(sectionId !== undefined ? { sectionId } : {}) }
+  const changes = planMove(moving, all, target, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
   if (!changes.length) return { entry: null, label: inboxLabel(targetName, repeating, false) }
   return apply(changes, inboxLabel(targetName, repeating, true))
 }
@@ -431,6 +452,8 @@ export async function dropUndoable(target: string, ids: readonly string[]): Prom
     const status = target.slice('request:'.length)
     return isRequestStatus(status) ? requestStatusUndoable(ids, status) : null
   }
+  // A shared board's assignee columns (board-by-assignee); `assignee:` is Unassigned.
+  if (target.startsWith('assignee:')) return assignManyUndoable(ids, target.slice('assignee:'.length) || null)
   // Upcoming's day groups (upcoming-drag).
   if (target.startsWith('day:')) {
     const date = target.slice('day:'.length)

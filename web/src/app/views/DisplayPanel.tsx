@@ -52,7 +52,7 @@ export interface PanelValue {
   laterInFull?: boolean
 }
 
-export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
+export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), workspace: msg('Workspace'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
 export const SORT_LABEL = translatedMap<SortBy>({ due: msg('Due date'), priority: msg('Priority'), position: msg('Manual order'), created: msg('Created'), deadline: msg('Deadline'), title: msg('Title'), urgency: msg('Urgency') })
 export const LAYOUT_LABEL = translatedMap<ViewLayout>({ list: msg('List'), board: msg('Board') })
 export const ROW_LAYOUT_LABEL = translatedMap<RowLayout>({ line: msg('One line'), detailed: msg('Detailed') })
@@ -72,6 +72,8 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   sortFields?: readonly FieldDef[]
   /** A board's Colour by (calendar-clarity "Colour by on boards"): a device choice for every board, not part of the view. */
   colorBy?: { mode: ColorByMode; onChange: (mode: ColorByMode) => void }
+  /** Today's tiles on a phone (phone-today-tiles-option D1): a device choice, not part of the list's options. */
+  tiles?: { shown: boolean; onChange: (on: boolean) => void }
   /** Puts every option back (builtin-view-options D7); given only while an option differs from the default. */
   onReset?: () => void
 }

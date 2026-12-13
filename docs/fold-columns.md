@@ -1,9 +1,9 @@
 ---
 title: Fold columns and show notes on cards
-summary: Fold a board column you are not reading into a narrow strip that still takes cards, and show two lines of each card's notes.
+summary: Fold a board column you are not reading into a narrow strip that still takes cards, show two lines of each card's notes, and give a shared board a column per person.
 audience: user
 section: Guides
-specs: [sections-and-boards]
+specs: [sections-and-boards, task-assignment]
 screens: []
 order: 30
 ---
@@ -34,3 +34,7 @@ In the board's **⋯** project menu, turn on **Show notes on cards**. Each card 
 The choice is yours alone for that project: other members of a shared project choose for themselves. It follows you to your other devices. A saved view in the board layout has the same choice as **Notes on cards** under **Show on rows** in its display options, stored on the view.
 
 On an [encrypted account](e2ee.md) the preview comes from the notes this device has decrypted, also offline; notes it can't decrypt show nothing.
+
+## A column per person
+
+On the board of a [shared project](sharing.md), choose **Columns** › **Assignee** in the project's **⋯** menu: **Unassigned** comes first, then a column for each member. Drag a card to a person's column, or press <kbd>Shift</kbd>+<kbd>→</kbd>, to assign the task; **Unassigned** takes the assignee off, and **Undo** puts it back. The cards keep their sections, and **Columns** › **Sections** brings those columns back. The choice is kept per project on this device.

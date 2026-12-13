@@ -1,12 +1,12 @@
 ---
-title: Add and colour on the calendar
-summary: Add a task by double-clicking a time or a day, and colour the calendar and boards by project, label or priority.
+title: Add, colour and zoom on the calendar
+summary: Add a task by double-clicking a time or a day, colour the calendar and boards by project, label or priority, and zoom the hours of Day and Week.
 audience: user
 section: Guides
 specs: [time-blocking, month-view, sections-and-boards]
 order: 63
 ---
-# Add and colour on the calendar
+# Add, colour and zoom on the calendar
 
 <picture><source srcset="images/week-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/week-light.webp" alt="The Week calendar with timed tasks as coloured blocks and an Unscheduled lane under each day."></picture>
 
@@ -30,3 +30,7 @@ Blocks and rows take their project's colour. To see something else at a glance, 
 Calendar events and frames keep their own look.
 
 **Boards** have the same choice, shown as a coloured edge on the left of each card: in the project menu (**Colour by…**) of a project's [board](sections-and-boards.md), or in **Display options** of a [board view](filters.md#saving-views). It is one choice for every board on this device; **Project**, the default, leaves the cards as they are. Neither choice is synced.
+
+## Zoom the hours
+
+To make hours taller or shorter in Day and Week, hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and scroll over the grid, or pinch it on a trackpad or with two fingers on a phone. The time under the pointer stays in place. **Zoom in** and **Zoom out** in **More actions** do the same from the keyboard. Each device keeps its own zoom.

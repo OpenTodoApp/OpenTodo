@@ -13,7 +13,7 @@ import type { FocusPrefs } from './prefs'
 import { adoptRun, isCurrent, readFocus, transitionFocus, writeFocus, type FocusWrite } from './state'
 import { serverNow } from '../hlc'
 import { syncNow, syncSnapshot, syncStarted } from '../sync'
-import { complete, continuousWork, finish, idleState, inRun, isDue, isRunning, pause, plannedEnd, resume, start, stopWork, takeBreak, type FocusState } from './timer'
+import { carriesOn, carryOn, complete, continuousWork, finish, idleState, inRun, isDue, isRunning, pause, plannedEnd, resume, start, stopWork, takeBreak, type FocusState } from './timer'
 import type { EntryFocus } from '../timeEntries'
 
 async function stopEntry(entryId: string | null, at: number): Promise<void> {
@@ -109,6 +109,17 @@ async function step(fn: (s: FocusState) => FocusState | null, stopAt: (prev: Foc
   return next
 }
 
+/**
+ * A Flowtime session goes on with `taskId` (#2130): the old task's entry ends now
+ * and, while the clock runs, the new task's entry starts at the same moment.
+ * Null when the row holds no Flowtime work session or is already on that task.
+ */
+async function carrySession(taskId: string, now: number): Promise<FocusState | null> {
+  const next = await step((r) => (carriesOn(r) && r.taskId !== taskId ? carryOn(r, taskId, now) : null), () => now)
+  if (next) await attachEntry(next, now)
+  return next
+}
+
 /** Starts a work session on `taskId` (ending whatever ran before, on this task or another). */
 export async function startSession(taskId: string, prefs: FocusPrefs, now = serverNow(), lengthMinutes?: number): Promise<FocusState> {
   const prev = await readFocus()
@@ -183,12 +194,18 @@ export async function completeSession(taskId: string, nextTaskId: string | null,
     return readFocus()
   }
   if (row.phase === 'done' && row.ended?.kind === 'complete') return null
+  // Flowtime goes on with the next task when there is one (#2130); completed elsewhere, every device ends it alike.
+  if (!elsewhere && nextTaskId && carriesOn(row)) {
+    const carried = await carrySession(nextTaskId, now)
+    if (carried) return carried
+  }
   return step((r) => (r.taskId === taskId && !(r.phase === 'done' && r.ended?.kind === 'complete') ? complete(r, now, nextTaskId, elsewhere) : null), () => now, opts)
 }
 
-/** Next task or another task chosen: the run ends without a done state; nothing runs on `taskId` yet. */
+/** Next task or another task chosen: the run ends without a done state and nothing runs on `taskId` yet, except that a Flowtime session goes on with it (#2130). */
 export async function leaveSession(taskId: string | null, prefs: FocusPrefs, now = serverNow()): Promise<void> {
   const row = await readFocus()
+  if (taskId && carriesOn(row) && (await carrySession(taskId, now))) return
   if (row && inRun(row)) await stopEntry(row.entryId, now)
   if (!taskId) return
   await writeFocus(idleState(taskId, prefs.mode, now, row ?? undefined))
@@ -227,14 +244,20 @@ export type StartFocusResult =
  * button, the task Actions menu and "Focus on this task": nothing to do when the
  * device's session is already on that task, a length first in Countdown (unless
  * given), else a work session starts, leaving another task's session the way
- * "Change task" does (its entry stops). `force` starts even on the same task (the
- * Focus screen's own Start). The left session is returned so Undo can
- * bring it back (`resumeLeft`).
+ * "Change task" does (its entry stops); a Flowtime work session goes on with the
+ * task instead (#2130). `force` starts even on the same task (the Focus screen's
+ * own Start). The left session is returned so Undo can bring it back (`resumeLeft`).
  */
 export async function startFocus(taskId: string, prefs: FocusPrefs, opts: { now?: number; lengthMinutes?: number; force?: boolean } = {}): Promise<StartFocusResult> {
   const now = opts.now ?? serverNow()
   const row = await readFocus()
   if (!opts.force && row && row.taskId === taskId && (inRun(row) || row.phase === 'done')) return { kind: 'here' }
+  // A Flowtime session goes on with the task (#2130); Undo brings it back to the task it left.
+  if (carriesOn(row) && row.taskId !== taskId) {
+    const left: LeftSession = { taskId: row.taskId, state: pause(row, now), running: isRunning(row) }
+    const state = await carrySession(taskId, now)
+    if (state) return { kind: 'started', state, left }
+  }
   if (prefs.mode === 'countdown' && opts.lengthMinutes === undefined) return { kind: 'ask' }
   const left: LeftSession | null = row && inRun(row) && row.taskId !== taskId ? { taskId: row.taskId, state: pause(row, now), running: isRunning(row) } : null
   const state = await startSession(taskId, prefs, now, opts.lengthMinutes)
