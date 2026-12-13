@@ -5,6 +5,7 @@
 // changed then see the same answer for a row before and after it. When the clock
 // passes a timed start, the caller works the lists out again in full.
 import { pad, todayISO } from './dateParts'
+import { resettable } from './moduleState'
 import type { Task } from './types'
 
 /** A local wall minute `YYYY-MM-DDTHH:MM`. */
@@ -14,6 +15,7 @@ export function wallMinute(now: number = Date.now()): string {
 }
 
 let clock = wallMinute()
+resettable('startClock', () => { clock = wallMinute() })
 
 /** The clock timed starts are read against. */
 export const startClock = (): string => clock
