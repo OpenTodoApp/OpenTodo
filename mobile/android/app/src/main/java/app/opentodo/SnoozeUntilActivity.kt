@@ -4,7 +4,10 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.DatePicker
+import java.time.format.DateTimeFormatter
 import android.widget.TimePicker
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -34,6 +37,32 @@ class SnoozeUntilActivity : Activity() {
         time.minute = initial.minute
         date.minDate = System.currentTimeMillis()
         date.init(initial.year, initial.monthValue - 1, initial.dayOfMonth, null)
+
+        val suggestions = view.findViewById<LinearLayout>(R.id.snooze_suggestions)
+        val now = System.currentTimeMillis()
+        val zone = ZoneId.systemDefault()
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val locale = resources.configuration.locales[0]
+        val weekday = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale)
+        val clock = DateFormat.getTimeFormat(this)
+        for (local in NotificationActions.suggestedTimes(today)) {
+            val at = NotificationActions.pickedTarget(local, zone, now, fireAt) ?: continue
+            val label = when (local.toLocalDate()) {
+                today -> getString(R.string.widget_today)
+                today.plusDays(1) -> getString(R.string.widget_tomorrow) + " · " + weekday.format(local)
+                else -> weekday.format(local)
+            }
+            suggestions.addView(Button(this, null, android.R.attr.buttonBarButtonStyle).apply {
+                isAllCaps = false
+                text = "$label  ·  ${clock.format(at)}"
+                setOnClickListener {
+                    view.clearFocus()
+                    date.updateDate(local.year, local.monthValue - 1, local.dayOfMonth)
+                    time.hour = local.hour
+                    time.minute = local.minute
+                }
+            })
+        }
 
         dialog = AlertDialog.Builder(this)
             .setTitle(R.string.action_snooze_until)

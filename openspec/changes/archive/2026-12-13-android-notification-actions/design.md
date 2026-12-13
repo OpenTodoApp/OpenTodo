@@ -7,3 +7,4 @@
 - **D3 — Per-device settings.** Each ordered slot is editable on its own. Choosing an action already in use swaps the two positions.
 - **D4 — Picker.** A private activity opens directly from the notification. Confirm only a future instant on the same active firing. Cancellation leaves the notification intact. Use the phone's clock format and time zone. Leave the local schedule and op queue untouched until confirmation.
 - **D5 — Compatibility.** No new permissions, dependencies or op fields. A queued absolute target survives delayed delivery.
+- **D6 — Suggested times.** Use local calendar days. Show each instant once and reuse picker validation for suggestions and confirmation.
