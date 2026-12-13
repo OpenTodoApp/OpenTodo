@@ -1809,6 +1809,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Ассистенты всех участников снова могут видеть этот проект и, где разрешено, изменять его.",
   "Every month": "Каждый месяц",
   "Every month on day {day}": "Каждый месяц {day}-го числа",
+  "Every month on days {days}": "Каждый месяц {days} числа",
   "Every other colour follows from these, unless you set it under Advanced.": "Все остальные цвета выводятся из этих, если не задать их в разделе «Дополнительно».",
   "Every other colour. A line that starts with // shows the colour derived now;": "Все остальные цвета. Строка, начинающаяся с //, показывает цвет, выведенный сейчас;",
   "Every pair reaches AA": "Каждая пара соответствует AA",
@@ -8164,5 +8165,6 @@
   "e.g. Chore manager": "например, Домашние дела",
   "AI may change tasks": "ИИ можно менять задачи",
   "Agents may forward tasks": "Агентам можно передавать задачи",
-  "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен."
+  "Your server switch “AI may change tasks” is off.": "Ваш серверный переключатель “ИИ можно менять задачи” выключен.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Ссылки {scheme}: открываются, когда {scheme} есть в Настройки → Интеграции → Ссылки на другие приложения."
 }

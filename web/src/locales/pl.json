@@ -1809,6 +1809,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Asystenci wszystkich członków znów mogą widzieć ten projekt i, tam gdzie to dozwolone, go zmieniać.",
   "Every month": "Co miesiąc",
   "Every month on day {day}": "Co miesiąc w dniu {day}",
+  "Every month on days {days}": "Co miesiąc w dniach {days}",
   "Every other colour follows from these, unless you set it under Advanced.": "Wszystkie pozostałe kolory wynikają z tych, chyba że ustawisz je w sekcji Zaawansowane.",
   "Every other colour. A line that starts with // shows the colour derived now;": "Wszystkie pozostałe kolory. Wiersz zaczynający się od // pokazuje kolor wyliczony obecnie;",
   "Every pair reaches AA": "Każda para spełnia AA",
@@ -8164,5 +8165,6 @@
   "e.g. Chore manager": "np. Menedżer obowiązków domowych",
   "AI may change tasks": "AI może zmieniać zadania",
   "Agents may forward tasks": "Agenci mogą przekazywać zadania",
-  "Your server switch “AI may change tasks” is off.": "Twój przełącznik serwera “AI może zmieniać zadania” jest wyłączony."
+  "Your server switch “AI may change tasks” is off.": "Twój przełącznik serwera “AI może zmieniać zadania” jest wyłączony.",
+  "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Linki {scheme}: otwierają się, gdy {scheme} jest w Ustawienia → Integracje → Linki do innych aplikacji."
 }

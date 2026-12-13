@@ -23,6 +23,7 @@ Some kinds of link never open, whatever the list says: `javascript`, `data`, `vb
 
 - **Notes and comments:** a link such as `[paper](zotero://select/items/ABC)` opens the app. Without the app on your list it reads as text, with the address in its tooltip.
 - **A task's origin:** a link to another app can be where a task came from, shown with the app's name, such as **Zotero**. `ot add "Read the paper" --origin-url zotero://select/items/ABC` sets one from the command line.
+- **Link attachments:** paste a link to another app in a task's **Attach › Add a link…**. It is kept as written and named after the app, such as **Obsidian**, and a task's first link opens from its row. The API takes one too (`POST /api/v1/tasks/{id}/attachments` with `{"url": "obsidian://open?vault=V&file=Note"}`).
 - **Calendar apps:** when a calendar app sends a task with a link to another app and the task has no origin yet, the link becomes its origin. Tasks CalDAV Sync for Obsidian sends its backlink this way.
 
 The first time an app opens on a device, OpenTodo shows the whole link and asks. Choose **Don't ask again** to open that app's links directly on that device from then on. A click, a middle click and Enter all go through this question, in a read-only note too. An AI assistant cannot set a link to another app as a task's origin, and importing an export does not bring back your list.

@@ -287,6 +287,31 @@ describe('the partition on this device (task 5.1, 5.6, 5.7)', () => {
     expect((await moveUndoable(b, null, 'Personal', Date.now(), 'w-p')).entry).toBeNull()
   })
 
+  it('Move to project on ticked tasks moves them to another workspace\'s Inbox, keeping their dates (#2620)', async () => {
+    await twoWorkspaces()
+    const { createProject, createTask } = await import('./ops')
+    const home = await createProject({ name: 'Home' })
+    const inInbox = await createTask({ title: 'Call', due: { date: '2026-12-20' } })
+    const inProject = await createTask({ title: 'Brief', project_id: home })
+    const sub = await createTask({ title: 'Draft', parent_id: inInbox })
+    const where = async (id: string) => {
+      const [st, projects, tasks] = await Promise.all([import('./workspaces').then((m) => m.readWorkspaceState()), db.projects.toArray(), db.tasks.toArray()])
+      return new Partition(st.defaultId, st.list.map((w) => w.id), projects, tasks).taskRow(tasks.find((x) => x.id === id)!)
+    }
+    const { moveManyUndoable } = await import('./undoActions')
+    const { undoBatch } = await import('./undo')
+    const r = await moveManyUndoable([inInbox, inProject], null, 'Work', Date.now(), undefined, 'w-work')
+    expect(r.label).toBe('Moved to Work')
+    expect(await db.tasks.get(inInbox)).toMatchObject({ project_id: null, workspace_id: 'w-work', due: { date: '2026-12-20' } })
+    expect(await db.tasks.get(inProject)).toMatchObject({ project_id: null, workspace_id: 'w-work' })
+    expect(await where(sub)).toBe('w-work')
+    await undoBatch(r.entry!.id)
+    expect(await where(inInbox)).toBe('w-p')
+    expect(await db.tasks.get(inProject)).toMatchObject({ project_id: home })
+    // Already there: nothing is written.
+    expect((await moveManyUndoable([inInbox], null, 'Personal', Date.now(), undefined, 'w-p')).entry).toBeNull()
+  })
+
   // #1660: a sub-project follows its root's workspace, so its own workspace_id alone
   // left it where it was while the menu said it had moved.
   it('moving a sub-project takes it out of its parent, with its own sub-projects and tasks', async () => {
