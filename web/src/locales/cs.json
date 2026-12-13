@@ -1824,6 +1824,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Asistenti všech členů zase vidí tento projekt a, kde je to dovoleno, můžou ho měnit.",
   "Every month": "Každý měsíc",
   "Every month on day {day}": "Každý měsíc v den {day}",
+  "Every month on days {days}": "Každý měsíc ve dnech {days}",
   "Every month on the last day": "Každý měsíc v poslední den",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "Každý měsíc {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} všední den",
   "Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "Každý měsíc {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} {wd, select, mon {pondělí} tue {úterý} wed {středu} thu {čtvrtek} fri {pátek} sat {sobotu} other {neděli}}",

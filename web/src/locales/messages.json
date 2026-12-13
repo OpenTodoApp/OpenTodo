@@ -6619,6 +6619,9 @@
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/recurrenceWords.ts"
   ],
+  "Every month on days {days}": [
+    "web/src/lib/recurrenceWords.ts"
+  ],
   "Every month on the last day": [
     "web/src/lib/recurrenceWords.ts"
   ],

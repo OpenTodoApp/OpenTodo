@@ -10,6 +10,8 @@ func TestRRULERoundTrip(t *testing.T) {
 		"every weekday":                               "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
 		"every monday, wednesday":                     "FREQ=WEEKLY;BYDAY=MO,WE",
 		"every 15th":                                  "FREQ=MONTHLY;BYMONTHDAY=15",
+		"every 1st, 10th":                             "FREQ=MONTHLY;BYMONTHDAY=1,10",
+		"every 1st, 15th, 31st for 6 times":           "FREQ=MONTHLY;BYMONTHDAY=1,15,31;COUNT=6",
 		"every last day":                              "FREQ=MONTHLY;BYMONTHDAY=-1",
 		"every last weekday":                          "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1",
 		"every 1st weekday":                           "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1",
@@ -59,6 +61,7 @@ func TestFromRRULEClientSpellings(t *testing.T) {
 		"FREQ=MONTHLY;BYDAY=+1MO":                       "every 1st monday",
 		"FREQ=MONTHLY;BYSETPOS=-1;BYDAY=MO,TU,WE,TH,FR": "every last weekday",
 		"FREQ=MONTHLY;BYSETPOS=+3;BYDAY=FR,TH,WE,TU,MO": "every 3rd weekday",
+		"FREQ=MONTHLY;BYMONTHDAY=15,1":                  "every 1st, 15th",
 	}
 	for rr, want := range ok {
 		r, good := FromRRULE(rr, "2026-10-13")
@@ -73,6 +76,7 @@ func TestFromRRULEClientSpellings(t *testing.T) {
 		"FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=5", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-2",
 		"FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1,2", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH;BYSETPOS=1",
 		"FREQ=MONTHLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1",
+		"FREQ=MONTHLY;BYMONTHDAY=1,-1", "FREQ=MONTHLY;BYMONTHDAY=1,32", "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1,15",
 	} {
 		if r, good := FromRRULE(rr, "2026-10-13"); good {
 			t.Fatalf("%s accepted as %q", rr, r.Canonical())

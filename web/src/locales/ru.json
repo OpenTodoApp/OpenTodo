@@ -1808,6 +1808,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "Ассистенты всех участников снова могут видеть этот проект и, где разрешено, изменять его.",
   "Every month": "Каждый месяц",
   "Every month on day {day}": "Каждый месяц {day}-го числа",
+  "Every month on days {days}": "Каждый месяц {days} числа",
   "Every other colour follows from these, unless you set it under Advanced.": "Все остальные цвета выводятся из этих, если не задать их в разделе «Дополнительно».",
   "Every other colour. A line that starts with // shows the colour derived now;": "Все остальные цвета. Строка, начинающаяся с //, показывает цвет, выведенный сейчас;",
   "Every pair reaches AA": "Каждая пара соответствует AA",

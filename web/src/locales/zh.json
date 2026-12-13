@@ -1749,6 +1749,7 @@
   "Every member’s assistants can see and, where allowed, change this project again.": "所有成员的助手都可以再次查看此项目，并在允许时对其进行修改。",
   "Every month": "每月",
   "Every month on day {day}": "每月 {day} 日",
+  "Every month on days {days}": "每月 {days} 日",
   "Every other colour follows from these, unless you set it under Advanced.": "除非你在“高级”下单独设置，否则其他所有颜色均由这些基础颜色推导得出。",
   "Every other colour. A line that starts with // shows the colour derived now;": "其他所有颜色。以 // 开头的行显示当前推导出的颜色；",
   "Every pair reaches AA": "所有颜色组合均达到 AA 标准",
