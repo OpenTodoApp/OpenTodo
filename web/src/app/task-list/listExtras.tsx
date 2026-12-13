@@ -8,7 +8,7 @@ import { BOARD_COLOR_BY_KEY } from '../../lib/colorBy'
 import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
 import type { HueName, ActionGroup, ActionItem } from '../../ui'
-import { setBoardColumnsBy, useBoardColumnsBy } from '../../lib/desk'
+import { setBoardColumnsBy, type BoardColumnsBy } from '../../lib/desk'
 import { COLOR_BY_LABEL, useColorBy } from '../calendar/colorByControls'
 import { useProjectPrefsRow } from '../../lib/liveData'
 import { mutate } from '../../lib/ops'
@@ -17,6 +17,8 @@ import { act } from '../actionError'
 // A project's Calendar layout draws CalendarView: its chunk loads with the layout, not the first screen.
 const ProjectCalendar = lazy(() => import('../calendar/ProjectCalendar'))
 
+
+const COLUMNS_LABEL: Record<BoardColumnsBy, () => string> = { sections: () => t('Sections'), status: () => t('Request status'), assignee: () => t('Assignee') }
 
 export interface ListExtras {
   /** A board card's leading edge, or undefined with Colour by Project. */
@@ -30,15 +32,14 @@ export interface ListExtras {
 /**
  * `projectId`: the project whose board offers "Show notes on cards" (board-polish D4), personal and synced.
  */
-export function useListExtras(board: boolean, projectId: string | null = null, desk = false): ListExtras {
+export function useListExtras(board: boolean, projectId: string | null = null, columns: { choices: readonly BoardColumnsBy[]; by: BoardColumnsBy } = { choices: ['sections'], by: 'sections' }): ListExtras {
   // One device choice for every board; Project leaves cards as they were.
   const color = useColorBy(BOARD_COLOR_BY_KEY)
   // The user's own choice for this project's board, also on a shared project and as a viewer.
   const cardNotes = useProjectPrefsRow(board ? projectId : null)?.card_notes === true
-  // A desk's board: columns by section or by request status, on this device (desk-forms D2).
-  const columnsBy = useBoardColumnsBy(board && desk ? projectId : null)
-  const columnsItem: ActionItem[] = board && desk && projectId ? [{ kind: 'submenu', id: 'columns-by', label: t('Columns'), icon: 'kanban',
-    items: (['sections', 'status'] as const).map((by) => ({ kind: 'check' as const, id: `columns-by-${by}`, label: by === 'sections' ? t('Sections') : t('Request status'), checked: columnsBy === by,
+  // Columns by section, by request status on a desk (desk-forms D2) or by assignee on a shared project (board-by-assignee), on this device.
+  const columnsItem: ActionItem[] = board && projectId && columns.choices.length > 1 ? [{ kind: 'submenu', id: 'columns-by', label: t('Columns'), icon: 'kanban',
+    items: columns.choices.map((by) => ({ kind: 'check' as const, id: `columns-by-${by}`, label: COLUMNS_LABEL[by](), checked: columns.by === by,
       onSelect: () => act(setBoardColumnsBy(projectId, by)) })) }] : []
   const boardGroups: ActionGroup[] | undefined = board ? [{ items: [...columnsItem, { kind: 'submenu', id: 'color-by', label: t('Colour by'), icon: 'palette',
     items: (['project', 'label', 'priority'] as const).map((mode) => ({ kind: 'check' as const, id: `color-by-${mode}`, label: COLOR_BY_LABEL[mode], checked: color.mode === mode, onSelect: () => color.setMode(mode) })) },
