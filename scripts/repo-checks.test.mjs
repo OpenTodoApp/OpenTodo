@@ -238,9 +238,10 @@ test('Dependabot waits a cooldown before proposing a release', () => {
   }
 })
 
-test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request', () => {
+test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request and in the merge queue', () => {
   const sec = read('.github/workflows/security.yml')
   assert.match(sec, /^ {2}pull_request:/m)
+  assert.match(sec, /^ {2}merge_group:/m, 'the code scanning rule on main needs results for merge queue commits')
   assert.match(sec, /language: go\n/)
   assert.match(sec, /language: javascript-typescript\n/)
   assert.match(sec, /run: make gosec-sarif/)
