@@ -15,6 +15,8 @@
 //   then ask an open window to sync, or post them to /api/v1/sync directly.
 //   Offline they simply wait in the outbox. A click on the body opens the task;
 //   a notification with `data.url` (the end of a focus session) opens that address.
+// - withdraw (OpenSpec change withdraw-reminder-pushes): the task was completed;
+//   its reminder notifications on this device are closed.
 // - badge (OpenSpec change app-icon-badge): a push that arrives with the app closed
 //   sets the app icon badge to the count of the logical today from the counts the
 //   app stored in meta "badge:today" (src/lib/appBadge.ts). The push carries no count.
@@ -462,6 +464,18 @@
         data = event.data ? event.data.json() : {}
       } catch {
         data = {}
+      }
+      if (data.type === 'withdraw' && data.taskId) {
+        // The task was completed, here or on another device (withdraw-reminder-pushes
+        // D2): close its reminder notifications. A completed occurrence of a repeating
+        // task names its series, which its reminders belong to. Nothing is shown.
+        const ids = [data.taskId, data.seriesId].filter((id) => typeof id === 'string' && id)
+        const open = await self.registration.getNotifications()
+        for (const n of open) {
+          const d = n.data || {}
+          if (d.reminderId && ids.includes(d.taskId)) n.close()
+        }
+        return
       }
       if (data.type === 'test' && data.testId) {
         // A test push (push-test-delivery D4) always becomes a system notification,

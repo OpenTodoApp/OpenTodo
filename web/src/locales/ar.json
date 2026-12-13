@@ -671,6 +671,7 @@
   "Arrived after a newer change and was never applied": "وصل بعد تغيير أحدث ولم يُطبَّق أبدًا",
   "Arriving at {place}": "الوصول إلى {place}",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "تنتقل مفاتيح الأسهم بين الملاحظات المرتبطة، وEnter يفتح، والمسافة تتوسّط، وBackspace يرجع، وزائد وناقص للتكبير، و0 للملاءمة.",
+  "Arrows in the bar": "الأسهم في الشريط",
   "Arrows move by day and week, Page Up and Page Down by month.": "تنتقل الأسهم باليوم والأسبوع، وPage Up وPage Down بالشهر.",
   "As a page": "كصفحة",
   "As in the export": "كما في التصدير",
@@ -2318,6 +2319,7 @@
   "How do you want to work?": "كيف تريد أن تعمل؟",
   "How good are my estimates?": "ما مدى دقة تقديراتي؟",
   "How heavy task titles are: 400, 500, 600 or 700.": "مدى سماكة عناوين المهام: 400 أو 500 أو 600 أو 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "مقدار ما يلوّن به لون المشروع أو القسم ترويسته، بالنسبة المئوية: من 5 إلى 50.",
   "How long the audit log keeps events, and whether it records addresses.": "مدة احتفاظ سجل التدقيق بالأحداث، وما إذا كان يسجّل العناوين.",
   "How many": "كم عددها",
   "How many items a list has": "عدد العناصر في القائمة",
@@ -5390,7 +5392,7 @@
   "The recording stops at 60 minutes.": "يتوقف التسجيل عند 60 دقيقة.",
   "The reminder offset must be whole minutes.": "يجب أن تكون إزاحة التذكير دقائق كاملة.",
   "The request was rejected because it came from another site.": "رُفض الطلب لأنه جاء من موقع آخر.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "تنتظر البقية خانة وتدخل، الأسبق فالأسبق، عندما تُنهي واحدة.",
+  "The rest wait for a slot and come in by priority when you finish one.": "تنتظر البقية مكانًا وتدخل حسب الأولوية عندما تُنهي واحدة.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "فشلت استعادة <span>{archive}</span> في {instant}، واحتفظ الخادم ببياناته السابقة. {error}",
   "The routine changed while this run waited. Nothing was written.": "تغيّر الروتين أثناء انتظار هذا التشغيل. لم يُكتب شيء.",
   "The routine could not run.": "تعذّر تشغيل الروتين.",
@@ -8166,5 +8168,8 @@
   "AI may change tasks": "يمكن للذكاء الاصطناعي تغيير المهام",
   "Agents may forward tasks": "يمكن للوكلاء تسليم المهام",
   "Your server switch “AI may change tasks” is off.": "مفتاح الخادم لديك “يمكن للذكاء الاصطناعي تغيير المهام” متوقف.",
+  "Time grid": "شبكة الوقت",
+  "Previous days": "الأيام السابقة",
+  "Next days": "الأيام التالية",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "تُفتح روابط {scheme}: بعد إضافة {scheme} في الإعدادات ← التكاملات ← روابط إلى تطبيقات أخرى."
 }

@@ -140,6 +140,8 @@ describe('the today view', () => {
     // The briefing says the day is done: no empty line, and no Up next with nothing open.
     expect(v.empty).toBeUndefined()
     expect(v.tiles.map((x) => x.kind)).toEqual(['done'])
+    // Tiles hidden on this device (phone-today-tiles-option D1): none, the rest unchanged.
+    expect(todayView({ ...input, glance: null }).tiles).toEqual([])
     expect(todayView({ ...input, briefing: null, groups: [{ key: 'today', heading: null, rows: [] }] }).empty).toEqual({ title: 'Nothing due today.' })
   })
 

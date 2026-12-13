@@ -134,6 +134,13 @@ func allowAttempt(w http.ResponseWriter, r *http.Request, l *rateLimiter) bool {
 	return false
 }
 
+// refuseLimited answers 429 rate_limited with a Retry-After of the seconds until
+// key's window in l ends.
+func refuseLimited(w http.ResponseWriter, l *rateLimiter, key, message string) {
+	w.Header().Set("Retry-After", retryAfterSeconds(l.retryAfter(key)))
+	writeError(w, http.StatusTooManyRequests, "rate_limited", message)
+}
+
 // hit counts one attempt for key. firstRefusal is true for exactly one refused
 // attempt per window: the first one over the limit.
 func (l *rateLimiter) hit(key string) (allowed, firstRefusal bool) {

@@ -697,6 +697,7 @@
   "Arrived after a newer change and was never applied": "Dotarło po nowszej zmianie i nigdy nie zostało zastosowane",
   "Arriving at {place}": "Przybycie: {place}",
   "Arrow keys move between linked notes, Enter opens, Space centres, Backspace goes back, plus and minus zoom, 0 fits.": "Strzałki przechodzą między połączonymi notatkami, Enter otwiera, Spacja wyśrodkowuje, Backspace cofa, plus i minus powiększają i pomniejszają, 0 dopasowuje.",
+  "Arrows in the bar": "Strzałki na pasku",
   "Arrows move by day and week, Page Up and Page Down by month.": "Strzałki przesuwają o dzień i tydzień, Page Up i Page Down o miesiąc.",
   "As a page": "Jako strona",
   "As in the export": "Tak jak w eksporcie",
@@ -2714,6 +2715,7 @@
   "Semibold|weight": "Półgruba",
   "Bold|weight": "Gruba",
   "How heavy task titles are: 400, 500, 600 or 700.": "Grubość tytułów zadań: 400, 500, 600 lub 700.",
+  "How much of a project or section colour tints its header, in percent: 5 to 50.": "Jak mocno kolor projektu lub sekcji barwi jego nagłówek, w procentach: od 5 do 50.",
   "Listed on the All projects page, where each can be restored.": "Wymienione na stronie Wszystkie projekty, gdzie każdy można przywrócić.",
   "Listening": "Słucham",
   "Listening {time}": "Słucham {time}",
@@ -5321,7 +5323,7 @@
   "The quick brown fox jumps over the lazy dog": "Pchnąć w tę łódź jeża lub ośm skrzyń fig",
   "The reminder offset must be whole minutes.": "Przesunięcie przypomnienia musi być w pełnych minutach.",
   "The request was rejected because it came from another site.": "Żądanie odrzucono, ponieważ pochodziło z innej witryny.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Pozostałe czekają na wolny slot i wchodzą po kolei, gdy ukończysz jedno z zadań.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Pozostałe czekają na miejsce i wchodzą według priorytetu, gdy jedno ukończysz.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Przywracanie <span>{archive}</span> {instant} nie powiodło się, a serwer zachował poprzednie dane. {error}",
   "The routine changed while this run waited. Nothing was written.": "Rutyna zmieniła się, gdy to uruchomienie czekało. Nic nie zostało zapisane.",
   "The routine could not run.": "Nie udało się uruchomić rutyny.",
@@ -8166,5 +8168,8 @@
   "AI may change tasks": "AI może zmieniać zadania",
   "Agents may forward tasks": "Agenci mogą przekazywać zadania",
   "Your server switch “AI may change tasks” is off.": "Twój przełącznik serwera “AI może zmieniać zadania” jest wyłączony.",
+  "Time grid": "Siatka godzin",
+  "Previous days": "Poprzednie dni",
+  "Next days": "Następne dni",
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Linki {scheme}: otwierają się, gdy {scheme} jest w Ustawienia → Integracje → Linki do innych aplikacji."
 }
