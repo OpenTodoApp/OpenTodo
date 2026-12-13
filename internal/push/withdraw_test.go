@@ -98,10 +98,10 @@ func TestCompletedOccurrenceWithdrawsSeriesReminders(t *testing.T) {
 
 func TestWithdrawSkipsSafari(t *testing.T) {
 	for in, want := range map[string]bool{
-		"https://web.push.apple.com/QGuQyavXutnMH": true,
-		"https://fcm.googleapis.com/fcm/send/x":    false,
+		"https://web.push.apple.com/QGuQyavXutnMH":  true,
+		"https://fcm.googleapis.com/fcm/send/x":     false,
 		"https://updates.push.services.mozilla.com": false,
-		"::":                                        false,
+		"::": false,
 	} {
 		if got := silentRefused(in); got != want {
 			t.Errorf("silentRefused(%q) = %v, want %v", in, got, want)
