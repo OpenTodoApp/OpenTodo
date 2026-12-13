@@ -52,7 +52,8 @@ export function CompletedAtField({ task, onDone }: { task: Task; onDone: () => v
     if (e.key === 'Enter') { e.preventDefault(); if (commit()) onDone() }
     if (e.key === 'Escape') cancelled.current = true
   }
-  const today = todayISO()
+  // The latest day is now's calendar day, the same clock as the field (not the logical today).
+  const today = completedParts(Date.now()).day
   return (
     <div className="space-y-2" data-completed-at>
       <div className="flex gap-2">
