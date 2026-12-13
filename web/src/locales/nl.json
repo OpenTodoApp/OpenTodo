@@ -5015,7 +5015,7 @@
   "The quick brown fox jumps over the lazy dog": "De snelle bruine vos springt over de luie hond",
   "The reminder offset must be whole minutes.": "De herinneringsoffset moet hele minuten zijn",
   "The request was rejected because it came from another site.": "Het verzoek is geweigerd omdat het van een andere website kwam",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "De rest wacht op een plek en schuift op volgorde door zodra je een taak afrondt",
+  "The rest wait for a slot and come in by priority when you finish one.": "De rest wacht op een plek en komt op prioriteit binnen als je er een afrondt.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Het herstellen van <span>{archive}</span> op {instant} is mislukt, en de server heeft de vorige gegevens bewaard. {error}",
   "The routine changed while this run waited. Nothing was written.": "De routine is gewijzigd terwijl deze run wachtte. Er is niets geschreven",
   "The routine could not run.": "De routine kon niet draaien",

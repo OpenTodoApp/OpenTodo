@@ -5388,7 +5388,7 @@
   "The recording stops at 60 minutes.": "يتوقف التسجيل عند 60 دقيقة.",
   "The reminder offset must be whole minutes.": "يجب أن تكون إزاحة التذكير دقائق كاملة.",
   "The request was rejected because it came from another site.": "رُفض الطلب لأنه جاء من موقع آخر.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "تنتظر البقية خانة وتدخل، الأسبق فالأسبق، عندما تُنهي واحدة.",
+  "The rest wait for a slot and come in by priority when you finish one.": "تنتظر البقية مكانًا وتدخل حسب الأولوية عندما تُنهي واحدة.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "فشلت استعادة <span>{archive}</span> في {instant}، واحتفظ الخادم ببياناته السابقة. {error}",
   "The routine changed while this run waited. Nothing was written.": "تغيّر الروتين أثناء انتظار هذا التشغيل. لم يُكتب شيء.",
   "The routine could not run.": "تعذّر تشغيل الروتين.",

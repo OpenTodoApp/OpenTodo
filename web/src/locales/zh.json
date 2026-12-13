@@ -4980,7 +4980,7 @@
   "The quick brown fox jumps over the lazy dog": "敏捷的棕色狐狸跳过懒狗 The quick brown fox jumps over the lazy dog",
   "The reminder offset must be whole minutes.": "提醒的提前或延后必须是整分钟。",
   "The request was rejected because it came from another site.": "请求被拒绝，因为它来自其他网站。",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "其余任务将等待空余名额，并在你完成一项后按先来后到的顺序补入。",
+  "The rest wait for a slot and come in by priority when you finish one.": "其余任务将等待空余名额，并在你完成一项后按优先级补入。",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "于 {instant} 恢复 <span>{archive}</span> 失败，服务器已保留原有数据。{error}",
   "The routine changed while this run waited. Nothing was written.": "在此运行等待期间，例行流程发生了更改。未写入任何内容。",
   "The routine could not run.": "例行流程无法运行。",

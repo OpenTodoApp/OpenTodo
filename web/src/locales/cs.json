@@ -5541,7 +5541,7 @@
   "The recording stops at 60 minutes.": "Nahrávání se zastaví po 60 minutách.",
   "The reminder offset must be whole minutes.": "Posun připomínky musí být celé minuty.",
   "The request was rejected because it came from another site.": "Požadavek byl odmítnut, protože přišel z jiného webu.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "Ostatní čekají na slot a přicházejí v pořadí příchodu, když nějaký dokončíš.",
+  "The rest wait for a slot and come in by priority when you finish one.": "Ostatní čekají na slot a přicházejí podle priority, když nějaký dokončíš.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "Obnovení <span>{archive}</span> dne {instant} selhalo a server si ponechal svá předchozí data. {error}",
   "The routine changed while this run waited. Nothing was written.": "Rutina se změnila, zatímco tento běh čekal. Nic se nezapsalo.",
   "The routine could not run.": "Rutina nemohla běžet.",

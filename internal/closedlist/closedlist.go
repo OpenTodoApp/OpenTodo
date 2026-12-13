@@ -1,6 +1,6 @@
 // Package closedlist is Today's closed list (OpenSpec change today-closed-list):
 // an optional limit on how many of Today's available tasks it lists, filled first
-// come, first served, the rest waiting for a slot. The slots are derived from
+// come, first served within each priority, the rest waiting for a slot. The slots are derived from
 // synced rows and the caller's logical today, never stored. The same rule is
 // implemented in web/src/lib/closedList.ts; both evaluate
 // web/src/lib/closedList.vectors.json and must agree. Pure, standard library only.
@@ -46,6 +46,16 @@ type Task struct {
 	Time string
 	// Deadline is the task's deadline (YYYY-MM-DD) or empty.
 	Deadline string
+	// Priority is 1 (highest) to 4 (none); any other value reads as 4.
+	Priority int
+}
+
+// rank is the priority the fill reads: 1 to 3, else 4 (none).
+func rank(t Task) int {
+	if t.Priority >= 1 && t.Priority <= 3 {
+		return t.Priority
+	}
+	return 4
 }
 
 // Review is the part of the personal review row the rule reads.
@@ -95,8 +105,8 @@ func byCreation(a, b Task) bool {
 }
 
 // Compute fills Today's slots: today's focus, then the taken tasks in the order
-// taken, then Earlier oldest due first, then the rest oldest created first, ties
-// by id. Only tasks available reports true for count; habits never do. A nil
+// taken, then the rest by priority, P1 first; within a priority Earlier oldest
+// due first, then the rest oldest created first, ties by id. Only tasks available reports true for count; habits never do. A nil
 // available uses NotBlocked.
 func Compute(in Input, available func(Task) bool) Fill {
 	if available == nil {
@@ -127,27 +137,25 @@ func Compute(in Input, available func(Task) bool) Fill {
 		push(id)
 	}
 	chosen := len(order)
-	var earlier, rest []Task
+	var rest []Task
 	for _, t := range list {
-		if seen[t.ID] {
-			continue
-		}
-		if t.Earlier {
-			earlier = append(earlier, t)
-		} else {
+		if !seen[t.ID] {
 			rest = append(rest, t)
 		}
 	}
-	sort.SliceStable(earlier, func(i, j int) bool {
-		if earlier[i].Due != earlier[j].Due {
-			return earlier[i].Due < earlier[j].Due
+	sort.SliceStable(rest, func(i, j int) bool {
+		a, b := rest[i], rest[j]
+		if rank(a) != rank(b) {
+			return rank(a) < rank(b)
 		}
-		return byCreation(earlier[i], earlier[j])
+		if a.Earlier != b.Earlier {
+			return a.Earlier
+		}
+		if a.Earlier && a.Due != b.Due {
+			return a.Due < b.Due
+		}
+		return byCreation(a, b)
 	})
-	sort.SliceStable(rest, func(i, j int) bool { return byCreation(rest[i], rest[j]) })
-	for _, t := range earlier {
-		push(t.ID)
-	}
 	for _, t := range rest {
 		push(t.ID)
 	}

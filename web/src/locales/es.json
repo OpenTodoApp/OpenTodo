@@ -4898,7 +4898,7 @@
   "The quick brown fox jumps over the lazy dog": "El veloz murciélago hindú comía feliz cardillo y kiwi",
   "The reminder offset must be whole minutes.": "El desfase del recordatorio debe ser en minutos enteros.",
   "The request was rejected because it came from another site.": "La solicitud se rechazó porque venía de otro sitio.",
-  "The rest wait for a slot and come in, first come, first served, when you finish one.": "El resto espera un hueco y entra, por orden de llegada, cuando terminas una.",
+  "The rest wait for a slot and come in by priority when you finish one.": "El resto espera un hueco y entra por prioridad cuando terminas una.",
   "The restore of <span>{archive}</span> on {instant} failed, and the server kept its previous data. {error}": "La restauración de <span>{archive}</span> el {instant} falló y el servidor conservó sus datos anteriores. {error}",
   "The routine changed while this run waited. Nothing was written.": "La rutina cambió mientras esta ejecución esperaba. No se escribió nada.",
   "The routine could not run.": "La rutina no se pudo ejecutar.",
