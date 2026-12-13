@@ -106,6 +106,8 @@
     <string name="focus_done">专注时段已完成</string>
     <string name="focus_break_over">休息结束</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">收件箱</string>
+    <string name="frame_upcoming">即将到来</string>
     <string name="frame_search">搜索</string>
     <string name="frame_add_task">添加任务</string>
     <string name="frame_tabs">主要目标位置</string>

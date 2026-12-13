@@ -106,6 +106,8 @@
     <string name="focus_done">Sesja zakończona</string>
     <string name="focus_break_over">Koniec przerwy</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Skrzynka</string>
+    <string name="frame_upcoming">Wkrótce</string>
     <string name="frame_search">Szukaj</string>
     <string name="frame_add_task">Dodaj zadanie</string>
     <string name="frame_tabs">Główne miejsca</string>

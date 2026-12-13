@@ -106,6 +106,8 @@
     <string name="focus_done">Sessie beëindigd</string>
     <string name="focus_break_over">Pauze voorbij</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Inbox</string>
+    <string name="frame_upcoming">Binnenkort</string>
     <string name="frame_search">Zoeken</string>
     <string name="frame_add_task">Taak toevoegen</string>
     <string name="frame_tabs">Hoofdbestemmingen</string>

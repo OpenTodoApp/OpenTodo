@@ -8965,7 +8965,6 @@
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/SampleNotice.tsx",
     "web/src/app/SyncScopeField.tsx",
-    "web/src/app/TabBar.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/AssistantPanel.tsx",
@@ -9013,6 +9012,9 @@
   ],
   "Inbox|method": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Inbox|tab": [
+    "web/src/app/TabBar.tsx"
   ],
   "Include sub-projects": [
     "web/src/app/filter/ConditionEditor.tsx"
@@ -22344,13 +22346,15 @@
   "Upcoming": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/PreferencesPanels.tsx",
-    "web/src/app/TabBar.tsx",
     "web/src/app/assistant/AssistantPanel.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Upcoming|tab": [
+    "web/src/app/TabBar.tsx"
   ],
   "Update a project": [
     "web/src/lib/rules/sentence.ts"
