@@ -79,7 +79,10 @@ async function openFile(a: Attachment, opts: { download?: boolean }, tab: Window
 /** Open bytes held on this device; types the browser should not render are downloaded. */
 function openBlob(blob: Blob, a: Attachment, download: boolean | undefined, tab: Window | null) {
   if (download || !isInlineType(a.mime) || shell()) {
-    void import('./saveFile').then((m) => m.saveFile(blob, a.name))
+    // A shell shows an image or PDF instead of saving it (ios-quick-look, android-view-attachments);
+    // Download asks for the save dialog, as the server's `download=1` does with its type.
+    const file = download && shell() ? new Blob([blob], { type: 'application/octet-stream' }) : blob
+    void import('./saveFile').then((m) => m.saveFile(file, a.name))
     return
   }
   const href = URL.createObjectURL(blob)
