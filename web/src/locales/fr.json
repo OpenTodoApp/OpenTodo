@@ -1709,6 +1709,7 @@
   "End the run here": "Terminer l’exécution ici",
   "End-to-end encryption": "Chiffrement de bout en bout",
   "End-to-end encryption is not enabled for this account.": "Le chiffrement de bout en bout n’est pas activé pour ce compte.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Le chiffrement de bout en bout nécessite une connexion sécurisée. Ouvre ton serveur à son adresse https.",
   "Ended": "Terminé",
   "Ended by a Stop step": "Arrêtée par une étape Arrêter",
   "Ended early": "Terminée plus tôt",

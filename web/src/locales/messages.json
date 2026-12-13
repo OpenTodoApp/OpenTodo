@@ -6321,6 +6321,9 @@
   "End-to-end encryption is not enabled for this account.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": [
+    "web/src/app/encryptionShared.tsx"
+  ],
   "Ended": [
     "web/src/app/calendar/TodayAgenda.tsx"
   ],

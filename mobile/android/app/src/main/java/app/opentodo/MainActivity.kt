@@ -21,6 +21,7 @@ import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.webkit.ClientCertRequest
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
@@ -57,7 +58,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -91,6 +91,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var offlineRetried = false
     @Volatile private var shellRefreshStarted = false
     private var mainFrameFailed = false
+    /** The server asked for a client certificate (mutual TLS), which the app cannot offer (#2715). */
+    private var clientCertAsked = false
     /** A page of the server that nothing answered yet opens from the copy or the error screen (android-unreachable-server). */
     private val answer = AnswerWatch()
     private val mainThread = Handler(Looper.getMainLooper())
@@ -653,6 +655,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             // sign-in pages out of the back history.
             CookieManager.getInstance().flush()
             if (cameFromSignIn) { cameFromSignIn = false; view.clearHistory() }
+            if (!mainFrameFailed) clientCertAsked = false
             if (!mainFrameFailed && !serveOffline) scheduleShellRefresh()
             // The code and its verifier go only to a page of the server that loaded: a login
             // wall on another origin returned above, and a failed load drops them.
@@ -689,7 +692,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 return
             }
             retryUrl = url
-            showError(getString(R.string.error_offline))
+            showError(getString(if (clientCertAsked) R.string.error_client_cert else R.string.error_offline))
+        }
+
+        // #2715: no client certificate is offered (the system's answer too), but the failed load
+        // that follows says why instead of "offline".
+        override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+            clientCertAsked = true
+            request.cancel()
         }
 
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
@@ -843,13 +853,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The copy's answer to a request of the server while the copy is served, or null for the network. */
     private fun fromCopy(request: WebResourceRequest): WebResourceResponse? {
         if (!serveOffline) return null
-        val store = shell ?: return null
-        val path = request.url.path ?: return null
-        return when (ShellCache.serve(request.method, path, store.paths())) {
-            ShellCache.Serve.PASS -> null
-            ShellCache.Serve.SHELL -> cachedResponse("index.html", document = true)
-            ShellCache.Serve.FILE -> ShellCache.relative(path)?.let { cachedResponse(it, document = false) }
-        }
+        return ShellCopy.answer(shell ?: return null, request)
     }
 
     /**
@@ -888,16 +892,6 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 showError(getString(R.string.error_offline))
             }
         }
-    }
-
-    /** A saved copy of one file. A document (the app shell) also gets the page's content security policy. */
-    private fun cachedResponse(path: String, document: Boolean): WebResourceResponse? {
-        val store = shell ?: return null
-        val bytes = store.read(path) ?: return null
-        val headers = HashMap<String, String>()
-        headers["Cache-Control"] = "no-store"
-        if (document) store.csp()?.replace("\n", " ")?.let { headers["Content-Security-Policy"] = it }
-        return WebResourceResponse(ShellCache.mime(path), ShellCache.charset(path), 200, "OK", headers, ByteArrayInputStream(bytes))
     }
 
     /** After a real page from the server: refresh the phone's copy, once, off the main thread. */

@@ -1726,6 +1726,7 @@
   "End the run here": "إنهاء التشغيل هنا",
   "End-to-end encryption": "التشفير التام بين الطرفين",
   "End-to-end encryption is not enabled for this account.": "التشفير التام بين الطرفين غير مفعّل لهذا الحساب.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "يحتاج التشفير من طرف إلى طرف إلى اتصال آمن. افتح خادمك على عنوان https الخاص به.",
   "Ended": "انتهى",
   "Ended by a Stop step": "أنهته خطوة إيقاف",
   "Ended early": "انتهى مبكرًا",

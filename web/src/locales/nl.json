@@ -1671,6 +1671,7 @@
   "End the run here": "Ronde hier beëindigen",
   "End-to-end encryption": "End-to-endversleuteling",
   "End-to-end encryption is not enabled for this account.": "End-to-endversleuteling is niet ingeschakeld voor dit account.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "End-to-end-versleuteling vereist een beveiligde verbinding. Open je server via zijn https-adres.",
   "Ended": "Voorbij",
   "Ended by a Stop step": "Beëindigd door een stopstap",
   "Ended early": "Vroegtijdig beëindigd",

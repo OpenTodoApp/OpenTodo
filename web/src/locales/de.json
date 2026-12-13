@@ -1709,6 +1709,7 @@
   "End the run here": "Lauf hier beenden",
   "End-to-end encryption": "Ende-zu-Ende-Verschlüsselung",
   "End-to-end encryption is not enabled for this account.": "Ende-zu-Ende-Verschlüsselung ist für dieses Konto nicht aktiviert.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Ende-zu-Ende-Verschlüsselung braucht eine sichere Verbindung. Öffne deinen Server über seine https-Adresse.",
   "Ended": "Vorbei",
   "Ended by a Stop step": "Durch einen Stopp-Schritt beendet",
   "Ended early": "Vorzeitig beendet",

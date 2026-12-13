@@ -1709,6 +1709,7 @@
   "End the run here": "Encerrar a execução aqui",
   "End-to-end encryption": "Criptografia de ponta a ponta",
   "End-to-end encryption is not enabled for this account.": "A criptografia de ponta a ponta não está ativada nesta conta.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "A criptografia de ponta a ponta precisa de uma conexão segura. Abra seu servidor no endereço https dele.",
   "Ended": "Terminado",
   "Ended by a Stop step": "Terminada por um passo Parar",
   "Ended early": "Encerrada antes",

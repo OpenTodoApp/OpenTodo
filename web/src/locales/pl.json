@@ -1730,6 +1730,7 @@
   "End the run here": "Zakończ uruchomienie tutaj",
   "End-to-end encryption": "Szyfrowanie end-to-end",
   "End-to-end encryption is not enabled for this account.": "Szyfrowanie end-to-end nie jest włączone dla tego konta.",
+  "End-to-end encryption needs a secure connection. Open your server at its https address.": "Szyfrowanie end-to-end wymaga bezpiecznego połączenia. Otwórz swój serwer pod jego adresem https.",
   "Ended": "Zakończone",
   "Ended by a Stop step": "Zakończone krokiem Zatrzymaj",
   "Ended early": "Zakończone przedwcześnie",
