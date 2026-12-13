@@ -123,7 +123,7 @@ By default, a reminder's notification offers **Done**, **Snooze 10 min** and **D
 
 In **Settings → Notifications → Notification actions**, tap a numbered button to change it. Choose up to three actions on this phone. Picking an action already in use swaps the two buttons. You can also remove a button or add one back.
 
-For example, keep **Done**, set the second button to **30 min later** and the third to **Snooze until…**. Tap **Snooze until…** on a notification to pick a future date and time on your phone. Choose today at 18:00 if still ahead, tomorrow, the next Saturday or the next Monday at 09:00. Matching suggestions appear once. Adjust the date or time as needed. Confirm with **OK**, or cancel to leave the reminder alone. The time you pick stays the same if the phone syncs later. Older servers offer only the three default actions.
+For example, keep **Done**, set the second button to **30 min later** and the third to **Snooze until…**. Tap **Snooze until…** on a notification to pick a future date and time on your phone. Choose today at 18:00 if still ahead, tomorrow, the next Saturday or the next Monday at 09:00. Matching suggestions appear once. Tap the date or time below the suggestions to adjust it. Confirm with **OK**, or swipe the sheet down to leave the reminder alone. The time you pick stays the same if the phone syncs later. Older servers offer only the three default actions.
 
 ### When the app is closed
 

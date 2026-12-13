@@ -8,3 +8,4 @@
 - [x] Verify per-slot selection, date and time validation and absolute targets with NotificationActionsTest.
 - [x] Verify cancellation, replacement and delivery using an Android emulator and run make check.
 - [x] Add local picker suggestions and verify selection, duplicate dates and confirmation.
+- [x] Replace inline spinners with the Native Kit sheet and verify the draft and cancellation.

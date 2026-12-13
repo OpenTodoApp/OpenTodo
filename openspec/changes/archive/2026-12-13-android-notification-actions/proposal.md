@@ -6,7 +6,7 @@ Android reminder notifications currently show a fixed set of buttons (`Done`, `1
 
 ## What Changes
 
-- Provide editable suggested times inside Snooze until… alongside the manual picker.
+- Provide editable suggested times inside Snooze until… in a Native Kit sheet with separate date and time controls.
 
 - Support an optional `until` timestamp query parameter on `/?reminder=<id>&action=snooze&until=<ms>` in `web/src/lib/shellActions.ts`, passing it to `snoozeReminder(id, until, now)`.
 - Store a device-local list of 1–3 chosen reminder actions (`NotificationActions`) on Android (`Done`, `10 min`, `30 min`, `1 hour`, `3 hours`, `Tomorrow 9:00`, `Dismiss`).

@@ -8,3 +8,4 @@
 - **D4 — Picker.** A private activity opens directly from the notification. Confirm only a future instant on the same active firing. Cancellation leaves the notification intact. Use the phone's clock format and time zone. Leave the local schedule and op queue untouched until confirmation.
 - **D5 — Compatibility.** No new permissions, dependencies or op fields. A queued absolute target survives delayed delivery.
 - **D6 — Suggested times.** Use local calendar days. Show each instant once and reuse picker validation for suggestions and confirmation.
+- **D7 — Native layout.** Use the same theme, sheet and header as notification settings. Keep the platform calendar and clock behind the two editable fields.

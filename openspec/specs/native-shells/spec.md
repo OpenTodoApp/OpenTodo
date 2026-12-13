@@ -1348,6 +1348,11 @@ A custom snooze SHALL preserve its absolute target across an offline delay and s
 - **THEN** Android SHALL offer today at 18:00 while still ahead, tomorrow at 09:00, the coming Saturday and Monday at 09:00 in local time, omitting duplicate or invalid times
 - **AND** choosing a suggestion SHALL fill the editable date and time without scheduling until confirmation
 
+#### Scenario: Edit the suggested time in the native sheet
+- **WHEN** a person chooses a suggestion
+- **THEN** the app SHALL highlight it in a Native Kit sheet and show the selected date and time as separate controls, opening only the requested editor on demand
+- **AND** dismissing an editor SHALL preserve the draft and dismissing the sheet SHALL leave the notification active
+
 ### Requirement: Add task from outside the app opens the native sheet
 
 On Android with native screens on, Add task from the launcher shortcut or the quick settings tile SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.

@@ -8,9 +8,12 @@ import android.content.Intent
 import android.os.Build
 import android.service.notification.StatusBarNotification
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import org.json.JSONArray
@@ -26,6 +29,7 @@ import org.junit.runner.RunWith
 /** Task 4.5: the handed-over schedule fires as notifications, with Snooze, Dismiss and a tap (native-shells D4). */
 @RunWith(AndroidJUnit4::class)
 class ReminderTest {
+    @get:Rule val compose = createEmptyComposeRule()
     @get:Rule val notifications: GrantPermissionRule =
         if (Build.VERSION.SDK_INT >= 33) GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS) else GrantPermissionRule.grant()
 
@@ -152,14 +156,6 @@ class ReminderTest {
         assertEquals("/?reminder=r3&action=snooze&at=${r.fireAt}", server.waitForPath("/?reminder=", timeoutMs = 60_000))
     }
 
-    // A heads-up notification can cover the dialog while Android animates it into place.
-    private fun pressDialogButton(button: Int) {
-        onView(withId(button)).inRoot(isDialog()).check { view, error ->
-            if (error != null) throw error
-            assertTrue(view.isEnabled && view.performClick())
-        }
-    }
-
     @Test fun pickerKeepsTheNotificationUntilConfirmedAndIgnoresAReplacedFiring() {
         val picker = ReminderNotificationAction.SNOOZE_UNTIL
         NotificationActions.save(context, listOf(ReminderNotificationAction.DONE, ReminderNotificationAction.SNOOZE_30M, picker))
@@ -171,8 +167,20 @@ class ReminderTest {
         assertTrue(Notifier.reminder(context, r))
         val button = waitForNotification("pick").notification.actions[2]
         assertEquals(context.getString(R.string.action_snooze_until), button.title.toString())
+        fun chooseTomorrow() {
+            val label = context.getString(R.string.widget_tomorrow)
+            compose.waitUntil(10_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
+            compose.onNodeWithText(label).performClick()
+            compose.onNodeWithText(label).assertIsSelected()
+        }
         button.actionIntent.send()
-        pressDialogButton(android.R.id.button2)
+        chooseTomorrow()
+        for (field in listOf("snooze-date", "snooze-time")) {
+            compose.onNodeWithTag(field).performClick()
+            androidx.test.espresso.Espresso.pressBack()
+            compose.onNodeWithText(context.getString(R.string.widget_tomorrow)).assertIsSelected()
+        }
+        androidx.test.espresso.Espresso.pressBack()
         assertTrue(Notifier.isActive(context, r.id, r.fireAt))
         assertEquals(r.fireAt, Scheduler.find(context, r.id)?.fireAt)
 
@@ -185,16 +193,9 @@ class ReminderTest {
 
         ActivityScenario.launch(NotificationActionsActivity::class.java)
         waitForNotification("pick").notification.actions[2].actionIntent.send()
-        onView(withId(R.id.snooze_suggestions)).inRoot(isDialog()).check { view, error ->
-            if (error != null) throw error
-            val buttons = view as android.widget.LinearLayout
-            val tomorrow = context.getString(R.string.widget_tomorrow)
-            val button = (0 until buttons.childCount).map { buttons.getChildAt(it) as android.widget.Button }
-                .single { it.text.startsWith(tomorrow) }
-            assertTrue(button.performClick())
-        }
+        chooseTomorrow()
         assertTrue(Notifier.isActive(context, r.id, later.fireAt))
-        pressDialogButton(android.R.id.button1)
+        compose.onNodeWithText(context.getString(android.R.string.ok)).performClick()
         waitUntil("confirmed snooze") { shown("pick") == null }
         val target = Scheduler.find(context, r.id)!!.fireAt
         val expected = java.time.LocalDate.now().plusDays(1).atTime(9, 0)
