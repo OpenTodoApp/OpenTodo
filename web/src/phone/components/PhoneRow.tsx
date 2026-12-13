@@ -17,6 +17,8 @@ export interface PhoneRowFact {
   tone?: 'danger' | 'accent'
   /** A mark before the text: a project's colour. */
   mark?: ReactNode
+  /** What a screen reader says in place of the text, when the text alone is too short to say it ("3d"). */
+  label?: string
 }
 
 export interface PhoneRowModel {
@@ -122,7 +124,8 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
                 <span key={f.id} data-fact={f.id} className={`inline-flex min-w-0 items-center gap-1 ${TONE[f.tone ?? ''] ?? ''} ${f.id === 'project' || f.id === 'labels' || facts.length === 1 ? 'shrink' : 'shrink-0'}`}>
                   {f.mark}
                   {f.icon && <Icon name={f.icon} size="xs" />}
-                  <span className="truncate">{f.text}</span>
+                  <span className="truncate" aria-hidden={f.label ? true : undefined}>{f.text}</span>
+                  {f.label && <span className="sr-only">{f.label}</span>}
                 </span>
               ))}
             </span>

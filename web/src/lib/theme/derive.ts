@@ -18,7 +18,7 @@ import { composite, deltaE, hexToRgb, labToRgb, lchToLab, luminance, rgbToLab, t
 import { GLYPH_PAIRS, PAIRS, pairsFor, type Pair } from '../../ui/tokens/pairs'
 import { RED_GUARD } from '../accentDerive'
 import { GAMUT_TOLERANCE, type ThemeDocument, type ThemeKind } from './format'
-import { CSS_TOKENS, cssName, DEFAULT_RADIUS, FONT_STACKS, HUES, RADIUS_STEPS, type RadiusStep } from './tokens'
+import { CSS_TOKENS, cssName, DEFAULT_RADIUS, FONT_STACKS, HUES, isGroupTint, RADIUS_STEPS, type RadiusStep } from './tokens'
 
 /** Bumped when a derivation step changes, so devices re-derive their cached themes. */
 export const DERIVE_VERSION = 1
@@ -38,6 +38,8 @@ export interface ResolvedTheme {
   list?: 14 | 15
   /** The weight of task titles, only when it is not 400. */
   titleWeight?: 500 | 600 | 700
+  /** The share of a project's or section's colour in its group header, in percent; absent for the stylesheet's own tint. */
+  groupTint?: number
   /** Derived tokens (and seeds) that moved away from their starting value to pass their pairs. */
   adjusted: string[]
 }
@@ -501,10 +503,11 @@ export function radiusScale(given: Partial<Record<RadiusStep, number>>): Record<
   return out
 }
 
-function fontOf(doc: ThemeDocument): Pick<ResolvedTheme, 'font' | 'list' | 'titleWeight'> {
+function fontOf(doc: ThemeDocument): Pick<ResolvedTheme, 'font' | 'list' | 'titleWeight' | 'groupTint'> {
   const f = doc.type?.family
   const font = !f || f === 'inter' ? undefined : typeof f === 'string' ? FONT_STACKS[f] : `"${f.local}", ${FONT_STACKS.system}`
   const list = doc.type?.list === 14 || doc.type?.list === 15 ? doc.type.list : undefined
   const titleWeight = doc.titleWeight === 500 || doc.titleWeight === 600 || doc.titleWeight === 700 ? doc.titleWeight : undefined
-  return { ...(font ? { font } : {}), ...(list ? { list } : {}), ...(titleWeight ? { titleWeight } : {}) }
+  const groupTint = isGroupTint(doc.groupTint) ? doc.groupTint : undefined
+  return { ...(font ? { font } : {}), ...(list ? { list } : {}), ...(titleWeight ? { titleWeight } : {}), ...(groupTint ? { groupTint } : {}) }
 }

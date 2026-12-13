@@ -85,8 +85,10 @@
         if (t.titleWeight !== 500 && t.titleWeight !== 600 && t.titleWeight !== 700) return null
         shape.push('--ot-title-weight:' + t.titleWeight)
       }
+      if (t.groupTint !== undefined && (typeof t.groupTint !== 'number' || t.groupTint % 1 !== 0 || t.groupTint < 5 || t.groupTint > 50)) return null
       var css = 'html:root[data-ot-theme]:not([data-contrast="high"]){' + colours.join(';') + ';color-scheme:' + side + '}'
       if (shape.length) css += 'html:root[data-ot-theme]{' + shape.join(';') + '}'
+      if (t.groupTint !== undefined) css += 'html:root[data-ot-theme]:not([data-contrast="high"]) .ui-group-tint{background:color-mix(in oklab,var(--hue-solid) ' + t.groupTint + '%,var(--ot-surface))}'
       return { id: t.id, bar: t.bar, css: css }
     }
     var light = theme('light')

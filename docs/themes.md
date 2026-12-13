@@ -192,6 +192,7 @@ A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**,
 | `type.family` | no | `inter` (the bundled typeface, the default), `system`, `serif`, `mono`, or `{ "local": "Font name" }` for a font installed on the device (letters, digits, spaces and hyphens). Never a font from another host. |
 | `type.list` | no | The list text size in pixels: `13` (the default), `14` or `15`. It scales with the browser's font size. |
 | `titleWeight` | no | How heavy task titles are: `400` (the default), `500`, `600` or `700`. A version of OpenTodo from before this key keeps it and shows regular titles. |
+| `groupTint` | no | How strongly a project's or section's colour tints its group header: the percent of the colour on the surface, a whole number from `5` to `50` (`30` for clearly coloured headers). Without it, headers keep OpenTodo's soft tint. Task rows are unchanged, and high contrast keeps its own colours. A version of OpenTodo from before this key keeps it and shows the default tint. |
 
 A colour is `#rrggbb` or `oklch(L C H)` with L from 0 to 1, C from 0 to 0.4 and H from 0 to 360, inside the sRGB gamut. Only `scrim` may be translucent (`#rrggbbaa` or `oklch(L C H / a)`). Nothing else is accepted, so a theme can never carry CSS, a `url()` or a reference to another value. A file is at most 16 KB. The app and the server accept and refuse exactly the same files.
 

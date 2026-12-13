@@ -16,7 +16,7 @@ func TestFieldValueChangeDelivery(t *testing.T) {
 		t.Fatalf("event = %s", ev)
 	}
 	entity := opsync.Entity{"id": json.RawMessage(`"t1"`), "title": json.RawMessage(`"Tiles"`), "fields.f1": json.RawMessage(`150`)}
-	body, err := BuildPayload("d1", "w1", "task.updated", 1, "server", "task", entity, c.Fields)
+	body, err := BuildPayload("d1", "w1", "task.updated", 1, "server", nil, "task", entity, c.Fields)
 	if err != nil {
 		t.Fatal(err)
 	}

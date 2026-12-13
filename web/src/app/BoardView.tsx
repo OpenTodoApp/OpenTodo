@@ -5,7 +5,7 @@
 import { Button, DESKTOP_HEADER_QUERY, useMediaQuery, useWide } from '../ui'
 import { requestQuickAddSheet } from './QuickAddSheet'
 import type { ReactNode } from 'react'
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { lazy } from '../lib/lazy'
 import type { Label, Project, Section, Task } from '../lib/types'
 import { AddSection, SectionHeader, SectionMark, SectionQuickAdd } from './Sections'
@@ -13,6 +13,7 @@ import { t } from '../lib/i18n'
 import { resettable } from '../lib/moduleState'
 import { isGhost } from './motion'
 import { requestStatusName, type RequestStatus } from '../lib/requests'
+import { panBoard } from './boardPan'
 
 export interface BoardColumn {
   /** Section id, or '' for "No section". */
@@ -101,6 +102,8 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   }
   const wide = useWide()
   const scroller = useRef<HTMLDivElement>(null)
+  // A mouse drags the background to pan (board-drag-pan D1).
+  const boardRef = useCallback((el: HTMLDivElement | null) => { scroller.current = el; return panBoard(el) }, [])
   const [current, setCurrent] = useState(0)
   const announcement = useSyncExternalStore(subscribeNote, () => boardNote, () => '')
   useEffect(() => () => announceOnBoard(''), [])
@@ -149,7 +152,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
     {/* Columns stretch to the board's height, so every band runs to the bottom (precision-boards-timeline D1).
         A held card scrolls the row at its sides and a column's cards at their top and bottom (phone-board D1).
         Every snap point stops a flick (snap-always, also on the strip and "Add a section" in index.css): a quick one passed a column. */}
-    <div ref={scroller} onScroll={wide ? undefined : onScroll} onPointerDown={touched} onWheel={touched} data-edge-scroll="x" className="-mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-scroll-x>
+    <div ref={boardRef} onScroll={wide ? undefined : onScroll} onPointerDown={touched} onWheel={touched} data-edge-scroll="x" className="-mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-scroll-x>
       {columns.map((col) => {
         const idx = sections.findIndex((c) => c.key === col.key)
         const name = nameOf(col)
