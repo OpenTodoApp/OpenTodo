@@ -277,12 +277,27 @@ func Parse(input string) (Rule, error) {
 		}
 		r.kind, r.monthDays, i = kMonthDay, mask, next
 	}
+	if err := r.parseTail(toks, i); err != nil {
+		return r, err
+	}
+	return r, nil
+}
+
+// parseTail reads the optional `after completion` and `until <date>` |
+// `for N times` from toks[i] and fails on anything left after them.
+func (r *Rule) parseTail(toks []string, i int) error {
+	peek := func(k int) string {
+		if i+k < len(toks) {
+			return toks[i+k]
+		}
+		return ""
+	}
 	if peek(0) == "after" {
 		if peek(1) != "completion" {
-			return r, fail(`expected "completion" after "after"`)
+			return fail(`expected "completion" after "after"`)
 		}
 		if r.kind != kInterval {
-			return r, fail(`"after completion" only applies to day, week, month and year intervals`)
+			return fail(`"after completion" only applies to day, week, month and year intervals`)
 		}
 		r.afterCompletion = true
 		i += 2
@@ -291,22 +306,22 @@ func Parse(input string) (Rule, error) {
 	case "until":
 		d := peek(1)
 		if _, ok := parseDate(d); !ok {
-			return r, fail("until needs a date YYYY-MM-DD")
+			return fail("until needs a date YYYY-MM-DD")
 		}
 		r.until = d
 		i += 2
 	case "for":
 		n, ok := positiveInt(peek(1), MaxCount)
 		if !ok || (peek(2) != "times" && peek(2) != "time") {
-			return r, fail("expected \"for N times\" with N from 1 to %d", MaxCount)
+			return fail("expected \"for N times\" with N from 1 to %d", MaxCount)
 		}
 		r.count = n
 		i += 3
 	}
 	if i < len(toks) {
-		return r, fail("unexpected %q", toks[i])
+		return fail("unexpected %q", toks[i])
 	}
-	return r, nil
+	return nil
 }
 
 func isNumber(tok string) bool {
