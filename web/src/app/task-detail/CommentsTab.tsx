@@ -108,12 +108,17 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
     setDeleting(null)
   }, [taskId])
 
+  // Once per comment asked for, as soon as it is drawn: a link opens the task before its threads load (#2928).
+  const focused = useRef<string | null>(null)
   useEffect(() => {
-    if (!focusComment) return
+    if (!focusComment) { focused.current = null; return }
+    if (focused.current === focusComment) return
     const el = document.getElementById(`comment-${focusComment}`)
-    el?.scrollIntoView?.({ block: 'center' })
-    el?.focus({ preventScroll: true })
-  }, [focusComment])
+    if (!el) return
+    focused.current = focusComment
+    el.scrollIntoView?.({ block: 'center' })
+    el.focus({ preventScroll: true })
+  }, [focusComment, threads])
 
   const replyTarget = replyTo ? threads.find((item) => item.root.id === replyTo)?.root : undefined
 
