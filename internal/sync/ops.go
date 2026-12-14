@@ -204,6 +204,9 @@ var Schema = map[string]map[string]Field{
 		"habit_amount": {Kind: kNumber, Default: `0`},
 		"habit_step":   {Kind: kNumber, Default: `1`},
 		"habit_unit":   {Kind: kString, Default: `""`, Content: true},
+		// habit-ask-amount D1: the check button asks how much instead of
+		// adding the step, where a field can open. Not content; additive.
+		"habit_ask": {Kind: kBool, Default: `false`},
 		// An occurrence record logged as the habit's tiny version (habits-home
 		// D5): set in the completion batch, never copied from the series; a
 		// full completion writes false. Not content; additive.

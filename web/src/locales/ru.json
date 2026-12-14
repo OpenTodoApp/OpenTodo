@@ -435,6 +435,7 @@
   "Add a webhook to use this": "Чтобы использовать это, добавьте вебхук",
   "Add aisle sections?": "Добавить разделы по рядам магазина?",
   "Add an Ask AI or Summarise step first": "Сначала добавьте шаг «Спросить ИИ» или «Резюмировать»",
+  "Add an amount to {title}": "Добавить количество к «{title}»",
   "Add an estimate": "Добавить оценку",
   "Add and open": "Добавить и открыть",
   "Add anyway": "Всё равно добавить",
@@ -8193,6 +8194,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Ссылки {scheme}: открываются, когда {scheme} есть в Настройки → Интеграции → Ссылки на другие приложения.",
   "App lock": "Блокировка приложения",
   "Ask for your fingerprint or screen lock when the app opens.": "Запрашивать отпечаток пальца или блокировку экрана при открытии приложения.",
+  "Ask how much at each check-in": "Спрашивать количество при каждой отметке",
   "Copy subtasks to project": "Копировать подзадачи в проект",
   "Copied {subtasks} to {target}": "Скопировано в {target}: {subtasks}"
 }

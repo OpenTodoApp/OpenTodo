@@ -437,6 +437,7 @@
   "Add a webhook to use this": "Bunu kullanmak için bir web kancası ekleyin",
   "Add aisle sections?": "Reyon bölümleri eklensin mi?",
   "Add an Ask AI or Summarise step first": "Önce bir Yapay Zekaya Sor veya Özetle adımı ekleyin",
+  "Add an amount to {title}": "{title} için miktar ekle",
   "Add an estimate": "Tahmin ekle",
   "Add and open": "Ekle ve aç",
   "Add anyway": "Yine de ekle",
@@ -8193,6 +8194,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: bağlantıları, {scheme} Ayarlar → Entegrasyonlar → Diğer uygulamalara bağlantılar listesine eklenince açılır.",
   "App lock": "Uygulama kilidi",
   "Ask for your fingerprint or screen lock when the app opens.": "Uygulama açılırken parmak izini veya ekran kilidini iste.",
+  "Ask how much at each check-in": "Her işaretlemede miktarı sor",
   "Copy subtasks to project": "Alt görevleri projeye kopyala",
   "Copied {subtasks} to {target}": "{subtasks} {target} hedefine kopyalandı"
 }

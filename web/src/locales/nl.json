@@ -416,6 +416,7 @@
   "Add a webhook to use this": "Voeg een webhook toe om dit te gebruiken",
   "Add aisle sections?": "Gangsecties toevoegen?",
   "Add an Ask AI or Summarise step first": "Voeg eerst een stap “AI vragen” of “Samenvatten” toe",
+  "Add an amount to {title}": "Hoeveelheid toevoegen aan {title}",
   "Add an estimate": "Schatting toevoegen",
   "Add and open": "Toevoegen en openen",
   "Add anyway": "Toch toevoegen",
@@ -8193,6 +8194,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}:-links openen zodra {scheme} in Instellingen → Integraties → Links naar andere apps staat.",
   "App lock": "App-vergrendeling",
   "Ask for your fingerprint or screen lock when the app opens.": "Vraag om je vingerafdruk of schermvergrendeling als de app opent.",
+  "Ask how much at each check-in": "Bij elke check-in vragen hoeveel",
   "Copy subtasks to project": "Subtaken naar project kopiëren",
   "Copied {subtasks} to {target}": "{subtasks} gekopieerd naar {target}"
 }

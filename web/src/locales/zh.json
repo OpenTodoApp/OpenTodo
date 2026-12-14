@@ -409,6 +409,7 @@
   "Add a webhook to use this": "添加 Webhook 以使用此功能",
   "Add aisle sections?": "添加过道分组？",
   "Add an Ask AI or Summarise step first": "请先添加“询问 AI”或“总结”步骤",
+  "Add an amount to {title}": "为 {title} 添加数量",
   "Add an estimate": "添加预估时间",
   "Add and open": "添加并打开",
   "Add anyway": "仍然添加",
@@ -8193,6 +8194,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "将 {scheme} 加入 设置 → 集成 → 指向其他应用的链接 后，{scheme}: 链接即可打开。",
   "App lock": "应用锁",
   "Ask for your fingerprint or screen lock when the app opens.": "打开应用时要求指纹或屏幕锁。",
+  "Ask how much at each check-in": "每次打卡时询问数量",
   "Copy subtasks to project": "将子任务复制到项目",
   "Copied {subtasks} to {target}": "已将 {subtasks} 复制到 {target}"
 }
