@@ -26,6 +26,13 @@ object AppLock {
     fun locks(on: Boolean, secure: Boolean, awayAt: Long?, now: Long): Boolean =
         on && secure && (awayAt == null || now - awayAt >= GRACE_MS)
 
+    /**
+     * What to remember as [locks]'s `awayAt` when the app leaves the screen at [now]. Left while
+     * [locked], it was never seen: the grace would let in whoever makes the system recreate the
+     * activity, for example with another font size.
+     */
+    fun left(locked: Boolean, now: Long): Long? = if (locked) null else now
+
     /** The argument of `appLock`: `on` or `off` sets the switch, anything else only reads it. */
     fun request(arg: String?): Boolean? = when (arg) {
         ON -> true
