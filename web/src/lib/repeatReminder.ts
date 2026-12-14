@@ -58,8 +58,49 @@ function series(r: Pick<Reminder, 'kind' | 'offset_minutes' | 'fire_at' | 'delet
   return { rule: p.rule, due: due.date, fireOn: (date: string) => dueInstant({ ...due, date }) + offset }
 }
 
-/** The reminder as it fires now: its stored firing time, or the repeat's when later. */
-export function withRepeat<T extends Pick<Reminder, 'kind' | 'offset_minutes' | 'fire_at' | 'deleted_at'>>(r: T, task: Task | undefined, now: number): T {
-  const fire = repeatFireAt(r, task, now)
+/** The fields the derived firings read. */
+type Repeatable = Pick<Reminder, 'kind' | 'offset_minutes' | 'fire_at' | 'deleted_at' | 'repeat_minutes'>
+
+/**
+ * A repeating reminder (OpenSpec change repeating-reminders, design D2): once its stored
+ * firing has passed, a time reminder with `repeat_minutes` fires again every that many
+ * minutes while its task is open. Derived, never written; Go: push.IntervalFireAt.
+ * An absolute reminder of a repeating task does not repeat (its instant never moves on).
+ */
+function interval(r: Repeatable, task: Task | undefined, now: number): { from: number; step: number } | null {
+  const every = r.repeat_minutes
+  if (r.deleted_at || every == null || !Number.isInteger(every) || every < 15 || every > 1440) return null
+  if (r.kind === 'arrive' || r.kind === 'leave' || r.fire_at == null || r.fire_at > now) return null
+  if (!task || task.completed_at || task.deleted_at) return null
+  if (r.kind === 'absolute' && task.recurrence) return null
+  return { from: r.fire_at, step: every * 60_000 }
+}
+
+/** The latest interval firing of `r` after its stored one and not after `now`; else null. */
+export function intervalFireAt(r: Repeatable, task: Task | undefined, now: number): number | null {
+  const iv = interval(r, task, now)
+  if (!iv) return null
+  const k = Math.floor((now - iv.from) / iv.step)
+  return k >= 1 ? iv.from + k * iv.step : null
+}
+
+/** The next interval firing of `r` after `now`, once its stored firing has passed; else null. Go: nextIntervalAt. */
+export function nextIntervalFireAt(r: Repeatable, task: Task | undefined, now: number): number | null {
+  const iv = interval(r, task, now)
+  return iv ? iv.from + (Math.floor((now - iv.from) / iv.step) + 1) * iv.step : null
+}
+
+/** The reminder as it fires now: its stored firing time, or the latest derived one when later. */
+export function withRepeat<T extends Repeatable>(r: T, task: Task | undefined, now: number): T {
+  const a = repeatFireAt(r, task, now)
+  const b = intervalFireAt(r, task, now)
+  const fire = a === null ? b : b === null ? a : Math.max(a, b)
   return fire === null ? r : { ...r, fire_at: fire }
+}
+
+/** The next derived firing after `now` of a reminder whose stored firing has passed, or null. */
+export function nextFireAt(r: Repeatable, task: Task | undefined, now: number): number | null {
+  const a = nextRepeatFireAt(r, task, now)
+  const b = nextIntervalFireAt(r, task, now)
+  return a === null ? b : b === null ? a : Math.min(a, b)
 }

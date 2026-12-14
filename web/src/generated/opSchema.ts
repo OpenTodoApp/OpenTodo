@@ -600,6 +600,14 @@ export interface ReminderFields {
    * where they can; everywhere else it fires as an ordinary reminder. Not content.
    */
   urgent?: boolean
+  /**
+   * A repeating reminder (OpenSpec change repeating-reminders, design D1):
+   * null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+   * fire_at has passed, a time reminder fires again every that many
+   * minutes while its task is open; the firings are derived, never
+   * written (internal/push interval.go). Not content.
+   */
+  repeat_minutes?: number | null
 }
 
 /**
@@ -1609,7 +1617,7 @@ export const OP_DEFAULTS = {
     name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],
   } satisfies Omit<View, 'id' | '_clock'>,
   reminder: {
-    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false,
+    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false, repeat_minutes: null,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
     task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', note_id: null, anchor: null, resolved_at: null, reactions: {},

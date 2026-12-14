@@ -2599,6 +2599,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       },
@@ -3887,6 +3888,7 @@
       "kind": "reminder_kind",
       "offset_minutes": "offset_minutes",
       "radius_m": "radius",
+      "repeat_minutes": "repeat_minutes",
       "task_id": "id",
       "urgent": "bool"
     },
@@ -6849,6 +6851,7 @@
         "reminders[].kind": "reminder_kind",
         "reminders[].offset_minutes": "offset_minutes",
         "reminders[].radius_m": "radius",
+        "reminders[].repeat_minutes": "repeat_minutes",
         "reminders[].task_id": "id",
         "reminders[].urgent": "bool"
       }
@@ -6865,6 +6868,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       }
@@ -8890,6 +8894,7 @@
         "kind": "reminder_kind?",
         "offset_minutes": "offset_minutes?",
         "radius_m": "radius?",
+        "repeat_minutes": "repeat_minutes?",
         "task_id": "id?",
         "urgent": "bool?"
       },
@@ -8903,6 +8908,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       }
@@ -11718,6 +11724,7 @@
         "kind": "reminder_kind?",
         "offset_minutes": "offset_minutes?",
         "radius_m": "radius?",
+        "repeat_minutes": "repeat_minutes?",
         "task_id": "id",
         "urgent": "bool?"
       },
@@ -11731,6 +11738,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       }

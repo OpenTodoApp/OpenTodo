@@ -208,6 +208,7 @@
       "kind",
       "offset_minutes",
       "radius_m",
+      "repeat_minutes",
       "task_id",
       "urgent"
     ],

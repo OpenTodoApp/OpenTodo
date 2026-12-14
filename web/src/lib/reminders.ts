@@ -10,17 +10,27 @@ import type { Op, Reminder, Task } from './types'
 import { uuid } from './ids'
 import { LOCAL_ERRORS } from './localErrors'
 
+/** A time reminder may repeat every 15 to 1,440 minutes until its task is completed (repeating-reminders); null stops it. */
+type Repeat = { repeat_minutes?: number | null }
+
 export type ReminderInput =
-  | { kind: 'relative'; offset_minutes: number }
-  | { kind: 'absolute'; fire_at: number }
+  | ({ kind: 'relative'; offset_minutes: number } & Repeat)
+  | ({ kind: 'absolute'; fire_at: number } & Repeat)
   /** Offset from 09:00 local on the task's deadline (OpenSpec change `deadlines`). */
-  | { kind: 'deadline'; offset_minutes: number }
+  | ({ kind: 'deadline'; offset_minutes: number } & Repeat)
   /** Fires on a phone that enters or leaves the circle around the task's location (location-reminders). */
   | { kind: 'arrive' | 'leave'; radius_m: number }
 
 /** location-reminders D1: a whole number of metres from 100 to 5,000. */
 function checkRadius(m: number): void {
   if (!Number.isInteger(m) || m < 100 || m > 5000) throw new Error('radius must be 100 to 5000 metres')
+}
+
+/** repeating-reminders D1: null, or a whole number of minutes from 15 to 1,440. */
+export function checkRepeat(m: number | null | undefined): number | null {
+  if (m == null) return null
+  if (!Number.isInteger(m) || m < 15 || m > 1440) throw new Error('repeat must be 15 to 1440 minutes')
+  return m
 }
 
 /** The kind-dependent fields of a reminder: a location kind never has a time or offset, other kinds no radius. */
@@ -48,11 +58,13 @@ export async function addReminder(taskId: string, input: ReminderInput, now = Da
   if (!task || task.deleted_at) throw new Error(LOCAL_ERRORS.taskNotFound)
   const id = uuid()
   const { radius_m, ...shape } = shapeOf(input, task)
+  const repeat = 'repeat_minutes' in input ? checkRepeat(input.repeat_minutes) : null
   await mutate('reminder', id, {
     task_id: taskId,
     ...shape,
     // Only a location reminder writes a radius; the others keep the field's default.
     ...(radius_m != null ? { radius_m } : {}),
+    ...(repeat != null ? { repeat_minutes: repeat } : {}),
     delivered_at: null,
     dismissed_at: null,
     created_at: now,
@@ -72,6 +84,11 @@ export async function updateReminder(id: string, input: ReminderInput): Promise<
   const shape = shapeOf(input, task)
   const patch: Partial<Reminder> = { kind: shape.kind, offset_minutes: shape.offset_minutes, fire_at: shape.fire_at }
   if (shape.radius_m != null || r.radius_m != null) patch.radius_m = shape.radius_m
+  // Another interval leaves the firing and its delivery state alone (repeating-reminders).
+  if ('repeat_minutes' in input) {
+    const repeat = checkRepeat(input.repeat_minutes)
+    if (repeat !== (r.repeat_minutes ?? null)) patch.repeat_minutes = repeat
+  }
   // A moved firing time, or another circle, fires again.
   if (patch.fire_at !== r.fire_at || shape.kind !== r.kind || (shape.radius_m != null && shape.radius_m !== r.radius_m)) {
     patch.delivered_at = null

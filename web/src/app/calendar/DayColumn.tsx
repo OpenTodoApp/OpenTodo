@@ -208,6 +208,46 @@ export function blockTitleLines(height: number): number {
   return Math.max(1, Math.floor((height - 4 - (height >= BLOCK_TIME_LINE_FROM ? 16 : 0)) / 18))
 }
 
+/** Height a drag ghost needs for its time line: the 16 px line, its 2 px dashed edges and 2 px padding. */
+export const GHOST_TIME_LINE_FROM = 24
+
+/**
+ * The dashed ghost of a drag, a resize or a placement: its time line first (start–end,
+ * and a resize's length), then as many title lines as fit under it, so a long title
+ * never hides the times while a block is resized (GitHub issue 2938). Too short for
+ * that, one line reads the start and the title.
+ */
+export function DragGhost({ preview }: { preview: Preview }) {
+  const pxPerMin = useGridScale()
+  const height = Math.max(SLOT_MINUTES, Math.min(preview.length, DAY_MINUTES - preview.start)) * pxPerMin
+  const end = Math.min(preview.start + preview.length, DAY_MINUTES)
+  const title = preview.title || t('Untitled')
+  const lines = Math.floor((height - GHOST_TIME_LINE_FROM) / 18)
+  return (
+    <div
+      data-cal-id={preview.id}
+      data-ghost
+      className={`pointer-events-none absolute inset-x-0.5 z-panel overflow-hidden rounded-control border-2 border-dashed border-accent bg-accent/15 px-1.5 text-strong ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'}`}
+      style={{ top: preview.start * pxPerMin, height }}
+    >
+      {height >= GHOST_TIME_LINE_FROM ? (
+        <>
+          <div dir="ltr" data-ghost-time className="truncate text-hint tabular-nums rtl:text-end">
+            {formatTime(preview.start)}–{formatTime(end === DAY_MINUTES ? DAY_MINUTES - 1 : end)}
+            {preview.resize && <span className="ms-1">{formatMinutes(preview.length)}</span>}
+          </div>
+          {lines > 0 && (
+            <span dir="auto" data-ghost-title className={`block font-medium ${lines > 1 ? 'break-words' : 'truncate'}`}
+              style={lines > 1 ? { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' } : undefined}>{title}</span>
+          )}
+        </>
+      ) : (
+        <div className="truncate"><span className="text-hint tabular-nums">{formatTime(preview.start)}</span> <span dir="auto">{title}</span></div>
+      )}
+    </div>
+  )
+}
+
 /** The re-plan preview on a day (replan-the-day D4): ghosts at the new places, the originals faint. */
 export interface ReplanGhosts {
   ghosts: (Preview & { hue?: string })[]
@@ -327,16 +367,7 @@ export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, tas
           onSelect={onSelect} onOpen={onOpen} onDragStart={onDragStart} />
       ))}
 
-      {preview && (
-        <div
-          data-cal-id={preview.id}
-          data-ghost
-          className="pointer-events-none absolute inset-x-0.5 z-panel rounded-control border-2 border-dashed border-accent bg-accent/15 px-1.5 py-0.5 text-meta text-strong"
-          style={{ top: preview.start * pxPerMin, height: Math.max(SLOT_MINUTES, Math.min(preview.length, DAY_MINUTES - preview.start)) * pxPerMin }}
-        >
-          <span className="text-hint tabular-nums">{formatTime(preview.start)}</span> <span className="truncate">{preview.title || t('Untitled')}</span>
-        </div>
-      )}
+      {preview && <DragGhost preview={preview} />}
 
       {isToday && nowMinutes < DAY_MINUTES && (
         <div data-now-line className="pointer-events-none absolute inset-x-0 z-sticky border-t-2 border-danger" style={{ top: nowMinutes * pxPerMin }}>
