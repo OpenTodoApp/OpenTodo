@@ -95,6 +95,8 @@ With more than one [workspace](workspaces.md), a routine works in one of them or
 
 A routine of a workspace sees only that workspace: its trigger fires only for the workspace's tasks, Find tasks and a schedule's matching tasks find only them, and Create tasks (without a project) and Create a project make them there. It never moves a task out of its workspace: a Change tasks step that would move a task into another workspace's project fails with *this routine works only in the workspace Work*, and nothing is written; a one-card routine skips the move (*other workspace*) and makes its other changes. A routine of every workspace moves tasks across workspaces as before. If you leave or delete the routine's workspace, it stops running until you choose another.
 
+A routine of every workspace works in every workspace you belong to. Each workspace has its own labels, so a label in its trigger or condition counts by name in all of them: *When **Errand** is added* also fires when you add Work's *errand*, for example on the tasks of a project you moved to Work. A label of a workspace you left never counts. A routine of one workspace keeps its one label.
+
 So the *default project* routine is: *When **a task is created** in **Work** if **no project** → Change the task: move to **Triage***. Tasks you add to another workspace's Inbox stay there.
 
 The editor names a project or label of another workspace with its workspace, *Website (Work)*; *a removed project* means the project is really gone. The pickers offer the routine's workspace's projects and labels (every workspace's for a routine of every workspace).

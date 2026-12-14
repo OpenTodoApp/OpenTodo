@@ -96,6 +96,21 @@ describe('WhenControl', () => {
     await unmount()
   })
 
+  it('Start time (start-time D3): only beside a start date, writes start_time only', async () => {
+    const id = await createTask({ title: 'Call' })
+    const { seg, container, unmount } = await mount(id, 'start')
+    expect(seg('start').querySelector('[data-start-time]')).toBeNull()
+    await mutate('task', id, { start: '2026-10-16' })
+    await waitFor(() => !!container.querySelector('[data-start-time] input'), 'the time field')
+    const from = await mark()
+    const time = container.querySelector<HTMLInputElement>('[data-start-time] input')!
+    await type(time, '9')
+    await key(time, 'Enter')
+    await queued(id, from)
+    expect(await queuedFields(id, from)).toEqual({ start_time: '09:00' })
+    await unmount()
+  })
+
   it('Deadline writes deadline only, typed or from a quick choice', async () => {
     const id = await createTask({ title: 'Plan', due: { date: '2026-10-15' } })
     const { seg, unmount } = await mount(id, 'deadline')

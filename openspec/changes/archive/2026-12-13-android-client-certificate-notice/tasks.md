@@ -6,5 +6,5 @@
 
 ## 2. Check
 
-- [ ] 2.1 CI's Android job green
-- [ ] 2.2 On a phone, against a server behind mutual TLS, the first-run screen names the client certificate
+- [x] 2.1 CI's Android job green (pull request #2865)
+- [ ] 2.2 On a phone, against a server behind mutual TLS, the first-run screen names the client certificate. Not run: no phone; superseded by `android-client-certificates`, whose device check is listed in `mobile/AUDIT.md`

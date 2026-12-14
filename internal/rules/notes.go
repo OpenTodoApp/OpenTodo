@@ -151,7 +151,7 @@ func (e *Engine) noteChanged(ctx context.Context, w *world) map[string]string {
 func (e *Engine) matchNote(ctx context.Context, w *world, c *ruleval.Condition, n opsync.Entity) bool {
 	mc := ruleval.Context{UserID: w.uid, Today: w.today, Parent: w.parent, Open: func(string) bool { return true },
 		Changed: func(id string) string { return e.noteChanged(ctx, w)[id] }}
-	return ruleval.Matches(c, ruleval.Task{ID: n.String("id"), ProjectID: n.String("project_id"), Labels: listOf(n["labels"])}, mc)
+	return ruleval.Matches(c, ruleval.Task{ID: n.String("id"), ProjectID: n.String("project_id"), Labels: w.withNamesakes(listOf(n["labels"]))}, mc)
 }
 
 // processNote runs one note event against a rule it triggers.
@@ -163,7 +163,7 @@ func (e *Engine) processNote(ctx context.Context, w *world, r *rule, ev Event) {
 	if !ok || !opsync.IsNull(n["deleted_at"]) {
 		return
 	}
-	if ev.Kind == ruleval.NoteLabelAdded && !slices.Contains(listOf(n["labels"]), r.Trigger.LabelID) {
+	if ev.Kind == ruleval.NoteLabelAdded && !slices.ContainsFunc(listOf(n["labels"]), func(id string) bool { return w.sameLabel(r.Trigger.LabelID, id) }) {
 		return
 	}
 	if r.HasCondition && !e.matchNote(ctx, w, &r.Condition, n) {
