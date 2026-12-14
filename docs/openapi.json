@@ -295,6 +295,10 @@
           "created_at": {
             "type": "number"
           },
+          "default_value": {
+            "description": "field-defaults D1: the value a task created where the field applies starts with, as JSON (\"\" none); the device that creates the task writes it. Content; additive.",
+            "type": "string"
+          },
           "deleted_at": {
             "type": [
               "number",
@@ -12344,6 +12348,7 @@
                   "fields": [
                     {
                       "created_at": 1794906000000,
+                      "default_value": "example",
                       "deleted_at": 1794906000000,
                       "id": "00000000-0000-4000-8000-000000000001",
                       "name": "Ada",
@@ -12397,6 +12402,7 @@
             "application/json": {
               "example": {
                 "created_at": 1794906000000,
+                "default_value": "example",
                 "deleted_at": 1794906000000,
                 "name": "Ada",
                 "options": "example",
@@ -12409,6 +12415,9 @@
                 "properties": {
                   "created_at": {
                     "type": "number"
+                  },
+                  "default_value": {
+                    "type": "string"
                   },
                   "deleted_at": {
                     "type": [
@@ -12451,6 +12460,7 @@
               "application/json": {
                 "example": {
                   "created_at": 1794906000000,
+                  "default_value": "example",
                   "deleted_at": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
@@ -12537,6 +12547,7 @@
               "application/json": {
                 "example": {
                   "created_at": 1794906000000,
+                  "default_value": "example",
                   "deleted_at": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
@@ -12587,6 +12598,7 @@
             "application/json": {
               "example": {
                 "created_at": 1794906000000,
+                "default_value": "example",
                 "deleted_at": 1794906000000,
                 "name": "Ada",
                 "options": "example",
@@ -12599,6 +12611,9 @@
                 "properties": {
                   "created_at": {
                     "type": "number"
+                  },
+                  "default_value": {
+                    "type": "string"
                   },
                   "deleted_at": {
                     "type": [
@@ -12641,6 +12656,7 @@
               "application/json": {
                 "example": {
                   "created_at": 1794906000000,
+                  "default_value": "example",
                   "deleted_at": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",

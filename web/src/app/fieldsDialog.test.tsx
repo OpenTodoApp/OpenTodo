@@ -51,6 +51,20 @@ async function openDialog() {
 }
 
 describe('Fields dialog', () => {
+  it('sets a default for new tasks, shown on the field (field-defaults)', async () => {
+    const { pid, dialog, add, r } = await openDialog()
+    await add('Cost', 'number')
+    await waitFor(() => !!dialog().querySelector('[data-field-default-toggle]'), 'the field')
+    expect(dialog().querySelector('[data-field-default-toggle]')!.textContent).toBe('Default')
+    await click(dialog().querySelector('[data-field-default-toggle]')!)
+    const input = dialog().querySelector<HTMLInputElement>('[data-field-default] input')!
+    await setValue(input, '120')
+    await act(async () => { input.dispatchEvent(new FocusEvent('blur', { bubbles: true })); input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })) })
+    await waitFor(async () => liveFields(pid, await db.fields.toArray())[0]?.default_value === '120', 'the default saved')
+    await waitFor(() => dialog().querySelector('[data-field-default-toggle]')!.textContent === 'Default: 120', 'the default shown')
+    await r.unmount()
+  })
+
   it('adds fields of each kind; a choice keeps its options', async () => {
     const { pid, dialog, add, r } = await openDialog()
     await add('Cost', 'number')

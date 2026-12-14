@@ -888,6 +888,9 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   if (input.location) extra.location = input.location
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())
+  // The fields' default values where the task lands (field-defaults D1); fields.ts imports this module.
+  const defaults = input.project_id ? await (await import('./fields')).defaultValues(input.project_id) : null
+  if (defaults) extra.fields = defaults
   return { id, change: { entity: 'task', entityId: id, patch: {
     title: input.title.trim(), description: input.description ?? '', project_id: input.project_id ?? null, parent_id: input.parent_id ?? null,
     priority: input.priority ?? 4, due, labels: input.labels ?? [], position: at, created_at: now,

@@ -286,6 +286,10 @@ var Schema = map[string]map[string]Field{
 		"workspace_id": {Kind: kNullableString, Default: `null`},
 		"type":         {Kind: kString, Default: `"text"`},
 		"options":      {Kind: kString, Default: `""`, Content: true},
+		// field-defaults D1: the value a task created where the field applies
+		// starts with, as JSON ("" none); the device that creates the task
+		// writes it. Content; additive.
+		"default_value": {Kind: kString, Default: `""`, Content: true},
 		"position":     {Kind: kNumber, Default: `0`},
 		"created_at":   {Kind: kNumber, Default: `0`},
 		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
