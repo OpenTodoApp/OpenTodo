@@ -2,6 +2,7 @@
 // as a download for a type the browser should not render. In a phone shell, which has
 // no tabs, every file is saved through the shell's save dialog (#1654). Kept out of
 // lib/attachments.ts, which the sync path imports: it opens pages and object URLs.
+import { appLinkScheme, openAppLink } from './appLinks'
 import { AttachmentError, contentUrl, fileKeyOf, isInlineType, linkHref } from './attachments'
 import { decryptFile } from './crypto'
 import { db } from './db'
@@ -18,6 +19,12 @@ import type { Attachment } from './types'
  */
 export async function openAttachment(a: Attachment, opts: { download?: boolean } = {}): Promise<void> {
   if (a.url) {
+    // A link to another app opens for the viewer's own list, after its confirmation (attachment-app-links).
+    const scheme = appLinkScheme(a.url)
+    if (scheme) {
+      if (!openAppLink(a.url)) throw new AttachmentError('unsupported', t('{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.', { scheme }))
+      return
+    }
     const href = linkHref(a.url)
     if (href) window.open(href, '_blank', 'noopener,noreferrer')
     return
@@ -79,7 +86,10 @@ async function openFile(a: Attachment, opts: { download?: boolean }, tab: Window
 /** Open bytes held on this device; types the browser should not render are downloaded. */
 function openBlob(blob: Blob, a: Attachment, download: boolean | undefined, tab: Window | null) {
   if (download || !isInlineType(a.mime) || shell()) {
-    void import('./saveFile').then((m) => m.saveFile(blob, a.name))
+    // A shell shows an image or PDF instead of saving it (ios-quick-look, android-view-attachments);
+    // Download asks for the save dialog, as the server's `download=1` does with its type.
+    const file = download && shell() ? new Blob([blob], { type: 'application/octet-stream' }) : blob
+    void import('./saveFile').then((m) => m.saveFile(file, a.name))
     return
   }
   const href = URL.createObjectURL(blob)

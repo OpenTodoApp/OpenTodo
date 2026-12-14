@@ -97,6 +97,11 @@ export interface Task extends TaskFields {
   /** This Evening: grouped below the day's tasks in Today. Read with `?? false`. */
   evening?: boolean
   /**
+   * The wall time "HH:MM" a dated start begins at (OpenSpec change `start-time`), or
+   * null for the whole start day. Read only while `start` is a date.
+   */
+  start_time?: string | null
+  /**
    * Draw the task as a span from `start` to `due.date` (OpenSpec change
    * `multi-day-tasks`). Only drawing changes; read with `spanOf` in `lib/span.ts`,
    * which ignores the flag without a valid range. Read with `?? false`.
@@ -370,6 +375,7 @@ export interface Goal extends GoalFields {
   target_date: string | null
   parent_id: string | null
   counts_towards_parent: boolean
+  weight: number
   pinned_to_today: boolean
   color: string
   icon: string | null
@@ -553,13 +559,13 @@ export interface Label extends LabelFields {
 }
 
 export type ViewKind = 'list' | 'dashboard'
-export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'none'
+export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'workspace' | 'none'
 export type FieldSortBy = `field:${string}`
 export type SortBy = 'due' | 'priority' | 'position' | 'created' | 'title' | 'deadline' | 'urgency' | FieldSortBy
 export type SortDir = 'asc' | 'desc'
 
 export const VIEW_KINDS: readonly ViewKind[] = ['list', 'dashboard']
-export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'none']
+export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'workspace', 'none']
 export const SORT_BY_OPTIONS: readonly SortBy[] = ['due', 'priority', 'position', 'created', 'deadline', 'title', 'urgency']
 
 const FIELD_SORT_PREFIX = 'field:'
@@ -942,6 +948,8 @@ export interface Reminder extends ReminderFields {
   radius_m?: number | null
   /** Rings as an alarm in the iPhone app (ios-urgent-alarms); absent on rows from older clients. */
   urgent?: boolean
+  /** Fires again every that many minutes, 15–1,440, until the task is completed (repeating-reminders); absent on rows from older clients. */
+  repeat_minutes?: number | null
   _clock: Clock
 }
 
@@ -1545,6 +1553,10 @@ export interface CalendarSubscription {
   eventCount?: number
   /** A calendar of a calendar sync connection (calendar-two-way), not one of the user's subscriptions. */
   managed?: boolean
+  /** The workspace it is shared with (workspace-calendars); null or absent: nobody. */
+  workspaceId?: string | null
+  /** False for a calendar someone else shares: no address, and read-only. Absent from an older server: yours. */
+  mine?: boolean
   connectionId?: string
   calendarUrl?: string
   caps?: CalendarCaps

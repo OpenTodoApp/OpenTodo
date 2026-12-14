@@ -60,6 +60,18 @@ describe('opening an attachment in the phone app (#1654)', () => {
     expect(clicks[0]).toEqual({ href: 'blob:https://todo.example.com/x', download: 'photo.png', target: '' })
   })
 
+  it('hands a held image over with its type to show it, and as octet-stream for Download (android-view-attachments)', async () => {
+    window.opentodoShell = iosShell
+    await db.attachmentBlobs.put({ id: 'a1', blob: new Blob(['hello'], { type: 'image/png' }) } as never)
+    const types: string[] = []
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { types.push((b as Blob).type); return 'blob:https://todo.example.com/x' })
+    const clicks = clickedAnchors()
+    await openAttachment(file({ mime: 'image/png', name: 'photo.png' }))
+    await openAttachment(file({ mime: 'image/png', name: 'photo.png' }), { download: true })
+    await vi.waitFor(() => expect(clicks).toHaveLength(2))
+    expect(types).toEqual(['image/png', 'application/octet-stream'])
+  })
+
   it('still opens a link attachment in the system browser', async () => {
     window.opentodoShell = iosShell
     const opened = vi.spyOn(window, 'open').mockImplementation(() => null)
@@ -140,5 +152,21 @@ describe('opening an attachment in a browser tab, inside the click (WebKit)', ()
     await openAttachment(file({ mime: 'application/zip', name: 'a.zip', uploaded_at: 0 } as Partial<Attachment>))
     await vi.waitFor(() => expect(clicks).toHaveLength(1))
     expect(clicks[0].href).toBe('blob:https://todo.example.com/z')
+  })
+})
+
+describe('a link attachment to another app (attachment-app-links)', () => {
+  it('asks first for a scheme the viewer allowed, opens no tab, and refuses one they did not', async () => {
+    const { pendingAppLink, setAppLinkSchemes } = await import('./appLinks')
+    const opened = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const link = file({ url: 'obsidian://open?vault=V&file=Note', mime: 'text/uri-list', name: 'Obsidian' })
+    setAppLinkSchemes(['obsidian'])
+    await openAttachment(link)
+    expect(pendingAppLink.get()).toEqual({ url: 'obsidian://open?vault=V&file=Note', scheme: 'obsidian' })
+    pendingAppLink.set(null)
+    setAppLinkSchemes([])
+    await expect(openAttachment(link)).rejects.toThrow(/Links to other apps/)
+    expect(pendingAppLink.get()).toBeNull()
+    expect(opened).not.toHaveBeenCalled()
   })
 })

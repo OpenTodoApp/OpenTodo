@@ -1,10 +1,11 @@
 // The docked task (OpenSpec change ux-overhaul, web-app "Task panel layout"): the
 // task beside a list in the shell's panel slot, on a page that keeps a split (the
-// Inbox, task-full-page D3). Everywhere else a task opens as its page (TaskPageView);
+// Inbox, task-full-page D3), or in a centred dialog over the page (task-dialog). Everywhere
+// else a task opens as its page (TaskPageView);
 // both read the same model (useTaskDetail) and the same parts.
 import { FeatureScopeProvider } from '../../lib/features'
 import { useWorkspaceIdOfTask } from '../../lib/allWorkspaces'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, Suspense } from 'react'
 import { roleOf } from '../../lib/sharing'
 import type { Label, Project, Task } from '../../lib/types'
 import { focusInto, IconButton, overlayDepth, playExit, useMediaQuery } from '../../ui'
@@ -20,6 +21,7 @@ import { TaskTimeline } from './TaskTimeline'
 import { Facets } from './Facets'
 import { FieldsGroup } from './FieldsGroup'
 import { BillingSlot } from './BillingSlot'
+import { CompletionHistory } from './CompletionHistory'
 import { Subtasks } from './Subtasks'
 import { TaskActionsMenu } from './TaskActionsMenu'
 import { startFocusOn } from '../focus/startFocus'
@@ -27,9 +29,12 @@ import { act } from '../actionError'
 import { ReadOnlyNote, TaskHead, TaskRelations } from './TaskHead'
 import { useFollowing, useOccurrenceView } from './occurrenceView'
 import { TaskNotes } from './TaskNotes'
-import { TaskPageDialog } from './TaskPageDialog'
+import { lazy } from '../../lib/lazy'
 import { TaskPath } from './TaskPath'
 import { useTaskDetail } from './useTaskDetail'
+
+// Publishing a task page is rare: its dialog is not on the first load.
+const TaskPageDialog = lazy(() => import('./TaskPageDialog').then((m) => ({ default: m.TaskPageDialog })))
 
 export { AddSubtask } from './Subtasks'
 // The habit's page and a day's note show a task note too (habit-notes): from here, so it stays in this chunk.
@@ -54,6 +59,8 @@ export interface TaskDetailProps {
   onOpen?: (id: string) => void
   /** Complete / reopen through the list so the "complete parent too" prompt can follow. */
   onToggleComplete?: (task: Task) => void
+  /** `dialog`: inside the centred dialog's frame (task-dialog), which owns the motion, focus and the page's inertness. */
+  variant?: 'panel' | 'dialog'
 }
 
 /** The panel; in All workspaces, under its task's own workspace's feature switches (all-workspaces D5). */
@@ -61,7 +68,8 @@ export function TaskDetail(props: TaskDetailProps) {
   return <FeatureScopeProvider value={useWorkspaceIdOfTask(props.taskId)}><TaskDetailBody {...props} /></FeatureScopeProvider>
 }
 
-function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, onDismiss, onOpen, onToggleComplete, readOnly: viewer = false, entering = false }: TaskDetailProps) {
+function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, onDismiss, onOpen, onToggleComplete, readOnly: viewer = false, entering = false, variant = 'panel' }: TaskDetailProps) {
+  const docked = variant === 'panel'
   const panel = useRef<HTMLElement>(null)
   const m = useTaskDetail({ taskId, initial, readOnly: viewer, projects, labelMap, onClose, onOpen, onToggleComplete, scope: panel })
   // On This occurrence a series' values show without editing them: an edit there
@@ -74,12 +82,12 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
   // Closing the panel (not switching its task) slides it out on a copy (motion-v2 D5).
   useLayoutEffect(() => {
     const el = panel.current
-    return () => { if (panelTaskId() === null) playExit(el, { className: 'panel-exit' }) }
-  }, [])
+    return () => { if (docked && panelTaskId() === null) playExit(el, { className: 'panel-exit' }) }
+  }, [docked])
   // Below 48 rem the panel is as wide as the page, a sheet over the list (tablet-layouts): while
   // it is on screen the page behind it is inert (setPanelCovering), so focus moves into the
   // panel; closing it puts focus back where it was when the panel opened (panel.ts).
-  const covers = !useMediaQuery('(min-width: 48rem)')
+  const covers = !useMediaQuery('(min-width: 48rem)') && docked
   const shown = !!m.task
   useEffect(() => {
     const el = panel.current
@@ -98,9 +106,9 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
   const open = (id: string) => (onOpen ? onOpen(id) : navigate({ view: 'task', id }))
 
   return (
-    <aside ref={panel} data-detail-for={task.id} data-detail-variant="panel"
-      className={`fixed inset-y-0 inset-e-0 z-panel flex w-full flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 md:max-w-md min-[56.25rem]:relative min-[56.25rem]:z-auto min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none ${entering ? 'panel-enter' : ''}`}>
-      <PanelResizeHandle />
+    <aside ref={panel} data-detail-for={task.id} data-detail-variant={variant}
+      className={!docked ? 'flex min-h-0 w-full flex-1 flex-col bg-surface' : `fixed inset-y-0 inset-e-0 z-panel flex w-full flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 md:max-w-md min-[56.25rem]:relative min-[56.25rem]:z-auto min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none ${entering ? 'panel-enter' : ''}`}>
+      {docked && <PanelResizeHandle />}
       {/* Sticky header (ux-overhaul, web-app "Task panel layout"): the checkbox, the title, the menu, Close. */}
       <div data-panel-header className="border-b border-default pt-[max(0.5rem,var(--safe-top))]">
         {m.parents.length > 0 && (
@@ -143,13 +151,15 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           {/* Billable and the billing text, for people with Billing on (billable-tasks). */}
           <BillingSlot task={task} readOnly={locked} />
           <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} onToggle={m.toggle} onOpen={onOpen} />
+          {/* When a repeating task was done (completion-history). */}
+          <CompletionHistory task={task} />
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
           <TaskNotes task={task} readOnly={locked} />
         </div>
         <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
       </div>
       <div ref={setFooter} data-panel-footer className="shrink-0 border-t border-default bg-surface px-4 py-3 empty:hidden" />
-      {m.pageDialog && <TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} />}
+      {m.pageDialog && <Suspense fallback={null}><TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} /></Suspense>}
     </aside>
   )
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/calfeed"
 	"github.com/OpenTodoApp/opentodo/internal/calsync"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // calendarEventEditor serves list_calendar_events and update_calendar_event
@@ -22,7 +23,7 @@ func (e calendarEventEditor) Events(ctx context.Context, c agenttools.Caller, fr
 	if !feeds && !managed {
 		return out, nil
 	}
-	rows, err := e.s.calWorker.Store.EventsOf(ctx, c.UserID, from, to, feeds, managed)
+	rows, err := e.s.calWorker.Store.EventsOf(ctx, calfeed.Reader{UserID: c.UserID, Workspaces: opsync.ReachWorkspaces(ctx)}, from, to, feeds, managed)
 	if err != nil {
 		return nil, err
 	}

@@ -15,11 +15,16 @@
     <string name="setup_no_network">Keine Verbindung. Der erste Start braucht das Netz; dieser Bildschirm versucht es erneut, sobald es zurück ist.</string>
     <string name="setup_not_opentodo">Diese Adresse antwortet nicht wie ein OpenTodo-Server. Prüfe die Adresse.</string>
     <string name="setup_untrusted">Dieses Telefon vertraut dem Zertifikat des Servers nicht. Frag die Person, die den Server betreibt, oder installiere ihre Zertifizierungsstelle in den Android-Einstellungen.</string>
+    <string name="setup_client_cert">Dieser Server verlangt ein Client-Zertifikat. Wähle das auf diesem Telefon installierte aus oder installiere es zuerst in den Android-Einstellungen unter Verschlüsselung und Anmeldedaten.</string>
+    <string name="setup_client_cert_refused">Der Server hat dieses Zertifikat nicht angenommen. Wähle ein anderes.</string>
+    <string name="client_cert_choose">Zertifikat wählen</string>
+    <string name="client_cert_forget">Zertifikat vergessen</string>
     <string name="retry">Erneut versuchen</string>
     <string name="change_server">Server wechseln</string>
     <string name="change_server_confirm">Das entfernt die Daten des aktuellen Servers von diesem Telefon: die Offline-Kopie, geplante Erinnerungen, Widget-Daten und das Entsperren per Fingerabdruck. Noch nicht synchronisierte Änderungen gehen verloren.</string>
     <string name="error_offline">Der Server ist nicht erreichbar, und OpenTodo wurde auf diesem Telefon noch nie geöffnet.</string>
     <string name="error_untrusted">Dieses Telefon vertraut dem Zertifikat des Servers nicht.</string>
+    <string name="error_client_cert">Der Server verlangt ein Client-Zertifikat, und keines wurde gewählt. Versuche es erneut, um eines zu wählen.</string>
     <string name="channel_reminders">Erinnerungen</string>
     <string name="channel_urgent">Dringende Erinnerungen</string>
     <string name="reminder_generic">Erinnerung</string>
@@ -104,6 +109,8 @@
     <string name="focus_done">Sitzung beendet</string>
     <string name="focus_break_over">Pause vorbei</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Eingang</string>
+    <string name="frame_upcoming">Demnächst</string>
     <string name="frame_search">Suchen</string>
     <string name="frame_add_task">Aufgabe hinzufügen</string>
     <string name="frame_tabs">Hauptziele</string>

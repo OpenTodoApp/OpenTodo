@@ -114,6 +114,13 @@ export interface TaskFields {
   start?: string | null
   evening?: boolean
   /**
+   * The wall time a dated start begins at (OpenSpec change start-time,
+   * design D1): null (the whole start day) or a floating "HH:MM". Read
+   * only while start is a date; clients clear it in the batch that makes
+   * start null or someday. Not content; additive.
+   */
+  start_time?: string | null
+  /**
    * Draw the task as a span from its start date to its do-on date
    * (OpenSpec change multi-day-tasks, design D1). Only drawing changes:
    * start keeps deferring and due stays the do-on date, and a flag
@@ -256,11 +263,21 @@ export interface TaskFields {
   habit_step?: number
   habit_unit?: string
   /**
+   * habit-ask-amount D1: the check button asks how much instead of
+   * adding the step, where a field can open. Not content; additive.
+   */
+  habit_ask?: boolean
+  /**
    * An occurrence record logged as the habit's tiny version (habits-home
    * D5): set in the completion batch, never copied from the series; a
    * full completion writes false. Not content; additive.
    */
   tiny?: boolean
+  /**
+   * recurring-checklists D1: a repeating task whose completed subtasks
+   * reopen when it moves to its next occurrence. Not content; additive.
+   */
+  reopen_subtasks?: boolean
   /**
    * Account id of whoever completed the task, or null (OpenSpec change
    * completed-date-filters, design D5); additive. Written beside
@@ -368,6 +385,12 @@ export interface FieldDefFields {
   workspace_id?: string | null
   type?: string
   options?: string
+  /**
+   * field-defaults D1: the value a task created where the field applies
+   * starts with, as JSON ("" none); the device that creates the task
+   * writes it. Content; additive.
+   */
+  default_value?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -593,6 +616,14 @@ export interface ReminderFields {
    * where they can; everywhere else it fires as an ordinary reminder. Not content.
    */
   urgent?: boolean
+  /**
+   * A repeating reminder (OpenSpec change repeating-reminders, design D1):
+   * null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+   * fire_at has passed, a time reminder fires again every that many
+   * minutes while its task is open; the firings are derived, never
+   * written (internal/push interval.go). Not content.
+   */
+  repeat_minutes?: number | null
 }
 
 /**
@@ -1439,6 +1470,7 @@ export interface GoalFields {
   target_date?: string | null
   parent_id?: string | null
   counts_towards_parent?: boolean
+  weight?: number
   pinned_to_today?: boolean
   color?: string
   icon?: string | null
@@ -1580,13 +1612,13 @@ export const OP_DEFAULTS = {
     name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
-    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', tiny: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
+    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
     name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null,
   } satisfies Omit<Section, 'id' | '_clock'>,
   field: {
-    name: '', project_id: '', workspace_id: null, type: 'text', options: '', position: 0, created_at: 0, deleted_at: null,
+    name: '', project_id: '', workspace_id: null, type: 'text', options: '', default_value: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<FieldDef, 'id' | '_clock'>,
   form: {
     project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, position: 0, created_at: 0, deleted_at: null,
@@ -1601,7 +1633,7 @@ export const OP_DEFAULTS = {
     name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],
   } satisfies Omit<View, 'id' | '_clock'>,
   reminder: {
-    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false,
+    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false, repeat_minutes: null,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
     task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', note_id: null, anchor: null, resolved_at: null, reactions: {},
@@ -1640,7 +1672,7 @@ export const OP_DEFAULTS = {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Objective, 'id' | '_clock'>,
   goal: {
-    title: '', start_date: null, target_date: null, parent_id: null, counts_towards_parent: false, pinned_to_today: false, color: '', icon: null, metric_kind: '', metric_start: null, metric_target: null, metric_unit: '', metric_direction: '', metric_window_weeks: 0, done_at: 0, position: 0, created_at: 0, deleted_at: null,
+    title: '', start_date: null, target_date: null, parent_id: null, counts_towards_parent: false, weight: 1, pinned_to_today: false, color: '', icon: null, metric_kind: '', metric_start: null, metric_target: null, metric_unit: '', metric_direction: '', metric_window_weeks: 0, done_at: 0, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Goal, 'id' | '_clock'>,
   goal_link: {
     goal_id: '', target_kind: '', target_id: '', weight: 1, position: 0, created_at: 0, deleted_at: null,
@@ -1664,7 +1696,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   project: ['name', 'description', 'notes_doc'],
   task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
   section: ['name'],
-  field: ['name', 'options'],
+  field: ['name', 'options', 'default_value'],
   form: ['name', 'fields', 'confirmation'],
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],

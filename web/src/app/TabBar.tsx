@@ -9,7 +9,7 @@
 import { Icon, type IconName } from '../ui'
 import { forwardRef, useEffect, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { tabBarDestinations } from '../lib/appearance'
-import { t, msg, translatedList } from '../lib/i18n'
+import { t } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
 import { playHaptic } from '../lib/haptics'
 import { useOpenTasks } from '../lib/liveTasks'
@@ -53,12 +53,17 @@ function useTabBarRoom(bar: { current: HTMLElement | null }): void {
   }, [bar])
 }
 
-const TABS: { id: string; label: string; icon: IconName; route?: Route }[] = translatedList<{ id: string; label: string; icon: IconName; route?: Route }, 'label'>([
-  { id: 'inbox', label: msg('Inbox'), icon: 'inbox', route: { view: 'inbox' } },
-  { id: 'today', label: msg('Today'), icon: 'sun', route: { view: 'today' } },
-  { id: 'upcoming', label: msg('Upcoming'), icon: 'calendar-days', route: { view: 'upcoming' } },
-  { id: 'search', label: msg('Search'), icon: 'search' },
-], 'label')
+/**
+ * The tabs. Inbox and Upcoming take the `tab` context (GitHub issue #2267): a language whose
+ * full name is too long for a phone's tab gives the bar the short word its phone apps use
+ * there (French "Réception", Spanish "Entrada"), and keeps the full name everywhere else.
+ */
+const TABS: { id: string; label: () => string; icon: IconName; route?: Route }[] = [
+  { id: 'inbox', label: () => t('Inbox', { context: 'tab' }), icon: 'inbox', route: { view: 'inbox' } },
+  { id: 'today', label: () => t('Today'), icon: 'sun', route: { view: 'today' } },
+  { id: 'upcoming', label: () => t('Upcoming', { context: 'tab' }), icon: 'calendar-days', route: { view: 'upcoming' } },
+  { id: 'search', label: () => t('Search'), icon: 'search' },
+]
 const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
 
 /** How long a press on a tab is held before it does the tab's hold (phone-delight D7). */
@@ -140,7 +145,7 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
               {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
-            <span data-tab-label className={TAB_LABEL}>{item.label}</span>
+            <span data-tab-label className={TAB_LABEL}>{item.label()}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )

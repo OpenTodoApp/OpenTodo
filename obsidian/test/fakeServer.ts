@@ -67,7 +67,7 @@ export class FakeServer {
     if (this.offline) throw new Error('net::ERR_INTERNET_DISCONNECTED')
     const u = new URL(req.url)
     const method = req.method ?? 'GET'
-    if (u.pathname === '/healthz') return json(200, { status: 'ok', version: this.version })
+    if (u.pathname === '/healthz') return json(200, { status: 'ok', version: req.headers?.Authorization === `Bearer ${this.token}` ? this.version : '' })
     if (req.headers?.Authorization !== `Bearer ${this.token}`) return json(401, { error: { code: 'unauthorized', message: 'not signed in' } })
     const route = `${method} ${u.pathname}`
     if (route === 'GET /api/v1/me') {

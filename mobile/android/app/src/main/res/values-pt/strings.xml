@@ -15,11 +15,16 @@
     <string name="setup_no_network">Sem ligação. O primeiro arranque precisa da rede; este ecrã tenta de novo quando ela voltar.</string>
     <string name="setup_not_opentodo">Este endereço não responde como um servidor OpenTodo. Verifique o endereço.</string>
     <string name="setup_untrusted">Este telemóvel não confia no certificado do servidor. Pergunte a quem gere o servidor ou instale a respetiva autoridade de certificação nas definições do Android.</string>
+    <string name="setup_client_cert">Este servidor pede um certificado de cliente. Escolha o que está instalado neste telefone, ou instale-o primeiro nas definições do Android, em Encriptação e credenciais.</string>
+    <string name="setup_client_cert_refused">O servidor não aceitou esse certificado. Escolha outro.</string>
+    <string name="client_cert_choose">Escolher certificado</string>
+    <string name="client_cert_forget">Esquecer certificado</string>
     <string name="retry">Tentar novamente</string>
     <string name="change_server">Mudar de servidor</string>
     <string name="change_server_confirm">Isto remove deste telemóvel os dados do servidor atual: a cópia offline, os lembretes agendados, os dados dos widgets e o desbloqueio por impressão digital. As alterações ainda não sincronizadas perdem-se.</string>
     <string name="error_offline">Não é possível contactar o servidor e o OpenTodo nunca foi aberto neste telemóvel.</string>
     <string name="error_untrusted">Este telemóvel não confia no certificado do servidor.</string>
+    <string name="error_client_cert">O servidor pede um certificado de cliente e nenhum foi escolhido. Tente novamente para escolher um.</string>
     <string name="channel_reminders">Lembretes</string>
     <string name="channel_urgent">Lembretes urgentes</string>
     <string name="reminder_generic">Lembrete</string>
@@ -104,6 +109,8 @@
     <string name="focus_done">Sessão terminada</string>
     <string name="focus_break_over">Pausa terminada</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Entrada</string>
+    <string name="frame_upcoming">Em breve</string>
     <string name="frame_search">Buscar</string>
     <string name="frame_add_task">Adicionar tarefa</string>
     <string name="frame_tabs">Destinos principais</string>

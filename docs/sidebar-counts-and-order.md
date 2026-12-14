@@ -24,7 +24,7 @@ With a mouse, pointing at a row puts its **⋯** menu button where the number wa
 
 On a touch screen a row shows no **⋯** button, so its name has the room: press and hold a project, label, view or favourite to open its menu. With a keyboard, <kbd>Tab</kbd> from the row reaches the button, and a screen reader finds it after the row. The footer there shows your name whole or your picture alone, and the sync state as its dot, with words such as **Offline** only where they fit.
 
-A folded project counts its sub-projects too; unfolded, each shows its own. A project counts its open tasks except deferred and Someday ones, a label the open tasks that carry it, and a view its open matches. The numbers are counted on your device from what it holds, so they are right offline and follow every sync.
+A folded project counts its sub-projects too; unfolded, each shows its own. A project counts its open tasks except deferred and Someday ones, a label the open tasks that carry it, and a view its open matches. The Inbox and a project count a task with its subtasks once, as their lists show the subtasks under it: one task with six open subtasks counts as 1. A subtask counts on its own where it has its own row: in the Inbox when its parent is done, in Today, labels and views always. The numbers are counted on your device from what it holds, so they are right offline and follow every sync.
 
 ## Order the main destinations
 

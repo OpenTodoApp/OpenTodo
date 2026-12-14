@@ -1,4 +1,4 @@
-import { Button, ErrorText, Icon } from '../ui'
+import { Button, Checkbox, ErrorText, Icon } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { Tooltip } from '../ui'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -6,7 +6,7 @@ import { lazy } from '../lib/lazy'
 import { useSeriesRecords } from '../lib/localData'
 import { formatShort, logicalToday, weekday } from '../lib/dates'
 import { habitRule } from '../lib/habits'
-import { detachOccurrence } from '../lib/ops'
+import { detachOccurrence, updateTask } from '../lib/ops'
 import { skipOccurrence, recurrenceUndoable } from '../lib/undoActions'
 import { firstOccurrence, parseRule, previewOccurrences, RULE_SUGGESTIONS } from '../lib/recurrence'
 import { loadQuickAddSettings, resolveDayMonthOrder, resolveLanguages } from '../lib/nlp'
@@ -137,7 +137,7 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
       {error && <ErrorText>{t('Not a rule I understand: {error}. The previous rule is kept.', { error })}</ErrorText>}
       {preview.length > 0 && (
         <p className="text-meta text-muted" data-recurrence-preview>
-          {t('Next: {join}', { join: preview.map((d) => `${weekday(d).slice(0, 3)} ${formatShort(d)}`).join(' · ') })}
+          {t('Next: {join}', { join: preview.map((d) => `${weekday(d, 'short')} ${formatShort(d)}`).join(' · ') })}
         </p>
       )}
       {parsed?.ok && preview.length === 0 && <p className="text-meta text-muted">{t('No further occurrences: the next completion ends the series.')}</p>}
@@ -157,6 +157,11 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
           <div><dt className="inline text-muted">{t('⤼ Skip')}</dt>{' · '}<dd className="inline">{skipDoes()}</dd></div>
           <div><dt className="inline text-muted">{t('This occurrence only')}</dt>{' · '}<dd className="inline">{detachDoes()}</dd></div>
         </dl>
+      )}
+      {/* A recurring checklist (recurring-checklists D1); a habit has its own record of each day. */}
+      {recurring && !task.habit && (
+        <Checkbox label={t('Reopen subtasks when it repeats')} checked={!!task.reopen_subtasks} className="pt-1"
+          onChange={(e) => act(updateTask(task.id, { reopen_subtasks: e.target.checked }))} data-reopen-subtasks />
       )}
       {notice && <p className="text-meta text-muted" role="status">{notice}</p>}
       {habitOffered && <Suspense fallback={null}><HabitSection task={task} related={related} today={today} /></Suspense>}

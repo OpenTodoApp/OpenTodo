@@ -35,6 +35,14 @@ const DOWNLOADS = 6
 
 class Interrupted extends Error {}
 
+/**
+ * An answer that says the server couldn't be reached rather than what it
+ * serves: a gateway or tunnel error while the server restarts (Cloudflare's
+ * 502 and 530), a timeout or rate limit. Treated like a network failure, so
+ * nothing is recorded and the next check retries (GitHub issue 2836).
+ */
+const unreachable = (status: number): boolean => status >= 500 || status === 408 || status === 429
+
 /** The cache key of a listed file. */
 export function cacheKey(path: string): string {
   return '/' + path
@@ -80,6 +88,7 @@ async function download(env: InstallEnv, path: string): Promise<{ body: ArrayBuf
   } catch {
     throw new Interrupted(path)
   }
+  if (unreachable(res.status)) throw new Interrupted(path)
   if (!res.ok) return null
   try {
     return { body: await res.arrayBuffer(), type: typeFor(path) ?? res.headers.get('Content-Type') }
@@ -208,6 +217,7 @@ export async function checkForUpdate(env: InstallEnv): Promise<CheckOutcome> {
   } catch {
     throw new Interrupted(MANIFEST_PATH)
   }
+  if (unreachable(res.status)) throw new Interrupted(MANIFEST_PATH)
   const text = res.ok ? await res.text() : ''
   const list = res.ok ? parseList(text) : null
   const record = await env.load()
@@ -237,7 +247,14 @@ export async function checkForUpdate(env: InstallEnv): Promise<CheckOutcome> {
     return record.refuse ? { kind: 'refused', check, announce } : { kind: 'unchanged' }
   }
   const payloadHash = await sha256Hex(list.payload)
-  if (record?.current?.payloadHash === payloadHash) return { kind: 'unchanged' }
+  if (record?.current?.payloadHash === payloadHash) {
+    // The installed list reads again: a "couldn't be read" recorded meanwhile is
+    // no longer true, and with nothing new to install it would otherwise stay.
+    if (record.lastCheck?.cause === 'no-list' && record.verified?.payloadHash === payloadHash) {
+      await recordCheck({ at: now, version: list.manifest.version, passed: true, refused: false }, null)
+    }
+    return { kind: 'unchanged' }
+  }
   // Refusals are remembered by the whole list, signatures included.
   const listHash = await sha256Hex(new TextEncoder().encode(text))
 

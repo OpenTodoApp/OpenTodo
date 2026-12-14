@@ -15,11 +15,16 @@
     <string name="setup_no_network">Bağlantı yok. İlk başlangıç ağ gerektirir; bağlantı geri geldiğinde bu ekran yeniden dener.</string>
     <string name="setup_not_opentodo">Bu adres bir OpenTodo sunucusu gibi yanıt vermiyor. Adresi kontrol edin.</string>
     <string name="setup_untrusted">Bu telefon sunucunun sertifikasına güvenmiyor. Sunucuyu yöneten kişiye danışın veya sertifika yetkilisini Android ayarlarından yükleyin.</string>
+    <string name="setup_client_cert">Bu sunucu bir istemci sertifikası istiyor. Bu telefonda yüklü olanı seçin ya da önce Android ayarlarında Şifreleme ve kimlik bilgileri altında yükleyin.</string>
+    <string name="setup_client_cert_refused">Sunucu bu sertifikayı kabul etmedi. Başka bir tane seçin.</string>
+    <string name="client_cert_choose">Sertifika seç</string>
+    <string name="client_cert_forget">Sertifikayı unut</string>
     <string name="retry">Tekrar dene</string>
     <string name="change_server">Sunucuyu değiştir</string>
     <string name="change_server_confirm">Bu işlem mevcut sunucunun verilerini bu telefondan kaldırır: çevrimdışı kopya, zamanlanmış hatırlatıcılar, widget verileri ve parmak izi kilidi. Henüz eşitlenmemiş değişiklikler kaybolur.</string>
     <string name="error_offline">Sunucuya ulaşılamıyor ve OpenTodo bu telefonda daha önce açılmamış.</string>
     <string name="error_untrusted">Bu telefon sunucunun sertifikasına güvenmiyor.</string>
+    <string name="error_client_cert">Sunucu bir istemci sertifikası istiyor ve hiçbiri seçilmedi. Birini seçmek için yeniden deneyin.</string>
     <string name="channel_reminders">Hatırlatıcılar</string>
     <string name="channel_urgent">Acil hatırlatıcılar</string>
     <string name="reminder_generic">Hatırlatıcı</string>
@@ -104,6 +109,8 @@
     <string name="focus_done">Oturum bitti</string>
     <string name="focus_break_over">Mola bitti</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Gelenler</string>
+    <string name="frame_upcoming">Yaklaşan</string>
     <string name="frame_search">Ara</string>
     <string name="frame_add_task">Görev ekle</string>
     <string name="frame_tabs">Birincil hedefler</string>

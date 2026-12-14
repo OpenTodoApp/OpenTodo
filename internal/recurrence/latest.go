@@ -54,6 +54,8 @@ func (r Rule) Latest(due, target string) (string, bool) {
 		look = 7*r.interval + 7
 	case r.kind == kWeekday || r.kind == kWeekdays:
 		look = 8
+	case r.monthPhased():
+		look = 31*r.interval + 31
 	case r.kind == kNthWeekday && r.month > 0:
 		look = 370
 	}
@@ -61,6 +63,9 @@ func (r Rule) Latest(due, target string) (string, bool) {
 	next := func(x int) int {
 		if phased {
 			return r.inPhaseAfter(d, x)
+		}
+		if r.monthPhased() {
+			return r.monthInPhaseAfter(d, x)
 		}
 		return r.firstAfter(x)
 	}

@@ -114,6 +114,14 @@ describe('while reporting (refusal off)', () => {
     }
   })
 
+  it("leaves a login wall's callback to the network, never the app (Cloudflare Access, oauth2-proxy)", async () => {
+    for (const p of ['/cdn-cgi/access/authorized?nonce=n&state=s', '/oauth2/callback?code=c']) {
+      network.mockClear()
+      expect(await navigate(p)!.then((r) => r.text()), p).toBe('from the server')
+      expect(fromServer(), p).toBe(true)
+    }
+  })
+
   it('passes a server document through unchanged, and the answer to a form post too', async () => {
     const r = await navigate('/api/v1/attachments/1')!
     expect(r.headers.get('Content-Security-Policy')).toBe(SERVER_CSP)

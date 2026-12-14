@@ -2,6 +2,8 @@ package httpapi
 
 import (
 	"context"
+	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -118,8 +120,15 @@ func TestAuthEventsRecorded(t *testing.T) {
 func TestLoginRateLimitRecordsOneEvent(t *testing.T) {
 	e := ownerEnv(t)
 	c := newClientAt(e, "198.51.100.77")
+	var last *http.Response
 	for range 25 {
-		c.do("POST", "/api/v1/auth/login", map[string]string{"email": "owner@example.com", "password": "nope nope nope"})
+		last, _ = c.do("POST", "/api/v1/auth/login", map[string]string{"email": "owner@example.com", "password": "nope nope nope"})
+	}
+	if last.StatusCode != 429 {
+		t.Fatalf("status = %d, want 429", last.StatusCode)
+	}
+	if ra, _ := strconv.Atoi(last.Header.Get("Retry-After")); ra < 1 || ra > 60 {
+		t.Fatalf("Retry-After = %q, want 1..60 seconds", last.Header.Get("Retry-After"))
 	}
 	var limited, wrong int
 	for _, ev := range e.events(audit.LoginFailedName) {

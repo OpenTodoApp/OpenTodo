@@ -91,6 +91,44 @@ describe('a tap on a link in the notes', () => {
   })
 })
 
+describe('a click on a link in the notes (#2956)', () => {
+  const press = (a: Element) => {
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 })
+    a.dispatchEvent(down)
+    a.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, button: 0 }))
+    a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))
+    return down
+  }
+
+  it('opens the link while the notes are not being written in, without the caret', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { container, unmount } = await taskWithNotes('See [the ferry](https://example.com/ferry)')
+    await waitFor(() => !!editorLink(container, 'a[href]'), 'the link')
+    const down = press(editorLink(container, 'a[href]')!)
+    await flush()
+    expect(down.defaultPrevented).toBe(true)
+    expect(opened).toHaveBeenCalledWith('https://example.com/ferry', '_blank', 'noopener,noreferrer')
+    expect(document.activeElement?.closest('.notes-editor')).toBeNull()
+    await unmount()
+  })
+
+  it('places the caret once the notes are being written in', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { container, unmount } = await taskWithNotes('See [the ferry](https://example.com/ferry)')
+    await waitFor(() => !!editorLink(container, 'a[href]'), 'the link')
+    // The test DOM's Selection has no modify(), which ProseMirror calls on a press in a focused editor.
+    const sel = Object.getPrototypeOf(document.getSelection()) as { modify?: () => void }
+    sel.modify ??= () => {}
+    container.querySelector<HTMLElement>('.notes-editor[contenteditable]')!.focus()
+    await flush()
+    press(editorLink(container, 'a[href]')!)
+    await flush()
+    expect(opened).not.toHaveBeenCalled()
+    expect(document.activeElement?.closest('.notes-editor')).not.toBeNull()
+    await unmount()
+  })
+})
+
 describe('linkTaps', () => {
   const link = () => { const a = document.createElement('a'); a.href = 'https://example.com'; a.append(document.createElement('span')); document.body.append(a); return a }
   const ev = (target: Element, touches: Point[], changed: Point[], timeStamp: number) =>

@@ -15,11 +15,16 @@
     <string name="setup_no_network">没有连接。首次启动需要网络；网络恢复后这个画面会再试一次。</string>
     <string name="setup_not_opentodo">这个地址的响应不像 OpenTodo 服务器。请检查地址。</string>
     <string name="setup_untrusted">这台手机不信任服务器的证书。请询问运行服务器的人，或在 Android 设置中安装他们的证书颁发机构。</string>
+    <string name="setup_client_cert">此服务器要求客户端证书。请选择此手机上已安装的证书，或先在 Android 设置的“加密与凭据”中安装。</string>
+    <string name="setup_client_cert_refused">服务器未接受该证书。请选择其他证书。</string>
+    <string name="client_cert_choose">选择证书</string>
+    <string name="client_cert_forget">忘记证书</string>
     <string name="retry">重试</string>
     <string name="change_server">更换服务器</string>
     <string name="change_server_confirm">这会从这台手机移除当前服务器的数据：离线副本、已安排的提醒、小组件数据和指纹解锁。尚未同步的更改会丢失。</string>
     <string name="error_offline">无法连接到服务器，而且这台手机上还没有打开过 OpenTodo。</string>
     <string name="error_untrusted">这台手机不信任服务器的证书。</string>
+    <string name="error_client_cert">服务器要求客户端证书，但未选择任何证书。请重试以选择证书。</string>
     <string name="channel_reminders">提醒</string>
     <string name="channel_urgent">紧急提醒</string>
     <string name="reminder_generic">提醒</string>
@@ -104,6 +109,8 @@
     <string name="focus_done">专注时段已完成</string>
     <string name="focus_break_over">休息结束</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">收件箱</string>
+    <string name="frame_upcoming">即将到来</string>
     <string name="frame_search">搜索</string>
     <string name="frame_add_task">添加任务</string>
     <string name="frame_tabs">主要目标位置</string>

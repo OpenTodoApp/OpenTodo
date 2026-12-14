@@ -44,7 +44,7 @@ Two pages, **Theme and density** and **Layout**, which holds the sidebar and how
 - **Show full task titles**: long titles wrap instead of ending with **…**.
 - **Haptic feedback**: a tick on completion, drags, switches and failures. On by default where supported.
 - **Task completion sound**: one short cue per completion action, off by default. Phone apps respect Silent mode.
-- **Open tasks** (Task details): **As a page** (the default) or **In a side panel** beside every list, from 1024 px wide. See [The task page](task-panel.md#open-tasks-beside-the-list).
+- **Open tasks** (Task details): **As a page** (the default), **In a side panel** beside every list, or **In a dialog** over the page, both from 1024 px wide. See [The task page](task-panel.md#open-tasks-beside-the-list).
 - **Layout**, the sidebar: numbers on every list or only on Inbox and Today, the order of the main destinations, and which **More** destinations sit next to them. See [Sidebar counts and order](sidebar-counts-and-order.md).
 
 Mode, theme and accent apply at once and never change other people's app. Priority colours (P1 to P4), warnings and errors, and the colours of your projects, labels and views keep their meaning in every theme. Every theme meets the same contrast rules in light and dark.

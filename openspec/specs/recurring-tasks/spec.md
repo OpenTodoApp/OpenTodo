@@ -21,7 +21,7 @@ A task SHALL have an optional `recurrence` rule stored as a human-readable strin
 - **THEN** every device shows the rule with the greater timestamp and computes the same next occurrence from it
 
 ### Requirement: Rule grammar
-The grammar SHALL be case-insensitive English of the form `every <pattern> [after completion] [until YYYY-MM-DD | for N times]` and SHALL be documented. Patterns SHALL include `day`, `N days`, `week`, `N weeks`, `N weeks on` one or more weekday names (`every 2 weeks on saturday`), `weekday`, `month`, `N months`, `year`, one or more weekday names, a day of month (`15th`), `last day`, an ordinal weekday of the month (`1st weekday` to `4th weekday`, or `last weekday`: that Monday-to-Friday day of each month, counting only Monday to Friday), an ordinal weekday (`2nd tuesday`, `last friday`), and an ordinal weekday of a month (`last sunday of march`, `4th thursday in november`: that weekday once a year in that month, `of` or `in`, full month names or their first three letters, stored with `of` and the full name). Ordinals SHALL be written as words (`first` to `fourth`, `last`) or with a suffix (`1st` to `4th`). Parsing SHALL produce one canonical lowercase form that is what gets stored, with ordinals in suffix form (`every first weekday` is stored as `every 1st weekday`, `every week on tue` as `every tuesday`). `N weeks on` weekdays SHALL be a calendar pattern, never completion-relative. A rule is a string field, so it works offline and converges by the field's last-writer-wins like any other.
+The grammar SHALL be case-insensitive English of the form `every <pattern> [after completion] [until YYYY-MM-DD | for N times]` and SHALL be documented. Patterns SHALL include `day`, `N days`, `week`, `N weeks`, `N weeks on` one or more weekday names (`every 2 weeks on saturday`), `weekday`, `month`, `N months`, `year`, one or more weekday names, a day of month (`15th`) or several (`1st, 15th`, `10th and 25th`: each of those days every month, separated like weekday names, stored in ascending order without repeats, each clamped to the month's last day like a single day, a date two of them fall on counting once), `last day`, an ordinal weekday of the month (`1st weekday` to `4th weekday`, or `last weekday`: that Monday-to-Friday day of each month, counting only Monday to Friday), an ordinal weekday (`2nd tuesday`, `last friday`), and an ordinal weekday of a month (`last sunday of march`, `4th thursday in november`: that weekday once a year in that month, `of` or `in`, full month names or their first three letters, stored with `of` and the full name). Ordinals SHALL be written as words (`first` to `fourth`, `last`) or with a suffix (`1st` to `4th`). Parsing SHALL produce one canonical lowercase form that is what gets stored, with ordinals in suffix form (`every first weekday` is stored as `every 1st weekday`, `every week on tue` as `every tuesday`). `N weeks on` weekdays SHALL be a calendar pattern, never completion-relative. A rule is a string field, so it works offline and converges by the field's last-writer-wins like any other.
 
 #### Scenario: Canonical storage
 - **WHEN** the user types `Every  2nd  Tuesday`
@@ -54,6 +54,22 @@ The grammar SHALL be case-insensitive English of the form `every <pattern> [afte
 #### Scenario: Shared with calendars and imports
 - **WHEN** a CalDAV client sends `FREQ=YEARLY;BYMONTH=11;BYDAY=4TH`, or a Todoist export has `every 4th Thursday of November`
 - **THEN** the task's rule is `every 4th thursday of november`, and the same rule is served back as that RRULE
+
+#### Scenario: Several days of the month
+- **WHEN** the user enters `every 10th and 1st` on a task due 2026-10-01 and completes it on time twice
+- **THEN** the stored rule is `every 1st, 10th`, and the task becomes due 2026-10-10 and then 2026-11-01
+
+#### Scenario: Several days in a short month
+- **WHEN** a task with `every 15th, 31st` is due 2027-02-15 and is completed on time
+- **THEN** it becomes due 2027-02-28, and after that 2027-03-15
+
+#### Scenario: Not a list of days
+- **WHEN** the user enters `every 1st, 3rd tuesday`, `every 1st, last day` or `every 1st, 10th after completion`
+- **THEN** the rule is rejected
+
+#### Scenario: Several days with calendars
+- **WHEN** a CalDAV client sends `FREQ=MONTHLY;BYMONTHDAY=1,15`
+- **THEN** the task's rule is `every 1st, 15th`, and it is served back as that RRULE, while `FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1,15` and `BYMONTHDAY=1,-1` stay as client data
 
 ### Requirement: Next occurrence for calendar rules
 For a rule without `after completion`, the next occurrence SHALL be the first date matching the pattern strictly after the current due date that is not an exception date of the series (see "Exceptions come from the records"). If that date is already in the past, the next occurrence SHALL instead be the first matching date after today that is not an exception date, so overdue recurring tasks catch up rather than pile up. Day-of-month patterns that do not exist in a month SHALL use that month's last day. For `every N weeks on` weekdays, a matching date SHALL be one of the weekdays in a week (Monday to Sunday) that is a multiple of N weeks from the week of the current due date, also while catching up, the same dates as an iCalendar `FREQ=WEEKLY;INTERVAL=N;BYDAY` rule with the due date as its start; a due date on another weekday SHALL count as an occurrence of its own. A task without a due date that gets such a rule SHALL be due on the nearest of its weekdays from today on. The due time, if any, SHALL be preserved. Every device and the server SHALL compute the same dates offline from the rule and the due date.
@@ -590,6 +606,10 @@ Wherever the web app shows a task's repeat rule as text (the Repeat segment of t
 - **WHEN** the device is offline and the user changes the interface language
 - **THEN** every rule reads in the new language, and nothing is written or uploaded
 
+#### Scenario: Several days of the month
+- **WHEN** the interface language is English and a task's rule is `every 1st, 10th`
+- **THEN** the rule reads "Every month on days 1 and 10"
+
 ### Requirement: The Repeat field reads the user's languages
 The task's Repeat field SHALL accept a rule written in the stored English grammar, in every interface language, and SHALL also accept a repeat phrase in the languages quick add reads on the device (the device's chosen quick-add languages, else the interface language and the browser's languages, English always), read with the same vocabulary and rules as quick add. Either way the canonical English rule SHALL be what is stored. A text SHALL be accepted only when all of it is one rule: a phrase with other words around it, a phrase with a start date, and a phrase the grammar cannot express SHALL be refused with the existing message and the previous rule kept. While a rule is typed in the user's language the preview of the next occurrences SHALL show as for an English rule. After a change the field SHALL show the stored rule, and the rule in words of the interface language SHALL show above the presets. Reading SHALL happen on the device, offline included, and the write SHALL be the ordinary rule edit, converging as it does.
 
@@ -627,3 +647,60 @@ The recurrence calculators SHALL give, for a calendar rule, the last occurrence 
 #### Scenario: Month end
 - **WHEN** a monthly rule's due date is January 31 and the date asked is March 30
 - **THEN** the latest occurrence is February 28
+
+### Requirement: A weekday of the month every N months
+The rule grammar SHALL also read `every N months on [the] <ordinal> weekday` and `every N months on [the] <ordinal> <weekday name>` (ordinals `1st` to `4th` or `last`, as words or with a suffix), stored as `every N months on the last weekday` or `every N months on the 2nd tuesday`; with N = 1, or as `every month on …`, it SHALL be stored as the monthly rule (`every last weekday`). The rule SHALL repeat on that day in every Nth month counted from the month of the current due date, also when catching up; a task without a due date SHALL get the nearest matching day. It SHALL be a calendar pattern, never completion-relative, and SHALL take `until` and `for N times`. CalDAV SHALL serve it as `FREQ=MONTHLY;INTERVAL=N` with its `BYDAY` (and `BYSETPOS` for the weekday of the month) and read that RRULE back as the rule. The rule is the existing string field, so it works offline and converges like any rule; a 1.0 device shows it as text.
+
+#### Scenario: Every 6 months on the last weekday
+- **WHEN** a task due Thursday 31 December 2026 has `every 6 months on the last weekday` and is completed on time
+- **THEN** it is next due Wednesday 30 June 2027, then Friday 31 December 2027
+
+#### Scenario: Due date before the rule's day
+- **WHEN** the rule is set on a task due 13 December 2026 and the task is completed that day
+- **THEN** it is next due 31 December 2026
+
+#### Scenario: Catching up keeps the months
+- **WHEN** a task with `every 6 months on the last weekday` due 30 June 2026 is completed on 10 February 2027
+- **THEN** it is next due 30 June 2027
+
+#### Scenario: Monthly spelled with an interval
+- **WHEN** the user enters `every month on the last weekday` or `every 1 month on the 2nd tuesday`
+- **THEN** the stored rule is `every last weekday` or `every 2nd tuesday`
+
+#### Scenario: Read in the interface language
+- **WHEN** the rule `every 6 months on the last weekday` is shown in German
+- **THEN** it reads "Alle 6 Monate am letzten Werktag"
+
+#### Scenario: Not after completion
+- **WHEN** the user enters `every 6 months on the last weekday after completion`
+- **THEN** the rule is refused as invalid and nothing is stored
+
+### Requirement: Completion history of a repeating task
+The panel and the page of a repeating task that is not a habit SHALL show, when any of its occurrences was completed, a read-only Completed section with their number and the day each was completed, newest first: the completion's own day after the user's day start, never the due date or the deadline. It SHALL list the five newest and offer Show all for the rest. Skipped occurrences and reopened ones SHALL not be listed. It SHALL read the occurrence records of the series' whole lineage on the device, so it works offline and shows a completion made on another device after sync.
+
+#### Scenario: Newest first
+- **WHEN** a weekly task was completed on 2 November, skipped on 9 November and completed on 16 November
+- **THEN** its panel shows Completed 2 with 16 November above 2 November
+
+#### Scenario: After completion
+- **WHEN** a task that repeats every 3 months after completion was completed on 4 September and on 10 December
+- **THEN** both days are listed
+
+#### Scenario: Long history
+- **WHEN** a task has been completed 12 times
+- **THEN** the five newest days are shown with Show all (12), which shows all twelve
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user completes the task
+- **THEN** the day appears at the top of the list at once
+
+### Requirement: Recurring checklists
+A task SHALL have the additive field `reopen_subtasks` (a boolean, false by default), converging by last-writer-wins and set offline by "Reopen subtasks when it repeats" under the rule in the detail panel of a repeating task that is not a habit, or by `create_tasks` and `update_tasks`. While it is true, every completion that moves the series to its next occurrence SHALL, in the same batch, reopen (write `completed_at` null on) each completed live descendant of the series that has no rule of its own: on the device, and on the server for the REST API, CalDAV, public links and pages, the assistant tools, rules and routines. Trashed subtasks SHALL stay in the Trash, and a subtask with its own rule SHALL follow it. One Undo SHALL take back the completion and the reopening together, and the reopening SHALL converge like any edit. A completion that ends the series SHALL reopen nothing.
+
+#### Scenario: A weekly checklist
+- **WHEN** "Weekly review" repeats every week, reopens its subtasks, and the user ticks "Empty the inbox" and "Plan the week" and then completes the review
+- **THEN** the review moves to next week and both subtasks are open again, while a trashed subtask stays in the Trash
+
+#### Scenario: Without the option
+- **WHEN** the same review does not reopen its subtasks and is completed
+- **THEN** the subtasks stay completed, as before

@@ -205,7 +205,7 @@ An image built from source without an explicit version SHALL report a version th
 
 #### Scenario: Coolify build with the source commit available
 - **WHEN** Coolify builds the Dockerfile with `SOURCE_COMMIT=0123456789abcdef` and no `VERSION`
-- **THEN** `opentodo version` and `/healthz` report `dev+0123456`
+- **THEN** `opentodo version`, and `/healthz` asked with an API token, report `dev+0123456`
 
 #### Scenario: Release build
 - **WHEN** the image is built with `VERSION=0.2.1`

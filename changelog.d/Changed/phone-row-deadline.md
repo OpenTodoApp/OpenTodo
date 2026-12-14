@@ -1,0 +1,1 @@
+- **Phone lists show deadlines.** A task row on a phone shows its deadline after its date, as the countdown or, with deadlines as dates, the date, in red once it has come or passed. Show on rows can hide it.

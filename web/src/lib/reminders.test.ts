@@ -39,7 +39,7 @@ describe('reminder entity', () => {
     expect(new Set(states).size).toBe(1)
     expect(JSON.parse(states[0])).toEqual({
       id: 'r1', task_id: 't1', kind: 'relative', offset_minutes: -60, fire_at: 1000,
-      delivered_at: null, dismissed_at: 50, created_at: 0, deleted_at: 99, radius_m: null, urgent: false,
+      delivered_at: null, dismissed_at: 50, created_at: 0, deleted_at: 99, radius_m: null, urgent: false, repeat_minutes: null,
     })
   })
 
@@ -116,6 +116,20 @@ describe('reminder helpers', () => {
     const at = new Date(2026, 9, 12, 9, 0).getTime()
     const id = await addReminder(t, { kind: 'absolute', fire_at: at })
     expect((await db.reminders.get(id))?.fire_at).toBe(at)
+  })
+
+  it('a repeat interval is written, changed without moving the firing, cleared, and refused out of range (repeating-reminders)', async () => {
+    const t = await createTask({ title: 'Call the bank' })
+    const at = new Date(2026, 9, 12, 9, 0).getTime()
+    const id = await addReminder(t, { kind: 'absolute', fire_at: at, repeat_minutes: 60 })
+    expect(await db.reminders.get(id)).toMatchObject({ fire_at: at, repeat_minutes: 60 })
+    await mutate('reminder', id, { delivered_at: at })
+    await updateReminder(id, { kind: 'absolute', fire_at: at, repeat_minutes: 15 })
+    expect(await db.reminders.get(id)).toMatchObject({ fire_at: at, repeat_minutes: 15, delivered_at: at })
+    await updateReminder(id, { kind: 'absolute', fire_at: at, repeat_minutes: null })
+    expect((await db.reminders.get(id))?.repeat_minutes).toBeNull()
+    await expect(addReminder(t, { kind: 'absolute', fire_at: at, repeat_minutes: 10 })).rejects.toThrow()
+    await expect(updateReminder(id, { kind: 'absolute', fire_at: at, repeat_minutes: 1441 })).rejects.toThrow()
   })
 
   it('relative reminder on an undated task has no firing time', async () => {

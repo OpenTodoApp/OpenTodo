@@ -54,7 +54,7 @@ func (f *editFix) add(member, data string) {
 // row is the cached event with uid, as the events route serves it.
 func (f *editFix) row(uid string) calfeed.EventRow {
 	f.t.Helper()
-	rows, err := f.w.Feeds.EventsOf(f.ctx, "alice", "2026-10-01", "2027-01-31", false, true)
+	rows, err := f.w.Feeds.EventsOf(f.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-01", "2027-01-31", false, true)
 	if err != nil {
 		f.t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func (f *editFix) row(uid string) calfeed.EventRow {
 }
 
 func (f *editFix) gone(uid string) bool {
-	rows, _ := f.w.Feeds.EventsOf(f.ctx, "alice", "2026-10-01", "2027-01-31", false, true)
+	rows, _ := f.w.Feeds.EventsOf(f.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-01", "2027-01-31", false, true)
 	for _, r := range rows {
 		if r.UID == uid {
 			return false

@@ -1800,7 +1800,8 @@ export const DEFS: Record<string, Node> = {
       "badge",
       "surfaces",
       "frame",
-      "root-back"
+      "root-back",
+      "app-lock"
     ],
     "x-since": 0
   },
@@ -2067,6 +2068,9 @@ export const DEFS: Record<string, Node> = {
       },
       "subtasks": {
         "$ref": "#/$defs/ShellWidgetSubtasks"
+      },
+      "projected": {
+        "const": true
       }
     },
     "required": [

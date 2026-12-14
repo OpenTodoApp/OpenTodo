@@ -20,26 +20,34 @@ import (
 // this no longer repeats (a yearly rule still reaches its next day).
 const repeatLookback = 400 * 24 * time.Hour
 
-// repeatQuery selects relative reminders that fired before (delivered or
-// dismissed for their stored firing, so dueQuery skips them) on a task that has a
-// repeat rule and is open in some scope. The task and the rule are read in Go.
+// repeatQuery selects the reminders that fired before (delivered or dismissed
+// for their stored firing, so dueQuery skips them) and may fire again: a
+// relative reminder stored within repeatLookback on a task that has a repeat
+// rule in some scope (missed-occurrence-reminders), or any reminder with an
+// interval (repeating-reminders). The task, the rule and the kind's guards are
+// read in Go.
 const repeatQuery = `
 SELECT f.scope_id, f.entity_id, CAST(f.value AS REAL), COALESCE(json_extract(tid.value, '$'), ''),
   COALESCE((SELECT CAST(x.value AS REAL) FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id AND x.field = 'offset_minutes' AND x.value <> 'null'), -1e18),
   COALESCE((SELECT CAST(x.value AS REAL) FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id AND x.field = 'delivered_at' AND x.value <> 'null'), 0),
-  COALESCE((SELECT CAST(x.value AS REAL) FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id AND x.field = 'dismissed_at' AND x.value <> 'null'), 0)
+  COALESCE((SELECT CAST(x.value AS REAL) FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id AND x.field = 'dismissed_at' AND x.value <> 'null'), 0),
+  COALESCE((SELECT json_extract(x.value, '$') FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id AND x.field = 'kind'), 'relative'),
+  COALESCE((SELECT CAST(x.value AS REAL) FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id AND x.field = 'repeat_minutes' AND x.value <> 'null'), 0)
 FROM scope_fields f
 JOIN scope_fields tid ON tid.scope_id = f.scope_id AND tid.entity = 'reminder' AND tid.entity_id = f.entity_id AND tid.field = 'task_id'
 WHERE f.entity = 'reminder' AND f.field = 'fire_at' AND f.scope_id LIKE 'user:%' AND f.value <> 'null'
-  AND CAST(f.value AS REAL) <= ? AND CAST(f.value AS REAL) >= ?
+  AND CAST(f.value AS REAL) <= ?
   AND NOT EXISTS (SELECT 1 FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id
       AND x.field = 'deleted_at' AND x.value <> 'null')
-  AND NOT EXISTS (SELECT 1 FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id
-      AND x.field = 'kind' AND x.value <> '"relative"')
   AND EXISTS (SELECT 1 FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id
       AND x.field IN ('delivered_at', 'dismissed_at') AND x.value <> 'null' AND CAST(x.value AS REAL) >= CAST(f.value AS REAL))
-  AND EXISTS (SELECT 1 FROM scope_fields r WHERE r.entity = 'task' AND r.entity_id = json_extract(tid.value, '$')
-      AND r.field = 'recurrence' AND r.value NOT IN ('null', '""'))
+  AND ((CAST(f.value AS REAL) >= ?
+      AND NOT EXISTS (SELECT 1 FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id
+        AND x.field = 'kind' AND x.value <> '"relative"')
+      AND EXISTS (SELECT 1 FROM scope_fields r WHERE r.entity = 'task' AND r.entity_id = json_extract(tid.value, '$')
+        AND r.field = 'recurrence' AND r.value NOT IN ('null', '""')))
+    OR EXISTS (SELECT 1 FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id
+      AND x.field = 'repeat_minutes' AND x.value <> 'null'))
 ORDER BY f.scope_id, f.entity_id`
 
 // repeatCandidate is one reminder repeatQuery found.
@@ -47,18 +55,20 @@ type repeatCandidate struct {
 	dueReminder
 	offset               int64 // minutes; NoOffset when unset
 	delivered, dismissed int64
+	kind                 string
+	every                int64 // repeat_minutes; 0 when unset
 }
 
 const noOffset = -1 << 59
 
-// repeatCandidates runs repeatQuery for reminders stored as firing in [nowMs - lookback, nowMs].
+// repeatCandidates runs repeatQuery for reminders stored as firing by nowMs.
 func (s *Service) repeatCandidates(ctx context.Context, nowMs int64) ([]repeatCandidate, error) {
 	out, err := store.AppendRows(ctx, s.db, nil, func(row store.Scanner) (c repeatCandidate, err error) {
 		var scope string
-		var fire, off, del, dis float64
-		err = row.Scan(&scope, &c.ID, &fire, &c.TaskID, &off, &del, &dis)
+		var fire, off, del, dis, every float64
+		err = row.Scan(&scope, &c.ID, &fire, &c.TaskID, &off, &del, &dis, &c.kind, &every)
 		c.UserID = scope[len("user:"):]
-		c.FireAt, c.delivered, c.dismissed = int64(fire), int64(del), int64(dis)
+		c.FireAt, c.delivered, c.dismissed, c.every = int64(fire), int64(del), int64(dis), int64(every)
 		c.offset = noOffset
 		if off > -1e17 {
 			c.offset = int64(off)
@@ -122,9 +132,6 @@ func (s *Service) dueRepeats(ctx context.Context, nowMs int64, quiet map[string]
 	}
 	var out []dueReminder
 	for _, c := range cands {
-		if c.offset == noOffset {
-			continue
-		}
 		t, err := s.sync.Get(ctx, c.UserID, "task", c.TaskID)
 		if err != nil {
 			return nil, err
@@ -133,7 +140,7 @@ func (s *Service) dueRepeats(ctx context.Context, nowMs int64, quiet map[string]
 		if s.zone != nil {
 			loc = s.zone(ctx, c.UserID)
 		}
-		at, ok := RepeatFireAt(t, c.offset, c.FireAt, nowMs, loc)
+		at, ok := c.firing(t, nowMs, loc)
 		if !ok || c.delivered >= at || c.dismissed >= at {
 			continue
 		}
@@ -205,9 +212,6 @@ func (s *Service) nextRepeatDue(ctx context.Context, nowMs int64) (time.Time, bo
 	var best int64
 	found := false
 	for _, c := range cands {
-		if c.offset == noOffset {
-			continue
-		}
 		t, err := s.sync.Get(ctx, c.UserID, "task", c.TaskID)
 		if err != nil {
 			return time.Time{}, false, err
@@ -216,13 +220,46 @@ func (s *Service) nextRepeatDue(ctx context.Context, nowMs int64) (time.Time, bo
 		if s.zone != nil {
 			loc = s.zone(ctx, c.UserID)
 		}
-		at, ok := RepeatFireAt(t, c.offset, c.FireAt, nowMs, loc)
+		at, ok := c.firing(t, nowMs, loc)
 		if !ok || c.delivered >= at || c.dismissed >= at {
-			at, ok = nextRepeatAt(t, c, nowMs, loc)
+			at, ok = c.next(t, nowMs, loc)
 		}
 		if ok && (!found || at < best) {
 			best, found = at, true
 		}
 	}
 	return time.UnixMilli(best), found, nil
+}
+
+// occurrences reports whether c repeats on missed occurrence days: a relative
+// reminder with an offset, stored within repeatLookback.
+func (c repeatCandidate) occurrences(nowMs int64) bool {
+	return c.kind == "relative" && c.offset != noOffset && c.FireAt >= nowMs-repeatLookback.Milliseconds()
+}
+
+// firing is the latest derived firing of c not after nowMs: the later of its
+// missed-occurrence and its interval firing, ok=false for none.
+func (c repeatCandidate) firing(t opsync.Entity, nowMs int64, loc *time.Location) (int64, bool) {
+	var at int64
+	found := false
+	if c.occurrences(nowMs) {
+		at, found = RepeatFireAt(t, c.offset, c.FireAt, nowMs, loc)
+	}
+	if iv, ok := IntervalFireAt(t, c.kind, c.every, c.FireAt, nowMs); ok && (!found || iv > at) {
+		at, found = iv, true
+	}
+	return at, found
+}
+
+// next is the earliest derived firing of c after nowMs, ok=false for none.
+func (c repeatCandidate) next(t opsync.Entity, nowMs int64, loc *time.Location) (int64, bool) {
+	var at int64
+	found := false
+	if c.occurrences(nowMs) {
+		at, found = nextRepeatAt(t, c, nowMs, loc)
+	}
+	if iv, ok := nextIntervalAt(t, c.kind, c.every, c.FireAt, nowMs); ok && (!found || iv < at) {
+		at, found = iv, true
+	}
+	return at, found
 }

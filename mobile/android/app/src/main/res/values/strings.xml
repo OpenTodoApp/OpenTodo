@@ -15,11 +15,16 @@
     <string name="setup_no_network">No connection. The first start needs the network; this screen tries again when it\'s back.</string>
     <string name="setup_not_opentodo">This address doesn\'t answer like an OpenTodo server. Check the address.</string>
     <string name="setup_untrusted">This phone doesn\'t trust the server\'s certificate. Ask whoever runs the server, or install their certificate authority in Android settings.</string>
+    <string name="setup_client_cert">This server asks for a client certificate. Choose the one installed on this phone, or install it first in Android settings, under Encryption and credentials.</string>
+    <string name="setup_client_cert_refused">The server didn\'t accept that certificate. Choose another one.</string>
+    <string name="client_cert_choose">Choose certificate</string>
+    <string name="client_cert_forget">Forget certificate</string>
     <string name="retry">Try again</string>
     <string name="change_server">Change server</string>
     <string name="change_server_confirm">This removes the current server\'s data from this phone: the offline copy, scheduled reminders, widget data and fingerprint unlock. Changes not yet synced are lost.</string>
     <string name="error_offline">The server can\'t be reached, and OpenTodo hasn\'t been opened on this phone before.</string>
     <string name="error_untrusted">This phone doesn\'t trust the server\'s certificate.</string>
+    <string name="error_client_cert">The server asks for a client certificate, and none was chosen. Try again to choose one.</string>
     <string name="channel_reminders">Reminders</string>
     <string name="channel_urgent">Urgent reminders</string>
     <string name="reminder_generic">Reminder</string>
@@ -104,6 +109,8 @@
     <string name="focus_done">Session done</string>
     <string name="focus_break_over">Break over</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Inbox</string>
+    <string name="frame_upcoming">Upcoming</string>
     <string name="frame_search">Search</string>
     <string name="frame_add_task">Add task</string>
     <string name="frame_tabs">Primary destinations</string>

@@ -64,8 +64,10 @@ public struct ShellWidgetUpcomingRow: Codable, Equatable, Sendable, ContractVali
     public var priority: Int
     public var deadline: String?
     public var subtasks: ShellWidgetSubtasks?
+    /// A projected date of a repeating task (Show repeating occurrences, series-occurrences D4; upcoming-widget-options D2): read-only, drawn without a completion circle, after the day's tasks and outside `count`. `id` is the series' task, `due` the projected date.
+    public var projected: Bool?
 
-    public init(id: String, title: String? = nil, date: String, time: String? = nil, due: String? = nil, project: String? = nil, priority: Int, deadline: String? = nil, subtasks: ShellWidgetSubtasks? = nil) {
+    public init(id: String, title: String? = nil, date: String, time: String? = nil, due: String? = nil, project: String? = nil, priority: Int, deadline: String? = nil, subtasks: ShellWidgetSubtasks? = nil, projected: Bool? = nil) {
         self.id = id
         self.title = title
         self.date = date
@@ -75,6 +77,34 @@ public struct ShellWidgetUpcomingRow: Codable, Equatable, Sendable, ContractVali
         self.priority = priority
         self.deadline = deadline
         self.subtasks = subtasks
+        self.projected = projected
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case date
+        case time
+        case due
+        case project
+        case priority
+        case deadline
+        case subtasks
+        case projected
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        title = try values.decodeIfPresent(String.self, forKey: .title)
+        date = try values.decode(String.self, forKey: .date)
+        time = try values.decodeIfPresent(String.self, forKey: .time)
+        due = try values.decodeIfPresent(String.self, forKey: .due)
+        project = try values.decodeIfPresent(String.self, forKey: .project)
+        priority = try values.decode(Int.self, forKey: .priority)
+        deadline = try values.decodeIfPresent(String.self, forKey: .deadline)
+        subtasks = try values.decodeIfPresent(ShellWidgetSubtasks.self, forKey: .subtasks)
+        projected = (try? values.decodeIfPresent(Bool.self, forKey: .projected)) == true ? true : nil
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -82,6 +112,9 @@ public struct ShellWidgetUpcomingRow: Codable, Equatable, Sendable, ContractVali
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetUpcomingRow.id") }
         if let v = subtasks {
             try v.validate()
+        }
+        if let v = projected {
+            guard v == true else { throw ContractError.invalid("ShellWidgetUpcomingRow.projected") }
         }
     }
 }

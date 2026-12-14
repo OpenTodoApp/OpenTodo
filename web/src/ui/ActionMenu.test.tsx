@@ -132,6 +132,31 @@ describe('ActionMenu', () => {
     await unmount()
   })
 
+  it('creating from the query applies it and closes the menu (copy-subtasks)', async () => {
+    const calls: string[] = []
+    const menu: ActionGroup[] = [{ items: [{ kind: 'picker', id: 'copy', label: 'Copy to', picker: {
+      title: 'Copy to', source: targets, getKey: (t) => t.id, getLabel: (t) => t.name,
+      onPick: (t) => { calls.push(`pick:${t.id}`) }, onCreate: (q: string) => { calls.push(`create:${q}`) },
+    } }] }]
+    const r = await render(<ActionMenu label="Menu" groups={menu} />)
+    await click(r.container.querySelector('button')!)
+    await waitFor(() => items().length > 0, 'the open menu')
+    await click(items()[0])
+    await waitFor(() => !!document.querySelector('[data-picker-step] input'), 'the picker step')
+    const input = document.querySelector('[data-picker-step] input') as HTMLInputElement
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Shopping')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await waitFor(() => [...document.querySelectorAll('[role="option"]')].some((o) => o.textContent?.includes('Shopping')), 'the Create option')
+    const create = [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent?.includes('Shopping')) as HTMLElement
+    await act(async () => { create.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); create.click() })
+    await waitFor(() => calls.length > 0, 'the create applied')
+    expect(calls).toEqual(['create:Shopping'])
+    await waitFor(() => !document.querySelector('[data-picker-step]'), 'the menu closed')
+    await r.unmount()
+  })
+
   it('a confirm item closes the menu and opens an alert dialog focused on Cancel; Cancel has no side effect', async () => {
     const calls: string[] = []
     const { unmount } = await openMenu(calls)

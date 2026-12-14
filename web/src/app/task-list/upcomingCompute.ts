@@ -8,7 +8,7 @@ import type { ListGroup } from '../../lib/listGroups'
 import { projectedOccurrences, type Projection } from '../../lib/occurrences'
 import { planSeries } from '../../lib/plan'
 import type { Project, Task } from '../../lib/types'
-import { UPCOMING_PROJECTION_DAYS } from '../calendar/projectionSwitches'
+import { UPCOMING_PROJECTION_DAYS } from '../../lib/projectionSwitches'
 
 export interface UpcomingInput {
   allTasks: readonly Task[]

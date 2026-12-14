@@ -7,7 +7,7 @@ import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { flatRow, type ListGroup } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
-import { hueHex, intent, listWords, SECTIONS_MAX, sectionOf, type SectionInput, headingA11y } from './listParts'
+import { eventsItem, hueHex, intent, listWords, SECTIONS_MAX, sectionOf, type SectionInput, headingA11y } from './listParts'
 
 /** The lists the `list` view draws (design D5). */
 export type NativeList = 'inbox' | 'upcoming' | 'project' | 'label'
@@ -37,6 +37,8 @@ export interface ListInput extends SectionInput {
   displayOptions?: boolean
   /** A project's menu offers its other layouts (D5). */
   layouts?: boolean
+  /** Upcoming: whether the option shows the events, while the menu offers it (absent: not offered). */
+  eventsShown?: boolean
   /** The words of the empty list, when the phone shows them. */
   empty?: string
   locked: boolean
@@ -89,6 +91,7 @@ export function listView(input: ListInput): ShellListView {
   // Selection is web (native-today-android D5): the web list in selection mode, over which the frame shows the page.
   const menu: ShellRowAction[] = input.readOnly ? [] : [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: input.list }) }]
   if (input.displayOptions) menu.push({ id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: input.list }) })
+  if (input.list === 'upcoming') menu.push(...eventsItem('upcoming', input.eventsShown))
   // The layouts the native list does not draw: choosing one shows the page in it (D5).
   if (input.layouts) for (const layout of OTHER_LAYOUTS) menu.push({ id: `layout:${layout.id}`, label: layout.label(), icon: layout.icon, task: intent('layout', [], { layout: layout.id, route: input.route }) })
   return {

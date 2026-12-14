@@ -5,7 +5,8 @@ package recurrence
 // pinned by web/src/lib/habits.vectors.json through internal/habits. Predicate
 // kinds match the date itself; interval kinds and `every N weeks on <days>` are
 // anchored at dueDate (the series' current occurrence) and step in both
-// directions, months clamped to the month's length. A completion-relative rule
+// directions, months clamped to the month's length; `every N months on the
+// <ordinal> weekday` takes its months from dueDate the same way. A completion-relative rule
 // schedules nothing.
 func (r Rule) Scheduled(dueDate, date string) bool {
 	z, ok := parseDate(date)
@@ -14,6 +15,15 @@ func (r Rule) Scheduled(dueDate, date string) bool {
 	}
 	y, m, d := civilFromDays(z)
 	a, hasDue := parseDate(dueDate)
+	if r.monthPhased() {
+		if !hasDue {
+			return false
+		}
+		ay, am, _ := civilFromDays(a)
+		if ((y*12+m-ay*12-am)%r.interval+r.interval)%r.interval != 0 {
+			return false
+		}
+	}
 	switch r.kind {
 	case kWeekday:
 		return r.days&(1<<isoWeekday(z)) != 0
@@ -30,7 +40,12 @@ func (r Rule) Scheduled(dueDate, date string) bool {
 		n := r.interval
 		return ((floorDiv(weekStart(z)-weekStart(a), 7)%n)+n)%n == 0
 	case kMonthDay:
-		return d == min(r.monthDay, monthLen(y, m))
+		for _, day := range monthDayList(r.monthDays) {
+			if d == min(day, monthLen(y, m)) {
+				return true
+			}
+		}
+		return false
 	case kLastDay:
 		return d == monthLen(y, m)
 	case kWorkday:

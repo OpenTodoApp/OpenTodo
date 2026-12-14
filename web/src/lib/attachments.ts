@@ -19,7 +19,8 @@ import { t } from './i18n'
 import { sha256, uuid } from './ids'
 import { safeUrl } from './share'
 import { createSignal } from './store'
-import { linkChange, parseLink } from './linkAttachment'
+import { linkChange, parseAttachmentLink } from './linkAttachment'
+import { isAppLink } from './appLinkGrammar'
 
 /** The longest attachment name the server accepts. */
 export const MAX_NAME = 255
@@ -208,16 +209,16 @@ export async function queueFiles(taskId: AttachParent, files: File[], opts: { co
   return commitFiles(await planFiles(taskId, files, opts))
 }
 
-export { parseLink }
+export { parseAttachmentLink }
 
 /** Attach a link. Returns its id. */
 export async function queueLink(taskId: AttachParent, url: string, name?: string, commentId?: string | null): Promise<string> {
-  const u = parseLink(url)
-  if (!u) throw new AttachmentError('invalid', t('Links start with http:// or https://.'))
+  const link = parseAttachmentLink(url)
+  if (!link) throw new AttachmentError('invalid', t('Links start with http:// or https://.'))
   const author = await currentUserId()
   if (!author) throw new AttachmentError('signed_out', t('Sign in to add links.'))
   const id = uuid()
-  await mutateMany([linkChange(id, parentFields(taskId), u, author, { name, commentId })])
+  await mutateMany([linkChange(id, parentFields(taskId), link, author, { name, commentId })])
   return id
 }
 
@@ -254,6 +255,7 @@ export async function removeAttachment(id: string, name?: string): Promise<strin
   return entry?.id ?? null
 }
 
+/** Undo a removal (tests; the app undoes through the undo entry). @internal */
 export async function restoreAttachment(id: string): Promise<void> {
   await mutateMany([{ entity: 'attachment', entityId: id, patch: { deleted_at: null } }])
   requestUpload()
@@ -287,8 +289,9 @@ export function isAudio(mime: string): boolean {
 }
 
 /**
- * The address a link attachment may open: a decrypted link never passed the
- * server's URL check, so only http(s) opens (attachment-client-hardening D3).
+ * The address a link attachment may open in a tab: a decrypted link never passed the
+ * server's URL check, so only http(s) opens so (attachment-client-hardening D3). An app
+ * link opens through openAppLink instead, for the viewer's own list (attachment-app-links).
  */
 export function linkHref(url: string): string | null {
   return safeUrl(url)
@@ -431,12 +434,13 @@ export interface RowLink { url: string; name: string }
  * The first link attachment of each task, by `created_at` then id, for the row's
  * trailing group (row-link D1). Only a task's own links count (a comment's stay in
  * the comment), and only one the device would open: http(s) as it reads it after
- * any decryption (attachment-client-hardening D3).
+ * any decryption (attachment-client-hardening D3), or an app link, which the row's
+ * chip opens for the viewer's own list only (attachment-app-links).
  */
 export function firstLinkOf(rows: readonly Attachment[]): Map<string, RowLink> {
   const out = new Map<string, Attachment>()
   for (const a of rows) {
-    if (a.deleted_at || !a.url || a.note_id || a.comment_id || !a.task_id || !linkHref(a.url)) continue
+    if (a.deleted_at || !a.url || a.note_id || a.comment_id || !a.task_id || (!linkHref(a.url) && !isAppLink(a.url))) continue
     const prev = out.get(a.task_id)
     if (!prev || a.created_at < prev.created_at || (a.created_at === prev.created_at && a.id < prev.id)) out.set(a.task_id, a)
   }

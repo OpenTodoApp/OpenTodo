@@ -121,3 +121,50 @@ func (s *Service) CompletedOccurrences(ctx context.Context, uid, id string) (int
 func (s *Service) SeriesTasks(ctx context.Context, uid string) ([]Entity, error) {
 	return s.List(ctx, uid, "task", false)
 }
+
+// SubtasksToReopen is the ids of the subtasks a recurring checklist reopens as
+// its series moves to the next occurrence (OpenSpec change recurring-checklists,
+// D1): when the series has reopen_subtasks, every completed live descendant that
+// has no rule of its own. Callers write completed_at null on each in the batch of
+// the completion, as the web app does. It only reads.
+func (s *Service) SubtasksToReopen(ctx context.Context, uid, seriesID string, series Entity) ([]string, error) {
+	if !series.Bool("reopen_subtasks") {
+		return nil, nil
+	}
+	tasks, err := s.List(ctx, uid, "task", false)
+	if err != nil {
+		return nil, err
+	}
+	return ReopenedSubtasks(seriesID, tasks), nil
+}
+
+// ReopenedSubtasks walks the live descendants of seriesID in tasks and returns
+// the completed ones without a rule of their own.
+func ReopenedSubtasks(seriesID string, tasks []Entity) []string {
+	children := map[string][]Entity{}
+	for _, t := range tasks {
+		if p := t.String("parent_id"); p != "" && !t.Deleted() {
+			children[p] = append(children[p], t)
+		}
+	}
+	var out []string
+	seen := map[string]bool{seriesID: true}
+	for level := []string{seriesID}; len(level) > 0; {
+		var next []string
+		for _, id := range level {
+			for _, c := range children[id] {
+				cid := c.String("id")
+				if seen[cid] {
+					continue
+				}
+				seen[cid] = true
+				next = append(next, cid)
+				if !IsNull(c["completed_at"]) && c.String("recurrence") == "" {
+					out = append(out, cid)
+				}
+			}
+		}
+		level = next
+	}
+	return out
+}

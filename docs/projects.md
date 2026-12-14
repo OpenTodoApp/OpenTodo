@@ -58,4 +58,4 @@ To duplicate one task with its open subtasks, select it and press <kbd>Shift</kb
 
 ## When a project is done
 
-When you complete the last open task of a project, OpenTodo offers to archive it; press <kbd>Enter</kbd> to accept. Projects that have had no open tasks for 30 days are archived automatically, with a notice you can undo. Turn that off in **Settings → Data** (per device). To bring one back, use **Restore** in the **Archived** tab; see [Archived projects](archived-projects.md).
+Completing a project's last open task offers to archive it: <kbd>Enter</kbd> accepts, **Don’t ask again** stops the offer on this device. Projects with no open tasks for 30 days are archived automatically, with a notice you can undo. Turn that off in **Settings → Data** (per device). To bring one back, use **Restore** in the **Archived** tab; see [Archived projects](archived-projects.md).

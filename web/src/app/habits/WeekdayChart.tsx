@@ -3,7 +3,7 @@
 // weeks, as a bar in the habit's hue. A list, one entry per weekday, for a screen
 // reader; the bars are decoration.
 import { useMemo } from 'react'
-import { weekdayName } from '../../lib/dates'
+import { addDaysISO, weekdayLabel, weekdayName } from '../../lib/dates'
 import { weekdayRates } from '../../lib/habitDay'
 import type { HabitOptions } from '../../lib/habits'
 import { t } from '../../lib/i18n'
@@ -27,7 +27,7 @@ export function WeekdayChart({ series, rows, today, opts }: { series: Task; rows
               <span aria-hidden className="relative w-full max-w-8 flex-1 overflow-hidden rounded-chip bg-sunken">
                 <span className="absolute inset-x-0 bottom-0 rounded-chip bg-hue-solid" style={{ height: `${Math.round(share * 100)}%` }} />
               </span>
-              <span aria-hidden className="text-hint text-muted">{weekdayName(wd, 'short').slice(0, 2)}</span>
+              <span aria-hidden className="text-hint text-muted">{weekdayLabel(addDaysISO('2026-10-11', wd))}</span>
             </li>
           )
         })}

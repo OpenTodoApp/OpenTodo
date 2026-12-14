@@ -1,5 +1,5 @@
 {
-  "_comment": "Today's closed list (OpenSpec change today-closed-list): the slot fill rule shared by web/src/lib/closedList.ts and internal/closedlist. A task's `available` is the injected availability predicate's answer (project-flow-modes) when the case's predicate is \"flow\"; with predicate \"none\" the fallback rule (not blocked) applies. `take` checks Take a slot on the case's fill. `time_sensitive` (an empty list when left out) is the waiting tasks due today with a `time`, or with a `deadline` today, soonest first (today-waiting-time-sensitive); a task's `due` is its due date, else its deadline, and `time` its due time. `now` is the wall time of the logical day (\"HH:MM\", past 24:00 after midnight before the day start): a task whose time is before it is `passed`, a deadline without a time never is, and `next` is the first one not passed (null when there is none; left out when the list is empty) (today-waiting-time-passed).",
+  "_comment": "Today's closed list (OpenSpec change today-closed-list): the slot fill rule (by priority, P1 first, then first come, first served; today-limit-priority) shared by web/src/lib/closedList.ts and internal/closedlist. A task's `available` is the injected availability predicate's answer (project-flow-modes) when the case's predicate is \"flow\"; with predicate \"none\" the fallback rule (not blocked) applies. `take` checks Take a slot on the case's fill. `time_sensitive` (an empty list when left out) is the waiting tasks due today with a `time`, or with a `deadline` today, soonest first (today-waiting-time-sensitive); a task's `due` is its due date, else its deadline, and `time` its due time. `now` is the wall time of the logical day (\"HH:MM\", past 24:00 after midnight before the day start): a task whose time is before it is `passed`, a deadline without a time never is, and `next` is the first one not passed (null when there is none; left out when the list is empty) (today-waiting-time-passed).",
   "today": "2026-10-30",
   "cases": [
     {
@@ -63,6 +63,40 @@
         { "id": "late3", "created_at": 8, "earlier": true, "due": "2026-10-28" }
       ],
       "expect": { "limit": 3, "slots": ["late1", "late3", "late2"], "waiting": ["a"], "chosen": 0 }
+    },
+    {
+      "name": "priority first: a P1 added to a full day takes a slot, the last task of the lowest priority waits",
+      "limit": 3,
+      "tasks": [
+        { "id": "a", "created_at": 1, "priority": 4 },
+        { "id": "b", "created_at": 2, "priority": 4 },
+        { "id": "c", "created_at": 3, "priority": 4 },
+        { "id": "p1", "created_at": 4, "priority": 1 }
+      ],
+      "expect": { "limit": 3, "slots": ["p1", "a", "b"], "waiting": ["c"], "chosen": 0 }
+    },
+    {
+      "name": "priority before Earlier; within a priority Earlier first, then by creation; an unknown priority reads as none",
+      "limit": 4,
+      "tasks": [
+        { "id": "late", "created_at": 1, "earlier": true, "due": "2026-10-20" },
+        { "id": "p2new", "created_at": 9, "priority": 2 },
+        { "id": "p2late", "created_at": 8, "priority": 2, "earlier": true, "due": "2026-10-28" },
+        { "id": "p3", "created_at": 2, "priority": 3 },
+        { "id": "odd", "created_at": 0, "priority": 7 }
+      ],
+      "expect": { "limit": 4, "slots": ["p2late", "p2new", "p3", "late"], "waiting": ["odd"], "chosen": 0 }
+    },
+    {
+      "name": "focus and taken tasks keep their slots ahead of priority",
+      "limit": 2,
+      "review": { "focus_date": "2026-10-30", "focus": "a" },
+      "tasks": [
+        { "id": "a", "created_at": 1, "priority": 4 },
+        { "id": "b", "created_at": 2, "priority": 4 },
+        { "id": "p1", "created_at": 3, "priority": 1 }
+      ],
+      "expect": { "limit": 2, "slots": ["a", "p1"], "waiting": ["b"], "chosen": 1 }
     },
     {
       "name": "same creation time, ties by id",

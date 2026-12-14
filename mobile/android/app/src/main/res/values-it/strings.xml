@@ -15,11 +15,16 @@
     <string name="setup_no_network">Nessuna connessione. Il primo avvio richiede la rete; questa schermata riprova quando torna.</string>
     <string name="setup_not_opentodo">Questo indirizzo non risponde come un server OpenTodo. Controlla l’indirizzo.</string>
     <string name="setup_untrusted">Questo telefono non si fida del certificato del server. Chiedi a chi gestisce il server, oppure installa la sua autorità di certificazione nelle impostazioni di Android.</string>
+    <string name="setup_client_cert">Questo server chiede un certificato client. Scegli quello installato su questo telefono, oppure installalo prima nelle impostazioni di Android, in Crittografia e credenziali.</string>
+    <string name="setup_client_cert_refused">Il server non ha accettato quel certificato. Scegline un altro.</string>
+    <string name="client_cert_choose">Scegli certificato</string>
+    <string name="client_cert_forget">Dimentica certificato</string>
     <string name="retry">Riprova</string>
     <string name="change_server">Cambia server</string>
     <string name="change_server_confirm">Questo rimuove da questo telefono i dati del server attuale: la copia offline, i promemoria programmati, i dati dei widget e lo sblocco con impronta. Le modifiche non ancora sincronizzate vanno perse.</string>
     <string name="error_offline">Il server non è raggiungibile e OpenTodo non è mai stato aperto su questo telefono.</string>
     <string name="error_untrusted">Questo telefono non si fida del certificato del server.</string>
+    <string name="error_client_cert">Il server chiede un certificato client e non ne è stato scelto nessuno. Riprova per sceglierne uno.</string>
     <string name="channel_reminders">Promemoria</string>
     <string name="channel_urgent">Promemoria urgenti</string>
     <string name="reminder_generic">Promemoria</string>
@@ -104,6 +109,8 @@
     <string name="focus_done">Sessione finita</string>
     <string name="focus_break_over">Pausa finita</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">In arrivo</string>
+    <string name="frame_upcoming">Prossimi</string>
     <string name="frame_search">Cerca</string>
     <string name="frame_add_task">Aggiungi attività</string>
     <string name="frame_tabs">Destinazioni principali</string>

@@ -6,7 +6,7 @@ import { useMemo, useRef } from 'react'
 import { appendTo } from '../../lib/collections'
 import { listed } from '../../lib/dayLists'
 import { isInlineOpen, patchViewTasks, withCompletedInPlace, type SubProjectList } from '../../lib/listGroups'
-import { openCountsByProject } from '../../lib/liveTasks'
+import { openTopLevelCountsByProject } from '../../lib/liveTasks'
 import { useLiveSections } from '../../lib/localData'
 import { buildProjectTree, rollUpCounts, type ProjectNode } from '../../lib/projects'
 import { Derived, patchSorted, perList } from '../../lib/taskDelta'
@@ -50,7 +50,8 @@ export function useSubProjectList(projectId: string | null, on: boolean, offered
   collapsed: ReadonlySet<string>, keep: ((task: Task) => boolean) | null, withDone = false): { has: boolean; list: SubProjectList | undefined } {
   const tree = useMemo(() => buildProjectTree(projects), [projects])
   const children = (projectId && tree.nodes.get(projectId)?.children) || NO_NODES
-  const own = openCountsByProject(allTasks)
+  // Top-level tasks, as the sidebar counts them (count-top-level-tasks).
+  const own = useMemo(() => openTopLevelCountsByProject(allTasks), [allTasks])
   const counts = useMemo(() => rollUpCounts(own, tree, new Set(tree.nodes.keys())), [own, tree])
   const sections = useLiveSections()
   // Per open sub-project: its tasks, and the filtered list kept while they and the filters are the same (D7).

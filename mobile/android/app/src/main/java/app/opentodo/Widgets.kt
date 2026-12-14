@@ -87,7 +87,8 @@ object WidgetStore {
         val prefs = Prefs(context)
         val model = WidgetModel.parse(prefs.widget) ?: return
         val row = model.row(taskId, date)
-        if (!model.canComplete || row == null) return
+        // A projected date is read-only (upcoming-widget-options D2).
+        if (!model.canComplete || row == null || row.projected) return
         prefs.widgetPending = WidgetPending.toJson(WidgetPending.add(WidgetPending.parse(prefs.widgetPending), WidgetPending.key(taskId, date), System.currentTimeMillis()))
         // `<id>@<due>` where the web app reads it, so a repeating task is advanced once (D6).
         prefs.queueWidgetCompletion(model.completion(row))
@@ -199,12 +200,17 @@ class TodayWidget : AppWidgetProvider() {
         fun weekdayMonthDay(locale: Locale = Locale.getDefault()): String = DateFormat.getBestDateTimePattern(locale, "EEEMMMd")
 
         /**
-         * An Upcoming day heading (android-upcoming-calendar-widgets D3): [tomorrow] for the day
-         * after [today], else the date in [pattern]; the text itself when it is not a date.
+         * An Upcoming day heading (android-upcoming-calendar-widgets D3): [todayText] for [today]
+         * itself (Start with Today, upcoming-widget-options D1), [tomorrow] for the day after,
+         * else the date in [pattern]; the text itself when it is not a date.
          */
-        fun dayHeading(date: String, today: LocalDate, tomorrow: String, pattern: String, locale: Locale = Locale.getDefault()): String {
+        fun dayHeading(date: String, today: LocalDate, tomorrow: String, pattern: String, locale: Locale = Locale.getDefault(), todayText: String? = null): String {
             val day = try { LocalDate.parse(date) } catch (e: Exception) { return date }
-            return if (day == today.plusDays(1)) tomorrow else shortDate(date, pattern, locale)
+            return when {
+                todayText != null && day == today -> todayText
+                day == today.plusDays(1) -> tomorrow
+                else -> shortDate(date, pattern, locale)
+            }
         }
     }
 }
@@ -294,8 +300,9 @@ internal class UpcomingListFactory(
     override fun getItemId(position: Int): Long = WidgetRows.itemId(items.getOrNull(position))
 
     override fun getViewAt(position: Int): RemoteViews = when (val item = items.getOrNull(position)) {
-        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, null, item.row.date, style)
-        is WidgetModel.Item.Day -> WidgetRows.heading(context, TodayWidget.dayHeading(item.date, today, context.getString(R.string.widget_tomorrow), pattern), null, style.theme)
+        // A projected date has no circle: it is read-only, and a tap opens its series (upcoming-widget-options D2).
+        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete && !item.row.projected, null, item.row.date, style)
+        is WidgetModel.Item.Day -> WidgetRows.heading(context, TodayWidget.dayHeading(item.date, today, context.getString(R.string.widget_tomorrow), pattern, todayText = context.getString(R.string.widget_today)), null, style.theme)
         is WidgetModel.Item.More -> WidgetRows.heading(context, context.getString(R.string.widget_more, item.count), WidgetAction.fillOpenUpcoming(), style.theme)
         is WidgetModel.Item.Heading, null -> WidgetRows.heading(context, "", null, style.theme)
     }
