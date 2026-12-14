@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/store"
@@ -36,12 +37,7 @@ func (r Reader) Reaches(workspaceID string) bool {
 	if !r.Limited() {
 		return true
 	}
-	for _, id := range r.Workspaces {
-		if id == workspaceID {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(r.Workspaces, workspaceID)
 }
 
 // sharedWith is the condition that row cs is shared with a workspace that both
