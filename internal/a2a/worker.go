@@ -151,7 +151,7 @@ func (w *Worker) send(ctx context.Context, d Delegation, conn *Connection, task 
 	}
 	var res SendResult
 	if err == nil {
-		res, err = w.Client.SendMessage(ctx, conn.EndpointURL, token, msg)
+		res, err = w.Client.WithBinding(conn.ProtocolBinding).SendMessage(ctx, conn.EndpointURL, token, msg)
 	}
 	if err != nil {
 		w.sendFailed(ctx, d, err)
@@ -211,7 +211,7 @@ func (w *Worker) poll(ctx context.Context, d Delegation, conn *Connection) {
 	}
 	var t Task
 	if err == nil {
-		t, err = w.Client.GetTask(ctx, conn.EndpointURL, token, d.A2ATaskID)
+		t, err = w.Client.WithBinding(conn.ProtocolBinding).GetTask(ctx, conn.EndpointURL, token, d.A2ATaskID)
 	}
 	switch {
 	case errors.Is(err, ErrTaskNotFound):
@@ -276,7 +276,7 @@ func (w *Worker) reply(ctx context.Context, d *Delegation, conn *Connection, tok
 		Role:      RoleUser,
 		Parts:     []Part{{Text: strings.Join(texts, "\n\n")}},
 	}
-	if _, err := w.Client.SendMessage(ctx, conn.EndpointURL, token, msg); err != nil {
+	if _, err := w.Client.WithBinding(conn.ProtocolBinding).SendMessage(ctx, conn.EndpointURL, token, msg); err != nil {
 		w.Logger().Error("a2a: reply", "err", err)
 		return
 	}
@@ -339,7 +339,7 @@ func (w *Worker) Cancel(ctx context.Context, d Delegation, conn *Connection, rea
 	now := w.Now()
 	if d.Sent() && d.A2ATaskID != "" && conn != nil && conn.EndpointURL != "" {
 		token, _ := w.Tokens.Get(d.AgentUserID)
-		_, err := w.Client.CancelTask(ctx, conn.EndpointURL, token, d.A2ATaskID)
+		_, err := w.Client.WithBinding(conn.ProtocolBinding).CancelTask(ctx, conn.EndpointURL, token, d.A2ATaskID)
 		switch {
 		case errors.Is(err, ErrTaskNotFound), err == nil:
 		case errors.Is(err, ErrNotCancelable):

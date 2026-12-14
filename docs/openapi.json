@@ -2036,7 +2036,7 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "put": {
-        "description": "`{card_url, token?}` → the same shape. `card_url` must serve an Agent Card that offers HTTP+JSON at A2A 1.0; a bad card or address → 400 `invalid_input`; `token` is write-only (omitted keeps the stored credential, `\"\"` is refused; a card whose endpoint is at another origin than the stored one needs a `token`, 400 `invalid_input`); while the owner switch is off → 404 `a2a_disabled`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "description": "`{card_url, token?}` → the same shape. `card_url` must serve an Agent Card that offers HTTP+JSON or JSON-RPC at A2A 1.0; HTTP+JSON is preferred when both are offered. A bad card or address → 400 `invalid_input`; `token` is write-only (omitted keeps the stored credential, `\"\"` is refused; a card whose endpoint is at another origin than the stored one needs a `token`, 400 `invalid_input`); while the owner switch is off → 404 `a2a_disabled`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },

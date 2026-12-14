@@ -5,8 +5,9 @@ import (
 	"testing"
 )
 
-// TestMigrationA2ADispatch checks the a2a tables, their indexes, that an open
-// delegation is unique per agent and task, and cascade deletion with the agent.
+// TestMigrationA2ADispatch checks the A2A tables, compatibility default for a
+// connection upgraded from before binding metadata existed, uniqueness of open
+// delegations and cascade deletion with the agent.
 func TestMigrationA2ADispatch(t *testing.T) {
 	db := openTest(t)
 	ctx := context.Background()
@@ -24,6 +25,24 @@ func TestMigrationA2ADispatch(t *testing.T) {
 		`INSERT INTO a2a_connections(agent_user_id,card_url,endpoint_url,created_at) VALUES ('u-agent','https://a.example/card','https://a.example/a2a',2)`,
 		`INSERT INTO a2a_delegations(id,agent_user_id,task_id,next_due_at,opened_at) VALUES ('m1','u-agent','t1',1,1)`,
 	)
+	// Simulate a database whose A2A connection predates the late column. Adding
+	// it again must preserve the connection and give it the HTTP+JSON default.
+	if _, err := db.ExecContext(ctx, `ALTER TABLE a2a_connections DROP COLUMN protocol_binding`); err != nil {
+		t.Fatalf("simulate pre-binding connection schema: %v", err)
+	}
+	if err := addColumns(ctx, db, lateColumns); err != nil {
+		t.Fatalf("add late columns: %v", err)
+	}
+	if err := addColumns(ctx, db, lateColumns); err != nil {
+		t.Fatalf("re-run late columns: %v", err)
+	}
+	var binding string
+	if err := db.QueryRowContext(ctx, `SELECT protocol_binding FROM a2a_connections WHERE agent_user_id='u-agent'`).Scan(&binding); err != nil {
+		t.Fatalf("read migrated A2A binding: %v", err)
+	}
+	if binding != "HTTP+JSON" {
+		t.Fatalf("migrated connection binding = %q, want the HTTP+JSON compatibility default", binding)
+	}
 
 	// A second open delegation for the same agent and task is refused...
 	if _, err := db.ExecContext(ctx, `INSERT INTO a2a_delegations(id,agent_user_id,task_id,next_due_at,opened_at) VALUES ('m2','u-agent','t1',1,1)`); err == nil {

@@ -29,14 +29,15 @@ const QueuedState = "queued"
 // Connection is an agent account's outbound A2A connection (design D8). Its
 // credential is in the secrets file, never here.
 type Connection struct {
-	AgentUserID   string
-	CardURL       string
-	EndpointURL   string
-	CredentialSet bool
-	Enabled       bool
-	LastOKAt      int64
-	LastError     string
-	CreatedAt     int64
+	AgentUserID     string
+	CardURL         string
+	EndpointURL     string
+	ProtocolBinding string
+	CredentialSet   bool
+	Enabled         bool
+	LastOKAt        int64
+	LastError       string
+	CreatedAt       int64
 }
 
 // Delegation is one task delegated to an agent account (design D2, D7).
@@ -82,11 +83,14 @@ func (s *Store) Now() time.Time { return s.now() }
 
 // SaveConnection creates or replaces an agent account's connection.
 func (s *Store) SaveConnection(ctx context.Context, c Connection) error {
-	_, err := s.db.ExecContext(ctx, `INSERT INTO a2a_connections(agent_user_id,card_url,endpoint_url,credential_set,enabled,last_ok_at,last_error,created_at)
-		VALUES (?,?,?,?,?,?,?,?)
-		ON CONFLICT(agent_user_id) DO UPDATE SET card_url=excluded.card_url, endpoint_url=excluded.endpoint_url,
+	if c.ProtocolBinding == "" {
+		c.ProtocolBinding = Binding
+	}
+	_, err := s.db.ExecContext(ctx, `INSERT INTO a2a_connections(agent_user_id,card_url,endpoint_url,protocol_binding,credential_set,enabled,last_ok_at,last_error,created_at)
+		VALUES (?,?,?,?,?,?,?,?,?)
+		ON CONFLICT(agent_user_id) DO UPDATE SET card_url=excluded.card_url, endpoint_url=excluded.endpoint_url, protocol_binding=excluded.protocol_binding,
 		credential_set=excluded.credential_set, enabled=excluded.enabled, last_ok_at=excluded.last_ok_at, last_error=excluded.last_error`,
-		c.AgentUserID, c.CardURL, c.EndpointURL, b2i(c.CredentialSet), b2i(c.Enabled), nullInt(c.LastOKAt), c.LastError, c.CreatedAt)
+		c.AgentUserID, c.CardURL, c.EndpointURL, c.ProtocolBinding, b2i(c.CredentialSet), b2i(c.Enabled), nullInt(c.LastOKAt), c.LastError, c.CreatedAt)
 	return err
 }
 
@@ -102,9 +106,9 @@ func (s *Store) Connection(ctx context.Context, agentID string) (*Connection, er
 	var c Connection
 	var cred, enabled int
 	var lastOK sql.NullInt64
-	err := s.db.QueryRowContext(ctx, `SELECT agent_user_id,card_url,endpoint_url,credential_set,enabled,last_ok_at,last_error,created_at
+	err := s.db.QueryRowContext(ctx, `SELECT agent_user_id,card_url,endpoint_url,protocol_binding,credential_set,enabled,last_ok_at,last_error,created_at
 		FROM a2a_connections WHERE agent_user_id = ?`, agentID).
-		Scan(&c.AgentUserID, &c.CardURL, &c.EndpointURL, &cred, &enabled, &lastOK, &c.LastError, &c.CreatedAt)
+		Scan(&c.AgentUserID, &c.CardURL, &c.EndpointURL, &c.ProtocolBinding, &cred, &enabled, &lastOK, &c.LastError, &c.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

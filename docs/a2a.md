@@ -9,7 +9,7 @@ order: 41
 ---
 # Delegate tasks to an A2A agent
 
-An [agent account](mcp.md#agent-accounts) can be a front for a remote AI agent. When you assign a task to that account, OpenTodo sends the task to the remote agent over the [Agent2Agent (A2A) protocol](https://a2a-protocol.org), v1.0 over HTTP+JSON. The remote agent works on it, and what it reports comes back as comments on the task. OpenTodo only sends and reads: nothing completes a task on its own. You stay in charge of when a task is done.
+An [agent account](mcp.md#agent-accounts) can be a front for a remote AI agent. When you assign a task to that account, OpenTodo sends the task to the remote agent over the [Agent2Agent (A2A) protocol](https://a2a-protocol.org), v1.0. It uses HTTP+JSON when the Agent Card offers it, or JSON-RPC when that is the card's only supported binding. The remote agent works on it, and what it reports comes back as comments on the task. OpenTodo only sends and reads: nothing completes a task on its own. You stay in charge of when a task is done.
 
 Delegation is **off by default**. Nothing leaves the server until the server owner turns it on.
 
@@ -84,7 +84,7 @@ The audit log records when a connection is added, changed or removed (`agent_con
 | Description sent | 20,000 characters |
 | Send attempts | 5 |
 | Failed polls in a row before polling stops | 10 |
-| Protocol | A2A 1.0, HTTP+JSON binding |
+| Protocol | A2A 1.0, HTTP+JSON or JSON-RPC binding |
 
 ## Limits of this version
 

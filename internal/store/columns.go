@@ -159,6 +159,9 @@ var lateColumns = []column{
 	// A note page that shows the note's passage comments, chosen when it is
 	// published (note-pages-comments D1). Off on pages made before.
 	{table: "task_pages", name: "include_comments", def: "INTEGER NOT NULL DEFAULT 0"},
+	// The A2A binding selected from the Agent Card. Old connections keep the
+	// HTTP+JSON protocol they used before JSON-RPC support.
+	{table: "a2a_connections", name: "protocol_binding", def: "TEXT NOT NULL DEFAULT 'HTTP+JSON'"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

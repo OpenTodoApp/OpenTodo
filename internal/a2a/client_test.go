@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -28,6 +29,32 @@ func TestFetchCardFindsHTTPJSON10(t *testing.T) {
 	ep, ok := card.Endpoint()
 	if !ok || ep != ag.Endpoint() {
 		t.Fatalf("endpoint = %q, %v; want %q", ep, ok, ag.Endpoint())
+	}
+}
+
+func TestFetchCardFindsJSONRPC10WhenOnlySupported(t *testing.T) {
+	ag := a2atest.New(t)
+	ag.JSONRPCOnly = true
+	card, err := allowLoopback().FetchCard(context.Background(), ag.CardURL())
+	if err != nil {
+		t.Fatalf("fetch card: %v", err)
+	}
+	iface, ok := card.SelectedInterface()
+	if !ok || iface.ProtocolBinding != a2a.JSONRPCBinding || iface.URL != ag.JSONRPCEndpoint() {
+		t.Fatalf("selected interface = %+v, %v; want JSONRPC at %q", iface, ok, ag.JSONRPCEndpoint())
+	}
+}
+
+func TestFetchCardPrefersHTTPJSONWhenBothAreAdvertised(t *testing.T) {
+	ag := a2atest.New(t)
+	ag.IncludeJSONRPC = true
+	card, err := allowLoopback().FetchCard(context.Background(), ag.CardURL())
+	if err != nil {
+		t.Fatalf("fetch card: %v", err)
+	}
+	iface, ok := card.SelectedInterface()
+	if !ok || iface.ProtocolBinding != a2a.Binding || iface.URL != ag.Endpoint() {
+		t.Fatalf("selected interface = %+v, %v; want HTTP+JSON at %q", iface, ok, ag.Endpoint())
 	}
 }
 
@@ -87,6 +114,39 @@ func TestSendGetAndCancelSendVersionAndToken(t *testing.T) {
 	}
 }
 
+func TestJSONRPCBindingSendGetAndCancel(t *testing.T) {
+	ag := a2atest.New(t)
+	ag.JSONRPCOnly = true
+	ag.Token = "secret-token"
+	c := allowLoopback().WithBinding(a2a.JSONRPCBinding)
+	ctx := context.Background()
+	msg := a2a.Message{MessageID: "del-rpc", Role: a2a.RoleUser, Parts: []a2a.Part{{Text: "Pay the gas bill"}}}
+
+	res, err := c.SendMessage(ctx, ag.JSONRPCEndpoint(), "secret-token", msg)
+	if err != nil || res.Task == nil {
+		t.Fatalf("JSON-RPC send: %v, %+v", err, res)
+	}
+	got, err := c.GetTask(ctx, ag.JSONRPCEndpoint(), "secret-token", res.Task.ID)
+	if err != nil || got.ID != res.Task.ID {
+		t.Fatalf("JSON-RPC get: %v, %+v", err, got)
+	}
+	canceled, err := c.CancelTask(ctx, ag.JSONRPCEndpoint(), "secret-token", res.Task.ID)
+	if err != nil || canceled.Status.State != a2a.StateCanceled {
+		t.Fatalf("JSON-RPC cancel: %v, state %q", err, canceled.Status.State)
+	}
+	if got := ag.RPCMethods(); !reflect.DeepEqual(got, []string{"SendMessage", "GetTask", "CancelTask"}) {
+		t.Fatalf("JSON-RPC methods = %v", got)
+	}
+	for _, r := range ag.Requests() {
+		if r.Version != "1.0" || r.ContentType != "application/json" || r.Accept != "application/json" || r.Authorization != "Bearer secret-token" {
+			t.Fatalf("JSON-RPC request headers = %+v", r)
+		}
+	}
+	if sends := ag.Sends(); len(sends) != 1 || sends[0].MessageID != "del-rpc" || sends[0].Parts[0].Text != "Pay the gas bill" {
+		t.Fatalf("agent received %+v", sends)
+	}
+}
+
 func TestWrongTokenIsAnHTTPError(t *testing.T) {
 	ag := a2atest.New(t)
 	ag.Token = "right"
@@ -136,6 +196,25 @@ func TestCancelRefusedIsNotCancelable(t *testing.T) {
 	}
 	if _, err := c.CancelTask(ctx, ag.Endpoint(), "", res.Task.ID); !errors.Is(err, a2a.ErrNotCancelable) {
 		t.Fatalf("err = %v, want ErrNotCancelable", err)
+	}
+}
+
+func TestJSONRPCErrorsMapToDelegationErrors(t *testing.T) {
+	ag := a2atest.New(t)
+	ag.JSONRPCOnly = true
+	c := allowLoopback().WithBinding(a2a.JSONRPCBinding)
+	if _, err := c.GetTask(context.Background(), ag.JSONRPCEndpoint(), "", "missing"); !errors.Is(err, a2a.ErrTaskNotFound) {
+		t.Fatalf("get missing task: %v, want ErrTaskNotFound", err)
+	}
+	ag.RejectCancel = true
+	created, err := c.SendMessage(context.Background(), ag.JSONRPCEndpoint(), "", a2a.Message{
+		MessageID: "m1", Role: a2a.RoleUser, Parts: []a2a.Part{{Text: "x"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.CancelTask(context.Background(), ag.JSONRPCEndpoint(), "", created.Task.ID); !errors.Is(err, a2a.ErrNotCancelable) {
+		t.Fatalf("cancel refusal: %v, want ErrNotCancelable", err)
 	}
 }
 

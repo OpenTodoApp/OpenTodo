@@ -41,18 +41,31 @@ type HTTPError struct {
 
 func (e *HTTPError) Error() string { return fmt.Sprintf("a2a %s: HTTP %d", e.Op, e.Status) }
 
-// Client calls A2A agents over HTTP+JSON. Its HTTP client comes from
+// Client calls A2A agents over HTTP+JSON or JSON-RPC. Its HTTP client comes from
 // outbound.NewClient, so it dials only addresses the owner's policy allows and
 // never follows a redirect.
 type Client struct {
-	HTTP *http.Client
+	HTTP    *http.Client
+	Binding string
 }
 
 // NewClient returns a client whose dialer uses allowPrivate to decide whether
 // private network addresses may be dialled (nil: never).
 func NewClient(allowPrivate func(ctx context.Context) bool) *Client {
 	d := &outbound.Dialer{AllowPrivate: allowPrivate}
-	return &Client{HTTP: outbound.NewClient(d, Timeout)}
+	return &Client{HTTP: outbound.NewClient(d, Timeout), Binding: Binding}
+}
+
+// WithBinding returns a client copy that uses one advertised interface. It
+// shares the outbound HTTP policy and does not mutate a client used by workers
+// for other connections.
+func (c *Client) WithBinding(binding string) *Client {
+	if binding == "" {
+		binding = Binding
+	}
+	copy := *c
+	copy.Binding = binding
+	return &copy
 }
 
 // FetchCard reads the Agent Card at cardURL and checks it offers an interface
@@ -66,7 +79,7 @@ func (c *Client) FetchCard(ctx context.Context, cardURL string) (Card, error) {
 	if err := json.Unmarshal(body, &card); err != nil || card.Name == "" {
 		return card, ErrBadCard
 	}
-	if _, ok := card.Endpoint(); !ok {
+	if _, ok := card.SelectedInterface(); !ok {
 		return card, ErrNoEndpoint
 	}
 	return card, nil
@@ -77,6 +90,9 @@ func (c *Client) FetchCard(ctx context.Context, cardURL string) (Card, error) {
 // so a retry that sends the same id is recognisable to the agent (spec 3.3.1).
 func (c *Client) SendMessage(ctx context.Context, endpoint, token string, msg Message) (SendResult, error) {
 	var out SendResult
+	if c.Binding == JSONRPCBinding {
+		return out, c.jsonRPC(ctx, "send", endpoint, token, "SendMessage", sendRequest{Message: msg}, &out)
+	}
 	payload, err := json.Marshal(sendRequest{Message: msg})
 	if err != nil {
 		return out, err
@@ -94,6 +110,11 @@ func (c *Client) SendMessage(ctx context.Context, endpoint, token string, msg Me
 // GetTask reads a task's current status and artifacts.
 func (c *Client) GetTask(ctx context.Context, endpoint, token, taskID string) (Task, error) {
 	var out Task
+	if c.Binding == JSONRPCBinding {
+		return out, c.jsonRPC(ctx, "get", endpoint, token, "GetTask", struct {
+			ID string `json:"id"`
+		}{ID: taskID}, &out)
+	}
 	body, err := c.do(ctx, "get", http.MethodGet, endpoint+"/tasks/"+url.PathEscape(taskID), token, nil, MaxResponseBytes)
 	if err != nil {
 		return out, err
@@ -108,6 +129,11 @@ func (c *Client) GetTask(ctx context.Context, endpoint, token, taskID string) (T
 // agent's side, so a retry is harmless.
 func (c *Client) CancelTask(ctx context.Context, endpoint, token, taskID string) (Task, error) {
 	var out Task
+	if c.Binding == JSONRPCBinding {
+		return out, c.jsonRPC(ctx, "cancel", endpoint, token, "CancelTask", struct {
+			ID string `json:"id"`
+		}{ID: taskID}, &out)
+	}
 	body, err := c.do(ctx, "cancel", http.MethodPost, endpoint+"/tasks/"+url.PathEscape(taskID)+":cancel", token, []byte("{}"), MaxResponseBytes)
 	if err != nil {
 		return out, err
@@ -121,6 +147,73 @@ func (c *Client) CancelTask(ctx context.Context, endpoint, token, taskID string)
 // do performs one request and returns the body, mapping the status codes the
 // caller distinguishes. The version header goes on every request (spec 3.6.1).
 func (c *Client) do(ctx context.Context, op, method, target, token string, payload []byte, limit int64) ([]byte, error) {
+	return c.doWithMediaType(ctx, op, method, target, token, payload, limit, MediaType)
+}
+
+type jsonRPCRequest struct {
+	JSONRPC string `json:"jsonrpc"`
+	ID      int    `json:"id"`
+	Method  string `json:"method"`
+	Params  any    `json:"params"`
+}
+
+type jsonRPCResponse struct {
+	JSONRPC string          `json:"jsonrpc"`
+	ID      json.RawMessage `json:"id"`
+	Result  json.RawMessage `json:"result"`
+	Error   *struct {
+		Code    int    `json:"code"`
+		Message string `json:"message"`
+	} `json:"error"`
+}
+
+// RPCError keeps the remote message out of the stored connection error: an
+// agent can echo task text or other sensitive data in its error response.
+type RPCError struct {
+	Op   string
+	Code int
+}
+
+func (e *RPCError) Error() string { return fmt.Sprintf("a2a %s: JSON-RPC error %d", e.Op, e.Code) }
+
+func (c *Client) jsonRPC(ctx context.Context, op, endpoint, token, method string, params, out any) error {
+	const requestID = 1
+	payload, err := json.Marshal(jsonRPCRequest{JSONRPC: "2.0", ID: requestID, Method: method, Params: params})
+	if err != nil {
+		return err
+	}
+	body, err := c.doWithMediaType(ctx, op, http.MethodPost, endpoint, token, payload, MaxResponseBytes, JSONRPCMediaType)
+	if err != nil {
+		return err
+	}
+	var response jsonRPCResponse
+	if err := json.Unmarshal(body, &response); err != nil {
+		return fmt.Errorf("a2a %s: JSON-RPC response is not valid JSON: %w", op, err)
+	}
+	if response.JSONRPC != "2.0" || !bytes.Equal(bytes.TrimSpace(response.ID), []byte("1")) {
+		return fmt.Errorf("a2a %s: invalid JSON-RPC response envelope", op)
+	}
+	if response.Error != nil {
+		switch response.Error.Code {
+		case -32001:
+			return ErrTaskNotFound
+		case -32002:
+			if op == "cancel" {
+				return ErrNotCancelable
+			}
+		}
+		return &RPCError{Op: op, Code: response.Error.Code}
+	}
+	if len(response.Result) == 0 {
+		return fmt.Errorf("a2a %s: JSON-RPC response has neither result nor error", op)
+	}
+	if err := json.Unmarshal(response.Result, out); err != nil {
+		return fmt.Errorf("a2a %s: JSON-RPC result is invalid: %w", op, err)
+	}
+	return nil
+}
+
+func (c *Client) doWithMediaType(ctx context.Context, op, method, target, token string, payload []byte, limit int64, mediaType string) ([]byte, error) {
 	if _, err := outbound.ValidateURL(target); err != nil {
 		return nil, err
 	}
@@ -132,10 +225,10 @@ func (c *Client) do(ctx context.Context, op, method, target, token string, paylo
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Accept", MediaType)
+	req.Header.Set("Accept", mediaType)
 	req.Header.Set(HeaderVersion, Version)
 	if payload != nil {
-		req.Header.Set("Content-Type", MediaType)
+		req.Header.Set("Content-Type", mediaType)
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)

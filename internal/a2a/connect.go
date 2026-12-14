@@ -16,7 +16,7 @@ var ErrAgentCard = errors.New("agent card")
 var ErrCredentialRequired = errors.New("a token is required for an A2A connection")
 
 // Connect sets up or changes an agent account's connection (spec "Connection
-// setup"). It fetches the Agent Card at cardURL, checks it offers HTTP+JSON 1.0,
+// setup"). It fetches the Agent Card at cardURL, checks it offers a supported A2A 1.0 binding,
 // and saves the endpoint. token is write-only: nil keeps the stored credential,
 // any other value replaces it ("" is refused: a connection needs one). Nothing
 // is saved when the card check fails, so a bad URL never leaves a half-made
@@ -29,7 +29,11 @@ func (w *Worker) Connect(ctx context.Context, agentID, cardURL string, token *st
 	if err != nil {
 		return Connection{}, fmt.Errorf("%w: %w", ErrAgentCard, err)
 	}
-	endpoint, _ := card.Endpoint()
+	selected, ok := card.SelectedInterface()
+	if !ok {
+		return Connection{}, ErrNoEndpoint
+	}
+	endpoint := selected.URL
 	prev, err := w.Store.Connection(ctx, agentID)
 	if err != nil {
 		return Connection{}, err
@@ -59,7 +63,7 @@ func (w *Worker) Connect(ctx context.Context, agentID, cardURL string, token *st
 		return Connection{}, ErrCredentialRequired
 	}
 	now := w.Store.Now()
-	c := Connection{AgentUserID: agentID, CardURL: cardURL, EndpointURL: endpoint, CredentialSet: stored != "",
+	c := Connection{AgentUserID: agentID, CardURL: cardURL, EndpointURL: endpoint, ProtocolBinding: selected.ProtocolBinding, CredentialSet: stored != "",
 		Enabled: true, LastOKAt: now.UnixMilli(), CreatedAt: now.UnixMilli()}
 	if prev != nil {
 		// A changed card or token keeps the owner's choice to pause the connection.

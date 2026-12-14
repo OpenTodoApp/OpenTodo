@@ -269,6 +269,38 @@ func TestDelegationSendsThenStatusComesBackAsComments(t *testing.T) {
 	}
 }
 
+func TestJSONRPCOnlyAgentCompletesAsCommentWithoutCompletingTask(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	e.ag.JSONRPCOnly = true
+	if _, err := e.w.Connect(ctx, agent, e.ag.CardURL(), nil); err != nil {
+		t.Fatalf("connect JSON-RPC-only card: %v", err)
+	}
+	conn, err := e.st.Connection(ctx, agent)
+	if err != nil || conn == nil || conn.ProtocolBinding != a2a.JSONRPCBinding {
+		t.Fatalf("connection = %+v, %v; want JSONRPC", conn, err)
+	}
+	e.ops.setTask("t-jsonrpc", map[string]any{"title": "Prepare a report", "assignee_id": agent})
+	e.assign(t, "t-jsonrpc")
+	e.runOnce()
+	open, _ := e.st.OpenForTask(ctx, "t-jsonrpc")
+	if len(open) != 1 || open[0].A2ATaskID == "" {
+		t.Fatalf("delegation after JSON-RPC send = %+v", open)
+	}
+	e.ag.SetState(open[0].A2ATaskID, a2a.StateCompleted, "Report is ready.")
+	e.advance(a2a.PollBase)
+	e.runOnce()
+	if open, _ := e.st.OpenForTask(ctx, "t-jsonrpc"); len(open) != 0 {
+		t.Fatalf("completed JSON-RPC delegation stayed open: %+v", open)
+	}
+	if got := e.ops.comments(); len(got) != 1 || got[0] != "Report is ready." {
+		t.Fatalf("comments = %q, want the agent result", got)
+	}
+	if n := e.ops.taskWrites(); n != 0 {
+		t.Fatalf("agent result wrote %d task ops; it must remain a comment", n)
+	}
+}
+
 func TestEncryptedProjectIsNotSent(t *testing.T) {
 	e := setup(t)
 	ctx := context.Background()

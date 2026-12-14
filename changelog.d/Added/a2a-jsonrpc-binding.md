@@ -1,0 +1,1 @@
+- **Connect to more A2A agents.** Agent accounts can now delegate through JSON-RPC when an A2A 1.0 Agent Card does not offer HTTP+JSON.

@@ -11,12 +11,16 @@ import (
 	"strings"
 )
 
-// Version is the protocol version this client speaks; Binding the only binding.
+// Version is the protocol version this client speaks. Binding names the
+// preferred HTTP+JSON transport; JSONRPCBinding is also supported.
 const (
-	Version = "1.0"
-	Binding = "HTTP+JSON"
+	Version        = "1.0"
+	Binding        = "HTTP+JSON"
+	JSONRPCBinding = "JSONRPC"
 	// MediaType is the request and response content type of the HTTP+JSON binding.
 	MediaType = "application/a2a+json"
+	// JSONRPCMediaType is the request and response content type of the JSON-RPC binding.
+	JSONRPCMediaType = "application/json"
 	// HeaderVersion carries the version on every request (spec 3.6.1).
 	HeaderVersion = "A2A-Version"
 )
@@ -65,16 +69,24 @@ type Interface struct {
 	ProtocolVersion string `json:"protocolVersion"`
 }
 
-// Endpoint is the base URL of the first interface that speaks HTTP+JSON at
-// version 1.0 ("" and false when there is none). The first entry is preferred
-// (spec 4.4.1).
-func (c Card) Endpoint() (string, bool) {
-	for _, i := range c.SupportedInterfaces {
-		if i.ProtocolBinding == Binding && i.ProtocolVersion == Version && i.URL != "" {
-			return strings.TrimRight(i.URL, "/"), true
+// SelectedInterface returns the best supported A2A 1.0 interface. HTTP+JSON
+// remains preferred when a card offers both; JSON-RPC is the compatible fallback.
+func (c Card) SelectedInterface() (Interface, bool) {
+	for _, binding := range []string{Binding, JSONRPCBinding} {
+		for _, i := range c.SupportedInterfaces {
+			if i.ProtocolBinding == binding && i.ProtocolVersion == Version && strings.TrimSpace(i.URL) != "" {
+				i.URL = strings.TrimRight(strings.TrimSpace(i.URL), "/")
+				return i, true
+			}
 		}
 	}
-	return "", false
+	return Interface{}, false
+}
+
+// Endpoint returns the URL of the selected A2A 1.0 interface.
+func (c Card) Endpoint() (string, bool) {
+	i, ok := c.SelectedInterface()
+	return i.URL, ok
 }
 
 // Part is a Part (spec 4.1.6). Only text is written by this client. Reads keep
@@ -137,8 +149,8 @@ type sendRequest struct {
 	Message Message `json:"message"`
 }
 
-// ErrNoEndpoint: an Agent Card offers no HTTP+JSON interface at version 1.0.
-var ErrNoEndpoint = errors.New("agent card has no HTTP+JSON interface for A2A 1.0")
+// ErrNoEndpoint: an Agent Card offers no supported A2A 1.0 interface.
+var ErrNoEndpoint = errors.New("agent card has no HTTP+JSON or JSON-RPC interface for A2A 1.0")
 
 // ErrBadCard: the Agent Card is not valid JSON or lacks a name.
 var ErrBadCard = errors.New("agent card is not valid")
