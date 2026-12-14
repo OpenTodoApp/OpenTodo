@@ -19,7 +19,7 @@ import { t } from './i18n'
 import { sha256, uuid } from './ids'
 import { safeUrl } from './share'
 import { createSignal } from './store'
-import { linkChange, parseAttachmentLink, parseLink } from './linkAttachment'
+import { linkChange, parseAttachmentLink } from './linkAttachment'
 import { isAppLink } from './appLinkGrammar'
 
 /** The longest attachment name the server accepts. */
@@ -209,7 +209,7 @@ export async function queueFiles(taskId: AttachParent, files: File[], opts: { co
   return commitFiles(await planFiles(taskId, files, opts))
 }
 
-export { parseAttachmentLink, parseLink }
+export { parseAttachmentLink }
 
 /** Attach a link. Returns its id. */
 export async function queueLink(taskId: AttachParent, url: string, name?: string, commentId?: string | null): Promise<string> {
@@ -255,6 +255,7 @@ export async function removeAttachment(id: string, name?: string): Promise<strin
   return entry?.id ?? null
 }
 
+/** Undo a removal (tests; the app undoes through the undo entry). @internal */
 export async function restoreAttachment(id: string): Promise<void> {
   await mutateMany([{ entity: 'attachment', entityId: id, patch: { deleted_at: null } }])
   requestUpload()
