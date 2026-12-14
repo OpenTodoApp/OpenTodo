@@ -22,12 +22,12 @@ Calendars of an account connected through [calendar sync](calendar-sync.md) refr
    - **Outlook**: Settings → Calendar → Shared calendars → *Publish a calendar* → the **ICS** link.
    - **Apple iCloud**: Calendar → the calendar's share button → **Public Calendar**, then copy the `webcal://` link.
    - **Fastmail and Nextcloud**: the calendar's *Share* or *Export* menu offers an iCal or `.ics` address.
-2. In OpenTodo open **Settings → Integrations → Calendar feeds** and choose **Add calendar**.
+2. Open **Settings → Integrations → Calendars → Feeds** and choose **Add calendar**.
 3. Paste the address (`webcal://` works too), with a name and a colour if you like.
 
 The server fetches the calendar straight away and then on its own schedule: as often as the calendar asks (between every 30 minutes and once a day), and every hour by default. **Refresh now** in a calendar's menu fetches it at once.
 
-Each calendar's row shows its last refresh, or the error and the last success when fetches fail. A failing calendar is retried less often, up to every six hours. **Disable** stops fetching it and hides its events. **Delete** removes it and its events from every device.
+Each calendar's row shows its last refresh, or the error and the last success when fetches fail. A failing calendar is retried less often, up to every six hours. **Disable** stops fetching it and hides its events. **Delete** removes it everywhere. You can [share it](shared-calendars.md).
 
 ### What you see in Day and Week
 

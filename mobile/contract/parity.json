@@ -16,5 +16,45 @@
       "today-closed-list#Log a win",
       "today-closed-list#Take a slot"
     ]
+  },
+  "today-ios": {
+    "updated": "2026-12-11",
+    "mirrors": [
+      "phone-ui#Today at a glance",
+      "phone-ui#The look of the phone lists",
+      "phone-ui#A calm Today on a phone",
+      "phone-ui#A quieter Today and Upcoming on a phone",
+      "phone-ui#Phone details that say a thing once",
+      "app-shell#Pull down to sync on a touch device",
+      "today-agenda#Today's agenda",
+      "today-closed-list#Done today group",
+      "today-closed-list#Contextual subtasks stay outside Today's slots"
+    ],
+    "hosted": [
+      "today-closed-list#Log a win",
+      "today-closed-list#Take a slot"
+    ]
+  },
+  "lists-ios": {
+    "updated": "2026-12-11",
+    "mirrors": [
+      "phone-ui#The look of the phone lists",
+      "phone-ui#Phone details that say a thing once",
+      "app-shell#Pull down to sync on a touch device"
+    ],
+    "hosted": []
+  },
+  "quick-add-ios": {
+    "updated": "2026-12-11",
+    "mirrors": [
+      "natural-language-capture#Quick add tools on a phone",
+      "natural-language-capture#Pasting several lines into quick add",
+      "natural-language-capture#Quick add keeps its draft",
+      "undo-history#Adding a task with quick add is a step"
+    ],
+    "hosted": [
+      "voice-capture#Dictation into quick add",
+      "natural-language-capture#Pasting files into quick add"
+    ]
   }
 }

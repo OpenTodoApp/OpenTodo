@@ -302,6 +302,9 @@ func (s *Server) handleAddWorkspaceMember(w http.ResponseWriter, r *http.Request
 		return
 	}
 	actor, id := userFrom(r.Context()).ID, r.PathValue("id")
+	if !s.agentAddable(r.Context(), w, actor, target) {
+		return
+	}
 	// Someone the caller shares nothing with is asked first (member-add-consent D1).
 	if now, err := s.addsAtOnce(r.Context(), actor, target); err != nil {
 		s.internal(w, err)

@@ -132,9 +132,54 @@
   },
   {
    "name": "other tool",
-   "tool": "list_notes",
-   "result": "{\"notes\": [{\"id\": \"n1\"}]}",
+   "tool": "list_labels",
+   "result": "{\"labels\": [{\"id\": \"l1\"}]}",
    "source": null
+  },
+  {
+   "name": "search_notes keeps standalone notes",
+   "tool": "search_notes",
+   "result": "{\"notes\": [{\"kind\": \"note\", \"id\": \"n1\"}, {\"kind\": \"task\", \"id\": \"t1\"}, {\"kind\": \"note\", \"id\": \"n2\"}, {\"kind\": \"project\", \"id\": \"p1\"}], \"next_cursor\": null}",
+   "source": {
+    "of": "notes",
+    "ids": [
+     "n1",
+     "n2"
+    ],
+    "total": 2
+   }
+  },
+  {
+   "name": "list_notes of task notes only",
+   "tool": "list_notes",
+   "result": "{\"notes\": [{\"kind\": \"task\", \"id\": \"t1\"}]}",
+   "source": {
+    "of": "notes",
+    "ids": [],
+    "total": 0
+   }
+  },
+  {
+   "name": "get_note standalone",
+   "tool": "get_note",
+   "result": "{\"note\": {\"kind\": \"note\", \"id\": \"n9\"}}",
+   "source": {
+    "of": "notes",
+    "ids": [
+     "n9"
+    ],
+    "total": 1
+   }
+  },
+  {
+   "name": "get_note of a task",
+   "tool": "get_note",
+   "result": "{\"note\": {\"kind\": \"task\", \"id\": \"t9\"}}",
+   "source": {
+    "of": "notes",
+    "ids": [],
+    "total": 0
+   }
   }
  ]
 }

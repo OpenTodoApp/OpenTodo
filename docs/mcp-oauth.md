@@ -33,7 +33,7 @@ AI assistants** first, or every address below answers 404.
 
 ## Connecting Gemini
 
-1. Open **Settings → Integrations → AI assistants → Apps that sign in with OAuth**.
+1. Open **Settings → AI → AI apps → Apps that sign in with OAuth**.
 2. Choose **App: Gemini**, optionally give the client a name, and choose a
    permission: **Read only**, or **Can make changes** when the owner allows
    assistant writes.
@@ -53,7 +53,7 @@ ChatGPT adds a remote MCP server as a custom plugin; your ChatGPT account or
 workspace has to allow custom MCP servers. OpenAI describes the steps in
 [Connect and test your plugin](https://developers.openai.com/apps-sdk/deploy/connect-chatgpt).
 
-1. In OpenTodo, open **Settings → Integrations → AI assistants → Apps that sign
+1. In OpenTodo, open **Settings → AI → AI apps → Apps that sign
    in with OAuth**, choose **App: ChatGPT** and a permission, and press **Create
    client**. Keep the client ID and the secret (shown once) at hand.
 2. In ChatGPT, go to **Plugins**, select the plus button, then **Add custom MCP
@@ -81,7 +81,7 @@ MCP server as a custom connector and share one redirect address,
 Claude Code is different: connect it with a token through the
 [OpenTodo plugin](claude.md).
 
-1. In OpenTodo, open **Settings → Integrations → AI assistants → Apps that sign
+1. In OpenTodo, open **Settings → AI → AI apps → Apps that sign
    in with OAuth**, choose **App: Claude** and a permission, and press **Create
    client**. Keep the client ID and the secret (shown once) at hand.
 2. In Claude, go to **Customize → Connectors** and click **Add custom
@@ -111,8 +111,8 @@ such an address; an app cannot register one itself.
 
 The assistant then sees only your own projects and the shared projects you are a
 member of, exactly like a token-based client. **Can make changes** additionally
-needs the owner's **AI assistants may make changes** switch and your own
-**Allow AI assistants to make changes to my tasks** switch; without them the
+needs the owner's **AI may change tasks** switch and your own
+**Let AI apps and agents change my tasks** switch; without them the
 client reads only.
 
 ## How it works
@@ -148,7 +148,7 @@ someone sends you can't connect an app to your account on its own: only allow a
 connection you started yourself. Anyone can register a client for Gemini's,
 ChatGPT's or Claude's address, under any name, so the dialog names a client that
 registered itself after its app (**Connect Gemini to your account?**) and shows
-the name it chose only in quotes; Connected apps and its `MCP:` token use the
+the name it chose only in quotes; AI apps and its `MCP:` token use the
 app's name too. If you did not just start connecting that app, press **Cancel**.
 The audit log records
 `mcp_oauth.client_created`, `mcp_oauth.granted`, `mcp_oauth.revoked`,
@@ -163,7 +163,7 @@ or token.
   in the [API](api.md)).
 - **Settings → Integrations → API tokens**: deleting `MCP: <client name>` does the
   same: the access token stops working and so does the refresh token.
-- **Settings → Integrations → AI assistants → Delete client**: removes the client,
+- **Settings → AI → AI apps → Delete client**: removes the client,
   every grant it held and their access tokens. This is the complete cut-off.
 - The client itself may call `/oauth/revoke` with its own credentials; Gemini does
   when you unlink the app.

@@ -983,31 +983,89 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
     placeholder:text-faint focus:min-h-28 focus:border-input focus:bg-surface focus:outline-none focus:ring-2 focus:ring-focus/30 dark:focus:bg-raised;
 }
 .notes-editor h1 { @apply text-h2 font-semibold; }
-.notes-editor h2 { @apply text-h3 font-semibold; }
-.notes-editor h3, .notes-editor h4, .notes-editor h5, .notes-editor h6 { @apply font-semibold; }
+.notes-editor h2 { @apply font-semibold; font-size: 1.0625rem; line-height: 1.5rem; letter-spacing: -0.005em; }
+.notes-editor h3 { @apply text-title; }
+.notes-editor h4, .notes-editor h5, .notes-editor h6 { @apply font-semibold; }
+/* notes-writing D7: a heading belongs to what follows it, so more room above than below;
+   balanced heading lines and no lone last word in a paragraph. */
+.notes-editor > :is(h1, h2):not(:first-child) { margin-block-start: 1.25rem; }
+.notes-editor > :is(h3, h4, h5, h6):not(:first-child) { margin-block-start: 1rem; }
+.notes-editor :is(h1, h2, h3, h4, h5, h6) { position: relative; text-wrap: balance; }
+.notes-editor p { text-wrap: pretty; }
+.notes-editor { caret-color: var(--ot-accent-text); }
+.notes-editor ::selection { background: var(--ot-accent-soft); }
+.notes-editor li::marker { color: var(--ot-muted); }
 .notes-editor :is(p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
 .notes-editor ul { @apply list-disc space-y-1 ps-5; }
 .notes-editor ol { @apply list-decimal space-y-1 ps-5; }
 .notes-editor li > * + * { @apply mt-1; }
-.notes-editor ul:has(> li.task-item) { @apply ps-0; }
+.notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
 .notes-editor li.task-item::before {
-  @apply absolute top-0.5 inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
+  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
   content: "";
+  /* Centred on the first line at any body size. */
+  top: calc(0.5lh - 0.4375rem);
 }
 .notes-editor li.task-item[data-checked="true"]::before {
   @apply border-success bg-success;
   content: "✓";
 }
 .notes-editor li.task-item[data-checked="true"] > p { @apply text-faint line-through; }
-.notes-editor code { @apply rounded-chip bg-sunken px-1 font-mono text-meta; }
-.notes-editor a:not(.note-ref) { @apply text-accent underline; }
-.notes-editor .ProseMirror-gapcursor { @apply hidden; }
+.notes-editor code { @apply rounded-chip font-mono; font-size: 0.875em; padding: 0.125em 0.3em; background: color-mix(in oklab, var(--ot-text) 8%, transparent); }
+.notes-editor a:not(.note-ref) { @apply text-accent underline decoration-1 underline-offset-3; }
+@media (hover: hover) { .notes-editor a:not(.note-ref):hover { @apply decoration-2; } }
+/* notes-writing D6: the caret beside a table, an image or a code block, and where a drag lands. */
+/* ProseMirror's own rule: the separator before a trailing break sits inline, or a line ending in a link chip takes two lines. */
+.ProseMirror img.ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; }
+.notes-editor .ProseMirror-gapcursor { @apply pointer-events-none absolute hidden; }
+.notes-editor .ProseMirror-gapcursor::after { @apply absolute block w-5 border-t-2 border-accent; content: ""; top: -2px; }
+.notes-editor.ProseMirror-focused .ProseMirror-gapcursor { @apply block; }
+.editor-dropcursor { @apply pointer-events-none rounded-full bg-accent; }
+/* notes-writing D1: the Markdown markers of the span under the caret, drawn and never stored,
+   shown only while the note is being written. */
+.notes-editor .md-marker { @apply hidden font-normal not-italic text-faint no-underline select-none; font-size: 0.8em; letter-spacing: -0.06em; }
+.notes-editor.ProseMirror-focused[contenteditable="true"] .md-marker { @apply inline; }
+.notes-editor .md-marker--heading { @apply me-1.5 text-meta; }
+@media (min-width: 640px) {
+  .notes-editor .md-marker--heading { @apply absolute top-0; inset-inline-end: 100%; line-height: inherit; }
+}
 .notes-editor .ProseMirror-hideselection *::selection { background: transparent; }
 /* editor-everywhere: quotes, code blocks, tables (scrolling in their own box), images, mentions. */
-.notes-editor blockquote { @apply space-y-2 border-s-2 border-input ps-2 text-muted; }
+.notes-editor blockquote { @apply space-y-2 border-s-[3px] border-strong ps-4; }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
-.notes-editor pre code { @apply bg-transparent p-0; }
+/* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
+   button over its top corner (on hover where there is one) instead of a row of its own,
+   and the colours of four kinds of words. */
+.notes-editor .md-code { @apply relative dark:bg-sunken; }
+.notes-editor .md-code > pre { @apply p-3; font-size: 0.8125rem; line-height: 1.25rem; padding-inline-end: 2.75rem; }
+.notes-editor .md-code__bar { @apply absolute top-0 inset-e-0 z-raised rounded-control p-0; background: inherit; }
+@media (hover: none) { .notes-editor .md-code > pre { @apply min-h-12; } }
+@media (hover: hover) {
+  .notes-editor .md-code__bar { @apply opacity-0 transition-opacity duration-(--duration-ui); }
+  .notes-editor .md-code:is(:hover, :focus-within) .md-code__bar { @apply opacity-100; }
+}
+.notes-editor {
+  --code-keyword: var(--ot-hue-violet-text);
+  --code-string: var(--ot-hue-green-text);
+  --code-comment: var(--ot-muted);
+  --code-name: var(--ot-hue-blue-text);
+}
+.notes-editor pre :is(.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type, .hljs-selector-tag, .hljs-doctag) { color: var(--code-keyword); }
+.notes-editor pre :is(.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-char, .hljs-addition, .hljs-template-tag) { color: var(--code-string); }
+.notes-editor pre :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-deletion) { color: var(--code-comment); }
+.notes-editor pre :is(.hljs-number, .hljs-title, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-property, .hljs-params, .hljs-name, .hljs-selector-class, .hljs-selector-id, .hljs-section, .hljs-bullet, .hljs-link) { color: var(--code-name); }
+/* notes-writing D7: a standalone note (its page, or docked beside the list) is read as a
+   page: a larger body in a reading column, paragraphs 12 px apart, words hyphenated in
+   the app's language. The task panel and the composer keep the compact text. */
+[data-note-form] .notes-editor { @apply space-y-3; font-size: 1rem; line-height: 1.625rem; max-inline-size: 42rem; hyphens: auto; }
+[data-note-form] .notes-editor h1 { font-size: 1.375rem; line-height: 1.875rem; font-weight: 650; letter-spacing: -0.015em; }
+[data-note-form] .notes-editor h2 { font-size: 1.1875rem; line-height: 1.75rem; }
+[data-note-form] .notes-editor h3 { font-size: 1.0625rem; line-height: 1.625rem; }
+[data-note-form] .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
+[data-note-form] .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
+@media (max-width: 639px) { [data-note-form] .notes-editor { font-size: 1.0625rem; } }
+.notes-editor pre code { @apply bg-transparent p-0; font-size: inherit; }
 .notes-editor .tableWrapper { @apply max-w-full overflow-x-auto; }
 .notes-editor table, .md-table { @apply border-collapse text-meta; }
 .notes-editor td, .notes-editor th { @apply min-w-16 border border-default px-2 py-1 align-top; }
@@ -1015,6 +1073,19 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor .selectedCell { @apply bg-accent-soft; }
 .notes-editor figure.note-image { @apply my-1; }
 .notes-editor figure.note-image.ProseMirror-selectednode { @apply rounded-control ring-2 ring-focus; }
+/* A recording in a note (voice-notes D3): one row, the waveform takes the room. */
+.voice-player { @apply flex min-h-11 max-w-[42rem] items-center gap-2 rounded-control bg-sunken px-1 dark:bg-raised; }
+.voice-wave { @apply flex h-8 min-w-0 max-w-64 flex-1 cursor-pointer touch-none items-center gap-0 rounded-control sm:gap-px focus-visible:outline-2 focus-visible:outline-focus; }
+.voice-wave__bar { @apply min-w-px flex-1 rounded-full bg-faint; }
+.voice-wave__bar--played { @apply bg-accent; }
+.voice-speed { @apply min-w-10 shrink-0 rounded-control px-1.5 py-1 text-meta tabular-nums text-muted hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:outline-focus; }
+/* The same size in a note as in the Stream; one ring when the waveform has focus inside the editor. */
+.voice-player :is([data-voice-time], .voice-speed) { font-size: var(--text-meta); line-height: var(--text-meta--line-height); }
+.notes-editor figure.note-image.ProseMirror-selectednode:has(> [data-voice-player]) { --tw-ring-shadow: 0 0 #0000; box-shadow: none; }
+@media (pointer: coarse) { .voice-speed { @apply min-h-11 min-w-11; } }
+.voice-words { @apply max-h-40 w-full space-y-2 overflow-y-auto rounded-control text-start text-body text-default focus-visible:outline-2 focus-visible:outline-focus; }
+.voice-meter { @apply h-1.5 w-48 overflow-hidden rounded-full bg-sunken dark:bg-raised; }
+.voice-meter__level { @apply block h-full w-full origin-center rounded-full bg-accent; }
 .mention, .mention-chip { @apply rounded-chip bg-accent-soft px-0.5 text-accent; }
 /* group-mentions D4: a group reads as the same chip with an outline (and the group icon where rendered). */
 .mention[data-mention^="group:"], .mention-chip--group { @apply font-medium ring-1 ring-inset ring-focus; }
@@ -1029,7 +1100,38 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-ref[data-ref-state="done"] { @apply text-muted line-through; }
 .note-ref[data-ref-state="muted"] { @apply cursor-default text-muted; }
 .notes-editor .note-ref { @apply align-baseline; }
+/* A task line (live-task-lines D1, D2): a line that is only a link to a task shows the task's circle in place of the link's icon. */
+.note-ref-check { display: none; }
+.task-line .note-ref-check { @apply relative me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle focus-visible:outline-2 focus-visible:outline-focus; }
+.task-line .note-ref[data-ref="task"] > svg { display: none; }
+/* The title reads as a task's, in the text tone; the link shows on hover. */
+.task-line .note-ref[data-ref="task"][data-ref-state="live"] { @apply text-default; }
+/* The 44 px touch target grows outside the circle, so the line keeps its height. */
+@media (pointer: coarse) {
+  .task-line { padding-block: 10px; }
+  .task-line .note-ref-check::after { content: ""; position: absolute; inset: -12px -6px -12px -12px; }
+}
+/* A bullet that holds only a task line drops its bullet: the circle is the mark; a list of only those loses its indent. */
+.ProseMirror ul > li:has(> p.task-line:only-child) { list-style: none; }
+.ProseMirror ul:has(> li > p.task-line):not(:has(> li > :not(p.task-line))) { padding-inline-start: 0; }
+/* Someone else's caret in a shared note (notes-presence D3): a thin line in their colour, their name just above. */
+.ProseMirror .remote-caret { position: relative; display: inline; border-inline-start: 2px solid var(--hue-solid); margin-inline: -1px; pointer-events: none; }
+.ProseMirror .remote-caret__name { position: absolute; inset-block-end: 100%; inset-inline-start: -2px; padding: 0 4px; border-radius: 3px 3px 3px 0; background: var(--hue-solid); color: var(--ot-surface); font: 500 11px/16px var(--font-sans, inherit); white-space: nowrap; user-select: none; }
+/* Comments on a note's passages (note-passage-comments D3, D4): the passage underlined in amber, its thread under the note. */
+.ProseMirror .note-comment-mark { background: var(--ot-hue-yellow-soft); border-block-end: 2px solid var(--ot-hue-yellow-solid); cursor: pointer; }
+.ProseMirror .note-comment-mark.is-active { background: color-mix(in oklab, var(--ot-hue-yellow-solid) 30%, transparent); }
+.notes-frame > .note-comment-button { position: absolute; inset-inline-end: 0; z-index: 2; }
+.note-comments { @apply mt-6 space-y-2; }
+.note-thread { @apply space-y-1.5 rounded-card border border-soft p-3; }
+.note-thread[data-active] { border-color: var(--ot-hue-yellow-solid); }
+.note-thread[data-resolved] { @apply opacity-70; }
+.note-thread__quote { @apply block w-full truncate border-s-2 ps-2 text-start text-meta text-muted; border-color: var(--ot-hue-yellow-solid); }
+.note-thread__comment { @apply grid items-center gap-x-1.5; grid-template-columns: auto auto 1fr; }
+.note-thread__body { @apply col-span-3 whitespace-pre-wrap text-body; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
+/* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
+[data-shelf] [data-note-shelved] { display: none; }
+
 .linked-refs { @apply mt-6 space-y-1; }
 .linked-refs[data-folded] { @apply -mx-2 mt-0 mb-3; }
 /* Unlinked mentions (unlinked-mentions D4): right under Linked references, the same calm line. */
@@ -1254,6 +1356,8 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
 .ui-load--projected { background: var(--ot-chart-seq-2); }
 .ui-load-swatch { display: inline-block; height: 0.5rem; width: 0.875rem; flex-shrink: 0; border-radius: 9999px; }
 .ui-column { @apply rounded-card bg-sunken p-1.5 dark:border dark:border-default; }
+/* A board dragged by its background with a mouse (board-drag-pan D1): the closed hand, no text selected on the way. */
+[data-board][data-panning], [data-board][data-panning] * { cursor: grabbing; user-select: none; }
 /* The board's "Add a section" column (precision-boards-timeline D4): a dashed outline the height of a column. */
 .ui-column-add { @apply flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col items-stretch gap-2 rounded-card border border-dashed border-input p-1.5 text-meta text-muted sm:w-72; }
 button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus; }
@@ -2062,6 +2166,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* Except the sidebar's edge toggle (sidebar-edge-toggle D3): its circle stays 24 px and its 44 px tall
      target is a pseudo-element beside it, so it covers neither Search nor the rail's picture. */
   [data-sidebar-edge] { min-height: 0; min-width: 0; }
+  /* And a task line's circle (live-task-lines D2): its target is a pseudo-element, so the line keeps its height. */
+  .task-line .note-ref-check { min-height: 0; min-width: 0; }
   /* And Learn more inside a line of text (settings-features-section D2): 44 px of height would open the line
      under it; its 44 px target comes from padding cancelled by a negative margin (LearnMore.tsx). */
   .ot-learn-more { min-height: 0; min-width: 0; }
@@ -2255,6 +2361,15 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
    inherited. It changes when a row comes or goes, and as an inherited property it restyled every
    element of the block's rows (about 800, 55 ms in the phone profile). */
 @property --block-rows { syntax: '<number>'; inherits: false; initial-value: 25; }
+
+/* An amount habit's day mark (DayMark, habit-mark-sweep): its share is a registered angle, so
+   the conic gradient sweeps to a new share over the moment instead of jumping. Reduced motion
+   keeps only colour transitions, and no motion zeroes the duration, so it changes at once there. */
+@property --share { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+[data-ring="partial"] {
+  background-image: conic-gradient(var(--hue-solid) var(--share), transparent 0);
+  transition-property: --share, color, background-color, border-color;
+}
 
 /* Printing a list (OpenSpec change print-lists): the browser's Print gives the page's title,
    its groups and every row as on screen, black on white in any theme, nothing else. The

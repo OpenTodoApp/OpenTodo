@@ -27,6 +27,7 @@ import { workspaceFields } from './workspaces'
 import { lastList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
 import { spanOf } from './span'
+import { startClock, startMoment } from './startClock'
 
 // ---- Today and Upcoming selection (OpenSpec change `deadlines`, design D3) ----
 // One definition shared by the list, its grouping and the sidebar count.
@@ -35,14 +36,19 @@ type DatedTask = Pick<Task, 'completed_at' | 'due' | 'deadline' | 'start'> & { p
 
 // ---- start dates, Someday and This Evening (OpenSpec change `someday-and-evening`, D2) ----
 
-type StartTask = Pick<Task, 'start'>
+type StartTask = Pick<Task, 'start' | 'start_time'>
 
 /** Parked in Someday. */
 export const isSomeday = (item: StartTask): boolean => item.start === 'someday'
-/** Deferred: a start date still in the future. */
-export const isDeferred = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && item.start > today
-/** Started: a start date that has come (the task stays in Today until handled). */
-export const isStarted = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && item.start <= today
+/** A start today with a time still ahead (start-time D2): deferred until that time. */
+function timeAhead(item: StartTask, today: string): boolean {
+  const at = item.start === today ? startMoment(item) : null
+  return at !== null && at > startClock()
+}
+/** Deferred: a start date still in the future, or today at a time still ahead. */
+export const isDeferred = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && (item.start > today || timeAhead(item, today))
+/** Started: a start that has come (the task stays in Today until handled). */
+export const isStarted = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && item.start <= today && !timeAhead(item, today)
 /** Neither parked nor deferred: what the planning views and counts consider. */
 export const isActive = (item: StartTask, today: string): boolean => !isSomeday(item) && !isDeferred(item, today)
 
@@ -75,6 +81,15 @@ export function openCount(task: Pick<Task, 'completed_at' | 'start'>, today: str
 export const inLater = (item: StartTask, today: string): boolean => isSomeday(item) || isDeferred(item, today)
 
 /** Within Today, the Overdue group: due before today, or deadline passed and not planned for today. */
+/**
+ * A habit measured over periods ("2 times a week") rests on a past day between
+ * check-ins: its series date names an occurrence, never a missed day, so it is
+ * never late (#2948). Read from the task alone, so habits.ts stays out of the first load.
+ */
+export function restsBetweenCheckIns(x: Pick<Task, 'habit' | 'habit_target' | 'habit_period'>): boolean {
+  return !!x.habit && (x.habit_target ?? 0) > 0 && (x.habit_period === 'week' || x.habit_period === 'month')
+}
+
 export function overdueInToday(item: DatedTask, today: string): boolean {
   const due = item.due ? localDueOf(item.due).date : null
   const deadline = item.deadline ?? null
@@ -86,7 +101,12 @@ export function inUpcoming(item: DatedTask, today: string): boolean {
   if (deferredUnplaced(item, today)) return true
   // A span is listed once, under its first day, and only before it (multi-day-tasks D5).
   if (spanOf(item)) return !item.completed_at && isDeferred(item, today)
-  if (item.completed_at || !isActive(item, today)) return false
+  if (item.completed_at) return false
+  // A deferred task without a project has no Later group to hold it; keep it reachable in Upcoming under its due date.
+  if (item.project_id === null && isDeferred(item, today) && item.due) { // inbox-rule-ok: a scheduled task, listed in Upcoming
+    return localDueOf(item.due).date > today
+  }
+  if (!isActive(item, today)) return false
   if (item.due) return localDueOf(item.due).date > today
   const deadline = item.deadline ?? null
   return deadline !== null && deadline > today
@@ -609,7 +629,7 @@ function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: stri
  * labels is listed once, under the first of them in label order, since a list page
  * selects, drags and opens a task by its id.
  */
-export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects'>, once = false): ViewGroup[] {
+export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf'>, once = false): ViewGroup[] {
   const buckets = new Map<string, Task[]>()
   const put = (key: string, task: Task) => {
     const list = buckets.get(key)
@@ -642,6 +662,13 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       }
       return emit([...labels.map((l): [string, string] => [l.id, l.name]), ['none', t('No label')]])
     }
+    case 'workspace': {
+      // Each task under the workspace it belongs to (group-by-workspace), in the workspaces' order.
+      const { workspaces = [], workspaceOf } = ctx
+      if (!workspaceOf || !workspaces.length) return tasks.length ? [{ key: 'all', heading: '', tasks }] : []
+      for (const tk of tasks) put(`ws:${workspaceOf(tk)}`, tk)
+      return emit(workspaces.map((w): [string, string] => [`ws:${w.id}`, w.name]))
+    }
     case 'project': {
       const projects = ctx.projects.filter((p) => !p.deleted_at) as Project[]
       const byId = new Map(projects.map((p) => [p.id, p]))
@@ -655,6 +682,11 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       return emit(order)
     }
   }
+}
+
+/** The Group by choices of a view's display panel: Workspace with several workspaces, or while the view is grouped by it (group-by-workspace). */
+export function viewGroupOptions(workspaces: number, current: GroupBy): readonly GroupBy[] {
+  return workspaces > 1 || current === 'workspace' ? GROUP_BY_OPTIONS : GROUP_BY_OPTIONS.filter((g) => g !== 'workspace')
 }
 
 /** Evaluate one list view: its query through the filter compiler, then its sort and grouping. */

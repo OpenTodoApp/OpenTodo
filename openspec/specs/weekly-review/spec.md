@@ -6,11 +6,12 @@ A guided weekly review built into the app: four steps with live data (get clear,
 ## Requirements
 
 ### Requirement: Review steps
-The weekly review SHALL offer seven steps in order, grouped into three phases. Each step SHALL show live data and whether it is done.
+The weekly review SHALL offer eight steps in order, grouped into three phases. Each step SHALL show live data and whether it is done.
 
 - **Get clear**
   - Get clear: the Inbox. Done when it is empty.
   - Mind sweep: always done.
+  - Notes: the notes Resurface would bring back (notes-resurface "Resurface queue"), every due note not decided today, with Resurface's decisions. Done when none is due, or when Notes per day is Off.
 - **Get current**
   - Look back: this week's completions and the overdue tasks. Done when nothing is overdue.
   - Waiting: the Waiting view's tasks. Always done.
@@ -40,6 +41,10 @@ Steps SHALL be computed from local rows and work offline. A task captured during
 #### Scenario: Projects step with a monthly project
 - **WHEN** every project was reviewed this week except "Car", which is reviewed every month and was last reviewed 12 days ago
 - **THEN** the Projects step reads as done
+
+#### Scenario: Notes step
+- **WHEN** twelve notes are due and the person decided on five today in Resurface
+- **THEN** the Notes step offers the seven others one at a time and reads as done once they are decided
 
 ### Requirement: Finishing a review
 "Finish review" SHALL write `completed_at` on the user's `review` entity (id `me`, personal scope) through the operation log. The Daily check SHALL write `daily_at`, `focus_date` and `focus` on the same entity, the Monthly look SHALL write `monthly_at`, and Close the day SHALL write `closed_at` and `tomorrow_note`. The entity SHALL sync to every device of the user, SHALL be written offline through the outbox, and SHALL converge per field by last-writer-wins, so the latest finish of each rhythm wins. Its times and focus are not user-written content and are never encrypted; `tomorrow_note` is content and follows the end-to-end encryption rules. The entity SHALL be included in the JSON export and SHALL derive no activity event.

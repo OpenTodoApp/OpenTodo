@@ -10,6 +10,7 @@ import { t } from '../../lib/i18n'
 import { Icon, Kbd, KeySequence, Switch } from '../../ui'
 import { HelpLink } from '../help/HelpLink'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
+import { QUICK_ADD_DRAFT_KEYS } from '../quickadd/draft'
 import { openAssistantWith } from '../../lib/assistantStatus'
 import { MODE_LABEL, type BarMode } from './modes'
 import { inlineKey } from '../../lib/direction'
@@ -98,7 +99,7 @@ export function AddPanel({ onAdd, onAddMany, onAddAndOpen, initial, escape, win,
   const logging = logDone && win
   return (
     <div data-bar-add data-log-done={logging ? '' : undefined}>
-      <QuickAdd layout="palette" autoFocus hideHint initialValue={initial} placeholder={logging ? t('What did you get done?') : t('Add a task…')} label={logging ? t('Log a win') : t('Add a task')}
+      <QuickAdd layout="palette" autoFocus hideHint initialValue={initial} draftKey={!logging && initial === undefined ? QUICK_ADD_DRAFT_KEYS.palette : undefined} placeholder={logging ? t('What did you get done?') : t('Add a task…')} label={logging ? t('Log a win') : t('Add a task')}
         projects={writable} labels={labels} logDone={!!logging} projectId={projectId}
         onAdd={async (input) => { await (logging ? logging.onLog(input, false) : onAdd(input)) }}
         onAddMany={!logging && onAddMany ? (async (inputs) => { await onAddMany(inputs) }) : undefined}

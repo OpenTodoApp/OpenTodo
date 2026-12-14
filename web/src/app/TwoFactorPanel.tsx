@@ -68,7 +68,7 @@ export interface RecoveryCodesViewProps {
 /** The recovery codes, shown once, with copy, download and an acknowledgement. */
 export function RecoveryCodesView(p: RecoveryCodesViewProps) {
   return (
-    <div className="space-y-3 rounded-control border border-success/40 bg-success-soft p-3 text-body" data-testid="recovery-codes">
+    <div className="space-y-3 rounded-control bg-success-soft p-3 text-body" data-testid="recovery-codes">
       <p className="font-medium">{t('Save these recovery codes now. They will not be shown again.')}</p>
       <p className="text-muted">
         {t('Each code signs you in once if you lose your phone. Keep them somewhere safe, away from this device.')}

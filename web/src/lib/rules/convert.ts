@@ -6,7 +6,7 @@ import { parse, printQuery, type Node } from '../filter'
 import { unescapeName, wildcardParts } from '../filter/names'
 import type { Label, OriginKind, Project, RuleCondition } from '../types'
 
-const ORIGIN_KINDS = ['url', 'email', 'issue', 'import', 'obsidian']
+const ORIGIN_KINDS = ['url', 'email', 'issue', 'import', 'obsidian', 'note']
 
 export interface Converted {
   condition: RuleCondition | null

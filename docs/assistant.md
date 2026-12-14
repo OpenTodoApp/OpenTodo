@@ -34,7 +34,7 @@ The panel shows which provider and model receive your task content and what may 
 
 ## Use your own provider and key
 
-When the owner allows it, **Settings → Integrations → Assistant** lets you choose Anthropic, OpenAI or Google Gemini with your own model and key instead of the server's assistant. See [Assistant settings](assistant-settings.md#use-your-own-provider-and-key).
+When the owner allows it, **Settings → AI → Assistant** lets you choose Anthropic, OpenAI or Google Gemini with your own model and key instead of the server's assistant. See [Assistant settings](assistant-settings.md#use-your-own-provider-and-key).
 
 ## Ask and review
 
@@ -46,7 +46,7 @@ After applying, **Undo** puts back every value the proposal changed and moves ta
 
 ## Small changes without review
 
-A switch in **Settings → Integrations → Assistant**, off by default, applies a proposal that only changes completion, due dates, priority or labels of at most 3 existing tasks at once, with an Undo notice. See [Assistant settings](assistant-settings.md#small-changes-without-review).
+A switch in **Settings → AI → Assistant**, off by default, applies a proposal that only changes completion, due dates, priority or labels of at most 3 existing tasks at once, with an Undo notice. See [Assistant settings](assistant-settings.md#small-changes-without-review).
 
 ## Conversations stay on this device
 
@@ -70,4 +70,4 @@ The assistant is switched off on the public demo.
 
 ## For the server owner
 
-**Settings → Integrations → Assistant → Configure** is where the owner allows providers, enters models and keys, picks the provider everyone uses and turns the assistant on. See [Set up the assistant](assistant-setup.md) and [Assistant owner options](assistant-owner-options.md).
+**Settings → AI → Assistant → Configure** is where the owner allows providers, enters models and keys, picks the provider everyone uses and turns the assistant on. See [Set up the assistant](assistant-setup.md) and [Assistant owner options](assistant-owner-options.md).

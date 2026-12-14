@@ -195,7 +195,7 @@ func (s *Server) handleAddMember(w http.ResponseWriter, r *http.Request) {
 	}
 	var target *auth.User
 	if in.UserID != "" {
-		target, err = s.memberTarget(r, in.UserID)
+		target, err = s.ownAgentOrMemberTarget(r, actor.ID, in.UserID)
 		if errors.Is(err, auth.ErrNotFound) {
 			writeError(w, http.StatusNotFound, "user_not_found", "no account with this id is in the project's workspace")
 			return
@@ -252,6 +252,9 @@ func (s *Server) memberByEmail(w http.ResponseWriter, r *http.Request, myRole, e
 	target, err := s.lookupInvitee(ctx, email)
 	if err != nil {
 		s.internal(w, err)
+		return nil
+	}
+	if !s.agentAddable(ctx, w, actor.ID, target) {
 		return nil
 	}
 	closed, err := s.sync.InClosedWorkspace(ctx, r.PathValue("id"))
@@ -475,6 +478,47 @@ func stripAnnotations(entity string, body map[string]json.RawMessage) {
 // memberTarget resolves an add by account id, for a project of a created
 // workspace, whose directory the dialog lists (an id elsewhere is answered as
 // an unknown account, so ids cannot probe for accounts).
+// ownAgentOrMemberTarget resolves an add by id: one of the caller's own agent
+// accounts is added at once to any project they may share, since nobody else is
+// asked (agent-accounts); someone else's agent is answered as an unknown
+// account, even from a workspace's directory, since only its owner decides where
+// it works; anyone else must be in the workspace's directory.
+func (s *Server) ownAgentOrMemberTarget(r *http.Request, actorID, userID string) (*auth.User, error) {
+	owner, err := s.auth.AgentOwnerID(r.Context(), userID)
+	switch {
+	case err == nil && owner != actorID:
+		return nil, auth.ErrNotFound
+	case err == nil:
+		u, err := s.auth.UserByID(r.Context(), userID)
+		if err != nil || u == nil {
+			return nil, auth.ErrNotFound
+		}
+		return u, nil
+	case !errors.Is(err, auth.ErrNotFound):
+		return nil, err
+	}
+	return s.memberTarget(r, userID)
+}
+
+// agentAddable answers 404 and reports false when target is an agent account
+// someone other than the caller owns: only its owner adds an agent anywhere,
+// by id or by its address (agent-accounts).
+func (s *Server) agentAddable(ctx context.Context, w http.ResponseWriter, actorID string, target *auth.User) bool {
+	if target == nil {
+		return true
+	}
+	owner, err := s.auth.AgentOwnerID(ctx, target.ID)
+	switch {
+	case errors.Is(err, auth.ErrNotFound) || (err == nil && owner == actorID):
+		return true
+	case err != nil:
+		s.internal(w, err)
+	default:
+		writeError(w, http.StatusNotFound, "user_not_found", "no account with this address can be added")
+	}
+	return false
+}
+
 func (s *Server) memberTarget(r *http.Request, userID string) (*auth.User, error) {
 	closed, err := s.sync.InClosedWorkspace(r.Context(), r.PathValue("id"))
 	if err != nil {

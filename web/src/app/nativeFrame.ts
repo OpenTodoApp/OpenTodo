@@ -15,6 +15,8 @@ export interface FrameState {
   hosted: boolean
   /** The room the native bar takes at the bottom of the page, in CSS pixels. */
   insetBottom: number
+  /** The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own. */
+  sidebar?: boolean
 }
 
 const OFF: FrameState = { available: false, setting: false, hosted: false, insetBottom: 0 }
@@ -44,7 +46,7 @@ export function isFramed(): boolean {
 }
 
 export function setFrameState(next: FrameState): void {
-  if (next.available === state.available && next.setting === state.setting && next.hosted === state.hosted && next.insetBottom === state.insetBottom) return
+  if (next.available === state.available && next.setting === state.setting && next.hosted === state.hosted && next.insetBottom === state.insetBottom && !!next.sidebar === !!state.sidebar) return
   state = next
   for (const fn of listeners) fn()
 }

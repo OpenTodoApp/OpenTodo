@@ -44,6 +44,15 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -158,6 +167,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             reorderable = item.reorderable,
                             open = item.open,
                             onFold = { surface.foldRow(item.row) },
+                            selected = surface.openRoute == item.row.route,
                             onDrop = { steps ->
                                 val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
                                 ListModel.moved(ids, item.row.id, steps)?.let { next ->
@@ -203,6 +213,15 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     }
 }
 
+/** The keys a focused native row acts on itself, beyond Enter and the arrows (native-tablet-android D4). */
+internal object RowKeys {
+    fun action(key: Key): String? = when (key) {
+        Key.Spacebar -> "complete"
+        Key.Delete, Key.Backspace -> "delete"
+        else -> null
+    }
+}
+
 /** The row as the kit draws it, from the view's row. */
 internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     id = row.id,
@@ -235,6 +254,8 @@ private fun SwipeRow(
     onDrop: (Int) -> Unit,
     onLift: () -> Unit,
     open: Boolean? = null,
+    /** The task shown in the tablet's detail pane (native-tablet-android D3). */
+    selected: Boolean = false,
     onFold: () -> Unit = {},
 ) {
     val kit = Kit.current
@@ -282,6 +303,18 @@ private fun SwipeRow(
                     }
                 }
             }
+            // A hardware keyboard on a focused row (native-tablet-android D4): Space completes, Delete
+            // is the menu's delete; Enter opens (the row's click) and Up and Down move the focus.
+            // Anything else, and any key with a modifier, goes on to the web app's shortcuts.
+            .onPreviewKeyEvent { e ->
+                if (e.isCtrlPressed || e.isAltPressed || e.isMetaPressed || e.isShiftPressed) return@onPreviewKeyEvent false
+                val id = RowKeys.action(e.key) ?: return@onPreviewKeyEvent false
+                val action = row.actions.firstOrNull { it.id == id } ?: return@onPreviewKeyEvent false
+                if (e.type == KeyEventType.KeyUp) {
+                    if (id == "complete") onCheck(if (row.done) Check.Ask.REOPEN else Check.Ask.COMPLETE) else onAction(action.id)
+                }
+                true
+            }
             .clip(shape)
             .draggable(
                 rememberDraggableState { d ->
@@ -318,7 +351,7 @@ private fun SwipeRow(
         }
         val card = cardColor()
         val hairline = kit.color("borderSoft")
-        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
+        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held || selected) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
             // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }

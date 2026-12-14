@@ -1,5 +1,5 @@
 // Create / edit goal dialog (OpenSpec change goals): title, start & target dates,
-// parent goal + counts_towards_parent, pinned_to_today, and optional metric config.
+// parent goal + counts_towards_parent and its weight, pinned_to_today, and optional metric config.
 import { useState, type FormEvent } from 'react'
 import { createGoal, updateGoal } from '../../lib/goalActions'
 import { t } from '../../lib/i18n'
@@ -13,6 +13,7 @@ export function GoalForm({ goal, goals, today, onClose }: { goal?: Goal | null; 
   const [targetDate, setTargetDate] = useState(goal?.target_date ?? '')
   const [parentId, setParentId] = useState(goal?.parent_id ?? '')
   const [countsTowardsParent, setCountsTowardsParent] = useState(goal?.counts_towards_parent ?? false)
+  const [weight, setWeight] = useState(String(goal && goal.weight > 0 ? goal.weight : 1))
   const [pinnedToToday, setPinnedToToday] = useState(goal?.pinned_to_today ?? false)
   const [metricKind, setMetricKind] = useState(goal?.metric_kind ?? '')
   const [metricStart, setMetricStart] = useState(goal?.metric_start != null ? String(goal.metric_start) : '')
@@ -33,6 +34,7 @@ export function GoalForm({ goal, goals, today, onClose }: { goal?: Goal | null; 
       target_date: targetDate || null,
       parent_id: parentId || null,
       counts_towards_parent: parentId ? countsTowardsParent : false,
+      weight: Number(weight) > 0 ? Number(weight) : 1,
       pinned_to_today: pinnedToToday,
       metric_kind: metricKind,
       metric_start: metricKind && metricStart !== '' ? Number(metricStart) : null,
@@ -66,6 +68,9 @@ export function GoalForm({ goal, goals, today, onClose }: { goal?: Goal | null; 
         )}
         {parentId && (
           <Switch checked={countsTowardsParent} onChange={setCountsTowardsParent} label={t('Counts towards parent')} />
+        )}
+        {parentId && countsTowardsParent && (
+          <Field label={t('Weight')}><Input type="number" min={1} step={1} value={weight} onChange={(e) => setWeight(e.target.value)} className="w-20" data-goal-weight /></Field>
         )}
         <Switch checked={pinnedToToday} onChange={setPinnedToToday} label={t('Pin tracker to Today')} />
         <Field label={t('Manual metric')}>

@@ -9,7 +9,7 @@ import { db } from './db'
 import { mutateMany, type Change } from './ops'
 import { compareByPosition, planMove, planMoveMany, planSortByName, planStep, type Placement, type PositionChange } from './ordering'
 import { buildProjectTree } from './projects'
-import { effectiveSection } from './sections'
+import { effectiveSection, homeOf } from './sections'
 import { canEditProject, canEditTasks, membershipMap, roleOf } from './sharing'
 import { buildTree, isDescendant, type Tree } from './tree'
 import { keepProjectWorkspace, projectsIn, readWorkspaceState } from './workspaces'
@@ -44,7 +44,7 @@ async function taskContext(projectId: string | null): Promise<TaskContext> {
   const all = projectId
     ? await db.tasks.where('project_id').equals(projectId).filter((t) => !t.deleted_at).toArray()
     : await db.tasks.filter((t) => !t.deleted_at && !t.project_id).toArray()
-  const sections = projectId ? await db.sections.where('project_id').equals(projectId).toArray() : []
+  const sections = await db.sections.where('project_id').equals(homeOf(projectId)).toArray()
   return { all, tree: buildTree(all.filter((t) => !t.completed_at)), sections: new Map(sections.map((s) => [s.id, s])) }
 }
 

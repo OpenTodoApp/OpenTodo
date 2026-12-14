@@ -18,6 +18,7 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "author_id",
       "body",
       "created_at",
@@ -25,13 +26,16 @@
       "edited_at",
       "guest_name",
       "mentions",
+      "note_id",
       "page_id",
       "parent_id",
+      "resolved_at",
       "task_id",
       "visibility"
     ],
     "field": [
       "created_at",
+      "default_value",
       "deleted_at",
       "name",
       "options",
@@ -85,7 +89,8 @@
       "position",
       "start_date",
       "target_date",
-      "title"
+      "title",
+      "weight"
     ],
     "goal_link": [
       "created_at",
@@ -142,6 +147,7 @@
       "notes_doc",
       "position",
       "project_id",
+      "shelved_at",
       "template",
       "title",
       "workspace_id"
@@ -203,8 +209,14 @@
       "kind",
       "offset_minutes",
       "radius_m",
+      "repeat_minutes",
       "task_id",
       "urgent"
+    ],
+    "resurface": [
+      "next_day",
+      "seen_day",
+      "step"
     ],
     "review": [
       "carry_over",
@@ -276,6 +288,7 @@
       "habit",
       "habit_amount",
       "habit_anchor",
+      "habit_ask",
       "habit_color",
       "habit_graduated_at",
       "habit_period",
@@ -295,6 +308,7 @@
       "priority",
       "project_id",
       "recurrence",
+      "reopen_subtasks",
       "request_status",
       "requester",
       "rotation",
@@ -306,6 +320,7 @@
       "span",
       "split_from",
       "start",
+      "start_time",
       "tiny",
       "title",
       "workspace_id"
@@ -379,6 +394,7 @@
       "language",
       "maps",
       "method_mode",
+      "notes_per_day",
       "objectives",
       "priority_circle_style",
       "priority_name_1",
@@ -472,10 +488,12 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "body",
       "guest_name"
     ],
     "field": [
+      "default_value",
       "name",
       "options"
     ],

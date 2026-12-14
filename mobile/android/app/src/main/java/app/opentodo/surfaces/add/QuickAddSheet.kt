@@ -108,7 +108,8 @@ fun QuickAddSheet(s: QuickAddSurface) {
         waited = true
     }
     val shows = imeUp || waited
-    Sheet(onDismiss = { s.close() }, Modifier.graphicsLayer { alpha = if (shows) 1f else 0f }) {
+    val dialog = dialogWidth()
+    Sheet(onDismiss = { s.close() }, Modifier.graphicsLayer { alpha = if (shows) 1f else 0f }, dialogWidth = dialog) {
         Column(Modifier.fillMaxWidth()) {
             s.toast?.let { t ->
                 // Each add's toast has its own time: the same "Added" twice is two toasts.
@@ -126,6 +127,11 @@ fun QuickAddSheet(s: QuickAddSurface) {
     }
     s.tool?.let { t -> ToolSheet(t, onDismiss = s::closeTool, onPick = s::pick) }
 }
+
+/** From 600 dp the sheet is a centred dialog 560 dp wide (native-tablet-android D6); below, a sheet. */
+@Composable
+private fun dialogWidth(): Int? =
+    if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= app.opentodo.kit.DIALOG_FROM_DP) app.opentodo.kit.DIALOG_DP else null
 
 /** The line, its recognised words tinted; the one part a keystroke redraws. */
 @Composable
@@ -341,7 +347,7 @@ private fun glyphOf(id: ShellQuickAddToolId): Glyph = when (id) {
 @Composable
 private fun ToolSheet(t: ShellQuickAddTool, onDismiss: () -> Unit, onPick: (ShellQuickAddOption) -> Unit) {
     val kit = Kit.current
-    Sheet(onDismiss, header = {
+    Sheet(onDismiss, dialogWidth = dialogWidth(), header = {
         BasicText(t.label, Modifier.padding(horizontal = 4.dp, vertical = 8.dp).semantics { heading() }, style = kit.text(Tokens.Type.TITLE, "textStrong"))
     }) {
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(bottom = 12.dp)) {

@@ -64,7 +64,7 @@ describe('settings search ranking', () => {
   it('ranks "week" with "Week starts on" first', () => {
     const hits = searchSettingsRanked('week', member)
     expect(hits[0].entry.label).toBe('Week starts on')
-    expect(hits[0].path).toBe('Language and region › Date and time')
+    expect(hits[0].path).toBe('Language and region')
   })
 
   it('finds Outgoing email for "smtp" for owner and hides it for member', () => {

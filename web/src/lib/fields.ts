@@ -390,8 +390,11 @@ export async function setFieldOptions(id: string, options: string, renamed: Reco
   const next = checkOptions(options)
   if (!next) throw new FieldError(t('A choice field needs at least one option.'), 'options')
   const changes: Change[] = []
-  if (next !== def.options) changes.push({ entity: 'field', entityId: id, patch: { options: next } })
   const rename = new Map(Object.entries(renamed).filter(([from, to]) => from !== to && to.trim()))
+  // A renamed option stays the default (field-defaults D1).
+  const was = fieldDefault(def)
+  const renamedDefault = typeof was === 'string' && rename.has(was) ? { default_value: JSON.stringify(rename.get(was)!.trim()) } : {}
+  if (next !== def.options) changes.push({ entity: 'field', entityId: id, patch: { options: next, ...renamedDefault } })
   if (rename.size) {
     // Values live in the defining project and in every sub-project that inherits
     // the field, or in every project of the defining workspace.
@@ -416,6 +419,41 @@ export async function reorderField(id: string, delta: -1 | 1 | 'top' | 'bottom')
 }
 
 export { ALL_WORKSPACES, fieldDescendants, fieldWorkspace, isGlobalField, isWorkspaceField, liveFields, workspaceFields } from './fieldTree'
+
+// ---- default values (field-defaults) ----
+
+/** A field's default value (D1): its stored JSON when it still fits the field's type, else none. */
+export function fieldDefault(def: Pick<FieldDef, 'type' | 'options' | 'default_value'>): FieldValue | undefined {
+  if (!def.default_value) return undefined
+  let v: unknown
+  try { v = JSON.parse(def.default_value) } catch { return undefined }
+  const value = v as FieldValue
+  // An unticked box is no default: a new task's box starts unticked anyway.
+  if (v === null || v === false || !matchesType(def, value)) return undefined
+  // A choice no longer among the options is no default.
+  return def.type === 'choice' && !parseOptions(def.options).includes(value as string) ? undefined : value
+}
+
+/** Set a field's default value (null clears): one op on the definition, no task touched. */
+export async function setFieldDefault(id: string, value: FieldValue): Promise<void> {
+  await mutate('field', id, { default_value: value === null || value === false ? '' : JSON.stringify(value) })
+}
+
+/**
+ * The values a task created in `projectId` starts with (D1): the defaults of the live
+ * fields that apply there, as `fields`, or null when none has one. Read on the device
+ * that creates the task; existing tasks are never touched.
+ */
+export async function defaultValues(projectId: string): Promise<Record<string, FieldValue> | null> {
+  if (!(await db.fields.filter((d) => !!d.default_value && !d.deleted_at).count())) return null
+  const tree = await fieldTree()
+  const out: Record<string, FieldValue> = {}
+  for (const d of applicableFields(projectId, tree.projects, tree.defs, tree.place)) {
+    const v = fieldDefault(d)
+    if (v !== undefined) out[d.id] = v
+  }
+  return Object.keys(out).length ? out : null
+}
 
 /** Set one value of a task (null clears); one `fields.<id>` op, nothing else touched. */
 export async function setFieldValue(taskId: string, defId: string, value: FieldValue): Promise<void> {

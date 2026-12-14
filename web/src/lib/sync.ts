@@ -35,6 +35,7 @@ import { createStore } from './store'
 import { holdLiveSnapshots } from './liveSnapshot'
 import { markFirstSyncIdle, perfMarkAfterPaint, REMOTE_APPLIED } from './perfMarks'
 import { planBatches } from './outboxBatches'
+import { quiet, registerStream } from './quietStreams'
 
 /** Poll interval while the live channel is disconnected (the historical default). */
 const INTERVAL_MS = 30_000
@@ -63,6 +64,8 @@ const IDLE: Snapshot = { state: 'idle', pending: 0, lastSyncedAt: null, error: n
 const status = createStore<Snapshot>('syncStatus', IDLE)
 let running = false
 let again = false
+/** Progress of the active exchange, so leader pings reflect sync-loop health. */
+let activeExchangeProgress: { at: number } | null = null
 let debounce: ReturnType<typeof setTimeout> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let started = false
@@ -259,15 +262,16 @@ async function runOnce(): Promise<void> {
   // exchange runs, so one hung step never stops this tab's sync (sync-exchange-watchdog D1).
   let abandoned = false
   // Elapsed time, not the wall clock: a clock change neither cuts a healthy exchange nor hides a stalled one.
-  let progressAt = performance.now()
+  const progress = { at: performance.now() }
+  activeExchangeProgress = progress
   const alive = () => {
     if (abandoned || localEpoch() !== epoch) throw new SessionEnded()
-    progressAt = performance.now()
+    progress.at = performance.now()
   }
   let watch: ReturnType<typeof setInterval> | undefined
   const stalled = new Promise<never>((_, reject) => {
     watch = setInterval(() => {
-      if (performance.now() - progressAt < EXCHANGE_STALL.ms) return
+      if (performance.now() - progress.at < EXCHANGE_STALL.ms) return
       abandoned = true
       reject(new ExchangeStalled())
     }, EXCHANGE_STALL.checkMs)
@@ -277,6 +281,7 @@ async function runOnce(): Promise<void> {
       await Promise.race([withDeferredActivity(() => exchange(alive, signal), () => localEpoch() === epoch), stalled])
     } finally {
       clearInterval(watch)
+      if (activeExchangeProgress === progress) activeExchangeProgress = null
       // A long pull held the screen's live data (exchange); it shows the end state now.
       liveHold?.()
       liveHold = null
@@ -296,24 +301,25 @@ async function runOnce(): Promise<void> {
 }
 
 async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
-  const pending = (await db.outbox.count()) + (await heldCount())
-  alive()
-  publish({ pending })
-  if (isOffline()) {
-    publish({ state: 'offline' })
-    return
-  }
-  // End-to-end encryption (OpenSpec e2ee, design D5): a device without the key
-  // of an encrypted account neither pulls nor pushes.
-  // The same while the server has lost the key record (encryption-state-integrity).
-  const blocked = await syncBlocked()
-  alive()
-  if (blocked) {
-    publish({ state: 'locked', error: null })
-    return
-  }
-  publish({ state: 'syncing', error: null })
+  // A local read that fails (IndexedDB) is reported like any other failure.
   try {
+    const pending = (await db.outbox.count()) + (await heldCount())
+    alive()
+    publish({ pending })
+    if (isOffline()) {
+      publish({ state: 'offline' })
+      return
+    }
+    // End-to-end encryption (OpenSpec e2ee, design D5): a device without the key
+    // of an encrypted account neither pulls nor pushes.
+    // The same while the server has lost the key record (encryption-state-integrity).
+    const blocked = await syncBlocked()
+    alive()
+    if (blocked) {
+      publish({ state: 'locked', error: null })
+      return
+    }
+    publish({ state: 'syncing', error: null })
     const device = await getDeviceId()
     alive()
     // Ops a server limit held back (multi-tenant-host D5) are offered again
@@ -735,7 +741,7 @@ function failLive(es: EventSource): void {
 
 function connectLive(): void {
   // Only the tab that syncs listens for wake-ups (one tab syncs).
-  if (!started || !leader || source || typeof EventSource === 'undefined') return
+  if (!started || !leader || source || typeof EventSource === 'undefined' || quiet()) return
   if (reconnectTimer) {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
@@ -744,7 +750,7 @@ function connectLive(): void {
   if (isOffline()) return
   void getDeviceId().then(
     (device) => {
-      if (!started || !leader || source || isOffline()) return
+      if (!started || !leader || source || isOffline() || quiet()) return
       const es = new EventSource(`${EVENTS_PATH}?device=${encodeURIComponent(device)}`)
       source = es
       openTimer = setTimeout(() => failLive(es), OPEN_TIMEOUT_MS)
@@ -762,6 +768,13 @@ function connectLive(): void {
         if (source !== es) return
         void onWakeUp((ev as MessageEvent<string>).data)
       })
+      // Who is in a note changed (notes-presence D2): every tab hears it.
+      es.addEventListener('presence', (ev) => {
+        if (source !== es) return
+        const msg: Message = { type: 'presence', data: (ev as MessageEvent<string>).data }
+        onMessage(msg)
+        post(msg)
+      })
       // Subscribed calendars changed on the server (calendar-feeds D8).
       es.addEventListener('calendar', () => {
         if (source !== es) return
@@ -771,6 +784,9 @@ function connectLive(): void {
     () => scheduleReconnect(),
   )
 }
+
+// Closed while the page prints (quietStreams, #2767); reconnecting catches up with a sync.
+registerStream({ close: () => { clearLiveTimers(); closeSource() }, open: connectLive })
 
 /** A wake-up names the server's latest cursor; skip the exchange if we already have it. */
 async function onWakeUp(data: string): Promise<void> {
@@ -953,11 +969,12 @@ export const EXCHANGE_STALL = { ms: 120_000, checkMs: 10_000 }
 type Message =
   | { type: 'sync'; id?: string }
   | { type: 'done'; id: string }
-  // Is the leader still there (sync-leader-takeover D1)? It answers at once, outside any exchange.
+  // Is the leader still there (sync-leader-takeover D1)? An active exchange must also be progressing.
   | { type: 'ping'; id: string }
   | { type: 'pong'; id: string }
   | { type: 'status'; snapshot: Snapshot }
   | { type: 'signout' }
+  | { type: 'presence'; data: string }
 
 /** True while this tab runs the sync loop (always, without coordination). */
 let leader = false
@@ -976,11 +993,15 @@ function post(msg: Message): void {
 }
 
 function onMessage(msg: Message): void {
+  // A presence event of the live stream, told to this tab's open notes (lib/notePresence).
+  if (msg.type === 'presence') return void dispatchEvent(new CustomEvent('opentodo:presence', { detail: msg.data }))
   if (msg.type === 'signout') {
     for (const fn of signOutListeners) fn()
     return
   }
   if (leader && msg.type === 'ping') {
+    const progress = activeExchangeProgress
+    if (running && progress && performance.now() - progress.at >= EXCHANGE_STALL.ms) return
     post({ type: 'pong', id: msg.id })
     return
   }

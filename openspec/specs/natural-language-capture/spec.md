@@ -917,6 +917,18 @@ Shift+Enter in the field SHALL open a notes field under it and move the caret th
 - **WHEN** the user presses Shift+Enter in the command bar's Add mode
 - **THEN** the task is added and opened, and no notes field opens
 
+
+### Requirement: Quick add keeps its draft
+Quick add in a list, the phone's quick-add sheet and the command bar's Add mode SHALL each keep its unsent line, its notes and the words kept as text in this browser's storage, so leaving the field, closing the sheet or the bar, moving to a view without quick add, or reloading the page SHALL bring the same draft back the next time that quick add opens. The draft SHALL be removed when the task is added and when both the line and the notes are emptied. Text the quick add is opened with (a share, a widget, a notification) SHALL take the place of the draft. Signing out SHALL remove every draft, so the next person on the device never sees it. The draft is kept on the device only and is never synced.
+
+#### Scenario: The draft comes back
+- **WHEN** the user types `Call the bank about` in the phone's quick-add sheet, closes the sheet and opens it again
+- **THEN** the field holds `Call the bank about`, and adding the task leaves the next opening empty
+
+#### Scenario: Sign-out removes the draft
+- **WHEN** a draft is kept and the user signs out
+- **THEN** after signing in again every quick add opens empty
+
 ### Requirement: Composition is not a commit
 In quick add, and while a task title is being edited, Enter SHALL NOT create the task, save the title or apply parsed attributes while an input method is composing. Enter after composition has ended SHALL commit as that field already specifies. This SHALL hold in every interface language. It SHALL hold offline, and it SHALL store nothing of its own.
 

@@ -85,12 +85,21 @@ func (s *Service) TaskPageData(ctx context.Context, publisherID, taskID string) 
 			}
 		}
 	}
-	byCreated := func(l []Entity) {
-		sort.SliceStable(l, func(i, j int) bool { return l[i].Number("created_at") < l[j].Number("created_at") })
-	}
 	byCreated(tp.Comments)
 	byCreated(tp.Attachments)
 	return tp, true, nil
+}
+
+// byCreated sorts entities read from scopeEntities (a map, so in random order)
+// oldest first, by id when created_at ties, so a page lists them the same way
+// on every read.
+func byCreated(l []Entity) {
+	sort.Slice(l, func(i, j int) bool {
+		if a, b := l[i].Number("created_at"), l[j].Number("created_at"); a != b {
+			return a < b
+		}
+		return StringOf(l[i]["id"]) < StringOf(l[j]["id"])
+	})
 }
 
 // pageScope is where a published item lives for its publisher (task-pages D1,

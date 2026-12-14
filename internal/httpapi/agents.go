@@ -3,6 +3,7 @@ package httpapi
 import (
 	"errors"
 	"net/http"
+	"sort"
 
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 )
@@ -16,6 +17,7 @@ func (s *Server) registerAgentAccountRoutes(mux *routes) {
 	mux.handle("POST /api/v1/agents/{id}/disable", signedIn.FullTokens().DemoDenied(), s.handleDisableAgent)
 	mux.handle("POST /api/v1/agents/{id}/reactivate", signedIn.FullTokens().DemoDenied(), s.handleReactivateAgent)
 	mux.handle("DELETE /api/v1/agents/{id}", signedIn.FullTokens().DemoDenied(), s.handleDeleteAgent)
+	mux.handle("GET /api/v1/agents/{id}/projects", signedIn.FullTokens(), s.handleListAgentProjects)
 	mux.handle("GET /api/v1/agents/{id}/tokens", signedIn.FullTokens(), s.handleListAgentTokens)
 	mux.handle("POST /api/v1/agents/{id}/tokens", signedIn.FullTokens().DemoDenied(), s.handleCreateAgentToken)
 	mux.handle("DELETE /api/v1/agents/{id}/tokens/{tokenId}", signedIn.FullTokens().DemoDenied(), s.handleDeleteAgentToken)
@@ -181,4 +183,35 @@ func (s *Server) handleDeleteAgentToken(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleListAgentProjects answers the projects one of the caller's agent
+// accounts is a member of, with its role there: {"projects":[{"id","role"}]}.
+// Adding and removing go through the project's members routes.
+func (s *Server) handleListAgentProjects(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r.Context())
+	owner, err := s.auth.AgentOwnerID(r.Context(), r.PathValue("id"))
+	if errors.Is(err, auth.ErrNotFound) || (err == nil && owner != u.ID) {
+		writeError(w, http.StatusNotFound, "not_found", "agent account not found")
+		return
+	}
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	roles, err := s.sync.MemberProjectRoles(r.Context(), r.PathValue("id"))
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	type item struct {
+		ID   string `json:"id"`
+		Role string `json:"role"`
+	}
+	out := make([]item, 0, len(roles))
+	for id, role := range roles {
+		out = append(out, item{ID: id, Role: role})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	writeJSON(w, http.StatusOK, map[string]any{"projects": out})
 }

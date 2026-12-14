@@ -5,7 +5,7 @@ import { applyOps, createProject, deleteProject, getDeviceId, resetDeviceId } fr
 import { fieldSortBy, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
 import {
   MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks, isKnownStartView,
-  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewOptions, type ViewContext,
+  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewGroupOptions, viewOptions, type ViewContext,
 } from './views'
 
 let n = 0
@@ -469,6 +469,21 @@ describe('runView', () => {
     expect(viewOptions(v).groupBy).toBe('deadline')
     const r = runView(v, { ...CTX, tasks: [task({ id: 'a', labels: ['lw'], deadline: '2026-10-11' }), task({ id: 'b', labels: ['lw'] })] })
     expect(r.ok && r.groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Tomorrow', ['a']], ['No deadline', ['b']]])
+  })
+
+  it('groups by workspace in the workspaces\' order, and offers it with several workspaces (group-by-workspace)', () => {
+    const workspaces = [{ id: 'w-home', name: 'Home' }, { id: 'w-work', name: 'Work' }, { id: 'w-club', name: 'Club' }]
+    const where: Record<string, string> = { a: 'w-work', b: 'w-home', c: 'w-work' }
+    const ctx = { ...CTX, workspaces, workspaceOf: (tk: Task) => where[tk.id] }
+    const groups = groupTasks([task({ id: 'a' }), task({ id: 'b' }), task({ id: 'c' })], 'workspace', ctx)
+    expect(groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Home', ['b']], ['Work', ['a', 'c']]])
+    const r = runView(view({ id: 'v', query: 'open', group_by: 'workspace' }), { ...ctx, tasks: [task({ id: 'a' })] })
+    expect(r.ok && r.groups.map((g) => g.heading)).toEqual(['Work'])
+    // Without the workspaces the tasks stay in one group.
+    expect(groupTasks([task({ id: 'a' })], 'workspace', CTX).map((g) => g.heading)).toEqual([''])
+    expect(viewGroupOptions(1, 'project')).not.toContain('workspace')
+    expect(viewGroupOptions(2, 'project')).toContain('workspace')
+    expect(viewGroupOptions(1, 'workspace')).toContain('workspace')
   })
 
   it('reads unknown option values as defaults', () => {

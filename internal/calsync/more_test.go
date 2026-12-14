@@ -121,7 +121,7 @@ func TestShownCalendarsBecomeEvents(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.cycle(h.conn(c.ID))
-	events, err := h.w.Feeds.EventsOf(h.ctx, "alice", "2026-10-20", "2026-10-25", false, true)
+	events, err := h.w.Feeds.EventsOf(h.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-20", "2026-10-25", false, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func TestShownCalendarsBecomeEvents(t *testing.T) {
 		t.Fatalf("events = %v (OpenTodo's own events must be left out)", names)
 	}
 	// Managed subscriptions never show up as the user's subscriptions.
-	if list, _ := h.w.Feeds.List(h.ctx, "alice"); len(list) != 0 {
+	if list, _ := h.w.Feeds.List(h.ctx, calfeed.Reader{UserID: "alice"}); len(list) != 0 {
 		t.Fatalf("subscriptions = %+v", list)
 	}
 	// One cycle creates both in the same millisecond: find the shown calendar by
@@ -272,7 +272,7 @@ func TestShownCalendarUnreadableIsSkipped(t *testing.T) {
 	// stopped all sync; h.cycle fatals on a cycle error.
 	h.cycle(h.conn(c.ID))
 	// The readable shown calendar still shows, and the task still reached the target.
-	events, err := h.w.Feeds.EventsOf(h.ctx, "alice", "2026-10-20", "2026-10-25", false, true)
+	events, err := h.w.Feeds.EventsOf(h.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-20", "2026-10-25", false, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -299,4 +299,33 @@ func masterEvent(data []byte) (calfeed.Event, bool) {
 		return calfeed.Event{}, false
 	}
 	return remote{Events: cal.Events}.master()
+}
+
+// A deactivated account's connection waits, so the sync writes nothing (and
+// logs nothing) until the account is reactivated.
+func TestDeactivatedAccountIsNotSynced(t *testing.T) {
+	h := newHarness(t)
+	c := h.connect(false)
+	if _, err := h.db.Exec(`UPDATE calsync_connections SET next_sync_at = 0 WHERE id = ?`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	if due, _ := h.w.Store.Due(h.ctx, 10); len(due) != 1 {
+		t.Fatalf("due before = %v", due)
+	}
+	// The owner cannot be deactivated: bob takes it over first.
+	for _, q := range []string{`UPDATE users SET role = 'member' WHERE id = 'alice'`, `UPDATE users SET role = 'owner' WHERE id = 'bob'`,
+		`INSERT INTO user_status(user_id, deactivated_at) VALUES('alice', 1)`} {
+		if _, err := h.db.Exec(q); err != nil {
+			t.Fatal(q, err)
+		}
+	}
+	if due, _ := h.w.Store.Due(h.ctx, 10); len(due) != 0 {
+		t.Fatalf("due = %v", due)
+	}
+	if _, ok, _ := h.w.Store.NextDue(h.ctx); ok {
+		t.Fatal("a deactivated account's connection is next due")
+	}
+	if any, _ := h.w.Store.AnySyncable(h.ctx); any {
+		t.Fatal("a deactivated account's connection counts as syncable")
+	}
 }

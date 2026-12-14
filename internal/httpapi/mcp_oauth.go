@@ -141,7 +141,9 @@ func (s *Server) handleOAuthRegister(w http.ResponseWriter, r *http.Request) {
 		RedirectURIs []string `json:"redirect_uris"`
 		Scope        string   `json:"scope"`
 	}
-	if err := readJSON(r, &in); err != nil {
+	// RFC 7591 section 2: metadata the server does not understand (grant_types,
+	// response_types, token_endpoint_auth_method, ...) is ignored, never refused (#2926).
+	if err := readJSONLoose(r, &in); err != nil {
 		badBody(w, err)
 		return
 	}

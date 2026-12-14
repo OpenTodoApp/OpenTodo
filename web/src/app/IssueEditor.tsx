@@ -184,7 +184,7 @@ export function IssueEditor({ draft: d, projects, busy, connected, error, genera
   const at = (field: string) => (error?.field === field ? error.message : undefined)
   const set = (patch: Partial<IssueDraft>) => onChange({ ...d, ...patch })
   return (
-    <Dialog title={d.id ? t('Edit issue connection') : t('Connect issues')} onClose={onClose} size="lg" testId="issue-editor">
+    <Dialog title={d.id ? t('Edit issue connection') : t('Connect issues')} onClose={onClose} size="lg" placement="side" testId="issue-editor">
       <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); onSave() }} noValidate>
         <WhereStep d={d} set={set} at={at} />
         <Step n={2} title={t('Access')}>

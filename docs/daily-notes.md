@@ -44,3 +44,7 @@ The note's title is the day in your date format. Its id comes from your account 
 ## In routines
 
 **Get the daily note** (Notes and text) outputs the note of a day, today when the date is empty, and creates it from your settings when it does not exist yet. Follow it with **Add to a note** to keep a journal line, for example the tasks you completed today. The step needs Daily notes on (a run fails with *Daily notes are turned off* otherwise, writing nothing), and a workspace's routine fails when the project for daily notes is in another workspace. See [Notes in routines](routines.md#notes-in-routines).
+
+## From the API
+
+`PUT /api/v1/daily-notes/YYYY-MM-DD` gives a REST client the note of a day, creating it from your settings when the day has none: the same note the apps open, never a second one. See [Daily notes in the API](api.md#daily-notes).

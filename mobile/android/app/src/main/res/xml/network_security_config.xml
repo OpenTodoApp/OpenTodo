@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Trust the system and the user's own certificate authorities (a home server with a
-     private authority), never anything else; plain http is allowed only for local
-     addresses, which the first-run screen enforces (native-shells D3). -->
+     private authority), never anything else. Plain http is meant only for local addresses,
+     which a domain-config cannot list (any 192.168.x.x or .local name), so the app enforces
+     it: the first-run screen (ServerAddress, native-shells D3) and every main-frame navigation
+     (SignInFlow.secureEnough); native requests only go to the configured server. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>

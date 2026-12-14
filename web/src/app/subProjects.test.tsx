@@ -100,8 +100,8 @@ describe('sub-projects above the tasks', () => {
     expect(order[0]).toBe('sub-projects')
     expect(order[1]).toBe('bar:Tasks')
     expect(order.slice(2).every((o) => o.startsWith('task:'))).toBe(true)
-    // The bar counts the open rows below it.
-    expect(visibleText(r.container.querySelector('[data-group="all"] [data-group-header] [data-group-count]')!)).toBe('3')
+    // The bar counts the top-level tasks below it; a subtask counts with its parent (#2807).
+    expect(visibleText(r.container.querySelector('[data-group="all"] [data-group-header] [data-group-count]')!)).toBe('2')
     // Top-level tasks are not indented; only the subtask is.
     const depth = (id: string) => r.container.querySelector(`[data-task-id="${id}"]`)!.getAttribute('data-depth')
     expect(depth(paint)).toBe('0')

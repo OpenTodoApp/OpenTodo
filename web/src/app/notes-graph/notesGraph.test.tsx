@@ -96,7 +96,7 @@ describe('Graph mode', () => {
     click(container.querySelector('[data-notes-mode-option="list"]')!)
     expect(`${location.pathname}${location.search}`).toBe('/notes')
     await waitFor(after(() => !area()), 'list again')
-    expect(localStorage.getItem(NOTES_VIEW_KEY)).toBeNull()
+    expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe('list')
   })
 
   it('draws the linked notes and the task without a note, hides it on request, and sends nothing', async () => {

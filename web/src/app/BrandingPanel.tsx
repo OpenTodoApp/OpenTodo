@@ -53,6 +53,8 @@ export interface BrandingViewProps {
 export function BrandingView({ value, online, busy, error, savingName, nameError, onSaveName, onLogo, onRemoveLogo, themes }: BrandingViewProps) {
   const name = useDraft({ name: value?.name ?? '' })
   const [fileError, setFileError] = useState<string | null>(null)
+  // The server's custom themes sit behind a toggle: most owners set one logo and one name (settings-calm D3).
+  const [themesOpen, setThemesOpen] = useState(false)
   const disabled = !online || busy || !value
   const typed = name.draft.name.trim()
   const tooLong = [...typed].length > NAME_MAX
@@ -92,7 +94,13 @@ export function BrandingView({ value, online, busy, error, savingName, nameError
       <SettingsSaveBar dirty={changed} invalid={tooLong} busy={savingName} error={nameError}
         disabledReason={online ? undefined : noticeCopy('branding', 'offline')}
         onDiscard={name.reset} onSave={() => onSaveName(typed)} />
-      {themes}
+      {themes && (
+        <div className="space-y-3 py-4">
+          <Button variant="ghost" size="sm" icon="palette" aria-expanded={themesOpen} aria-controls="branding-themes"
+            onClick={() => setThemesOpen(!themesOpen)} data-branding-themes-toggle>{t('Customize themes…')}</Button>
+          {themesOpen && <div id="branding-themes">{themes}</div>}
+        </div>
+      )}
     </SettingsSection>
   )
 }

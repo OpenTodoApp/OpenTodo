@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { applyOps, createProject, createTask, getDeviceId, mutate, resetDeviceId } from './ops'
 import { activeBody, decodeDoc, encodeDoc, newDoc, toModel, updateBody, type RNode } from './richtext'
-import { createNote, moveTaskNoteOut, noteToTask, setNoteProject, toggleNoteLabel, trashNote } from './noteOps'
+import { createNote, makeTaskFromNote, moveTaskNoteOut, noteToTask, setNoteProject, toggleNoteLabel, trashNote } from './noteOps'
 import { undoBatch } from './undo'
 import type { Op, Task } from './types'
 
@@ -94,6 +94,40 @@ describe('noteToTask', () => {
   it('an untitled note becomes a task named "Untitled note"', async () => {
     const id = await createNote({})
     const r = await noteToTask(id)
+    expect((await db.tasks.get(r.id))!.title).toBe('Untitled note')
+  })
+})
+
+describe('makeTaskFromNote (note-tasks)', () => {
+  it('makes a task with the note\'s title, project and labels, keeps the note, and Undo removes the task', async () => {
+    const home = await createProject({ name: 'Home' })
+    const id = await createNote({ title: 'Kitchen plan', project_id: home, labels: ['errand'] })
+    await writeNote('note', id, [para('Measure the wall.')])
+    const r = await makeTaskFromNote(id)
+    const task = (await db.tasks.get(r.id)) as Task
+    expect(task.title).toBe('Kitchen plan')
+    expect(task.project_id).toBe(home)
+    expect(task.labels).toEqual(['errand'])
+    expect(task.description).toBe('')
+    expect(task.origin).toEqual({ kind: 'note', id, title: 'Kitchen plan' })
+    const note = (await db.notes.get(id))!
+    expect(note.deleted_at).toBeNull()
+    expect(note.description).toBe('Measure the wall.')
+
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(r.id))!.deleted_at).not.toBeNull()
+    expect((await db.notes.get(id))!.deleted_at).toBeNull()
+  })
+
+  it('an untitled note gives its first line, without Markdown', async () => {
+    const id = await createNote({})
+    await writeNote('note', id, [para('Call the plumber about the boiler')])
+    const r = await makeTaskFromNote(id)
+    expect((await db.tasks.get(r.id))!.title).toBe('Call the plumber about the boiler')
+  })
+
+  it('an empty note gives "Untitled note"', async () => {
+    const r = await makeTaskFromNote(await createNote({}))
     expect((await db.tasks.get(r.id))!.title).toBe('Untitled note')
   })
 })

@@ -15,7 +15,7 @@ import { actOnOccurrenceUndoable, type OccurrenceResult } from './occurrenceActi
 import { getDeviceId, planTask, type Change } from './ops'
 import { canonicalOf, compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { recordFields, seriesBudget } from './recurring'
-import { copyReminders } from './seriesPlan'
+import { copyReminders, planActOn } from './seriesPlan'
 import { endedRule } from './seriesSplit'
 import type { Due, Reminder, Task } from './types'
 import { applyBatch } from './undo'
@@ -98,7 +98,7 @@ export interface HabitInput {
   /** Times per week or month (habit-targets D1), with the rule every day; null for none; left out keeps the stored one. */
   target?: { count: number; period: 'week' | 'month' } | null
   /** A daily amount with its unit and step (habit-targets D2); null for none; left out keeps the stored one. */
-  amount?: { goal: number; unit: string; step: number } | null
+  amount?: { goal: number; unit: string; step: number; /** The check button asks how much (habit-ask-amount D1). */ ask?: boolean } | null
   /** Remind me at (habits-complete D6): "HH:MM" sets the due time and the reminder, null clears them, left out keeps both. */
   remindAt?: string | null
   /** More times the same day, after Remind me's (GitHub issue #2459): "HH:MM" each, at most MAX_REMIND_ALSO; left out keeps them. */
@@ -208,6 +208,7 @@ function habitPatch(input: HabitInput): Record<string, unknown> {
     ...(input.amount !== undefined ? {
       habit_amount: input.amount && input.amount.goal > 0 ? input.amount.goal : 0,
       habit_unit: input.amount?.unit.trim() ?? '', habit_step: input.amount && input.amount.step > 0 ? input.amount.step : 1,
+      habit_ask: !!input.amount?.ask,
     } : {}),
   }
 }
@@ -255,6 +256,12 @@ async function apply(changes: Change[], label: string) {
   return entry ? { entry, label } : null
 }
 
+/** Whether the habit's check button asks how much to add (habit-ask-amount D1): an amount habit with `habit_ask`. */
+export async function asksAmount(seriesId: string): Promise<boolean> {
+  const series = await db.tasks.get(seriesId)
+  return !!series?.habit_ask && habitGoal(series) > 0
+}
+
 /**
  * Check in the current occurrence (D5): completes it exactly as completing the task does; `tiny` logs the tiny version.
  * An amount habit adds its step to today instead (habit-targets D2), checking in once the amount is reached.
@@ -272,6 +279,19 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
     const changes = planPastDay(series, await lineageRows(seriesId), today, tiny ? 'tiny' : 'done', opts.now ?? Date.now(), today)
     const r = changes && await apply(changes, t('Checked in'))
     return r ? { ...r, recordId: changes[0].entityId } : null
+  }
+  // An overdue habit's check-in is for today (#2798): today gets the record, and the
+  // series moves on as it would from its oldest open day, which stays unkept.
+  const rule = series && habitRule(series)
+  if (series && rule && series.due && series.due.date < today && scheduled(rule, series.due.date, today)) {
+    const rows = await lineageRows(seriesId)
+    const now = opts.now ?? Date.now()
+    const plan = planActOn(series, null, { kind: 'complete', tiny }, rows, now, today)
+    const record = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', now, today)
+    if (plan && !plan.end && record) {
+      const r = await apply([...record, ...plan.changes.filter((c) => c.entityId !== plan.recordId)], t('Checked in'))
+      return r ? { ...r, recordId: record[0].entityId } : null
+    }
   }
   return actOnOccurrenceUndoable(seriesId, null, { kind: 'complete', ...(tiny ? { tiny: true } : {}) }, opts)
 }

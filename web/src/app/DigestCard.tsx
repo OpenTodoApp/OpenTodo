@@ -126,7 +126,7 @@ export function DigestView(p: DigestViewProps) {
               </>
             } />
           {p.editing && (
-            <div className="space-y-3 py-3" data-testid="digest-editor">
+            <div className="space-y-4 py-4" data-testid="digest-editor">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label={t('Day')}>
                   <Select value={p.draft.weekday} onChange={(e) => p.onDraft({ ...p.draft, weekday: Number(e.target.value) })}>

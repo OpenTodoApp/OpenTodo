@@ -168,6 +168,8 @@ func recordExamples(t *testing.T) (map[string]recordedExample, map[string]any) {
 	x.call("PATCH /api/v1/notes/{id}", "/api/v1/notes/"+note, map[string]any{"title": "Garden plan 2027"}, 200)
 	x.call("POST /api/v1/notes/{id}/append", "/api/v1/notes/"+note+"/append", map[string]any{"text": "- decided: green"}, 201)
 	x.call("GET /api/v1/notes", "/api/v1/notes", nil, 200)
+	x.call("PUT /api/v1/notes/{id}/presence", "/api/v1/notes/"+note+"/presence", map[string]any{"client": "tab-7f3a9c", "device": "laptop", "state": map[string]any{"pos": 12, "before": "Garden plan", "after": ""}}, 200)
+	x.call("DELETE /api/v1/notes/{id}/presence", "/api/v1/notes/"+note+"/presence?client=tab-7f3a9c&device=laptop", nil, 200)
 
 	// A device that is up to date sends one op (from cursor 0 the answer's first
 	// op would be any of a batch's ops, which share a sequence number).
@@ -209,7 +211,11 @@ func recordMore(x *exampleRecorder, note string) {
 	}
 	x.call("GET /api/v1/me/assistant", "/api/v1/me/assistant", nil, 200)
 	x.call("GET /api/v1/rules", "/api/v1/rules", nil, 200)
+	resp, view := x.e.do("POST", "/api/v1/views", map[string]any{"name": "Urgent", "query": "p1"})
+	x.e.mustStatus(resp, 201, view)
+	x.call("GET /api/v1/views/{id}/tasks", "/api/v1/views/"+view["id"].(string)+"/tasks", nil, 200)
 	x.call("POST /api/v1/notes/{id}/to-task", "/api/v1/notes/"+note+"/to-task", nil, 201)
+	x.call("PUT /api/v1/daily-notes/{day}", "/api/v1/daily-notes/2026-11-17", nil, 201)
 	habit := x.create(map[string]any{"title": "Stretch", "habit": true, "recurrence": "every day", "due": map[string]any{"date": "2026-11-17"}})
 	x.call("GET /api/v1/habits", "/api/v1/habits", nil, 200)
 	x.call("GET /api/v1/habits/{id}", "/api/v1/habits/"+habit, nil, 200)

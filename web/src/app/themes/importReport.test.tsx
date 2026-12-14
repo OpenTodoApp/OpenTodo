@@ -16,6 +16,7 @@ import dark from '../../lib/theme/testdata/vscode/dark.json?raw'
 import include from '../../lib/theme/testdata/vscode/include.json?raw'
 import { click, render, waitFor } from '../../ui/test-utils'
 import { AppearanceSection } from '../AppearanceSection'
+import { openYourThemes } from '../../test/themeTabs'
 import { navigate } from '../router'
 import { ImportReport } from './ImportReport'
 
@@ -53,6 +54,7 @@ describe('the import report', () => {
 
   it('importing a VS Code theme from Settings shows the report, then opens an unsaved draft', async () => {
     const r = await render(<AppearanceSection />)
+    await openYourThemes()
     await waitFor(() => !!q('[data-theme-vscode-file]'), 'the file input')
     const input = q<HTMLInputElement>('[data-theme-vscode-file]')!
     const file = new File([dark], 'harbour-night-color-theme.json', { type: 'application/json' })

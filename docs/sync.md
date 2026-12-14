@@ -57,6 +57,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | task | `deadline` | `"YYYY-MM-DD"` (a date that exists, no time or zone) or null; the day the task must be finished by, separate from the planned `due` (deadlines) |
 | task | `start` | null (anytime), `"someday"` (parked) or `"YYYY-MM-DD"`, the day before which the task is deferred (someday-and-evening) |
 | task | `evening` | boolean, default false: listed under This Evening in Today (someday-and-evening) |
+| task | `start_time` | `"HH:MM"` (00:00–23:59, floating) or null: the wall time a dated `start` begins at, deferring the task on its start day until then; read only while `start` is a date, and cleared by the app in the batch that makes `start` null or `"someday"` (start-time) |
 | task | `blocked_by` | array of at most 50 distinct task ids, default `[]`: the tasks this one waits for, in its own sharing scope; never its own id (task-dependencies, see [Dependencies](#dependencies)) |
 | task | `recurrence` | recurrence rule string (at most 200 characters, must parse under [the grammar](recurrence.md)) or null |
 | task | `series_id` | string (task id) or null |
@@ -111,6 +112,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | reminder | `radius_m` | integer 100…5000 (metres around the task's location, location kinds only) or null. A batch whose result would give a location kind a `fire_at` or `offset_minutes`, or another kind a `radius_m` (the batch's winning value of each of the four fields, else the stored one), has those four fields' ops of that reminder refused with reason `invalid_reminder`; the rest of the batch applies |
 | reminder | `offset_minutes` | integer −525600…525600 (minutes from the due time, or from 09:00 on the deadline for `deadline`; negative = before) or null |
 | reminder | `fire_at` | positive number (Unix ms, the resolved firing instant) or null |
+| reminder | `repeat_minutes` | integer 15…1440 or null: once `fire_at` has passed, a time reminder fires again every that many minutes while its task is open, derived on each device and on the server and never written (OpenSpec change repeating-reminders) |
 | reminder | `delivered_at`, `dismissed_at` | number or null |
 | reminder | `created_at` | number |
 | reminder | `deleted_at` | number or null |
@@ -122,6 +124,9 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | comment | `created_at` | number |
 | comment | `edited_at`, `deleted_at` | number or null |
 | comment | `guest_name` | string or null: the name a guest typed on a [task page](task-pages.md) (content: encrypted for an encrypted account) |
+| comment | `note_id` | string or null: the standalone note a passage comment is on, instead of `task_id` (exactly one of the two; fixed at creation) |
+| comment | `anchor` | string or null: the commented passage on a thread's first comment, JSON `{quote, before, after}` (content: encrypted for an encrypted account) |
+| comment | `resolved_at` | number or null: when the thread was resolved; anyone who can see the comment may set or clear it |
 | comment | `page_id` | string or null: the task page a guest's reply came through |
 | attachment | `task_id`, `author_id` | string (task id, account id; required, fixed at creation) |
 | attachment | `comment_id` | string (a comment of the same task by the same author) or null; fixed |
@@ -437,7 +442,7 @@ Triggers: 250 ms after a local edit (a note document saved while typing follows 
 Robustness (OpenSpec change `client-sync-robustness`):
 
 - **Deadlines.** Every request has a timeout (`web/src/lib/http.ts`: 30 s, 10 min for file and archive transfers). A timeout or a network failure shows *offline* and retries with jittered backoff (1 s doubling to 30 s); any other failure, including a bug in the client, shows *error*.
-- **One tab syncs.** The tab holding the Web Lock `opentodo-sync` runs the loop, the timer and the live channel; other tabs post `{type: "sync"}` on the `opentodo-sync` BroadcastChannel and show the status the leader broadcasts. When the leader stops or closes, the lock passes to another tab. A follower also checks every 20 s that the leader answers a `{type: "ping"}` with `{type: "pong"}`; after two silent checks it takes the lock with `steal` and leads, and a leader whose lock was taken steps down and follows. A leader that answers but whose exchange is stuck (no step for 2 minutes) gives that exchange up, shows an error and runs the next one with backoff. Without Web Locks every tab syncs on its own. When a tab reads synced or syncing but has not synced for 15 minutes, its status dot turns amber and says "Not synced since …".
+- **One tab syncs.** The tab holding the Web Lock `opentodo-sync` runs the loop, the timer and the live channel; other tabs post `{type: "sync"}` on the `opentodo-sync` BroadcastChannel and show the status the leader broadcasts. When the leader stops or closes, the lock passes to another tab. A follower also checks every 20 s that the leader answers a `{type: "ping"}` with `{type: "pong"}`; after two silent checks it takes the lock with `steal` and leads, and a leader whose lock was taken steps down and follows. An idle leader answers pings, and an active leader answers while its exchange makes progress. If an exchange has made no progress for 2 minutes, the leader goes silent so a follower can take over; the exchange watchdog also gives up that exchange, shows an error and retries with backoff. Without Web Locks every tab syncs on its own. When a tab reads synced or syncing but has not synced for 15 minutes, its status dot turns amber and says "Not synced since …".
 - **Sign-out.** `stopSync()` starts a new local data epoch and aborts the request in flight; the running exchange checks the epoch after every await and stops before its next write. Sign-out waits for it, tells the other tabs (they reload), and clears the local data while holding the lock.
 
 Server (`internal/sync.Apply`): validate the whole batch, then in one transaction resolve each op's scope, refuse the ones the author may not write (reported in `rejected`), `INSERT OR IGNORE` the others into `ops` (duplicate ids are counted, not re-applied) with their scope in `op_scopes`, and upsert `scope_fields` under the winner rule. `Pull` returns ops after the cursor from every scope the caller can see in `seq` order, skipping the caller's own device but still advancing the cursor past them.
@@ -495,6 +500,7 @@ data: {"cursor":158}
 ```
 
 - **Payload.** An `ops` event carries only the user's latest `seq`. It never contains op values, field names or entity ids, so the stream is safe to log and proxy. Data still travels exclusively through the exchange above: on an `ops` event the client compares the cursor with its stored one and runs an exchange only when it is newer. A lost event is harmless.
+- **Presence.** A `presence` event `{"note": id, "clients": [{client, user_id, name, state}]}` says who else has a note open and where their caret is ([notes-presence](api.md)); the server sends it only to the people in that note, after one of them moved, arrived or left. It is held in memory only and never in the op log.
 - **Exclusion.** The server wakes every subscription of the user except the one whose `device` equals the device that pushed the ops, so a device never re-syncs because of its own push. REST writes are stamped `device: "server"` and wake every device.
 - **Heartbeat.** An idle stream writes a comment line `: ping` every 25 s, below the idle timeouts of common reverse proxies. On every heartbeat the server re-validates the session or token; a revoked one ends the stream within one interval, and the next connection attempt gets 401.
 - **Limits.** At most 10 concurrent streams per account; opening one more closes the oldest instead of refusing the new one, so a device reconnecting after a half-closed connection is never locked out. Beyond that, one client address holds at most 20 streams and the server at most 2,000; a stream over either cap is refused with 503 `busy` and `Retry-After`, and the client retries through its backoff while polling keeps it in sync. Open streams are closed on graceful shutdown so clients reconnect to the new process.

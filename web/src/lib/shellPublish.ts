@@ -9,7 +9,7 @@ import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { calendarTasks } from './calendar'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
-import { groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
+import { groupToday, groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
@@ -19,16 +19,25 @@ import { deadlineDatesOn } from './deadlineDates'
 import { encryptionSnapshot, onEncryptionChange } from './e2ee'
 import { publishGeofences } from './geofences'
 import { has, publishWidget, scheduleReminders, shell, shellVisible, type ShellPermission, type ShellReminder, type ShellWidgetData, type ShellWidgetDetails } from './shell'
+import type { ShellWidgetUpcomingRow } from '../generated/bridge'
+import { dayOrder, upcomingDayOrder, type DayOrderInput } from './listGroups'
+import { projectedOccurrences, projectionsByDate, type Projection } from './occurrences'
+import { planSeries } from './plan'
+import { UPCOMING_PROJECTION_DAYS, upcomingProjections } from './projectionSwitches'
+import { othersTasksShown, upcomingStartsWithToday } from './userPrefs'
+import { dayPartsOn } from './dayParts'
+import { orderRank } from './viewOrder'
 import { heldAway, inQuietProject, type ProjectLink } from './reminderWatcher'
+import { nextFireAt } from './repeatReminder'
 import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
-import type { Project, Reminder, Task } from './types'
+import type { Project, Reminder, Task, UserPrefs } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
-import { compareTasks } from './views'
+import { compareTasks, restsBetweenCheckIns } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
@@ -57,7 +66,11 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const out: ShellReminder[] = []
-  for (const r of reminders) {
+  for (const stored of reminders) {
+    // A repeating task left open reminds again on its next occurrence day (missed-occurrence-reminders),
+    // a repeating reminder at its next interval (repeating-reminders).
+    const next = stored.fire_at != null && stored.fire_at < now ? nextFireAt(stored, byId.get(stored.task_id), now) : null
+    const r = next === null ? stored : { ...stored, fire_at: next }
     if (r.deleted_at || r.fire_at == null || r.fire_at < now || r.fire_at > now + WEEK_MS) continue
     if (r.dismissed_at != null && r.dismissed_at >= r.fire_at) continue
     if (heldAway(opts.away, r.fire_at)) continue
@@ -106,7 +119,8 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
-    const overdue = !!due && due.date < today
+    // A target habit's series date names its occurrence, never a missed day (#2910).
+    const overdue = !!due && due.date < today && !restsBetweenCheckIns(task)
     const project = task.project_id ? names.get(task.project_id) : undefined
     return {
       id: task.id,
@@ -136,16 +150,48 @@ export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Proj
 }
 
 /**
- * The Upcoming widget's rows (android-upcoming-calendar-widgets D1): the app's Upcoming
- * after today, by day, at most 50, each with the day it is listed under. Titles, times and
- * projects only while readable; locked, the count alone. `progress` as shellWidget's.
+ * Upcoming's own options, as the account and this device chose them in the app, for the
+ * Upcoming widget (upcoming-widget-options D1, D2). Each absent reads as the app's default.
  */
-export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['upcoming']> {
-  const days = groupUpcoming(upcomingList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me), today)
-  const listed = days.flatMap((d) => d.tasks.map((task) => ({ task, date: d.date })))
-  if (locked) return { count: listed.length, tasks: [] }
+export interface UpcomingWidgetOptions {
+  /** Start with Today (upcoming-start-with-today D1): Today's tasks lead, listed under today. */
+  withToday?: boolean
+  /** The account lists tasks assigned to others in the personal lists (today_assignees "all"). */
+  othersShown?: boolean
+  /** Upcoming's Display options order a day from Tomorrow on, Today's its Today tasks (builtin-view-options D4). */
+  display?: ListDisplay
+  todayDisplay?: ListDisplay
+  /** The day order Today and Upcoming share (day-manual-order D1), as orderRank reads user_prefs today_manual_order. */
+  manualOrder?: ReadonlyMap<string, number>
+  /** The account's day parts (day-parts D3): a day's Due date and Manual orders go by part. */
+  dayParts?: boolean
+  /** Waiting on another task (task-dependencies D7): last among Today's tasks, as the app's Blocked group. */
+  blocked?: { has(id: string): boolean }
+  /** Show repeating occurrences (series-occurrences D4): the projected dates of the days after today, read-only. */
+  projections?: readonly Projection[]
+}
+
+/**
+ * The Upcoming widget's rows (android-upcoming-calendar-widgets D1, upcoming-widget-options):
+ * the app's Upcoming by day, each row with the day it is listed under, as its own options lay it
+ * out: Start with Today leads with Today's tasks under today (Earlier first, Blocked last), each day
+ * in the order its Display options choose, tasks assigned to others while the account lists them,
+ * and with Show repeating occurrences each day's projected dates after its tasks, marked
+ * `projected` and outside `count`. At most 50 rows. Titles, times and projects only while
+ * readable; locked, the count alone. `progress` as shellWidget's.
+ */
+export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, opts: UpcomingWidgetOptions = {}): NonNullable<ShellWidgetData['upcoming']> {
+  const viewer = opts.othersShown ? null : me
+  const open = tasks.filter((task) => !task.deleted_at && !task.completed_at)
+  const days = groupUpcoming(upcomingList(open, today, viewer), today)
+  const ctx = { projects: projects as Project[], dayParts: !!opts.dayParts }
+  const ahead = upcomingDayOrder(ctx, opts.display, opts.manualOrder)
+  const listed = days.flatMap((d) => (ahead ? [...d.tasks].sort(ahead) : d.tasks).map((task) => ({ task, date: d.date })))
+  const lead = opts.withToday ? todayLead(todayList(open, today, viewer), today, ctx, opts).map((task) => ({ task, date: today })) : []
+  const all = [...lead, ...listed]
+  if (locked) return { count: all.length, tasks: [] }
   const names = new Map(projects.map((p) => [p.id, p.name]))
-  const rows = listed.slice(0, WIDGET_MAX).map(({ task, date }) => {
+  const rows: ShellWidgetUpcomingRow[] = all.map(({ task, date }) => {
     const due = localDueOf(task.due)
     const project = task.project_id ? names.get(task.project_id) : undefined
     return {
@@ -160,7 +206,48 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
       priority: task.priority,
     }
   })
-  return { count: listed.length, tasks: rows }
+  return { count: all.length, tasks: withProjections(rows, opts.projections ?? [], names).slice(0, WIDGET_MAX) }
+}
+
+/**
+ * Upcoming's Today tasks (upcoming-start-with-today D2) in the order of Today's groups there:
+ * Earlier, the day (by part while day parts are on), This Evening, then Blocked, each in Today's
+ * chosen order; Earlier and Blocked keep Today's default under Manual order (day-manual-order D1).
+ */
+function todayLead(list: readonly Task[], today: string, ctx: DayOrderInput, opts: UpcomingWidgetOptions): Task[] {
+  const d = opts.todayDisplay
+  const order = dayOrder(ctx, d, opts.manualOrder ?? new Map())
+  const outer = d?.sortBy === 'position' ? dayOrder(ctx, undefined) : order
+  const sort = (xs: Task[], by: typeof order) => (by ? [...xs].sort(by) : xs)
+  const g = groupToday(list, today, opts.blocked, !!opts.dayParts)
+  return [...sort(g.overdue, outer), ...sort(g.day, order), ...sort(g.morning, order), ...sort(g.afternoon, order), ...sort(g.evening, order), ...sort(g.blocked, outer)]
+}
+
+/**
+ * Each day's projected dates after its tasks, a day with projections only in its place by date
+ * (series-occurrences D4). A projected row names the series' task and its own date as `due`, so a
+ * shell that does not know `projected` and ticks it completes nothing (applyWidgetComplete).
+ */
+function withProjections(rows: ShellWidgetUpcomingRow[], projections: readonly Projection[], names: ReadonlyMap<string, string>): ShellWidgetUpcomingRow[] {
+  if (!projections.length) return rows
+  const byDate = projectionsByDate(projections)
+  const out: ShellWidgetUpcomingRow[] = []
+  const flush = (date: string) => {
+    for (const pr of byDate.get(date) ?? []) {
+      const project = pr.project_id ? names.get(pr.project_id) : undefined
+      out.push({ id: pr.seriesId, title: pr.title, date: pr.date, ...(pr.time ? { time: pr.time } : {}), due: pr.date, ...(project ? { project } : {}), priority: pr.priority, projected: true })
+    }
+    byDate.delete(date)
+  }
+  for (let i = 0; i < rows.length; i++) {
+    const date = rows[i].date
+    // Projection-only days before this one, then this day's rows, then its projections.
+    for (const d of [...byDate.keys()].sort()) if (d < date) flush(d)
+    out.push(rows[i])
+    if (rows[i + 1]?.date !== date) flush(date)
+  }
+  for (const d of [...byDate.keys()].sort()) flush(d)
+  return out
 }
 
 /**
@@ -396,6 +483,27 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
   return permission
 }
 
+/**
+ * Upcoming's options for its widget (upcoming-widget-options D1, D2): the account's Start with
+ * Today, tasks of others, Display options, day order and day parts, and this device's Show
+ * repeating occurrences, whose projections come from every stored row as the app's do.
+ */
+function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects: readonly Project[], prefs: UserPrefs | undefined, today: string): UpcomingWidgetOptions {
+  const projections = upcomingProjections.get()
+    ? projectedOccurrences(planSeries(open, projects), tasks, today, addDaysISO(today, 1), addDaysISO(today, UPCOMING_PROJECTION_DAYS), viewerZone())
+    : []
+  return {
+    withToday: upcomingStartsWithToday(prefs),
+    othersShown: othersTasksShown(prefs),
+    display: listDisplayOf('upcoming', prefs),
+    todayDisplay: listDisplayOf('today', prefs),
+    manualOrder: orderRank(prefs?.today_manual_order),
+    dayParts: dayPartsOn(prefs),
+    blocked: blockedMap(tasks),
+    projections,
+  }
+}
+
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
@@ -414,7 +522,7 @@ async function publishToday(now = Date.now()): Promise<void> {
     today,
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
-    upcoming: shellUpcoming(open, today, locked, me, projects, progress),
+    upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today)),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
@@ -461,6 +569,8 @@ export function startShellPublishers(): () => void {
   const offEnc = onEncryptionChange(run)
   // The icon badge's Count is kept in this device's storage, which liveQuery does not see.
   const offBadge = has('badge') ? onBadgeModeChange(run) : () => {}
+  // Upcoming's Show repeating occurrences is kept in this device's storage too (upcoming-widget-options D2).
+  const offProjections = has('widgets') ? upcomingProjections.subscribe(run) : () => {}
   // The day rolls over at the logical day start even when nothing changes.
   const tick = setInterval(run, 15 * 60 * 1000)
   // On resume (the app shown again): a notification permission granted in the system
@@ -468,6 +578,6 @@ export function startShellPublishers(): () => void {
   const onVisible = () => { if (document.visibilityState === 'visible') void recheckShellNotifications().catch(() => undefined) }
   const canVisible = typeof document !== 'undefined' && has('reminders')
   if (canVisible) document.addEventListener('visibilitychange', onVisible)
-  return () => { stopped = true; stopFocus?.(); sub.unsubscribe(); offEnc(); offBadge(); clearInterval(tick); if (canVisible) document.removeEventListener('visibilitychange', onVisible); if (timer) clearTimeout(timer); started = false }
+  return () => { stopped = true; stopFocus?.(); sub.unsubscribe(); offEnc(); offBadge(); offProjections(); clearInterval(tick); if (canVisible) document.removeEventListener('visibilitychange', onVisible); if (timer) clearTimeout(timer); started = false }
 }
 

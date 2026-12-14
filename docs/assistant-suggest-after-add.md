@@ -11,7 +11,7 @@ order: 79
 
 <picture><source srcset="images/assistant-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/assistant-settings-light.webp" alt="Settings, Integrations, the Assistant card, where the Suggest after adding switch is."></picture>
 
-**Settings → Integrations → Assistant → Suggest after adding** (this device) is off by default. With it on and the [assistant](assistant.md) available, adding a task from a quick-add line (a list's line, the add bar or palette, the phone's sheet) opens the assistant with one bounded question: a clearer title if it helps, a better project, at most four subtasks. Review, then **Apply**; **Undo** puts it back.
+**Settings → AI → Assistant → Suggest after adding** (this device) is off by default. With it on and the [assistant](assistant.md) available, adding a task from a quick-add line (a list's line, the add bar or palette, the phone's sheet) opens the assistant with one bounded question: a clearer title if it helps, a better project, at most four subtasks. Review, then **Apply**; **Undo** puts it back.
 
 - The proposal is always shown for review, even if [**Small changes without review**](assistant-settings.md#small-changes-without-review) is on.
 - The assistant opens over the page and takes the cursor, like any dialog. To keep adding, close it or apply or discard the proposal.

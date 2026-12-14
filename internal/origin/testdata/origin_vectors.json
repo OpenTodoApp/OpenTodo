@@ -310,6 +310,54 @@
       },
       "valid": true,
       "label": "someapp"
+    },
+    {
+      "name": "a note reads as its title (note-tasks D2)",
+      "origin": {
+        "kind": "note",
+        "id": "0193c1d2-7a4b-7c3d-9e8f-123456789abc",
+        "title": "Kitchen plan"
+      },
+      "valid": true,
+      "label": "Kitchen plan"
+    },
+    {
+      "name": "a note without a title reads as Note",
+      "origin": {
+        "kind": "note",
+        "id": "0193c1d2-7a4b-7c3d-9e8f-123456789abc"
+      },
+      "valid": true,
+      "label": "Note"
+    },
+    {
+      "name": "a note origin has no url",
+      "origin": {
+        "kind": "note",
+        "id": "n1",
+        "url": "https://a.example/x"
+      },
+      "valid": false,
+      "label": null
+    },
+    {
+      "name": "a note origin has no provider",
+      "origin": {
+        "kind": "note",
+        "id": "n1",
+        "provider": "x"
+      },
+      "valid": false,
+      "label": null
+    },
+    {
+      "name": "a note origin needs an id",
+      "origin": {
+        "kind": "note",
+        "title": "Kitchen plan"
+      },
+      "valid": false,
+      "label": null
     }
   ],
   "obsidian": [

@@ -43,10 +43,11 @@ is stored as `every 2nd tuesday`.
 | month, N months | `every month`, `every 6 months` | Same day of month; a day the month does not have becomes its last day. |
 | year, N years | `every year`, `every 2 years` | Same date; 29 February becomes 28 February in common years. |
 | weekday names | `every monday`, `every mon, wed, fri`, `every tuesday and thursday` | Any set of weekdays, full names or three-letter abbreviations, separated by commas or "and". |
-| day of month | `every 1st`, `every 15th`, `every 31st` | That day of each month; in shorter months the last day. |
+| day of month | `every 1st`, `every 15th`, `every 31st`, `every 1st, 15th`, `every 10th and 25th` | That day of each month, or each of several days, separated by commas or "and" and stored in order (`every 1st, 15th`); in shorter months the last day, once when two of the days fall on it. A 1.0 device cannot read several days ([older devices](#rules-older-devices-read)). |
 | last day | `every last day` | The last day of each month. |
 | ordinal weekday of the month | `every first weekday`, `every 2nd weekday`, `every last weekday` | 1st/first to 4th/fourth or last Monday–Friday of each month. |
 | ordinal weekday | `every 2nd tuesday`, `every first monday`, `every last friday` | 1st/first to 4th/fourth or last of that weekday in each month. |
+| N months on an ordinal weekday | `every 6 months on the last weekday`, `every 3 months on the 2nd tuesday` | That day in every Nth month, counted from the month of the current due date (see below). "the" is optional; `every month on the last weekday` is stored as `every last weekday`. A 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
 | ordinal weekday of a month | `every last sunday of march`, `every 4th thursday of november`, `every 2nd monday in oct` | That weekday once a year, in that month ("of" or "in", full month names or three letters). Stored as `every last sunday of march`; a 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
 
 `every 2nd` is the 2nd day of each month; `every 2nd tuesday` is the second Tuesday;
@@ -111,6 +112,12 @@ in Someday clears its due date and so ends the repetition.
   the iCalendar rule `FREQ=WEEKLY;INTERVAL=2;BYDAY=SA` starting on the due date,
   which is how [CalDAV](caldav.md) serves it. Your week-start setting does not
   change them.
+- **Every N months on an ordinal weekday**: the rule repeats in every Nth month
+  counted from the month of the current due date, also when catching up.
+  `every 6 months on the last weekday` due 31 December 2026 is next due
+  30 June 2027, then 31 December 2027. Due 13 December 2026, it is next due
+  31 December 2026. These are the dates of `FREQ=MONTHLY;INTERVAL=6;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1`
+  starting on the due date, which is how [CalDAV](caldav.md) serves it.
 - A rule set on a task without a due date gives it one: the first matching date
   from today on (for `every 2 weeks on saturday`, the next Saturday, which then
   sets the rhythm).
@@ -125,13 +132,18 @@ the due date keeps on Saturdays. On a task due on another day, with several
 weekdays, or without a due date, the rule keeps its weekdays, the only way to
 say it. A 1.0 device shows such a rule as text, and completing the task
 there ends the series ([stability](stability.md#what-may-change-within-1x)):
-update your devices.
+update your devices. The same goes for several days of the month
+(`every 1st, 15th`), which no 1.0 rule can say.
 
 ## Completing, skipping and editing
 
 - **Complete**: a completed copy of the current occurrence (the *occurrence
   record*) goes to Completed, and the task moves to its next occurrence. When the
   end condition is reached the task completes like any other task.
+- **Reopen subtasks when it repeats** (under the rule in the detail panel) turns the
+  subtasks into a checklist that repeats: each time the task moves to its next occurrence, its
+  completed subtasks reopen. A subtask with its own rule keeps it, a trashed one
+  stays in the Trash, and one Undo takes back the completion and the reopening.
 - **Skip** (`Shift+K`, or *Skip* in the detail panel): moves the task to the next
   occurrence without recording a completion. Completion-relative rules skip as if
   completed today. Skipping the last occurrence is not possible; complete or delete it.

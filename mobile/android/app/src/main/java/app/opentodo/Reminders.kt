@@ -15,6 +15,7 @@ import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -182,7 +183,7 @@ object Notifier {
         if (!Scheduler.notificationsAllowed(context)) return false
         val prefs = Prefs(context)
         if (ReminderSchedule.wasShown(prefs.remindersShown, reminderId, fireAt)) return true
-        val n = if (urgent) alarmNotification(context, reminderId, title, fireAt, due) else reminderNotification(context, reminderId, taskId, title, fireAt, due)
+        val n = if (urgent) alarmNotification(context, reminderId, taskId, title, fireAt, due) else reminderNotification(context, reminderId, taskId, title, fireAt, due)
         return try {
             NotificationManagerCompat.from(context).notify(notificationId(reminderId), n)
             prefs.remindersShown = ReminderSchedule.markShown(prefs.remindersShown, reminderId, fireAt, System.currentTimeMillis())
@@ -205,6 +206,7 @@ object Notifier {
             .setOnlyAlertOnce(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(taskId), notificationId(reminderId)))
             .actions(context, reminderId, ReminderSchedule.REMINDER_ACTIONS, fireAt)
+            .addExtras(names(reminderId, taskId))
             .build()
     }
 
@@ -216,7 +218,7 @@ object Notifier {
      * notification (no auto-cancel), so the screen stays until it is answered. On a lock screen
      * that hides private content it reads "Reminder".
      */
-    private fun alarmNotification(context: Context, reminderId: String, title: String?, fireAt: Long, due: String?): Notification {
+    private fun alarmNotification(context: Context, reminderId: String, taskId: String, title: String?, fireAt: Long, due: String?): Notification {
         ensureUrgentChannel(context)
         val screen = alarmScreen(context, reminderId, title, fireAt)
         @Suppress("DEPRECATION") // the stream is read only before channels; the channel's alarm audio applies from Android 8.
@@ -233,6 +235,7 @@ object Notifier {
             .setPublicVersion(NotificationCompat.Builder(context, URGENT_CHANNEL).setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.reminder_generic)).setWhen(fireAt).setShowWhen(true).build())
             .actions(context, reminderId, ReminderSchedule.REMINDER_ACTIONS, fireAt)
+            .addExtras(names(reminderId, taskId))
             .build()
         n.flags = n.flags or Notification.FLAG_INSISTENT
         return n
@@ -253,8 +256,40 @@ object Notifier {
             .setAutoCancel(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(r.taskId), notificationId(r.id)))
             .actions(context, r.id, ReminderSchedule.LOCATION_ACTIONS, crossed)
+            .addExtras(names(r.id, r.taskId))
             .build()
         return try { NotificationManagerCompat.from(context).notify(notificationId(r.id), n); true } catch (e: SecurityException) { false }
+    }
+
+    private const val EXTRA_REMINDER = "app.opentodo.reminderId"
+    private const val EXTRA_TASK = "app.opentodo.taskId"
+
+    /** The reminder and the task a notification is about, so a withdrawal can find it. */
+    private fun names(reminderId: String, taskId: String) = Bundle().apply {
+        putString(EXTRA_REMINDER, reminderId)
+        putString(EXTRA_TASK, taskId)
+    }
+
+    /**
+     * withdraw-reminder-pushes: the reminder notifications shown for one of [taskIds] (the
+     * completed task, and the series of a completed occurrence) close, the alarm of an urgent
+     * one goes with it, and an alarm screen showing one closes. Other notifications stay.
+     * True when one was showing.
+     */
+    fun withdraw(context: Context, taskIds: Set<String>): Boolean {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        val shown = try { nm.activeNotifications } catch (e: RuntimeException) { return false }
+        var closed = false
+        for (sbn in shown) {
+            val extras = sbn.notification.extras ?: continue
+            val reminderId = extras.getString(EXTRA_REMINDER) ?: continue
+            val taskId = extras.getString(EXTRA_TASK) ?: continue
+            if (taskId !in taskIds) continue
+            nm.cancel(sbn.tag, sbn.id)
+            AlarmActivity.answered(reminderId)
+            closed = true
+        }
+        return closed
     }
 
     fun test(context: Context): Boolean {

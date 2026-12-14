@@ -27,7 +27,7 @@ func TestManagedRefs(t *testing.T) {
 	if err := s.StoreManagedRefs(ctx, m.SubscriptionID, "st:1", occ, nil, refs); err != nil {
 		t.Fatal(err)
 	}
-	rows, err := s.EventsOf(ctx, "u1", "2026-11-01", "2026-11-30", false, true)
+	rows, err := s.EventsOf(ctx, Reader{UserID: "u1"}, "2026-11-01", "2026-11-30", false, true)
 	if err != nil || len(rows) != 3 {
 		t.Fatalf("rows = %d %v", len(rows), err)
 	}
@@ -50,9 +50,9 @@ func TestManagedRefs(t *testing.T) {
 		t.Fatalf("refs after re-read = %d", n)
 	}
 	// Feeds have no ref and are never served one.
-	sub, _ := s.Create(ctx, "u1", "https://cal.example/f.ics", "", "")
+	sub, _ := s.Create(ctx, "u1", "https://cal.example/f.ics", "", "", "")
 	_ = s.Success(ctx, sub.ID, &Result{Replaced: true, Occurrences: occ[:1]})
-	rows, _ = s.EventsOf(ctx, "u1", "2026-11-01", "2026-11-30", true, false)
+	rows, _ = s.EventsOf(ctx, Reader{UserID: "u1"}, "2026-11-01", "2026-11-30", true, false)
 	if len(rows) != 1 || rows[0].Ref != nil {
 		t.Fatalf("feed rows = %+v", rows)
 	}

@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mime"
 	"net/url"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
+	"github.com/OpenTodoApp/opentodo/internal/origin"
 )
 
 // Entity-specific value rules Validate adds to the field kinds.
@@ -60,15 +62,31 @@ func checkAttachment(field string, raw json.RawMessage) error {
 		if string(raw) == "null" || json.Unmarshal(raw, &s) != nil || e2ee.IsCiphertext(s) {
 			return nil
 		}
+		// A link to another app is stored as written and opens on a device only for
+		// its viewer's own list (attachment-app-links); app-links' grammar keeps the
+		// denied schemes (javascript, data, file…) out.
+		if origin.IsAppLink(s) {
+			return nil
+		}
 		u, err := url.Parse(s)
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-			return errors.New("must be an http or https URL")
+			return errors.New("must be an http or https URL, or a link to another app")
 		}
 	case "size":
 		var n float64
 		_ = json.Unmarshal(raw, &n)
 		if n < 0 || n != float64(int64(n)) {
 			return errors.New("must be a whole number of bytes")
+		}
+	case "mime":
+		// One media type, as the REST create path stores it: a list such as
+		// "video/x,text/html" is refused (the server and browsers read it apart).
+		var s string
+		if string(raw) == "null" || json.Unmarshal(raw, &s) != nil || s == "" || e2ee.IsCiphertext(s) {
+			return nil
+		}
+		if _, _, err := mime.ParseMediaType(s); err != nil {
+			return errors.New("must be one media type")
 		}
 	}
 	return nil

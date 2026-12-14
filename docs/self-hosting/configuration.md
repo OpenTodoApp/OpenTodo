@@ -106,7 +106,7 @@ The first four go together and turn it on; setting only some stops startup.
 
 ## Calendar sync clients
 
-The id and a secret go together; set, they lock the client in **Settings → Integrations → Calendar sync**.
+The id and a secret go together; set, they lock the client in **Settings → Integrations → Calendars → Sync**.
 
 | Variable | Default | Example | Explained in |
 | --- | --- | --- | --- |

@@ -229,8 +229,8 @@ Downgrades are not supported. A rollback to a binary from before a security fix 
 |---|---|---|
 | `go vet` and staticcheck (pinned, `make staticcheck`) | CI on every pull request | Yes |
 | govulncheck | CI on every pull request | Yes: a reachable known vulnerability fails |
-| CodeQL for Go and for TypeScript/JavaScript | `.github/workflows/security.yml`, every pull request and weekly | Through code scanning: a new alert is flagged on the pull request; the findings on `main` are the baseline |
-| gosec (pinned, `make gosec-sarif`) | Same workflow, uploaded to code scanning | Same as CodeQL. It runs with `-no-fail`, and rules G101 and G304 are excluded as false positives (Makefile) |
+| CodeQL for Go and for TypeScript/JavaScript | `.github/workflows/security.yml`, every pull request, the merge queue and weekly | Yes, through the `main` ruleset's code scanning rule: a pull request that adds a high or critical alert cannot merge. The findings already on `main` are the baseline and do not block; a maintainer dismisses a false positive in code scanning with its reason |
+| gosec (pinned, `make gosec-sarif`) | Same workflow, uploaded to code scanning | Yes, the same rule: a pull request that adds a gosec error cannot merge. It runs with `-no-fail`, so the rule decides, and rules G101 and G304 are excluded as false positives (Makefile) |
 | ESLint, including `test-hygiene/no-fixed-wait` | CI | Yes |
 | `internal/codesize` | `go test` | Yes. Size limits, plus `TestRowLoopsCheckErr`: every `rows.Next()` loop checks `rows.Err()`, so a partial read cannot look complete |
 | `internal/writepaths` | `go test` | Yes. Writes go through the op log: only allow-listed places use `Apply` instead of `ApplyStrict`, and no SQL outside `internal/sync` writes the synced tables |

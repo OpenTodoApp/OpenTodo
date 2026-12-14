@@ -128,8 +128,10 @@ describe('Settings visibility', () => {
   it('shows the Users and Members sections to the owner and to admins', () => {
     for (const u of [owner, admin]) {
       const html = renderToStaticMarkup(createElement(AdministrationSections, { user: u }))
+      // One People page with a Users / Invitations switch; Users opens first (settings-calm D4).
+      expect(html).toContain('data-people-tabs')
       expect(html).toContain('id="users-heading"')
-      expect(html).toContain('id="members-heading"')
+      expect(html).toContain('>Invitations<')
     }
   })
 

@@ -26,6 +26,10 @@ var (
 	ErrNotFound = errors.New("not found")
 	// ErrForbidden: the caller's role does not allow the change.
 	ErrForbidden = errors.New("forbidden")
+	// ErrAuthorDeactivated: the ops' author is a deactivated account, whose data
+	// stays unchanged (user-administration "Deactivation"); a background writer
+	// acting for it (a routine, an import, a sync) writes nothing.
+	ErrAuthorDeactivated = errors.New("the account is deactivated")
 	// ErrOwnerMustTransfer: the owner tried to leave.
 	ErrOwnerMustTransfer = errors.New("the owner must transfer ownership before leaving")
 	// ErrInvalidMember: bad role, the caller themselves, or a transfer target that
@@ -155,6 +159,25 @@ func (s *Service) SharesProject(ctx context.Context, a, b string) (bool, error) 
 	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM project_members x JOIN project_members y ON y.project_id = x.project_id
 		WHERE x.user_id = ? AND y.user_id = ?`, a, b).Scan(&n)
 	return n > 0, err
+}
+
+// MemberProjectRoles lists the projects userID is a member of, with its role:
+// what an agent account's owner sees of where the agent works (agent-accounts).
+func (s *Service) MemberProjectRoles(ctx context.Context, userID string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT project_id, role FROM project_members WHERE user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, role string
+		if err := rows.Scan(&id, &role); err != nil {
+			return nil, err
+		}
+		out[id] = role
+	}
+	return out, rows.Err()
 }
 
 // Acquainted reports whether two accounts already share a shared project
@@ -564,6 +587,16 @@ func (s *Service) share(ctx context.Context, tx *sql.Tx, ownerID, projectID stri
 			}
 			for _, aid := range aids {
 				if err := relabel("attachment", aid); err != nil {
+					return err
+				}
+			}
+			// So do the comments on its passages (note-passage-comments D1).
+			cids, err := childIDsWhere(ctx, tx, personal, "comment", "note_id", c.id, false)
+			if err != nil {
+				return err
+			}
+			for _, cid := range cids {
+				if err := relabel("comment", cid); err != nil {
 					return err
 				}
 			}

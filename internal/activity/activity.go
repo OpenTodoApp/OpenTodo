@@ -140,7 +140,20 @@ var Opaque = map[string]bool{"task.notes_doc": true, "project.notes_doc": true, 
 func quiet(op Op) bool {
 	return Opaque[op.Entity+"."+op.Field] || (op.Entity == "task" && op.Field == "note_mentions") ||
 		(op.Entity == "comment" && strings.HasPrefix(op.Field, "reactions.")) || strings.HasPrefix(op.Field, "appends.") ||
-		(op.Entity == "time_entry" && op.Field == "note")
+		(op.Entity == "time_entry" && op.Field == "note") ||
+		(op.Entity == "comment" && (op.Field == "note_id" || op.Field == "anchor" || op.Field == "resolved_at"))
+}
+
+// onNotes lists the comments of ops that are on a standalone note's passage
+// (note-passage-comments D5): they belong to the note, not the project's activity.
+func onNotes(ops []Op) map[string]bool {
+	out := map[string]bool{}
+	for _, op := range ops {
+		if op.Entity == "comment" && op.Field == "note_id" && string(op.Value) != "null" {
+			out[op.EntityID] = true
+		}
+	}
+	return out
 }
 
 type group struct {
@@ -158,8 +171,9 @@ func Derive(ops []Op, prior map[string]json.RawMessage) []Event {
 	list := make([]Op, 0, len(ops))
 	// parentTask maps a comment or a time entry to its task.
 	parentTask := map[string]string{}
+	notes := onNotes(ops)
 	for _, op := range ops {
-		if !counted[op.Entity] || quiet(op) {
+		if !counted[op.Entity] || quiet(op) || (op.Entity == "comment" && notes[op.EntityID]) {
 			continue
 		}
 		list = append(list, op)

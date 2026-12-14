@@ -104,4 +104,16 @@ class NavStackTest {
         // A login wall or another site in the web view has no frame.
         assertFalse(NavStack.framed(setting = true, widthDp = 411, onServerPage = false))
     }
+
+    /** native-tablet-android D1: the tablet frame from 600 dp, the pane from 900, the list beside it. */
+    @Test
+    fun theTabletWidths() {
+        for (w in listOf(412, 599)) assertFalse("$w dp", NavStack.tablet(setting = true, widthDp = w, onServerPage = true))
+        for (w in listOf(600, 673, 899, 900, 1280)) assertTrue("$w dp", NavStack.tablet(setting = true, widthDp = w, onServerPage = true))
+        assertFalse(NavStack.tablet(setting = false, widthDp = 1280, onServerPage = true))
+        assertFalse(NavStack.tablet(setting = true, widthDp = 1280, onServerPage = false))
+        assertEquals(400, NavStack.listWidthDp(620))
+        assertEquals(400, NavStack.listWidthDp(1000))
+        assertEquals(440, NavStack.listWidthDp(1100))
+    }
 }

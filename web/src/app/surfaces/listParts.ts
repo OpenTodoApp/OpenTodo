@@ -30,6 +30,8 @@ export interface RowInput {
   labelMap: ReadonlyMap<string, Label>
   progress: ReadonlyMap<string, Progress>
   hidden?: readonly RowProperty[]
+  /** The account shows deadlines as dates (deadline-dates). */
+  deadlineDates?: boolean
   /** The rows carry no write (a project the person only views): open is their one action. */
   readOnly?: boolean
   /** The row names its project (not in a project's own list, a label's or the Inbox, as the phone list). */
@@ -56,6 +58,12 @@ export interface SectionInput extends RowInput {
 }
 
 export const intent = (action: ShellTaskIntent['action'], ids: string[], extra: Partial<ShellTaskIntent> = {}): ShellTaskIntent => ({ action, ids, ...extra })
+
+/** The phone menu's "Show calendar events" (today-agenda), for Today or Upcoming: offered while the option is (`shown` defined), as the web menu does. */
+export function eventsItem(view: 'today' | 'upcoming', shown: boolean | undefined): ShellRowAction[] {
+  if (shown === undefined) return []
+  return [{ id: 'events', label: shown ? t('Hide calendar events') : t('Show calendar events'), icon: 'calendar-range', task: intent('events', [], { view, open: !shown }) }]
+}
 
 /** A project's or a label's colour as the light and the row's dot draw it. */
 export const hueHex = (color: string | null | undefined): string | undefined => {
@@ -88,18 +96,19 @@ export function rowView(r: ListRow, input: RowInput): ShellRowView {
   const project = task.project_id ? input.projectMap.get(task.project_id) : undefined
   const labels = (task.labels ?? []).map((id) => input.labelMap.get(id)).filter((l): l is Label => !!l)
   const color = hueHex(project?.color)
-  const facts: ShellRowFact[] = factsOf(task, r.implied, {
-    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden,
-  }).map((f) => ({
+  const facts = factsOf(task, r.implied, {
+    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden, deadlineDates: input.deadlineDates,
+  })
+  const shellFacts: ShellRowFact[] = facts.map((f) => ({
     kind: f.id, text: f.text,
     ...(f.tone === 'danger' || f.tone === 'accent' ? { tone: f.tone } : {}),
     ...(f.id === 'project' && color ? { color } : {}),
   }))
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
   const title = shownTitle(task)
-  const a11y = [title, ...facts.map((f) => f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
+  const a11y = [title, ...facts.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
   return {
-    id: task.id, title, done: !!task.completed_at, priority, facts, actions: input.readOnly ? [] : rowActions(task),
+    id: task.id, title, done: !!task.completed_at, priority, facts: shellFacts, actions: input.readOnly ? [] : rowActions(task),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
     ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, collapse: t('Collapse subtasks'), expand: t('Expand subtasks') } } : {}),

@@ -25,13 +25,17 @@ export function FieldsGroup({ task, readOnly }: { task: Task; readOnly: boolean 
         <Icon name="list" className="text-faint" />{t('Fields')}
       </h3>
       <div className="space-y-1.5">
-        {live.map((def) => <FieldRow key={def.id} task={task} def={def} value={values[def.id]} readOnly={readOnly} />)}
+        {live.map((def) => <FieldRow key={def.id} def={def} value={values[def.id]} readOnly={readOnly} onSet={(v) => setFieldValue(task.id, def.id, v)} />)}
       </div>
     </section>
   )
 }
 
-function FieldRow({ task, def, value, readOnly }: { task: Task; def: FieldDef; value: FieldValue | undefined; readOnly: boolean }) {
+/**
+ * One field's label and the editor for its type; `onSet` writes a changed value
+ * (null clears). Also the Fields dialog's default value (field-defaults D2), under `label`.
+ */
+export function FieldRow({ def, value, readOnly, onSet, label = def.name }: { def: FieldDef; value: FieldValue | undefined; readOnly: boolean; onSet: (value: FieldValue) => Promise<void>; label?: string }) {
   const id = useId()
   const noteId = `${id}-note`
   const errId = `${id}-err`
@@ -45,7 +49,7 @@ function FieldRow({ task, def, value, readOnly }: { task: Task; def: FieldDef; v
       return false
     }
     setError(null)
-    if (v.value !== (value ?? null)) await setFieldValue(task.id, def.id, v.value)
+    if (v.value !== (value ?? null)) await onSet(v.value)
     return true
   }
   let editor
@@ -54,10 +58,10 @@ function FieldRow({ task, def, value, readOnly }: { task: Task; def: FieldDef; v
   } else {
     switch (def.type) {
       case 'checkbox':
-        editor = <Switch id={id} label={def.name} hideLabel checked={value === true} disabled={readOnly} describedBy={describedBy} onChange={(on) => void write(on)} />
+        editor = <Switch id={id} label={label} hideLabel checked={value === true} disabled={readOnly} describedBy={describedBy} onChange={(on) => void write(on)} />
         break
       case 'date':
-        editor = <DateField label={def.name} hideLabel value={typeof value === 'string' ? value : null} disabled={readOnly} onChange={(iso) => void write(iso)} />
+        editor = <DateField label={label} hideLabel value={typeof value === 'string' ? value : null} disabled={readOnly} onChange={(iso) => void write(iso)} />
         break
       case 'choice':
         editor = <ChoiceEditor id={id} def={def} value={typeof value === 'string' ? value : null} readOnly={readOnly} onPick={(v) => void write(v)} />
@@ -68,7 +72,7 @@ function FieldRow({ task, def, value, readOnly }: { task: Task; def: FieldDef; v
   }
   return (
     <div className="grid grid-cols-[minmax(5rem,9rem)_minmax(0,1fr)] items-start gap-2" data-field-row={def.id}>
-      <label htmlFor={id} className="truncate pt-1.5 text-meta text-muted">{def.name}</label>
+      <label htmlFor={id} className="truncate pt-1.5 text-meta text-muted">{label}</label>
       <div className="min-w-0 space-y-0.5">
         {editor}
         {mismatch && <p id={noteId} className="text-meta text-faint">({NOT_A[def.type] ?? t('does not match the field')})</p>}

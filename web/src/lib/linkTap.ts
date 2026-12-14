@@ -7,9 +7,9 @@
 // and a click opens.
 
 /** Further than this a finger has moved: a scroll or a selection, not a tap. */
-const SLOP_PX = 10
+export const SLOP_PX = 10
 /** Longer than this a finger stayed down: a long press. */
-const TAP_MS = 500
+export const TAP_MS = 500
 
 interface Start { x: number; y: number; at: number; link: HTMLAnchorElement }
 

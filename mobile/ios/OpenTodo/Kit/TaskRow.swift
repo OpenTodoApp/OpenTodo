@@ -74,6 +74,8 @@ struct TaskRow: View {
     let onCheck: (Check.Ask) -> Void
     let onOpen: () -> Void
     var onAction: (String) -> Void = { _ in }
+    /// A control at the row's end (a parent's fold).
+    var trailing: AnyView?
     @Environment(\.kit) private var kit
 
     var body: some View {
@@ -105,6 +107,7 @@ struct TaskRow: View {
             .accessibilityLabel(row.accessibleName ?? row.title)
             .accessibilityAddTraits(.isButton)
             .modifier(RowActions(actions: row.actions, onAction: onAction))
+            if let trailing { trailing }
         }
         .frame(minHeight: RowLook.minHeight(kit.density))
         .fixedSize(horizontal: false, vertical: true)

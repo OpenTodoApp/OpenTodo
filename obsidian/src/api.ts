@@ -88,8 +88,9 @@ export class Client {
     return data as T
   }
 
+  /** The server tells its version only to a request with a valid token (hide-version-before-sign-in). */
   health(): Promise<{ status: string; version?: string }> {
-    return this.call('GET', '/healthz', undefined, false)
+    return this.call('GET', '/healthz', undefined, this.token !== '')
   }
 
   me(): Promise<Me> {

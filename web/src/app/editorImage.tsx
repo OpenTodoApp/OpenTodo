@@ -2,6 +2,10 @@
 // a ProseMirror node view that renders the app's EmbeddedImage (the task's
 // attachment, or a placeholder naming its state) and, while selected, a field
 // for the alternative text. Lazy chunk only.
+import { parentNote } from '../lib/attachments'
+import { tidyVoiceNote } from './notes/noteAssistant'
+import { Suspense } from 'react'
+import { lazy } from '../lib/lazy'
 import { createRoot, type Root } from 'react-dom/client'
 import type { Node as PMNode } from 'prosemirror-model'
 import { NodeSelection } from 'prosemirror-state'
@@ -10,10 +14,15 @@ import { t } from '../lib/i18n'
 import { EmbeddedImage } from './Markdown'
 import { composing } from '../lib/composeKey'
 
+// Writing down a recording (voice-notes-transcribe D4): its sheet is a chunk of its own.
+const TranscribeDialog = lazy(() => import('./notes/TranscribeDialog'))
+
 class ImageView implements NodeView {
   dom: HTMLElement
   private root: Root
   private selected = false
+  /** The recording being written down, while its sheet is open. */
+  private transcribing: string | null = null
 
   constructor(private node: PMNode, private view: EditorView, private getPos: () => number | undefined, private taskId: string | null) {
     this.dom = document.createElement('figure')
@@ -32,13 +41,32 @@ class ImageView implements NodeView {
     this.view.dispatch(tr)
   }
 
+  /** Adds the words below the recording, one paragraph each. */
+  private addBelow(paragraphs: string[]) {
+    const pos = this.getPos()
+    const { paragraph } = this.view.state.schema.nodes
+    if (pos === undefined || !paragraph) return
+    const nodes = paragraphs.map((p) => paragraph.create(null, this.view.state.schema.text(p)))
+    this.view.dispatch(this.view.state.tr.insert(pos + this.node.nodeSize, nodes).scrollIntoView())
+  }
+
+  private setTranscribing(src: string | null) {
+    this.transcribing = src
+    this.render()
+  }
+
   private render() {
     const { id, alt } = this.node.attrs as { id: string; alt: string }
     const editable = this.view.editable
+    const noteId = this.taskId ? parentNote(this.taskId) : null
     this.root.render(
       <>
-        <EmbeddedImage id={id} alt={alt} taskId={this.taskId} />
-        {this.selected && editable && (
+        {this.transcribing && (
+          <Suspense fallback={null}>
+            <TranscribeDialog src={this.transcribing} parent={this.taskId} onAdd={(p) => this.addBelow(p)} onClose={() => { this.setTranscribing(null); this.view.focus() }} />
+          </Suspense>
+        )}
+        <EmbeddedImage id={id} alt={alt} taskId={this.taskId} onTranscribe={editable ? (src) => this.setTranscribing(src) : undefined} onTidy={editable && noteId ? () => tidyVoiceNote(noteId) : undefined} altEditor={this.selected && editable && (
           <input className="ui-input mt-1 text-meta" aria-label={t('Alternative text')} placeholder={t('Describe the image')} defaultValue={alt}
             onKeyDown={(e) => {
               if (composing(e)) return
@@ -48,7 +76,7 @@ class ImageView implements NodeView {
               }
             }}
             onBlur={(e) => { if (e.target.value !== alt) this.setAlt(e.target.value) }} />
-        )}
+        )} />
       </>,
     )
   }
@@ -73,9 +101,9 @@ class ImageView implements NodeView {
     this.render()
   }
 
-  /** Typing in the alternative text field is the field's, not the editor's. */
+  /** Typing in the alternative text field, and a recording's player (voice-notes D3), are theirs, not the editor's. */
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement | null)?.closest?.('input')
+    return !!(e.target as HTMLElement | null)?.closest?.('input, [data-voice-player]')
   }
 
   ignoreMutation(): boolean {

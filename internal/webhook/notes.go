@@ -62,7 +62,7 @@ func noteChanges(fields map[string]opsync.FieldChange) map[string]any {
 }
 
 // buildNotePayload is the body of one note event.
-func buildNotePayload(deliveryID, webhookID, event string, timeMs int64, origin string, note opsync.Entity, updatedAt int64, fields map[string]opsync.FieldChange) ([]byte, error) {
+func buildNotePayload(deliveryID, webhookID, event string, timeMs int64, origin string, actor *Actor, note opsync.Entity, updatedAt int64, fields map[string]opsync.FieldChange) ([]byte, error) {
 	rawData, err := json.Marshal(map[string]any{"note": presentNote(note, updatedAt)})
 	if err != nil {
 		return nil, err
@@ -72,7 +72,7 @@ func buildNotePayload(deliveryID, webhookID, event string, timeMs int64, origin 
 		return nil, err
 	}
 	p := Payload{Version: PayloadVersion, ID: deliveryID, Event: event, Time: timeMs, WebhookID: webhookID,
-		Source: SourceFor(origin), Data: rawData, Changes: rawChanges}
+		Source: SourceFor(origin), Actor: actorJSON(actor), Data: rawData, Changes: rawChanges}
 	if p.Source == "device" {
 		p.Device = origin
 	}
@@ -94,7 +94,7 @@ func (s *Service) queueNote(ctx context.Context, sub subscription, userID, event
 			note = opsync.Entity{"id": json.RawMessage(jsonString(c.EntityID))}
 		}
 		id := ids.New()
-		body, err := buildNotePayload(id, sub.id, event, now, c.Origin, note, now, c.Fields)
+		body, err := buildNotePayload(id, sub.id, event, now, c.Origin, s.actorOf(ctx, c), note, now, c.Fields)
 		if err != nil {
 			return nil, err
 		}
@@ -189,7 +189,7 @@ func (s *Service) releaseHeld(ctx context.Context) error {
 			return err
 		}
 		id := ids.New()
-		body, err := buildNotePayload(id, h.webhook, h.event, now, h.origin, note, h.last, fields)
+		body, err := buildNotePayload(id, h.webhook, h.event, now, h.origin, nil, note, h.last, fields)
 		if err != nil {
 			return err
 		}

@@ -72,6 +72,7 @@ import { formatSpan, spanOf, type Span } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
 import { shortAddresses } from '../lib/shortAddress'
+import { startClock } from '../lib/startClock'
 
 /** The details of an expanded row (row-expand D3), loaded on the first expand. */
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
@@ -690,10 +691,13 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
  * (multi-day-tasks D5) shows its range in the date's place, so the chip reads
  * "until 5 Nov" once it has begun and nothing before.
  */
-function startWords(start: string, span: Span | null, p: ResolvedDateTime): string | null {
+function startWords(start: string, time: string | null, span: Span | null, p: ResolvedDateTime): string | null {
   if (span) return start > logicalToday() ? null : t('until {date}', { date: formatDate(span.last, 'compact', p) })
   if (start === 'someday') return t('Someday')
-  return start > logicalToday() ? t('Starts {date}', { date: formatDate(start, 'compact', p) }) : t('Started {date}', { date: formatDate(start, 'compact', p) })
+  // A start time (start-time D3) follows the date, and keeps the task waiting until then.
+  const date = time ? `${formatDate(start, 'compact', p)} ${formatTime(time, p)}` : formatDate(start, 'compact', p)
+  const ahead = start > logicalToday() || (!!time && `${start}T${time}` > startClock())
+  return ahead ? t('Starts {date}', { date }) : t('Started {date}', { date })
 }
 
 /**
@@ -796,7 +800,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // task is in Later, or in Today without a date.
   const start = task.start ?? null
   const span = spanOf(task)
-  const startText = done || !start || hides('start') || (start === 'someday' && implied?.someday) ? null : startWords(start, span, dt.resolved)
+  const startText = done || !start || hides('start') || (start === 'someday' && implied?.someday) ? null : startWords(start, task.start_time ?? null, span, dt.resolved)
   const { deadline, deadlineLabel } = rowDeadline(task, done || hides('deadline'), deadlineDates, dt.resolved)
   // The column (rows-v2 D2, D3): the due time, else the deadline countdown; the line never repeats it.
   const column = timeColumn && !card && !hides('date') && !detailed
@@ -827,11 +831,11 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const estimate = hides('estimate') ? null : tracked !== undefined
     ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
-  // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones).
+  // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).
   const link = useRowLink(task.id)
-  const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} />
+  const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import' || origin.kind === 'note'} />
     : link && !hides('origin') ? <OriginChip origin={linkOrigin(link)} quiet attached /> : null
   // In All workspaces the chip carries the task's workspace: its mark before the project, its name without one (all-workspaces D8).
   const workspace = useTaskWorkspace(task, showProject && !hides('project'))

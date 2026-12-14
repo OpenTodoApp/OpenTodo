@@ -29,12 +29,12 @@ describe('Security settings visibility', () => {
 
   it('shows the owner both the audit log and their recent activity', () => {
     expect(render(owner, 'server', 'audit')).toContain('Audit log')
-    expect(render(owner, 'account', 'activity')).toContain('Recent activity')
+    expect(render(owner, 'account', 'security')).toContain('Recent activity')
   })
 
   it('hides the audit log from members but keeps their recent activity', () => {
     expect(resolveSection(member, 'server')).toBeNull()
-    const html = render(member, 'account', 'activity')
+    const html = render(member, 'account', 'security')
     expect(html).toContain('Recent activity')
     expect(html).not.toContain('Audit log')
     expect(html).not.toContain('/api/v1/audit')

@@ -304,3 +304,39 @@ describe('a target habit whose series stands past today (#2648)', () => {
     expect((await db.tasks.get(occurrenceId(id, TODAY)))).toBeUndefined()
   })
 })
+
+describe('checking in an overdue habit (#2798)', () => {
+  const TODAY = '2026-10-14' // a Wednesday
+
+  it('records today, leaves the skipped-over days unkept and moves the series past today', async () => {
+    const id = await habit('Read', 'every day', '2026-10-05')
+    const r = await checkIn(id, false, { today: TODAY })
+    const rec = (await db.tasks.get(occurrenceId(id, TODAY)))!
+    expect(rec).toMatchObject({ skipped: false, tiny: false })
+    expect(rec.completed_at).not.toBeNull()
+    expect(r?.recordId).toBe(rec.id)
+    expect(await db.tasks.get(occurrenceId(id, '2026-10-05'))).toBeUndefined()
+    const series = (await db.tasks.get(id))!
+    expect(series.due?.date).toBe('2026-10-15')
+    expect(checkStateOf(series, await lineageRows(id), TODAY)).toBe('kept')
+    await undoBatch(r!.entry!.id)
+    const gone = await db.tasks.get(occurrenceId(id, TODAY))
+    expect(!gone || !!gone.deleted_at).toBe(true)
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-05')
+  })
+
+  it('the tiny version records today as tiny', async () => {
+    const id = await habit('Read', 'every day', '2026-10-12')
+    await checkIn(id, true, { today: TODAY })
+    expect(await db.tasks.get(occurrenceId(id, TODAY))).toMatchObject({ tiny: true, skipped: false })
+    expect(await db.tasks.get(occurrenceId(id, '2026-10-12'))).toBeUndefined()
+  })
+
+  it('on a day the habit is not scheduled, the late occurrence is checked in as before', async () => {
+    const id = await habit('Gym', 'every mon', '2026-10-12')
+    await checkIn(id, false, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, '2026-10-12')))?.completed_at).not.toBeNull()
+    expect(await db.tasks.get(occurrenceId(id, TODAY))).toBeUndefined()
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-19')
+  })
+})

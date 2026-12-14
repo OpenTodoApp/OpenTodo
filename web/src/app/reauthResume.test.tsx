@@ -6,7 +6,8 @@
 // remembered, once, for this tab; the server still checks the fresh sign-in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { click, flush, render, type as typeText, waitFor } from '../ui/test-utils'
-import { ReauthHost, ssoReauthUrl } from './ReauthDialog'
+import { ReauthHost } from './ReauthDialog'
+import { ssoReauthUrl } from './ReauthDialogView'
 import { TokensSection } from './TokensSection'
 import { AssistantsPanel } from './AssistantsPanel'
 import { promptReauth } from '../lib/api'
@@ -140,9 +141,9 @@ describe('Confirm with SSO from any other Settings page', () => {
   })
 })
 
-describe('Confirm with SSO from Settings → AI assistants', () => {
+describe('Confirm with SSO from Settings → AI apps', () => {
   it('creates the assistant token with the access chosen before', async () => {
-    const MCP = '/settings/integrations/mcp'
+    const MCP = '/settings/ai/apps'
     history.replaceState(null, '', MCP)
     let release!: () => void
     const running = resumable('assistant-token', { scope: 'agent' }, () => new Promise<void>((r) => { release = r }))
@@ -154,7 +155,7 @@ describe('Confirm with SSO from Settings → AI assistants', () => {
     history.replaceState(null, '', `${MCP}?reauthenticated=1`)
     const r = await render(<AssistantsPanel isOwner />)
     await waitFor(() => tokenPosts().length === 1, 'the token request')
-    expect(tokenPosts()[0].body).toEqual({ name: 'AI assistant (can make changes)', scope: 'agent' })
+    expect(tokenPosts()[0].body).toEqual({ name: 'AI app (can make changes)', scope: 'agent' })
     await waitFor(() => document.body.textContent?.includes('otk_resumed') ?? false, 'the new token')
     expect(location.search).toBe('')
     await r.unmount()

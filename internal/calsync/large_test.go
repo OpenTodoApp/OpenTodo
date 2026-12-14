@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/calfeed"
 )
 
 // A calendar larger than MaxBody (issue 1226): its listing and its events
@@ -31,7 +33,7 @@ func TestLargeCalendarIsReadInPieces(t *testing.T) {
 		if got := h.cycle(c); got.Written != 2 {
 			t.Fatalf("first cycle = %+v", got)
 		}
-		events, err := h.w.Feeds.EventsOf(h.ctx, "alice", "2026-08-01", "2027-12-31", false, true)
+		events, err := h.w.Feeds.EventsOf(h.ctx, calfeed.Reader{UserID: "alice"}, "2026-08-01", "2027-12-31", false, true)
 		if err != nil {
 			t.Fatal(err)
 		}

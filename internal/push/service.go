@@ -364,12 +364,15 @@ type dueReminder struct {
 // reminder ("arrive", "leave", OpenSpec change location-reminders) has no
 // firing time and fires only on a phone; the kind check also keeps out one
 // whose fire_at a concurrent edit merged in, so the server never pushes,
-// dismisses or counts it.
+// dismisses or counts it. A deactivated account's reminders wait: it has no
+// device to notify, and sync refuses writes in its name until it is
+// reactivated.
 const dueQuery = `
 SELECT f.scope_id, f.entity_id, CAST(f.value AS REAL), COALESCE(json_extract(tid.value, '$'), '')
 FROM scope_fields f
 JOIN scope_fields tid ON tid.scope_id = f.scope_id AND tid.entity = 'reminder' AND tid.entity_id = f.entity_id AND tid.field = 'task_id'
 WHERE f.entity = 'reminder' AND f.field = 'fire_at' AND f.scope_id LIKE 'user:%' AND f.value <> 'null' AND CAST(f.value AS REAL) <= ?
+  AND f.scope_id NOT IN (SELECT 'user:' || user_id FROM user_status WHERE deactivated_at IS NOT NULL)
   AND NOT EXISTS (SELECT 1 FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id
       AND x.field = 'deleted_at' AND x.value <> 'null')
   AND NOT EXISTS (SELECT 1 FROM scope_fields x WHERE x.scope_id = f.scope_id AND x.entity = 'reminder' AND x.entity_id = f.entity_id

@@ -37,6 +37,9 @@ export const ACCOUNT_KEYS = [
   'ot.groups.collapsed', // project and group ids
   'ot.subprojects.collapsed', // project ids
   'ot.objectives.collapsed', // objective ids
+  'ot.quickAddDraft.list', // quick add's unsent line and notes (#2707)
+  'ot.quickAddDraft.sheet',
+  'ot.quickAddDraft.palette',
 ] as const
 
 /** Session storage prefixes of the account's text: comment drafts per task. */

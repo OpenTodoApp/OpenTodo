@@ -1,6 +1,8 @@
 package calsync
 
 import (
+	"context"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -54,6 +56,42 @@ func TestRedirectToAnotherSiteIsRefused(t *testing.T) {
 			t.Errorf("sameSite(%s) = %v", host, !want)
 		}
 	}
+	// Under a public suffix, only the typed host and its subdomains.
+	nas := NewDAV(nil, "https://mynas.synology.me", nil, "t", nil)
+	for host, want := range map[string]bool{"mynas.synology.me": true, "dav.mynas.synology.me": true, "evil.synology.me": false, "synology.me": false} {
+		if nas.sameSite(host) != want {
+			t.Errorf("sameSite(%s) from mynas.synology.me = %v", host, !want)
+		}
+	}
+	co := NewDAV(nil, "https://dav.example.co.uk", nil, "t", nil)
+	for host, want := range map[string]bool{"p1.example.co.uk": true, "evil.co.uk": false} {
+		if co.sameSite(host) != want {
+			t.Errorf("sameSite(%s) from dav.example.co.uk = %v", host, !want)
+		}
+	}
+}
+
+func TestRedirectToPlainHTTPIsRefused(t *testing.T) {
+	var sent []string
+	client := &http.Client{
+		Transport:     redirectToHTTP(func(r *http.Request) { sent = append(sent, r.URL.String()) }),
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	d := NewDAV(client, "https://dav.example.com/", func(h http.Header) { h.Set("Authorization", "secret") }, "t", nil)
+	if _, err := d.Do(context.Background(), "PROPFIND", "https://dav.example.com/", nil, nil); reasonOf(err) != ReasonRedirect {
+		t.Fatalf("downgrade = %v", err)
+	}
+	if len(sent) != 1 {
+		t.Fatalf("sent = %v, want only the https request", sent)
+	}
+}
+
+// redirectToHTTP answers every request with a 302 to the same host over http.
+type redirectToHTTP func(*http.Request)
+
+func (rt redirectToHTTP) RoundTrip(r *http.Request) (*http.Response, error) {
+	rt(r)
+	return &http.Response{StatusCode: http.StatusFound, Header: http.Header{"Location": {"http://dav.example.com/cal/"}}, Body: http.NoBody, Request: r}, nil
 }
 
 func TestPushWritesTimedTasks(t *testing.T) {

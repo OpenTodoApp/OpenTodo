@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Quick actions on the app icon
-The Android and iOS apps SHALL offer three quick actions when the app icon is long-pressed, in this order: "Add task", which opens quick add (the web app's `/?add=`), "Today", which opens the Today list (`/today`), and "Change server", which asks for confirmation and then does what "Change server" does for the first-run server screen. The labels SHALL be translated into every language the shell ships. A quick action SHALL open the app through the same deep link the widgets use, so it reaches only the configured server's web app. A quick action chosen while the app runs SHALL be handed to the running app, which keeps its state (an open sheet, a sign-in in progress) instead of being started again. At a cold start the action SHALL open its screen as the first page (the iOS app's offline start from its cached copy MAY open the start page instead, which is the page that copy holds); before a server is set, Add task and Today SHALL wait for the first-run screen and open once the server is connected, and Change server SHALL do nothing more than show that screen. The actions read and write no task data: adding works offline through the web app's own quick add, and nothing about them syncs.
+The Android and iOS apps SHALL offer these quick actions when the app icon is long-pressed, in this order: "Add task", which opens quick add (the web app's `/?add=`), "Today", which opens the Today list (`/today`), "Voice note", which opens the notes page with the recording sheet up (`/notes?record=1`, change notes-on-the-go), and "Change server", which asks for confirmation and then does what "Change server" does for the first-run server screen. The labels SHALL be translated into every language the shell ships. A quick action SHALL open the app through the same deep link the widgets use, so it reaches only the configured server's web app. A quick action chosen while the app runs SHALL be handed to the running app, which keeps its state (an open sheet, a sign-in in progress) instead of being started again. At a cold start the action SHALL open its screen as the first page (the iOS app's offline start from its cached copy MAY open the start page instead, which is the page that copy holds); before a server is set, Add task and Today SHALL wait for the first-run screen and open once the server is connected, and Change server SHALL do nothing more than show that screen. The actions read and write no task data: adding works offline through the web app's own quick add, and nothing about them syncs.
 
 #### Scenario: Add a task from the icon
 - **WHEN** a signed-in user long-presses the app icon and chooses "Add task"
@@ -27,7 +27,7 @@ The Android and iOS apps SHALL offer three quick actions when the app icon is lo
 
 #### Scenario: Translated labels
 - **WHEN** the phone's language is German
-- **THEN** the icon menu reads "Aufgabe hinzufügen", "Heute" and "Server wechseln"
+- **THEN** the icon menu reads "Aufgabe hinzufügen", "Heute", "Sprachnotiz" and "Server wechseln"
 
 #### Scenario: Before the first start
 - **WHEN** the user chooses "Add task" before any server is set

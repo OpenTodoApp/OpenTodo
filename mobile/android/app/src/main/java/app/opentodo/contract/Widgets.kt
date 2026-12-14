@@ -82,6 +82,7 @@ data class ShellWidgetUpcomingRow(
     val priority: Long,
     val deadline: String? = null,
     val subtasks: ShellWidgetSubtasks? = null,
+    val projected: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -93,6 +94,7 @@ data class ShellWidgetUpcomingRow(
         put("priority", priority)
         deadline?.let { put("deadline", it) }
         subtasks?.let { put("subtasks", it.toJson()) }
+        projected?.let { put("projected", it) }
     }
 
     companion object {
@@ -107,6 +109,7 @@ data class ShellWidgetUpcomingRow(
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetUpcomingRow.priority"), "ShellWidgetUpcomingRow.priority"),
             deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.deadline", 0, Int.MAX_VALUE) },
             subtasks = o.opt("subtasks")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetSubtasks.fromJson(ContractJson.obj(it, "ShellWidgetUpcomingRow.subtasks")) },
+            projected = o.opt("projected")?.let { if (ContractJson.same(it, true)) true else null },
         )
 
         fun parse(json: String): ShellWidgetUpcomingRow = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetUpcomingRow"))

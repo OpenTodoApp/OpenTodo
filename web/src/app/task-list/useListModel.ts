@@ -1,7 +1,7 @@
 // The task list's data (OpenSpec change web-component-structure): live reads from
 // lib/liveData and the shared task snapshot, turned into rows and groups by the
 // pure functions of lib/listGroups. One hook, so TaskListView only renders.
-import { useBoardColumnsBy } from '../../lib/desk'
+import { boardColumnChoices, useBoardColumnsBy } from '../../lib/desk'
 import { INBOX_HOME } from '../../lib/sections'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -12,7 +12,7 @@ import { durationPredicate, loadDurationFilter, saveDurationFilter, type Duratio
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
 import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
-import { boardColumns, requestColumns, completedBySection, completedNewestFirst, withCompletedInPlace, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
+import { assigneeColumns, boardColumns, boardPeople, requestColumns, type SectionBucket, completedBySection, completedRows, completedNewestFirst, withCompletedInPlace, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
 import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref, useCompletedInPlacePref } from '../../lib/liveData'
 import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
 import { useListDisplay } from './useListDisplay'
@@ -32,15 +32,16 @@ import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
 import { filterCompleted, useCompletedDisplay } from '../../lib/completedDisplay'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { liveProgress } from '../../lib/subtasks'
-import type { Project, RowProperty, Section, Task } from '../../lib/types'
+import type { Membership, Project, RowProperty, Section, Task } from '../../lib/types'
 import { inToday, upcomingDate } from '../../lib/views'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { hasTimeColumn } from '../../lib/rowTime'
+import { useDeadlineDates } from '../../lib/deadlineDates'
 import { useUnusedSlots } from '../../lib/rowSlots'
 import { useRowLinks } from '../useCommentCounts'
 import { localDueOf } from '../../lib/dates'
-import { useSlotted } from '../../lib/slots'
+import { useSlotStart } from '../../lib/slots'
 import type { Route } from '../router'
 import { useApplicableFields, useFieldDefs, useFieldPlacement } from '../useFields'
 import { useToday, useViewerZone } from '../useViews'
@@ -182,6 +183,33 @@ function dateShownOf(rows: readonly ListGroup['rows'][number][], timeColumn: boo
   }
 }
 
+/**
+ * A project board's columns: by section, by request status on a desk (desk-forms D2) or by
+ * assignee on a project shared with others (board-by-assignee), as chosen on this device.
+ */
+function useBoardColumns(projectId: string | null, desk: boolean, memberMap: Map<string, Membership>, buckets: SectionBucket[] | null, collapsed: readonly string[], done: Task[] | null) {
+  const people = useMemo(() => (projectId ? boardPeople(projectId, memberMap) : []), [projectId, memberMap])
+  const columnChoices = useMemo(() => boardColumnChoices(desk, people.length > 1), [desk, people.length])
+  const columnsBy = useBoardColumnsBy(projectId, columnChoices)
+  const columns = useMemo(() => (columnsBy === 'status' ? requestColumns(buckets, collapsed, done)
+    : columnsBy === 'assignee' ? assigneeColumns(buckets, people, done, collapsed)
+    : boardColumns(buckets, collapsed, done)), [columnsBy, buckets, people, collapsed, done])
+  return { columns, columnChoices, columnsBy }
+}
+
+/** The time column (rows-v2 D2) of the list's rows; none for a board (null). A deadline shown as a date, or hidden, is never in the column, so it reserves none (#2718). */
+function useTimeColumn(rowTasks: readonly Task[] | null, slotStart: ReturnType<typeof useSlotStart>, display: ListDisplay | undefined): boolean {
+  const deadlinesInColumn = !useDeadlineDates() && !display?.hidden?.includes('deadline')
+  return useMemo(() => !!rowTasks && hasTimeColumn(rowTasks, (x) => slotStart?.(x) != null, deadlinesInColumn), [rowTasks, slotStart, deadlinesInColumn])
+}
+
+/** A project's Completed group: its tasks newest first, and its rows with completed subtasks under their completed parent (completed-subtasks-nested). */
+function useCompletedGroup(shown: boolean, doneBySection: Map<string, Task[]>, taskMap: ReadonlyMap<string, Task>, collapsed: ReadonlySet<string>) {
+  const completedTasks = useMemo(() => (shown ? completedNewestFirst(doneBySection) : NO_TASKS), [shown, doneBySection])
+  const completedTree = useMemo(() => completedRows(completedTasks, taskMap, collapsed), [completedTasks, taskMap, collapsed])
+  return { completedTasks, completedTree }
+}
+
 export function useListModel(route: ListRoute, userId?: string) {
   const allFieldDefs = useFieldDefs()
   const fieldPlacement = useFieldPlacement()
@@ -304,12 +332,10 @@ export function useListModel(route: ListRoute, userId?: string) {
   // keeps them in one Completed group at the end, newest first, closed by default.
   // A reusable list always ends with its ticked items, under Completed, on every device (reusable-lists D7, reusable-completed D1).
   const showCompleted = !!projectId && (showCompletedPref || reusable) && !board && !layout.timeline && !inPlace
-  const completedTasks = useMemo(() => (showCompleted ? completedNewestFirst(doneBySection) : NO_TASKS), [showCompleted, doneBySection])
+  const { completedTasks, completedTree } = useCompletedGroup(showCompleted, doneBySection, taskMap, collapsed)
   // The board shows them in a Completed column at its end (board-completed-column), not in a reusable list.
   const boardDone = useMemo(() => (board && !!projectId && showCompletedPref && !reusable ? completedNewestFirst(doneBySection) : null), [board, projectId, showCompletedPref, reusable, doneBySection])
-  // A desk's board can show its requests by status instead of by section, on this device (desk-forms D2).
-  const byStatus = useBoardColumnsBy(board && projectMap.get(projectId ?? '')?.desk ? projectId : null) === 'status'
-  const columns = useMemo(() => (byStatus ? requestColumns(buckets, collapsedSections, boardDone) : boardColumns(buckets, collapsedSections, boardDone)), [byStatus, buckets, collapsedSections, boardDone])
+  const { columns, columnChoices, columnsBy } = useBoardColumns(board ? projectId : null, !!projectMap.get(projectId ?? '')?.desk, memberMap, buckets, collapsedSections, boardDone)
 
   // A project's, label's or built-in view's display options (list-display-options, builtin-view-options): personal and synced.
   const prefsRow = useProjectPrefsRow(projectId)
@@ -379,12 +405,13 @@ export function useListModel(route: ListRoute, userId?: string) {
   const sub = useSubProjectList(projectId, !board, !layout.timeline && !grouped && !layout.fieldColumns, allTasks, projects, collapsed, keep, inPlace)
   const subProjects = sub.has
   const keptGroups = useRef<ListGroup[] | null>(null)
+  const slotStart = useSlotStart() // Today and Upcoming sort a slotted task at its slot's start (slot-list-order D1); other lists ignore it.
   const groups = useMemo<ListGroup[]>(() => (keptGroups.current = keepGroups(keptGroups.current, listGroups({
     view: route.view, tasks, laterTasks, projectId, timeline: layout.timeline, tree, subProjects, today, resolved: dt.resolved, collapsed, blocked: held, taskMap,
     projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, focus,
-    upcomingToday, todayDisplay, todayContextFilter, subProjectList: sub.list,
+    upcomingToday, todayDisplay, todayContextFilter, subProjectList: sub.list, slotStart,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zone: a zone change re-groups zoned dues (absolute-datetimes)
-  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, focus, upcomingToday, todayDisplay, todayContextFilter, sub.list])
+  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, manualOrder, dayParts, closedList, doneToday, focus, upcomingToday, todayDisplay, todayContextFilter, sub.list, slotStart])
   // Upcoming's projected occurrences (series-occurrences D4): off by default, per device; never rows.
   const projectedGroups = useUpcomingGroups(route.view === 'upcoming', groups, { allTasks, projects, today, zone, duration: filterKey ? duration : null, queryTest, resolved: dt.resolved })
   const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups])
@@ -395,9 +422,8 @@ export function useListModel(route: ListRoute, userId?: string) {
   const siblingPos = useMemo(() => siblingPositions(groups), [groups])
   // The time column (rows-v2 D2): one fact of the whole list, from its visible rows; cards have none.
   // A task a calendar slot holds shows the slot's start there (calendar-slots D8).
-  const slotted = useSlotted()
   const rowTasks = useMemo(() => rows.map((r) => r.task), [rows])
-  const timeColumn = useMemo(() => !board && hasTimeColumn(rowTasks, slotted), [board, rowTasks, slotted])
+  const timeColumn = useTimeColumn(board ? null : rowTasks, slotStart, display)
   // The property column's slots no row uses (sidebar-brand-and-row-grid D2): one fact of the whole list, like the time column.
   // A row under a heading that names its day shows no date words (Upcoming's days): its date slot stays empty.
   const dateShown = useMemo(() => dateShownOf(rows, timeColumn), [rows, timeColumn])
@@ -425,10 +451,10 @@ export function useListModel(route: ListRoute, userId?: string) {
     // The Inbox is the person's own: its sections are always theirs to change (inbox-sections D2).
     sectionHome, sectionsEditable: route.view === 'inbox' || (!!projectId && canEditTasks(roleOf(projectId, memberMap))),
     allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery,
-    collapsed, toggleCollapsed, ...layout, tree, columns, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
-    showCompleted, completedTasks, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
+    collapsed, toggleCollapsed, ...layout, tree, columns, columnChoices, columnsBy, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
+    showCompleted, completedTasks, completedTree, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
     queryFilter: queryKey ? queryFilter : null,
-    /** Habits is on and this is Today (habits-home D3): the strip lists its habits. */
-    todayHabits,
+    /** Habits is on and this is Today (habits-home D3): the strip lists its habits. Today's tiles show on this device (phone-today-tiles-option D1). */
+    todayHabits, tilesShown: listDisplay.tilesShown,
   }
 }

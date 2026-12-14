@@ -2,6 +2,14 @@
 // `editor-everywhere`). This module is loaded with React.lazy from TaskDetail and
 // ProjectNote, so ProseMirror and Yjs are a separate chunk fetched when a note is
 // first opened.
+import { PresenceAvatars, peopleIn, presenceExtraRem, presencePlugin } from './notePresenceView'
+import { noteCommentsPlugin, useWritingTogether } from './noteCommentsView'
+import { makePlanCommand } from './notePlanCommand'
+import { scanInto } from './noteScanCommand'
+import { canRecord } from '../lib/voice/support'
+import { recordingFile } from '../lib/voice/recorder'
+import { openVoiceNote } from './notes/voiceNote'
+import { recordNoteSelection } from '../lib/noteSelection'
 import { type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { closeHistory, undoDepth } from 'prosemirror-history'
 import { TextSelection, type Command } from 'prosemirror-state'
@@ -15,7 +23,7 @@ import { checkLinesIn, linesToLinks, mentionIds, sameIds } from '../lib/editorNo
 import { planLineHabits, planLineTasks, type NoteTaskHome } from '../lib/noteTasks'
 import { foldNote, mutateMany, saveNote, type Change, type PushTiming } from '../lib/ops'
 import { activeBody, activeBodyName, decodeDoc, docBytes, encodeDoc, MAX_DOC_CHARS, renderMarkdown, toModel, WARN_DOC_CHARS } from '../lib/richtext'
-import { appLinkStops, applyBody, createState, insertBlocks, linkHrefAt, linkSpaceKey, markdownSlice, pmToModel, remoteKey, schema, writeBody, type EditorHooks } from '../lib/richtextEditor'
+import { appLinkStops, applyBody, createState, insertBlocks, linkHrefAt, linkSpaceKey, pastedText, pmToModel, remoteKey, schema, writeBody, type EditorHooks } from '../lib/richtextEditor'
 import { pushPendingNotes } from '../lib/sync'
 import { useMe } from '../lib/timeEntries'
 import type { Suggest } from '../lib/editorSuggest'
@@ -27,6 +35,7 @@ import { useMembershipMap, useProjects } from '../lib/localData'
 import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
 import { hrefOf, refOf } from '../lib/noteLinks'
 import { linkTaps } from '../lib/linkTap'
+import { checkBoxAt, checkTaps, toggleCheck } from './checkTaps'
 import { safeHref } from '../lib/markdown'
 import { APP_HREF, isAppLink, openAppLink } from '../lib/appLinks'
 import { planNote } from '../lib/noteOps'
@@ -52,7 +61,6 @@ import type { ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
 import { messageOf } from '../lib/errorText'
-import { isRtl } from '../lib/direction'
 
 /**
  * Debounce between the last keystroke and saving the note on the device (design D3).
@@ -63,6 +71,12 @@ const SAVE_MS = 400
 const NO_TARGETS: ReturnType<typeof useMentionTargets> = []
 const LOCAL = 'local'
 const REMOTE = 'remote'
+/**
+ * The size of a note not measured yet: measuring encodes the document and renders its
+ * Markdown, which opening a note did twice before it could paint (note-references, issue
+ * #2326); the input cap measures it on the first keystroke instead.
+ */
+const UNKNOWN = -1
 
 /**
  * How full the note is, scaled to MAX_DOC_CHARS (the unit the editor's input cap
@@ -227,6 +241,21 @@ async function embedImages(view: EditorView, taskId: string, files: File[]): Pro
   view.focus()
 }
 
+/** Record in the `/` menu (voice-notes-capture D1): the sheet records, then the file and the words heard go in at the selection, as one change. */
+function recordInto(view: { readonly current: EditorView | null }, parent: string | null, readOnly: boolean | undefined): (() => void) | undefined {
+  if (!parent || readOnly || !canRecord()) return undefined
+  return () => openVoiceNote({
+    insert: async (rec, paragraphs) => {
+      const [id] = await queueFiles(parent, [recordingFile(rec.blob, t('Voice note'))])
+      const v = view.current
+      if (!v || v.isDestroyed) return
+      const nodes = [schema.nodes.image.create({ id, alt: t('Voice note') }), ...paragraphs.map((p) => schema.nodes.paragraph.create(null, schema.text(p)))]
+      v.dispatch(insertBlocks(v.state, nodes).scrollIntoView())
+      v.focus()
+    },
+  })
+}
+
 /** A ref that always holds the latest value (read by callbacks made once). */
 function useLatest<T>(value: T): { readonly current: T } {
   const ref = useRef(value)
@@ -313,9 +342,9 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const [, setMounted] = useState(0)
   const [mentioned, projectId, workspace] = [useLatest(note.note_mentions), useLatest(note.project_id ?? null), useLatest(note.workspace_id ?? null)]
   // The subtask Make subtask created (or the note New note created), undone with the note's next undo of that step.
-  const pendingSubtask = useRef<{ entity: 'task' | 'note'; ids: string[]; depth: number } | null>(null)
+  const pendingSubtask = useRef<{ entity: 'task' | 'note' | 'project'; ids: string[]; depth: number } | null>(null)
   // One batch: the new subtasks, tasks or note and the note that links to them.
-  const saveCreated = (kind: 'task' | 'note') => async (changes: Change[], ids: string[], depth: number) => {
+  const saveCreated = (kind: 'task' | 'note' | 'project') => async (changes: Change[], ids: string[], depth: number) => {
     pendingSubtask.current = { entity: kind, ids, depth }
     if (timer.current) clearTimeout(timer.current)
     dirty.current = false
@@ -325,9 +354,10 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const linkTo = useLinkPicker({ self: `${entity}:${taskId}`, projectId: entity === 'project' ? taskId : note.project_id ?? null, enabled: !readOnly, save: (change, id, depth) => saveCreated('note')([change], [id], depth) })
   const source = useSourceMode(view, readOnly, () => onEscapeRef.current?.())
   const coarse = useMediaQuery('(pointer: coarse)')
+  const { others, comments } = useWritingTogether(view, frame, entity === 'note' ? taskId : null, readOnly, note.project_id)
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
-    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
+    pickImage: imageParent && !readOnly ? () => picker.current?.click() : undefined, record: recordInto(view, imageParent, readOnly), scan: entity === 'note' ? scanInto(view, { noteId: taskId, parent: imageParent, readOnly, notify: (m) => chrome.notify(m) }) : undefined, makeSubtask: readOnly ? undefined : makeSubtask, linkTo, source: () => sourceRef.current.toggle(), comment: comments.enabled ? comments.start : undefined, plan: entity === 'note' && !readOnly ? makePlanCommand({ noteId: taskId, workspaceId: () => workspace.current, notify: (m) => chrome.notify(m), save: saveCreated('project') }) : undefined, makeHabits: useMakeHabits(!isTask && !readOnly, { notify: (m) => chrome.notify(m), save: saveCreated('task'), home: () => ({ projectId: entity === 'project' ? taskId : projectId.current, workspaceId: workspace.current }) }),
   }
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)
@@ -383,7 +413,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     const hooks: EditorHooks = {
       askLink: (current) => envRef.current.askLink(current),
       onEscape: () => { view.current?.dom.blur(); onEscapeRef.current?.() },
-      size: () => size.current,
+      size: () => Math.max(0, size.current === UNKNOWN && ydoc.current && view.current ? (size.current = usage(ydoc.current, view.current.state.doc)) : size.current),
       placeholder: readOnly ? '' : t('Add notes…'),
       suggest: chrome.bridge,
       notify: (m) => envRef.current.notify(m),
@@ -404,21 +434,16 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       decorations: (state) => (readOnly ? readOnlyStops(state.doc) : null),
       attributes: { 'aria-label': t('Notes'), 'aria-multiline': 'true', role: 'textbox', class: 'notes-editor' },
       nodeViews: { ...imageViews(imageParent), ...refViews, ...codeViews },
-      clipboardTextParser: (text) => markdownSlice(text),
+      clipboardTextParser: (text, _context, plain) => pastedText(text, plain),
       ...(imageParent && !readOnly ? imageHandlers(imageParent) : {}),
       handleClickOn: (_view, _pos, node, nodePos, event) => {
         // A click on a check item's box (before its text, at the line's start edge) toggles it.
         if (node.type.name !== 'list_item' || node.attrs.checked === null || readOnly) return false
-        const li = (event.target as HTMLElement).closest('li')
-        if (!li) return false
-        const r = li.getBoundingClientRect()
-        const fromStart = isRtl(li) ? r.right - event.clientX : event.clientX - r.left
-        if (fromStart > parseFloat(getComputedStyle(li).paddingInlineStart)) return false
-        v.dispatch(v.state.tr.setNodeMarkup(nodePos, undefined, { checked: !node.attrs.checked }))
+        if (checkBoxAt(v, event.target, event.clientX) !== nodePos) return false
+        toggleCheck(v, nodePos)
         return true
       },
-      handleDOMEvents: { ...linkTapHandlers(),
-        ...linkClicks(),
+      handleDOMEvents: { ...linkClicks(),
         contextmenu: (pv, event) => !readOnly && openCellMenu(pv, event, chrome.openTableMenu),
         focus: () => {
           setEditing(true)
@@ -435,6 +460,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
         v.updateState(next)
         // Local and remote edits alike (D1).
         if (tr.docChanged) outlineRef.current.onState(next)
+        // What a note command from the palette works on (notes-assistant D3).
+        if (tr.selectionSet || tr.docChanged) recordNoteSelection(note.entity, note.id, next.selection.empty ? '' : next.doc.textBetween(next.selection.from, next.selection.to, '\n'))
         if (!tr.docChanged || tr.getMeta(remoteKey) || !ydoc.current) return
         const d = ydoc.current
         d.transact(() => writeBody(activeBody(d), next.doc), LOCAL)
@@ -445,14 +472,17 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
         timer.current = setTimeout(() => flush.current('deferred'), SAVE_MS)
       },
     })
+    v.updateState(v.state.reconfigure({ plugins: [...v.state.plugins, presencePlugin, noteCommentsPlugin] }))
     view.current = v
     views.set(v.dom, v)
     setMounted((n) => n + 1)
     outlineRef.current.onState(v.state)
-    size.current = usage(doc, v.state.doc)
+    size.current = UNKNOWN
     if (autoFocus !== false && !readOnly) focusAt(v, autoFocus)
     const unwatch = onLeave(() => flush.current('now'))
+    const unlistenTaps = listenLinkTaps(v)
     return () => {
+      unlistenTaps()
       sourceRef.current.leave() // eslint-disable-line react-hooks/exhaustive-deps -- the source mode as it is when the note closes
       flush.current('now')
       unwatch()
@@ -493,12 +523,13 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     const tr = applyBody(v.state, activeBody(d))
     if (tr) v.dispatch(tr)
     sourceRef.current.afterRemote()
-    size.current = usage(d, v.state.doc)
+    size.current = UNKNOWN
   }, [task.notes_doc, unreadable, sourceRef])
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />
   return (
-    <NotesCorner frame={frame} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+    <NotesCorner frame={frame} extra={presenceExtraRem(peopleIn(others).length)} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+      others.length > 0 && <PresenceAvatars key="presence" others={others} />,
       readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
       {outline.place === 'column' && !source.on && outline.element}
@@ -508,6 +539,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       {chrome.overlays}
       {imageParent && !readOnly && <ImagePicker picker={picker} onFiles={(files) => { if (view.current) void embedImages(view.current, imageParent, files) }} />}
       <NoteStatus size={sizeNote} error={error} />
+      {comments.button}{comments.section}
       {linkAsk && <LinkAsk ask={linkAsk} onDone={() => setLinkAsk(null)} />}
     </NotesCorner>
   )
@@ -518,13 +550,13 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
  * note-markdown-source D4): the Outline button, Markdown and Formatting in one row at
  * the top end, over end padding of the first block so text never runs under them.
  */
-function NotesCorner({ frame, formatting, outlinePlace, source, buttons, children }: {
-  frame: RefObject<HTMLDivElement | null>; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode
+function NotesCorner({ frame, extra = 0, formatting, outlinePlace, source, buttons, children }: {
+  frame: RefObject<HTMLDivElement | null>; extra?: number; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode
 }) {
   const shown = buttons.filter(Boolean)
   return (
     <div ref={frame} className="notes-frame space-y-1" data-formatting={formatting} data-outline={outlinePlace} data-source={source || undefined}
-      data-corner={shown.length || undefined} style={shown.length ? { '--notes-corner': `${shown.length * 2.25}rem` } as React.CSSProperties : undefined}>
+      data-corner={shown.length || undefined} style={shown.length ? { '--notes-corner': `${shown.length * 2.25 + extra}rem` } as React.CSSProperties : undefined}>
       {shown.length > 0 && <div className="notes-corner">{shown}</div>}
       {children}
     </div>
@@ -564,18 +596,29 @@ function NoteStatus({ size, error }: { size: string | null; error: string | null
  * opens it in the app, a web or mail address in a new tab (in the apps, the system
  * browser); any other address does nothing, as it renders as no link.
  */
-/** The editor's touch handlers: a tap on a link opens it; the caret and the keyboard stay away. */
-function linkTapHandlers() {
+/**
+ * The editor's touch handlers: a tap on a link opens it; the caret and the keyboard
+ * stay away. Listeners of their own on the editor, not handleDOMEvents: ProseMirror
+ * listens to touchend passively, where preventDefault does nothing. Returns the
+ * removal.
+ */
+function listenLinkTaps(pv: EditorView): () => void {
   const taps = linkTaps()
-  return {
-    touchstart: (pv: EditorView, event: TouchEvent) => { if (pv.editable) taps.start(event); return false },
-    touchend: (pv: EditorView, event: TouchEvent) => {
-      const a = pv.editable ? taps.end(event) : null
-      if (!a) return false
-      event.preventDefault()
-      openTapped(pv, a)
-      return true
-    },
+  const checks = checkTaps()
+  const start = (event: TouchEvent) => { if (pv.editable) { taps.start(event); checks.start(pv, event) } }
+  const end = (event: TouchEvent) => {
+    // A tap on a check item's box ticks it before the editor takes focus (#2621).
+    if (!pv.editable || checks.end(pv, event)) return
+    const a = taps.end(event)
+    if (!a) return
+    event.preventDefault()
+    openTapped(pv, a)
+  }
+  pv.dom.addEventListener('touchstart', start, { passive: true })
+  pv.dom.addEventListener('touchend', end)
+  return () => {
+    pv.dom.removeEventListener('touchstart', start)
+    pv.dom.removeEventListener('touchend', end)
   }
 }
 
@@ -585,22 +628,39 @@ function readOnlyStops(doc: import('prosemirror-model').Node) {
 }
 
 /**
- * Clicks on links: Ctrl/Cmd-click opens one (a plain click places the caret). An
- * app link has no href to follow (app-links D3): in a read-only note a plain click
- * opens it, and a middle click, or Enter on one with focus, asks first as a click
- * does. Its address is read from the note, never from the page (linkHrefAt), and
- * whether the note is read-only from the view as it is now.
+ * Clicks on links: Ctrl/Cmd-click opens one. A plain click opens it too while the
+ * note is not being written in (GitHub issue #2956): the press on the link takes no
+ * focus and places no caret, so a note read in a task's panel opens its links as a
+ * page does; once the caret is in the note, a plain click places the caret. An app
+ * link has no href to follow (app-links D3): in a read-only note a plain click opens
+ * it, and a middle click, or Enter on one with focus, asks first as a click does. Its
+ * address is read from the note, never from the page (linkHrefAt), and whether the
+ * note is read-only from the view as it is now.
  */
 function linkClicks() {
+  // The link a plain press landed on while the note was not being written in.
+  let pressed: Element | null = null
+  const plain = (event: MouseEvent) => event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
   const appLink = (pv: EditorView, event: Event) => {
     const a = (event.target as HTMLElement).closest?.(`a[${APP_HREF}]`)
     return a ? linkHrefAt(pv, a) : ''
   }
   const open = (event: Event, href: string) => { event.preventDefault(); openAppLink(href); return true }
   return {
+    mousedown: (pv: EditorView, event: MouseEvent) => {
+      const a = (event.target as HTMLElement).closest?.('a')
+      pressed = a && pv.editable && !pv.hasFocus() && plain(event) ? a : null
+      if (!pressed) return false
+      event.preventDefault()
+      return true
+    },
     click: (pv: EditorView, event: MouseEvent) => {
       const a = (event.target as HTMLElement).closest('a')
+      const away = !!a && a === pressed && plain(event)
+      pressed = null
       if (!a) return false
+      // As a tap does: a note, task or project opens in the app (touch-note-links).
+      if (away) { event.preventDefault(); openTapped(pv, a as HTMLAnchorElement); return true }
       const app = a.hasAttribute(APP_HREF)
       const href = app ? linkHrefAt(pv, a) : a.getAttribute('href') ?? ''
       if (!href || !(event.metaKey || event.ctrlKey || (app && !pv.editable))) return false

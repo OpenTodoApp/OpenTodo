@@ -1,0 +1,19 @@
+{
+  "description": "The app lock (android-app-lock): a shell that lists the capability takes appLock with one of calls (no argument: only read the state; on: ask for a fingerprint or the screen lock, then turn it on; off: turn it off) and answers one of answers, the state after the call. A shell without a screen lock does not list it.",
+  "capability": "app-lock",
+  "method": "appLock",
+  "calls": [
+    [],
+    [
+      "on"
+    ],
+    [
+      "off"
+    ]
+  ],
+  "answers": [
+    "on",
+    "off"
+  ],
+  "unlisted": null
+}

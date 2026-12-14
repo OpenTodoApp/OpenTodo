@@ -11,6 +11,7 @@
 import type { ReactNode } from 'react'
 import type { SnippetSegment } from '../../lib/noteSearch'
 import type { NoteEntry } from '../../lib/noteList'
+import { firstLineOf } from '../../lib/noteCapture'
 import type { Label, Project } from '../../lib/types'
 import { Icon, LabelChips, Menu, MenuGroup, MenuItem, type IconName } from '../../ui'
 import { t } from '../../lib/i18n'
@@ -51,7 +52,8 @@ export interface NoteRowProps {
 const GRID = 'grid grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] gap-x-2 max-md:grid-cols-[1.25rem_auto_minmax(0,1fr)] @min-[40rem]/note:grid-cols-[1.25rem_minmax(0,1fr)_10rem_8rem_5rem] @min-[40rem]/note:gap-x-3'
 
 export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle, current, cursor, onOpen, menu, tick }: NoteRowProps) {
-  const title = entry.title.trim() || (entry.source === 'note' ? t('Untitled note') : t('Untitled'))
+  // A note without a title goes by its first line (notes-stream D6).
+  const title = entry.title.trim() || (entry.source === 'note' ? firstLineOf(entry.text) || t('Untitled note') : t('Untitled'))
   // Where the note lives: its project (a task's, or the project of a project note); a task without one is in the Inbox.
   const place = project ? project.name : entry.source === 'task' ? t('Inbox') : ''
   const noteFiles = useNoteAttachmentCount(entry.source === 'note' ? entry.id : '')
@@ -81,6 +83,7 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
         <span className={`flex min-w-0 items-baseline gap-x-2 max-md:col-span-2 ${snippet?.length ? 'max-md:flex-wrap' : ''}`} data-note-line>
           <span className={`user-text title-phone min-w-0 text-body ${snippet?.length ? 'md:max-w-[60%] md:shrink-0' : ''} ${entry.title.trim() ? 'text-default' : 'text-muted'}`} data-note-title>{title}</span>
           {entry.template && <span className="shrink-0 text-meta text-faint" data-note-template>{t('Template')}</span>}
+          {entry.shelved && <span className="shrink-0 text-meta text-faint" data-note-shelved>{t('Shelved')}</span>}
           {entry.marker && <span className="shrink-0 text-meta text-faint" data-note-marker={entry.marker}>{entry.marker === 'completed' ? t('Completed') : t('Archived')}</span>}
           {files > 0 && <span className="flex shrink-0 items-center gap-0.5 self-center text-meta text-faint" data-note-attachments={files}>
             <Icon name="paperclip" size="xs" label={t('{n, plural, one {# attachment} other {# attachments}}', { n: files })} /><span aria-hidden>{files}</span>
@@ -107,8 +110,12 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
  * personal, so a viewer of a shared project has it too), then Turn into task and
  * Delete for a note the user may change.
  */
-export function NoteMenu({ onAttach, pinned, onPin, onConnections, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, pinKey, label = t('Note actions') }: {
+export function NoteMenu({ onAttach, pinned, onPin, shelved, onShelve, shelveKey, onConnections, onMakeTask, makeTaskKey, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, pinKey, label = t('Note actions') }: {
   pinned: boolean; onPin: () => void; onTurnIntoTask?: () => void; onDelete?: () => void
+  /** Make task (note-tasks): a task from the note, which stays; absent for a viewer. `makeTaskKey` is the row's `t`. */
+  onMakeTask?: () => void; makeTaskKey?: string
+  /** Shelve / Unshelve (notes-shelve): absent for a viewer. */
+  shelved?: boolean; onShelve?: () => void; shelveKey?: string
   /** Attach files or a link (note-attachments D5): the open note's menu only. */
   onAttach?: (kind: 'files' | 'link') => void
   /** Whether the note is a template, and Use as template / Stop using as template (note-templates); absent for a viewer. */
@@ -140,7 +147,8 @@ export function NoteMenu({ onAttach, pinned, onPin, onConnections, onTurnIntoTas
         description={offline ? t('Note pages need a connection') : t('A read-only page anyone with the link can open')}
         disabled={offline} onSelect={onPublish} data-publish-note-page />}
       {onTemplate && <MenuItem label={template ? t('Stop using as template') : t('Use as template')} icon="copy" onSelect={onTemplate} data-note-template-toggle={template ? 'off' : 'on'} />}
-      {onTurnIntoTask && <MenuItem label={t('Turn into task')} icon="circle-check-big" description={t('The note goes to the Trash; Undo brings it back')} onSelect={onTurnIntoTask} data-note-to-task />}
+      {onMakeTask && <MenuItem label={t('Make task')} icon="circle-check-big" shortcut={makeTaskKey} description={t('The note stays; the task links back to it')} onSelect={onMakeTask} data-note-make-task />}
+      {onTurnIntoTask && <MenuItem label={t('Turn into task')} icon="arrow-right" description={t('The note goes to the Trash; Undo brings it back')} onSelect={onTurnIntoTask} data-note-to-task />}
       {onRunRoutine && !!routines?.length && (
         <MenuGroup label={t('Run routine…')}>
           {offline
@@ -148,6 +156,7 @@ export function NoteMenu({ onAttach, pinned, onPin, onConnections, onTurnIntoTas
             : routines.map((r) => <MenuItem key={r.id} label={r.name || t('Untitled routine')} icon="zap" onSelect={() => onRunRoutine(r.id)} data-note-run-routine={r.id} />)}
         </MenuGroup>
       )}
+      {onShelve && <MenuItem label={shelved ? t('Unshelve') : t('Shelve')} icon="archive" shortcut={shelveKey} onSelect={onShelve} data-note-shelve={shelved ? 'off' : 'on'} />}
       {onDelete && <MenuItem label={t('Delete')} icon="trash-2" danger onSelect={onDelete} data-note-delete />}
     </Menu>
   )

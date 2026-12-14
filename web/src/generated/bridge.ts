@@ -88,6 +88,8 @@ export interface ShellTabPress {
 /** The `navigate` intent: open a route of the web app, a path as `navigated` reports it. */
 export interface ShellNavigate {
   route: string
+  /** Replace the current history entry instead of adding one (native-tablet-android D3): a second task opened in the detail pane takes the first one's place. */
+  replace?: boolean
 }
 
 /** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
@@ -104,6 +106,8 @@ export interface ShellFrame {
   setting: boolean
   hosted: boolean
   insetBottom?: number
+  /** The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar. */
+  sidebar?: boolean
 }
 
 /** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */
@@ -114,7 +118,7 @@ export type ShellSheet = "date" | "move" | "display" | "select" | "win"
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
   ids: string[]
   /** `reschedule`: the day, YYYY-MM-DD. */
@@ -152,7 +156,7 @@ export interface ShellRowAction {
   task: ShellTaskIntent
 }
 
-/** One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
 export interface ShellRowFact {
   kind: string
   text: string
@@ -296,6 +300,36 @@ export interface ShellListEvent {
   when: string
 }
 
+/** An entry of the native sidebar (native-tablet-android D2): the route it opens, its title and icon as the web sidebar draws them, a project's, label's or view's colour (`hue`, `#rrggbb`, as a list's), its open-task count and the count's words, its depth in the project tree, whether it has children folded under it (`folded`, absent for a leaf), and the name a screen reader reads. */
+export interface ShellSidebarEntry {
+  id: string
+  route: string
+  title: string
+  icon?: string
+  hue?: string
+  count?: number
+  depth?: number
+  folded?: boolean
+  a11y: string
+}
+
+/** A group of the native sidebar: More, Favourites, Projects, Labels or Views, with its title, whether it is folded on this device (absent: it does not fold), and its entries in the web sidebar's order (a folded project's children left out). */
+export interface ShellSidebarGroup {
+  id: string
+  title: string
+  folded?: boolean
+  entries: ShellSidebarEntry[]
+}
+
+/** The `sidebar` view (native-tablet-android D2): the primary destinations in the person's order, the groups below them, the selected entry's route, and the menu's entries (New project, Settings). With an encrypted account locked, `locked` is true and only the destinations and their counts are given. */
+export interface ShellSidebarView {
+  destinations: ShellSidebarEntry[]
+  groups: ShellSidebarGroup[]
+  selected?: string
+  menu: ShellSidebarEntry[]
+  locked?: boolean
+}
+
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
 export interface ShellListRef {
   route: string
@@ -401,6 +435,11 @@ export interface ShellQuickAdd {
   line: ShellQuickAddLine
   lines?: string[]
   open?: boolean
+}
+
+/** The `shortcut` intent: a key command of the shell (the iPad's shortcut overlay) runs the page's shortcut with this registry id (`web/src/lib/shortcuts.ts`), as its own key would. */
+export interface ShellShortcut {
+  id: string
 }
 
 /** The `frame-setting` event: the person turned Native screens on or off in Settings. */
@@ -526,7 +565,7 @@ export type ShellReminderSchedule = ShellReminder[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -621,6 +660,8 @@ export interface ShellWidgetUpcomingRow {
   priority: number
   deadline?: string
   subtasks?: ShellWidgetSubtasks
+  /** A projected date of a repeating task (Show repeating occurrences, series-occurrences D4; upcoming-widget-options D2): read-only, drawn without a completion circle, after the day's tasks and outside `count`. `id` is the series' task, `due` the projected date. */
+  projected?: true
 }
 
 /** A row of the Inbox widget. */
@@ -731,6 +772,7 @@ export interface ChannelViews {
   "counts": { args: undefined; data: ShellCounts }
   "today": { args: undefined; data: ShellListView }
   "list": { args: ShellListRef; data: ShellListView }
+  "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
 }
 
@@ -745,6 +787,7 @@ export interface ChannelIntents {
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
   "quick-add": { args: ShellQuickAdd; data: ShellIntentResult }
+  "shortcut": { args: ShellShortcut; data: ShellIntentResult }
 }
 
 /** The events of the version 2 channel: who sends each and its data. */
@@ -800,6 +843,9 @@ export const SINCE = {
   ShellListButton: 1,
   ShellListStripDay: 1,
   ShellListEvent: 1,
+  ShellSidebarEntry: 1,
+  ShellSidebarGroup: 1,
+  ShellSidebarView: 1,
   ShellListRef: 1,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,
@@ -813,6 +859,7 @@ export const SINCE = {
   ShellQuickAddPlaceholder: 1,
   ShellQuickAddPreview: 1,
   ShellQuickAdd: 1,
+  ShellShortcut: 1,
   ShellFrameSetting: 1,
   ShellFileChunk: 0,
   ShellFocusState: 0,

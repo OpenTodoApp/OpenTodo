@@ -12,7 +12,7 @@ import { Icon, type IconName } from '../ui'
 import { Checkbox } from '../ui'
 import { ListRow } from '../ui'
 import { Notice } from '../ui'
-import { SettingRow, SettingsSection } from '../ui'
+import { Dialog, SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t, msg, translatedMap } from '../lib/i18n'
@@ -139,7 +139,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
       {!editing && (
         <>
           <SettingRow {...rowCopy('backups', 'destination')} status={<><span className="font-medium">{DESTINATION_LABEL[draft.destination]}</span> <span className="user-text text-muted">· {destinationSummary(draft)}</span></>}
-            control={<Button variant="secondary" icon="pencil" disabled={offline} onClick={() => setEditing(true)}>{t('Change settings')}</Button>} />
+            control={<Button variant="secondary" icon="pencil" disabled={offline} onClick={() => setEditing(true)}>{t('Configure…')}</Button>} />
           <SettingRow {...rowCopy('backups', 'schedule')} status={schedule} />
           <SettingRow {...rowCopy('backups', 'retention')} status={retention} />
           <SettingRow {...rowCopy('backups', 'encryption')} status={flags.hasPassphrase ? <StatusIndicator tone="ok"><Icon name="lock" size="xs" /> {t('Encrypted with your passphrase')}</StatusIndicator> : t('Not encrypted')} />
@@ -147,6 +147,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
       )}
 
       {editing && (
+        <Dialog title={t('Configure…')} onClose={() => setEditing(false)} size="md" dismissable={!busy}>
         <form onSubmit={submit} className="space-y-5 py-3" aria-label={t('Backup settings')}>
           <fieldset className="space-y-3" disabled={disabled}>
             <legend className="text-body font-medium text-default">{t('Destination')}</legend>
@@ -247,6 +248,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
             <Button type="submit" variant="primary" disabled={disabled || needsAck} busy={busy === 'saving'}>{busy === 'saving' ? t('Saving…') : t('Save backup settings')}</Button>
           </div>
         </form>
+        </Dialog>
       )}
 
       {p.restore}
@@ -254,7 +256,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
       {status && status.history.length > 0 && (
         <div className="py-3 last:pb-0">
           <h3 className="mb-1 text-body font-medium text-default">{t('Recent runs')}</h3>
-          <ul className="-mx-3" aria-label={t('Backup history')} data-testid="backups-history">
+          <ul className="-mx-3 max-h-80 overflow-y-auto" aria-label={t('Backup history')} data-testid="backups-history">
             {status.history.map((r) => (
               <li key={r.id}>
                 <ListRow

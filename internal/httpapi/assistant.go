@@ -755,6 +755,9 @@ type turnRequest struct {
 	Timezone string              `json:"timezone"`
 	View     string              `json:"view"`
 	Selected []string            `json:"selected"`
+	// Note is the standalone note open on screen, sent by the note commands
+	// (notes-assistant D2): an id only, never text.
+	Note string `json:"note,omitempty"`
 	// Skill is a built-in skill id and Workday the device's working day
 	// (assistant-skills D2); both optional.
 	Skill   string             `json:"skill,omitempty"`
@@ -811,7 +814,7 @@ func (s *Server) handleAssistantTurn(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	start := time.Now()
 	res := s.assistant.Loop.Run(tctx, prov, assistant.TurnInput{
-		UserID: u.ID, UserName: u.Name, Zone: zone, Messages: in.Messages, View: in.View, Selected: s.visibleToAssistants(ctx, u.ID, in.Selected), Skill: skill, Workday: in.Workday, Open: in.OpenProposal,
+		UserID: u.ID, UserName: u.Name, Zone: zone, Messages: in.Messages, View: in.View, Selected: s.visibleToAssistants(ctx, u.ID, in.Selected), Note: in.Note, Skill: skill, Workday: in.Workday, Open: in.OpenProposal,
 	}, assistant.Events{
 		Text:   func(t string) { send("text", map[string]string{"text": t}) },
 		Status: func(t string) { send("status", map[string]string{"text": t}) },
@@ -996,4 +999,22 @@ func (s *Server) turnError(err error, own bool) (code, msg string) {
 		s.log.Error("assistant turn failed", "err", err)
 	}
 	return code, msg
+}
+
+// ownTranscriber names the provider of userID's own key that writes down saved
+// recordings, or "" (voice-notes-transcribe D2).
+func (s *Server) ownTranscriber(ctx context.Context, userID string) string {
+	if s.assistant == nil {
+		return ""
+	}
+	p, _ := s.assistant.OwnTranscriber(ctx, userID)
+	return p
+}
+
+// transcribeOwn writes down one piece of a recording on userID's own key.
+func (s *Server) transcribeOwn(ctx context.Context, userID string, audio []byte, contentType, language string) (string, error) {
+	if s.assistant == nil {
+		return "", assistant.ErrNoOwnTranscriber
+	}
+	return s.assistant.TranscribeOwn(ctx, userID, audio, contentType, language)
 }

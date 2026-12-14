@@ -11,10 +11,13 @@ import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { createNote } from '../lib/noteOps'
+import { applyCatalog } from '../lib/i18n/catalog'
+import { t } from '../lib/i18n'
+import fr from '../locales/fr.json'
 import { noteViewOf } from './NotesEditor'
 import { openTaskPanel, resetPanel } from './panel'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
-import { navigate } from './router'
+import { navigate, NOTES_VIEW_KEY } from './router'
 import { Shell } from './Shell'
 import { RESTORE_AFTER_MS } from './useScrollDirection'
 
@@ -68,6 +71,19 @@ describe('the tab bar', () => {
     await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'upcoming,today,inbox,search', 'the reordered tabs')
     expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Inbox', 'Search'])
     await r.unmount()
+  })
+
+  it('gives a long name its short tab word and keeps the full name elsewhere (#2267)', async () => {
+    applyCatalog('fr', 'fr', fr as Record<string, string>)
+    try {
+      const r = await render(<Shell user={user} onLogout={() => {}} />)
+      await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
+      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Rechercher'])
+      expect(t('Inbox')).toBe('Boîte de réception')
+      await r.unmount()
+    } finally {
+      applyCatalog('en', 'en', {})
+    }
   })
 
   it('Today opens Today without the drawer; the bar\'s menu button opens the sidebar as a drawer; Search opens the palette', async () => {
@@ -297,6 +313,8 @@ describe('the tab bar while the list scrolls', () => {
 
   it.each([false, true])('hides add while editing and keeps the note on Back offline (source: %s)', async (source) => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    // The List's add opens a new note; on a phone the Stream's add writes in its composer instead (notes-stream D2).
+    localStorage.setItem(NOTES_VIEW_KEY, 'list')
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await act(async () => { navigate({ view: 'notes' }) })
     const add = () => document.querySelector<HTMLButtonElement>('[data-add-button]')!
@@ -438,6 +456,18 @@ describe('hosted in the native frame', () => {
     await waitFor(() => !!bar(), 'the web tab bar back')
     expect(frameActions()).toBeNull()
     offOut()
+    await r.unmount()
+  })
+
+  it('leaves out its own sidebar beside the native tablet frame\'s, and keeps the page usable (native-tablet-android D1)', async () => {
+    width = 1024
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-app-frame]'), 'the page')
+    expect(document.querySelector('#sidebar')).toBeNull()
+    expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
+    await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }) })
+    await waitFor(() => !!document.querySelector('#sidebar'), 'the web sidebar back')
     await r.unmount()
   })
 })

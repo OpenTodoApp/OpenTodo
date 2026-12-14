@@ -1,6 +1,7 @@
 package sync
 
 import (
+	"encoding/json"
 	"slices"
 	"testing"
 	"time"
@@ -31,7 +32,9 @@ func TestValidateAttachmentOps(t *testing.T) {
 		{"name", `"report.pdf"`, true}, {"name", `""`, false}, {"name", `"a/b.png"`, false}, {"name", `"a\\b.png"`, false},
 		{"name", mustJSON(string(make([]rune, 256))), false}, {"name", `"enc:v1:abc/def=="`, true},
 		{"url", `"https://example.com/x"`, true}, {"url", `"http://example.com"`, true}, {"url", `null`, true},
-		{"url", `"javascript:alert(1)"`, false}, {"url", `"file:///etc/passwd"`, false}, {"url", `"ftp://x"`, false},
+		{"url", `"javascript:alert(1)"`, false}, {"url", `"file:///etc/passwd"`, false}, {"url", `"https://"`, false}, {"url", `"data:text/html,x"`, false},
+		// A link to another app (attachment-app-links); a hidden character makes it none.
+		{"url", `"obsidian://open?vault=V&file=Note"`, true}, {"url", `"zotero://select/items/ABC"`, true}, {"url", `"zotero://select/\u202eA"`, false},
 		{"size", `0`, true}, {"size", `1048576`, true}, {"size", `-1`, false}, {"size", `1.5`, false},
 		{"uploaded_at", `null`, true}, {"encrypted", `"yes"`, false},
 	}
@@ -354,6 +357,17 @@ func TestUploadedAtOfAStoredAttachmentIsTheServers(t *testing.T) {
 		}
 		if got := f.field("alice", "attachment", "a1", "uploaded_at"); got != "5000" {
 			t.Fatalf("after %s: uploaded_at = %s, want 5000", who.user, got)
+		}
+	}
+}
+
+// An attachment's type is one media type: a list ("video/x,text/html"), which a
+// browser would read as its last entry, is refused; ciphertext and none pass.
+func TestAttachmentMimeIsOneMediaType(t *testing.T) {
+	for v, ok := range map[string]bool{`"video/mp4"`: true, `"text/plain; charset=utf-8"`: true, `""`: true, `null`: true,
+		`"video/x,text/html"`: false, `"audio/mpeg,text/html"`: false, `"no slash"`: false} {
+		if err := checkAttachment("mime", json.RawMessage(v)); (err == nil) != ok {
+			t.Errorf("mime %s: err = %v, want ok %v", v, err, ok)
 		}
 	}
 }

@@ -1,0 +1,4 @@
+Notes: the Stream for quick notes, voice notes (long-press the app icon for Voice note), live Markdown, Make task and Make a project, Resurface and Shelve. Share a page as a note.
+Native screens (beta) on tablets: the app's own sidebar, a task pane beside the list, quick add as a dialog, keyboard keys on lists.
+Security: plain http only on the home network.
+Resizing, folding or a keyboard keeps the open page.

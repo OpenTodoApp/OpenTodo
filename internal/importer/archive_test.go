@@ -96,6 +96,19 @@ func TestArchiveOversizedExpansion(t *testing.T) {
 	wantFileError(t, err, "too large when unpacked")
 }
 
+// Inner archives share one unpacked budget: the second inner ZIP is refused
+// while it is read, not after every inner archive is in memory.
+func TestArchiveNestedShareOneBudget(t *testing.T) {
+	big := strings.Repeat("a", 3<<20) // each inner ZIP fits the limit on its own
+	inner := func() string { return string(zipOf(t, map[string]string{"x.csv": big})) }
+	entries := []archiveEntry{{name: "a.zip", data: []byte(inner())}, {name: "b.zip", data: []byte(inner())}, {name: "c.zip", data: []byte(inner())}}
+	_, err := expandInner(entries, 512<<10) // 5 MB unpacked in all
+	wantFileError(t, err, "too large when unpacked")
+	if !strings.HasPrefix(err.Error(), "b.zip: ") {
+		t.Fatalf("want the refusal while reading b.zip, got %v", err)
+	}
+}
+
 func TestArchiveMixedFormats(t *testing.T) {
 	linear := "ID,Team,Title,Status,Priority,UUID\nENG-1,Team,Do it,Todo,High,u1\n"
 	_, err := parseWith(t, zipOf(t, map[string]string{"a.csv": todoistCSV, "b.csv": linear}), nil)

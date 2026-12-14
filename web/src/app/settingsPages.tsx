@@ -14,6 +14,7 @@ import { HowYouWorkSection } from './method/HowYouWorkSection'
 import { ProfileSection } from './profile/ProfileSection'
 import { DateTimeSection } from './DateTimeSettings'
 import { AssistantsPanel } from './AssistantsPanel'
+import { AgentAccountsPage } from './AgentAccountsSection'
 import { AppearanceSection, SidebarSection, TaskDetailsSection } from './AppearanceSection'
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
@@ -35,20 +36,19 @@ import { LinkedAccountsPanel, SsoPanel } from './SsoPanel'
 import { ProjectInvitePolicyPanel } from './ProjectInvitePolicyPanel'
 import { MfaPolicyPanel, TwoFactorPanel } from './TwoFactorPanel'
 import { EncryptionPanel } from './EncryptionPanel'
+import { AppLockSection } from './AppLockSettings'
 import { AboutSection } from './AboutSection'
 import { TokensSection } from './TokensSection'
 import { WebhooksPanel } from './WebhooksPanel'
-import { CaldavPanel } from './CaldavPanel'
-import { CalendarFeedsPanel } from './CalendarFeedsPanel'
+import { CalendarsSettings } from './CalendarsSettings'
 import { IssuesPanel } from './IssuesPanel'
-import { CalendarSyncPanel } from './CalendarSyncPanel'
 import { ConfigWarningsNotice } from './ConfigWarnings'
 import { EmailInboxPanel } from './EmailInboxPanel'
 import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, LanguageSection, StartViewSection } from './PreferencesPanels'
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
 import { AppLinksSection } from './AppLinksSettings'
-import { DailyNotesSection } from './DailyNotesSettings'
+import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
 import { ClosedListSection } from './ClosedListSettings'
 import { AutoArchiveSection } from './ProjectsSettings'
@@ -70,7 +70,7 @@ import { ServerArchivePanel } from './ServerArchivePanel'
 import { WorkspacesSettings } from './WorkspacesSettings'
 import { demoFeatures, joinList, type SettingsPage, type SettingsSection } from './settingsSections'
 
-// Settings → Integrations → Assistant (in-app-assistant): part of the lazy assistant code.
+// Settings → AI → Assistant (in-app-assistant): part of the lazy assistant code.
 const AssistantSettingsSection = lazy(() => import('./assistant/AssistantSettings'))
 // Settings → Server → Backups → Database storage (op-log-compaction): owner only, loaded with the page.
 // Settings → Notifications → Location reminders (location-reminders D4): loaded with the page.
@@ -92,26 +92,28 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
           <LinkedAccountsPanel />
         </DemoDisabled>
       </Anchor>
-      <SessionPanel onLogout={onLogout}><AppSessions /><ConnectedApps /></SessionPanel>
+      <Anchor id="encryption"><DemoDisabled on={demo}><EncryptionPanel /></DemoDisabled></Anchor>
+      {/* The Android app's lock (android-app-lock): only where the shell offers it, and never demo-disabled (it is the phone's). */}
+      <AppLockSection />
+      <Anchor id="sessions">
+        <SessionPanel onLogout={onLogout}><AppSessions /><ConnectedApps /></SessionPanel>
+        <ActivityPanel />
+      </Anchor>
     </>
   ),
-  'account/activity': () => <Anchor id="sessions"><ActivityPanel /></Anchor>,
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
-  'account/encryption': ({ demo }) => <Anchor id="encryption"><DemoDisabled on={demo}><EncryptionPanel /></DemoDisabled></Anchor>,
   'general/start': () => <><StartViewSection /><BriefingSection /><DayPartsSection /><ClosedListSection /></>,
   'general/keyboard': () => <KeyboardSection />,
   'general/focus': () => <FocusSection />,
   'general/priorities': () => <PrioritiesSection />,
   'general/tasks': () => <TasksSection />,
-  'general/notes': () => <DailyNotesSection />,
+  'general/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'general/maps': () => <MapsUserSection />,
-  'language/language': () => <LanguageSection />,
-  'language/date-time': () => <DateTimeSection />,
-  'language/calendar': () => <CalendarSettingsSection />,
+  // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
+  'language/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
   // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).
   'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
-  'appearance/sidebar': () => <SidebarSection />,
-  'appearance/task-details': () => <TaskDetailsSection />,
+  'appearance/layout': () => <><SidebarSection /><TaskDetailsSection /></>,
   // Default reminders touch no server feature, so they stay usable on the demo (default-reminders D8).
   'notifications/reminders': () => <DefaultRemindersSection />,
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
@@ -122,17 +124,20 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'capture/voice': () => <VoiceSettingsSection />,
   'capture/browser': () => <CaptureSection />,
   'capture/email': ({ demo }) => <DemoDisabled on={demo}><EmailInboxPanel /></DemoDisabled>,
-  'integrations/caldav': ({ user, demo }) => <DemoDisabled on={demo}><CaldavPanel isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>,
-  'integrations/calendar-feeds': ({ user, demo }) => <DemoDisabled on={demo}><CalendarFeedsPanel isOwner={user.role === 'owner'} /></DemoDisabled>,
-  'integrations/calendar-sync': ({ user, demo }) => <DemoDisabled on={demo}><CalendarSyncPanel isOwner={user.role === 'owner'} /></DemoDisabled>,
+  'integrations/calendars': ({ user, demo }) => <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>,
   'integrations/issues': ({ user, demo }) => <DemoDisabled on={demo}><IssuesPanel isOwner={user.role === 'owner'} /></DemoDisabled>,
   'integrations/webhooks': ({ user, demo, hosted }) => <DemoDisabled on={demo}><WebhooksPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
-  'integrations/tokens': ({ demo }) => <DemoDisabled on={demo}><TokensSection /></DemoDisabled>,
-  'integrations/assistant': ({ user, demo, hosted }) => (
-    <Anchor id="ai"><DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} /></Suspense></DemoDisabled></Anchor>
+  'integrations/tokens': ({ user, demo, hosted }) => <DemoDisabled on={demo}><TokensSection isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
+  // ai-settings-clarity D2: this device's switches close the Assistant page.
+  'ai/assistant': ({ user, demo, hosted }) => (
+    <Anchor id="ai"><DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} part="assistant" /></Suspense></DemoDisabled></Anchor>
+  ),
+  'ai/routines': ({ user, demo, hosted }) => (
+    <DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} part="routines" /></Suspense></DemoDisabled>
   ),
   'integrations/app-links': () => <AppLinksSection />,
-  'integrations/mcp': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AssistantsPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
+  'ai/apps': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AssistantsPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
+  'ai/agents': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AgentAccountsPage isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'people/users': ({ user, demo }) => <><ConfigWarningsNotice user={user} /><DemoDisabled on={demo}><AdministrationSections user={user} /></DemoDisabled></>,
   'people/access-policies': ({ demo }) => <Anchor id="access-policies"><DemoDisabled on={demo}><MfaPolicyPanel /><ProjectInvitePolicyPanel /></DemoDisabled></Anchor>,
   'people/sso': ({ demo }) => <DemoDisabled on={demo}><SsoPanel /></DemoDisabled>,
@@ -145,11 +150,9 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   // Branding (instance-branding): the owner's name and logo; a demo keeps the app's own.
   'server/branding': ({ demo }) => <DemoDisabled on={demo}><BrandingPanel /></DemoDisabled>,
   // Maps (task-locations D6): the owner's switch and providers; off on a demo unless OPENTODO_MAPS=on.
-  'server/maps': ({ demo }) => <DemoDisabled on={demo}><MapsServerPanel /></DemoDisabled>,
+  'server/defaults': ({ demo }) => <DemoDisabled on={demo}><MapsServerPanel /><TaskListsServerPanel /></DemoDisabled>,
   // Automation rules (automation-rules D9): the owner's switch; nothing runs on a demo.
   'server/automations': ({ demo }) => <DemoDisabled on={demo}><AutomationsServerPanel /></DemoDisabled>,
-  // Click a task to (click-default D2): the owner's default for accounts that have not chosen.
-  'server/task-lists': ({ demo }) => <DemoDisabled on={demo}><TaskListsServerPanel /></DemoDisabled>,
   // Speech to text (settings-refresh D7): the owner's speech service; never on a demo.
   'server/speech': ({ demo }) => <DemoDisabled on={demo}><SpeechServerPanel /></DemoDisabled>,
   'server/audit': () => <Anchor id="audit-log"><AuditPanel /></Anchor>,
