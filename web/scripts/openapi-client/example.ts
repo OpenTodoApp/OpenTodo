@@ -60,8 +60,11 @@ export async function example(baseUrl: string, token: string): Promise<string[]>
   const lines: string[] = []
 
   const me = await api.me()
-  expectType(me.user?.email)<string | undefined>(true)
-  if (me.user) lines.push(`signed in as ${me.user.name ?? me.user.email}`)
+  expectType(me.user?.id)<string | undefined>(true)
+  if ('mfa' in me) {
+    expectType(me.user?.email)<string | undefined>(true)
+    if (me.user) lines.push(`signed in as ${me.user.name ?? me.user.email}`)
+  }
 
   const created = await api.createTask({
     title: 'Buy paint for the fence',

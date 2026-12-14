@@ -170,7 +170,11 @@ var requestDefaults = map[string][]string{
 // its query parameters.
 type routeAnswer struct {
 	// only keeps this top-level field of the analysed answer, required.
-	only     string
+	only string
+	// variants describes each analysed response shape as its own `anyOf`
+	// alternative instead of merging them into one looser object; entries
+	// describe the shapes ordered largest-first so the primary answer is first.
+	variants []string
 	statuses []string
 	query    []schema
 }
@@ -182,8 +186,14 @@ var subprojectsQuery = schema{"name": "subprojects", "in": "query", "required": 
 	"schema":      schema{"type": "boolean"}}
 
 // routeAnswers: removing a member or a group grant answers 204, or 200 with
-// only {subprojects} when the removal included the sub-projects.
+// only {subprojects} when the removal included the sub-projects; GET /api/v1/me
+// answers either the full account payload or a reduced shape for a
+// workspace-limited token.
 var routeAnswers = map[string]routeAnswer{
+	"GET /api/v1/me": {variants: []string{
+		"Full response for a session or an unrestricted token.",
+		"Reduced response for a token limited to chosen workspaces: only the user id, the token's own auth and the encryption status.",
+	}},
 	"DELETE /api/v1/projects/{id}/members/{userId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
 	"DELETE /api/v1/projects/{id}/grants/{groupId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
 }
