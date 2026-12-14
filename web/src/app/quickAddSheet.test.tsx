@@ -293,7 +293,8 @@ describe('phone task capture', () => {
       expect((await db.outbox.toArray()).some((op) => op.entity === 'task' && op.field === 'section_id' && op.value === p.section)).toBe(true)
       await key(field()!, 'Escape')
       await waitFor(() => !field())
-      expect(document.activeElement).toBe(trigger)
+      // Focus goes back once the sheet has finished closing, which a loaded runner can take a frame longer for.
+      await waitFor(() => document.activeElement === trigger, 'focus back on the section button')
       await click(document.querySelector('[data-add-button]')!)
       await waitFor(() => !!field())
       expect(document.querySelector('[data-quick-add-section]')).toBeNull()

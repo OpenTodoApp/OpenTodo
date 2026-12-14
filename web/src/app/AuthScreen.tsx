@@ -196,7 +196,7 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
 
   if (challenge) {
     return (
-      <AuthCard version={status.version}>
+      <AuthCard>
         <MfaStepView
           code={code} recovery={recovery} remember={remember} busy={busy} error={error}
           onCode={setCode} onRecovery={(v) => { setRecovery(v); setCode(''); setError(null) }} onRemember={setRemember}
@@ -208,7 +208,7 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
   }
 
   return (
-    <AuthCard version={status.version}>
+    <AuthCard>
         {notice && (
           <p className="mb-4 rounded-control bg-sunken dark:bg-raised p-3 text-body text-muted">{notice}</p>
         )}
@@ -369,7 +369,7 @@ function OrDivider() {
 }
 
 /** The sign-in card frame shared by the password and code steps. */
-export function AuthCard({ version, children }: { version: string; children: React.ReactNode }) {
+export function AuthCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full items-start justify-center bg-canvas p-6 pt-[max(1.5rem,var(--safe-top))] sm:items-center">
       <div className="w-full max-w-sm rounded-card border border-default bg-surface p-6 shadow-1">
@@ -381,7 +381,7 @@ export function AuthCard({ version, children }: { version: string; children: Rea
           </div>
         </div>
         {children}
-        <PoweredBy version={version} />
+        <PoweredBy />
       </div>
     </div>
   )

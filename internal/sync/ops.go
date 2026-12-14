@@ -448,6 +448,12 @@ var Schema = map[string]map[string]Field{
 		// android-urgent-alarms): the iPhone and Android apps ring it as an alarm
 		// where they can; everywhere else it fires as an ordinary reminder. Not content.
 		"urgent": {Kind: kBool, Default: `false`},
+		// A repeating reminder (OpenSpec change repeating-reminders, design D1):
+		// null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+		// fire_at has passed, a time reminder fires again every that many
+		// minutes while its task is open; the firings are derived, never
+		// written (internal/push interval.go). Not content.
+		"repeat_minutes": {Kind: kRepeatMinutes, Default: `null`},
 	},
 	// comment: a threaded markdown comment on a task (OpenSpec change
 	// `comments-and-activity`, design D1). It lives in its task's scope; Apply

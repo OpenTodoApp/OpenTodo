@@ -28,7 +28,7 @@ import { othersTasksShown, upcomingStartsWithToday } from './userPrefs'
 import { dayPartsOn } from './dayParts'
 import { orderRank } from './viewOrder'
 import { heldAway, inQuietProject, type ProjectLink } from './reminderWatcher'
-import { nextRepeatFireAt } from './repeatReminder'
+import { nextFireAt } from './repeatReminder'
 import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
@@ -67,8 +67,9 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const out: ShellReminder[] = []
   for (const stored of reminders) {
-    // A repeating task left open reminds again on its next occurrence day (missed-occurrence-reminders).
-    const next = stored.fire_at != null && stored.fire_at < now ? nextRepeatFireAt(stored, byId.get(stored.task_id), now) : null
+    // A repeating task left open reminds again on its next occurrence day (missed-occurrence-reminders),
+    // a repeating reminder at its next interval (repeating-reminders).
+    const next = stored.fire_at != null && stored.fire_at < now ? nextFireAt(stored, byId.get(stored.task_id), now) : null
     const r = next === null ? stored : { ...stored, fire_at: next }
     if (r.deleted_at || r.fire_at == null || r.fire_at < now || r.fire_at > now + WEEK_MS) continue
     if (r.dismissed_at != null && r.dismissed_at >= r.fire_at) continue

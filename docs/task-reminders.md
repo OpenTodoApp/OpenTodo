@@ -36,6 +36,8 @@ Snoozing or dismissing on one device applies to all of them. Once the task is co
 
 A repeating task or habit you haven't completed or skipped reminds you again on each later day it comes around, at the same time, until you complete or skip it. Reminders at a fixed date and time, and tasks that repeat after completion, fire only once.
 
+To be nagged until the task is done, **Edit** a reminder and choose an interval under **Repeat**. It goes off again at each interval until you complete the task. Dismissing answers one time only.
+
 ## Location reminders
 
 **At a place** in the same menu adds **When I arrive** or **When I leave** for a task whose location has a point on the map. They fire on your phone in the Android app; see [Location reminders](location-reminders.md).
