@@ -5675,6 +5675,7 @@
     "web/src/app/method/placeRows.tsx"
   ],
   "Doesn’t repeat": [
+    "web/src/app/RemindersField.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Doing": [
@@ -6622,7 +6623,8 @@
     "web/src/app/desk/FormBuilder.tsx"
   ],
   "Every hour": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/IssueEditor.tsx",
+    "web/src/app/RemindersField.tsx"
   ],
   "Every hour at :{minute}": [
     "web/src/lib/backups.ts"
@@ -6742,10 +6744,12 @@
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Every {h} hours": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/IssueEditor.tsx",
+    "web/src/app/RemindersField.tsx"
   ],
   "Every {m} minutes": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/IssueEditor.tsx",
+    "web/src/app/RemindersField.tsx"
   ],
   "Every {n, plural, one {# day} other {# days}}": [
     "web/src/lib/recurrenceWords.ts"
@@ -15670,6 +15674,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Repeat": [
+    "web/src/app/RemindersField.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
