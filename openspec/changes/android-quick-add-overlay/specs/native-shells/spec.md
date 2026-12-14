@@ -32,3 +32,9 @@ The Android shell SHALL open an internal translucent activity for a Quick Add wi
 #### Scenario: More options with an existing full editor
 - **WHEN** a capture opens More options while the full app already has Quick Add open
 - **THEN** a fresh editor displays the incoming line and its dismissed chips, and the previous capture's notes and Added announcement are cleared
+
+#### Scenario: Configured Add task gesture
+- **WHEN** a launcher opens a saved Add task link with a project, labels, priority or due date
+- **THEN** the panel asks the signed-in engine to prepare the editable line and opens it above the launcher without navigating to a list or saving a task
+- **AND** if the engine predates preset preparation, the panel can use its existing Quick Add picker choices
+- **AND** if the engine cannot resolve the destination or requires authentication, the full app receives the original link
