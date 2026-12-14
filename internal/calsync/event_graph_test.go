@@ -41,7 +41,7 @@ func (f *graphFix) add(e graphtest.Event) string {
 
 func (f *graphFix) row(subject string) calfeed.EventRow {
 	f.t.Helper()
-	rows, _ := f.w.Feeds.EventsOf(f.ctx, "alice", "2026-10-01", "2027-01-31", false, true)
+	rows, _ := f.w.Feeds.EventsOf(f.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-01", "2027-01-31", false, true)
 	for i := range rows {
 		if rows[i].Summary == subject {
 			Decorate([]*calfeed.EventRow{&rows[i]}, []Connection{*f.conn(f.c.ID)})

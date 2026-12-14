@@ -8199,5 +8199,7 @@
   "Ask for your fingerprint or screen lock when the app opens.": "Vraag om je vingerafdruk of schermvergrendeling als de app opent.",
   "Ask how much at each check-in": "Bij elke check-in vragen hoeveel",
   "Copy subtasks to project": "Subtaken naar project kopiëren",
-  "Copied {subtasks} to {target}": "{subtasks} gekopieerd naar {target}"
+  "Copied {subtasks} to {target}": "{subtasks} gekopieerd naar {target}",
+  "Share with": "Delen met",
+  "Nobody": "Niemand"
 }

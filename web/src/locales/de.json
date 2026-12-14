@@ -8199,5 +8199,7 @@
   "Ask for your fingerprint or screen lock when the app opens.": "Beim Öffnen der App nach deinem Fingerabdruck oder der Displaysperre fragen.",
   "Ask how much at each check-in": "Bei jedem Abhaken nach der Menge fragen",
   "Copy subtasks to project": "Unteraufgaben in Projekt kopieren",
-  "Copied {subtasks} to {target}": "{subtasks} nach {target} kopiert"
+  "Copied {subtasks} to {target}": "{subtasks} nach {target} kopiert",
+  "Share with": "Teilen mit",
+  "Nobody": "Niemandem"
 }

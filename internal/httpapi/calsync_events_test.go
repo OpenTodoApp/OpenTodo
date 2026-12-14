@@ -270,7 +270,8 @@ func TestCalendarEventAuthorization(t *testing.T) {
 			}
 		}
 	}
-	if resp, out := c.do("GET", "/api/v1/calendar-feeds/events?from="+e.day+"&to="+e.day, nil, bearer(limited)...); resp.StatusCode != 403 || errCode(out) != "token_restricted" {
+	if resp, out := c.do("GET", "/api/v1/calendar-feeds/events?from="+e.day+"&to="+e.day, nil, bearer(limited)...); resp.StatusCode != 200 || len(out["events"].([]any)) != 0 || len(out["subscriptions"].([]any)) != 0 {
+		// It may ask for events, and gets none of a connected calendar (workspace-calendars).
 		t.Fatalf("limited events route = %d %v", resp.StatusCode, out)
 	}
 	if after := e.cal.Count("GET") + e.cal.Count("PUT"); after != before {

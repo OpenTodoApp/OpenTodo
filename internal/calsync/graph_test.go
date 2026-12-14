@@ -197,7 +197,7 @@ func TestGraphOtherEventsUntouched(t *testing.T) {
 	if list, _ := h.sync.List(h.ctx, "alice", "task", false); len(list) != 1 {
 		t.Fatalf("tasks = %d (the meeting must not become a task)", len(list))
 	}
-	events, err := h.w.Feeds.EventsOf(h.ctx, "alice", "2026-10-20", "2026-10-25", false, true)
+	events, err := h.w.Feeds.EventsOf(h.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-20", "2026-10-25", false, true)
 	if err != nil {
 		t.Fatal(err)
 	}

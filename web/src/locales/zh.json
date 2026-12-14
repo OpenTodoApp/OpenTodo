@@ -8199,5 +8199,7 @@
   "Ask for your fingerprint or screen lock when the app opens.": "打开应用时要求指纹或屏幕锁。",
   "Ask how much at each check-in": "每次打卡时询问数量",
   "Copy subtasks to project": "将子任务复制到项目",
-  "Copied {subtasks} to {target}": "已将 {subtasks} 复制到 {target}"
+  "Copied {subtasks} to {target}": "已将 {subtasks} 复制到 {target}",
+  "Share with": "共享给",
+  "Nobody": "无人"
 }

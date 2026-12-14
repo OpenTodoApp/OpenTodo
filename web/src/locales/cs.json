@@ -8199,5 +8199,7 @@
   "Ask for your fingerprint or screen lock when the app opens.": "Při otevření aplikace vyžadovat otisk prstu nebo zámek obrazovky.",
   "Ask how much at each check-in": "Při každém odškrtnutí se ptát kolik",
   "Copy subtasks to project": "Kopírovat podúkoly do projektu",
-  "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}"
+  "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}",
+  "Share with": "Sdílet s",
+  "Nobody": "Nikým"
 }
