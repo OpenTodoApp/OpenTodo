@@ -57,6 +57,12 @@
             "state": "translated",
             "value": "%@ o %@"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ klo %@"
+          }
         }
       }
     },
@@ -115,6 +121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ukończono %lld z %lld podzadań"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alitehtäviä valmiina %lld/%lld"
           }
         }
       }
@@ -175,6 +187,42 @@
             "state": "translated",
             "value": "%lld 项任务"
           }
+        },
+        "fi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tehtävä"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tehtävää"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld task"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tasks"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -233,6 +281,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld dziś"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tänään"
           }
         }
       }
@@ -293,6 +347,12 @@
             "state": "translated",
             "value": "%lld dziś · %lld po terminie"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tänään · %lld myöhässä"
+          }
         }
       }
     },
@@ -351,6 +411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld d"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pv"
           }
         }
       }
@@ -411,6 +477,12 @@
             "state": "translated",
             "value": "%lld d po terminie"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pv myöhässä"
+          }
         }
       }
     },
@@ -469,6 +541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 项任务"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 tehtävä"
           }
         }
       }
@@ -529,6 +607,12 @@
             "state": "translated",
             "value": "添加任务"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisää tehtävä"
+          }
         }
       }
     },
@@ -587,6 +671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "休息结束"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tauko ohi"
           }
         }
       }
@@ -647,6 +737,12 @@
             "state": "translated",
             "value": "Anuluj"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kumoa"
+          }
         }
       }
     },
@@ -705,6 +801,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zmienić serwer?"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaihdetaanko palvelin?"
           }
         }
       }
@@ -765,6 +867,12 @@
             "state": "translated",
             "value": "Zmiany, które nie dotarły do serwera, zostaną utracone. Twoje zadania pozostaną na serwerze."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muutokset, joita ei ole vielä synkronoitu palvelimelle, menetetään. Tehtäväsi säilyvät palvelimella."
+          }
         }
       }
     },
@@ -823,6 +931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成：%@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merkitse valmiiksi: %@"
           }
         }
       }
@@ -883,6 +997,12 @@
             "state": "translated",
             "value": "完成任务"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merkitse tehtävä valmiiksi"
+          }
         }
       }
     },
@@ -941,6 +1061,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valmiit"
           }
         }
       }
@@ -1001,6 +1127,12 @@
             "state": "translated",
             "value": "每天完成：%@"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valmiita päivässä: %@"
+          }
         }
       }
     },
@@ -1059,6 +1191,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Połącz"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yhdistä"
           }
         }
       }
@@ -1119,6 +1257,12 @@
             "state": "translated",
             "value": "Termin %@, %@"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Määräaika %@, %@"
+          }
         }
       }
     },
@@ -1177,6 +1321,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zamknij"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sulje"
           }
         }
       }
@@ -1237,6 +1387,12 @@
             "state": "translated",
             "value": "Zrobione"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valmis"
+          }
         }
       }
     },
@@ -1295,6 +1451,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "专注时段"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keskittymisjakso"
           }
         }
       }
@@ -1355,6 +1517,12 @@
             "state": "translated",
             "value": "本周完成了多少任务"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuinka monta tehtävää sait valmiiksi tällä viikolla"
+          }
         }
       }
     },
@@ -1413,6 +1581,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skrzynka"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saapuneet"
           }
         }
       }
@@ -1532,6 +1706,12 @@
             "state": "translated",
             "value": "Zablokowane. Otwórz OpenTodo, aby zobaczyć zadania."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lukittu. Avaa OpenTodo nähdäksesi tehtäväsi."
+          }
         }
       }
     },
@@ -1590,6 +1770,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已锁定：仅显示今天的数量"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lukittu: vain tämän päivän määrä"
           }
         }
       }
@@ -1650,6 +1836,12 @@
             "state": "translated",
             "value": "长休息"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pitkä tauko"
+          }
         }
       }
     },
@@ -1708,6 +1900,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新建笔记"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uusi muistiinpano"
           }
         }
       }
@@ -1768,6 +1966,12 @@
             "state": "translated",
             "value": "新建语音笔记"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uusi äänimuistiinpano"
+          }
         }
       }
     },
@@ -1826,6 +2030,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brak odpowiedzi z tego adresu. Sprawdź adres i połączenie."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osoitteesta ei saada vastausta. Tarkista osoite ja verkkoyhteys."
           }
         }
       }
@@ -1886,6 +2096,12 @@
             "state": "translated",
             "value": "Brak połączenia z twoim serwerem."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ei yhteyttä palvelimeen."
+          }
         }
       }
     },
@@ -1944,6 +2160,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skrzynka jest pusta."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saapuneet on tyhjä."
           }
         }
       }
@@ -2004,6 +2226,12 @@
             "state": "translated",
             "value": "Na dziś nic nie zostało."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ei enempää tehtäviä tänään."
+          }
         }
       }
     },
@@ -2062,6 +2290,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otwórz OpenTodo raz, aby widzieć tu dzisiejszy dzień."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa OpenTodo kerran nähdäksesi tämän päivän tehtävät tässä."
           }
         }
       }
@@ -2122,6 +2356,12 @@
             "state": "translated",
             "value": "Otwórz OpenTodo, aby wypełnić ten widżet."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa OpenTodo ladataksesi tiedot tähän widgetiin."
+          }
         }
       }
     },
@@ -2180,6 +2420,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otwórz Dziś"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa Tänään"
           }
         }
       }
@@ -2240,6 +2486,12 @@
             "state": "translated",
             "value": "Otwórz szybkie dodawanie"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa pikalisäys"
+          }
         }
       }
     },
@@ -2298,6 +2550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Przypomnienie OpenTodo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo-muistutus"
           }
         }
       }
@@ -2358,6 +2616,12 @@
             "state": "translated",
             "value": "OpenTodo działa na twoim własnym serwerze. Wpisz adres, którego używasz w przeglądarce."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo toimii omalla palvelimellasi. Syötä osoite, jota käytät selaimessa."
+          }
         }
       }
     },
@@ -2416,6 +2680,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Po terminie"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Myöhässä"
           }
         }
       }
@@ -2476,6 +2746,12 @@
             "state": "translated",
             "value": "暂停"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keskeytä"
+          }
         }
       }
     },
@@ -2534,6 +2810,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已暂停"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keskeytetty"
           }
         }
       }
@@ -2594,6 +2876,12 @@
             "state": "translated",
             "value": "主要位置"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Päänäkymät"
+          }
         }
       }
     },
@@ -2652,6 +2940,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Priorytet %lld"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioriteetti %lld"
           }
         }
       }
@@ -2712,6 +3006,12 @@
             "state": "translated",
             "value": "Usuń serwer i jego dane"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poista palvelin ja sen tiedot"
+          }
         }
       }
     },
@@ -2770,6 +3070,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jatka"
           }
         }
       }
@@ -2830,6 +3136,12 @@
             "state": "translated",
             "value": "搜索"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haku"
+          }
         }
       }
     },
@@ -2888,6 +3200,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adres serwera"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palvelimen osoite"
           }
         }
       }
@@ -2948,6 +3266,12 @@
             "state": "translated",
             "value": "专注时段已完成"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jakso valmis"
+          }
         }
       }
     },
@@ -3006,6 +3330,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "短休息"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyhyt tauko"
           }
         }
       }
@@ -3066,6 +3396,12 @@
             "state": "translated",
             "value": "Zaloguj się tutaj"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirjaudu sisään tästä"
+          }
         }
       }
     },
@@ -3124,6 +3460,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Odłóż o 10 min"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torkuta 10 min"
           }
         }
       }
@@ -3184,6 +3526,12 @@
             "state": "translated",
             "value": "停止"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lopeta"
+          }
         }
       }
     },
@@ -3242,6 +3590,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zadanie"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tehtävä"
           }
         }
       }
@@ -3302,6 +3656,12 @@
             "state": "translated",
             "value": "Ten adres nie odpowiada jak serwer OpenTodo."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osoite ei vastaa kuten OpenTodo-palvelin."
+          }
         }
       }
     },
@@ -3360,6 +3720,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tego adresu nie można użyć."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osoite ei ole kelvollinen."
           }
         }
       }
@@ -3420,6 +3786,12 @@
             "state": "translated",
             "value": "Certyfikat tego serwera nie jest zaufany."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palvelimen varmenne ei ole luotettu."
+          }
         }
       }
     },
@@ -3478,6 +3850,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nie udało się wczytać aplikacji."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sovellusta ei voitu ladata."
           }
         }
       }
@@ -3538,6 +3916,12 @@
             "state": "translated",
             "value": "To urządzenie nie ufa certyfikatowi tego serwera."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä laite ei luota kyseisen palvelimen varmenteeseen."
+          }
         }
       }
     },
@@ -3596,6 +3980,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ten adres odpowiada stroną internetową, a nie jak serwer OpenTodo. Jeśli twój serwer jest za stroną logowania, zaloguj się tutaj; w przeciwnym razie sprawdź adres."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osoite palauttaa verkkosivun, ei OpenTodo-palvelimen vastausta. Jos palvelimesi on kirjautumissivun takana, kirjaudu sisään tästä; muussa tapauksessa tarkista osoite."
           }
         }
       }
@@ -3656,6 +4046,12 @@
             "state": "translated",
             "value": "To połączenie nie jest szyfrowane."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yhteys ei ole salattu."
+          }
         }
       }
     },
@@ -3714,6 +4110,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tak wygląda przypomnienie."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tältä muistutus näyttää."
           }
         }
       }
@@ -3774,6 +4176,12 @@
             "state": "translated",
             "value": "此列表来自 %@。"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä lista on päivältä %@."
+          }
         }
       }
     },
@@ -3832,6 +4240,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ten serwer jest za stroną logowania. Zaloguj się tutaj; aplikacja połączy się, gdy tylko przejdziesz dalej."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palvelin on kirjautumissivun takana. Kirjaudu sisään tästä, niin sovellus yhdistää heti kirjautumisen jälkeen."
           }
         }
       }
@@ -3892,6 +4306,12 @@
             "state": "translated",
             "value": "Z tym serwerem trzeba łączyć się przez https."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palvelimeen on yhdistettävä suojatulla https-yhteydellä."
+          }
         }
       }
     },
@@ -3950,6 +4370,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dziś"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tänään"
           }
         }
       }
@@ -4010,6 +4436,12 @@
             "state": "translated",
             "value": "Dzisiejsze i zaległe zadania z twojego własnego serwera."
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämän päivän ja myöhässä olevat tehtävät omalta palvelimeltasi."
+          }
         }
       }
     },
@@ -4068,6 +4500,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spróbuj ponownie"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yritä uudelleen"
           }
         }
       }
@@ -4128,6 +4566,12 @@
             "state": "translated",
             "value": "解锁设备即可查看今天。"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa lukitus nähdäksesi tämän päivän tehtävät."
+          }
         }
       }
     },
@@ -4186,6 +4630,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "即将到来"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tulevat"
           }
         }
       }
@@ -4305,6 +4755,12 @@
             "state": "translated",
             "value": "Zaktualizowano %@"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Päivitetty %@"
+          }
         }
       }
     },
@@ -4363,6 +4819,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Użyj %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytä osoitetta %@"
           }
         }
       }
@@ -4423,6 +4885,12 @@
             "state": "translated",
             "value": "Co na dziś"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämän päivän tehtävät"
+          }
         }
       }
     },
@@ -4481,6 +4949,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Työ"
           }
         }
       }
@@ -4541,6 +5015,12 @@
             "state": "translated",
             "value": "工作 · %lld / %lld"
           }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Työ · %lld/%lld"
+          }
         }
       }
     },
@@ -4599,6 +5079,45 @@
           "stringUnit": {
             "state": "translated",
             "value": "Twoje zadania bez projektu i daty"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tehtävät, joilla ei ole projektia tai päivämäärää"
+          }
+        }
+      }
+    },
+    "%@ more": {
+      "extractionState": "manual",
+      "localizations": {
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lisää"
+          }
+        }
+      }
+    },
+    "%lld more": {
+      "extractionState": "manual",
+      "localizations": {
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lisää"
+          }
+        }
+      }
+    },
+    "Signing in on %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirjaudutaan palvelimelle %@"
           }
         }
       }

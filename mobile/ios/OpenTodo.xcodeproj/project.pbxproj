@@ -240,6 +240,7 @@
 		875E38A5B096482A4648873E /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		9CFF6F9D4584DB8879CC5905 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		A5E56A06082D7473D2CE93DF /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		D900CEF98D4140FBB840687B /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fi; path = fi.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		A5F9A40D5AD5124AB9926B80 /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		D3B58F72648D762E966BFC4C /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		E9A6EF4BB9CDEDD45CC7F8B8 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
@@ -648,6 +649,7 @@
 				en,
 				es,
 				fr,
+				fi,
 				it,
 				nl,
 				pl,
@@ -902,6 +904,7 @@
 				4DDBD3E739E9E332AE7128E1 /* en */,
 				1FFDEF95F9267A1E7F2736D4 /* es */,
 				A5E56A06082D7473D2CE93DF /* fr */,
+				D900CEF98D4140FBB840687B /* fi */,
 				4B1706448AAC75C29649B6A8 /* it */,
 				D3B58F72648D762E966BFC4C /* nl */,
 				68ACBB6C010DA207726DD8FE /* pl */,
