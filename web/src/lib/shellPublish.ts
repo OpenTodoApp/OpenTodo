@@ -37,7 +37,7 @@ import type { Membership } from './types'
 import type { Project, Reminder, Task, UserPrefs } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
-import { compareTasks } from './views'
+import { compareTasks, restsBetweenCheckIns } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
@@ -119,7 +119,8 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
-    const overdue = !!due && due.date < today
+    // A target habit's series date names its occurrence, never a missed day (#2910).
+    const overdue = !!due && due.date < today && !restsBetweenCheckIns(task)
     const project = task.project_id ? names.get(task.project_id) : undefined
     return {
       id: task.id,

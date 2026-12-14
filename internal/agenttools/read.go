@@ -6,6 +6,7 @@ import (
 	"errors"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/flow"
+	"github.com/OpenTodoApp/opentodo/internal/habits"
 	"github.com/OpenTodoApp/opentodo/internal/inbox"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
 	"slices"
@@ -710,6 +711,7 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 		return nil, err
 	}
 	today := r.today(loc)
+	var hopts *habits.Options
 	var overdueItems, todayItems []keyed[taskOut]
 	var todayRows []opsync.Entity
 	inbox := 0
@@ -732,6 +734,21 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			continue
 		}
 		date, _ := localDue(d, loc)
+		// A target habit is never late: its series rests on a past day between
+		// check-ins (#2948). It is today's while its period's target is open.
+		if date < today && isTargetHabit(t) {
+			if hopts == nil {
+				o, err := r.habitOptions(ctx, userID)
+				if err != nil {
+					return nil, err
+				}
+				hopts = &o
+			}
+			if habits.ComputeWith(str(t, "id"), t, snap.tasks, today, *hopts).Met {
+				continue
+			}
+			date = today
+		}
 		item := keyed[taskOut]{key: taskKey(t, loc), id: str(t, "id")}
 		switch {
 		case date < today:
