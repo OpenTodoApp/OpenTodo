@@ -42,7 +42,7 @@ const PHONE = { width: 390, height: 780 }
 const QUALITY = 0.72
 // Shots of today's plan read the browser's clock at 08:00 UTC today, so a late run still shows
 // the day ahead ("10:00 Get three quotes…") instead of an empty evening.
-const MORNING = new Set(['today', 'today-agenda', 'sidebar-schedule', 'display-today', 'upcoming', 'week', 'day', 'plan',
+const MORNING = new Set(['today', 'copy-subtasks', 'today-agenda', 'sidebar-schedule', 'display-today', 'upcoming', 'week', 'day', 'plan',
   'mobile-today', 'mobile-menu', 'store-today', 'store-upcoming-dark', 'store-menu'])
 const morning = () => new Date(`${new Date().toISOString().slice(0, 10)}T08:00:00Z`)
 const PASSWORD = 'correct horse battery staple'
@@ -863,6 +863,15 @@ const shots = [
     // Select the row, then → (the hover cluster has Edit in Show details' place, row-edit-action D1).
     await li.locator('[data-row-title]').click(); await p.keyboard.press('ArrowRight'); await p.locator('[data-row-details] [data-subtasks]').waitFor()
     await p.mouse.move(700, 40); await p.locator('body').evaluate(() => (document.activeElement)?.blur()); await settle(p, 500)
+  } },
+  // Copy subtasks to project (copy-subtasks): the kitchen quotes' row menu on its project picker.
+  { name: 'copy-subtasks', server: D, async run(p) {
+    await go(p, demoBase, '/today', () => p.getByRole('heading', { level: 1, name: 'Today' }).waitFor())
+    const li = p.locator('li[data-task-id]', { has: p.locator('[data-row-title]', { hasText: 'Get three quotes for the kitchen' }) }).first()
+    await li.locator('[data-row-title]').click({ button: 'right' }); await p.getByRole('menuitem', { name: /^Copy subtasks to project/ }).click()
+    await p.locator('[data-picker-step]').waitFor(); await p.keyboard.type('Shopping'); await p.locator('[data-picker-step]').hover(); await settle(p, 500)
+  }, async after(p) {
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape')
   } },
   // Completed tasks kept in the project (project-completed-section): the switch is per device, so the scene turns it on and off again.
   { name: 'project-completed', server: D, async run(p) {

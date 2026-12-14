@@ -86,6 +86,16 @@ class FileSave(private val dir: File) {
         private const val MAX_NAME_BYTES = 255
         private val MIME = Regex("^[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+$")
 
+        /**
+         * android-view-attachments D1: a type the phone shows instead of saving, an image or a
+         * PDF; SVG (a document that can run script) and anything the server sends as
+         * `application/octet-stream` (the user chose Download) get the save dialog.
+         */
+        fun views(type: String?): Boolean {
+            val t = type(type)
+            return t == "application/pdf" || (t.startsWith("image/") && t != "image/svg+xml")
+        }
+
         /** The chunk of a payload, or null for a malformed one. */
         fun parse(json: String): Chunk? {
             val c = try { ShellFileChunk.parse(json) } catch (e: ContractException) { return null }

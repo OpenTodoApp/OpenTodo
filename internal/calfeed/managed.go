@@ -44,7 +44,7 @@ type ManagedCalendar struct {
 // tie before the random id and the order is the same on every server.
 func (s *Store) Managed(ctx context.Context, userID string) ([]Subscription, error) {
 	return store.AppendRows(ctx, s.db, []Subscription{}, scanSub,
-		`SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ?`+kindFilter("", false, true)+` ORDER BY created_at, name, id`, userID)
+		`SELECT `+subColumns+` FROM calendar_subscriptions cs WHERE user_id = ?`+kindFilter("", false, true)+` ORDER BY created_at, name, id`, userID)
 }
 
 // ManagedOf lists a connection's managed subscriptions by calendar URL.

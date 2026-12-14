@@ -61,6 +61,8 @@ type Server struct {
 	log     *slog.Logger
 	version string
 	openAPI openAPIServed // the API description, built on first request (openapi-description)
+	// openAPIAnonymous is the description without the server's version (hide-version-before-sign-in).
+	openAPIAnonymous openAPIServed
 	// wrongHosts remembers the hosts already reported as not the base URL's.
 	wrongHosts hostWarnings
 	// blobs stores attachment files (attachments D2); nil without a data directory.

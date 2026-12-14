@@ -57,6 +57,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | task | `deadline` | `"YYYY-MM-DD"` (a date that exists, no time or zone) or null; the day the task must be finished by, separate from the planned `due` (deadlines) |
 | task | `start` | null (anytime), `"someday"` (parked) or `"YYYY-MM-DD"`, the day before which the task is deferred (someday-and-evening) |
 | task | `evening` | boolean, default false: listed under This Evening in Today (someday-and-evening) |
+| task | `start_time` | `"HH:MM"` (00:00–23:59, floating) or null: the wall time a dated `start` begins at, deferring the task on its start day until then; read only while `start` is a date, and cleared by the app in the batch that makes `start` null or `"someday"` (start-time) |
 | task | `blocked_by` | array of at most 50 distinct task ids, default `[]`: the tasks this one waits for, in its own sharing scope; never its own id (task-dependencies, see [Dependencies](#dependencies)) |
 | task | `recurrence` | recurrence rule string (at most 200 characters, must parse under [the grammar](recurrence.md)) or null |
 | task | `series_id` | string (task id) or null |
@@ -111,6 +112,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | reminder | `radius_m` | integer 100…5000 (metres around the task's location, location kinds only) or null. A batch whose result would give a location kind a `fire_at` or `offset_minutes`, or another kind a `radius_m` (the batch's winning value of each of the four fields, else the stored one), has those four fields' ops of that reminder refused with reason `invalid_reminder`; the rest of the batch applies |
 | reminder | `offset_minutes` | integer −525600…525600 (minutes from the due time, or from 09:00 on the deadline for `deadline`; negative = before) or null |
 | reminder | `fire_at` | positive number (Unix ms, the resolved firing instant) or null |
+| reminder | `repeat_minutes` | integer 15…1440 or null: once `fire_at` has passed, a time reminder fires again every that many minutes while its task is open, derived on each device and on the server and never written (OpenSpec change repeating-reminders) |
 | reminder | `delivered_at`, `dismissed_at` | number or null |
 | reminder | `created_at` | number |
 | reminder | `deleted_at` | number or null |

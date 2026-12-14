@@ -35,6 +35,7 @@
     ],
     "field": [
       "created_at",
+      "default_value",
       "deleted_at",
       "name",
       "options",
@@ -88,7 +89,8 @@
       "position",
       "start_date",
       "target_date",
-      "title"
+      "title",
+      "weight"
     ],
     "goal_link": [
       "created_at",
@@ -207,6 +209,7 @@
       "kind",
       "offset_minutes",
       "radius_m",
+      "repeat_minutes",
       "task_id",
       "urgent"
     ],
@@ -285,6 +288,7 @@
       "habit",
       "habit_amount",
       "habit_anchor",
+      "habit_ask",
       "habit_color",
       "habit_graduated_at",
       "habit_period",
@@ -304,6 +308,7 @@
       "priority",
       "project_id",
       "recurrence",
+      "reopen_subtasks",
       "request_status",
       "requester",
       "rotation",
@@ -315,6 +320,7 @@
       "span",
       "split_from",
       "start",
+      "start_time",
       "tiny",
       "title",
       "workspace_id"
@@ -487,6 +493,7 @@
       "guest_name"
     ],
     "field": [
+      "default_value",
       "name",
       "options"
     ],

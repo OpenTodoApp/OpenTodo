@@ -71,6 +71,12 @@ const SAVE_MS = 400
 const NO_TARGETS: ReturnType<typeof useMentionTargets> = []
 const LOCAL = 'local'
 const REMOTE = 'remote'
+/**
+ * The size of a note not measured yet: measuring encodes the document and renders its
+ * Markdown, which opening a note did twice before it could paint (note-references, issue
+ * #2326); the input cap measures it on the first keystroke instead.
+ */
+const UNKNOWN = -1
 
 /**
  * How full the note is, scaled to MAX_DOC_CHARS (the unit the editor's input cap
@@ -407,7 +413,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     const hooks: EditorHooks = {
       askLink: (current) => envRef.current.askLink(current),
       onEscape: () => { view.current?.dom.blur(); onEscapeRef.current?.() },
-      size: () => size.current,
+      size: () => Math.max(0, size.current === UNKNOWN && ydoc.current && view.current ? (size.current = usage(ydoc.current, view.current.state.doc)) : size.current),
       placeholder: readOnly ? '' : t('Add notes…'),
       suggest: chrome.bridge,
       notify: (m) => envRef.current.notify(m),
@@ -437,8 +443,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
         toggleCheck(v, nodePos)
         return true
       },
-      handleDOMEvents: { ...linkTapHandlers(),
-        ...linkClicks(),
+      handleDOMEvents: { ...linkClicks(),
         contextmenu: (pv, event) => !readOnly && openCellMenu(pv, event, chrome.openTableMenu),
         focus: () => {
           setEditing(true)
@@ -472,10 +477,12 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     views.set(v.dom, v)
     setMounted((n) => n + 1)
     outlineRef.current.onState(v.state)
-    size.current = usage(doc, v.state.doc)
+    size.current = UNKNOWN
     if (autoFocus !== false && !readOnly) focusAt(v, autoFocus)
     const unwatch = onLeave(() => flush.current('now'))
+    const unlistenTaps = listenLinkTaps(v)
     return () => {
+      unlistenTaps()
       sourceRef.current.leave() // eslint-disable-line react-hooks/exhaustive-deps -- the source mode as it is when the note closes
       flush.current('now')
       unwatch()
@@ -516,7 +523,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     const tr = applyBody(v.state, activeBody(d))
     if (tr) v.dispatch(tr)
     sourceRef.current.afterRemote()
-    size.current = usage(d, v.state.doc)
+    size.current = UNKNOWN
   }, [task.notes_doc, unreadable, sourceRef])
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />
@@ -589,21 +596,29 @@ function NoteStatus({ size, error }: { size: string | null; error: string | null
  * opens it in the app, a web or mail address in a new tab (in the apps, the system
  * browser); any other address does nothing, as it renders as no link.
  */
-/** The editor's touch handlers: a tap on a link opens it; the caret and the keyboard stay away. */
-function linkTapHandlers() {
+/**
+ * The editor's touch handlers: a tap on a link opens it; the caret and the keyboard
+ * stay away. Listeners of their own on the editor, not handleDOMEvents: ProseMirror
+ * listens to touchend passively, where preventDefault does nothing. Returns the
+ * removal.
+ */
+function listenLinkTaps(pv: EditorView): () => void {
   const taps = linkTaps()
   const checks = checkTaps()
-  return {
-    touchstart: (pv: EditorView, event: TouchEvent) => { if (pv.editable) { taps.start(event); checks.start(pv, event) } return false },
-    touchend: (pv: EditorView, event: TouchEvent) => {
-      // A tap on a check item's box ticks it before the editor takes focus (#2621).
-      if (pv.editable && checks.end(pv, event)) return true
-      const a = pv.editable ? taps.end(event) : null
-      if (!a) return false
-      event.preventDefault()
-      openTapped(pv, a)
-      return true
-    },
+  const start = (event: TouchEvent) => { if (pv.editable) { taps.start(event); checks.start(pv, event) } }
+  const end = (event: TouchEvent) => {
+    // A tap on a check item's box ticks it before the editor takes focus (#2621).
+    if (!pv.editable || checks.end(pv, event)) return
+    const a = taps.end(event)
+    if (!a) return
+    event.preventDefault()
+    openTapped(pv, a)
+  }
+  pv.dom.addEventListener('touchstart', start, { passive: true })
+  pv.dom.addEventListener('touchend', end)
+  return () => {
+    pv.dom.removeEventListener('touchstart', start)
+    pv.dom.removeEventListener('touchend', end)
   }
 }
 
@@ -613,22 +628,39 @@ function readOnlyStops(doc: import('prosemirror-model').Node) {
 }
 
 /**
- * Clicks on links: Ctrl/Cmd-click opens one (a plain click places the caret). An
- * app link has no href to follow (app-links D3): in a read-only note a plain click
- * opens it, and a middle click, or Enter on one with focus, asks first as a click
- * does. Its address is read from the note, never from the page (linkHrefAt), and
- * whether the note is read-only from the view as it is now.
+ * Clicks on links: Ctrl/Cmd-click opens one. A plain click opens it too while the
+ * note is not being written in (GitHub issue #2956): the press on the link takes no
+ * focus and places no caret, so a note read in a task's panel opens its links as a
+ * page does; once the caret is in the note, a plain click places the caret. An app
+ * link has no href to follow (app-links D3): in a read-only note a plain click opens
+ * it, and a middle click, or Enter on one with focus, asks first as a click does. Its
+ * address is read from the note, never from the page (linkHrefAt), and whether the
+ * note is read-only from the view as it is now.
  */
 function linkClicks() {
+  // The link a plain press landed on while the note was not being written in.
+  let pressed: Element | null = null
+  const plain = (event: MouseEvent) => event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
   const appLink = (pv: EditorView, event: Event) => {
     const a = (event.target as HTMLElement).closest?.(`a[${APP_HREF}]`)
     return a ? linkHrefAt(pv, a) : ''
   }
   const open = (event: Event, href: string) => { event.preventDefault(); openAppLink(href); return true }
   return {
+    mousedown: (pv: EditorView, event: MouseEvent) => {
+      const a = (event.target as HTMLElement).closest?.('a')
+      pressed = a && pv.editable && !pv.hasFocus() && plain(event) ? a : null
+      if (!pressed) return false
+      event.preventDefault()
+      return true
+    },
     click: (pv: EditorView, event: MouseEvent) => {
       const a = (event.target as HTMLElement).closest('a')
+      const away = !!a && a === pressed && plain(event)
+      pressed = null
       if (!a) return false
+      // As a tap does: a note, task or project opens in the app (touch-note-links).
+      if (away) { event.preventDefault(); openTapped(pv, a as HTMLAnchorElement); return true }
       const app = a.hasAttribute(APP_HREF)
       const href = app ? linkHrefAt(pv, a) : a.getAttribute('href') ?? ''
       if (!href || !(event.metaKey || event.ctrlKey || (app && !pv.editable))) return false

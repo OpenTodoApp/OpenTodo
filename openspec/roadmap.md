@@ -444,6 +444,7 @@ Households and small groups sharing one space.
 | [`project-conversations`](changes/project-conversations/) | **Project conversations**: one calm conversation per shared project, where a message can become a task |  |
 | [`all-workspaces`](changes/all-workspaces/) | All workspaces |  |
 | [`share-sub-projects`](changes/share-sub-projects/) | Share sub-projects with their parent |  |
+| [`workspace-calendars`](changes/archive/2026-12-14-workspace-calendars/) | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | part of [#2101](https://github.com/OpenTodoApp/OpenTodo/issues/2101) |
 
 ### Desk
 

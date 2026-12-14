@@ -9,7 +9,7 @@ import (
 
 // Every kind has a check: a kind missing from kindChecks would accept any value.
 func TestKindChecksCoverEveryKind(t *testing.T) {
-	for k := kString; k <= kRadius; k++ {
+	for k := kString; k <= kRepeatMinutes; k++ {
 		if _, ok := kindChecks[k]; !ok {
 			t.Errorf("kind %d has no entry in kindChecks", k)
 		}
@@ -97,6 +97,10 @@ func TestCheckKindTable(t *testing.T) {
 		{"clock hour 24", kClock, `"24:00"`, "between 00:00 and 23:59"},
 		{"clock minute 60", kClock, `"10:60"`, "between 00:00 and 23:59"},
 		{"clock null", kClock, `null`, "between 00:00 and 23:59"},
+		{"nullable clock null", kNullableClock, `null`, ""},
+		{"nullable clock", kNullableClock, `"09:30"`, ""},
+		{"nullable clock hour 24", kNullableClock, `"24:00"`, "between 00:00 and 23:59"},
+		{"nullable clock with date", kNullableClock, `"2026-11-03T09:00"`, "between 00:00 and 23:59"},
 		{"weekdays", kWeekdays, `"1,2,3,4,5"`, ""},
 		{"weekdays empty", kWeekdays, `""`, ""},
 		{"weekdays sunday", kWeekdays, `"7"`, ""},
@@ -138,6 +142,11 @@ func TestCheckKindTable(t *testing.T) {
 		{"radius null", kRadius, `null`, ""},
 		{"radius small", kRadius, `50`, "from 100 to 5000"},
 		{"radius large", kRadius, `5001`, "from 100 to 5000"},
+		{"repeat", kRepeatMinutes, `60`, ""},
+		{"repeat null", kRepeatMinutes, `null`, ""},
+		{"repeat short", kRepeatMinutes, `14`, "from 15 to 1440"},
+		{"repeat long", kRepeatMinutes, `1441`, "from 15 to 1440"},
+		{"repeat fraction", kRepeatMinutes, `30.5`, "from 15 to 1440"},
 		{"offset", kOffsetMinutes, `-30`, ""},
 		{"offset null", kOffsetMinutes, `null`, ""},
 		{"offset too far", kOffsetMinutes, `99999999`, "must be null or an integer from -"},

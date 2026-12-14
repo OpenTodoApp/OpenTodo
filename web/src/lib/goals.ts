@@ -1,6 +1,6 @@
 // Pure device-side goal progress, pace, chart series and period windowing
 // (OpenSpec change goals, design D2). Works 100% offline from local rows.
-import { addDaysISO } from './dates'
+import { addDaysISO, weekStartOf } from './dates'
 import { dayStateOf } from './habitDay'
 import { habitRowsOf, habitTarget, type HabitOptions } from './habits'
 import type { Goal, GoalLink, GoalMetricEntry, Label, Project, Task } from './types'
@@ -50,16 +50,15 @@ function daysBetween(a: string, b: string): number {
   return Math.round((tb - ta) / 86_400_000)
 }
 
+/** The calendar week, month, quarter or year containing today (the week from the week start setting), inside the goal's dates. */
 export function periodWindow(goal: Pick<Goal, 'start_date' | 'target_date'>, period: GoalPeriod, today: string): { start: string; end: string } {
   const gStart = goal.start_date ?? today
-  const gEnd = goal.target_date ?? today
-  if (period === 'whole') return { start: gStart, end: gEnd }
+  if (period === 'whole') return { start: gStart, end: goal.target_date ?? today }
   const d = new Date(`${today}T00:00:00Z`)
   let start = today
   let end = today
   if (period === 'week') {
-    const dow = (d.getUTCDay() + 6) % 7 // Monday = 0
-    start = addDaysISO(today, -dow)
+    start = weekStartOf(today)
     end = addDaysISO(start, 6)
   } else if (period === 'month') {
     const y = d.getUTCFullYear()
@@ -78,6 +77,8 @@ export function periodWindow(goal: Pick<Goal, 'start_date' | 'target_date'>, per
     start = `${y}-01-01`
     end = `${y}-12-31`
   }
+  // An ongoing goal (no target date) shows the whole period.
+  const gEnd = goal.target_date ?? end
   const clampedStart = start < gStart ? gStart : start
   const clampedEnd = end > gEnd ? gEnd : end
   return { start: clampedStart, end: clampedEnd < clampedStart ? clampedStart : clampedEnd }
@@ -263,7 +264,8 @@ export function evaluateGoal(
   const children = ctx.goals.filter((g) => !g.deleted_at && g.parent_id === goal.id && g.counts_towards_parent)
   for (const child of children) {
     const ev = evaluateGoal(child, ctx, period, today, nextVisited)
-    items.push({ id: child.id, kind: 'subgoal', label: child.title, score: ev.progress, weight: 1, detail: `${Math.round(ev.progress * 100)}%` })
+    const weight = child.weight > 0 ? child.weight : 1
+    items.push({ id: child.id, kind: 'subgoal', label: child.title, score: ev.progress, weight, detail: `${Math.round(ev.progress * 100)}%` })
   }
 
   let progress = 0

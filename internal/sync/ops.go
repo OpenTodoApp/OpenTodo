@@ -99,6 +99,11 @@ var Schema = map[string]map[string]Field{
 		// someday-and-evening); additive.
 		"start":   {Kind: kStart, Default: `null`},
 		"evening": {Kind: kBool, Default: `false`},
+		// The wall time a dated start begins at (OpenSpec change start-time,
+		// design D1): null (the whole start day) or a floating "HH:MM". Read
+		// only while start is a date; clients clear it in the batch that makes
+		// start null or someday. Not content; additive.
+		"start_time": {Kind: kNullableClock, Default: `null`},
 		// Draw the task as a span from its start date to its do-on date
 		// (OpenSpec change multi-day-tasks, design D1). Only drawing changes:
 		// start keeps deferring and due stays the do-on date, and a flag
@@ -199,10 +204,16 @@ var Schema = map[string]map[string]Field{
 		"habit_amount": {Kind: kNumber, Default: `0`},
 		"habit_step":   {Kind: kNumber, Default: `1`},
 		"habit_unit":   {Kind: kString, Default: `""`, Content: true},
+		// habit-ask-amount D1: the check button asks how much instead of
+		// adding the step, where a field can open. Not content; additive.
+		"habit_ask": {Kind: kBool, Default: `false`},
 		// An occurrence record logged as the habit's tiny version (habits-home
 		// D5): set in the completion batch, never copied from the series; a
 		// full completion writes false. Not content; additive.
 		"tiny": {Kind: kBool, Default: `false`},
+		// recurring-checklists D1: a repeating task whose completed subtasks
+		// reopen when it moves to its next occurrence. Not content; additive.
+		"reopen_subtasks": {Kind: kBool, Default: `false`},
 		// Account id of whoever completed the task, or null (OpenSpec change
 		// completed-date-filters, design D5); additive. Written beside
 		// completed_at; ApplyStrict fills it in for server-side completions.
@@ -278,9 +289,13 @@ var Schema = map[string]map[string]Field{
 		"workspace_id": {Kind: kNullableString, Default: `null`},
 		"type":         {Kind: kString, Default: `"text"`},
 		"options":      {Kind: kString, Default: `""`, Content: true},
-		"position":     {Kind: kNumber, Default: `0`},
-		"created_at":   {Kind: kNumber, Default: `0`},
-		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
+		// field-defaults D1: the value a task created where the field applies
+		// starts with, as JSON ("" none); the device that creates the task
+		// writes it. Content; additive.
+		"default_value": {Kind: kString, Default: `""`, Content: true},
+		"position":      {Kind: kNumber, Default: `0`},
+		"created_at":    {Kind: kNumber, Default: `0`},
+		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
 	},
 	// form: a desk's request form (desk-forms D3), in its project's sharing scope like a
 	// section; project_id is fixed. Its public link is server data (form_links), never an
@@ -443,6 +458,12 @@ var Schema = map[string]map[string]Field{
 		// android-urgent-alarms): the iPhone and Android apps ring it as an alarm
 		// where they can; everywhere else it fires as an ordinary reminder. Not content.
 		"urgent": {Kind: kBool, Default: `false`},
+		// A repeating reminder (OpenSpec change repeating-reminders, design D1):
+		// null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+		// fire_at has passed, a time reminder fires again every that many
+		// minutes while its task is open; the firings are derived, never
+		// written (internal/push interval.go). Not content.
+		"repeat_minutes": {Kind: kRepeatMinutes, Default: `null`},
 	},
 	// comment: a threaded markdown comment on a task (OpenSpec change
 	// `comments-and-activity`, design D1). It lives in its task's scope; Apply
@@ -1070,6 +1091,7 @@ var Schema = map[string]map[string]Field{
 		"target_date":           {Kind: kDate, Default: `null`},
 		"parent_id":             {Kind: kNullableString, Default: `null`},
 		"counts_towards_parent": {Kind: kBool, Default: `false`},
+		"weight":                {Kind: kNumber, Default: `1`}, // its share of the parent's progress, like a link's
 		"pinned_to_today":       {Kind: kBool, Default: `false`},
 		"color":                 {Kind: kString, Default: `""`},
 		"icon":                  {Kind: kNullableString, Default: `null`},

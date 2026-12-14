@@ -24,9 +24,12 @@
   <a href="https://github.com/OpenTodoApp/OpenTodo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/OpenTodoApp/OpenTodo?sort=semver"></a>
   <a href="https://github.com/OpenTodoApp/OpenTodo/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/OpenTodoApp/OpenTodo?logo=github"></a>
   <a href="https://discord.gg/mmSsuCRduD"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
-  <br>
-  <a href="https://github.com/sponsors/pixari"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/GitHub%20Sponsors-pixari-EA4AAA?logo=githubsponsors&logoColor=white"></a>
-  <a href="https://buymeacoffee.com/pixari"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-pixari-FFDD00?logo=buymeacoffee&logoColor=black"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/pixari"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+  <a href="https://buymeacoffee.com/pixari"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
+  <a href="https://discord.gg/mmSsuCRduD"><img alt="Join the Discord" src="https://img.shields.io/badge/Join%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -78,16 +81,54 @@ Share a project with your family or your team as viewer, editor or admin. Assign
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/share-dialog-dark.webp"><img src="docs/images/share-dialog-light.webp" width="640" alt="The Share dialog for a project with an email field, a role menu and the member list"></picture>
 
+### 5. Notes
+
+Write notes beside your tasks: a quick Stream of thoughts, voice notes, pages you write together, links between notes and a graph of them. Any line becomes a task, and a note can become a whole project. [Notes](docs/notes.md)
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/notes-stream-dark.webp"><img src="docs/images/notes-stream-light.webp" width="640" alt="Notes in the Stream: a box for a new note at the top and today's notes below it, newest first"></picture>
+
 ### And more
 
 - **Your data stays yours.** Everything lives in one folder on your server. Export it at any time, import it anywhere, and schedule backups, encrypted if you like, to disk, S3 or WebDAV. [Backups](docs/backups.md) · [Import and export](docs/import-export.md)
 - **Bring your tasks.** Import from Todoist, TickTick, Things, Super Productivity, Microsoft To Do, Apple Reminders and more, with a preview and undo. [Import](docs/import.md)
 - **Private by design.** No telemetry, no analytics, no third-party scripts. Turn on end-to-end encryption and the server holds only ciphertext. [Privacy](#privacy) · [Encryption](docs/e2ee.md)
-- **Notes and habits.** Write notes beside your tasks and turn them into tasks; keep habits with a streak, a reminder and a tiny version for hard days. [Notes](docs/notes.md) · [Habits](docs/habits.md)
+- **Habits and goals.** Keep habits with a streak, a reminder and a tiny version for hard days, and see goals move with your habits and projects. [Habits](docs/habits.md) · [Goals](docs/goals.md)
 - **Bring your own AI, if you want it.** Talk to an assistant in the app, or connect the one you already use over MCP. Off by default, and every change can be undone. [AI](docs/ai-and-agents.md) · [MCP](docs/mcp.md)
 - **Beyond the app.** The [`ot` command line](docs/cli.md), the [Obsidian plugin](docs/obsidian.md), [CalDAV](docs/caldav.md) for calendar apps and a [REST API](docs/api.md).
 
 **[Explore all features →](https://open-todo.app/features/)**
+
+## OpenTodo Family
+
+<a href="https://github.com/OpenTodoApp/OpenTodoFamily"><img src="https://raw.githubusercontent.com/OpenTodoApp/OpenTodoFamily/main/brand/icon-light.svg" width="64" align="left" alt=""></a>
+
+**[OpenTodo Family](https://github.com/OpenTodoApp/OpenTodoFamily)** is a simple app for the people you live with, on a workspace of your own OpenTodo server. Today shows what is yours and what anyone could take, the shopping list sorts itself by aisle, lists can be shared or kept private, and a tablet in the kitchen shows when a chore is done. Everything stays in OpenTodo, so a chore taken there is in that person's Today here.
+
+It is early work: [try the demo](https://demo-family.open-todo.app), where nothing leaves your browser, or [install it](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md).
+
+## Companion apps
+
+People who use OpenTodo every day build their own apps on its API. These are made and maintained by their authors; we read each one before listing it ([all community apps](https://open-todo.app/get/community/)).
+
+| App | What it is | Runs on |
+| --- | --- | --- |
+| [Dayline](https://open-todo.app/get/community/dayline/) | A native task app, by Olli0103 | iPhone, Mac, Apple Watch |
+| [DoFlow](https://open-todo.app/get/community/doflow/) | A calm to-do list in the style of Microsoft To Do, by Mercu7io | Android, Wear OS, Windows |
+| [Odot](https://open-todo.app/get/community/odot/) | An offline-first Android app, by driftywinds | Android |
+| [Buddy for OpenTodo](https://open-todo.app/get/community/buddy/) | A keyboard-first desktop companion, by GibaJr | macOS, Windows, Linux |
+| [otclip](https://open-todo.app/get/community/otclip/) | OpenTodo in your terminal, by Jesse Collins | Linux, macOS, Windows |
+
+Built something for OpenTodo? [Propose it](https://github.com/OpenTodoApp/OpenTodoWebsite/issues/new?title=Community%20project%3A%20&labels=community) or show it on [Discord](https://discord.gg/mmSsuCRduD). From the project itself: the [browser extension](docs/capture.md), the [Obsidian plugin](docs/obsidian.md), [Home Assistant](https://github.com/OpenTodoApp/opentodo-homeassistant), [n8n](https://github.com/OpenTodoApp/n8n-nodes-opentodo) and the [`ot` command line](docs/cli.md).
+
+## Themes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/theme-catalogue-dark.webp"><img src="docs/images/theme-catalogue-light.webp" width="480" align="right" alt="The Theme row in Settings with a Light and a Dark list of theme cards, each with a strip of its colours and its author"></picture>
+
+OpenTodo ships its own light and dark themes and fourteen from well-known editor palettes, such as Solarized, Gruvbox, Catppuccin, Nord and Dracula. Make your own in **Settings → Appearance** (pick a few colours and the app derives the rest, with a contrast check), or import a VS Code colour theme.
+
+The **[theme gallery](https://open-todo.app/themes/)** has themes made by the community: open one in your OpenTodo in one click. To add yours, open a pull request in [OpenTodoApp/themes](https://github.com/OpenTodoApp/themes). [Themes guide](docs/themes.md)
+
+<br clear="right">
 
 ## Install
 
@@ -116,7 +157,7 @@ The image is published for `linux/amd64` and `linux/arm64`. `:stable` is the lat
 
 ### Single binary
 
-Download `opentodo-<os>-<arch>` for Linux, macOS or Windows (amd64 or arm64) from the [latest release](https://github.com/OpenTodoApp/OpenTodo/releases/latest) and run it. It serves on port 8080 and keeps its data in `./data`.
+Download `opentodo-<os>-<arch>` for Linux, macOS or Windows (amd64 or arm64), or FreeBSD (amd64), from the [latest release](https://github.com/OpenTodoApp/OpenTodo/releases/latest) and run it. It serves on port 8080 and keeps its data in `./data`.
 
 ### From source
 
@@ -189,6 +230,12 @@ More in [architecture](docs/architecture.md), [the sync protocol](docs/sync.md) 
 
 The original roadmap is complete, and 1.x only grows: nothing you rely on is removed or renamed ([stability](docs/stability.md)). What is being built now and what comes next is in [ROADMAP.md](ROADMAP.md); what shipped is in the [changelog](CHANGELOG.md).
 
+## Join the community
+
+**Come and say hello on [Discord](https://discord.gg/mmSsuCRduD).** Ask for help, share how you plan your days, show what you built on OpenTodo and tell us what to make next.
+
+<a href="https://discord.gg/mmSsuCRduD"><img alt="Join the OpenTodo Discord" src="https://img.shields.io/badge/Join%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+
 ## Contributing
 
 Code: start with [your first contribution](docs/contributing/first-contribution.md) (clone to pull request in about 30 minutes) and the rules in [CONTRIBUTING.md](CONTRIBUTING.md). A change of behaviour starts as an [OpenSpec](docs/contributing/openspec.md) change; `make check` runs what CI runs. Security issues go to the address in [SECURITY.md](SECURITY.md).
@@ -206,12 +253,11 @@ Without code:
 OpenTodo is free and always will be, with no paid tier to fund it. If it helps you, you can help keep it going:
 
 <p>
-  <a href="https://github.com/sponsors/pixari"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/GitHub%20Sponsors-pixari-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
-  <a href="https://buymeacoffee.com/pixari"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-pixari-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
+  <a href="https://github.com/sponsors/pixari"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+  <a href="https://buymeacoffee.com/pixari"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
 </p>
 
-- **[GitHub Sponsors](https://github.com/sponsors/pixari):** monthly or one-time.
-- **[Buy Me a Coffee](https://buymeacoffee.com/pixari):** one-time, no GitHub account needed.
+- **[GitHub Sponsors](https://github.com/sponsors/pixari)** or **[Buy Me a Coffee](https://buymeacoffee.com/pixari)**: whichever you prefer. Buy Me a Coffee needs no GitHub account.
 - **Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo) passes a share to the project when you host through it, and [InstaPods](https://app.instapods.com/signup?r=opentodo) through the project's referral link.
 
 The [support page](https://open-todo.app/support/) says what it costs to run and where the money goes.

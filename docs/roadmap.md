@@ -396,6 +396,7 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 | `project-conversations` | : one calm conversation per shared project, where a message can become a task | Planned |
 | `all-workspaces` | All workspaces | In progress (14 of 16) |
 | `share-sub-projects` | Share sub-projects with their parent | In progress (9 of 11) |
+| `workspace-calendars` | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | Shipped |
 
 ## Desk
 
@@ -411,7 +412,7 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 | `android-upcoming-calendar-widgets` | The Android app has a Today widget that lists and ticks off today's tasks (android-widget-list, #1240), but nothing on the home screen shows what… | In progress (9 of 10) |
 | `choose-next-action` | Choose an open task as a project's next action | In progress (7 of 8) |
 | `design-workbench-hardening` | Harden the design workbench and its interface gates, the contributor's view of the shared UI | In progress (27 of 29) |
-| `goals` | People use OpenTodo for tasks, habits, projects, labels and time tracking, yet the longer-running target those serve ("run a half marathon by… | In progress (13 of 14) |
+| `goals` | People use OpenTodo for tasks, habits, projects, labels and time tracking, yet the longer-running target those serve ("run a half marathon by… | In progress (15 of 16) |
 | `helm-httproute` | GitHub issue #1959 | In progress (4 of 5) |
 | `icon-quick-actions` | Long-pressing the app icon offers one action on Android and on iPhone | In progress (7 of 9) |
 | `inbox-scheduled-held` | GitHub issue #2453 | In progress (7 of 9) |

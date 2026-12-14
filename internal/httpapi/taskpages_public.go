@@ -445,6 +445,15 @@ func (s *Server) applyPageTick(w http.ResponseWriter, r *http.Request, rp resolv
 		}
 		if ok {
 			ops = append(ops, deviceOps("task", recordID, record, ts, device)...)
+			// A recurring checklist starts again (recurring-checklists D1).
+			reopen, err := s.sync.SubtasksToReopen(ctx, p.UserID, taskID, task)
+			if err != nil {
+				s.internal(w, err)
+				return
+			}
+			for _, kid := range reopen {
+				ops = append(ops, deviceOps("task", kid, map[string]json.RawMessage{"completed_at": json.RawMessage("null")}, ts, device)...)
+			}
 		} else {
 			// Its open subtasks complete with it unless the owner keeps them (keep-open-subtasks D4).
 			kids, err := s.sync.CompletionCascade(ctx, p.UserID, taskID, body, task)

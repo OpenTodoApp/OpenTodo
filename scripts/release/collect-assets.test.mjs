@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const script = path.join(here, 'collect-assets.sh')
 const root = path.resolve(here, '../..')
 
-const platforms = ['linux-amd64', 'linux-arm64', 'darwin-amd64', 'darwin-arm64', 'windows-amd64', 'windows-arm64']
+const platforms = ['linux-amd64', 'linux-arm64', 'darwin-amd64', 'darwin-arm64', 'windows-amd64', 'windows-arm64', 'freebsd-amd64']
 const binaries = platforms.flatMap((p) => {
   const ext = p.startsWith('windows') ? '.exe' : ''
   return [`bin-${p}/opentodo-${p}${ext}`, `bin-${p}/ot-${p}${ext}`]

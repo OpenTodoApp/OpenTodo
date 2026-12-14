@@ -162,6 +162,8 @@ export interface SidebarHeaderProps {
   onSearch?: () => void
   searchLabel?: string
   searchShortcut?: string
+  /** Buttons between the left slot and search, in the expanded row only (the installed app's Back and Forward). */
+  nav?: ReactNode
 }
 
 /**
@@ -169,7 +171,7 @@ export interface SidebarHeaderProps {
  * search and commands and, at the row's end, Add task; in the icon rail the workspace's
  * picture, search and Add task stacked in the same order, so each keeps its place.
  */
-export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd, addLabel, addShortcut, addSlot = false, onSearch, searchLabel, searchShortcut }: SidebarHeaderProps) {
+export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd, addLabel, addShortcut, addSlot = false, onSearch, searchLabel, searchShortcut, nav }: SidebarHeaderProps) {
   const add = onAdd && addLabel ? onAdd : undefined
   const search = onSearch && searchLabel ? onSearch : undefined
   if (collapsed) {
@@ -186,6 +188,7 @@ export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd,
   return (
     <div data-sidebar-header className="mb-2 flex min-h-9 items-center gap-1 px-1 pointer-fine:mb-1 pointer-fine:min-h-8">
       <div className="me-1 flex min-w-0 flex-1 items-center gap-2">{left}</div>
+      {nav}
       {search && (
         <IconButton icon="search" label={searchLabel!} shortcut={searchShortcut} size="sm" onClick={search}
           aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />

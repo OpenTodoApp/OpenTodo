@@ -699,3 +699,57 @@ A relative reminder of an open repeating task with a calendar rule (a habit incl
 #### Scenario: Completed
 - **WHEN** the task is completed on Tuesday evening
 - **THEN** no repeat fires on Wednesday; the next occurrence's reminder follows the new due date as before
+
+### Requirement: Completed tasks withdraw their reminder notifications
+When a task is completed, on any device and by any member who can complete it, the server SHALL push a withdrawal carrying only the task id (and, for a completed occurrence of a repeating task, its series id) to the subscriptions that take reminders of every user who has a reminder on that task that is not deleted, not a location reminder, and was pushed in the last seven days; for a completed occurrence, of every user with such a reminder on its series, delivered or not. The web app's service worker SHALL close the reminder notifications it shows for that task or series and SHALL show nothing. Other notifications about the task SHALL stay. A subscription of a push service whose browser revokes subscriptions after pushes that show nothing (Safari's) SHALL NOT be sent a withdrawal. A skipped occurrence, a task created already completed, a reopening and a deletion SHALL send none.
+
+#### Scenario: Completed on the phone
+- **WHEN** a reminder for "Call the dentist" was pushed to a user's phone and laptop, and the user completes the task on the phone
+- **THEN** the laptop's browser closes the reminder's notification without showing another one
+
+#### Scenario: Completed by another member
+- **WHEN** Ana's reminder on a shared task was pushed to her devices and Ben completes the task
+- **THEN** Ana's reminder notification closes on her web devices
+
+#### Scenario: Reminder not yet pushed
+- **WHEN** a task whose reminder fires tomorrow is completed today
+- **THEN** no withdrawal is pushed
+
+#### Scenario: Repeating task
+- **WHEN** a daily task's reminder was pushed and the user completes today's occurrence on another device
+- **THEN** the notification of that reminder closes, although the reminder already waits for tomorrow
+
+#### Scenario: Safari
+- **WHEN** the user's Mac receives pushes through Safari and the task is completed elsewhere
+- **THEN** no withdrawal is sent to it and its notification stays until dismissed
+
+### Requirement: Repeating reminders
+A time reminder (relative, absolute or deadline) MAY repeat every 15 to 1,440 minutes. The interval SHALL be a field of the reminder, none unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. Once the reminder's firing time has passed it SHALL fire again at that time plus each whole interval, until its task is completed or deleted, the reminder is deleted, or its interval is removed. The repeat firings SHALL be derived on each device and on the server from the firing time and the interval and SHALL never be written; a delivery or a dismissal at or after a repeat firing SHALL answer that firing only. A snooze SHALL make the interval count from the snoozed time. Setting or changing the interval SHALL NOT move the firing time or clear its delivered or dismissed state. An absolute reminder of a repeating task and location reminders SHALL NOT repeat. When a reminder also repeats on missed occurrence days, the later of the two firings SHALL apply. Away periods, archived or trashed projects and graduated habits SHALL hold a repeat firing as they hold any firing. The reminder editor in the task panel SHALL offer the interval as one Repeat choice, and a repeating reminder SHALL show a repeat mark naming its interval.
+
+#### Scenario: Every hour until done
+- **WHEN** "Call the bank" has a reminder at 09:00 that repeats every hour, and the task is still open at 11:30
+- **THEN** the reminder has fired at 09:00, 10:00 and 11:00, and fires again at 12:00
+
+#### Scenario: Completed
+- **WHEN** the task is completed at 12:10 on any device
+- **THEN** no further firing is pushed, shown in the app or scheduled on a phone once the completion has synced
+
+#### Scenario: Dismissed once
+- **WHEN** the person dismisses the 11:00 firing
+- **THEN** the reminder does not fire again before 12:00, and fires at 12:00
+
+#### Scenario: Set offline
+- **WHEN** the device is offline and the person sets a reminder to repeat every 30 minutes
+- **THEN** it repeats on that device at once, keeps its firing time, and the interval reaches the server and every device on the next sync
+
+#### Scenario: Two devices disagree
+- **WHEN** device A sets the interval to every hour and device B, both offline, later sets it to every 2 hours, and both sync
+- **THEN** every device repeats the reminder every 2 hours
+
+#### Scenario: Invalid interval
+- **WHEN** a client submits a reminder whose interval is not a whole number from 15 to 1,440
+- **THEN** the write is rejected as an invalid operation and nothing changes
+
+#### Scenario: Absolute reminder on a repeating task
+- **WHEN** a daily task has an absolute reminder with an interval
+- **THEN** it fires once at its time and does not repeat

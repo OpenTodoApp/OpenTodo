@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { projectFinishedBy, runAutoArchive, unarchiveProject } from '../lib/archive'
+import { keepProject, projectFinishedBy, runAutoArchive, unarchiveProject } from '../lib/archive'
 import { archiveProject } from '../lib/ops'
 import type { Project } from '../lib/types'
 import { useShortcutScope } from './shortcuts'
@@ -58,6 +58,7 @@ export function ArchivePrompt() {
           <span className="user-text min-w-0 flex-1">{t.rich('Archive <strong>{name}</strong>? {kbd}', { name: project.name, kbd: <Kbd hint k="Enter" only />, strong: (chunks) => <strong>{chunks}</strong> })}</span>
           <Button variant="primary" size="sm" className="px-2 py-0.5 text-meta" onClick={() => { setOffered(null); act(archiveProject(project.id)) }}>{t('Archive')}</Button>
           <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" onClick={() => setOffered(null)}>{t('Not now')}</Button>
+          <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" onClick={() => { setOffered(null); void keepProject(project.id) }} data-archive-never>{t('Don’t ask again')}</Button>
         </div>
       )}
       {archived.length > 0 && (

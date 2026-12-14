@@ -252,7 +252,9 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		if err := e.planStandalone(true); err != nil {
 			return nil, err
 		}
-		e.plan(true)
+		if err := e.plan(true); err != nil {
+			return nil, err
+		}
 		e.rep.Cursor = e.startCursor
 		return e.rep, nil
 	}

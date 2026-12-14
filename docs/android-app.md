@@ -70,7 +70,7 @@ On first start the app asks for your server's address, the one you open in the b
 - **Not an OpenTodo server**: the address answers, but not like OpenTodo. Check for typos.
 - **Behind a login page**: the server sits behind a login wall (see [below](#behind-a-login-page-pangolin-authelia-and-others)). Tap **Sign in here**, sign in to the wall, and the app connects by itself.
 - **Certificate not trusted**: the phone doesn't trust the server's certificate. If your server uses its own certificate authority, install it in Android's security settings; the app trusts certificates you installed there.
-- **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS), which the app can't offer yet. Use OpenTodo in your browser instead.
+- **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS). Android's certificate picker opens; choose your certificate and the app connects (see [below](#client-certificates-mutual-tls)).
 - **Address refused**: the app needs `https://`. Plain `http://` works only for addresses on your own network (such as `192.168.1.4:8080` or `nas.local`), after a warning.
 
 An address on your own network also shows **This address only works on your home network**, with a link to [reaching OpenTodo from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
@@ -78,6 +78,12 @@ An address on your own network also shows **This address only works on your home
 Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off, the phone in flight mode, or away from home when the server only answers on your home network (the app waits three seconds for it). That includes a server at a plain http address on your own network.
 
 To use another server, long-press the app icon and choose **Change server**. This removes the current server's data from the phone (the offline copy, scheduled reminders, widget data and fingerprint unlock); changes not yet synced are lost.
+
+## Client certificates (mutual TLS)
+
+When your server, or a proxy in front of it, requires a client certificate, install the certificate on the phone first: in Android's settings, **Security**, then **Encryption and credentials**, **Install a certificate**, **VPN and app user certificate** (the names vary a little between phones), and pick the `.p12` file with its password. The first time the server asks, the app opens Android's picker; choose the certificate there. The app remembers the choice for that server and uses it for the pages, the offline copy, downloads and the background runs of the widgets and reminders. It keeps only the certificate's name: the key stays in Android's store.
+
+If you cancel the picker, the app says the server asks for a client certificate; **Try again** opens the picker again. A certificate the server refuses is forgotten, and the first-run screen offers **Choose certificate**. To use another certificate, long-press the app icon, choose **Change server**, then **Forget certificate**: the next request asks again. **Change server** itself forgets the certificate too.
 
 ## Behind a login page (Pangolin, Authelia and others)
 
@@ -148,7 +154,7 @@ The UnifiedPush app and its server see an encrypted message, its size and its ti
 
 ## Saving files
 
-Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
+Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. An attached image or PDF opens in the phone's viewer instead, such as Photos or a PDF viewer, without a copy in Downloads; to keep it, tap the download button next to the attachment. The viewer reads a temporary copy, which the app deletes when you come back to it. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
 
 ## Opening the app
 
@@ -203,7 +209,7 @@ Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Ca
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows the number of tasks and when the list was last updated.
 
-**Upcoming** lists what comes after today, as [Upcoming](today-and-upcoming.md) does, under a heading for each day (**Tomorrow**, then the weekday and date), each task with its time and project. Tap a task to open it, the circle to complete it (as in Today: a repeating task shows again under its next date), **+** for quick add, and the header to open Upcoming.
+**Upcoming** lists what comes after today, as [Upcoming](today-and-upcoming.md) does, under a heading for each day (**Tomorrow**, then the weekday and date), each task with its time and project. It follows the options you chose for Upcoming in the app: with **Start with Today** it begins with today's tasks under **Today**, each day keeps the order chosen in **Display options**, and with **Show repeating occurrences** on this phone the next dates of repeating tasks follow each day's tasks, without a circle. Tap a task to open it, the circle to complete it (as in Today: a repeating task shows again under its next date), **+** for quick add, and the header to open Upcoming.
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace, in the order you chose for it, with the same circles; tap the header to open the Inbox.
 
@@ -243,6 +249,10 @@ Dictate in quick add with your server's speech service (**Settings → Capture �
 ## Fingerprint unlock
 
 With [end-to-end encryption](e2ee.md#unlock-with-a-fingerprint), the unlock screen offers **Unlock with fingerprint or face next time**.
+
+## App lock
+
+To keep someone holding your unlocked phone out of your tasks, turn on **Settings → Account → Security → App lock**. The app then asks for your fingerprint or face, or the phone's PIN, pattern or password, when it opens and when you come back to it after a minute or more. Android asks once when you turn it on. With the lock on, Android 13 and later show no picture of the app among recent apps. It is a setting of this phone only, and it needs a screen lock on the phone. It doesn't encrypt anything: reminders, widgets and notifications keep showing as before. It is separate from [fingerprint unlock](#fingerprint-unlock), which unlocks an encrypted account.
 
 ## Privacy
 

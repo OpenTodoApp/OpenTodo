@@ -95,6 +95,23 @@ describe('the widgets\' Today list', () => {
     task('done', { due: { date: today }, completed_at: NOW }),
   ]
 
+  // From @sibbl's #2913 (#2910): a target habit's series date is never a missed day.
+  it.each(['week', 'month'] as const)('keeps a %s target habit out of the overdue rows', (period) => {
+    const due = { date: '2026-12-06', time: '09:00' }
+    const rows = [
+      task('run', { habit: true, recurrence: 'every day', habit_period: period, habit_target: 1, due }),
+      task('scheduled', { habit: true, recurrence: 'every day', due }),
+      task('ordinary', { due }),
+    ]
+    const now = Date.UTC(2026, 11, 13, 12)
+    const w = shellWidget(rows, '2026-12-13', now, false)
+    const run = w.tasks.find((r) => r.id === 'run')
+    expect(run).toMatchObject({ overdue: false, due: due.date, time: '09:00' })
+    expect(run).not.toHaveProperty('date')
+    expect(w.overdue).toBe(2)
+    expect(shellWidget(rows, '2026-12-13', now, true)).toMatchObject({ count: 3, overdue: 2, tasks: [] })
+  })
+
   it('lists today and overdue open tasks with title, time and priority', () => {
     const w = shellWidget(tasks, today, NOW, false)
     expect(w.count).toBe(2)
@@ -200,6 +217,56 @@ describe('the Upcoming widget (android-upcoming-calendar-widgets D1)', () => {
 
   it('a locked encrypted account publishes the count only', () => {
     expect(shellUpcoming(tasks, today, true, 'me')).toEqual({ count: 3, tasks: [] })
+  })
+})
+
+describe('the Upcoming widget follows Upcoming\'s options (upcoming-widget-options)', () => {
+  const today = '2026-10-22'
+  const tasks = [
+    task('fri', { due: { date: '2026-10-23' }, priority: 3 }),
+    task('fri1', { due: { date: '2026-10-23' }, priority: 1 }),
+    task('today', { due: { date: today, time: '10:00' } }),
+    task('late', { due: { date: '2026-10-20' } }),
+    task('theirs', { due: { date: '2026-10-24' }, assignee_id: 'ana' }),
+  ]
+
+  it('Start with Today leads with Today\'s tasks under today, Earlier first, all of them counted', () => {
+    const u = shellUpcoming(tasks, today, false, 'me', [], undefined, { withToday: true })
+    expect(u.count).toBe(4)
+    expect(u.tasks.map((r) => [r.id, r.date])).toEqual([['late', today], ['today', today], ['fri1', '2026-10-23'], ['fri', '2026-10-23']])
+    // A time belongs to the day it is due on; an overdue task keeps its own due for the tick.
+    expect(u.tasks[0]).toMatchObject({ due: '2026-10-20' })
+    expect(u.tasks[0].time).toBeUndefined()
+    expect(u.tasks[1]).toMatchObject({ time: '10:00', due: today })
+  })
+
+  it('lists tasks assigned to others while the account shows them', () => {
+    expect(shellUpcoming(tasks, today, false, 'me').tasks.map((r) => r.id)).not.toContain('theirs')
+    expect(shellUpcoming(tasks, today, false, 'me', [], undefined, { othersShown: true }).tasks.map((r) => r.id)).toContain('theirs')
+  })
+
+  it('orders each day as Upcoming\'s Display options choose', () => {
+    const display = { rowLayout: 'line' as const, groupBy: 'none' as const, sortBy: 'title' as const, sortDir: 'asc' as const }
+    expect(shellUpcoming(tasks, today, false, 'me', [], undefined, { display }).tasks.map((r) => r.id)).toEqual(['fri', 'fri1'])
+    // Manual order is the day order Today and Upcoming share.
+    const manual = { ...display, sortBy: 'position' as const, sortDir: 'asc' as const }
+    expect(shellUpcoming(tasks, today, false, 'me', [], undefined, { display: manual, manualOrder: new Map([['fri', 0], ['fri1', 1]]) }).tasks.map((r) => r.id)).toEqual(['fri', 'fri1'])
+  })
+
+  it('Show repeating occurrences adds each day\'s projected dates after its tasks, read-only and outside the count', () => {
+    const series = task('water', { title: 'Water', recurrence: 'every 2 days', due: { date: '2026-10-23' }, project_id: 'p1' } as Partial<Task>)
+    const projections = [
+      { id: 'proj:water:2026-10-25', seriesId: 'water', date: '2026-10-25', occurrence: '2026-10-25', title: 'Water', estimate_minutes: null, priority: 4, position: 0, project_id: 'p1' },
+      { id: 'proj:water:2026-10-23', seriesId: 'water', date: '2026-10-23', occurrence: '2026-10-23', title: 'Water', estimate_minutes: null, priority: 4, position: 0, project_id: 'p1' },
+    ]
+    const u = shellUpcoming([...tasks, series], today, false, 'me', [{ id: 'p1', name: 'Home' }], undefined, { projections })
+    expect(u.count).toBe(3)
+    expect(u.tasks.map((r) => [r.id, r.date, r.projected ?? false])).toEqual([
+      ['fri1', '2026-10-23', false], ['fri', '2026-10-23', false], ['water', '2026-10-23', false], ['water', '2026-10-23', true], ['water', '2026-10-25', true],
+    ])
+    // Its own date as `due`: a shell that does not know `projected` completes nothing with a tick.
+    expect(u.tasks[4]).toEqual({ id: 'water', title: 'Water', date: '2026-10-25', due: '2026-10-25', project: 'Home', priority: 4, projected: true })
+    expect(shellUpcoming([...tasks, series], today, true, 'me', [], undefined, { projections })).toEqual({ count: 3, tasks: [] })
   })
 })
 

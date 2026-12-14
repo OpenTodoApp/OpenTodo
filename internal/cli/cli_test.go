@@ -78,6 +78,13 @@ func writesIn(log []string) []string {
 
 func newHarness(t *testing.T) *harness {
 	t.Helper()
+	return newHarnessAt(t, nil)
+}
+
+// newHarnessAt is newHarness with the server's background clock (calendar
+// sync, digests) set to now, for tests whose data sits on fixedNow's days.
+func newHarnessAt(t *testing.T, now func() time.Time) *harness {
+	t.Helper()
 	db, err := storetest.OpenDir(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -85,7 +92,7 @@ func newHarness(t *testing.T) *harness {
 	t.Cleanup(func() { db.Close() })
 	cfg := config.Config{SessionTTL: time.Hour, DataDir: t.TempDir()}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	set, err := services.Build(context.Background(), cfg, db, nil, services.Options{Version: "test", Log: log})
+	set, err := services.Build(context.Background(), cfg, db, nil, services.Options{Version: "test", Log: log, Now: now})
 	if err != nil {
 		t.Fatal(err)
 	}

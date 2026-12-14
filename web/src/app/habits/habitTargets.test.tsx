@@ -62,9 +62,10 @@ describe('the New habit form (3.1)', () => {
     await type(document.querySelector<HTMLInputElement>('[data-habit-title]')!, 'Water')
     await type(document.querySelector<HTMLInputElement>('[data-habit-goal]')!, '8')
     await type(document.querySelector<HTMLInputElement>('[data-habit-unit]')!, 'glasses')
+    await click(document.querySelector<HTMLInputElement>('[data-habit-ask]')!)
     await click(document.querySelector('[data-habit-save]')!)
     await waitFor(async () => (await db.tasks.filter((x) => x.title === 'Water').count()) === 1, 'Water')
-    expect(await db.tasks.filter((x) => x.title === 'Water').first()).toMatchObject({ recurrence: 'every day', habit_amount: 8, habit_unit: 'glasses', habit_step: 1, habit_target: 0 })
+    expect(await db.tasks.filter((x) => x.title === 'Water').first()).toMatchObject({ recurrence: 'every day', habit_amount: 8, habit_unit: 'glasses', habit_step: 1, habit_ask: true, habit_target: 0 })
     await r2.unmount()
   })
 })
@@ -95,6 +96,23 @@ describe('amounts (3.2)', () => {
     expect((await stats(id))!.amount).toBe(5)
     const own = (await db.habitTallies.toArray()).find((x) => x.id !== 'other')!
     expect(own.count).toBe(2)
+  })
+
+  it('a habit that asks how much: the check button opens the field with the step, and adds what is typed (habit-ask-amount)', async () => {
+    const id = await habit('Meditate', { habit_amount: 5, habit_unit: 'minutes', habit_step: 5, habit_ask: true })
+    const r = await render(<HabitsScreen />)
+    await waitFor(() => !!document.querySelector(`[data-check-in="${id}"]`), 'the row')
+    expect(document.querySelector(`[data-check-in="${id}"]`)?.getAttribute('aria-label')).toBe('Add an amount to Meditate')
+    await click(document.querySelector(`[data-check-in="${id}"]`)!)
+    await waitFor(() => !!document.querySelector('[data-habit-set-amount]'), 'the amount field')
+    const field = document.querySelector<HTMLInputElement>('[data-habit-set-amount]')!
+    expect(field.value).toBe('5')
+    expect(await db.habitTallies.count()).toBe(0)
+    await type(field, '20')
+    await click(document.querySelector('[data-habit-amount-save]')!)
+    await waitFor(async () => (await stats(id))?.amount === 20, 'twenty minutes')
+    await waitFor(() => !document.querySelector('[data-habit-set-amount]'), 'the field closed')
+    await r.unmount()
   })
 })
 

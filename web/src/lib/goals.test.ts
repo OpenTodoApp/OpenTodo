@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setDateTime } from './dates'
 import { evaluateGoal, periodWindow, scoreMetricForGoal, scoreTasksForGoal } from './goals'
 import { planSubGoalDateClamps } from './goalActions'
 import { goalsEnabled } from './goalPrefs'
@@ -6,7 +7,7 @@ import type { Goal, GoalLink, GoalMetricEntry, Project, Task } from './types'
 
 const mkGoal = (over: Partial<Goal> = {}): Goal => ({
   id: 'g1', title: 'Half marathon', start_date: '2026-01-01', target_date: '2026-06-30',
-  parent_id: null, counts_towards_parent: false, pinned_to_today: false,
+  parent_id: null, counts_towards_parent: false, weight: 1, pinned_to_today: false,
   color: '', icon: null, metric_kind: '', metric_start: null, metric_target: null,
   metric_unit: '', metric_direction: '', metric_window_weeks: 0,
   done_at: 0, position: 0, created_at: 1, deleted_at: null, _clock: {}, ...over,
@@ -77,6 +78,30 @@ describe('goals scoring & actions', () => {
 
     const clamps = planSubGoalDateClamps('p', '2026-02-01', '2026-05-01', [parent, child])
     expect(clamps).toEqual([{ entity: 'goal', entityId: 'c', patch: { start_date: '2026-02-01', target_date: '2026-05-01' } }])
+  })
+
+  it('weighs a sub-goal by its own weight', () => {
+    const parent = mkGoal({ id: 'p' })
+    const done = mkGoal({ id: 'a', parent_id: 'p', counts_towards_parent: true, done_at: 100, weight: 3 })
+    const open = mkGoal({ id: 'b', parent_id: 'p', counts_towards_parent: true })
+    const ev = evaluateGoal(parent, { goals: [parent, done, open], links: [], entries: [], tasks: [], projects: [], labels: [] }, 'whole', '2026-04-01')
+    expect(ev.progress).toBeCloseTo(3 / 4)
+  })
+
+  afterEach(() => { setDateTime({ date_format: 'system', time_format: 'system', week_start: 'system' }) })
+
+  it('periodWindow starts the week on the week start setting', () => {
+    const g = mkGoal({ start_date: '2026-01-01', target_date: '2026-12-31' })
+    setDateTime({ date_format: 'system', time_format: 'system', week_start: 'sun' })
+    expect(periodWindow(g, 'week', '2026-03-18')).toEqual({ start: '2026-03-15', end: '2026-03-21' })
+    setDateTime({ date_format: 'system', time_format: 'system', week_start: 'mon' })
+    expect(periodWindow(g, 'week', '2026-03-18')).toEqual({ start: '2026-03-16', end: '2026-03-22' })
+  })
+
+  it('periodWindow gives an ongoing goal the whole calendar period', () => {
+    const g = mkGoal({ start_date: '2026-01-01', target_date: null })
+    expect(periodWindow(g, 'month', '2026-03-15')).toEqual({ start: '2026-03-01', end: '2026-03-31' })
+    expect(periodWindow(g, 'quarter', '2026-03-15')).toEqual({ start: '2026-01-01', end: '2026-03-31' })
   })
 
   it('periodWindow clamps month window inside goal dates', () => {

@@ -49,8 +49,12 @@ While calendar sync is on, a signed-in user SHALL move, resize, rename and delet
 - **THEN** the response is a 403 `insufficient_scope` error
 
 #### Scenario: Token limited to workspaces
-- **WHEN** a full token limited to chosen workspaces calls the events route, a PATCH or a DELETE of an event
+- **WHEN** a full token limited to chosen workspaces calls a PATCH or a DELETE of an event
 - **THEN** the response is a 403 `token_restricted` error and the calendar is not contacted
+
+#### Scenario: A limited token reads no connected calendar
+- **WHEN** that token calls the events route
+- **THEN** the response holds no event and no entry of a connected calendar
 
 #### Scenario: Redirected write
 - **WHEN** the calendar server answers a PUT, PATCH or DELETE of an event with a 301, 302, 307 or 308

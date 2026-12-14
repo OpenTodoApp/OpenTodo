@@ -45,7 +45,7 @@ Being built now, or next. At most five.
 1. **The phone, native and up to date in the stores.** The screens people use every day (the tab bar, Today, the lists and quick add) drawn natively on Android and iPhone, on one shared engine ([native surfaces](openspec/changes/native-surfaces/)). Google Play in production with the latest release, the iPhone app in the App Store, and the Android app on F-Droid.
 2. **Calm and simple by default.** A [quiet mode](openspec/changes/quiet-mode/): one switch that takes counts, badges, glance cards and full colours off every screen. And a small core when you start, with the rest one switch away ([#2746](https://github.com/OpenTodoApp/OpenTodo/issues/2746)).
 3. **Trust you can check.** The [Markdown archive](openspec/changes/markdown-archive/): your projects, notes, habits and what you completed, as plain files that update themselves next to your backups. And a second administrator for the project.
-4. **One shared space for a household.** A workspace shared as a whole: every project, one Inbox, shared labels and a shared calendar, instead of sharing project by project ([#2101](https://github.com/OpenTodoApp/OpenTodo/issues/2101)).
+4. **One shared space for a household.** A workspace shared as a whole: every project, one Inbox and shared labels, instead of sharing project by project, next to the shared calendars that are already in ([#2101](https://github.com/OpenTodoApp/OpenTodo/issues/2101)).
 5. **The desk, finished.** Request forms and desks for teams that take requests from people without an account, off until the server owner turns them on ([desk forms](openspec/changes/desk-forms/)).
 
 ## Medium range

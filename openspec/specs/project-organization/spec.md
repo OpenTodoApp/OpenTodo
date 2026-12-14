@@ -120,7 +120,7 @@ Deleting a project SHALL soft-delete it. Its tasks SHALL keep their project refe
 - **THEN** the project and its three open tasks are visible again exactly as before deletion
 
 ### Requirement: Open task counts
-The sidebar SHALL show the number of Inbox tasks (OpenSpec `project-organization`, "Inbox is the default container") and of open tasks for Today at all times, and for each project while its row is hovered or focused; on a coarse pointer, where there is no hover, a project's count SHALL be visible at all times. A project row's accessible name SHALL always carry its count ("Website launch, 5 open tasks"), so the number is read whether or not it is visible, and revealing it SHALL not change the row's height or move its label. For a collapsed project the count SHALL include the open tasks of all its non-archived, non-deleted descendants; for an expanded project it SHALL count only the project's own tasks. Counts SHALL be computed from local data so they are correct offline, and SHALL follow changes from other devices after sync; nothing is written for them.
+The sidebar SHALL show the number of Inbox tasks (OpenSpec `project-organization`, "Inbox is the default container") and of open tasks for Today at all times, and for each project while its row is hovered or focused; on a coarse pointer, where there is no hover, a project's count SHALL be visible at all times. A project row's accessible name SHALL always carry its count ("Website launch, 5 open tasks"), so the number is read whether or not it is visible, and revealing it SHALL not change the row's height or move its label. For a collapsed project the count SHALL include the open tasks of all its non-archived, non-deleted descendants; for an expanded project it SHALL count only the project's own tasks. A count SHALL count the rows at the top of its list: the Inbox and a project list each subtask under its task, so there a task with its open subtasks SHALL count once, and a subtask SHALL count only when its parent is not in the same list (its parent is done, in another project or, for the Inbox, placed); Today, Assigned to me, labels and saved views list every task on its own row, so every task SHALL count there. The Inbox's header, the phone tab bar and the counts the native apps' tab bars show SHALL use the same Inbox number, and a project list's group counts (Tasks, sections, Later) and its Sub-projects rows SHALL count top-level tasks too. Counts SHALL be computed from local data so they are correct offline, and SHALL follow changes from other devices after sync; nothing is written for them.
 
 #### Scenario: Counts update live
 - **WHEN** a task in a project is completed
@@ -141,6 +141,18 @@ The sidebar SHALL show the number of Inbox tasks (OpenSpec `project-organization
 #### Scenario: Inbox count follows scheduling
 - **WHEN** the Inbox count reads 5 and the user schedules one of its tasks for tomorrow
 - **THEN** the count reads 4 at once, offline too, and the tab bar on a phone shows the same number
+
+#### Scenario: A task with nested subtasks
+- **WHEN** the Inbox holds one task with two subtasks, which have three and one subtasks of their own, all open
+- **THEN** the Inbox's sidebar count, its header and the phone tab bar read 1
+
+#### Scenario: Completing the parent
+- **WHEN** the user completes that task and leaves its two subtasks open
+- **THEN** the Inbox count reads 2, offline too, as the two subtasks are now the Inbox's top rows
+
+#### Scenario: Today lists every task
+- **WHEN** a task and its two subtasks are all due today
+- **THEN** Today's count reads 3, as Today lists each of them on its own row
 
 ### Requirement: Project tree in the sidebar
 The sidebar SHALL render non-archived projects as a tree ordered by position within each level, indenting each level 16 px beneath its parent, inside the sidebar's single scroller. Project rows SHALL be separated by at least 2 px; the open children of a project SHALL be joined to it by a thin vertical guide line in the border colour, running from below the parent's icon down the side of its last visible descendant, and an expanded top-level project's subtree SHALL be followed by 6 px of space before the next top-level project. The guide line is decoration: it is not read by assistive technology, which keeps the tree's levels. Each project SHALL show its icon in its colour, or a coloured dot when it has no icon. The tree SHALL be rendered from local data and SHALL reflect remote moves after sync without a reload.
@@ -228,7 +240,7 @@ The system SHALL never present a project as its own ancestor. The client SHALL r
 ### Requirement: Sub-projects inside a project view
 A project's view SHALL show a collapsible "Sub-projects" group at the top of its list, using the shared group header, naming each direct non-archived sub-project with its rolled-up open count, each opening that sub-project; the group SHALL be hidden when the project has no sub-projects. A sub-project row SHALL keep the columns of a task row: its project mark in the column of a task's checkbox and its name where a top-level task's title starts, so the project's own top-level tasks line up with the sub-projects and only subtasks are indented. The project's own open tasks follow the group. In the list layout without sections or a grouping, they SHALL follow under a "Tasks" group header with their open count, which folds per project on this device like the Sub-projects group, so they do not read as part of the Sub-projects group; where sections or a grouping are on, the first section or group header follows the group and no "Tasks" header is added. A project without sub-projects SHALL show no "Tasks" header. The board layout SHALL show no Sub-projects group, since its columns are the project's sections; the timeline layout SHALL show the group above its bars. Quick add in a project view SHALL add to that project only, not to its sub-projects. The group and the header SHALL be derived from local data, so they are correct offline and follow projects and tasks created, moved or archived on other devices after sync.
 
-In the list layout, a sub-project row with open tasks or sub-projects SHALL offer an arrow in its fold slot that opens the sub-project in place, while clicking its name still opens the sub-project. An open sub-project SHALL show its own open tasks, with their subtasks, in its section order without section headers (in the view's sort when one is chosen), then its own sub-projects as the same rows one step further in, so the rows add up to its count. Open or folded SHALL be a per-device preference, folded by default, never synced. Its tasks SHALL be rows of the list: the cursor keys, completion, Enter, the actions menu and inline editing SHALL work on them with Undo, and completing or editing one SHALL follow the person's role in the task's own project, so a viewer of that project sees read-only rows. A task SHALL be reordered only among the tasks of its own project; dropping a task on a sub-project row SHALL move it to that sub-project, and dropping it on the "Tasks" header or on one of the parent's section headers SHALL move it to the parent (at that section), each with Undo; the "Tasks" header SHALL stay while a sub-project is open, also when the parent has no open tasks. Ticked tasks of several projects SHALL not be placed among rows, and the app SHALL say why, and neither when the person may not edit tasks there. The view's sort, query filter and duration filter SHALL apply inside each open sub-project. With a grouping or the columns layout on, and in the timeline layout, no arrow SHALL be offered. Opened tasks SHALL be derived from local data, so they work offline and follow writes from other devices after sync.
+In the list layout, a sub-project row with open tasks or sub-projects SHALL offer an arrow in its fold slot that opens the sub-project in place, while clicking its name still opens the sub-project. An open sub-project SHALL show its own open tasks, with their subtasks, in its section order without section headers (in the view's sort when one is chosen), then its own sub-projects as the same rows one step further in, so its top-level rows add up to its count. Open or folded SHALL be a per-device preference, folded by default, never synced. Its tasks SHALL be rows of the list: the cursor keys, completion, Enter, the actions menu and inline editing SHALL work on them with Undo, and completing or editing one SHALL follow the person's role in the task's own project, so a viewer of that project sees read-only rows. A task SHALL be reordered only among the tasks of its own project; dropping a task on a sub-project row SHALL move it to that sub-project, and dropping it on the "Tasks" header or on one of the parent's section headers SHALL move it to the parent (at that section), each with Undo; the "Tasks" header SHALL stay while a sub-project is open, also when the parent has no open tasks. Ticked tasks of several projects SHALL not be placed among rows, and the app SHALL say why, and neither when the person may not edit tasks there. The view's sort, query filter and duration filter SHALL apply inside each open sub-project. With a grouping or the columns layout on, and in the timeline layout, no arrow SHALL be offered. Opened tasks SHALL be derived from local data, so they work offline and follow writes from other devices after sync.
 
 #### Scenario: Sub-project list
 - **WHEN** the user opens "Home", which has sub-projects "Garden" (3 open tasks, with a sub-project holding 1) and "Kitchen" (0)
@@ -718,3 +730,32 @@ Through the API:
 #### Scenario: Through the agent tools
 - **WHEN** an assistant calls `update_project` with `no_next_action: true` for "Family"
 - **THEN** the field is written as one operation and `list_projects` returns `no_next_action: true` for it
+
+### Requirement: Move several projects to the Trash
+While projects are ticked on the Projects page's Active tab or its Archived tab, and every ticked project is the user's own and not shared, the selection bar SHALL offer **Move to Trash**. It SHALL ask first, naming how many projects were ticked and how many open tasks go with them, and SHALL then move the ticked projects and their sub-projects, archived or not, to the Trash in one batch with one Undo toast. A shared sub-project SHALL stay, with everything under it, and SHALL move up to its nearest ancestor that stays; every project that goes keeps its tasks, as deleting one project does, and stays in the Trash for 30 days. While a shared project is ticked, the bar SHALL NOT offer Move to Trash. The batch SHALL apply locally at once, work offline and converge per field.
+
+#### Scenario: Clear the archive after an import
+- **WHEN** the user opens the Archived tab, chooses **Select all** in the page's menu and **Move to Trash** in the bar, and confirms "Move 200 projects to the Trash?"
+- **THEN** the archived projects and their sub-projects are in the Trash, the Archived tab is empty, and the toast's Undo brings them all back
+
+#### Scenario: A shared project in the selection
+- **WHEN** the user ticks "Home" and a shared project "Team"
+- **THEN** the bar offers Archive but not Move to Trash
+
+### Requirement: Select several archived projects
+The Archived tab SHALL tick projects as the Active tab does (Ctrl or ⌘+click, Shift+click, Space or x, Ctrl+A, Escape, and **Select projects** in the page's menu), only projects the user may restore being tickable. Its selection bar SHALL show the count, **Restore**, Move to Trash (see "Move several projects to the Trash") and Clear. Restore SHALL bring every ticked project back in one batch with one Undo toast, each one alone as restoring one does, and each SHALL join this device's list that automatic archiving skips. On both tabs, **Select all** in the page's menu SHALL show the boxes and tick every listed project the user may tick. Each tab keeps its own selection, cleared when the tab changes; the selection is device state, never synced.
+
+#### Scenario: Restore three at once
+- **WHEN** the user Ctrl+clicks three archived projects and chooses Restore in the bar
+- **THEN** the three are back in the sidebar in one batch, and Undo archives them again
+
+### Requirement: Reorder projects over the API
+`PATCH /api/v1/projects/{id}` SHALL accept `position`, a number, like the project's other fields, written through the operation log so devices converge on it by last-writer-wins and show the new order after their next sync. Projects SHALL be ordered by position among the projects with the same parent; a client moves a project by writing the midpoint between its new neighbours' positions, as the app does. A value that is not a number SHALL be refused with 400 and nothing written. Who may write it is as for the project's other fields (an admin or the owner of a shared project).
+
+#### Scenario: A client reorders a project
+- **WHEN** a client PATCHes `{"position": 1500.5}` on a project with a bearer token
+- **THEN** the response is 200 with the project carrying that position, and the sidebar on every device shows it in its new place after sync
+
+#### Scenario: Not a number
+- **WHEN** the body sets `position` to `"first"`
+- **THEN** the response is 400 and the project is unchanged

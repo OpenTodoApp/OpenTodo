@@ -27,9 +27,8 @@ import { EstimateField } from '../EstimateField'
 import { LabelChip, LabelPicker } from '../LabelPicker'
 import { originText, originTip } from '../OriginChip'
 import { ProjectMark } from '../ProjectMark'
-import { LocationEditor, useShownLocation } from '../locations/LocationEditor'
 import { LocationPreview } from '../locations/LocationPreview'
-import { setTaskLocation, locationLabel } from '../../lib/locations'
+import { setTaskLocation, locationLabel, useShownLocation } from '../../lib/locations'
 import { requestAttach } from './attachRequest'
 import { FacetEditor } from './FacetEditor'
 import { FacetLine } from './FacetLine'
@@ -82,6 +81,10 @@ export const OPTIONAL = new Set<string>(['deadline', 'when', 'evening', 'reminde
 const SEGMENT_OF: Record<string, WhenSegmentId> = { due: 'due', evening: 'due', repeat: 'repeat', deadline: 'deadline', when: 'start', sector: 'sector', reminders: 'reminders' }
 /** The When popover, loaded on first use: the When editor stays out of the first load (when-picker). */
 const WhenEditor = lazy(() => import('./WhenEditor'))
+/** The Location editor, loaded on first use (task-locations). */
+const LocationEditor = lazy(() => import('../locations/LocationEditor').then((m) => ({ default: m.LocationEditor })))
+/** The Completed editor, loaded on first use (completed-at-edit). */
+const CompletedAtField = lazy(() => import('./CompletedAtField').then((m) => ({ default: m.CompletedAtField })))
 
 /** The facet parts of a task in the list row's words; `revealed` adds empty parts for unset properties. */
 export function useFacetParts(props: PropertiesProps, m: PropertiesModel, revealed: Set<string>) {
@@ -245,7 +248,7 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
         </div>
       ), task.parent_id ? () => void m.changeParent(null) : undefined)
     case 'location':
-      return frame('map-pin', t('Location'), <LocationEditor task={task} onClose={onClose} />,
+      return frame('map-pin', t('Location'), <Suspense fallback={null}><LocationEditor task={task} onClose={onClose} /></Suspense>,
         task.location != null ? () => act(setTaskLocation(task.id, null)) : undefined, { width: 'sm:w-[26rem]' })
     case 'priority':
       return frame('flag', t('Priority'), (
@@ -259,6 +262,8 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
       ))
     case 'estimate':
       return frame('clock', t('Estimate'), <EstimateField task={task} />, task.estimate_minutes !== null ? () => act(estimateUndoable(task.id, null)) : undefined)
+    case 'completed':
+      return frame('check', t('Completed'), <Suspense fallback={null}><CompletedAtField task={task} onDone={onClose} /></Suspense>)
     case 'request':
       return frame('inbox', t('Request status'), <RequestStatusChoice task={task} onChosen={onClose} />)
     case 'energy':

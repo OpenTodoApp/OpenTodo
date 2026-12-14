@@ -108,7 +108,7 @@ func Open(ctx context.Context, cfg config.Config, o Options) (t *Tenant, err err
 	tn := &Tenant{DB: db, log: log, hosted: o.Hosted, unlock: unlock}
 	defer func() {
 		if err != nil {
-			tn.Close()
+			_ = tn.Close() // the open error is the one to report
 		}
 	}()
 	if tn.Reader, err = store.OpenReader(cfg.DataDir); err != nil {

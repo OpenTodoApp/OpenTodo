@@ -110,6 +110,20 @@ export interface OpenTodoShell {
    * after it, `on`, `off` or `denied` (turned on, but Android shows no notification).
    */
   quickAddNotification?(json: string): Promise<string> | string
+  /**
+   * android-app-lock D1: `on` turns this phone's app lock on (the shell asks for a
+   * fingerprint or the screen lock first), `off` turns it off, nothing reads it.
+   * Answers the state after it, `on` or `off`.
+   */
+  appLock?(state?: 'on' | 'off'): Promise<string> | string
+}
+
+/** The app lock on this phone (`app-lock`); null outside a shell that lists it. */
+export async function appLock(state?: 'on' | 'off'): Promise<'on' | 'off' | null> {
+  const s = shell()
+  if (!s || !has('app-lock') || !s.appLock) return null
+  const out = await (state ? s.appLock(state) : s.appLock())
+  return out === 'on' ? 'on' : 'off'
 }
 
 /** Calls `quickAddNotification` in a shell that lists it; null elsewhere. */

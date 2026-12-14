@@ -12,6 +12,7 @@ export interface GoalInput {
   target_date: string | null
   parent_id?: string | null
   counts_towards_parent?: boolean
+  weight?: number
   pinned_to_today?: boolean
   color?: string
   icon?: string | null
@@ -60,6 +61,7 @@ export async function createGoal(input: GoalInput, now = Date.now()): Promise<st
       target_date: input.target_date,
       parent_id: input.parent_id ?? null,
       counts_towards_parent: input.counts_towards_parent ?? false,
+      weight: input.weight ?? 1,
       pinned_to_today: input.pinned_to_today ?? false,
       color: input.color ?? '',
       icon: input.icon ?? null,
@@ -113,4 +115,13 @@ export async function logGoalMetric(goalId: string, date: string, value: number,
     patch: { goal_id: goalId, date, value, note, created_at: now, deleted_at: null },
   }])
   return id
+}
+
+/** Corrects a logged metric entry: its date, value or note. */
+export async function updateGoalMetric(entryId: string, patch: { date?: string; value?: number; note?: string }): Promise<void> {
+  await mutateMany([{ entity: 'goal_metric_entry', entityId: entryId, patch }])
+}
+
+export async function removeGoalMetric(entryId: string, now = Date.now()): Promise<void> {
+  await mutateMany([{ entity: 'goal_metric_entry', entityId: entryId, patch: { deleted_at: now } }])
 }

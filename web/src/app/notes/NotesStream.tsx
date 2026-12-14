@@ -5,7 +5,7 @@
 // (8 lines, then Show more), its time, project and labels. An entry opens like a row
 // of the List (docked beside on a computer, its own page on a phone); its open
 // button is the entry's `[data-note-open]`, so `j`/`k`, Enter and `p` work as in the List.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { noteParent } from '../../lib/attachments'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { t } from '../../lib/i18n'
@@ -260,13 +260,37 @@ export interface StreamViewProps {
   renderEntry: (entry: NoteEntry) => ReactNode
 }
 
+/** Entries a new list mounts in its first frame, about a phone screen of them; the rest follow, this many a frame. */
+const STREAM_BATCH = 4
+
+/**
+ * How many of `total` entries to mount. Each entry renders its note's text, so 50 at
+ * once held a phone for most of a second when the first letter typed in the search
+ * swapped the day groups for the matches (nightly #2326, perf: notes-search). A new
+ * list (`kind`) paints its first entries at once and grows by a batch a frame, in a
+ * transition, so a keystroke meanwhile goes first.
+ */
+function useMounted(total: number, kind: string): number {
+  const [state, setState] = useState({ kind, n: STREAM_BATCH })
+  const n = state.kind === kind ? state.n : STREAM_BATCH
+  if (state.kind !== kind) setState({ kind, n })
+  useEffect(() => {
+    if (n >= total) return
+    const frame = requestAnimationFrame(() => startTransition(() => setState({ kind, n: n + STREAM_BATCH })))
+    return () => cancelAnimationFrame(frame)
+  }, [kind, n, total])
+  return Math.min(n, total)
+}
+
 /** The composer, then the entries by day (or the matches while searching), 50 at a time. */
 export function StreamView({ composer, pending, empty, rows, entries, limit, onMore, list, onListKey, renderEntry }: StreamViewProps) {
   const notes = useMemo(() => (rows ?? entries).filter((e) => e.source === 'note'), [rows, entries])
-  const shown = notes.slice(0, limit)
+  const wanted = Math.min(limit, notes.length)
+  const mounted = useMounted(wanted, rows ? 'matches' : 'days')
+  const shown = notes.slice(0, mounted)
   const groups = useMemo(() => (rows ? null : streamGroups(notes).map((g) => ({ ...g, all: g.entries.length }))), [rows, notes])
   // The groups cut at the limit, so Show more adds to the last day shown.
-  let left = limit
+  let left = mounted
   const visible = groups?.flatMap((g) => {
     if (left <= 0) return []
     const part = g.entries.slice(0, left)
@@ -284,10 +308,10 @@ export function StreamView({ composer, pending, empty, rows, entries, limit, onM
               : shown.map(renderEntry)}
           </ul>
           {notes.length === 0 && <p className="py-6 text-body text-muted" role="status" data-notes-none>{t('No note matches these filters.')}</p>}
-          {notes.length > shown.length && (
+          {notes.length > limit && mounted === wanted && (
             <div className="flex items-center gap-3">
               <Button size="sm" variant="ghost" onClick={onMore} data-notes-more>{t('Show more')}</Button>
-              <span className="text-meta text-muted" data-notes-count>{t('{shown} of {total}', { shown: shown.length, total: notes.length })}</span>
+              <span className="text-meta text-muted" data-notes-count>{t('{shown} of {total}', { shown: mounted, total: notes.length })}</span>
             </div>
           )}
         </>
