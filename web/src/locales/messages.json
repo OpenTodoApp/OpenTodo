@@ -1274,6 +1274,9 @@
   "Add everyone in {group}": [
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
+  "Add features": [
+    "web/src/app/sidebarDestinations.tsx"
+  ],
   "Add field": [
     "web/src/app/FieldsDialog.tsx"
   ],
@@ -8970,6 +8973,9 @@
   ],
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "In this workspace": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "In {breadcrumb}": [
     "web/src/app/TaskRow.tsx"
@@ -21798,6 +21804,9 @@
   "Turn on voice capture?": [
     "web/src/app/VoiceSettings.tsx"
   ],
+  "Turn on {feature}": [
+    "web/src/app/palette/registry.ts"
+  ],
   "Turn optional features such as Habits, Time sectors and Billing on or off.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -21853,6 +21862,7 @@
     "web/src/app/EncryptionPanel.tsx"
   ],
   "Turning these on needs a connection to your server.": [
+    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/FirstRun.tsx"
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [

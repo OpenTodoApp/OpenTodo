@@ -9,8 +9,15 @@
 - [x] 2.2 Simple lists preselected
 - [x] 2.3 Tests: Habits on in Add more, the preselected choice written, offline
 
-## 3. Docs, scripts and translations
+## 3. Finding what is off
 
-- [x] 3.1 Workspace features "The core", Your first task, CONTRIBUTING rule, changelog
-- [x] 3.2 Scripts that need the optional features turn them on (`scripts/lib/features.mjs`); the smoke test uses Add more
-- [x] 3.3 Strings in every locale
+- [x] 3.1 Settings → Features starts with the workspace's switches
+- [x] 3.2 Add features in the More group while a feature is off
+- [x] 3.3 "Turn on {feature}" in the palette
+- [x] 3.4 Tests
+
+## 4. Docs, scripts and translations
+
+- [x] 4.1 Workspace features "The core", Your first task, CONTRIBUTING rule, changelog
+- [x] 4.2 Scripts that need the optional features turn them on (`scripts/lib/features.mjs`); the smoke test uses Add more
+- [x] 4.3 Strings in every locale

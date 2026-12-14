@@ -110,6 +110,8 @@ export const SETTINGS_COPY = {
     },
   },
   // Settings → Features, its two groups (settings-features-section D3).
+  // The workspace's switches at the top of Features (simple-core, #2746).
+  'features-workspace': { title: msg('In this workspace'), icon: 'layers' },
   'features-planning': { title: msg('Planning'), icon: 'calendar-range' },
   'features-tasks': { title: msg('Tasks and notes'), icon: 'list-checks' },
   // Settings → Account → Invitations (member-add-consent).

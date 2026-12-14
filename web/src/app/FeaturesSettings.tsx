@@ -2,15 +2,19 @@
 // "Features page"): the personal feature switches, a section of their own. Each row
 // has the feature's icon, its line ending in Learn more (the feature's guide, screen
 // `features/<id>`) and its switch, which saves its synced user_prefs field at once and
-// works offline. Two groups, Planning and Tasks and notes (design D3).
-import { useState, type ReactNode } from 'react'
+// works offline. Two groups, Planning and Tasks and notes (design D3), after the
+// current workspace's own switches (simple-core, #2746), so every feature is found here.
+import { Suspense, useState, type ReactNode } from 'react'
 import { billingOn, setBilling } from '../lib/billing'
 import { energyLevelsOn, setEnergyLevels } from '../lib/energy'
 import { useFeatures } from '../lib/features'
+import { lazy } from '../lib/lazy'
+import { useDemo } from '../lib/demo'
+import { useOnline } from '../lib/online'
+import { useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { goalsEnabled, setGoalsOn } from '../lib/goalPrefs'
 import { setHabitsOn, useHabitsEnabled } from '../lib/habitPrefs'
 import { t } from '../lib/i18n'
-import { useUserPrefsRow } from '../lib/localData'
 import { objectivesOn, setObjectivesOn } from '../lib/objectivePrefs'
 import { timeSectorsOn } from '../lib/sectorNames'
 import { setTimeSectors } from '../lib/sectorPrefs'
@@ -56,11 +60,29 @@ function HabitsRow() {
   )
 }
 
+const WorkspaceFeatures = lazy(() => import('./WorkspaceFeatures'))
+
+/** The current workspace's switches (the default one in All workspaces), the same tiles as Settings → Workspaces. */
+function WorkspaceSwitches() {
+  const state = useWorkspaceState()
+  const ws = (state.all ? undefined : state.list.find((w) => w.id === state.current)) ?? state.list.find((w) => w.default)
+  const online = useOnline()
+  const demo = !!useDemo()
+  if (!ws) return null
+  return (
+    <SettingsSection {...cardCopy('features-workspace')}>
+      {!online && <p className="pb-3 text-meta text-muted" data-features-offline>{t('Turning these on needs a connection to your server.')}</p>}
+      <Suspense fallback={null}><WorkspaceFeatures ws={ws} online={online && !demo} /></Suspense>
+    </SettingsSection>
+  )
+}
+
 export function FeaturesSettings() {
   const prefs = useUserPrefsRow()
   const on = useFeatures()
   return (
     <div className="space-y-8" data-testid="features-settings">
+      <WorkspaceSwitches />
       <SettingsSection {...cardCopy('features-planning')}>
         {on('habits') && <HabitsRow />}
         {/* Off by default (OpenSpec change goals): off hides the Goals space and trackers, never deletes a goal. */}
