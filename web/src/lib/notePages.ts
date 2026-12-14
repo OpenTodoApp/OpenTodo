@@ -17,7 +17,7 @@ import type { Note, NotePageContent, NotePageCreated, NotePageStatus, OwnTaskPag
 const base = (noteId: string) => `/api/v1/notes/${encodeURIComponent(noteId)}/page`
 
 export const notePageApi = {
-  publish: (noteId: string, input: { label?: string; expiresInDays?: number; snapshot?: string; wrappedKey?: string }) =>
+  publish: (noteId: string, input: { label?: string; expiresInDays?: number; includeComments?: boolean; snapshot?: string; wrappedKey?: string }) =>
     request<NotePageCreated>('POST', base(noteId), input),
   status: (noteId: string) => request<NotePageStatus>('GET', base(noteId)),
   revoke: (noteId: string) => request<void>('DELETE', base(noteId)),
@@ -70,11 +70,12 @@ export async function buildNoteSnapshot(noteId: string): Promise<NotePageContent
 }
 
 /** Publishes the note (or republishes it, replacing the old page) and returns the link to share. */
-export async function publishNotePage(note: Note, opts: { label?: string; expiresInDays?: number }): Promise<NotePageCreated> {
-  const input: { label?: string; expiresInDays?: number; snapshot?: string; wrappedKey?: string } = {}
+export async function publishNotePage(note: Note, opts: { label?: string; expiresInDays?: number; includeComments?: boolean }): Promise<NotePageCreated> {
+  const input: { label?: string; expiresInDays?: number; includeComments?: boolean; snapshot?: string; wrappedKey?: string } = {}
   if (opts.label) input.label = opts.label
   if (opts.expiresInDays) input.expiresInDays = opts.expiresInDays
-  if (!(await notePageEncrypted(note))) return remember(note.id, await notePageApi.publish(note.id, input))
+  // Passage comments show on live pages only: an encrypted page carries the text alone.
+  if (!(await notePageEncrypted(note))) return remember(note.id, await notePageApi.publish(note.id, { ...input, ...(opts.includeComments ? { includeComments: true } : {}) }))
   const account = await currentKey()
   if (!account) throw new Error('locked')
   const share = await generateShareKey()

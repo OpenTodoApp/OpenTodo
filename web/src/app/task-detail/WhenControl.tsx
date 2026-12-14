@@ -322,7 +322,14 @@ export function WhenControl({ task, readOnly = false, focus = 'due', segment, on
           validate={(iso) => (local && iso > local.date ? t('The start must be on or before the due date.') : null)}
           onChoice={(c) => { if (c.date === 'someday') act(parkWithUndo(task.id)) }}
           onChange={(start) => act(calendarEditUndoable(task.id, { start: start ?? null }))} />
-        {task.due && <MultiDaySwitch task={task} readOnly={readOnly} root={root} />}
+        {/* The time the start day begins at (start-time D3): only beside a start date. */}
+        {task.start && task.start !== 'someday' && (
+          <div className="mt-2 flex min-h-9 items-center" data-start-time>
+            <TimeField label={t('Start time')} hideLabel value={task.start_time ?? null} inputClassName="w-24" disabled={readOnly}
+              onChange={(tm) => act(calendarEditUndoable(task.id, { start_time: tm }))} />
+          </div>
+        )}
+        {task.due &&<MultiDaySwitch task={task} readOnly={readOnly} root={root} />}
       </Segment>}
 
       {shows('sector') && sectorShown && <Segment id="sector" icon="calendar-range" label={t('Time sector')} bare={!!segment}>

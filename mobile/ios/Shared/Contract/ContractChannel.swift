@@ -351,7 +351,7 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
@@ -496,7 +496,7 @@ public struct ShellRowAction: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour.
+/// One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour.
 public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
     public var kind: String
     public var text: String

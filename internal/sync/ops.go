@@ -99,6 +99,11 @@ var Schema = map[string]map[string]Field{
 		// someday-and-evening); additive.
 		"start":   {Kind: kStart, Default: `null`},
 		"evening": {Kind: kBool, Default: `false`},
+		// The wall time a dated start begins at (OpenSpec change start-time,
+		// design D1): null (the whole start day) or a floating "HH:MM". Read
+		// only while start is a date; clients clear it in the batch that makes
+		// start null or someday. Not content; additive.
+		"start_time": {Kind: kNullableClock, Default: `null`},
 		// Draw the task as a span from its start date to its do-on date
 		// (OpenSpec change multi-day-tasks, design D1). Only drawing changes:
 		// start keeps deferring and due stays the do-on date, and a flag
@@ -199,6 +204,9 @@ var Schema = map[string]map[string]Field{
 		"habit_amount": {Kind: kNumber, Default: `0`},
 		"habit_step":   {Kind: kNumber, Default: `1`},
 		"habit_unit":   {Kind: kString, Default: `""`, Content: true},
+		// habit-ask-amount D1: the check button asks how much instead of
+		// adding the step, where a field can open. Not content; additive.
+		"habit_ask": {Kind: kBool, Default: `false`},
 		// An occurrence record logged as the habit's tiny version (habits-home
 		// D5): set in the completion batch, never copied from the series; a
 		// full completion writes false. Not content; additive.
@@ -443,6 +451,12 @@ var Schema = map[string]map[string]Field{
 		// android-urgent-alarms): the iPhone and Android apps ring it as an alarm
 		// where they can; everywhere else it fires as an ordinary reminder. Not content.
 		"urgent": {Kind: kBool, Default: `false`},
+		// A repeating reminder (OpenSpec change repeating-reminders, design D1):
+		// null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+		// fire_at has passed, a time reminder fires again every that many
+		// minutes while its task is open; the firings are derived, never
+		// written (internal/push interval.go). Not content.
+		"repeat_minutes": {Kind: kRepeatMinutes, Default: `null`},
 	},
 	// comment: a threaded markdown comment on a task (OpenSpec change
 	// `comments-and-activity`, design D1). It lives in its task's scope; Apply
@@ -467,6 +481,15 @@ var Schema = map[string]map[string]Field{
 		// sees). Written once when the comment is created and never changed; on
 		// any other task it has no effect. Not content; additive.
 		"visibility": {Kind: kString, Default: `""`},
+		// A comment on a passage of a standalone note (OpenSpec change
+		// note-passage-comments, D1): the note, instead of task_id, written once
+		// at creation; anchor is the commented passage as JSON {quote, before,
+		// after} (content), on the thread's first comment only;
+		// resolved_at marks that thread resolved, null while it is open, and
+		// may be written by anyone who can see the comment. Additive.
+		"note_id":     {Kind: kNullableString, Default: `null`},
+		"anchor":      {Kind: kNullableText, Default: `null`, Content: true},
+		"resolved_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// attachment: a file or link on a task or one of its comments (OpenSpec change
 	// attachments, design D1). Metadata only: the bytes live under
@@ -1061,6 +1084,7 @@ var Schema = map[string]map[string]Field{
 		"target_date":           {Kind: kDate, Default: `null`},
 		"parent_id":             {Kind: kNullableString, Default: `null`},
 		"counts_towards_parent": {Kind: kBool, Default: `false`},
+		"weight":                {Kind: kNumber, Default: `1`}, // its share of the parent's progress, like a link's
 		"pinned_to_today":       {Kind: kBool, Default: `false`},
 		"color":                 {Kind: kString, Default: `""`},
 		"icon":                  {Kind: kNullableString, Default: `null`},

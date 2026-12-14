@@ -143,3 +143,41 @@ describe('a full read', () => {
     }
   })
 })
+
+describe('the start clock (start-time D2)', () => {
+  it('derives the sets again in full when a timed start comes, and not otherwise', async () => {
+    const snap = taskSnapshot()
+    let published = 0
+    const stop = snap.subscribe(() => { published++ })
+    await createTask({ title: 'Plain' })
+    await settles(snap, 'created')
+    vi.useFakeTimers({ toFake: ['setInterval'] })
+    try {
+      // The interval was set before the fake: restart the snapshot under it.
+      stop()
+      const again = snap.subscribe(() => { published++ })
+      await settles(snap, 'restarted')
+      const quiet = published
+      vi.advanceTimersByTime(60_000)
+      expect(published).toBe(quiet)
+      const sets = snap.read()
+      // A start a minute ago that the clock has not passed yet.
+      const { advanceStartClock, wallMinute } = await import('./startClock')
+      advanceStartClock([], Date.now() - 120_000)
+      const [iso, time] = wallMinute(Date.now() - 60_000).split('T')
+      await createTask({ title: 'Call', start: iso })
+      const id = (await db.tasks.filter((t) => t.title === 'Call').first())!.id
+      await updateTask(id, { start_time: time })
+      await settles(snap, 'the timed task')
+      const before = published
+      vi.advanceTimersByTime(60_000)
+      expect(published).toBe(before + 1)
+      // A full derive: a new list, not linked to the last one.
+      expect(snap.read()).not.toBe(sets)
+      expect(changesBetween(sets!.here, snap.read()!.here)).toBeNull()
+      again()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

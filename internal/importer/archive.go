@@ -148,6 +148,9 @@ func archiveFormatOf(entries []archiveEntry) string {
 	if _, ok := isVikunjaArchive(entries); ok {
 		return vikunjaFormat
 	}
+	if isMarkdownArchive(entries) {
+		return markdownFormat
+	}
 	if p, err := Detect(entries[0].data, ""); err == nil {
 		return archiveFormat(p.Name())
 	}
@@ -229,6 +232,10 @@ func parseArchive(data []byte, opts Options) (*Parsed, error) {
 		}
 		opts.vikunjaFiles = vikunjaFiles(entries)
 		return parseOne(vikunjaProfile{}, data, opts)
+	}
+	// Markdown notes (notes-import D2): a folder of .md files.
+	if isMarkdownArchive(entries) {
+		return parseMarkdownArchive(entries, opts)
 	}
 	var prof Profile
 	for _, e := range entries {

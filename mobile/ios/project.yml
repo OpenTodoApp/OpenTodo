@@ -68,6 +68,9 @@ targets:
           - UIApplicationShortcutItemType: today
             UIApplicationShortcutItemTitle: Today
             UIApplicationShortcutItemIconSymbolName: calendar
+          - UIApplicationShortcutItemType: voice-note
+            UIApplicationShortcutItemTitle: Voice note
+            UIApplicationShortcutItemIconSymbolName: mic
           - UIApplicationShortcutItemType: change-server
             UIApplicationShortcutItemTitle: Change server
             UIApplicationShortcutItemIconSymbolName: server.rack

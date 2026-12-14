@@ -4,9 +4,12 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
 import androidx.work.OutOfQuotaPolicy
+import android.webkit.ClientCertRequest
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -29,7 +32,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
+import java.io.File
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Runs the web app briefly in a hidden web view (native-shells D4): hourly so it syncs and
@@ -51,14 +56,29 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val origin = Prefs(applicationContext).server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
         // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
         // chain that finds the queue empty has nothing to do.
-        val path = if (inputData.getBoolean(WIDGET_RUN, false)) WidgetStore.takeCompletePath(applicationContext) ?: return Result.success()
+        val widgetRun = inputData.getBoolean(WIDGET_RUN, false)
+        val ticks = if (widgetRun) Prefs(applicationContext).takeWidgetQueue().takeIf { it.isNotEmpty() } ?: return Result.success() else emptyList()
+        val path = if (widgetRun) WidgetStore.completePath(ticks)
         else if (addText != null && addId != null) QuickAddNotification.replyPath(addText, addId)
         else inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
+        // The phone's copy of the web app (native-shells, Offline start), as the visible app uses
+        // it: without the server the run still opens the web app, which stores the action as an
+        // operation on the phone and syncs it later (#2795).
+        val store = ShellStore.open(File(applicationContext.filesDir, "shell-cache"), origin)
+        val fromCopy = AtomicBoolean(false)
+        val answered = AtomicBoolean(false)
         var result: String? = null
         var heard = false
         var loadFailed = false
         withContext(Dispatchers.Main) {
             val web = WebView(applicationContext)
+            val timer = Handler(Looper.getMainLooper())
+            val url = origin + path
+            fun openCopy() {
+                fromCopy.set(true)
+                web.stopLoading()
+                web.loadUrl(ShellCache.copyUrl(url, origin, store.paths()))
+            }
             web.settings.javaScriptEnabled = true
             web.settings.domStorageEnabled = true
             web.webViewClient = object : WebViewClient() {
@@ -68,22 +88,49 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                     !SignInFlow.hiddenRunStays(request.url.toString(), origin)
 
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                    if (SignInFlow.originOf(request.url.toString()) != origin) return null
+                    if (!request.isForMainFrame) answered.set(true)
+                    return if (fromCopy.get()) ShellCopy.answer(store, request) else null
+                }
+
+                override fun onPageCommitVisible(view: WebView, url: String?) {
+                    answered.set(true)
+                }
+
+                override fun onPageFinished(view: WebView, url: String?) {
+                    answered.set(true)
+                }
+
                 // #2183: the page itself did not load (no network, the server down or answering an error).
+                // A network failure opens the copy once, when the phone has one.
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (request.isForMainFrame) loadFailed = true
+                    if (!request.isForMainFrame) return
+                    if (!fromCopy.get() && ShellCache.networkError(error.errorCode) && store.hasShell()) timer.post { openCopy() }
+                    else loadFailed = true
                 }
 
                 override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
                     if (request.isForMainFrame) loadFailed = true
                 }
+
+                // The certificate chosen in the app for the server (android-client-certificates D2); a run never asks.
+                override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+                    ClientCerts.answer(applicationContext, null, request)
+                }
             }
             val done = CompletableDeferred<Unit>()
             Bridge(applicationContext, origin, null) { r -> result = r; done.complete(Unit) }.install(web)
-            web.loadUrl(origin + path)
-            try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { web.stopLoading(); web.destroy() }
+            web.loadUrl(url)
+            // A server that never answers (a home address seen from another network) opens the copy too.
+            timer.postDelayed({ if (!answered.get() && !fromCopy.get() && store.hasShell()) openCopy() }, COPY_DEADLINE_MS)
+            try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { timer.removeCallbacksAndMessages(null); web.stopLoading(); web.destroy() }
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
-        return if (retriesAction(path, heard, loadFailed, result, runAttemptCount)) Result.retry() else Result.success()
+        // #2795: ticks the run did not store go back to the queue, for this run's next try or the next tick.
+        if (widgetRun && notStored(heard, loadFailed, result)) ticks.forEach { Prefs(applicationContext).queueWidgetCompletion(it) }
+        val again = if (widgetRun) retriesWidget(heard, loadFailed, result, runAttemptCount) else retriesAction(path, heard, loadFailed, result, runAttemptCount)
+        return if (again) Result.retry() else Result.success()
     }
 
     /** A reply the run did not save comes back as a notification that opens quick add with it (D4). */
@@ -111,6 +158,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
     companion object {
         const val LIMIT_MS = 90_000L
+        /** How long a run waits for the server's page before it opens the phone's copy (#2795). */
+        const val COPY_DEADLINE_MS = 10_000L
         /** Runs of one notification action at most, the first included (#2183). */
         const val ACTION_ATTEMPTS = 5
         const val WIDGET_RUN = "widget"
@@ -133,7 +182,14 @@ internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): B
  * app, which applies the action without saying so) is not run again.
  */
 internal fun retriesAction(path: String, heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
-    path.startsWith("/?reminder=") && (runFailed(result) || (!heard && loadFailed)) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
+    path.startsWith("/?reminder=") && notStored(heard, loadFailed, result) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
+
+/** #2795: a widget run whose ticks were not stored puts them back in the queue and runs again, as a notification action does. */
+internal fun retriesWidget(heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
+    notStored(heard, loadFailed, result) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
+
+/** The run's action was not stored: the web app said so, or its page did not load and it was not heard. */
+internal fun notStored(heard: Boolean, loadFailed: Boolean, result: String?): Boolean = runFailed(result) || (!heard && loadFailed)
 
 /** The `failed` of a run's `backgroundDone(json)`; false for none, an older web app or malformed JSON. */
 internal fun runFailed(json: String?): Boolean = try {
@@ -179,7 +235,7 @@ object HiddenRun {
 
     /**
      * A tap on the Today widget's completion circle (android-widget-list D2): a run that completes
-     * every tick queued when it starts (WidgetStore.takeCompletePath), so quick ticks share one
+     * every tick queued when it starts (Prefs.takeWidgetQueue), so quick ticks share one
      * web view; appended to one chain, so a tick made while a run is going gets the next run, and
      * each id is sent once. Expedited when the system allows, else as soon as it can. Like a
      * notification action, applied locally at once and synced when there is a network.

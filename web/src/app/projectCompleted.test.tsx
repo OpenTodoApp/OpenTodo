@@ -123,3 +123,31 @@ describe('Completed group in a project', () => {
     await r.unmount()
   })
 })
+
+describe('completed subtasks in the Completed group (completed-subtasks-nested, issue #2736)', () => {
+  it('lists a completed subtask under its completed parent, and one whose parent is open as its own row naming the parent', async () => {
+    const pid = await createProject({ name: 'Move' })
+    const trip = await createTask({ title: 'Pack boxes', project_id: pid })
+    const tape = await createTask({ title: 'Buy tape', project_id: pid, parent_id: trip })
+    const call = await createTask({ title: 'Call back', project_id: pid, parent_id: await createTask({ title: 'Book van', project_id: pid }) })
+    // Each completion in a later millisecond, so the newest-first order never falls to a tie.
+    const later = (t = Date.now()) => waitFor(() => Date.now() > t, 'the next millisecond')
+    await setTaskCompleted(tape, true)
+    await later()
+    await setTaskCompleted(call, true)
+    await later()
+    await setTaskCompleted(trip, true)
+    await saveShowCompleted(pid, true)
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await waitFor(() => group(r.container) !== null)
+    await click(toggleOf(r.container))
+    await waitFor(() => group(r.container)!.querySelectorAll('[data-task-id]').length === 3)
+    const rows = [...group(r.container)!.querySelectorAll<HTMLElement>('[data-task-id]')]
+    expect(rows.map((e) => [e.getAttribute('data-task-id'), e.getAttribute('data-depth')])).toEqual([[trip, '0'], [tape, '1'], [call, '0']])
+    // The group still counts every completed task.
+    expect(group(r.container)!.querySelector('[data-group-count] .sr-only')?.textContent).toBe('3 completed tasks')
+    expect(rows[2].querySelector('[data-breadcrumb]')?.textContent).toContain('Book van')
+    expect(rows[1].querySelector('[data-breadcrumb]')).toBeNull()
+    await r.unmount()
+  })
+})

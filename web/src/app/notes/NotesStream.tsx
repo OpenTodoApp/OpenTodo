@@ -5,7 +5,7 @@
 // (8 lines, then Show more), its time, project and labels. An entry opens like a row
 // of the List (docked beside on a computer, its own page on a phone); its open
 // button is the entry's `[data-note-open]`, so `j`/`k`, Enter and `p` work as in the List.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { noteParent } from '../../lib/attachments'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { t } from '../../lib/i18n'
@@ -13,7 +13,9 @@ import { firstLineOf, readCapture, type CaptureChip } from '../../lib/noteCaptur
 import type { NoteEntry } from '../../lib/noteList'
 import { keysOf } from '../../lib/shortcuts'
 import type { Label, Project } from '../../lib/types'
-import { Button, Icon, IconButton, LabelChips, ListGroupHeader } from '../../ui'
+import { Button, Icon, IconButton, LabelChips, ListGroupHeader, Tooltip } from '../../ui'
+import { canRecord } from '../../lib/voice/support'
+import { openVoiceNote } from './voiceNote'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { loadQuickAddSettings, onQuickAddSettingsChange } from '../../lib/nlp'
 import { VoiceButton, VoiceNotice } from '../quickadd/VoiceParts'
@@ -110,6 +112,8 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef, o
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (onEscape) onEscape(); else e.currentTarget.blur() }
   }
   const open = focused || !!text || voice.listening
+  // A voice note from the Stream (voice-notes-capture D2); the sheet saves it as a note of its own.
+  const recordable = useMemo(() => canRecord(), [])
   return (
     <div className={bare ? '' : 'rounded-card border border-input bg-surface focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30'} data-composer-frame={bare ? undefined : ''} data-stream-composer>
       <textarea ref={field} rows={1} autoFocus={autoFocus} data-stream-composer-field value={text} placeholder={t('New note')} aria-label={t('New note')}
@@ -123,6 +127,14 @@ export function StreamComposer({ projects, labels, writable, onSave, inputRef, o
               onDismiss={() => setDismissed((s) => new Set(s).add(c.token))} />
           ))}
           <span className="min-w-0 flex-1" />
+          {recordable && (
+            <Tooltip label={t('New voice note')} shortcut={keysOf('notes.record')}>
+              <button type="button" className="shrink-0 rounded-full p-1.5 text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised" aria-label={t('New voice note')}
+                onMouseDown={(e) => e.preventDefault()} onClick={() => openVoiceNote()} data-stream-record>
+                <Icon name="audio-lines" />
+              </button>
+            </Tooltip>
+          )}
           {voice.enabled && <VoiceButton voice={voice} label={t('Dictate a note')} />}
           <Button size="sm" className="ms-auto" variant={empty ? 'ghost' : 'primary'} disabled={empty || saving} onMouseDown={(e) => e.preventDefault()} onClick={() => void save()}
             data-stream-save>{t('Save')}</Button>
@@ -186,7 +198,7 @@ export function StreamEntry({ entry, project, labels, pinned, current, onOpen, m
       <div className="pointer-events-none relative">
         {entry.title.trim() && <p className="user-text text-prose font-semibold text-strong" data-stream-title>{entry.title}</p>}
         {/* Cut after 8 lines, the last one fading out so a cut block never reads as broken. */}
-        <div ref={body} className={`stream-text user-text max-w-[42rem] text-prose text-default [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_pre]:pointer-events-auto ${expanded ? '' : 'overflow-hidden'}`}
+        <div ref={body} className={`stream-text user-text max-w-[42rem] text-prose text-default [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_pre]:pointer-events-auto [&_[data-voice-player]]:pointer-events-auto ${expanded ? '' : 'overflow-hidden'}`}
           style={expanded ? undefined : { maxHeight: `${ENTRY_LINES * 1.5}rem`, ...(long ? { maskImage: 'linear-gradient(to bottom, black calc(100% - 1.5rem), transparent)' } : {}) }} data-stream-text>
           {entry.text.trim() ? <Markdown source={entry.text} taskId={noteParent(entry.id)} /> : !entry.title.trim() && <p className="text-faint">{t('Untitled note')}</p>}
         </div>
@@ -248,13 +260,37 @@ export interface StreamViewProps {
   renderEntry: (entry: NoteEntry) => ReactNode
 }
 
+/** Entries a new list mounts in its first frame, about a phone screen of them; the rest follow, this many a frame. */
+const STREAM_BATCH = 4
+
+/**
+ * How many of `total` entries to mount. Each entry renders its note's text, so 50 at
+ * once held a phone for most of a second when the first letter typed in the search
+ * swapped the day groups for the matches (nightly #2326, perf: notes-search). A new
+ * list (`kind`) paints its first entries at once and grows by a batch a frame, in a
+ * transition, so a keystroke meanwhile goes first.
+ */
+function useMounted(total: number, kind: string): number {
+  const [state, setState] = useState({ kind, n: STREAM_BATCH })
+  const n = state.kind === kind ? state.n : STREAM_BATCH
+  if (state.kind !== kind) setState({ kind, n })
+  useEffect(() => {
+    if (n >= total) return
+    const frame = requestAnimationFrame(() => startTransition(() => setState({ kind, n: n + STREAM_BATCH })))
+    return () => cancelAnimationFrame(frame)
+  }, [kind, n, total])
+  return Math.min(n, total)
+}
+
 /** The composer, then the entries by day (or the matches while searching), 50 at a time. */
 export function StreamView({ composer, pending, empty, rows, entries, limit, onMore, list, onListKey, renderEntry }: StreamViewProps) {
   const notes = useMemo(() => (rows ?? entries).filter((e) => e.source === 'note'), [rows, entries])
-  const shown = notes.slice(0, limit)
+  const wanted = Math.min(limit, notes.length)
+  const mounted = useMounted(wanted, rows ? 'matches' : 'days')
+  const shown = notes.slice(0, mounted)
   const groups = useMemo(() => (rows ? null : streamGroups(notes).map((g) => ({ ...g, all: g.entries.length }))), [rows, notes])
   // The groups cut at the limit, so Show more adds to the last day shown.
-  let left = limit
+  let left = mounted
   const visible = groups?.flatMap((g) => {
     if (left <= 0) return []
     const part = g.entries.slice(0, left)
@@ -272,10 +308,10 @@ export function StreamView({ composer, pending, empty, rows, entries, limit, onM
               : shown.map(renderEntry)}
           </ul>
           {notes.length === 0 && <p className="py-6 text-body text-muted" role="status" data-notes-none>{t('No note matches these filters.')}</p>}
-          {notes.length > shown.length && (
+          {notes.length > limit && mounted === wanted && (
             <div className="flex items-center gap-3">
               <Button size="sm" variant="ghost" onClick={onMore} data-notes-more>{t('Show more')}</Button>
-              <span className="text-meta text-muted" data-notes-count>{t('{shown} of {total}', { shown: shown.length, total: notes.length })}</span>
+              <span className="text-meta text-muted" data-notes-count>{t('{shown} of {total}', { shown: mounted, total: notes.length })}</span>
             </div>
           )}
         </>

@@ -3,7 +3,7 @@ title: Import formats
 summary: "Every import format in detail: your own export, CSV and other apps' JSON exports, mapping rules, duplicates and undo."
 audience: user
 section: Reference
-specs: [data-import]
+specs: [data-import, notes-import]
 screens: []
 order: 60
 ---
@@ -46,6 +46,8 @@ The format is detected from the content, in this order; the preview shows what w
 | `omnifocus-csv` | a header starting `Task ID`, `Type`, `Name`, `Status`, `Project` with a `Context` or `Tags` column (UTF-8 or UTF-16) | OmniFocus's CSV export, see [OmniFocus](#omnifocus-omnifocus-csv) |
 | `asana-csv` | a header with `Task ID`, `Created At`, `Completed At`, `Last Modified`, `Name`, `Section/Column`, `Assignee`, `Due Date` and `Parent task` | one Asana project, see [Asana](#asana-asana-csv) |
 | `csv` | a header row with a `title` column | the documented columns below |
+| `enex` | `<en-export` near the start | an Evernote export, as notes, see [Notes from other apps](#notes-from-other-apps-markdown-notes-enex) |
+| `markdown-notes` | a ZIP of `.md` files, or one file named `.md` or `.markdown` (never by content alone) | Obsidian, Bear, Apple Notes through an exporter, any folder of Markdown files, as notes, see [Notes from other apps](#notes-from-other-apps-markdown-notes-enex) |
 
 **ZIP files.** A ZIP whose files are all of one format is imported as one job, one preview and one undo; each preview row shows the file it came from. Folders, `__MACOSX/` and hidden files are skipped. An archive with more than 1,000 files, mixed formats, an unsafe file name, or more than ten times the upload limit when unpacked is refused with `400 invalid_file` before anything is written. A zipped `Things Database.thingsdatabase` folder is read as a [Things database](#things-database-things-db). A Vikunja export ZIP is read as one [Vikunja export](#vikunja-vikunja-export), with its attachment files. A ZIP holding a Tududi database is read as a [Tududi database](#tududi-tududi-db). A ZIP with Notion's database CSVs is read as a [Notion export](#notion-notion-csv).
 
@@ -506,6 +508,15 @@ Items and projects marked `is_deleted` are skipped.
 ### `json-lists`
 
 `{"lists": [{"id", "title", "tasks": [...]}]}`; each list becomes a project with its title. Tasks read `title`, `notes` (description), `due` (RFC 3339; converted to the chosen time zone), `status: "completed"` and `completed` (completion time), `parent` (a task id) or nested `subtasks`, and `starred` / `important` (priority 1). `recurrence` (string, RRULE array or `{pattern: {type, interval, daysOfWeek}}`) becomes a rule and `reminderDateTime` (or the other reminder keys of `json-generic`) a reminder. `links` are dropped with a warning; tasks marked `deleted` are skipped.
+
+### Notes from other apps (`markdown-notes`, `enex`)
+
+These two formats bring [notes](notes.md), not tasks. Each file or Evernote note becomes a standalone note, personal unless you choose a target project.
+
+- **Markdown** (`markdown-notes`): upload a ZIP of the folder, or one `.md` file. The title comes from the front matter's `title`, else a first line `# Heading`, else the file name (a Bear TextBundle's folder name). Front matter `tags` and inline `#tags` (`#home`, `#home/kitchen`; not `#12`, not inside code) become labels, at most 10 a note; `created` or `date` becomes the creation time. Wiki links `[[Note]]`, `[[Note#Heading]]` and `[[Note|text]]` to another note of the same upload become links to it; a link to a note that is not in the upload keeps its text. Images and other files are counted in the preview, not imported; settings folders such as `.obsidian/` are skipped.
+- **Evernote** (`enex`): export a notebook as `.enex`. Headings, paragraphs, bold, italic, strikethrough, links, lists, checklists, quotes, code blocks, rules and simple tables become Markdown; tags become labels; the source URL of a clipped page becomes a link at the end. Attached files are counted, not imported; encrypted text is left out with a warning on its row.
+
+Apple Notes has no export of its own: export with an app that writes Markdown (or `.enex`) and import that. A note already imported from the same file is skipped the next time, and undo removes the notes.
 
 ## Mapping rules
 

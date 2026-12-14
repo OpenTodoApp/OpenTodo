@@ -23,7 +23,11 @@ From any other screen, **New note** in the command palette opens the same field 
 
 ## Read by day
 
-Notes are grouped under **Today**, **Yesterday** and then the date, newest first, each day with its count. Long notes are cut after eight lines with **Show more**. Each note shows when it was written, its project, its labels and how many open tasks came from it. Open a note to edit it; `j` and `k` move between notes and `p` pins one. Words in the search field show the matches in order of relevance instead of by day, and the search chips narrow the Stream as they narrow the list.
+Notes are grouped under **Today**, **Yesterday** and then the date, newest first, each day with its count. Each note shows when it was written, its project, its labels and how many open tasks came from it. Open a note to edit it; `j` and `k` move between notes and `p` pins one. Words in the search field show the matches in order of relevance instead of by day, and the search chips narrow the Stream as they narrow the list.
+
+## Voice notes
+
+**New voice note** beside **Save** records a [voice note](voice-notes.md): the recording, and the words when your browser writes them down.
 
 ## From a note to a task
 

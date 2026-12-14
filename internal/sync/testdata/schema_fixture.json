@@ -18,6 +18,7 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "author_id",
       "body",
       "created_at",
@@ -25,8 +26,10 @@
       "edited_at",
       "guest_name",
       "mentions",
+      "note_id",
       "page_id",
       "parent_id",
+      "resolved_at",
       "task_id",
       "visibility"
     ],
@@ -85,7 +88,8 @@
       "position",
       "start_date",
       "target_date",
-      "title"
+      "title",
+      "weight"
     ],
     "goal_link": [
       "created_at",
@@ -204,6 +208,7 @@
       "kind",
       "offset_minutes",
       "radius_m",
+      "repeat_minutes",
       "task_id",
       "urgent"
     ],
@@ -282,6 +287,7 @@
       "habit",
       "habit_amount",
       "habit_anchor",
+      "habit_ask",
       "habit_color",
       "habit_graduated_at",
       "habit_period",
@@ -312,6 +318,7 @@
       "span",
       "split_from",
       "start",
+      "start_time",
       "tiny",
       "title",
       "workspace_id"
@@ -479,6 +486,7 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "body",
       "guest_name"
     ],

@@ -5,3 +5,5 @@
 "Open quick add in ${applicationName}" = "${applicationName} uygulamasında hızlı eklemeyi aç";
 "What do I have today in ${applicationName}" = "${applicationName} uygulamasında bugün neler var";
 "What's on today in ${applicationName}" = "${applicationName} uygulamasında bugün ne var";
+"New note in ${applicationName}" = "${applicationName} uygulamasında yeni not";
+"Record a voice note in ${applicationName}" = "${applicationName} uygulamasında sesli not kaydet";

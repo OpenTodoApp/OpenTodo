@@ -20,7 +20,19 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	// (app-sign-in), whatever the version string of a dev build; app_sso tells
 	// the Android and iPhone apps that single sign-on can run in the system
 	// browser and be redeemed in their web view (app-sso-system-browser D4).
-	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": s.version, "app_sign_in": true, "app_sso": true})
+	// The version is empty without a session or token (hide-version-before-sign-in);
+	// the field stays, because the Android and iPhone apps require it.
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": s.versionFor(r), "app_sign_in": true, "app_sso": true})
+}
+
+// versionFor is the server's version for a request with a valid session or API
+// token, and "" for anyone else (hide-version-before-sign-in): a visitor does not
+// learn which release, and so which known flaws, the server runs.
+func (s *Server) versionFor(r *http.Request) string {
+	if u, _, _, err := s.authenticateSession(r); err != nil || u == nil {
+		return ""
+	}
+	return s.version
 }
 
 func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
@@ -43,8 +55,9 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		"signupAllowed":      allowed,
 		"authenticated":      u != nil,
 		"user":               u,
-		"version":            s.version,
-		"passkeysAvailable":  s.cfg.PasskeysAvailable(),
+		// Empty until signed in (hide-version-before-sign-in).
+		"version":           "",
+		"passkeysAvailable": s.cfg.PasskeysAvailable(),
 		// The host passkeys are bound to (OPENTODO_BASE_URL's), so a page opened at
 		// another host can say so; public information, empty without a base URL.
 		"passkeyDomain": s.cfg.RPID(),
@@ -78,6 +91,7 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		out["mfa"] = st
 		// The web app reads its profile here (OpenSpec `e2ee`, design D5/D9).
 		out["encryption"] = s.encryptionStatus(r.Context(), u.ID)
+		out["version"] = s.version
 		out["minClientVersion"] = MinClientVersion
 		// The instance themes' version (theme-instance-default D3): devices read them again when it grows.
 		out["themes"] = map[string]int64{"version": s.themesVersion(r)}
@@ -233,7 +247,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		if first {
 			s.audit.Record(r.Context(), audit.LoginFailed("", "", audit.ReasonRateLimited))
 		}
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+		refuseLimited(w, s.limiter, ip, "too many attempts, try again later")
 		return
 	}
 	if !s.originAllowed(r) {

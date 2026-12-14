@@ -114,6 +114,13 @@ export interface TaskFields {
   start?: string | null
   evening?: boolean
   /**
+   * The wall time a dated start begins at (OpenSpec change start-time,
+   * design D1): null (the whole start day) or a floating "HH:MM". Read
+   * only while start is a date; clients clear it in the batch that makes
+   * start null or someday. Not content; additive.
+   */
+  start_time?: string | null
+  /**
    * Draw the task as a span from its start date to its do-on date
    * (OpenSpec change multi-day-tasks, design D1). Only drawing changes:
    * start keeps deferring and due stays the do-on date, and a flag
@@ -255,6 +262,11 @@ export interface TaskFields {
   habit_amount?: number
   habit_step?: number
   habit_unit?: string
+  /**
+   * habit-ask-amount D1: the check button asks how much instead of
+   * adding the step, where a field can open. Not content; additive.
+   */
+  habit_ask?: boolean
   /**
    * An occurrence record logged as the habit's tiny version (habits-home
    * D5): set in the completion batch, never copied from the series; a
@@ -593,6 +605,14 @@ export interface ReminderFields {
    * where they can; everywhere else it fires as an ordinary reminder. Not content.
    */
   urgent?: boolean
+  /**
+   * A repeating reminder (OpenSpec change repeating-reminders, design D1):
+   * null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+   * fire_at has passed, a time reminder fires again every that many
+   * minutes while its task is open; the firings are derived, never
+   * written (internal/push interval.go). Not content.
+   */
+  repeat_minutes?: number | null
 }
 
 /**
@@ -625,6 +645,17 @@ export interface CommentFields {
    * any other task it has no effect. Not content; additive.
    */
   visibility?: string
+  /**
+   * A comment on a passage of a standalone note (OpenSpec change
+   * note-passage-comments, D1): the note, instead of task_id, written once
+   * at creation; anchor is the commented passage as JSON {quote, before,
+   * after} (content), on the thread's first comment only;
+   * resolved_at marks that thread resolved, null while it is open, and
+   * may be written by anyone who can see the comment. Additive.
+   */
+  note_id?: string | null
+  anchor?: string | null
+  resolved_at?: number | null
 }
 
 /**
@@ -1428,6 +1459,7 @@ export interface GoalFields {
   target_date?: string | null
   parent_id?: string | null
   counts_towards_parent?: boolean
+  weight?: number
   pinned_to_today?: boolean
   color?: string
   icon?: string | null
@@ -1569,7 +1601,7 @@ export const OP_DEFAULTS = {
     name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
-    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', tiny: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
+    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
     name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null,
@@ -1590,10 +1622,10 @@ export const OP_DEFAULTS = {
     name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],
   } satisfies Omit<View, 'id' | '_clock'>,
   reminder: {
-    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false,
+    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false, repeat_minutes: null,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
-    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', reactions: {},
+    task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', note_id: null, anchor: null, resolved_at: null, reactions: {},
   } satisfies Omit<Comment, 'id' | '_clock'>,
   attachment: {
     task_id: '', comment_id: null, note_id: null, file_id: null, name: '', mime: 'application/octet-stream', size: 0, sha256: '', url: null, encrypted: false, author_id: '', created_at: 0, uploaded_at: null, deleted_at: null,
@@ -1629,7 +1661,7 @@ export const OP_DEFAULTS = {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Objective, 'id' | '_clock'>,
   goal: {
-    title: '', start_date: null, target_date: null, parent_id: null, counts_towards_parent: false, pinned_to_today: false, color: '', icon: null, metric_kind: '', metric_start: null, metric_target: null, metric_unit: '', metric_direction: '', metric_window_weeks: 0, done_at: 0, position: 0, created_at: 0, deleted_at: null,
+    title: '', start_date: null, target_date: null, parent_id: null, counts_towards_parent: false, weight: 1, pinned_to_today: false, color: '', icon: null, metric_kind: '', metric_start: null, metric_target: null, metric_unit: '', metric_direction: '', metric_window_weeks: 0, done_at: 0, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Goal, 'id' | '_clock'>,
   goal_link: {
     goal_id: '', target_kind: '', target_id: '', weight: 1, position: 0, created_at: 0, deleted_at: null,
@@ -1658,7 +1690,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],
   view: ['name', 'query'],
-  comment: ['body', 'guest_name'],
+  comment: ['body', 'guest_name', 'anchor'],
   attachment: ['name', 'mime', 'url'],
   time_entry: ['note'],
   rule: ['name'],

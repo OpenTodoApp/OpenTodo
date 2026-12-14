@@ -1049,3 +1049,144 @@ When the shell says that it draws the sidebar, the web app SHALL leave out its o
 #### Scenario: Narrower window
 - **WHEN** a task is open in the detail pane with its notes being edited, and the window narrows below 900 dp
 - **THEN** the task is pushed over the list with the notes still open and unsaved text kept
+
+### Requirement: Notes from the app icon and Siri
+The Android and iOS apps SHALL offer "Voice note" among the app icon's quick actions, before "Change server", opening the notes page with the recording sheet up (`/notes?record=1`). The iOS app SHALL offer the App Shortcuts "New note", which opens a new note ready for writing (`/notes?new=1`), and "New voice note", which opens the recording sheet, each with a phrase that names the app and translations in every language the shell ships. These actions SHALL open the web app's addresses as the other quick actions do, reaching only the configured server's web app; the note is created by the web app, offline as usual, and recording starts only when the person taps record.
+
+#### Scenario: Voice note from the icon
+- **WHEN** a signed-in user long-presses the app icon and chooses "Voice note"
+- **THEN** the app opens on the notes page with the recording sheet up, also when the app was not running
+
+#### Scenario: New note through Siri
+- **WHEN** the user says "New note in OpenTodo"
+- **THEN** the app opens a new, empty note with the caret in it
+
+#### Scenario: Before the first start
+- **WHEN** the user chooses "Voice note" before any server is set
+- **THEN** the first-run screen opens, and the notes page opens once the server is connected
+
+### Requirement: App lock on Android
+The Android shell SHALL offer an app lock, a setting of the phone that is off by default, stored only in the app's private storage, and never synced. The shell SHALL list the bridge capability `app-lock` only in the visible app on a phone that has a PIN, pattern or password. The web app SHALL then show an **App lock** switch in Settings → Account → Security. Turning it on SHALL first ask the system prompt and SHALL leave it off when the prompt fails or is cancelled. With the lock on, the shell SHALL cover the app's screen and show the system prompt (a fingerprint or face, or the phone's PIN, pattern or password) when the app process starts and when the app returns after one minute or more away, before any of the page is drawn. A cancelled prompt SHALL leave the cover with one button that asks again, and Back SHALL leave the app. If the phone no longer has a screen lock, the shell SHALL not lock. On Android 13 and later the shell SHALL keep the app's picture out of recent apps while the lock is on. Reminders, notifications and their actions, widgets and background runs SHALL work as before, and the lock SHALL encrypt nothing.
+
+#### Scenario: Turned on
+- **WHEN** the user turns on App lock and confirms with a fingerprint
+- **THEN** the next time the app opens, it shows the fingerprint prompt before any task, and the PIN works as well
+
+#### Scenario: A glance away
+- **WHEN** the lock is on and the user switches to another app for twenty seconds and back
+- **THEN** the app shows as it was, without a prompt
+
+#### Scenario: Prompt cancelled
+- **WHEN** the prompt is cancelled
+- **THEN** the cover stays with **Unlock OpenTodo**, and nothing of the page shows until a prompt succeeds
+
+#### Scenario: No screen lock
+- **WHEN** the phone has no PIN, pattern or password
+- **THEN** Settings shows no App lock switch, and a lock turned on before the screen lock was removed no longer locks
+
+#### Scenario: Reminders while locked
+- **WHEN** the lock is on and a reminder fires
+- **THEN** the notification and its Done work as before, and opening the task asks for the fingerprint first
+
+### Requirement: Withdrawn reminders close on Android
+When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `reminders`, a completed task withdraws its reminder notifications), it SHALL close every reminder notification it shows for the task or series the withdrawal names, time and location reminders alike, including an urgent reminder's alarm and its alarm screen, and SHALL show nothing. Other notifications SHALL stay. When it closed one, the shell SHALL refresh in the background so its schedule and widgets follow the completion.
+
+#### Scenario: Completed on the computer
+- **WHEN** a reminder for "Call the dentist" shows on the phone and the user completes the task on a computer
+- **THEN** the phone's notification closes without a sound, and its Done can no longer complete the task again
+
+#### Scenario: Urgent alarm ringing
+- **WHEN** an urgent reminder rings on the phone and another member completes the shared task
+- **THEN** the alarm stops and its alarm screen closes
+
+#### Scenario: Nothing showing
+- **WHEN** the phone that completed the task receives the withdrawal and shows no notification for it
+- **THEN** nothing happens and no background run starts
+
+### Requirement: Viewing images and PDFs on Android
+In the Android shell, a file the web app saves whose type is an image other than SVG, or a PDF, SHALL open in the app on the phone that views that type instead of the save dialog. That app SHALL get read access to a copy of that one file in the app's cache and to nothing else, and nothing SHALL be written to Downloads or another shared folder. The shell SHALL delete the copy when the app is in front again, before it shows another file, and at app start. When no app on the phone views the type, the save dialog SHALL open as before. A file the server sends as `application/octet-stream`, and a file the user chose to Download, SHALL get the save dialog. For a file the web app holds on the device, it SHALL hand Download to a shell as `application/octet-stream`.
+
+#### Scenario: A scanned PDF
+- **WHEN** the user taps a PDF attached to a task in the Android app
+- **THEN** the phone's PDF viewer shows it, and after the user comes back to OpenTodo no copy of it is left on the phone
+
+#### Scenario: Keeping a photo
+- **WHEN** the user taps the download button next to an attached photo
+- **THEN** the save dialog opens and the photo is saved where the user chooses
+
+#### Scenario: No viewer
+- **WHEN** the phone has no app that views the attached image's type
+- **THEN** the save dialog opens, as before
+
+#### Scenario: An encrypted attachment
+- **WHEN** the user opens an image attached to a task in an encrypted account
+- **THEN** the app decrypts it on the phone and the viewer shows it, with the same clean-up
+
+### Requirement: The Upcoming widget follows Upcoming's options
+The Android Upcoming widget SHALL list what the app's Upcoming lists under the options the person chose for it in the app, computed by the web app and published with the widget's data, never decided by the shell:
+
+- With **Start with Today** on, Today's tasks SHALL lead under a "Today" heading, overdue tasks first and blocked tasks last, in Today's chosen order, and SHALL be counted; with it off the widget SHALL start with Tomorrow.
+- Each day from Tomorrow on SHALL be in the order chosen in Upcoming's Display options; Manual order SHALL be the day order Today and Upcoming share.
+- Tasks assigned to someone else SHALL be listed when the account lists them in the personal lists, and left out otherwise.
+- With **Show repeating occurrences** on, on that phone, the next dates of repeating tasks within 14 days SHALL follow each day's tasks, outside the count and without a completion circle; a tap on one SHALL open the repeating task.
+
+The account's options are synced preferences, so the widget SHALL follow a change made on any device, once the phone has synced, and SHALL keep the last published list while offline. Show repeating occurrences is kept on the phone and SHALL apply to that phone's widget only. A change SHALL reach the widget with the next publication, without reopening the widget.
+
+A shell that does not know projected dates SHALL complete nothing when one of them is ticked.
+
+#### Scenario: Start with Today
+- **WHEN** the person has turned on Start with Today in Upcoming, and has one task due today, one overdue and one due tomorrow
+- **THEN** the Upcoming widget lists the overdue task and today's task under "Today", then tomorrow's task under "Tomorrow", and its count is three
+
+#### Scenario: Show repeating occurrences
+- **WHEN** Show repeating occurrences is on in Upcoming on this phone and "Water the plants" repeats every two days from tomorrow
+- **THEN** the widget lists it under tomorrow with a completion circle, and under the following dates within 14 days without one, and the count includes it once
+
+#### Scenario: A projected date is read-only
+- **WHEN** the person taps a projected date of "Water the plants" in the widget
+- **THEN** the app opens "Water the plants", and nothing is completed
+
+#### Scenario: Display options order
+- **WHEN** the person orders Upcoming by title in Display options on the laptop
+- **THEN** after the phone syncs, each day in the widget lists its tasks by title
+
+#### Scenario: Tasks of others
+- **WHEN** the account lists tasks assigned to others in the personal lists and Ana's task is due tomorrow
+- **THEN** the widget lists Ana's task under Tomorrow
+
+#### Scenario: An older app
+- **WHEN** an Android app that does not know projected dates draws the publication and the person ticks a projected date
+- **THEN** no task is completed, and the row shows again once the tick expires
+
+### Requirement: The Android app offers a client certificate installed on the phone
+When the server, or a proxy in front of it, asks the Android app for a client certificate during the TLS handshake (mutual TLS), the app SHALL offer the certificate chosen for that host and port on this phone. With none chosen, a screen of the app SHALL open Android's certificate picker, which lists the certificates installed in Android's credential store, and SHALL remember the one chosen, keeping only its name; the key SHALL stay in Android's store and SHALL never be sent anywhere by the app. A background run SHALL never open the picker and SHALL offer the chosen certificate only.
+
+The certificate SHALL be offered to every request of the app to that server: its pages, the offline copy, downloads, the sign-in question and the background runs. A certificate removed in Android's settings SHALL no longer be offered, and the next request SHALL ask again.
+
+When no certificate is chosen or the server refuses the one offered, the first-run screen SHALL say that the server asks for a client certificate, or that it did not accept the one offered (which is then forgotten), and SHALL offer to choose one; the app's error screen SHALL say the server asks for a client certificate instead of "offline", and trying again SHALL open the picker again.
+
+**Change server** SHALL forget every chosen certificate, and its dialog SHALL offer **Forget certificate** while one is chosen for the current server. Signing out SHALL keep the choice. A server that asks for a certificate but lets the connection through without one SHALL work as before. Nothing here touches task data, so it has no offline or convergence behaviour of its own.
+
+#### Scenario: First connection to a server behind mutual TLS
+- **WHEN** the user enters the address of a server behind a proxy that requires a client certificate, and has installed theirs in Android's settings
+- **THEN** Android's certificate picker opens, and after choosing the certificate the app connects
+
+#### Scenario: The choice is remembered
+- **WHEN** the app is opened again later, or a widget's tick runs in the background
+- **THEN** the chosen certificate is offered without asking
+
+#### Scenario: The picker is cancelled
+- **WHEN** the user cancels the picker on the first-run screen
+- **THEN** the screen says the server asks for a client certificate and offers Choose certificate
+
+#### Scenario: The server refuses the certificate
+- **WHEN** the certificate offered is not accepted by the server during the first-run check
+- **THEN** the screen says the server did not accept it, the choice is forgotten, and Choose certificate opens the picker
+
+#### Scenario: Forget certificate
+- **WHEN** the user chooses Change server, then Forget certificate
+- **THEN** the server's data stays, and the next request of the server opens the picker again
+
+#### Scenario: A server that only asks
+- **WHEN** the proxy asks for a client certificate but accepts a connection without one, and none is chosen
+- **THEN** the app connects as before

@@ -750,7 +750,7 @@ func expandPurge(ctx context.Context, tx *sql.Tx, targets []purgeTarget) ([]purg
 			add(purgeTarget{t.scope, "habit_tally", id})
 		}
 	}
-	// A standalone note's attachments go with it (note-attachments D1).
+	// A standalone note's attachments and comments go with it (note-attachments D1).
 	for _, t := range slices.Clone(out) {
 		if t.entity != "note" {
 			continue
@@ -761,6 +761,14 @@ func expandPurge(ctx context.Context, tx *sql.Tx, targets []purgeTarget) ([]purg
 		}
 		for _, id := range aids {
 			add(purgeTarget{t.scope, "attachment", id})
+		}
+		// So do the comments on its passages (note-passage-comments D1).
+		cids, err := childIDsWhere(ctx, tx, t.scope, "comment", "note_id", t.id, false)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range cids {
+			add(purgeTarget{t.scope, "comment", id})
 		}
 	}
 	return out, nil

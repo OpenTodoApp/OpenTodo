@@ -61,7 +61,7 @@ func TestEventPrecedence(t *testing.T) {
 
 func TestPayloadChangesFromTo(t *testing.T) {
 	task := opsync.Entity{"id": json.RawMessage(`"t1"`), "title": json.RawMessage(`"Water plants"`), "priority": json.RawMessage(`1`)}
-	body, err := BuildPayload("d1", "w1", "task.updated", 1760060001000, "server", "task", task,
+	body, err := BuildPayload("d1", "w1", "task.updated", 1760060001000, "server", nil, "task", task,
 		map[string]opsync.FieldChange{"priority": fc("4", "1"), "labels": fc("", `["home"]`)})
 	if err != nil {
 		t.Fatal(err)
@@ -100,7 +100,7 @@ func TestPayloadChangesFromTo(t *testing.T) {
 	}
 
 	// Device origins are reported as source "device" plus the device id.
-	body, _ = BuildPayload("d2", "w1", "task.completed", 1, "phone-123", "task", task, nil)
+	body, _ = BuildPayload("d2", "w1", "task.completed", 1, "phone-123", nil, "task", task, nil)
 	var dev map[string]any
 	_ = json.Unmarshal(body, &dev)
 	if dev["source"] != "device" || dev["device"] != "phone-123" {
@@ -123,7 +123,7 @@ func TestPayloadChangesFromTo(t *testing.T) {
 }
 
 func TestPingPayloadHasEmptyData(t *testing.T) {
-	body, err := BuildPayload("d", "w", EventPing, 1, "server", "", nil, nil)
+	body, err := BuildPayload("d", "w", EventPing, 1, "server", nil, "", nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

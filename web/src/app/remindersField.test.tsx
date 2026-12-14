@@ -105,6 +105,31 @@ describe('RemindersField', () => {
     await unmount()
   })
 
+  it('sets a repeat interval in the editor and shows it on the chip (repeating-reminders 3.1)', async () => {
+    const id = await createTask({ title: 'Call the bank', due: { date: '2026-10-20', time: '10:00' } })
+    const rid = await addReminder(id, { kind: 'relative', offset_minutes: 0 })
+    const before = (await db.reminders.get(rid))!
+    const { container, unmount } = await render(<RemindersField task={(await db.tasks.get(id))!} />)
+    const chip = () => container.querySelector(`[data-reminder-id="${rid}"]`) as HTMLElement | null
+    const menuFor = () => chip()?.querySelector('button[aria-haspopup="menu"]') as HTMLButtonElement | null
+    await waitFor(() => !!menuFor(), 'the reminder chip')
+    await click(menuFor()!)
+    await waitFor(() => !!menuItem('Edit'), 'the Edit item')
+    await click(menuItem('Edit')!)
+    const repeat = () => container.querySelector<HTMLSelectElement>('select[aria-label="Repeat"]')
+    await waitFor(() => !!repeat(), 'the Repeat control')
+    expect(repeat()!.value).toBe('0')
+    await act(async () => {
+      repeat()!.value = '60'
+      repeat()!.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await act(async () => { (container.querySelector('form') as HTMLFormElement).requestSubmit() })
+    await waitFor(async () => (await db.reminders.get(rid))!.repeat_minutes === 60, 'the stored interval')
+    expect((await db.reminders.get(rid))!.fire_at).toBe(before.fire_at)
+    await waitFor(() => !!chip()?.querySelector('[aria-label="Every hour"]'), 'the repeat mark on the chip')
+    await unmount()
+  })
+
   it('marks a reminder urgent and back without moving it (ios-urgent-alarms 2.1)', async () => {
     const id = await createTask({ title: 'Leave for the airport', due: { date: '2026-10-20', time: '06:00' } })
     const rid = await addReminder(id, { kind: 'relative', offset_minutes: -30 })

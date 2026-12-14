@@ -60,6 +60,7 @@ func WithoutCommentLimit(ctx context.Context) context.Context {
 // batchComment is what a batch says about a comment it creates.
 type batchComment struct {
 	task, author string
+	note         string // the standalone note it is on instead of a task (note-passage-comments D1)
 	page         string // the page_id it names, for a reply imported from a task page
 	limited      int    // rate limit decision: 0 not yet taken, 1 allowed, 2 refused
 }
@@ -67,7 +68,7 @@ type batchComment struct {
 // noteComment collects the winning task_id and author_id of comments in a batch,
 // so a new comment's ops can be placed and checked whatever their order.
 func (r *resolver) noteComment(op Op) {
-	if op.Entity != "comment" || (op.Field != "task_id" && op.Field != "author_id" && op.Field != "page_id") {
+	if op.Entity != "comment" || (op.Field != "task_id" && op.Field != "author_id" && op.Field != "page_id" && op.Field != "note_id") {
 		return
 	}
 	b := r.batchComment[op.EntityID]
@@ -80,6 +81,8 @@ func (r *resolver) noteComment(op Op) {
 		b.task = StringOf(op.Value)
 	case "page_id":
 		b.page = StringOf(op.Value)
+	case "note_id":
+		b.note = StringOf(op.Value)
 	default:
 		b.author = StringOf(op.Value)
 	}
@@ -155,6 +158,27 @@ func (r *resolver) resolveComment(op Op) (scope, reason string, err error) {
 		}
 		return st.scope, "", nil
 	}
+	if st.found && op.Field == "note_id" {
+		// Written once (note-passage-comments D1): only a repeat of the stored note.
+		if st.scope == "" {
+			return "", ReasonForbidden, nil
+		}
+		stored, err := r.storedField(st.scope, "comment", op.EntityID, "note_id")
+		if err != nil {
+			return "", "", err
+		}
+		if StringOf(stored) != StringOf(op.Value) || StringOf(op.Value) == "" {
+			return "", ReasonForbidden, nil
+		}
+		return st.scope, "", nil
+	}
+	if st.found && op.Field == "resolved_at" {
+		// Anyone who sees the thread resolves or reopens it (note-passage-comments D3).
+		if st.scope == "" || !r.acc.canSee(st.scope) {
+			return "", ReasonForbidden, nil
+		}
+		return st.scope, "", nil
+	}
 	if st.found {
 		if reason, done := r.existingAuthored(op, st.scope, st.author, map[string]string{"author_id": st.author, "task_id": st.task}); done {
 			if reason != "" {
@@ -181,16 +205,21 @@ func (r *resolver) resolveComment(op Op) (scope, reason string, err error) {
 	// A new comment: the batch must name its task and its author, the author must
 	// be the submitter, and every op must agree with those values.
 	b := r.batchComment[op.EntityID]
-	if b == nil || b.task == "" || b.author != r.acc.userID {
+	// One parent: a task, or a standalone note (note-passage-comments D1).
+	if b == nil || (b.task == "") == (b.note == "") || b.author != r.acc.userID || (b.note != "" && b.page != "") {
 		return "", ReasonForbidden, nil
 	}
-	if (op.Field == "author_id" && StringOf(op.Value) != b.author) || (op.Field == "task_id" && StringOf(op.Value) != b.task) {
+	if (op.Field == "author_id" && StringOf(op.Value) != b.author) || (op.Field == "task_id" && StringOf(op.Value) != b.task) || (op.Field == "note_id" && StringOf(op.Value) != b.note) {
 		return "", ReasonForbidden, nil
 	}
 	if account, ok := ReactionAccount(op.Field); ok && account != r.acc.userID {
 		return "", ReasonForbidden, nil
 	}
-	scope, reason, err = r.newChildScope(b.task)
+	if b.note != "" {
+		scope, reason, err = r.newNoteChildScope(b.note)
+	} else {
+		scope, reason, err = r.newChildScope(b.task)
+	}
 	if err != nil || reason != "" {
 		return "", reason, err
 	}
@@ -315,8 +344,12 @@ func (s *Service) emitMentions(ctx context.Context, author string, at int64, cha
 		if raw := s.rawField(ctx, c.ScopeID, "comment", c.EntityID, "deleted_at"); raw != "" && raw != "null" {
 			continue
 		}
-		recipients, groupNames := s.newlyMentioned(ctx, c.ScopeID, author, fc)
 		taskID := StringOf(json.RawMessage(s.rawField(ctx, c.ScopeID, "comment", c.EntityID, "task_id")))
+		if taskID == "" {
+			// A comment on a note's passage mentions nobody yet (note-passage-comments D4).
+			continue
+		}
+		recipients, groupNames := s.newlyMentioned(ctx, c.ScopeID, author, fc)
 		for _, id := range recipients {
 			if !actorLoaded {
 				actorName = s.userName(ctx, author)

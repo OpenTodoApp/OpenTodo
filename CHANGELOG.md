@@ -6,16 +6,17 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.19.0] - 2026-12-12
+## [1.20.0] - 2026-12-12
 
-**Notes grow into a place to think.** The new **Stream** shows your notes as a journal with a field at the top for quick notes, writing gets live Markdown and typographic quotes, and **Make task** turns a note into a task while keeping the note. Task lines in a note tick when their task is done, **Resurface** brings a few older notes back each day, **Shelve** clears notes away without deleting them, and **New note** in the command palette or the share screen captures a note from anywhere. This is also a **security release**: it fixes the findings of December's audit, among them agent accounts added by address, attachment types, deactivated accounts and assistants kept away from routines, so please upgrade. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets.
+**A security release: please upgrade.** It fixes the findings of December's security audit: nothing writes in a deactivated account's name any more, "Keep away from AI assistants" also holds for routines, removing someone from a workspace ends their access to its sub-projects, attachments open in the browser only as one plain media type, and a stored token is sent only to the address it was entered for. **Notes grow into a place to think.** The **Stream** shows notes as a journal with a field for quick notes, **voice notes** keep the recording and write down what you say, writing gets live Markdown, and you see who else is in a shared note and can comment on a passage. **Make task** and **Make a project** turn a note into work and keep it linked, **Resurface** brings older notes back, **Shelve** clears them away, and notes come in from clips, scans and imports from other apps. On phones, Native screens (beta) draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets. There was no public 1.19: it was tagged, stopped by a failed check, and folded into this release.
 
 ### Upgrade notes
 
-- **Replace the image or the binary and restart; back up first.** No migration, no new setting or variable. Notes gain an additive `shelved_at` field and a personal `resurface` record, which older apps ignore.
+- **Replace the image or the binary and restart; back up first.** No migration, no new setting or variable. Notes gain additive `shelved_at` and comment fields (`note_id`, `anchor`, `resolved_at`) and a personal `resurface` record, which older apps ignore.
 - **Deactivated accounts stop writing.** Their routines, reminders, issue and calendar connections wait until the account is reactivated.
 - **While any project is kept away from AI assistants, assistants can no longer create, change or run routines.** People still do it in the app.
-- **Native screens on iPhone and Android tablets need the new apps.**
+- **Transcribing recordings is optional.** It uses the server's speech service when one is set up ([Speech to text](docs/self-hosting/speech-to-text.md)) or a person's own OpenAI or Gemini key when the owner allows it.
+- **Native screens on iPhone and Android tablets, the iPhone and Android app shortcuts and Siri phrases need the new apps; Clip to note needs the browser extension 0.7.0.**
 
 ### Security
 
@@ -38,11 +39,26 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 - **The Stream: notes as a journal.** A third way to see the Notes page, beside List and Graph, and the first one on a phone: a field at the top for quick notes (`#project` and `@label` work as in quick add, Cmd/Ctrl+Enter saves and keeps the field), and your notes as text, grouped by the day you wrote them. A note without a title now goes by its first line in the list, the sidebar and the palette.
 - **Nicer writing in notes.** The Markdown of a bold, italic, struck, code or linked phrase shows faintly around it while the caret is inside, and a heading shows its `#` in the margin. Backspace right after a Markdown shortcut gives back what you typed. Quotes, apostrophes, `...` and ` -- ` become typographic as you type (never in code). Code blocks with a language are coloured. Cmd/Ctrl+Shift+V pastes plain text. Notes read better: clearer headings, calmer lists and quotes, and a larger body in a reading column on a note's own page.
+- **Voice notes.** New voice note in the command bar records a note out loud from any screen, for up to 60 minutes. The recording is kept in the note as a file and plays in place, with a waveform to seek by pointer or keyboard and a speed of 1×, 1.5× or 2×.
+- **Record a voice note from more places.** New voice note beside Save in the Stream, `r` on the Notes page, Recording in a note's `/` menu (the recording goes in at the caret) and a shortcut on the installed app's icon. A recording interrupted by a closed tab is offered back the next time.
+- **Voice notes write down what you say.** With dictation on for this browser, the words appear while you record and go into the note after the recording, in paragraphs, with the first sentence as the title.
+- **Transcribe a voice note afterwards.** A recording in a note offers Transcribe when the server has a speech service or you added your own OpenAI or Gemini key; the words go below the recording.
+- **Tidy a voice note's words.** With the assistant on, Tidy the words on a recording fixes punctuation, drops filler words and makes paragraphs; the change is shown for review first.
 - **Make task** on a note makes a task and keeps the note: the task takes the note's title, project and labels, and its chip opens the note again. Under an open note, **Tasks from this note** lists them, and the Stream counts each note's open tasks. Press `t` on a focused note, or use its menu.
+- **Make a project from a note.** In a note, type `/` and choose Make a project: its headings become sections and its list lines tasks of a new project, and each line stays in the note as a live link to its task.
 - **Task lines in notes**: a line that links to a task (as **Make tasks** leaves it) shows the task's circle. Tick it in the note to complete the task; completing the task anywhere else ticks the line.
+- **See who else is in a shared note.** While someone else has a note of a shared project open, their picture shows in its corner and their cursor shows in the text, with their name, as they write.
+- **Comment on a passage of a shared note.** Select words in a note of a shared project and choose Comment: the words are marked and the thread shows under the note, where anyone in the project can reply and resolve it.
 - **Resurface** brings a few older notes back each day, one at a time: keep each (it comes back after 3, 7, 30, then 90 days), make a task of it or shelve it. Open it from the Notes sidebar or with `g b`; the weekly review gains a **Notes** step, and **Settings → General → Notes** sets how many notes a day (or Off).
+- **Sum up the week's notes.** With the assistant on, the weekly review's Notes step offers Sum up: a proposed "Week in notes" note with what the week's notes were about, links to them and their open questions, plus proposed tasks, all reviewed before anything changes.
 - **Shelve a note** to clear it away without deleting it: it leaves the Notes list, the Stream, the graph and the sidebar, and search still finds it. Type `shelved` in the search field to see the shelf; press `e` on a note, or on several ticked notes, to shelve or bring them back.
 - **New note** in the command palette opens a note field over any screen, with the same `#project` and `@label` reading and draft as the Notes Stream; the field takes dictation where quick add does. The capture screen for shared pages can now save a **Note** instead of a task, and remembers the choice.
+- **Clip to note.** A page shared as a note becomes a quote with a link to the page, and later clips from the same page join that note. The browser extension (0.7.0) adds Clip to note in OpenTodo to the context menu.
+- **Scan text into a note.** In a note, type `/` and choose Scan text: the photo goes in with its words, read on the device where the browser can, or written down by the assistant (reviewed) with a model that reads photos.
+- **Bring your notes.** Import notes from a folder of Markdown files (an Obsidian vault, Bear, Apple Notes through an exporter app) or an Evernote export: titles, tags as labels, links between notes and checklists come along.
+- **Notes on the go.** Long-press the app icon on Android or iPhone and choose Voice note to start recording, or ask Siri "New note in OpenTodo" or "Record a voice note in OpenTodo".
+- **Comments on note pages.** When you publish a note, turn on Show comments to let readers see its open comments on passages, with names. Off by default.
+- **Voice notes on note pages.** A published note plays its embedded recordings in place, so a guest hears the voice note without downloading it.
 - **Notes and the assistant**: answers now show the notes they read ("Looked at 2 notes"), each opening the note; with a note open, the command palette offers **Propose labels**, and on selected text **Shorten**, **Rephrase** and **Extend selection**, always as a change to review. Under an open note, **Nearby** lists notes that share its less common words, worked out on the device.
 - **Statistics** gains **A year of notes**, a heatmap of the notes you wrote per day over the last 53 weeks, under the year of done tasks. No streaks, no scores; computed on your device.
 - **Quick add keeps your draft.** A half-typed task, with its notes, is still there when you come back to quick add, after closing it or reloading; adding the task or signing out clears it.
@@ -58,6 +74,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ### Fixed
 
+- **A long line in a code block scrolls with the keyboard.** Code blocks in notes, comments and answers take focus with Tab, so the arrow keys scroll a line wider than the screen.
 - **The assistant works with reasoning models on a compatible endpoint (e.g. Mistral Large).** Their streamed replies send `content` as an array of typed parts; OpenTodo read only plain strings and ended the turn with "the provider sent a stream this server could not read".
 - **A calendar block with a long title keeps its times.** Extending such a task on the day or week grid hid its start, end and duration under the title ([#2753](https://github.com/OpenTodoApp/OpenTodo/issues/2753)).
 - **Connecting Claude Desktop works from the copied configuration.** Settings → AI → AI apps gave Claude Desktop an entry with a URL, which `claude_desktop_config.json` skips; it now gives the `ot mcp` bridge with your server and token, and says that Claude Desktop can add OpenTodo as a custom connector instead ([#2745](https://github.com/OpenTodoApp/OpenTodo/issues/2745)).
@@ -2586,8 +2603,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.19.0...HEAD
-[1.19.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.19.0
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...HEAD
+[1.20.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.20.0
 [1.18.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.2...v1.18.0
 [1.17.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...v1.17.2
 [1.16.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.15.0...v1.16.0

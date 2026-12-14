@@ -24,7 +24,7 @@ The capture screen proposes:
 - **Project**: the Inbox by default; pick any project.
 - **Files**: anything shared along with the page (photos, PDFs, documents) or a screenshot from the extension, each with its name, type and size and a thumbnail for images. Remove any you don't want; they're saved as [attachments](attachments.md) of the new task. A share that carries only a file proposes the file's name as the title.
 
-**Task** or **Note** at the top chooses what the share becomes; the screen remembers your choice on the device. As a note, the title is plain text (no dates or `#project`), the description becomes the note's text and the project picker places it; saving opens the note. A share that carries files is always a task.
+**Task** or **Note** at the top chooses what the share becomes; the screen remembers your choice on the device. As a note, the title is plain text (no dates or `#project`), the shared text becomes a quote followed by a link to the page, and the project picker places it; saving opens the note. When an earlier note already links to the same page, **Add to** that note is ticked: the new quote goes at its end instead, so the highlights of one page gather in one note. A share that carries files is always a task.
 
 Press **Enter** to save or **Esc** to cancel. Nothing is saved until you confirm. Saving creates an ordinary task on the device first and syncs it like any other quick-add task, so it works with no network and reaches your other devices when the network returns.
 
@@ -116,6 +116,8 @@ To load it without a store, download `opentodo-browser-extension-chrome.zip` or 
 - *Firefox*: open `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on…**, pick `manifest.json` in the unzipped folder. Temporary add-ons are removed when Firefox restarts.
 
 **First use**: if no server is set, the extension opens its options page and asks for your server's address (for example `https://todo.example.com`); the capture you started continues once it is saved.
+
+**Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; clip more from the same page and each quote joins that note.
 
 **Screenshot**: right-click a page and choose **Add screenshot to OpenTodo**. The visible part of the tab is handed to the capture screen as a PNG under **Files**; nothing is saved until you press Save. This needs access to your server's address, which the options page asks for.
 

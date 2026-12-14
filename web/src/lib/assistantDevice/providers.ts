@@ -389,7 +389,10 @@ export function chatProvider(setup: DeviceSetup, f: Fetch = fetch): Provider {
             return send().catch(askAgain)
           }
           const res = await send().catch(askAgain)
-          const calls: { id: string; name: string; args: string }[] = []
+          // extra is a call's extra_content, echoed back unchanged: Gemini 3 and
+          // later put the thought signature there and refuse the next round
+          // without it (issue #2921).
+          const calls: { id: string; name: string; args: string; extra?: unknown }[] = []
           let text = ''
           let finish = ''
           const r: Round = { stop: '', rawStop: '', toolCalls: [], input: 0, output: 0 }
@@ -417,6 +420,7 @@ export function chatProvider(setup: DeviceSetup, f: Fetch = fetch): Provider {
                 if (tc.id) calls[i].id = tc.id
                 if (tc.function?.name) calls[i].name = tc.function.name
                 calls[i].args += tc.function?.arguments ?? ''
+                if (tc.extra_content != null) calls[i].extra = tc.extra_content
               }
               if (ch.finish_reason) finish = ch.finish_reason
             }
@@ -436,7 +440,7 @@ export function chatProvider(setup: DeviceSetup, f: Fetch = fetch): Provider {
               const id = c.id || `call_${i}`
               const args = c.args.trim() ? c.args : '{}'
               r.toolCalls.push({ id, name: c.name, args })
-              return { id, type: 'function', function: { name: c.name, arguments: args } }
+              return { id, type: 'function', function: { name: c.name, arguments: args }, ...(c.extra != null ? { extra_content: c.extra } : {}) }
             })
             messages.push({ role: 'assistant', tool_calls: tcs, content: text || null })
           }

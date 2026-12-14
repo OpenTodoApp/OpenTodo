@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -61,6 +62,9 @@ type publishNotePageInput struct {
 	ExpiresInDays *int    `json:"expiresInDays"`
 	Snapshot      string  `json:"snapshot"`
 	WrappedKey    string  `json:"wrappedKey"`
+	// IncludeComments shows the note's open passage comments on a live page
+	// (note-pages-comments D1). Off unless chosen; an encrypted page has none.
+	IncludeComments *bool `json:"includeComments"`
 }
 
 func (in publishNotePageInput) validate(w http.ResponseWriter) bool {
@@ -124,6 +128,7 @@ func (s *Server) handlePublishNotePage(w http.ResponseWriter, r *http.Request) {
 	if in.ExpiresInDays != nil {
 		pin.Days = *in.ExpiresInDays
 	}
+	pin.IncludeComments = !encrypted && in.IncludeComments != nil && *in.IncludeComments
 	p, secret, err := s.auth.PublishTaskPage(ctx, u, pin)
 	if errors.Is(err, auth.ErrTaskPageLimit) {
 		writeError(w, http.StatusConflict, "limit_reached", "an account can have at most 100 active task and note pages; revoke one first")
@@ -138,13 +143,14 @@ func (s *Server) handlePublishNotePage(w http.ResponseWriter, r *http.Request) {
 		link += "/" + *p.Label
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"id": p.ID, "noteId": p.NoteID, "label": p.Label, "encrypted": encrypted,
-		"publishedAt": p.PublishedAt, "expiresAt": p.ExpiresAt, "link": link})
+		"includeComments": p.IncludeComments, "publishedAt": p.PublishedAt, "expiresAt": p.ExpiresAt, "link": link})
 }
 
 // notePageStatus is what the status route shows: never the secret or a key.
 func notePageStatus(p *auth.TaskPage, encrypted bool) map[string]any {
 	return map[string]any{"id": p.ID, "noteId": p.NoteID, "label": p.Label, "createdBy": p.UserID, "publishedAt": p.PublishedAt,
-		"expiresAt": p.ExpiresAt, "lastOpenedAt": p.LastOpenedAt, "encrypted": encrypted, "snapshotAt": p.SnapshotAt}
+		"expiresAt": p.ExpiresAt, "lastOpenedAt": p.LastOpenedAt, "encrypted": encrypted, "snapshotAt": p.SnapshotAt,
+		"includeComments": p.IncludeComments}
 }
 
 func (s *Server) handleNotePageStatus(w http.ResponseWriter, r *http.Request) {
@@ -255,6 +261,13 @@ func pageImage(mime string) bool {
 	return strings.HasPrefix(mt, "image/") && inlineTypes[mt]
 }
 
+// pageAudio reports a recording a note page plays in place (note-pages-media
+// D1): an audio type served inline like the app's own attachments.
+func pageAudio(mime string) bool {
+	mt := strings.ToLower(strings.TrimSpace(mime))
+	return strings.HasPrefix(mt, "audio/") && mediaSubtype.MatchString(mt)
+}
+
 // serveNotePage answers GET /api/v1/pages/{secret} for a note page (design D2):
 // title, text with internal links stripped, when the text changed, and the
 // live attachments; nothing else of the note or its account.
@@ -282,11 +295,55 @@ func (s *Server) serveNotePage(w http.ResponseWriter, r *http.Request, p *auth.R
 			links = append(links, map[string]any{"id": idOf(a["id"]), "name": idOf(a["name"]), "url": u})
 		} else if string(a["encrypted"]) != "true" && !isNullish(a["uploaded_at"]) {
 			files = append(files, map[string]any{"id": idOf(a["id"]), "name": idOf(a["name"]), "size": rawOrNull(a["size"]),
-				"image": pageImage(idOf(a["mime"]))})
+				"image": pageImage(idOf(a["mime"])), "audio": pageAudio(idOf(a["mime"]))})
 		}
 	}
 	out["links"], out["files"] = links, files
+	if p.IncludeComments {
+		if err := s.sync.NoteComments(r.Context(), &rn.np, p.NoteID); err != nil {
+			s.internal(w, err)
+			return
+		}
+		out["comments"] = s.notePageComments(r, rn.np.Comments)
+	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// notePageComments are a page's passage threads still open (note-pages-media
+// D2): each thread's first comment with its passage, then its replies, with the
+// member's display name; resolved threads and deleted comments are left out.
+func (s *Server) notePageComments(r *http.Request, comments []opsync.Entity) []map[string]any {
+	open := map[string]bool{}
+	var authors []string
+	for _, c := range comments {
+		if isNullish(c["parent_id"]) && isNullish(c["resolved_at"]) {
+			open[idOf(c["id"])] = true
+		}
+		authors = append(authors, idOf(c["author_id"]))
+	}
+	names := s.sync.UserNames(r.Context(), authors)
+	out := []map[string]any{}
+	for _, c := range comments {
+		root := idOf(c["parent_id"])
+		if root == "" {
+			root = idOf(c["id"])
+		}
+		if !open[root] {
+			continue
+		}
+		var created int64
+		_ = json.Unmarshal(c["created_at"], &created)
+		item := map[string]any{"id": idOf(c["id"]), "thread": root, "body": rawOrNull(c["body"]), "name": names[idOf(c["author_id"])], "createdAt": created}
+		if root == idOf(c["id"]) {
+			var a struct {
+				Quote string `json:"quote"`
+			}
+			_ = json.Unmarshal([]byte(idOf(c["anchor"])), &a)
+			item["quote"] = a.Quote
+		}
+		out = append(out, item)
+	}
+	return out
 }
 
 // serveNotePageFile serves a file of a live note page: a raster image inline so
@@ -302,7 +359,7 @@ func (s *Server) serveNotePageFile(w http.ResponseWriter, r *http.Request, p *au
 	}
 	defer f.Close()
 	disposition, ctype := "attachment", "application/octet-stream"
-	if mt := strings.ToLower(strings.TrimSpace(idOf(a["mime"]))); pageImage(mt) && r.URL.Query().Get("download") != "1" {
+	if mt := strings.ToLower(strings.TrimSpace(idOf(a["mime"]))); (pageImage(mt) || pageAudio(mt)) && r.URL.Query().Get("download") != "1" {
 		disposition, ctype = "inline", mt
 	}
 	h := w.Header()

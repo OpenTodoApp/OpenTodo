@@ -26,11 +26,19 @@ export interface CommandEnv {
   /** Choose an image file and embed it (notes and comments of a task). */
   pickImage?: () => void
   makeSubtask?: Command
+  /** Record a voice note into this note (voice-notes-capture D1). */
+  record?: () => void
+  /** Scan text from a photo into this note (scan-to-note). */
+  scan?: () => void
   /** Make habits from check-list lines (a project or standalone note while Habits is on; habit-notes D5). */
   makeHabits?: Command
   notify: (message: string) => void
   /** The `[[` picker and Link to… (notes only, never read-only; note-links D3). */
   linkTo?: LinkPickerEnv
+  /** Make a project from the note's headings and lists (a standalone note; note-to-plan D1). */
+  plan?: { available: (view: EditorView) => boolean; run: (view: EditorView) => void }
+  /** Comment on the selected passage (a standalone note of a shared project; note-passage-comments D2). */
+  comment?: () => void
   /** The note's Markdown source (notes only; note-markdown-source D4). */
   source?: () => void
 }
@@ -130,6 +138,8 @@ export function editorCommands(): EditorCommand[] {
       },
     },
     { id: 'image', label: t('Image'), icon: 'image', keywords: 'picture photo screenshot', available: (_v, env) => !!env.pickImage, run: (_v, env) => env.pickImage?.() },
+    { id: 'scan', label: t('Scan text'), icon: 'camera', keywords: 'scan photo camera ocr text recognise picture document receipt whiteboard', available: (_v, env) => !!env.scan, run: (_v, env) => env.scan?.() },
+    { id: 'record', label: t('Recording'), icon: 'mic', keywords: 'voice audio record speak memo', available: (_v, env) => !!env.record, run: (_v, env) => env.record?.() },
     { id: 'date', label: t('Date'), icon: 'calendar-days', keywords: 'today', run: insertDate },
     {
       id: 'mention', label: t('Mention'), icon: 'at-sign', keywords: 'member person', available: (_v, env) => env.members,
@@ -154,6 +164,8 @@ export function editorCommands(): EditorCommand[] {
       available: (view, env) => !env.notes && !!env.makeHabits && onCheckLines(view),
       run: (view, env) => env.makeHabits && exec(env.makeHabits)(view),
     },
+    { id: 'plan', label: t('Make a project'), icon: 'kanban', keywords: 'plan sections tasks project board', available: (view, env) => !!env.plan?.available(view), run: (view, env) => env.plan?.run(view) },
+    { id: 'comment', label: t('Comment'), icon: 'message-circle', keywords: 'note remark review discuss', available: (view, env) => !!env.comment && !view.state.selection.empty, run: (_v, env) => env.comment?.() },
     { id: 'markdown', label: t('Markdown'), icon: 'code', keywords: 'source md plain text', available: (_v, env) => !!env.source, run: (_v, env) => env.source?.() },
     { id: 'bold', label: t('Bold'), icon: 'bold', available: () => false, run: exec(toggleMark(marks.strong)) },
     { id: 'italic', label: t('Italic'), icon: 'italic', available: () => false, run: exec(toggleMark(marks.em)) },

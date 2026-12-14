@@ -68,7 +68,7 @@ class BridgeFixtureTest {
                     count = u.getInt("count"),
                     rows = (0 until up.length()).map { i ->
                         val r = up.getJSONObject(i)
-                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r), r.getBoolean("projected"))
                     },
                     more = u.getInt("more"),
                 )
@@ -132,6 +132,9 @@ class BridgeFixtureTest {
     @Test fun widget() = checkWidget("widget.json")
 
     @Test fun lockedWidget() = checkWidget("widget-locked.json")
+
+    /** upcoming-widget-options: Start with Today and Show repeating occurrences, projected dates outside the count. */
+    @Test fun upcomingOptionsWidget() = checkWidget("widget-upcoming-options.json")
 
     /** widget-rows-like-app D2: deadlines as dates. */
     @Test fun deadlineDatesWidget() = checkWidget("widget-deadline-dates.json")
@@ -274,6 +277,18 @@ class BridgeFixtureTest {
         // No answer (a page that never replied) and an empty one leave the app as before.
         assertFalse(Bridge.rootBackHandled(null))
         assertFalse(Bridge.rootBackHandled("null"))
+    }
+
+    /** android-app-lock D1: the web app's calls read, turn on and turn off; the answers are the two states. */
+    @Test fun appLockFollowsTheFixture() {
+        val f = fixture("app-lock.json")
+        assertEquals("app-lock", f.getString("capability"))
+        val calls = f.getJSONArray("calls")
+        val wanted = listOf<Boolean?>(null, true, false)
+        assertEquals(wanted.size, calls.length())
+        for (i in 0 until calls.length()) assertEquals(wanted[i], AppLock.request(calls.getJSONArray(i).optString(0, "")))
+        val answers = f.getJSONArray("answers")
+        assertEquals(listOf(AppLock.answer(true), AppLock.answer(false)), (0 until answers.length()).map { answers.getString(it) })
     }
 
     /** shell-repairs D5: every kind the web app hands haptic has its feedback; an unknown one has none. */

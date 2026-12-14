@@ -14,7 +14,7 @@ import { showUndoToast } from '../bulk/toastStore'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useViews } from '../useViews'
 import { requestFrames } from './framesRequest'
-import { PX_PER_MIN } from './grid'
+import { useGridScale } from './grid'
 import { openPlanPanel } from './PlanPanel'
 import { newSlot } from './slotActions'
 import { act } from '../actionError'
@@ -26,6 +26,7 @@ export function FrameBands({ frames, past }: { frames: readonly PlacedFrame[]; p
 }
 
 function FrameBand({ occ, past }: { occ: PlacedFrame; past: boolean }) {
+  const pxPerMin = useGridScale()
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
   const title = occ.frame.title || t('Untitled')
@@ -34,7 +35,7 @@ function FrameBand({ occ, past }: { occ: PlacedFrame; past: boolean }) {
     <div data-frame-band={occ.frame.id} data-hue={hueFor(occ.frame.color)}
       className={`ui-frame-band pointer-events-none absolute z-0 overflow-hidden ${past ? 'ui-frame-band--past' : ''}`}
       style={{
-        top: occ.start * PX_PER_MIN, height: (occ.end - occ.start) * PX_PER_MIN,
+        top: occ.start * pxPerMin, height: (occ.end - occ.start) * pxPerMin,
         insetInlineStart: `${(occ.lane / occ.lanes) * 100}%`, width: `${100 / occ.lanes}%`,
       }}>
       <button ref={anchor} type="button" data-frame-name={occ.frame.id} aria-haspopup="dialog" aria-expanded={open}

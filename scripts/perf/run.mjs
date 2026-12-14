@@ -334,7 +334,9 @@ async function notesSession(browser, profileName) {
     await page.waitForTimeout(1000)
     const t0 = await go(page, '/notes')
     out['notes-page'] = (await markAfter(page, 'ot:list-ready', t0)) - t0
+    // A phone opens Notes in the Stream (notes-stream D1), whose search sits behind its button.
     const field = page.locator('[data-note-search]')
+    if (!(await field.count())) await page.locator('[data-notes-search-open]').click()
     await field.click()
     const keys = []
     for (const ch of 'kitchen') {

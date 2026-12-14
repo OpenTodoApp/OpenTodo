@@ -35,6 +35,8 @@ class SetupActivity : AppCompatActivity() {
     private var confirmedInsecure: String? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var signInOrigin: String? = null
+    /** The servers whose certificate picker opened by itself once (android-client-certificates D1). */
+    private val certAsked = HashSet<String>()
     private val signIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         // Through the wall: the check again, now with the web view's cookies.
         val origin = signInOrigin
@@ -142,7 +144,9 @@ class SetupActivity : AppCompatActivity() {
         // The web view's cookies: after signing in through a login wall, the check gets through too.
         val cookies = try { CookieManager.getInstance().getCookie("$origin/healthz") } catch (e: Exception) { null }
         io.execute {
-            val answer = HealthCheck.check(origin, cookies)
+            // The client certificate chosen for this server, if any (android-client-certificates).
+            val offer = ClientCerts.keyOf(origin)?.let { ClientCerts.offer(this, it) }
+            val answer = HealthCheck.check(origin, cookies, offer)
             runOnUiThread {
                 progress.visibility = View.GONE
                 connect.isEnabled = true
@@ -156,10 +160,35 @@ class SetupActivity : AppCompatActivity() {
                     HealthCheck.Outcome.NO_NETWORK -> { say(getString(R.string.setup_no_network)); retryWhenOnline(origin) }
                     HealthCheck.Outcome.NOT_OPENTODO -> say(getString(R.string.setup_not_opentodo))
                     HealthCheck.Outcome.UNTRUSTED -> say(getString(R.string.setup_untrusted))
+                    HealthCheck.Outcome.CLIENT_CERT -> clientCert(origin, offered = offer != null)
                     HealthCheck.Outcome.LOGIN_WALL -> offerSignIn(R.string.setup_login_wall, origin)
                     HealthCheck.Outcome.WEB_PAGE -> offerSignIn(R.string.setup_web_page, origin)
                 }
             }
+        }
+    }
+
+    /**
+     * The server asks for a client certificate (android-client-certificates D1): Android's picker
+     * opens by itself the first time, and "Choose certificate" opens it again. A certificate the
+     * server refused is forgotten, so the next try asks.
+     */
+    private fun clientCert(origin: String, offered: Boolean) {
+        val key = ClientCerts.keyOf(origin) ?: return say(getString(R.string.setup_client_cert))
+        if (offered) ClientCerts.forget(this, key)
+        say(getString(if (offered) R.string.setup_client_cert_refused else R.string.setup_client_cert))
+        alternative.visibility = View.VISIBLE
+        alternative.setText(R.string.client_cert_choose)
+        alternative.setOnClickListener { chooseCertificate(origin, key) }
+        if (!offered && certAsked.add(key)) chooseCertificate(origin, key)
+    }
+
+    private fun chooseCertificate(origin: String, key: String) {
+        val url = java.net.URL(origin)
+        ClientCerts.choose(this, url.host, url.port, null, null) { alias ->
+            if (alias == null) return@choose
+            ClientCerts.remember(this, key, alias)
+            runOnUiThread { if (!isFinishing) check(origin) }
         }
     }
 

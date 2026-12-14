@@ -10,6 +10,8 @@ import { createProject } from '../lib/ops'
 import { compareProjects, firstDirection, summarizeProjects, type ProjectSortKey } from '../lib/projectHealth'
 import { buildProjectTree, siblingEdges, visibleProjects, type ProjectNode } from '../lib/projects'
 import { canEditProject, roleOf } from '../lib/sharing'
+import { byArchivedOrder } from '../lib/archive'
+import { canTrashTogether } from '../lib/projectsTrash'
 import { matchSidebar } from '../lib/sidebarFind'
 import { flattenTree } from '../lib/tree'
 import { useMinuteNow } from '../lib/timeEntries'
@@ -39,7 +41,8 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
   const all = useProjects()
   const loaded = useProjectsLoaded() !== undefined
   const projects = useMemo(() => visibleProjects(all), [all])
-  const archivedCount = useMemo(() => all.filter((p) => p.archived && !p.deleted_at).length, [all])
+  const archivedIds = useMemo(() => all.filter((p) => p.archived && !p.deleted_at).sort(byArchivedOrder).map((p) => p.id), [all])
+  const archivedCount = archivedIds.length
   const tree = useMemo(() => buildProjectTree(projects), [projects])
   const memberMap = useMembershipMap()
   const tasks = useAllTaskRows()
@@ -79,7 +82,12 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
   const dimmed = useMemo(() => (found ? new Set(rows.filter((n) => !found.matched.has(n.id)).map((n) => n.id)) : undefined), [found, rows])
   // Archive several at once (archive-several-projects): the projects the user may archive can be ticked.
   const rowIds = useMemo(() => rows.map((n) => n.id), [rows])
-  const bulk = useProjectBulk(rowIds, (id) => canEditProject(roleOf(id, memberMap)))
+  // Several to the Trash, and several restored from the Archived tab (trash-several-projects).
+  const tickable = (id: string) => canEditProject(roleOf(id, memberMap))
+  const trashable = (id: string) => canTrashTogether(id, memberMap)
+  const activeBulk = useProjectBulk(rowIds, tickable, trashable)
+  const archivedBulk = useProjectBulk(archivedIds, tickable, trashable, true)
+  const bulk = tab === 'active' ? activeBulk : archivedBulk
 
   const fold = (id: string, on: boolean) => setFolded((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n })
   // First click sorts in the column's natural direction, the second reverses it, the third returns to your own order.
@@ -108,10 +116,12 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
           {!desktop && <MenuItem label={t('From a template…')} icon="copy" onSelect={requestTemplateDialog} />}
           <MenuItem label={t('Collapse all')} icon="chevrons-down-up" onSelect={() => setFolded(new Set(tree.nodes.keys()))} />
           <MenuItem label={t('Expand all')} icon="chevrons-up-down" onSelect={() => setFolded(new Set())} />
-          {tab === 'active' && projects.length > 0 && bulk.selectItem}
+          {(tab === 'active' ? projects.length : archivedCount) > 0 && <>{bulk.selectItem}{bulk.selectAllItem}</>}
         </>} />
       <ProjectTabs archived={archivedCount} label={t('Projects')} value={tab} rowClassName="ui-tab-row-soft"
         onChange={(id) => {
+          // Each tab has its own selection; a tick on one is not acted on from the other.
+          bulk.clear()
           setTab(id as 'active' | 'archived')
           // The fragment follows the tab, so a reload or a shared link opens the same one.
           history.replaceState(history.state, '', id === 'archived' ? '#archived' : location.pathname + location.search)
@@ -128,15 +138,15 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
           {loaded && projects.length > 0 && <ProjectsTable rows={rows} summaries={summaries} memberships={memberMap} dimmed={dimmed}
             folded={folded} foldable={!found} onFold={fold} sort={sort} onSort={onSort} today={today} now={now}
             canMove={(n) => !sort && canEditProject(roleOf(n.id, memberMap))} edges={(n) => siblingEdges(tree, n)}
-            tick={bulk.tickOf} onSelectKey={bulk.onKey} />}
+            tick={activeBulk.tickOf} onSelectKey={activeBulk.onKey} />}
           {loaded && projects.length === 0 && (
             <EmptyState icon="folder" title={t('No projects yet')}
               body={t('Projects hold tasks; labels describe them. Create a project to group work in the sidebar.')}
               control={<Button size="sm" variant="primary" icon="plus" onClick={() => setCreating(true)}>{t('New project')}</Button>} />
           )}
-        </> : <div data-archived-tab><ArchivedProjectsSection bare /></div>}
+        </> : <div data-archived-tab><ArchivedProjectsSection bare tick={archivedBulk.tickOf} onSelectKey={archivedBulk.onKey} /></div>}
       </ProjectTabs>
-      {tab === 'active' && bulk.bar}
+      {bulk.bar}
       {creating && (
         <NamePrompt title={t('New project')} label={t('Project name')} confirm={t('Create')} onCancel={() => setCreating(false)}
           onSubmit={async (name) => {

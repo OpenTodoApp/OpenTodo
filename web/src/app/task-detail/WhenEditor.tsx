@@ -23,7 +23,8 @@ export default function WhenEditor({ task, readOnly, anchor, segment, onSegment,
   onSegment: (s: WhenSegmentId) => void
   onClose: () => void
   onOpen?: (id: string) => void
-  onAddLocation: () => void
+  /** Reminders' Add a location… (the panel's Location field); left out where there is none. */
+  onAddLocation?: () => void
 }) {
   const sector = useSectorSegment(task)
   const clear: Partial<Record<WhenSegmentId, () => void>> = {

@@ -97,6 +97,11 @@ export interface Task extends TaskFields {
   /** This Evening: grouped below the day's tasks in Today. Read with `?? false`. */
   evening?: boolean
   /**
+   * The wall time "HH:MM" a dated start begins at (OpenSpec change `start-time`), or
+   * null for the whole start day. Read only while `start` is a date.
+   */
+  start_time?: string | null
+  /**
    * Draw the task as a span from `start` to `due.date` (OpenSpec change
    * `multi-day-tasks`). Only drawing changes; read with `spanOf` in `lib/span.ts`,
    * which ignores the flag without a valid range. Read with `?? false`.
@@ -370,6 +375,7 @@ export interface Goal extends GoalFields {
   target_date: string | null
   parent_id: string | null
   counts_towards_parent: boolean
+  weight: number
   pinned_to_today: boolean
   color: string
   icon: string | null
@@ -553,13 +559,13 @@ export interface Label extends LabelFields {
 }
 
 export type ViewKind = 'list' | 'dashboard'
-export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'none'
+export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'workspace' | 'none'
 export type FieldSortBy = `field:${string}`
 export type SortBy = 'due' | 'priority' | 'position' | 'created' | 'title' | 'deadline' | 'urgency' | FieldSortBy
 export type SortDir = 'asc' | 'desc'
 
 export const VIEW_KINDS: readonly ViewKind[] = ['list', 'dashboard']
-export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'none']
+export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'workspace', 'none']
 export const SORT_BY_OPTIONS: readonly SortBy[] = ['due', 'priority', 'position', 'created', 'deadline', 'title', 'urgency']
 
 const FIELD_SORT_PREFIX = 'field:'
@@ -942,6 +948,8 @@ export interface Reminder extends ReminderFields {
   radius_m?: number | null
   /** Rings as an alarm in the iPhone app (ios-urgent-alarms); absent on rows from older clients. */
   urgent?: boolean
+  /** Fires again every that many minutes, 15–1,440, until the task is completed (repeating-reminders); absent on rows from older clients. */
+  repeat_minutes?: number | null
   _clock: Clock
 }
 
@@ -972,6 +980,12 @@ export interface Comment extends CommentFields {
    * `reactions.<account>` op so concurrent reactions never overwrite each other.
    */
   reactions?: Record<string, string[]>
+  /** The standalone note a passage comment is on, instead of a task (note-passage-comments D1); task_id is then "". */
+  note_id?: string | null
+  /** The commented passage, JSON {quote, before, after}, on a thread's first comment (D2). */
+  anchor?: string | null
+  /** When the thread was resolved; null while it is open (D3). */
+  resolved_at?: number | null
   _clock: Clock
 }
 
@@ -1311,7 +1325,8 @@ export interface User {
  * account data, never an op. `avatarVersion` is 0 without a picture.
  */
 /** Whether the owner connected a speech service, and its host (settings-refresh D7). */
-export interface SpeechService { connected: boolean; host?: string }
+/** `own`: the provider of the user's own key that writes down saved recordings (voice-notes-transcribe). */
+export interface SpeechService { connected: boolean; host?: string; own?: 'openai' | 'gemini' }
 
 /** The owner's view of the speech service: never the key. */
 export interface SpeechSettings {
@@ -2248,6 +2263,7 @@ export type ImportFormat =
   | 'tududi-db'
   | 'vikunja-export'
   | 'ics'
+  | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
@@ -2257,6 +2273,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'omnifocus-csv',
   'notion-csv',
   'ics',
+  'markdown-notes', 'enex',
   'json-items', 'json-lists', 'json-generic', 'csv',
 ]
 
@@ -2321,6 +2338,8 @@ export interface ImportTotals {
   fields?: number
   /** Created live comments (import-own-comments); absent on older jobs. */
   comments?: number
+  /** Created notes (an own export, notes-import); absent on older jobs. */
+  notes?: number
   entities: number
   written: number
   ops: number
@@ -2820,6 +2839,8 @@ export interface NotePageStatus {
   lastOpenedAt: number | null
   encrypted: boolean
   snapshotAt: number | null
+  /** The page shows the note's open passage comments (note-pages-comments D1). */
+  includeComments?: boolean
 }
 
 /** What a note page shows (live from the server, or decrypted from a snapshot). */
@@ -2830,10 +2851,15 @@ export interface NotePageContent {
   /** When the text last changed (Unix ms). */
   changedAt: number
   links: { id: string; name: string; url: string }[]
-  /** Files of a live page; `image` ones are shown in place. */
-  files: { id: string; name: string; size: number | null; image: boolean }[]
+  /** Files of a live page; `image` ones are shown in place, `audio` ones play in place (note-pages-media D1). */
+  files: { id: string; name: string; size: number | null; image: boolean; audio?: boolean }[]
   /** An encrypted page: the note had images or files the page leaves out. */
   omitted?: boolean
+  /**
+   * Open passage threads, when the publisher chose to show them (note-pages-comments D1):
+   * each thread's first comment carries its passage in `quote`, replies follow it.
+   */
+  comments?: { id: string; thread: string; quote?: string; name: string; body: string; createdAt: number }[]
 }
 
 /** A note page as the guest's browser receives it. */

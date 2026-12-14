@@ -225,6 +225,34 @@ describe('the phone task page', () => {
     await r.unmount()
   })
 
+  it('puts the arrows in the bar while this device asks, and takes the steps out of the menu (#2630)', async () => {
+    const s = await seed()
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => rowIds().length === 4, 'the rows')
+    await click(row(s.timed).querySelector('[data-phone-open]')!)
+    await waitFor(() => !!screen('task'), 'the task page')
+    const menu = () => screen('task')!.querySelector<HTMLElement>('[data-phone-header] button[aria-label="Task actions"]')!
+    await click(menu())
+    const toggle = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"][data-task-bar-arrows]'), 'Arrows in the bar')
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    await click(toggle)
+    const next = await found(() => screen('task')!.querySelector<HTMLButtonElement>('[data-phone-header] [data-task-next]'), 'Next task in the bar')
+    expect(screen('task')!.querySelector<HTMLButtonElement>('[data-phone-header] [data-task-prev]')!.disabled).toBe(false)
+    expect(next.getAttribute('aria-label')).toBe('Next task')
+    // The menu keeps the switch, with the place in the list, and no steps of its own.
+    await click(menu())
+    const on = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"][data-task-bar-arrows]'), 'the switch, on')
+    expect(on.getAttribute('aria-checked')).toBe('true')
+    expect(on.textContent).toContain('2 of 4')
+    expect(document.querySelector('[role="menuitem"][data-task-next]')).toBeNull()
+    await click(on)
+    await waitFor(() => !screen('task')!.querySelector('[data-phone-header] [data-task-next]'), 'the arrows back in the menu')
+    await click(menu())
+    await click(await found(() => document.querySelector<HTMLButtonElement>('[role="menuitem"][data-task-next]'), 'Next task in the menu'))
+    await waitFor(() => location.pathname === `/task/${s.plain}`, 'the next task')
+    await r.unmount()
+  })
+
   /** The page's one Add menu, opened; returns its items' names. */
   async function addItems() {
     await click(screen('task')!.querySelector<HTMLElement>('[data-add-property] button[aria-haspopup="menu"]')!)

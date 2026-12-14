@@ -8,7 +8,8 @@ import { Icon } from '../../ui'
 export function DayMark({ state, later, share, size = 'md' }: { state: DayState; later: boolean; share?: number; size?: 'md' | 'lg' }) {
   const base = `flex ${size === 'lg' ? 'h-8 w-8' : 'h-7 w-7'} items-center justify-center rounded-full border-2 transition-colors duration-(--duration-moment)`
   if (share !== undefined && share < 1 && state !== 'done') {
-    const style = { backgroundImage: `conic-gradient(var(--hue-solid) ${Math.round(share * 360)}deg, transparent 0)` } as CSSProperties
+    // index.css draws the share as a conic gradient and sweeps it when it changes (habit-mark-sweep).
+    const style = { '--share': `${Math.round(share * 360)}deg` } as CSSProperties
     return <span aria-hidden data-ring="partial" className={`${base} border-hue-solid`} style={style} />
   }
   switch (state) {

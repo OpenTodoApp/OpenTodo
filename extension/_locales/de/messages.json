@@ -15,6 +15,9 @@
   "menuScreenshot": {
     "message": "Screenshot zu OpenTodo hinzufügen"
   },
+  "menuClip": {
+    "message": "Als Notiz in OpenTodo ausschneiden"
+  },
   "optionsTitle": {
     "message": "Einstellungen von OpenTodo Capture"
   },

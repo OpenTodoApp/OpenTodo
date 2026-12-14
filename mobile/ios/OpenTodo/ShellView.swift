@@ -154,6 +154,9 @@ final class ShellController: NSObject, ObservableObject {
             center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.channelEvent("visible") }
             },
+            center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.checkPage() }
+            },
             center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.channelEvent("hidden") }
             },
@@ -652,12 +655,52 @@ extension ShellController: WKNavigationDelegate {
     /// the server opens again the way a launch does, with the deadline and the cache behind
     /// it, not with a reload that waits on a server that is gone (#2297); a sign-in page reloads.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        reopenPage()
+    }
+}
+
+extension ShellController {
+    /// Opens the page again after its process ended. The pull to refresh is the shell's again,
+    /// since a page that is gone cannot answer it (#2641).
+    func reopenPage() {
+        pull.pageLoaded()
+        applyPull()
         if foreignHost != nil {
             webView.reload()
             return
         }
         loaded = false
         load(path: webView.url.flatMap { Origin.same($0, origin) ? $0.absoluteString : nil })
+    }
+
+    /// What the probe asks the page when the app comes back: how much the web app has drawn.
+    /// -1 when the page has no app root (another page of the server), so it is left alone.
+    static let pageProbe = "(function(){var r=document.getElementById('root');return r?r.childElementCount:-1})()"
+
+    /// iOS can end the page's process while the app is suspended without the web view telling
+    /// the shell, or with the shell's reload lost in the background: the app then comes back
+    /// to an empty page that nothing can refresh (#2641). On the way back to the foreground the
+    /// shell asks the page; a process that is gone, or an app root with nothing in it, opens
+    /// the page again. Pinned by ShellTests.testAPageThatIsGoneOpensAgain.
+    nonisolated static func pageGone(probe result: Any?, error: Error?) -> Bool {
+        if let error = error as NSError? {
+            return error.domain == WKError.errorDomain
+                && (error.code == WKError.Code.webContentProcessTerminated.rawValue
+                    || error.code == WKError.Code.webViewInvalidated.rawValue)
+        }
+        return (result as? Int) == 0
+    }
+
+    /// Asks the page whether it is still there, once the app is in the foreground again.
+    func checkPage() {
+        guard loaded, failure == nil, foreignHost == nil else { return }
+        webView.evaluateJavaScript(Self.pageProbe) { [weak self] result, error in
+            let gone = ShellController.pageGone(probe: result, error: error)
+            MainActor.assumeIsolated {
+                guard gone, let self, self.loaded else { return }
+                self.reopenPage()
+            }
+        }
     }
 }
 

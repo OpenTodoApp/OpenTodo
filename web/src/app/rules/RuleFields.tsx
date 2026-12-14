@@ -52,6 +52,28 @@ function SectionSelect({ projectId, value, sections, onChange }: { projectId: st
   )
 }
 
+/** A section of any project, before a project is chosen: picking one moves the task to that project and section. */
+function AnySectionSelect({ projects, sections, onChange }: { projects: readonly Project[]; sections: readonly Section[]; onChange: (s: { project_id: string; section_id: string }) => void }) {
+  const groups = projects.filter((p) => !p.deleted_at && !p.archived)
+    .map((p) => ({ p, own: sections.filter((s) => s.project_id === p.id && !s.deleted_at).sort((a, b) => a.position - b.position) }))
+    .filter((g) => g.own.length > 0)
+  const byId = new Map(sections.map((s) => [s.id, s]))
+  return (
+    <label className={row}>
+      <span>{t('Section')}</span>
+      <select className="ui-input w-44" value="" disabled={!groups.length} data-rule-any-section
+        onChange={(e) => { const s = byId.get(e.target.value); if (s) onChange({ project_id: s.project_id, section_id: s.id }) }}>
+        <option value="">{t('Keep')}</option>
+        {groups.map(({ p, own }) => (
+          <optgroup key={p.id} label={p.name}>
+            {own.map((s) => <option key={s.id} value={s.id}>{s.name || t('Untitled section')}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 function LabelSelect({ value, labels, onChange }: { value: string | undefined; labels: readonly Label[]; onChange: (id: string) => void }) {
   return (
     <label className={row}>
@@ -349,8 +371,10 @@ export function ActionFields({ value, onChange, names, encrypted, webhooks, shar
         <ProjectPickerField label={t('Project')} projects={names.projects.filter((p) => !sharedProjects.has(p.id))} value={projectId} inbox={false} noneLabel={t('Keep')}
           rankContext="rule.project" className="w-44" onChange={(id) => set('section', id ? { project_id: id, section_id: null } : undefined)} />
       </div>
-      {projectId && <SectionSelect projectId={projectId} value={value.section?.section_id ?? null} sections={names.sections}
-        onChange={(id) => set('section', { project_id: projectId, section_id: id })} />}
+      {projectId ? <SectionSelect projectId={projectId} value={value.section?.section_id ?? null} sections={names.sections}
+        onChange={(id) => set('section', { project_id: projectId, section_id: id })} />
+        : <AnySectionSelect projects={names.projects.filter((p) => !sharedProjects.has(p.id))} sections={names.sections}
+          onChange={(s) => set('section', s)} />}
       <Choice label={t('Status')} value={value.state} options={RULE_STATE} names={STATE_LABEL} onChange={(v) => set('state', v)} />
       <Field label={t('Comment')} description={encrypted ? t('Not available with end-to-end encryption: the server cannot encrypt a comment.') : t('Optional')}>
         <textarea className="ui-input min-h-16 w-full" maxLength={2000} disabled={encrypted} value={value.comment?.text ?? ''}

@@ -177,3 +177,61 @@ func TestRoutineWorkspaceGone(t *testing.T) {
 		t.Fatalf("Run now: %v", err)
 	}
 }
+
+// A routine of every workspace reads the label it names as that label in
+// each of the owner's workspaces (#2633): moving a project to Work gives its
+// tasks Work's "Errand", which fires the trigger and meets the condition; a
+// label of a workspace the owner does not belong to never does, and a
+// routine of one workspace keeps its one label.
+func TestEveryWorkspaceRoutineReadsLabelsByName(t *testing.T) {
+	h, work, def := workspaceHarness(t)
+	h.write("alice", "laptop", "label", "errand", map[string]any{"name": "Errand", "created_at": 1, "deleted_at": nil})
+	h.write("alice", "laptop", "label", "errand-work", map[string]any{"name": " errand", "workspace_id": work, "created_at": 1, "deleted_at": nil})
+	h.write("alice", "laptop", "label", "errand-gone", map[string]any{"name": "Errand", "workspace_id": "ws-left", "created_at": 1, "deleted_at": nil})
+	p1 := `[{"id":"a","kind":"change_tasks","in":{"tasks":{"ref":"trigger"},"set":{"literal":{"priority":1}}}}]`
+	h.routine("alice", "added", "Errand added", `{"kind":"label.added","label_id":"errand"}`, "", p1)
+	h.routine("alice", "created", "New errand", `{"kind":"task.created"}`, `{"labels":{"any":["errand"]}}`, p1)
+	h.task("alice", "site-1", map[string]any{"project_id": "site"})
+	h.task("alice", "site-2", map[string]any{"project_id": "site", "labels": []string{"errand-work"}})
+	h.task("alice", "site-3", map[string]any{"project_id": "site", "labels": []string{"errand-gone"}})
+	h.e.Drain(h.ctx)
+	if string(h.get("alice", "site-2")["priority"]) != "1" {
+		t.Fatalf("Work's Errand on a new task: priority %s", h.get("alice", "site-2")["priority"])
+	}
+	if string(h.get("alice", "site-3")["priority"]) != "4" {
+		t.Fatalf("a label of a workspace alice left matched the condition")
+	}
+	h.write("alice", "phone", "task", "site-1", map[string]any{"labels": []string{"errand-work"}})
+	h.e.Drain(h.ctx)
+	if string(h.get("alice", "site-1")["priority"]) != "1" {
+		t.Fatalf("adding Work's Errand did not fire the trigger")
+	}
+	if n := len(h.runs("added")); n != 2 {
+		t.Fatalf("%d runs of the label trigger, want 2 (site-1 and site-2's label)", n)
+	}
+	h.write("alice", "phone", "task", "site-1", map[string]any{"labels": []string{}, "priority": 4})
+	h.inWorkspace("added", def)
+	h.write("alice", "phone", "task", "site-1", map[string]any{"labels": []string{"errand-work"}})
+	h.e.Drain(h.ctx)
+	if string(h.get("alice", "site-1")["priority"]) != "4" {
+		t.Fatalf("a routine of Personal fired on Work's label")
+	}
+	if n := len(h.runs("added")); n != 2 {
+		t.Fatalf("%d runs of the label trigger, want still 2", n)
+	}
+}
+
+// The same holds for notes: a note label trigger and its condition.
+func TestEveryWorkspaceNoteRoutineReadsLabelsByName(t *testing.T) {
+	h, work, _ := workspaceHarness(t)
+	h.write("alice", "laptop", "label", "todo", map[string]any{"name": "todo", "created_at": 1, "deleted_at": nil})
+	h.write("alice", "laptop", "label", "todo-work", map[string]any{"name": "Todo", "workspace_id": work, "created_at": 1, "deleted_at": nil})
+	h.routine("alice", "r1", "Todo note", `{"kind":"note.label.added","label_id":"todo"}`, "", `[{"id":"a","kind":"notify","in":{"text":{"literal":"note"}}}]`)
+	h.note("alice", "n1", "Plan", "", map[string]any{"workspace_id": work})
+	h.e.Drain(h.ctx)
+	h.write("alice", "phone", "note", "n1", map[string]any{"labels": []string{"todo-work"}})
+	h.e.Drain(h.ctx)
+	if n := len(h.runs("r1")); n != 1 {
+		t.Fatalf("%d runs, want 1", n)
+	}
+}
