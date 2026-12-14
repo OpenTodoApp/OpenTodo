@@ -140,8 +140,8 @@ update your devices. The same goes for several days of the month
 - **Complete**: a completed copy of the current occurrence (the *occurrence
   record*) goes to Completed, and the task moves to its next occurrence. When the
   end condition is reached the task completes like any other task.
-- **Reopen subtasks when it repeats** (under the rule in the detail panel) makes a
-  recurring checklist: each time the task moves to its next occurrence, its
+- **Reopen subtasks when it repeats** (under the rule in the detail panel) turns the
+  subtasks into a checklist that repeats: each time the task moves to its next occurrence, its
   completed subtasks reopen. A subtask with its own rule keeps it, a trashed one
   stays in the Trash, and one Undo takes back the completion and the reopening.
 - **Skip** (`Shift+K`, or *Skip* in the detail panel): moves the task to the next
