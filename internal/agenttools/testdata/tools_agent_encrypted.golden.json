@@ -961,9 +961,8 @@
                   "type": "array"
                 },
                 "flow_mode": {
-                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel or \"\" offers them all together.",
+                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel offers them all together.",
                   "enum": [
-                    "",
                     "parallel",
                     "sequential"
                   ],
@@ -1223,9 +1222,8 @@
                   "type": "array"
                 },
                 "flow_mode": {
-                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel or \"\" offers them all together.",
+                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel offers them all together.",
                   "enum": [
-                    "",
                     "parallel",
                     "sequential"
                   ],
@@ -2714,9 +2712,9 @@
                   "type": "string"
                 },
                 "flow_mode": {
-                  "description": "How the section's tasks flow: \"\" follows the project, parallel offers them together, sequential one at a time.",
+                  "description": "How the section's tasks flow: project follows the project, parallel offers them together, sequential one at a time.",
                   "enum": [
-                    "",
+                    "project",
                     "parallel",
                     "sequential"
                   ],
@@ -2789,9 +2787,9 @@
                   ]
                 },
                 "flow_mode": {
-                  "description": "How the section's tasks flow: \"\" follows the project, parallel offers them together, sequential one at a time.",
+                  "description": "How the section's tasks flow: project follows the project, parallel offers them together, sequential one at a time.",
                   "enum": [
-                    "",
+                    "project",
                     "parallel",
                     "sequential"
                   ],

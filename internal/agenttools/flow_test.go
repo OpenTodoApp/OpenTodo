@@ -103,6 +103,12 @@ func TestFlowModeWrites(t *testing.T) {
 	if str(f.entity("u1", "section", sid), "flow_mode") != "" {
 		t.Fatal("update_sections did not clear the flow")
 	}
+	// "project" is the schema's word for following the project (#2908).
+	f.mustCall(c, "update_sections", map[string]any{"updates": []map[string]any{{"id": sid, "flow_mode": "sequential"}}})
+	f.mustCall(c, "update_sections", map[string]any{"updates": []map[string]any{{"id": sid, "flow_mode": "project"}}})
+	if str(f.entity("u1", "section", sid), "flow_mode") != "" {
+		t.Fatal("flow_mode project did not make the section follow its project")
+	}
 	for _, bad := range []struct {
 		tool string
 		args map[string]any
