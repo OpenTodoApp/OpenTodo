@@ -3992,6 +3992,7 @@
   "Rename, colour, icon or archive a project": "Een project hernoemen, inkleuren, van een icoon voorzien of archiveren",
   "Renamed “{from}” → “{to}”": "“{from}” → “{to}” hernoemd",
   "Reopen": "Heropenen",
+  "Reopen subtasks when it repeats": "Subtaken heropenen bij herhaling",
   "Reopen task": "Taak heropenen",
   "Reopen the day": "Dag heropenen",
   "Reopen {title}": "{title} heropenen",

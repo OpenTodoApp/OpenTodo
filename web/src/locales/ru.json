@@ -4239,6 +4239,7 @@
   "Rename, colour, icon or archive a project": "Переименовать проект, сменить цвет и значок или архивировать его",
   "Renamed “{from}” → “{to}”": "Переименовано: «{from}» → «{to}»",
   "Reopen": "Открыть снова",
+  "Reopen subtasks when it repeats": "Снова открывать подзадачи при повторе",
   "Reopen task": "Открыть задачу снова",
   "Reopen the day": "Снова открыть день",
   "Reopen {title}": "Открыть снова {title}",

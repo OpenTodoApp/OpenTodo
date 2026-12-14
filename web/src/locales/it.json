@@ -3910,6 +3910,7 @@
   "Rename, colour, icon or archive a project": "Rinomina un progetto, cambiane colore o icona, o archivialo",
   "Renamed “{from}” → “{to}”": "Rinominato «{from}» → «{to}»",
   "Reopen": "Riapri",
+  "Reopen subtasks when it repeats": "Riapri le sottoattività quando si ripete",
   "Reopen task": "Riapri attività",
   "Reopen the day": "Riapri la giornata",
   "Reopen {title}": "Riapri {title}",

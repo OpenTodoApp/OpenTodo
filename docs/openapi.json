@@ -1207,6 +1207,10 @@
               "null"
             ]
           },
+          "reopen_subtasks": {
+            "description": "recurring-checklists D1: a repeating task whose completed subtasks reopen when it moves to its next occurrence. Not content; additive.",
+            "type": "boolean"
+          },
           "request_status": {
             "description": "A desk request's status (desk-forms D2): \"\", new, open, waiting, resolved or closed. Sync checks the kind; clients read unknown as open; REST checks the set.",
             "type": "string"
@@ -47092,6 +47096,9 @@
                       "null"
                     ]
                   },
+                  "reopen_subtasks": {
+                    "type": "boolean"
+                  },
                   "request_status": {
                     "type": "string"
                   },
@@ -47624,6 +47631,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "reopen_subtasks": {
+                    "type": "boolean"
                   },
                   "request_status": {
                     "type": "string"

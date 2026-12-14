@@ -3964,6 +3964,7 @@
   "Rename, colour, icon or archive a project": "プロジェクトの名前、色、アイコンの変更またはアーカイブ",
   "Renamed “{from}” → “{to}”": "名前を変更しました「{from}」→「{to}」",
   "Reopen": "再開",
+  "Reopen subtasks when it repeats": "繰り返すときにサブタスクを再開する",
   "Reopen task": "タスクを再開",
   "Reopen the day": "1日を再開",
   "Reopen {title}": "{title} を再開",

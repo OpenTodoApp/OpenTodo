@@ -613,6 +613,14 @@ func (d *davRequest) update(v *davView, cur opsync.Entity, in *caldav.Inbound) (
 		for field, val := range record {
 			extra = append(extra, d.op("task", recordID, field, val, ts))
 		}
+		// A recurring checklist starts again (recurring-checklists D1).
+		reopen, err := d.s.sync.SubtasksToReopen(d.ctx(), d.user.ID, id, cur)
+		if err != nil {
+			return "", err
+		}
+		for _, kid := range reopen {
+			extra = append(extra, d.op("task", kid, "completed_at", json.RawMessage("null"), ts))
+		}
 	}
 	rops, err := d.s.reminderOpsForTaskAs(d.ctx(), d.user.ID, id, body, ts, d.device)
 	if err != nil {
