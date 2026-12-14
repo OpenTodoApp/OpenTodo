@@ -106,11 +106,13 @@ struct FrameTabBar: View {
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
 
+    /// Inbox and Upcoming have the bar's own keys (GitHub issue #2267), as the web tab bar's `tab` context:
+    /// a language whose full name is too long for a tab gives the short word its phone apps use there.
     static func label(_ tab: ShellTab) -> String {
         switch tab {
-        case .inbox: return String(localized: "Inbox")
+        case .inbox: return String(localized: "Inbox|tab", defaultValue: "Inbox")
         case .today: return String(localized: "Today")
-        case .upcoming: return String(localized: "Upcoming")
+        case .upcoming: return String(localized: "Upcoming|tab", defaultValue: "Upcoming")
         case .search: return String(localized: "Search")
         }
     }
