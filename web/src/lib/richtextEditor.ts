@@ -29,7 +29,7 @@ import { suggestPlugin, type SuggestBridge } from './editorSuggest'
 import { refOf, titleOf } from './noteLinks'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
 import { bareLinksPlugin } from './editorBareLinks'
-import { markersPlugin } from './editorMarkers'
+import { markersPlugin, stepOutKeys } from './editorMarkers'
 import { taskLinePlugin } from './editorTaskLines'
 import { typographyRules } from './editorTypography'
 import { highlightPlugin } from './editorHighlight'
@@ -676,6 +676,8 @@ export function plugins(hooks: EditorHooks): Plugin[] {
     linkSpacePlugin(),
     bareLinksPlugin(),
     rules(),
+    // Before tables and the gap cursor: the first press at a span's end steps out of it (#2914).
+    keymap(stepOutKeys),
     ...tablePlugins(),
     // notes-writing D6: where a drag will land, and a caret beside a table, image or code block.
     dropCursor({ width: 2, color: false, class: 'editor-dropcursor' }),

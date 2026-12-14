@@ -246,9 +246,9 @@ private fun AddButton(onAdd: () -> Unit) {
 }
 
 private fun labelOf(tab: ShellTab): Int = when (tab) {
-    ShellTab.INBOX -> R.string.widget_inbox
+    ShellTab.INBOX -> R.string.frame_inbox
     ShellTab.TODAY -> R.string.widget_today
-    ShellTab.UPCOMING -> R.string.widget_upcoming
+    ShellTab.UPCOMING -> R.string.frame_upcoming
     ShellTab.SEARCH -> R.string.frame_search
 }
 
