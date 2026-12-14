@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.webkit.ClientCertRequest
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -86,6 +87,10 @@ class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
             }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 if (offline && Bridge.originOf(request.url) == server) ShellCopy.answer(store, request) else null
+
+            override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+                ClientCerts.answer(applicationContext, null, request)
+            }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (!request.isForMainFrame || isFinishing) return
