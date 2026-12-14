@@ -1022,6 +1022,7 @@
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/assistant/MemorySettings.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
@@ -1218,6 +1219,9 @@
   ],
   "Add an Ask AI or Summarise step first": [
     "web/src/lib/rules/ai.ts"
+  ],
+  "Add an amount to {title}": [
+    "web/src/app/habits/habitText.ts"
   ],
   "Add an app": [
     "web/src/app/AppLinksSettings.tsx"
@@ -2313,6 +2317,9 @@
   ],
   "Ask for your fingerprint or screen lock when the app opens.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Ask how much at each check-in": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Ask questions and see what other people build.": [
     "web/src/app/WelcomeNote.tsx"
@@ -5131,11 +5138,15 @@
   ],
   "Default": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/FieldsDialog.tsx",
     "web/src/app/WorkspacesSettings.tsx",
     "web/src/app/themes/EditorSections.tsx"
   ],
   "Default (Server default: {name})": [
     "web/src/app/ThemeRow.tsx"
+  ],
+  "Default for new tasks": [
+    "web/src/app/FieldsDialog.tsx"
   ],
   "Default reminders": [
     "web/src/lib/settingsCopy.ts"
@@ -5145,6 +5156,9 @@
   ],
   "Default theme": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Default: {value}": [
+    "web/src/app/FieldsDialog.tsx"
   ],
   "Defaults": [
     "web/src/app/settingsSections.ts"
@@ -5747,6 +5761,9 @@
   ],
   "Done|task": [
     "web/src/push-sw.js"
+  ],
+  "Don’t ask again": [
+    "web/src/app/ArchivePrompt.tsx"
   ],
   "Don’t ask again for {scheme}: on this device": [
     "web/src/app/AppLinkConfirm.tsx"
@@ -15642,6 +15659,9 @@
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/page/TaskPageScreen.tsx"
+  ],
+  "Reopen subtasks when it repeats": [
+    "web/src/app/RecurrenceField.tsx"
   ],
   "Reopen task": [
     "web/src/app/task-detail/TaskHead.tsx",
@@ -26355,7 +26375,8 @@
     "web/src/lib/slots.ts"
   ],
   "{done} of {total} subtasks completed": [
-    "web/src/app/TaskRow.tsx"
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/task-detail/Subtasks.tsx"
   ],
   "{d} d ago": [
     "web/src/app/task-detail/RelativeTime.tsx",

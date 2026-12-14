@@ -687,3 +687,25 @@ When a habit without a target or an amount is overdue and the logical today is o
 #### Scenario: Not a scheduled day
 - **WHEN** Gym, every Monday, is due Monday 12 October and the user checks it in on Wednesday 14 October
 - **THEN** 12 October reads done and Gym is due 19 October
+
+### Requirement: A target habit is never late
+A habit measured over periods (a target per week or month) SHALL never read as late or overdue, wherever late tasks are named: the Today briefing, the widgets' Today list and its overdue count, and the agent tools (`overdue` on a task, `today_summary`). Its series date names the occurrence a check-in completes, not a missed day. `today_summary` SHALL list such a habit under `due_today` while its current period's target is open, and leave it out once the target is met. The rule SHALL be read from the device's or server's local rows, work offline and give the same answer after sync.
+
+#### Scenario: Target met
+- **WHEN** Gym, 2 times a week, stands on Friday 11 December and was checked in on Monday 7 and Sunday 13 December
+- **THEN** on 13 December the briefing names nothing late, and `today_summary` lists Gym neither as overdue nor as due today
+
+#### Scenario: Target still open
+- **WHEN** Gym, 2 times a week, stands on Tuesday 13 October and holds one check-in that week
+- **THEN** on Thursday 15 October `today_summary` lists Gym under `due_today`, not `overdue`, and the widget shows it without an earlier date
+
+### Requirement: Ask how much at a check-in
+An amount habit SHALL have the additive field `habit_ask` (a boolean, false by default), converging by last-writer-wins and set offline in the habit form ("Ask how much at each check-in", shown with the daily target) or by the agent tools. While it is true, the check button of the Habits screen, the habit's page, Today's habits strip and the phone's Habits screen SHALL open a field for the day's amount, prefilled with `habit_step` and selected, instead of adding the step; saving SHALL add the typed positive amount to the day as Add N does (the device's own tally, so two devices offline add up), with an Undo, and Cancel or Esc SHALL add nothing. The button SHALL be named "Add an amount to <habit>". The menu's Add, Subtract and Set amount, and every place where no field can open (widgets, notification actions, the server's routes and tools), SHALL keep adding the step.
+
+#### Scenario: A different amount each day
+- **WHEN** Meditate has a daily target of 5 minutes, a step of 5 and asks how much, and the user presses its check button, types 20 and saves
+- **THEN** today reads "20 of 5 minutes", is done, and one Undo takes the 20 minutes back
+
+#### Scenario: Two devices offline
+- **WHEN** the phone adds 10 minutes and the laptop 5 minutes to Meditate while both are offline, and both sync
+- **THEN** both read 15 minutes for the day

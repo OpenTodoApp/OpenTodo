@@ -2,12 +2,16 @@
 // Habits screen, the Today strip and the habit's page. The planning loads on first
 // use, so the Today strip adds almost nothing to the first load.
 import type { DayChoice } from '../../lib/habitActions'
+import { logicalToday } from '../../lib/dates'
 import { showUndoToast } from '../bulk/toastStore'
+import { openAddAmount } from './amountStore'
 import { success } from '../motion'
 
 /** Check in (or the tiny version) with the Undo toast and the haptic tick. */
 export async function checkInWithUndo(seriesId: string, tiny: boolean): Promise<void> {
-  const { checkIn } = await import('../../lib/habitActions')
+  const { asksAmount, checkIn } = await import('../../lib/habitActions')
+  // A habit that asks how much opens the amount field instead (habit-ask-amount D1).
+  if (!tiny && await asksAmount(seriesId)) return openAddAmount(seriesId, logicalToday())
   const r = await checkIn(seriesId, tiny)
   if (r?.entry) { success(); showUndoToast(r.label, r.entry.id) }
   // "How did it go?" opens under what made the check-in (habit-notes D2).

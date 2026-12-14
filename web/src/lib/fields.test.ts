@@ -7,7 +7,7 @@ import { applyOps, completeTask, createProject, createTask, getDeviceId, mutate,
 import {
   countValues, createField, FieldError, fieldBadges, formatValue, liveFields, matchesType, MAX_FIELDS, parseLocaleNumber,
   parseOptions, renameField, reorderField, setFieldOptions, setFieldValue, validateValue, fieldDescendants,
-  createWorkspaceField, workspaceFieldsOf, createGlobalField, ALL_WORKSPACES,
+  createWorkspaceField, workspaceFieldsOf, createGlobalField, ALL_WORKSPACES, fieldDefault, setFieldDefault,
 } from './fields'
 import { applicableFields, fieldPlace, type FieldProject } from './fieldTree'
 import { deleteFieldUndoable as deleteField } from './undoActions'
@@ -459,5 +459,47 @@ describe('inherited fields', () => {
       expect(await setFieldOptions(stage, 'Quote\nOn order', { Ordered: 'On order' })).toBe(2)
       expect((await db.tasks.get(b))?.fields?.[stage]).toBe('On order')
     })
+  })
+})
+
+describe('default values (field-defaults)', () => {
+  it('a new task where the field applies starts with the default; existing tasks and other projects keep theirs', async () => {
+    const pid = await createProject({ name: 'Kitchen' })
+    const other = await createProject({ name: 'Garden' })
+    const status = await createField(pid, { name: 'Status', type: 'choice', options: 'Quote\nOrdered\nDone' })
+    const cost = await createField(pid, { name: 'Cost', type: 'number' })
+    const before = await createTask({ title: 'Tiles', project_id: pid })
+    await setFieldDefault(status, 'Quote')
+    await setFieldDefault(cost, 100)
+    const fresh = await createTask({ title: 'Paint', project_id: pid })
+    expect((await db.tasks.get(fresh))?.fields).toEqual({ [status]: 'Quote', [cost]: 100 })
+    expect((await db.tasks.get(before))?.fields ?? {}).toEqual({})
+    const garden = await createTask({ title: 'Seeds', project_id: other })
+    expect((await db.tasks.get(garden))?.fields ?? {}).toEqual({})
+    const inbox = await createTask({ title: 'Call' })
+    expect((await db.tasks.get(inbox))?.fields ?? {}).toEqual({})
+    // Cleared: the next task starts empty.
+    await setFieldDefault(cost, null)
+    const later = await createTask({ title: 'Sink', project_id: pid })
+    expect((await db.tasks.get(later))?.fields).toEqual({ [status]: 'Quote' })
+  })
+
+  it('a renamed option stays the default; a removed one is no default', async () => {
+    const pid = await createProject({ name: 'Kitchen' })
+    const status = await createField(pid, { name: 'Status', type: 'choice', options: 'Quote\nOrdered' })
+    await setFieldDefault(status, 'Quote')
+    await setFieldOptions(status, 'Estimate\nOrdered', { Quote: 'Estimate' })
+    expect(fieldDefault((await db.fields.get(status))!)).toBe('Estimate')
+    await setFieldOptions(status, 'Ordered\nDone')
+    expect(fieldDefault((await db.fields.get(status))!)).toBeUndefined()
+    const id = await createTask({ title: 'Tiles', project_id: pid })
+    expect((await db.tasks.get(id))?.fields ?? {}).toEqual({})
+  })
+
+  it('a default is content, and an unticked box is no default', () => {
+    expect(isContentField('field', 'default_value')).toBe(true)
+    expect(fieldDefault(def('box', { type: 'checkbox', default_value: 'false' }))).toBeUndefined()
+    expect(fieldDefault(def('box', { type: 'checkbox', default_value: 'true' }))).toBe(true)
+    expect(fieldDefault(def('n', { type: 'number', default_value: '"x"' }))).toBeUndefined()
   })
 })

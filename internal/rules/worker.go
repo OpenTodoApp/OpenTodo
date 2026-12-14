@@ -383,6 +383,16 @@ func (e *Engine) buildOps(ctx context.Context, w *world, r *rule, t map[string]j
 		if ok {
 			add("task", recID, record)
 			changes = append(changes, change{TaskID: recID, Fields: record})
+			// A recurring checklist starts again (recurring-checklists D1).
+			reopen, err := e.Sync.SubtasksToReopen(ctx, w.uid, taskID, t)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			for _, sub := range reopen {
+				open := map[string]json.RawMessage{"completed_at": json.RawMessage("null")}
+				add("task", sub, open)
+				changes = append(changes, change{TaskID: sub, Fields: open})
+			}
 		} else {
 			for _, sub := range w.openDescendants(taskID) {
 				done := map[string]json.RawMessage{"completed_at": body["completed_at"]}

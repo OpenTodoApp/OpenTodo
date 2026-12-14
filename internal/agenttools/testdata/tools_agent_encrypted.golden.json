@@ -961,9 +961,8 @@
                   "type": "array"
                 },
                 "flow_mode": {
-                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel or \"\" offers them all together.",
+                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel offers them all together.",
                   "enum": [
-                    "",
                     "parallel",
                     "sequential"
                   ],
@@ -981,6 +980,10 @@
                 "habit_anchor": {
                   "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
+                },
+                "habit_ask": {
+                  "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
+                  "type": "boolean"
                 },
                 "habit_period": {
                   "description": "The period of habit_target.",
@@ -1050,6 +1053,10 @@
                   "description": "Recurrence rule, e.g. \"every week\" or \"every 2 days\" (see docs/recurrence.md).",
                   "maxLength": 200,
                   "type": "string"
+                },
+                "reopen_subtasks": {
+                  "description": "On a repeating task: true reopens its completed subtasks each time it moves to its next occurrence (a recurring checklist).",
+                  "type": "boolean"
                 },
                 "section_id": {
                   "description": "Section id inside that project.",
@@ -1223,9 +1230,8 @@
                   "type": "array"
                 },
                 "flow_mode": {
-                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel or \"\" offers them all together.",
+                  "description": "How the task's own subtasks flow: sequential offers them one at a time in list order, each after the one before; parallel offers them all together.",
                   "enum": [
-                    "",
                     "parallel",
                     "sequential"
                   ],
@@ -1243,6 +1249,10 @@
                 "habit_anchor": {
                   "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
+                },
+                "habit_ask": {
+                  "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
+                  "type": "boolean"
                 },
                 "habit_period": {
                   "description": "The period of habit_target.",
@@ -1303,6 +1313,10 @@
                     "string",
                     "null"
                   ]
+                },
+                "reopen_subtasks": {
+                  "description": "On a repeating task: true reopens its completed subtasks each time it moves to its next occurrence (a recurring checklist).",
+                  "type": "boolean"
                 },
                 "rotation": {
                   "description": "Account ids of the members who take turns on a recurring task of a shared project, in order (see the task's assignee and rotation); completing the task assigns the next of them. An empty array or null stops taking turns.",
@@ -2714,9 +2728,9 @@
                   "type": "string"
                 },
                 "flow_mode": {
-                  "description": "How the section's tasks flow: \"\" follows the project, parallel offers them together, sequential one at a time.",
+                  "description": "How the section's tasks flow: project follows the project, parallel offers them together, sequential one at a time.",
                   "enum": [
-                    "",
+                    "project",
                     "parallel",
                     "sequential"
                   ],
@@ -2789,9 +2803,9 @@
                   ]
                 },
                 "flow_mode": {
-                  "description": "How the section's tasks flow: \"\" follows the project, parallel offers them together, sequential one at a time.",
+                  "description": "How the section's tasks flow: project follows the project, parallel offers them together, sequential one at a time.",
                   "enum": [
-                    "",
+                    "project",
                     "parallel",
                     "sequential"
                   ],

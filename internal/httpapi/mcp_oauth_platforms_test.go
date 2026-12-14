@@ -112,6 +112,13 @@ func TestMCPOAuthDynamicRegistrationPlatforms(t *testing.T) {
 			t.Fatalf("%s: /mcp answered %d", c.redirect, got)
 		}
 	}
+	// Standard RFC 7591 metadata the server does not use is ignored (#2926).
+	resp, out := e.do("POST", mcpRegisterPath, map[string]any{
+		"client_name": "Claude", "redirect_uris": []string{claudeRedirect},
+		"grant_types": []string{"authorization_code", "refresh_token"}, "response_types": []string{"code"},
+		"token_endpoint_auth_method": "client_secret_post",
+	}, "X-Forwarded-For", from())
+	e.mustStatus(resp, 201, out)
 	for _, bad := range [][]string{
 		{"https://chatgpt.com.evil.example/connector_platform_oauth_redirect"},
 		{"https://claude.ai/api/mcp/auth_callback/x"},
