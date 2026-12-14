@@ -50,10 +50,26 @@ export function updatedOf(clock: Clock | undefined, fields: readonly string[]): 
   return best
 }
 
-/** A note's text as plain-text readers show it: the projection, then pending appends. */
+/** `s` without the line breaks at its end. */
+function dropTrailingNewlines(s: string): string {
+  let end = s.length
+  while (end > 0 && s.charCodeAt(end - 1) === 10) end--
+  return end === s.length ? s : s.slice(0, end)
+}
+
+/**
+ * A note's text as plain-text readers show it: the projection, then pending appends.
+ * The link index reads it for every task, project and note on the device (note-references,
+ * issue #2326): a row without appends, nearly every one, allocates nothing and reads its
+ * text from the end and to its first character that is not a space, not as a whole.
+ */
 export function noteText(row: { description?: string; appends?: Record<string, string>; _clock?: Clock }): string {
-  const parts = [(row.description ?? '').replace(/\n+$/, '')].filter((s) => s.trim() !== '')
-  for (const a of pendingAppends(row)) parts.push(a.text.replace(/\n+$/, ''))
+  const description = dropTrailingNewlines(row.description ?? '')
+  const text = /\S/.test(description) ? description : ''
+  const pending = pendingAppends(row)
+  if (pending.length === 0) return text
+  const parts = text ? [text] : []
+  for (const a of pending) parts.push(dropTrailingNewlines(a.text))
   return parts.join('\n\n')
 }
 

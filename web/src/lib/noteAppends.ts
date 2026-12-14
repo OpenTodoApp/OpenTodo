@@ -19,14 +19,17 @@ export interface AppendRow {
 
 /** The non-empty appends of a row this device can read, oldest first (clock order, then id). */
 export function pendingAppends(row: AppendRow): { id: string; text: string }[] {
+  // Nearly every row has none (the link index asks for every task's, issue #2326).
+  if (!row.appends) return []
   const out: { id: string; text: string; ts: number; device: string }[] = []
-  for (const [id, text] of Object.entries(row.appends ?? {})) {
+  for (const [id, text] of Object.entries(row.appends)) {
     if (typeof text !== 'string' || !text) continue
     // A value this device could not decrypt is never folded.
     if (row._e2ee?.raw?.[`appends.${id}`]) continue
     const c = row._clock?.[`appends.${id}`]
     out.push({ id, text, ts: c?.ts ?? 0, device: c?.device ?? '' })
   }
+  if (out.length === 0) return []
   out.sort((a, b) => a.ts - b.ts || (a.device < b.device ? -1 : a.device > b.device ? 1 : 0) || (a.id < b.id ? -1 : 1))
   return out.map(({ id, text }) => ({ id, text }))
 }
