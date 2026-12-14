@@ -380,6 +380,12 @@ export interface FieldDefFields {
   workspace_id?: string | null
   type?: string
   options?: string
+  /**
+   * field-defaults D1: the value a task created where the field applies
+   * starts with, as JSON ("" none); the device that creates the task
+   * writes it. Content; additive.
+   */
+  default_value?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1607,7 +1613,7 @@ export const OP_DEFAULTS = {
     name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null,
   } satisfies Omit<Section, 'id' | '_clock'>,
   field: {
-    name: '', project_id: '', workspace_id: null, type: 'text', options: '', position: 0, created_at: 0, deleted_at: null,
+    name: '', project_id: '', workspace_id: null, type: 'text', options: '', default_value: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<FieldDef, 'id' | '_clock'>,
   form: {
     project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, position: 0, created_at: 0, deleted_at: null,
@@ -1685,7 +1691,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   project: ['name', 'description', 'notes_doc'],
   task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
   section: ['name'],
-  field: ['name', 'options'],
+  field: ['name', 'options', 'default_value'],
   form: ['name', 'fields', 'confirmation'],
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],
