@@ -32,7 +32,7 @@ export interface UnlockViewProps {
 
 export function UnlockView(p: UnlockViewProps) {
   return (
-    <div className="flex min-h-full items-start justify-center p-4 pt-[max(1rem,var(--safe-top))] sm:items-center">
+    <div className="flex min-h-full items-start justify-center p-4 pt-[max(1rem,var(--safe-top))] ps-[max(1rem,var(--safe-start))] pe-[max(1rem,var(--safe-end))] sm:items-center">
       <div className="w-full max-w-md space-y-4 rounded-control border border-default p-6">
         <h1 className="text-h3 font-semibold">{t('Unlock your tasks')}</h1>
         <p className="text-body text-muted">
@@ -134,7 +134,7 @@ export interface RecordMissingViewProps {
 
 export function RecordMissingView(p: RecordMissingViewProps) {
   return (
-    <div className="flex min-h-full items-start justify-center p-4 pt-[max(1rem,var(--safe-top))] sm:items-center">
+    <div className="flex min-h-full items-start justify-center p-4 pt-[max(1rem,var(--safe-top))] ps-[max(1rem,var(--safe-start))] pe-[max(1rem,var(--safe-end))] sm:items-center">
       <div className="w-full max-w-md space-y-4 rounded-control border border-default p-6" data-testid="e2ee-record-missing">
         <h1 className="text-h3 font-semibold">{t('Encryption key record missing')}</h1>
         <p className="text-body text-muted">

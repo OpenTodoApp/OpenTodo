@@ -375,6 +375,31 @@ describe('the tab bar while the list scrolls', () => {
     await waitFor(() => document.querySelector('[data-add-button]')?.getAttribute('aria-label') === 'New note')
     await r.unmount()
   })
+
+  it('drops bottom bar room under --tab-bar-h when docked in a Duo vertical rail and restores when removed', async () => {
+    document.documentElement.dataset.verticalBar = 'trailing'
+    try {
+      const r = await render(<Shell user={user} onLogout={() => {}} />)
+      await waitFor(() => !!bar(), 'the tab bar')
+      expect(bar()!.getAttribute('data-with-add')).toBe('true')
+      expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('0px')
+
+      await act(async () => {
+        delete document.documentElement.dataset.verticalBar
+        window.dispatchEvent(new CustomEvent('opentodo:vertical-bar'))
+      })
+      expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).not.toBe('')
+
+      await act(async () => {
+        document.documentElement.dataset.verticalBar = 'leading'
+        window.dispatchEvent(new CustomEvent('opentodo:vertical-bar'))
+      })
+      expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('0px')
+      await r.unmount()
+    } finally {
+      delete document.documentElement.dataset.verticalBar
+    }
+  })
 })
 
 // Hosted in the native frame (native-chrome-android D3): the app draws the tab bar, the add

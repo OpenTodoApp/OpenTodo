@@ -186,7 +186,11 @@ struct SignInSheet: View {
                 .navigationTitle(Text(verbatim: controller.host))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .cancel) { dismiss() } label: {
+                            Label("Cancel", systemImage: "xmark")
+                        }
+                    }
                 }
         }
         .onAppear { controller.onThrough = through; controller.start() }

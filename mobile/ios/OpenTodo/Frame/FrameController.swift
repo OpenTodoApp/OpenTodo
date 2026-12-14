@@ -44,6 +44,13 @@ final class FrameHostView: UIView {
     var onTouchDown: () -> Void = {}
     /// The size or the safe area changed: the room the bar takes may be another.
     var onLayout: () -> Void = {}
+    /// The bounds size changed (rotation, folding or unfolding on iPhone Duo, Split View).
+    var onSizeChange: (_ previous: CGSize, _ current: CGSize) -> Void = { _, _ in }
+    /// Active vertical rail layout (iPhone Duo outer display / landscape), or `.none`.
+    var verticalLayout: VerticalBarLayout = .none
+    /// Called when the measured vertical rail layout changes (edge or top/bottom clearances).
+    var onVerticalLayout: (_ layout: VerticalBarLayout) -> Void = { _ in }
+    private var lastSize: CGSize = .zero
 
     init(page: UIView) {
         self.page = page
@@ -54,26 +61,68 @@ final class FrameHostView: UIView {
         addSubview(over)
         under.isHidden = true
         over.isHidden = true
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (self: FrameHostView, _) in
+                self.setNeedsLayout()
+            }
+        }
+        #endif
     }
 
     required init?(coder: NSCoder) { nil }
 
-    /// The room the tab bar keeps at the bottom: the bar and the home indicator's area.
-    var room: CGFloat { FrameBar.room + (window?.safeAreaInsets.bottom ?? safeAreaInsets.bottom) }
+    /// The room the tab bar keeps at the bottom: the bar and the home indicator's area (0 when in the vertical rail).
+    var room: CGFloat {
+        verticalLayout.edge == .none ? FrameBar.room + (window?.safeAreaInsets.bottom ?? safeAreaInsets.bottom) : 0
+    }
+
+    /// Where the tab bar sits inside `bounds`, either inside the vertical rail on iPhone Duo
+    /// outer displays or at the bottom keeping clear of the home indicator and horizontal safe areas.
+    static func barFrame(bounds: CGRect, safeArea: UIEdgeInsets, verticalLayout: VerticalBarLayout = .none) -> CGRect {
+        switch verticalLayout.edge {
+        case .leading where safeArea.left > 0:
+            let top = max(verticalLayout.topClearance, 0)
+            let bottom = max(verticalLayout.bottomClearance, 0)
+            return CGRect(x: 0, y: top, width: safeArea.left, height: max(bounds.height - top - bottom, 0))
+        case .trailing where safeArea.right > 0:
+            let top = max(verticalLayout.topClearance, 0)
+            let bottom = max(verticalLayout.bottomClearance, 0)
+            return CGRect(x: max(bounds.width - safeArea.right, 0), y: top, width: safeArea.right, height: max(bounds.height - top - bottom, 0))
+        default:
+            let left = max(safeArea.left, 0)
+            let right = max(safeArea.right, 0)
+            let bottom = max(safeArea.bottom, 0)
+            let height = FrameBar.room + bottom
+            let width = max(bounds.width - left - right, 0)
+            return CGRect(x: min(left, bounds.width), y: bounds.height - height, width: width, height: height)
+        }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        let insets = window?.safeAreaInsets ?? safeAreaInsets
+        let measured = window != nil ? VerticalBarLayout.measure(in: self) : verticalLayout
+        if measured != verticalLayout {
+            verticalLayout = measured
+            onVerticalLayout(measured)
+        }
         // Bounds and centre, not frames: the layers move by their transforms.
         for v in [under, page, over] + (list.map { [$0] } ?? []) + (sheet.map { [$0] } ?? []) {
             v.bounds = CGRect(origin: .zero, size: bounds.size)
             v.center = CGPoint(x: bounds.midX, y: bounds.midY)
         }
         if let bar {
-            let height = room
-            bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
+            bar.frame = Self.barFrame(bounds: bounds, safeArea: insets, verticalLayout: verticalLayout)
             bringSubviewToFront(bar)
         }
         if let sheet { bringSubviewToFront(sheet) }
+        let size = bounds.size
+        if size != lastSize {
+            let previous = lastSize
+            lastSize = size
+            onSizeChange(previous, size)
+        }
         onLayout()
     }
 
@@ -168,6 +217,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var loaded = false
     /// The last screen's picture is drawn over the page until the page has drawn (D6).
     private var coldShown = false
+    /// `coldStart()` was asked before the view had a laid-out width; re-evaluate on first layout.
+    private var pendingColdStart = false
     private var coldDue: Task<Void, Never>?
     /// The route the launch's picture shows, until the page's first screen says where it opened.
     private var coldRoute: String?
@@ -182,6 +233,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// A Back in progress (the edge swipe): the page is hidden under its picture.
     private(set) var dragging = false
     private var edgeBack = false
+    private var edgeGesture: UIScreenEdgePanGestureRecognizer?
     private var observers: [NSObjectProtocol] = []
 
     /// The frame draws the chrome now.
@@ -218,27 +270,33 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.quickAdd = QuickAddSurface()
         super.init()
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
+        view.onSizeChange = { [weak self] previous, current in self?.sizeChanged(from: previous, to: current) }
         view.onLayout = { [weak self] in self?.sendFrame(force: false) }
+        view.onVerticalLayout = { [weak self] layout in
+            self?.ui.verticalEdge = layout.edge
+            self?.host?.safeAreaRegions = layout.edge == .none ? .all : []
+            self?.sendFrame(force: false)
+        }
         let edge = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(edgePan(_:)))
         edge.edges = .left
         edge.delegate = self
+        edgeGesture = edge
         view.addGestureRecognizer(edge)
         // The edge is the frame's while it is hosted: the page's scroll waits for it to fail.
         webView.scrollView.panGestureRecognizer.require(toFail: edge)
         let bar = AnyView(ProvideKit(model: kit) { [ui] in
-            FrameTabBar(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
-                        onHold: { [weak self] in self?.hold($0) },
-                        onAdd: { [weak self] in self?.add() })
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .ignoresSafeArea(.keyboard)
+            FrameTabBarHost(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
+                            onHold: { [weak self] in self?.hold($0) },
+                            onAdd: { [weak self] in self?.add() })
         })
         let hosting = UIHostingController(rootView: bar)
         hosting.view.backgroundColor = .clear
         hosting.view.isHidden = true
+        hosting.safeAreaRegions = view.verticalLayout.edge == .none ? .all : []
         host = hosting
         view.bar = hosting.view
-        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer] in
-            ListLayerView(layer: layer, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
+        let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer, ui] in
+            ListLayerView(layer: layer, ui: ui).ignoresSafeArea(.keyboard)
         }))
         list.view.backgroundColor = .clear
         list.view.isHidden = true
@@ -267,6 +325,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
         channel.on("ready") { [weak self] _ in
             guard let self else { return }
+            self.pendingColdStart = false
             self.loaded = true
             self.update(force: true)
             // The cold start's picture stays until the lists are drawn with their tasks.
@@ -295,6 +354,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         for name in ["locked", "signed-out"] {
             channel.on(name) { [weak self] _ in
                 guard let self else { return }
+                self.pendingColdStart = false
                 self.forgetPictures()
                 self.cold.forget()
                 self.endColdStart()
@@ -381,14 +441,45 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         update()
     }
 
-    /// The setting or the page changed: work out the frame again, and tell the page.
+    /// The current window width in points, preferring the frame's laid-out bounds over its window.
+    private var currentWidth: CGFloat {
+        view.bounds.width > 0 ? view.bounds.width : (view.window?.bounds.width ?? 0)
+    }
+
+    /// The view resized (folding/unfolding on iPhone Duo, rotation, or initial layout): drop stale
+    /// snapshots, cancel in-flight transitions, and re-evaluate whether the phone frame applies.
+    private func sizeChanged(from previous: CGSize, to current: CGSize) {
+        let resized = previous.width > 0 && previous.height > 0
+        if resized {
+            // Dismiss any cold-start JPEG before settling so it neither stretches nor blocks settle().
+            endColdStart(animated: false)
+            settle()
+            forgetPictures()
+        }
+        if !resized && current.width > 0 && pendingColdStart {
+            pendingColdStart = false
+            if !loaded && !hosted && stack.count == 0 {
+                _ = coldStart()
+                return
+            }
+        }
+        let canFrame = NavStack<UIImage>.framed(setting: settings.nativeScreens, widthPt: current.width, onServerPage: onServerPage)
+        if !canFrame { coldList = nil }
+        if resized {
+            if loaded || hosted { update() }
+        } else if (hosted && !canFrame) || loaded {
+            update()
+        }
+    }
+
+    /// The setting, width or page changed: work out the frame again, and tell the page.
     func update(force: Bool = false) {
-        let now = NavStack<UIImage>.framed(setting: settings.nativeScreens, phone: true, onServerPage: onServerPage)
+        let now = NavStack<UIImage>.framed(setting: settings.nativeScreens, widthPt: currentWidth, onServerPage: onServerPage)
         let changed = now != hosted
         hosted = now
         if !now {
+            endColdStart(animated: false)
             settle()
-            endColdStart()
         }
         // Hosted now: a picture of the screen as it is, for the cold start and the first push.
         if changed && now {
@@ -443,7 +534,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// page has drawn with its tasks. Returns whether it drew.
     @discardableResult
     func coldStart() -> Bool {
-        guard NavStack<UIImage>.framed(setting: settings.nativeScreens, phone: true, onServerPage: true),
+        let width = currentWidth
+        if width <= 0 {
+            // `ShellView.onAppear` can run before the first layout pass or window attachment;
+            // re-evaluate once `FrameHostView` has its real width so compact launches still draw
+            // while unfolded launches (>= 600 pt) stay suppressed.
+            if settings.nativeScreens && !loaded && stack.count == 0 { pendingColdStart = true }
+            return false
+        }
+        pendingColdStart = false
+        guard NavStack<UIImage>.framed(setting: settings.nativeScreens, widthPt: width, onServerPage: true),
               let kept = cold.load(server: server, today: ColdStart.day()) else { return false }
         let (picture, last) = kept
         coldRoute = cold.route
@@ -478,13 +578,20 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         return true
     }
 
-    /// The page drew (or failed): the picture fades into it.
-    func endColdStart() {
+    /// The page drew (or failed): the picture fades into it, or clears immediately on a resize.
+    func endColdStart(animated: Bool = true) {
         guard coldShown else { return }
         coldShown = false
         coldDue?.cancel()
         coldDue = nil
         view.over.isUserInteractionEnabled = false
+        guard animated else {
+            view.over.layer.removeAllAnimations()
+            view.over.isHidden = true
+            view.over.image = nil
+            view.over.alpha = 1
+            return
+        }
         UIView.animate(withDuration: Double(Tokens.Duration.ui) / 1000, animations: { self.view.over.alpha = 0 }) { [weak self] _ in
             guard let self, !self.coldShown, !self.dragging, self.animator == nil else { return }
             self.view.over.isHidden = true
@@ -498,6 +605,12 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// The app is in the background: the list on screen is kept for the next launch, if it may be (D6).
     func stopped() {
+        if !hosted {
+            // After a session on an unfolded display (or with Native screens off), any cold-start
+            // snapshot kept from an earlier folded session is stale.
+            if loaded { cold.forget() }
+            return
+        }
         guard let top = stack.top, let picture = top.picture, ColdStart.mayKeep(hosted: hosted, depth: top.depth, counts: counts),
               let counts else { return }
         // A screen a launch does not open would show for a moment and give way to another: no picture, and none older.
@@ -596,6 +709,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     // MARK: - Moving between screens
 
     private func navigated(_ n: ShellNavigated) {
+        pendingColdStart = false
         let leaving = stack.top?.picture
         let depth = n.depth ?? 0
         let move = stack.navigated(n.route, depth: depth, step: n.step)
@@ -822,7 +936,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // The native Today is what shows: its picture is the layer's, drawn at half the scale.
         if let list = view.list, !list.isHidden {
             let format = UIGraphicsImageRendererFormat()
-            format.scale = max(list.window?.screen.scale ?? 2, 1) / 2
+            let scale = list.traitCollection.displayScale
+            format.scale = max(scale > 0 ? scale : 2, 1) / 2
             let image = UIGraphicsImageRenderer(bounds: list.bounds, format: format).image { _ in
                 _ = list.drawHierarchy(in: list.bounds, afterScreenUpdates: false)
             }
@@ -848,6 +963,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// Everything back in place: the page shown, the pictures hidden.
     private func settle() {
         if coldShown { return }
+        if dragging || edgeBack {
+            dragging = false
+            edgeBack = false
+            if let edge = edgeGesture, edge.state == .began || edge.state == .changed {
+                edge.isEnabled = false
+                edge.isEnabled = true
+            }
+        }
         if let animator {
             self.animator = nil
             animator.stopAnimation(true)
@@ -938,11 +1061,11 @@ final class ListLayer: ObservableObject {
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
 struct ListLayerView: View {
     @ObservedObject var layer: ListLayer
-    let bottom: CGFloat
+    @ObservedObject var ui: FrameUi
 
     var body: some View {
         if let s = layer.current {
-            ListScreen(surface: s, bottom: bottom).id(ObjectIdentifier(s))
+            ListScreen(surface: s, bottom: ui.verticalEdge == .none ? FrameBar.room : 0).id(ObjectIdentifier(s))
         }
     }
 }

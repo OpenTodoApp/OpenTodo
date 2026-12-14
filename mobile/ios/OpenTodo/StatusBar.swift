@@ -45,9 +45,78 @@ enum StatusBar {
     }
 }
 
+/// Where iOS places the vertical side rail (iPhone Duo outer display / landscape), or `.none`.
+enum VerticalBarEdge: String, Equatable {
+    case none, leading, trailing
+}
+
+/// Measured vertical bar edge and top/bottom clearances (avoiding the camera and vertical status bar).
+struct VerticalBarLayout: Equatable {
+    let edge: VerticalBarEdge
+    let topClearance: CGFloat
+    let bottomClearance: CGFloat
+
+    static let none = VerticalBarLayout(edge: .none, topClearance: 0, bottomClearance: 0)
+
+    /// Resolves vertical rail geometry from bounds, safe-area insets, active occlusions, and status bar frame.
+    static func resolve(bounds: CGRect, safeArea: UIEdgeInsets, edge: VerticalBarEdge,
+                        occlusions: [CGRect], statusBarFrame: CGRect = .zero) -> VerticalBarLayout {
+        let stripWidth: CGFloat
+        let railX: CGFloat
+        switch edge {
+        case .leading where safeArea.left > 0:
+            stripWidth = safeArea.left
+            railX = 0
+        case .trailing where safeArea.right > 0:
+            stripWidth = safeArea.right
+            railX = bounds.width - stripWidth
+        default:
+            return .none
+        }
+        guard bounds.width > 0, bounds.height > 0, stripWidth > 0 else { return .none }
+        let railRect = CGRect(x: railX, y: 0, width: stripWidth, height: bounds.height)
+        let pad: CGFloat = 8
+        var topClear = max(safeArea.top, 0) + pad
+        var bottomClear = max(safeArea.bottom, 0) + pad
+        for rect in occlusions + [statusBarFrame] where !rect.isNull && !rect.isEmpty && railRect.intersects(rect) {
+            if rect.midY <= bounds.midY {
+                topClear = max(topClear, rect.maxY + pad)
+            } else {
+                bottomClear = max(bottomClear, bounds.height - rect.minY + pad)
+            }
+        }
+        return VerticalBarLayout(edge: edge, topClearance: topClear, bottomClearance: bottomClear)
+    }
+
+    /// Measures the active vertical rail for `view` on iOS 27.1+ (returns `.none` everywhere else).
+    @MainActor
+    static func measure(in view: UIView) -> VerticalBarLayout {
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            let edge: VerticalBarEdge
+            switch view.traitCollection.verticalBarEdge {
+            case .leading: edge = .leading
+            case .trailing: edge = .trailing
+            default: return .none
+            }
+            let insets = view.window?.safeAreaInsets ?? view.safeAreaInsets
+            let occlusions = view.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
+            var statusFrame = CGRect.zero
+            if let window = view.window, let sb = window.windowScene?.statusBarManager, !sb.isStatusBarHidden {
+                statusFrame = window.convert(sb.statusBarFrame, to: view)
+            }
+            return resolve(bounds: view.bounds, safeArea: insets, edge: edge,
+                           occlusions: occlusions, statusBarFrame: statusFrame)
+        }
+        #endif
+        return .none
+    }
+}
+
 /// The window's root: SwiftUI's hosting controller as its only child, and the status bar style.
 final class StatusBarController: UIViewController {
     private let content: UIViewController
+    private var unfoldedInnerDisplay = false
 
     init(content: UIViewController) {
         self.content = content
@@ -59,13 +128,33 @@ final class StatusBarController: UIViewController {
         fatalError("init(coder:) is not used")
     }
 
+    /// Unfolded iPhone Duo inner display (`669×951` / `951×669`, `min >= 600 pt`): disable the
+    /// vertical bar so the status bar stays horizontal at the top and the 2-column workspace fills
+    /// 100% edge-to-edge without an empty side strip. Compact/outer displays keep `.automatic`.
+    static func prefersHorizontalBars(for size: CGSize) -> Bool {
+        size.width > 0 && size.height > 0 && min(size.width, size.height) >= NavStack<UIImage>.phoneMaxWidth
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        unfoldedInnerDisplay = Self.prefersHorizontalBars(for: view.bounds.size)
         addChild(content)
         content.view.frame = view.bounds
         content.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(content.view)
         content.didMove(toParent: self)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let unfolded = Self.prefersHorizontalBars(for: view.bounds.size)
+        guard unfolded != unfoldedInnerDisplay else { return }
+        unfoldedInnerDisplay = unfolded
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            setNeedsUpdateOfVerticalBarConfiguration()
+        }
+        #endif
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { StatusBar.current }
@@ -74,6 +163,13 @@ final class StatusBarController: UIViewController {
     override var childForStatusBarHidden: UIViewController? { content }
     override var childForHomeIndicatorAutoHidden: UIViewController? { content }
     override var childForScreenEdgesDeferringSystemGestures: UIViewController? { content }
+
+    #if compiler(>=6.4)
+    @available(iOS 27.1, *)
+    override var preferredVerticalBarBehavior: UIVerticalBarBehavior {
+        unfoldedInnerDisplay ? .disabled : .automatic
+    }
+    #endif
 }
 
 /// An empty view behind the app's content that finds the window SwiftUI made and has

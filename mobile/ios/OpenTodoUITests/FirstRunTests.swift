@@ -1,3 +1,4 @@
+import Network
 import XCTest
 
 /// The first run, end to end in the real app: what a person sees when the address is
@@ -140,5 +141,81 @@ final class FirstRunTests: XCTestCase {
             }
         }
         XCTAssertTrue(found.isEmpty, "accessibility audit issues:\n" + found.joined(separator: "\n"))
+    }
+
+    /// A server behind a login wall opens `SignInSheet`, whose Cancel toolbar button carries both a
+    /// title and an icon (required for vertical sheet toolbars on iPhone Duo's outer display) and
+    /// dismisses the sheet cleanly on every iOS version.
+    func testLoginWallSignInSheetShowsCancelAndDismisses() throws {
+        let server = try LoginWallServer()
+        defer { server.stop() }
+
+        let app = launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("http://127.0.0.1:\(server.port)\n")
+
+        let signInHere = app.buttons["Sign in here"]
+        XCTAssertTrue(signInHere.waitForExistence(timeout: 15), "login wall offers Sign in here")
+        signInHere.tap()
+
+        let cancel = app.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10), "SignInSheet presents a Cancel toolbar button")
+        XCTAssertTrue(cancel.isHittable)
+        attach("first-run-sign-in-sheet")
+
+        cancel.tap()
+        XCTAssertTrue(app.buttons["Connect"].waitForExistence(timeout: 10), "Cancel dismisses SignInSheet back to setup")
+    }
+}
+
+/// Minimal in-process loopback HTTP server that answers `/api/v1/health` with a login redirect so
+/// `FirstRunTests` can present and verify `SignInSheet` without an external server.
+private final class LoginWallServer {
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "FirstRunTests.LoginWallServer")
+    var port: UInt16 { listener.port?.rawValue ?? 0 }
+
+    init() throws {
+        let params = NWParameters.tcp
+        params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        listener = try NWListener(using: params)
+        let ready = DispatchSemaphore(value: 0)
+        var startError: Error?
+        listener.stateUpdateHandler = { state in
+            switch state {
+            case .ready: ready.signal()
+            case .failed(let e): startError = e; ready.signal()
+            default: break
+            }
+        }
+        listener.newConnectionHandler = { [weak self] conn in self?.handle(conn) }
+        listener.start(queue: queue)
+        guard ready.wait(timeout: .now() + 5) == .success else {
+            listener.cancel()
+            throw NSError(domain: "LoginWallServer", code: 1)
+        }
+        if let startError { throw startError }
+        guard listener.port != nil else { throw NSError(domain: "LoginWallServer", code: 2) }
+    }
+
+    func stop() { listener.cancel() }
+
+    private func handle(_ conn: NWConnection) {
+        conn.start(queue: queue)
+        conn.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
+            let req = data.map { String(decoding: $0, as: UTF8.self) } ?? ""
+            let firstLine = req.split(separator: "\r\n", maxSplits: 1).first ?? ""
+            let path = firstLine.split(separator: " ").dropFirst().first.map(String.init) ?? "/"
+            let response: String
+            if path.hasPrefix("/api/v1/health") || path.hasPrefix("/healthz") {
+                response = "HTTP/1.1 302 Found\r\nLocation: /login\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            } else {
+                let body = "<!doctype html><html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:-apple-system;padding:24px'><h2>SSO Login</h2><p>Sign in to continue.</p></body></html>"
+                response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
+            }
+            conn.send(content: Data(response.utf8), completion: .contentProcessed { _ in conn.cancel() })
+        }
     }
 }
