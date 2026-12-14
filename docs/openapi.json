@@ -46250,7 +46250,15 @@
                     {
                       "color": "",
                       "default": true,
-                      "features": {},
+                      "features": {
+                        "focus": false,
+                        "habits": false,
+                        "locations": false,
+                        "notes": false,
+                        "reviews": false,
+                        "routines": false,
+                        "time-tracking": false
+                      },
                       "groups": [],
                       "icon": "",
                       "id": "00000000-0000-4000-8000-000000000010",

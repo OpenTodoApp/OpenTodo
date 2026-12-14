@@ -1,0 +1,1 @@
+- **A simple start** ([#2746](https://github.com/OpenTodoApp/opentodo/issues/2746)). A new account starts with the core: tasks, lists and the calendar. The start guide's last step, **Add more**, turns on Notes, Habits, Time tracking, Focus, Routines, Reviews and Locations, and **Simple lists** is the preselected way of working. Existing accounts keep everything they had.
