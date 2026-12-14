@@ -2068,6 +2068,9 @@ export const DEFS: Record<string, Node> = {
       },
       "subtasks": {
         "$ref": "#/$defs/ShellWidgetSubtasks"
+      },
+      "projected": {
+        "const": true
       }
     },
     "required": [

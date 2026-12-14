@@ -607,13 +607,16 @@ function nodeRow(p: GroupInput): (n: TreeNode<Task>) => ListRow {
   })
 }
 
+/** What a day's order reads besides the display: day parts, slots, projects and fields. */
+export type DayOrderInput = Pick<GroupInput, 'dayParts' | 'slotStart' | 'projects' | 'fields' | 'score' | 'fieldPlacement'>
+
 /**
  * Today's and Upcoming's chosen order (builtin-view-options D2), or null for their own: due, then
  * priority. While day parts are on, Due date ranks a day's tasks by part (day-manual-order D4).
  * Manual order is the shared day order, the rest by Due date (D1); `rank` absent, Today's default.
  * A task in a calendar slot sorts at the slot's start under Due date (slot-list-order D1, D2).
  */
-function dayOrder(p: GroupInput, d: ListDisplay | undefined, rank?: ReadonlyMap<string, number>): ((a: Task, b: Task) => number) | null {
+export function dayOrder(p: DayOrderInput, d: ListDisplay | undefined, rank?: ReadonlyMap<string, number>): ((a: Task, b: Task) => number) | null {
   const parts = !!p.dayParts
   const slotTimed = slotTimedOf(p.slotStart)
   const byDue = parts ? compareDueWithParts(false, p.slotStart) : slotTimed ? viaSlot(slotTimed, compareDueThenPriority) : compareDueThenPriority
@@ -629,6 +632,16 @@ function dayOrder(p: GroupInput, d: ListDisplay | undefined, rank?: ReadonlyMap<
     return order && slotTimed ? viaSlot(slotTimed, order) : order
   }
   return slotTimed ? byDue : null
+}
+
+/**
+ * The order of one of Upcoming's days from Tomorrow on (builtin-view-options D4): Upcoming's
+ * chosen order, its Manual order the shared day order (day-manual-order D1), by part of the
+ * day first while day parts are on (D4); null for its own. Shared with the Upcoming widget.
+ */
+export function upcomingDayOrder(p: DayOrderInput, d: ListDisplay | undefined, rank: ReadonlyMap<string, number> = new Map()): ((a: Task, b: Task) => number) | null {
+  const chosen = dayOrder(p, d, rank)
+  return chosen && p.dayParts && d?.sortBy === 'position' ? (a: Task, b: Task) => partRank(a) - partRank(b) || chosen(a, b) : chosen
 }
 
 /**
@@ -905,8 +918,7 @@ function flatGroups(p: GroupInput): ListGroup[] {
     const ahead = lead.length ? p.tasks.filter((x) => !inToday(x, p.today)) : p.tasks
     // Upcoming's own order and nesting apply from Tomorrow on (builtin-view-options D4);
     // with day parts on, Manual order keeps a day in part order too (day-manual-order D4).
-    const chosen = dayOrder(p, p.display, p.manualOrder ?? new Map())
-    const order = chosen && p.dayParts && p.display?.sortBy === 'position' ? (a: Task, b: Task) => partRank(a) - partRank(b) || chosen(a, b) : chosen
+    const order = upcomingDayOrder(p, p.display, p.manualOrder)
     const days = groupUpcoming(ahead, p.today).map(({ date, tasks: list }): ListGroup => ({ key: date, heading: formatDateHeading(date, p.today, p.resolved), rows: withImplied(dayRows(p, list, order, !!p.display?.subtasks, row), { date }), dropDay: date, daySlot: dateSlot(date, !!p.dayParts) }))
     // Today's day groups take a drop for today (upcoming-drag); Earlier, Blocked and Waiting do not.
     const onToday = new Set(['today', 'morning', 'afternoon', 'evening'])
