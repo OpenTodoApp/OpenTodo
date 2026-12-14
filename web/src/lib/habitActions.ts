@@ -98,7 +98,7 @@ export interface HabitInput {
   /** Times per week or month (habit-targets D1), with the rule every day; null for none; left out keeps the stored one. */
   target?: { count: number; period: 'week' | 'month' } | null
   /** A daily amount with its unit and step (habit-targets D2); null for none; left out keeps the stored one. */
-  amount?: { goal: number; unit: string; step: number } | null
+  amount?: { goal: number; unit: string; step: number; /** The check button asks how much (habit-ask-amount D1). */ ask?: boolean } | null
   /** Remind me at (habits-complete D6): "HH:MM" sets the due time and the reminder, null clears them, left out keeps both. */
   remindAt?: string | null
   /** More times the same day, after Remind me's (GitHub issue #2459): "HH:MM" each, at most MAX_REMIND_ALSO; left out keeps them. */
@@ -208,6 +208,7 @@ function habitPatch(input: HabitInput): Record<string, unknown> {
     ...(input.amount !== undefined ? {
       habit_amount: input.amount && input.amount.goal > 0 ? input.amount.goal : 0,
       habit_unit: input.amount?.unit.trim() ?? '', habit_step: input.amount && input.amount.step > 0 ? input.amount.step : 1,
+      habit_ask: !!input.amount?.ask,
     } : {}),
   }
 }
@@ -253,6 +254,12 @@ async function apply(changes: Change[], label: string) {
   }
   const entry = await applyBatch(proposed, { source: 'action', label })
   return entry ? { entry, label } : null
+}
+
+/** Whether the habit's check button asks how much to add (habit-ask-amount D1): an amount habit with `habit_ask`. */
+export async function asksAmount(seriesId: string): Promise<boolean> {
+  const series = await db.tasks.get(seriesId)
+  return !!series?.habit_ask && habitGoal(series) > 0
 }
 
 /**

@@ -981,6 +981,10 @@
                   "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
+                "habit_ask": {
+                  "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
+                  "type": "boolean"
+                },
                 "habit_period": {
                   "description": "The period of habit_target.",
                   "enum": [
@@ -1241,6 +1245,10 @@
                 "habit_anchor": {
                   "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
+                },
+                "habit_ask": {
+                  "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
+                  "type": "boolean"
                 },
                 "habit_period": {
                   "description": "The period of habit_target.",

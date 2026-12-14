@@ -984,6 +984,10 @@
                   "maxLength": 200,
                   "type": "string"
                 },
+                "habit_ask": {
+                  "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
+                  "type": "boolean"
+                },
                 "habit_period": {
                   "description": "The period of habit_target.",
                   "enum": [
@@ -1285,6 +1289,10 @@
                   "description": "The moment the habit follows (\"After dinner\").",
                   "maxLength": 200,
                   "type": "string"
+                },
+                "habit_ask": {
+                  "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
+                  "type": "boolean"
                 },
                 "habit_period": {
                   "description": "The period of habit_target.",

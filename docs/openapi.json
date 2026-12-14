@@ -1077,6 +1077,10 @@
           "habit_anchor": {
             "type": "string"
           },
+          "habit_ask": {
+            "description": "habit-ask-amount D1: the check button asks how much instead of adding the step, where a field can open. Not content; additive.",
+            "type": "boolean"
+          },
           "habit_color": {
             "description": "The habit's own colour (OpenSpec change habits-polish, design D5): a palette hex such as \"#22c55e\", or \"\" for automatic (the project's colour, else one picked from the id). Not content, like project colours; additive.",
             "type": "string"
@@ -46970,6 +46974,9 @@
                   "habit_anchor": {
                     "type": "string"
                   },
+                  "habit_ask": {
+                    "type": "boolean"
+                  },
                   "habit_color": {
                     "type": "string"
                   },
@@ -47499,6 +47506,9 @@
                   },
                   "habit_anchor": {
                     "type": "string"
+                  },
+                  "habit_ask": {
+                    "type": "boolean"
                   },
                   "habit_color": {
                     "type": "string"

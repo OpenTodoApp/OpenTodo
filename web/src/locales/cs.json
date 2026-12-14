@@ -356,6 +356,7 @@
   "Add a webhook to use this": "Přidej webhook, abys tohle mohl použít",
   "Add aisle sections?": "Přidat sekce podle uliček?",
   "Add an Ask AI or Summarise step first": "Nejdřív přidej krok Zeptat se AI nebo Shrnout",
+  "Add an amount to {title}": "Přidat množství k {title}",
   "Add an app": "Přidat aplikaci",
   "Add an estimate": "Přidat odhad",
   "Add and open": "Přidat a otevřít",
@@ -8192,6 +8193,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "Odkazy {scheme}: se otevřou, až bude {scheme} v Nastavení → Integrace → Odkazy do jiných aplikací.",
   "App lock": "Zámek aplikace",
   "Ask for your fingerprint or screen lock when the app opens.": "Při otevření aplikace vyžadovat otisk prstu nebo zámek obrazovky.",
+  "Ask how much at each check-in": "Při každém odškrtnutí se ptát kolik",
   "Copy subtasks to project": "Kopírovat podúkoly do projektu",
   "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}"
 }

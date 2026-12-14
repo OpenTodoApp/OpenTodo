@@ -402,6 +402,7 @@
   "Add a webhook to use this": "أضف Webhook لاستخدام هذا",
   "Add aisle sections?": "إضافة أقسام الممرات؟",
   "Add an Ask AI or Summarise step first": "أضف خطوة «اسأل الذكاء الاصطناعي» أو «لخّص» أولًا",
+  "Add an amount to {title}": "إضافة كمية إلى {title}",
   "Add an app": "إضافة تطبيق",
   "Add an estimate": "إضافة تقدير",
   "Add and open": "إضافة وفتح",
@@ -8192,6 +8193,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "تُفتح روابط {scheme}: بعد إضافة {scheme} في الإعدادات ← التكاملات ← روابط إلى تطبيقات أخرى.",
   "App lock": "قفل التطبيق",
   "Ask for your fingerprint or screen lock when the app opens.": "اطلب بصمتك أو قفل الشاشة عند فتح التطبيق.",
+  "Ask how much at each check-in": "اسأل عن الكمية عند كل تسجيل",
   "Copy subtasks to project": "نسخ المهام الفرعية إلى مشروع",
   "Copied {subtasks} to {target}": "نُسخت {subtasks} إلى {target}"
 }

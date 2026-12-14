@@ -408,6 +408,7 @@
   "Add a webhook to use this": "これを使うには Webhook を追加してください",
   "Add aisle sections?": "売り場ごとのセクションを追加しますか？",
   "Add an Ask AI or Summarise step first": "先に「AI に質問」または「要約」ステップを追加してください",
+  "Add an amount to {title}": "{title}に量を追加",
   "Add an estimate": "見積もりを追加",
   "Add and open": "追加して開く",
   "Add anyway": "それでも追加",
@@ -8192,6 +8193,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "{scheme}: のリンクは、設定 → 連携 → 他のアプリへのリンク に {scheme} を追加すると開けます。",
   "App lock": "アプリのロック",
   "Ask for your fingerprint or screen lock when the app opens.": "アプリを開くときに指紋または画面ロックを求めます。",
+  "Ask how much at each check-in": "チェックインのたびに量を尋ねる",
   "Copy subtasks to project": "サブタスクをプロジェクトにコピー",
   "Copied {subtasks} to {target}": "{subtasks}を {target} にコピーしました"
 }

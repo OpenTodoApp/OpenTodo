@@ -399,6 +399,7 @@
   "Add a webhook": "Adicionar um webhook",
   "Add a webhook to use this": "Adicione um webhook para usar isto",
   "Add an Ask AI or Summarise step first": "Adicione primeiro um passo Perguntar à IA ou Resumir",
+  "Add an amount to {title}": "Adicionar uma quantidade a {title}",
   "Add an app": "Adicionar uma app",
   "Add an estimate": "Adicionar uma estimativa",
   "Add and open": "Adicionar e abrir",
@@ -8192,6 +8193,7 @@
   "{scheme}: links open once {scheme} is in Settings → Integrations → Links to other apps.": "As ligações {scheme}: abrem quando {scheme} está em Configurações → Integrações → Ligações para outras apps.",
   "App lock": "Bloqueio do app",
   "Ask for your fingerprint or screen lock when the app opens.": "Pedir sua digital ou o bloqueio de tela ao abrir o app.",
+  "Ask how much at each check-in": "Perguntar quanto a cada registro",
   "Copy subtasks to project": "Copiar subtarefas para um projeto",
   "Copied {subtasks} to {target}": "{subtasks} copiadas para {target}"
 }
