@@ -1258,6 +1258,14 @@
               "null"
             ]
           },
+          "start_time": {
+            "description": "The wall time a dated start begins at (OpenSpec change start-time, design D1): null (the whole start day) or a floating \"HH:MM\". Read only while start is a date; clients clear it in the batch that makes start null or someday. Not content; additive.",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "tiny": {
             "description": "An occurrence record logged as the habit's tiny version (habits-home D5): set in the completion batch, never copied from the series; a full completion writes false. Not content; additive.",
             "type": "boolean"
@@ -47109,6 +47117,14 @@
                       "null"
                     ]
                   },
+                  "start_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "tiny": {
                     "type": "boolean"
                   },
@@ -47626,6 +47642,14 @@
                   "start": {
                     "description": "The date a task starts, YYYY-MM-DD.",
                     "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "start_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
                     "type": [
                       "string",
                       "null"

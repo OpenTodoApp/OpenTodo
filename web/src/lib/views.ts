@@ -27,6 +27,7 @@ import { workspaceFields } from './workspaces'
 import { lastList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
 import { spanOf } from './span'
+import { startClock, startMoment } from './startClock'
 
 // ---- Today and Upcoming selection (OpenSpec change `deadlines`, design D3) ----
 // One definition shared by the list, its grouping and the sidebar count.
@@ -35,14 +36,19 @@ type DatedTask = Pick<Task, 'completed_at' | 'due' | 'deadline' | 'start'> & { p
 
 // ---- start dates, Someday and This Evening (OpenSpec change `someday-and-evening`, D2) ----
 
-type StartTask = Pick<Task, 'start'>
+type StartTask = Pick<Task, 'start' | 'start_time'>
 
 /** Parked in Someday. */
 export const isSomeday = (item: StartTask): boolean => item.start === 'someday'
-/** Deferred: a start date still in the future. */
-export const isDeferred = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && item.start > today
-/** Started: a start date that has come (the task stays in Today until handled). */
-export const isStarted = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && item.start <= today
+/** A start today with a time still ahead (start-time D2): deferred until that time. */
+function timeAhead(item: StartTask, today: string): boolean {
+  const at = item.start === today ? startMoment(item) : null
+  return at !== null && at > startClock()
+}
+/** Deferred: a start date still in the future, or today at a time still ahead. */
+export const isDeferred = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && (item.start > today || timeAhead(item, today))
+/** Started: a start that has come (the task stays in Today until handled). */
+export const isStarted = (item: StartTask, today: string): boolean => !!item.start && item.start !== 'someday' && item.start <= today && !timeAhead(item, today)
 /** Neither parked nor deferred: what the planning views and counts consider. */
 export const isActive = (item: StartTask, today: string): boolean => !isSomeday(item) && !isDeferred(item, today)
 

@@ -72,6 +72,7 @@ import { formatSpan, spanOf, type Span } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
 import { shortAddresses } from '../lib/shortAddress'
+import { startClock } from '../lib/startClock'
 
 /** The details of an expanded row (row-expand D3), loaded on the first expand. */
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
@@ -690,10 +691,13 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
  * (multi-day-tasks D5) shows its range in the date's place, so the chip reads
  * "until 5 Nov" once it has begun and nothing before.
  */
-function startWords(start: string, span: Span | null, p: ResolvedDateTime): string | null {
+function startWords(start: string, time: string | null, span: Span | null, p: ResolvedDateTime): string | null {
   if (span) return start > logicalToday() ? null : t('until {date}', { date: formatDate(span.last, 'compact', p) })
   if (start === 'someday') return t('Someday')
-  return start > logicalToday() ? t('Starts {date}', { date: formatDate(start, 'compact', p) }) : t('Started {date}', { date: formatDate(start, 'compact', p) })
+  // A start time (start-time D3) follows the date, and keeps the task waiting until then.
+  const date = time ? `${formatDate(start, 'compact', p)} ${formatTime(time, p)}` : formatDate(start, 'compact', p)
+  const ahead = start > logicalToday() || (!!time && `${start}T${time}` > startClock())
+  return ahead ? t('Starts {date}', { date }) : t('Started {date}', { date })
 }
 
 /**
@@ -796,7 +800,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // task is in Later, or in Today without a date.
   const start = task.start ?? null
   const span = spanOf(task)
-  const startText = done || !start || hides('start') || (start === 'someday' && implied?.someday) ? null : startWords(start, span, dt.resolved)
+  const startText = done || !start || hides('start') || (start === 'someday' && implied?.someday) ? null : startWords(start, task.start_time ?? null, span, dt.resolved)
   const { deadline, deadlineLabel } = rowDeadline(task, done || hides('deadline'), deadlineDates, dt.resolved)
   // The column (rows-v2 D2, D3): the due time, else the deadline countdown; the line never repeats it.
   const column = timeColumn && !card && !hides('date') && !detailed

@@ -2707,6 +2707,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -3994,6 +3995,7 @@
       "span": "bool",
       "split_from": "split",
       "start": "start",
+      "start_time": "nullable_clock",
       "tiny": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -7581,6 +7583,7 @@
         "tasks[].span": "bool",
         "tasks[].split_from": "split",
         "tasks[].start": "start",
+        "tasks[].start_time": "nullable_clock",
         "tasks[].tiny": "bool",
         "tasks[].title": "string",
         "tasks[].workspace_id": "nullable_string"
@@ -7642,6 +7645,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -9006,6 +9010,7 @@
         "span": "bool?",
         "split_from": "split?",
         "start": "start?",
+        "start_time": "nullable_clock?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -9064,6 +9069,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -12380,6 +12386,7 @@
         "span": "bool?",
         "split_from": "split?",
         "start": "start?",
+        "start_time": "nullable_clock?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -12438,6 +12445,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"

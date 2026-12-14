@@ -97,6 +97,11 @@ export interface Task extends TaskFields {
   /** This Evening: grouped below the day's tasks in Today. Read with `?? false`. */
   evening?: boolean
   /**
+   * The wall time "HH:MM" a dated start begins at (OpenSpec change `start-time`), or
+   * null for the whole start day. Read only while `start` is a date.
+   */
+  start_time?: string | null
+  /**
    * Draw the task as a span from `start` to `due.date` (OpenSpec change
    * `multi-day-tasks`). Only drawing changes; read with `spanOf` in `lib/span.ts`,
    * which ignores the flag without a valid range. Read with `?? false`.

@@ -170,6 +170,9 @@ const (
 	// ciphertext, the presets may be null.
 	kFormFields
 	kFormPresets
+	// kNullableClock is null or a wall time "HH:MM" from "00:00" to "23:59"
+	// (task.start_time, OpenSpec change start-time, design D1).
+	kNullableClock
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -226,6 +229,7 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kRequester:       orNull(checkRequester),
 	kFormFields:      checkFormFields,
 	kFormPresets:     orNull(checkFormPresets),
+	kNullableClock:   orNull(checkClock),
 }
 
 // checkRadius accepts a whole number of metres from MinReminderRadius to
