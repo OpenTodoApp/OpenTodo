@@ -730,9 +730,12 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
   const toRow = nodeRow(p)
   const isCollapsed = (id: string) => p.collapsed.has(id)
   // Later keeps each subtree together under its top-level task (subtasks-follow-later).
-  const later = (): ListGroup[] => (p.laterTasks.length
-    ? [{ key: 'later', heading: t('Later'), rows: flattenTree(buildTaskTree(p.laterTasks).roots, isCollapsed).map(toRow) }]
-    : [])
+  // A task counts once with its subtasks, as in the sidebar (count-top-level-tasks).
+  const later = (): ListGroup[] => {
+    if (!p.laterTasks.length) return []
+    const roots = buildTaskTree(p.laterTasks).roots
+    return [{ key: 'later', heading: t('Later'), count: roots.length, rows: flattenTree(roots, isCollapsed).map(toRow) }]
+  }
   // Board: cards are top-level tasks, column by column (keyboard order); a folded column has none on screen (board-polish D1).
   if (p.board) return p.columns.map((c) => ({ key: c.key, heading: null, rows: c.folded ? [] : c.cards.map((task) => flatRow(task)) }))
   const order = displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement)
@@ -743,7 +746,7 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     const byId = new Map(roots.map((n) => [n.id, n]))
     const groups = groupTasks(roots.map((n) => n.item), groupByKey, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
     return [...groups.map((g): ListGroup => ({
-      key: g.key, heading: g.heading, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
+      key: g.key, heading: g.heading, count: g.tasks.filter((task) => !task.completed_at).length, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
       ...(groupByKey === 'label' && g.key !== 'none' ? { named: true as const } : {}),
     })), ...later()]
   }
@@ -762,7 +765,8 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
         heading: g.section ? g.section.name : t('No section'),
         section: g.section,
         sectionCollapsed: folded.has(g.key),
-        count: flattenTree(g.roots).length,
+        // Top-level tasks: a task counts once with its subtasks (count-top-level-tasks).
+        count: g.roots.length,
         rows: folded.has(g.key) ? [] : flattenTree(sortedRoots(g.roots, order), isCollapsed).map(toRow),
       })
       // A collapsed section hides its Later too; open, the Later starts folded until opened on this device (D2).
@@ -770,7 +774,7 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
       const openKey = laterOpenKey(p.projectId ?? '', g.key)
       const closed = !p.collapsed.has(openKey)
       out.push({
-        key: `later:${g.key}`, heading: t('Later'), laterOf: g.key, count: flattenTree(laterRoots).length, folded: closed, openKey,
+        key: `later:${g.key}`, heading: t('Later'), laterOf: g.key, count: laterRoots.length, folded: closed, openKey,
         rows: closed ? [] : flattenTree(sortedRoots(laterRoots, order), isCollapsed).map(toRow),
       })
     }
@@ -783,7 +787,7 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     const openKey = tasksFoldedKey(p.projectId)
     const folded = p.collapsed.has(openKey)
     return [{
-      key: 'all', heading: t('Tasks'), count: flattenTree(p.tree.roots).length, folded, openKey, dropProject: p.projectId,
+      key: 'all', heading: t('Tasks'), count: p.tree.roots.length, folded, openKey, dropProject: p.projectId,
       rows: folded ? [] : flattenTree(sortedRoots(p.tree.roots, order), isCollapsed).map(toRow),
     }, ...later()]
   }
