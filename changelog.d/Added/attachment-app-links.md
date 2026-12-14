@@ -1,1 +1,1 @@
-- **A link attachment can be a link to another app.** Paste `obsidian://…`, `zotero://…` or another app link in **Attach › Add a link…**; it opens for the apps on your list in **Settings → Integrations → Links to other apps**.
+- **A link attachment can be a link to another app.** Paste `obsidian://…`, `zotero://…` or another app link in **Attach › Add a link…**; it opens for the apps on your list in **Settings → Integrations → Links to other apps**. On a public task or note page it is plain text.
