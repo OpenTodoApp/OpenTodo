@@ -6,9 +6,9 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.21.0] - 2026-12-14
+## [1.21.1] - 2026-12-14
 
-**A calendar can be shared with everyone in a workspace**, such as the school's or the rota: they see its events next to their tasks, and only you see its address. **Repeating tasks grow up:** subtasks can reopen each time a task repeats, a rule can name several days of the month, a reminder can ring again until the task is done, and the task shows when it was completed before. A **start time** keeps a task out of Today until that hour, custom fields can have a default, tasks can open in a dialog, and a shared project's board can show a column per person. The Android app gets an **app lock**, opens images and PDFs, and connects through mutual TLS. claude.ai, Gemini and sign-in walls such as Cloudflare Access work again, and the server no longer tells visitors its version.
+**A calendar can be shared with everyone in a workspace**, such as the school's or the rota: they see its events next to their tasks, and only you see its address. **Repeating tasks grow up:** subtasks can reopen each time a task repeats, a rule can name several days of the month, a reminder can ring again until the task is done, and the task shows when it was completed before. A **start time** keeps a task out of Today until that hour, custom fields can have a default, tasks can open in a dialog, and a shared project's board can show a column per person. The Android app gets an **app lock**, opens images and PDFs, and connects through mutual TLS. claude.ai, Gemini and sign-in walls such as Cloudflare Access work again, and the server no longer tells visitors its version. There was no public 1.21.0: it was tagged, stopped by a failed check, and folded into this release.
 
 ### Upgrade notes
 
@@ -2705,8 +2705,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.0...HEAD
-[1.21.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...v1.21.0
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...HEAD
+[1.21.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...v1.21.1
 [1.20.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.20.0
 [1.18.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.2...v1.18.0
 [1.17.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.16.0...v1.17.2
