@@ -8193,5 +8193,7 @@
   "App lock": "Zámek aplikace",
   "Ask for your fingerprint or screen lock when the app opens.": "Při otevření aplikace vyžadovat otisk prstu nebo zámek obrazovky.",
   "Copy subtasks to project": "Kopírovat podúkoly do projektu",
-  "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}"
+  "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}",
+  "Share with": "Sdílet s",
+  "Nobody": "Nikým"
 }

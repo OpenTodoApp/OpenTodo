@@ -32,7 +32,7 @@ func TestRefreshSharesTheInFlightBound(t *testing.T) {
 	w := &Worker{Store: s, Fetcher: localFetcher()}
 	var wg sync.WaitGroup
 	for i := range 5 {
-		sub, err := s.Create(ctx, "u1", srv.URL+"/"+string(rune('a'+i)), "", "")
+		sub, err := s.Create(ctx, "u1", srv.URL+"/"+string(rune('a'+i)), "", "", "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -56,11 +56,11 @@ func TestRefreshWaitingGivesUpWithTheRequest(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer cancel()
-	sub, _ := s.Create(context.Background(), "u1", "https://calendar.example/a.ics", "", "")
+	sub, _ := s.Create(context.Background(), "u1", "https://calendar.example/a.ics", "", "", "")
 	if _, err := w.Refresh(ctx, sub); err == nil {
 		t.Fatal("a refresh without a slot succeeded")
 	}
-	got, _ := s.Get(context.Background(), "u1", sub.ID)
+	got, _ := s.Get(context.Background(), Reader{UserID: "u1"}, sub.ID)
 	if got.LastError != "" {
 		t.Fatalf("a refresh that never started recorded %q", got.LastError)
 	}

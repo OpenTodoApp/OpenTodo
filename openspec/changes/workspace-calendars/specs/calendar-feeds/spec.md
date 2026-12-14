@@ -11,7 +11,7 @@ A user SHALL be able to share a subscription of theirs with one workspace they a
 
 #### Scenario: The address stays secret
 - **WHEN** Bob lists the subscriptions
-- **THEN** School is there with its name, its colour, the workspace and `"mine": false`, and without `url`
+- **THEN** School is there with its name, its colour, the workspace and `"mine": false`, and its `url` is empty
 
 #### Scenario: Bob cannot change it
 - **WHEN** Bob changes, refreshes or deletes School

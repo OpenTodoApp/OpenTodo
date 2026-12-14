@@ -1553,6 +1553,10 @@ export interface CalendarSubscription {
   eventCount?: number
   /** A calendar of a calendar sync connection (calendar-two-way), not one of the user's subscriptions. */
   managed?: boolean
+  /** The workspace it is shared with (workspace-calendars); null or absent: nobody. */
+  workspaceId?: string | null
+  /** False for a calendar someone else shares: no address, and read-only. Absent from an older server: yours. */
+  mine?: boolean
   connectionId?: string
   calendarUrl?: string
   caps?: CalendarCaps

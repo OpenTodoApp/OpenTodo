@@ -8193,5 +8193,7 @@
   "App lock": "Verrouillage de l’app",
   "Ask for your fingerprint or screen lock when the app opens.": "Demander votre empreinte ou le verrouillage de l’écran à l’ouverture de l’app.",
   "Copy subtasks to project": "Copier les sous-tâches dans un projet",
-  "Copied {subtasks} to {target}": "{subtasks} copiées vers {target}"
+  "Copied {subtasks} to {target}": "{subtasks} copiées vers {target}",
+  "Share with": "Partager avec",
+  "Nobody": "Personne"
 }

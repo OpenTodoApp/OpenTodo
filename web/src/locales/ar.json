@@ -8193,5 +8193,7 @@
   "App lock": "قفل التطبيق",
   "Ask for your fingerprint or screen lock when the app opens.": "اطلب بصمتك أو قفل الشاشة عند فتح التطبيق.",
   "Copy subtasks to project": "نسخ المهام الفرعية إلى مشروع",
-  "Copied {subtasks} to {target}": "نُسخت {subtasks} إلى {target}"
+  "Copied {subtasks} to {target}": "نُسخت {subtasks} إلى {target}",
+  "Share with": "مشاركة مع",
+  "Nobody": "لا أحد"
 }

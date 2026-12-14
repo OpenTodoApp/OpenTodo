@@ -16,18 +16,21 @@ Not a breaking change: no op, no new environment variable, no new dependency, no
 
 Out of scope: sharing a calendar of a calendar sync connection (Google, CalDAV), sharing one with several workspaces or with a project, a calendar that belongs to a workspace without a person behind it, editing events, and the rest of #2101 (a shared Inbox, shared labels, whole-workspace sharing).
 
-## Decisions for the maintainer
+## Decisions
 
-1. **Who owns it.** Proposed: a person does, and shares it. The alternative, a calendar of the workspace itself, survives its author's leaving, but needs its own limits, roles and an answer to who may see the address.
-2. **Who may share.** Proposed: any member, with their own calendar. The alternative is admins only. Members can already share projects with the workspace.
-3. **Hiding one.** Proposed: nothing new. "Calendars" already hides a calendar per workspace and syncs the choice.
+Confirmed by the maintainer on 2026-12-14, as proposed.
+
+1. **Who owns it.** A person does, and shares it. The alternative, a calendar of the workspace itself, survives its author's leaving, but needs its own limits, roles and an answer to who may see the address.
+2. **Who may share.** Any member, with their own calendar. The alternative is admins only. Members can already share projects with the workspace.
+3. **Hiding one.** Nothing new. "Calendars" already hides a calendar per workspace and syncs the choice.
 
 ## Capabilities
 
 ### Modified Capabilities
 
 - `calendar-feeds`: sharing a subscription with a workspace; who gets its events; tokens limited to workspaces.
+- `calendar-event-edits`: such a token may ask for events and gets none of a connected calendar.
 
 ## Impact
 
-One nullable column (a new migration), `internal/calfeed` (list, events, update), `internal/httpapi/calfeed.go`, one choice in Settings → Calendar feeds, `docs/api.md` and the calendar guide. `ROADMAP.md`: one row, when this is accepted.
+One table (a new migration), `internal/calfeed` (list, events, update), `internal/httpapi/calfeed.go`, one choice in Settings → Calendar feeds, `docs/api.md` and the calendar guide. `ROADMAP.md`: one row.

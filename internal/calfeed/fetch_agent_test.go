@@ -45,7 +45,7 @@ func TestFetchRetriesWithBrowserAgentAndRemembersIt(t *testing.T) {
 		w.Write(google)
 	})
 	w := &Worker{Store: s, Fetcher: localFetcher()}
-	sub, err := s.Create(ctx, "u1", exchange.URL, "", "")
+	sub, err := s.Create(ctx, "u1", exchange.URL, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func TestFetchRetriesWithBrowserAgentAndRemembersIt(t *testing.T) {
 	if got := log.take(); len(got) != 2 || got[0] != "OpenTodo/test" || got[1] != BrowserUserAgent {
 		t.Fatalf("first poll agents = %q", got)
 	}
-	sub, _ = s.Get(ctx, "u1", sub.ID)
+	sub, _ = s.Get(ctx, Reader{UserID: "u1"}, sub.ID)
 	if !sub.BrowserAgent || sub.LastError != "" || sub.EventCount == 0 {
 		t.Fatalf("stored = %+v", sub)
 	}
@@ -67,7 +67,7 @@ func TestFetchRetriesWithBrowserAgentAndRemembersIt(t *testing.T) {
 	}
 	// A new address starts over with the OpenTodo User-Agent.
 	u := exchange.URL + "/other.ics"
-	if sub, err = s.Update(ctx, "u1", sub.ID, Patch{URL: &u}); err != nil || sub.BrowserAgent {
+	if sub, err = s.Update(ctx, Reader{UserID: "u1"}, sub.ID, Patch{URL: &u}); err != nil || sub.BrowserAgent {
 		t.Fatalf("URL change = %+v %v", sub, err)
 	}
 }

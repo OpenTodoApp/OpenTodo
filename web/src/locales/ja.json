@@ -8193,5 +8193,7 @@
   "App lock": "アプリのロック",
   "Ask for your fingerprint or screen lock when the app opens.": "アプリを開くときに指紋または画面ロックを求めます。",
   "Copy subtasks to project": "サブタスクをプロジェクトにコピー",
-  "Copied {subtasks} to {target}": "{subtasks}を {target} にコピーしました"
+  "Copied {subtasks} to {target}": "{subtasks}を {target} にコピーしました",
+  "Share with": "共有先",
+  "Nobody": "なし"
 }
