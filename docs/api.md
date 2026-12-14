@@ -51,7 +51,7 @@ Two options:
 - **Session cookie** (the web app). Obtained from `auth/register` or `auth/login`. State-changing requests must come from the app's own origin.
 - **Bearer token** (scripts, CLI, AI assistants). Create one in **Settings → Integrations → API tokens** (**New token**, then a name and the access) or via `POST /tokens`, then send `Authorization: Bearer ot_…`.
 
-A token has a **scope**: `full` (the default), `read`, `agent` or `admin`; the OpenTodo app's tokens have the `app` scope, which acts as `full` (see [App sign-in](#app-sign-in)). A `read` token reads everything its account can read, except the lists of the account's API tokens and connected apps, and is refused with 403 `insufficient_scope` on every request that can change something: every method other than `GET`, `HEAD` and `OPTIONS`, and `/api/v1/sync` whatever the method. That includes creating another token, so a read token cannot escalate itself. Tokens created before scopes existed are `full`. Give read tokens to anything that only needs to look, such as an AI assistant connected to the [MCP endpoint](mcp.md).
+A token has a **scope**: `full` (the default), `read`, `agent` or `admin`; the OpenTodo app's tokens have the `app` scope, which acts as `full` (see [App sign-in](#app-sign-in)). A `read` token reads everything its account can read, except the lists of the account's API tokens and connected apps, and is refused with 403 `insufficient_scope` on every request that can change something: writes and `/api/v1/sync` whatever the method. A read token cannot create another token. The read-only POSTs for Quick Add parsing and [task queries](#task-queries) accept read tokens. Tokens created before scopes existed are `full`. Give read tokens to anything that only needs to look, such as an AI assistant connected to the [MCP endpoint](mcp.md).
 
 An `agent` token is for an AI assistant that may make changes. It is the only scope that may call the MCP write tools, and only while the owner's `writes_enabled` and the user's `allow_writes` are both on ([mcp.md](mcp.md#letting-an-assistant-make-changes)). On the REST API it may write only on the [agent content routes](#agent-tokens) (create and edit tasks, projects, sections, labels, comments, reminders and time entries, and log habits) under the same switches and limits; every other write is refused like a `read` token's, including `/api/v1/sync`, `/api/v1/tokens`, every settings route and `/api/v1/me/agent-access` (even `GET`). It is stored as a `read` scope plus a marker, so a server downgraded to a version without `agent` treats it as read-only.
 
@@ -119,13 +119,13 @@ curl -s -X POST "$OT/api/v1/app/token" -H 'Content-Type: application/json' \
 # {"access_token":"ot_…","token_type":"Bearer","expires_in":3600,"refresh_token":"q8Z…","scope":"app"}
 ```
 
-**Tokens limited to workspaces** (OpenSpec change `token-workspaces`). `POST /api/v1/tokens` takes an optional `"workspaces": ["<workspace id>", …]` (1 to 50 of your own workspaces; another id is 400 `invalid_input`); without it a token covers every workspace. The list is fixed for the token's life and returned as `workspaces` on the token. Such a token's secret starts with `otw_`. It reads and changes only those workspaces: the collection routes (`GET`, `POST`, `PATCH`, `DELETE /api/v1/{collection}…`) list and return only items inside them (projects, tasks, sections, custom fields, notes, labels, views, rules, and the reminders, comments, attachments and time entries of their tasks), anything else answers 404 `not_found`, a new item without a workspace or project goes to the first listed workspace, and a create or move into another workspace is 403 `token_restricted`. `GET /api/v1/workspaces` lists only those, and `GET /api/v1/me` answers with only `user`, `auth`, `encryption`, `minClientVersion` and your preferences. Every other route, `/api/v1/sync`, the export, history and activity included, answers 403 `token_restricted`. Over [MCP](mcp.md#a-token-for-some-workspaces) the same holds for every tool and resource.
+**Tokens limited to workspaces** (OpenSpec change `token-workspaces`). `POST /api/v1/tokens` takes an optional `"workspaces": ["<workspace id>", …]` (1 to 50 of your own workspaces; another id is 400 `invalid_input`); without it a token covers every workspace. The list is fixed for the token's life and returned as `workspaces` on the token. Such a token's secret starts with `otw_`. It reads and changes only those workspaces: the collection routes (`GET`, `POST`, `PATCH`, `DELETE /api/v1/{collection}…`) list and return only items inside them (projects, tasks, sections, custom fields, notes, labels, views, rules, and the reminders, comments, attachments and time entries of their tasks), anything else answers 404 `not_found`, a new item without a workspace or project goes to the first listed workspace, and a create or move into another workspace is 403 `token_restricted`. `GET /api/v1/workspaces` lists only those, and `GET /api/v1/me` answers with only `user`, `auth`, `encryption`, `minClientVersion` and your preferences. [Task queries](#task-queries) and [saved list results](#a-views-tasks) also respect this limit. Every other route, `/api/v1/sync`, the export, history and activity included, answers 403 `token_restricted`. Over [MCP](mcp.md#a-token-for-some-workspaces) the same holds for every tool and resource.
 
 An `app` token is accepted wherever a `full` token is, and refused like one on the [credential routes](#token-scopes) (403 `insufficient_scope`): the app links to the web for them. It is not listed with the API tokens. Revoking the app in the sessions list, signing out in the app, Sign out everywhere, a password change or reset and deactivation end the grant, and its tokens get 401 from the next request.
 
 ### Endpoints
 
-Auth column: **none** = public; **yes** = any session or token (a `read` token only on `GET`); **owner**, **admin** = that account role; **member** = a member of the project; **fresh** = a step-up route for sessions (see [Two-factor authentication](#two-factor-authentication)); **credential** = a session or an `admin` token, never a `full` one (see [token scopes](#token-scopes)); **cookie** = a browser session; **deprecated** = still served, answers with the `Deprecation` and `Sunset` headers, and the row names its replacement ([deprecation](stability.md#deprecation); no route is deprecated in 1.0). Every route's policy is declared where it is registered (`internal/httpapi/policy.go`) and checked by a test. Every `/api/v1` route not listed as public requires authentication.
+Auth column: **none** = public; **yes** = any session or token (a `read` token on reads, including Quick Add parsing and task queries); **owner**, **admin** = that account role; **member** = a member of the project; **fresh** = a step-up route for sessions (see [Two-factor authentication](#two-factor-authentication)); **credential** = a session or an `admin` token, never a `full` one (see [token scopes](#token-scopes)); **cookie** = a browser session; **deprecated** = still served, answers with the `Deprecation` and `Sunset` headers, and the row names its replacement ([deprecation](stability.md#deprecation); no route is deprecated in 1.0). Every route's policy is declared where it is registered (`internal/httpapi/policy.go`) and checked by a test. Every `/api/v1` route not listed as public requires authentication.
 
 #### Health and authentication
 
@@ -221,7 +221,8 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/api/v1/tasks` | yes | `{tasks:[…]}` (yours and those of projects shared with you); `?include_deleted=true` to include tombstones; `?completed_after=…&completed_before=…` for [tasks completed in a range](#tasks-completed-in-a-range) |
+| POST | `/api/v1/tasks/query` | yes | preview an unsaved filter with `{query, workspace_id?, show_completed?}` → `{tasks, warnings}`, see [Task queries](#task-queries) |
+| GET | `/api/v1/tasks` | yes | optional `workspace_id` and `include_state=true` (see [Task queries](#task-queries)). `{tasks:[…]}` (yours and those of projects shared with you); `?include_deleted=true` to include tombstones; `?completed_after=…&completed_before=…` for [tasks completed in a range](#tasks-completed-in-a-range) |
 | POST | `/api/v1/tasks` | yes | create → 201 task, see [Task fields](#task-fields); optional `Idempotency-Key` header, see [Idempotency keys](#idempotency-keys) (every collection below accepts it on create); `?default_reminder=true` adds your [default reminder](#default-reminders); `"reuse": true` in a reusable list reopens a matching item instead, see [Reusable lists](#reusable-lists) |
 | POST | `/api/v1/quick-add/parse` | yes, every scope | read a quick-add line with the account's languages, projects and labels; writes nothing, so a `read` token may call it; see [Quick-add parse](#quick-add-parse) |
 | GET | `/api/v1/tasks/{id}` | yes | task or 404 |
@@ -759,6 +760,20 @@ The owner of a project, or an admin of a shared one, can keep it and its sub-pro
 | `completed_by` | string or null | account id of whoever completed the task; null when open or unknown (completions made before this field, imports, public links). A write that sets `completed_at` without it records you; one that clears `completed_at` clears it |
 | `created_at` | unix ms | set by the server on create if missing |
 
+### Task queries
+
+`GET /api/v1/tasks?workspace_id=<id>` selects a workspace, including its Inbox and tasks that inherit their workspace from a parent or project. An unknown or inaccessible workspace answers 404. An empty or repeated ID answers 400.
+
+Add `include_state=true` with or without a workspace to receive `task_state` alongside `tasks`. This object has one entry per returned task ID. A project or completion filter narrows the result after the server evaluates dependencies and sequence order across the visible tasks. Requesting state therefore costs more than reading one project alone.
+
+```json
+{"workspace_id":"…","available":false,"blocked":true,"waiting_in_sequence":false,"blocks":2}
+```
+
+Here an open prerequisite blocks the task and two open tasks depend on it. A task may also be unavailable because it waits for an earlier step, starts after the user's logical today, is in Someday or has already closed. State is read-only and recomputed at request time.
+
+`POST /api/v1/tasks/query` evaluates a filter without saving it. For example, send `{"workspace_id":"…","query":"available & p1"}` or `{"query":"blocked"}`. Omit the workspace to search every workspace the token can read. The result has `tasks` and `warnings` as for [a saved list](#a-views-tasks) with the default sort. The optional boolean `show_completed` works as on a saved list. Both reads limit names used by filters to the token's reach. Task responses omit dependencies and parent or series links outside that reach. An invalid or empty query answers 400, an unknown or inaccessible workspace answers 404 and end-to-end encryption prevents server-side filter evaluation (409). Authentication is required. A read token is enough.
+
 ### One project's items
 
 `GET /api/v1/tasks?project_id=<id>` lists only the tasks of that project, in the order of the whole list; `include_deleted=true` works as without it. The server reads only that project's rows, so this is the fast way to list one project of a large account (about 150 ms for a 2,000-task project of a 10,000-task account, see [Performance budgets](performance.md)). Every collection whose items have a project takes it (`sections`, `fields`, `notes`, …). An empty value, or `project_id` on a collection whose items have no project (`labels`, `projects`), answers `400 invalid_input`; a project you cannot see lists nothing.
@@ -1091,14 +1106,14 @@ A field sort is stored as `field:<definition-id>`, where the id is non-content m
 
 #### A view's tasks
 
-`GET /api/v1/views/{id}/tasks` answers the tasks a list view matches now (OpenSpec change `rest-view-tasks`): `{"tasks": […], "warnings": […]}`, each task in the shape of `GET /api/v1/tasks`, in the view's `sort_by` and `sort_dir`. The server evaluates the query with the same rules as the app: only open tasks unless the query names a state (or `show_completed` is on), tasks of the view's workspace (the default workspace for a view without one), never tasks of archived projects; "today" is your logical today in the time zone your devices last reported. `warnings` names unknown labels, projects, fields and workspaces, as the app shows them; a `workspace:` term matches nothing here. Grouping is left to the client.
+`GET /api/v1/views/{id}/tasks` answers the tasks a list view matches now (OpenSpec change `rest-view-tasks`): `{"tasks": […], "warnings": […]}`, each task in the shape of `GET /api/v1/tasks`, in the view's `sort_by` and `sort_dir`. The server evaluates the query with the same rules as the app: only open tasks unless the query names a state (or `show_completed` is on), tasks of the view's workspace (the default workspace for a view without one), never tasks of archived projects; "today" is your logical today in the time zone your devices last reported. `warnings` names unknown labels, projects, fields and workspaces, as the app shows them; a `workspace:` term matches nothing here. Grouping is left to the client. A saved list whose workspace has been deleted or is outside the token’s reach answers 404.
 
 ```sh
 curl -s -H "Authorization: Bearer $TOKEN" https://todo.example.com/api/v1/views/<view>/tasks
 # 200 {"tasks":[{"id":"…","title":"Post office","due":{"date":"2026-11-18"},…}],"warnings":[]}
 ```
 
-Any token scope may call it, except a token limited to workspaces (403 `token_restricted`). Refusals: 404 `not_found` for an unknown or deleted view, 400 `invalid_input` for a dashboard (ask each of its `panels`) or a query that no longer parses, 409 `encryption_enabled` on an [end-to-end encrypted](e2ee.md) account, whose queries the server cannot read.
+Any token scope may call it. A workspace-limited token sees only its allowed lists and tasks. A list outside that scope answers 404. Refusals: 404 `not_found` for an unknown or deleted view, 400 `invalid_input` for a dashboard (ask each of its `panels`) or a query that no longer parses, 409 `encryption_enabled` on an [end-to-end encrypted](e2ee.md) account, whose queries the server cannot read.
 
 ### Reminders and push
 

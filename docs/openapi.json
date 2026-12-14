@@ -47237,11 +47237,29 @@
     },
     "/api/v1/tasks": {
       "get": {
-        "description": "`{tasks:[…]}` (yours and those of projects shared with you); `?include_deleted=true` to include tombstones; `?completed_after=…\u0026completed_before=…` for [tasks completed in a range](https://open-todo.app/docs/api/#tasks-completed-in-a-range)",
+        "description": "optional `workspace_id` and `include_state=true` (see [Task queries](https://open-todo.app/docs/api/#task-queries)). `{tasks:[…]}` (yours and those of projects shared with you); `?include_deleted=true` to include tombstones; `?completed_after=…\u0026completed_before=…` for [tasks completed in a range](https://open-todo.app/docs/api/#tasks-completed-in-a-range)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
         "operationId": "getTasks",
+        "parameters": [
+          {
+            "description": "Select the effective workspace, including inherited tasks.",
+            "in": "query",
+            "name": "workspace_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Include task_state keyed by task ID.",
+            "in": "query",
+            "name": "include_state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -47277,6 +47295,36 @@
                 },
                 "schema": {
                   "properties": {
+                    "task_state": {
+                      "additionalProperties": {
+                        "properties": {
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "blocked": {
+                            "type": "boolean"
+                          },
+                          "blocks": {
+                            "type": "integer"
+                          },
+                          "waiting_in_sequence": {
+                            "type": "boolean"
+                          },
+                          "workspace_id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "workspace_id",
+                          "available",
+                          "blocked",
+                          "blocks",
+                          "waiting_in_sequence"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "object"
+                    },
                     "tasks": {
                       "items": {
                         "allOf": [
@@ -47738,6 +47786,110 @@
           }
         },
         "summary": "Create a task",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/tasks/query": {
+      "post": {
+        "description": "preview an unsaved filter with `{query, workspace_id?, show_completed?}` → `{tasks, warnings}`, see [Task queries](https://open-todo.app/docs/api/#task-queries)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postTasksQuery",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "query": "available"
+              },
+              "schema": {
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "show_completed": {
+                    "type": "boolean"
+                  },
+                  "workspace_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "tasks": [
+                    {
+                      "appends": [],
+                      "body_version": "0",
+                      "created_at": 1794906000122,
+                      "due": {
+                        "date": "2026-11-17"
+                      },
+                      "energy": null,
+                      "fields": {},
+                      "habit": true,
+                      "id": "00000000-0000-4000-8000-000000000013",
+                      "origin": null,
+                      "position": 1794906000122,
+                      "priority": 4,
+                      "recurrence": "every day",
+                      "rotation": [],
+                      "sector": null,
+                      "title": "Stretch"
+                    }
+                  ],
+                  "warnings": []
+                },
+                "schema": {
+                  "properties": {
+                    "tasks": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "warnings": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "tasks",
+                    "warnings"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Tasks query",
         "tags": [
           "Tasks, projects and other synced data"
         ],

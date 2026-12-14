@@ -279,9 +279,41 @@ func (s *Server) handleViewTasks(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", "a dashboard has no tasks of its own; ask each of its panels")
 		return
 	}
-	res, err := rules.ViewTasks(r.Context(), s.sync.DB(), s.sync, s.now(), uid, view)
+	s.writeViewTasks(w, r, view)
+}
+
+// handleTaskQuery previews a list without writing a view or putting filter text in a URL.
+func (s *Server) handleTaskQuery(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Query         string  `json:"query"`
+		WorkspaceID   *string `json:"workspace_id,omitempty"`
+		ShowCompleted bool    `json:"show_completed,omitempty"`
+	}
+	if err := readJSON(r, &body); err != nil {
+		badBody(w, err)
+		return
+	}
+	if strings.TrimSpace(body.Query) == "" || (body.WorkspaceID != nil && strings.TrimSpace(*body.WorkspaceID) == "") {
+		writeError(w, http.StatusBadRequest, "invalid_input", "give a query and omit workspace_id or give a workspace id")
+		return
+	}
+	view := opsync.Entity{"query": opsync.JSONOf(body.Query)}
+	if body.WorkspaceID != nil {
+		view["workspace_id"] = opsync.JSONOf(*body.WorkspaceID)
+	}
+	if body.ShowCompleted {
+		view["show_completed"] = opsync.JSONOf(true)
+	}
+	s.writeViewTasks(w, r, view)
+}
+
+func (s *Server) writeViewTasks(w http.ResponseWriter, r *http.Request, view opsync.Entity) {
+	res, err := rules.ViewTasks(r.Context(), s.sync.DB(), s.sync, s.now(), userFrom(r.Context()).ID, view)
 	var syntax *filter.SyntaxError
 	switch {
+	case errors.Is(err, rules.ErrWorkspaceGone):
+		writeError(w, http.StatusNotFound, "not_found", "workspace not found")
+		return
 	case errors.Is(err, rules.ErrViewEncrypted):
 		writeError(w, http.StatusConflict, "encryption_enabled", "the server cannot read the query of a view on an end-to-end encrypted account")
 		return
