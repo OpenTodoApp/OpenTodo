@@ -39,7 +39,7 @@ class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
         val prefs = Prefs(this)
         val server = prefs.server
         // Only the main activity can cover the page and prompt for the phone's app lock.
-        if (server == null || (prefs.appLock && AppLock.secure(this)) || link.queryParameterNames != setOf("add")) { fullApp(path); return }
+        if (server == null || (prefs.appLock && AppLock.secure(this))) { fullApp(path); return }
         val bridge = MainActivity.captureBridge(server) ?: startEngine(server) ?: return
         val channel = requireNotNull(bridge.channel)
         removeListeners += channel.on("locked") { fallback() }
@@ -58,7 +58,11 @@ class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
         setContentView(ComposeView(this).apply {
             setContent { if (sheet.preview != null) ProvideKit(bridge.theme) { QuickAddSheet(sheet) } }
         })
-        sheet.open("/", prefill = link.getQueryParameter("add").orEmpty())
+        prepareCapture(channel, link) { draft ->
+            if (!isFinishing && !isDestroyed) {
+                if (draft != null) sheet.open("/", prefill = draft) else fullApp(path)
+            }
+        }
         // A signed-out or older server may never open the channel. This deadline is for startup only.
         main.postDelayed({ if (sheet.preview == null) fallback() }, STARTUP_MS)
     }
@@ -147,9 +151,13 @@ class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
         internal const val EDITOR_LINE = "app.opentodo.QUICK_ADD_EDITOR_LINE"
         private const val STARTUP_MS = 6_000L
 
+        private val parameters = setOf("add", "workspace", "project", "label", "priority", "due")
+
         fun accepts(path: String): Boolean {
-            if (!path.startsWith("/?")) return false
-            return "add" in Uri.parse(path).queryParameterNames
+            if (!path.startsWith("/?") || path.length > 16_000) return false
+            val link = Uri.parse(path)
+            val keys = link.queryParameterNames
+            return link.fragment == null && "add" in keys && parameters.containsAll(keys)
         }
     }
 }
