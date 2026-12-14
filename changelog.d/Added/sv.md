@@ -1,1 +1,1 @@
-- **The app is available in Swedish (Svenska).** Pick it in Settings → Language and region → Language. A community translation, AI-assisted and reviewed line by line by @droidgren, a native speaker (#2954). Quick add does not read Swedish dates yet: write them in English (`tomorrow 3pm`).
+- **The app is available in Swedish (Svenska).** Pick it in Settings → Language and region → Language. A community translation, AI-assisted and reviewed line by line by @droidgren, a native speaker (#2954).

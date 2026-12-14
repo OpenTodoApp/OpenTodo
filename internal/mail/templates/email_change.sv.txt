@@ -1,0 +1,9 @@
+Bekräfta din nya e-postadress för OpenTodo
+
+Det här är ett meddelande från OpenTodo för att bekräfta en e-postadress.
+
+Någon har bett om att få använda {{.Email}} som e-postadress för inloggning på ett konto på {{.Origin}}. Öppna den här länken medan du är inloggad på det kontot för att bekräfta:
+
+{{.Link}}
+
+Länken går ut om {{.Expiry}}. Om du inte har bett om det här kan du bortse från meddelandet: ingenting ändras.

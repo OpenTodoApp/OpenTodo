@@ -180,6 +180,7 @@
 		122DDCDB25045AF0EDA165BD /* QuickAddSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddSheet.swift; sourceTree = "<group>"; };
 		07D5354620D6EF7264A20EE4 /* QuickAddSurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddSurfaceTests.swift; sourceTree = "<group>"; };
 		28DDC0111295C5F826FE7C76 /* QuickAddSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddSheetTests.swift; sourceTree = "<group>"; };
+		9FFDB0F882E2BDA18BB7DB4C /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		C5A46367C760167D50D6B6CC /* ListSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListSurface.swift; sourceTree = "<group>"; };
 		59C23A498D4320317E6B59E2 /* ListScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListScreen.swift; sourceTree = "<group>"; };
 		240038DDA0E5F51C6A8CDE28 /* TodayParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayParts.swift; sourceTree = "<group>"; };
@@ -652,6 +653,7 @@
 				nl,
 				pl,
 				pt,
+				sv,
 				tr,
 				zh,
 			);
@@ -906,6 +908,7 @@
 				D3B58F72648D762E966BFC4C /* nl */,
 				68ACBB6C010DA207726DD8FE /* pl */,
 				9CFF6F9D4584DB8879CC5905 /* pt */,
+				9FFDB0F882E2BDA18BB7DB4C /* sv */,
 				875E38A5B096482A4648873E /* tr */,
 				E9A6EF4BB9CDEDD45CC7F8B8 /* zh */,
 			);

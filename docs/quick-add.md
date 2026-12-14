@@ -102,6 +102,7 @@ Words like `on` and `due` in front of a date are removed with it (`Pay bill on F
 | Dutch | `deadline` | `uiterlijk` |
 | Polish | `termin`, `deadline` | `do` |
 | Russian | `крайний срок`, `дедлайн` | `до`, `к` |
+| Swedish | `deadline` | `senast` |
 
 **Someday and tonight.** `someday` parks the task in [Someday](tasks-and-projects.md#when-a-task-starts): `Learn to sail someday @hobby` → *Learn to sail*, parked. If the line also has a date, the word stays in the title (`Plan someday trip friday` is due Friday). `tonight` and `this evening` make the task due today and mark it for **This Evening**, a group below the day's tasks in Today; a time still sets the due time (`Call Ana tonight at 8pm`). Before this, `tonight` only meant today; the date is the same, the task now also shows the moon. Each gets its own chip.
 
@@ -116,6 +117,7 @@ Words like `on` and `due` in front of a date are removed with it (`Pay bill on F
 | Dutch | `ooit` | `vanavond` |
 | Polish | `kiedyś` | `dziś wieczorem` |
 | Russian | `когда-нибудь` | `сегодня вечером` |
+| Swedish | `någon gång`, `nån gång` | `ikväll`, `i kväll` |
 
 **Energy.** With **Energy levels** on ([Set up](method/set-up.md#energy-levels)), `~deep`, `~medium` and `~low`, or any start of them (`~d`, `~me`, `~L`), set the task's energy, in every language and in any letter case: `Draft the strategy #Work ~deep +2h` → *Draft the strategy*, in Work, 2 hours, Deep. The chip reads "Deep energy"; typing `~` suggests the three, and on a phone the lightning tool under the line starts one. The last one on the line wins. `~` followed by anything else stays in the title (`Dinner for ~6 people`), and with Energy levels off the token is not read.
 
@@ -132,6 +134,7 @@ Words like `on` and `due` in front of a date are removed with it (`Pay bill on F
 | Dutch | `deze week` | `ergens volgende week` | `deze maand` | `ergens volgende maand` | `dit kwartaal` | `volgend kwartaal` |
 | Polish | `w tym tygodniu` | `kiedyś w przyszłym tygodniu` | `w tym miesiącu` | `kiedyś w przyszłym miesiącu` | `w tym kwartale` | `w przyszłym kwartale` |
 | Russian | `на этой неделе` | `как-нибудь на следующей неделе` | `в этом месяце` | `как-нибудь в следующем месяце` | `в этом квартале` | `в следующем квартале` |
+| Swedish | `denna vecka`, `i veckan` | `någon gång nästa vecka` | `denna månad` | `någon gång nästa månad` | `detta kvartal` | `nästa kvartal` |
 
 Every "this" phrase also has its "sometime" form (`sometime this month`, `irgendwann diese Woche`, …).
 
@@ -148,6 +151,7 @@ Every "this" phrase also has its "sometime" form (`sometime this month`, `irgend
 | Dutch | `vanochtend`, `vanmorgen`, `vanmiddag` | `ochtend`, `middag`, `avond`, `'s ochtends`, `'s middags`, `'s avonds` |
 | Polish | `dziś rano`, `dziś po południu` | `rano`, `po południu`, `wieczorem` |
 | Russian | `сегодня утром`, `сегодня днём` | `утром`, `днём`, `вечером` |
+| Swedish | `i förmiddag`, `i eftermiddag` | `morgon`, `förmiddag`, `bitti`, `eftermiddag`, `kväll` |
 
 When a line has two dates, the first one counts and the second stays in the title. The same goes for a second time, deadline, project, priority or estimate.
 
@@ -157,7 +161,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian and Latvian**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian and Swedish**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -170,10 +174,11 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Polish | `dziś`, `jutro o 9:30`, `pojutrze`, `w piątek`, `w środę o 15:00`, `w przyszły poniedziałek`, `za 3 dni`, `za 2 tygodnie`, `12 listopada`, `pon. 2 lis`, `o 17:00` |
 | Russian | `сегодня`, `завтра в 15:00`, `послезавтра`, `в пятницу`, `в следующую среду`, `через 3 дня`, `на следующей неделе`, `12 ноября`, `ср. 14 окт`, `в 3 часа дня` |
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
+| Swedish | `idag`, `imorgon kl 15`, `i övermorgon`, `på fredag`, `nästa måndag`, `om 3 dagar`, `om en vecka`, `15 mars`, `kl. 9.30`, `kl halv 4`, `varje fredag`, `varannan vecka`, `den 25 varje månad`, `påminn mig 30 min innan` |
 
 Ordinal weekdays work in every language, with the ordinal words or a number with its suffix (`2nd`, `2.`, `2º`, `2e`): `am zweiten Montag`, `dritten Freitag im November`, `le 2e lundi de novembre`, `secondo lunedì`, `tercer viernes de noviembre`, `segunda segunda-feira`, `última sexta`. In Portuguese, `segunda` and `quarta` count as *second* and *fourth* only right before a weekday; alone they are Monday and Wednesday.
 
-Accents are optional (`manana`, `nachsten`, `fevrier` work too). Two-letter German abbreviations need their dot (`Mi.`, `Do.`) so ordinary words like *do* and *so* are not mistaken for weekdays. Two-letter Dutch abbreviations (`ma`, `di`, `wo`, `do`, `vr`, `za`, `zo`) count only next to a date: after `op`, `elke` or `volgende`, or before a day and month or a time (`op ma`, `ma 1 mrt`, `ma om 9 uur`), so `Bel ma` stays *Bel ma*. A weekday right before a full date names that date in every language (`Monday, March 3`). Polish and Russian weekdays and months are read in the forms people type: `w środę`, `do piątku`, `12 listopada`; `в среду`, `до пятницы`, `12 ноября`. In Dutch, `half 4` is half past three: `om half 4` is 03:30 and `om half 4 's middags` 15:30; `'s ochtends`, `'s middags`, `'s avonds` and `'s nachts` after a time work like *am* and *pm* (`om 8 uur 's avonds` is 20:00).
+Accents are optional (`manana`, `nachsten`, `fevrier` work too). Two-letter German abbreviations need their dot (`Mi.`, `Do.`) so ordinary words like *do* and *so* are not mistaken for weekdays. Two-letter Dutch abbreviations (`ma`, `di`, `wo`, `do`, `vr`, `za`, `zo`) count only next to a date: after `op`, `elke` or `volgende`, or before a day and month or a time (`op ma`, `ma 1 mrt`, `ma om 9 uur`), so `Bel ma` stays *Bel ma*. A weekday right before a full date names that date in every language (`Monday, March 3`). Polish and Russian weekdays and months are read in the forms people type: `w środę`, `do piątku`, `12 listopada`; `в среду`, `до пятницы`, `12 ноября`. In Dutch, `half 4` is half past three: `om half 4` is 03:30 and `om half 4 's middags` 15:30; `'s ochtends`, `'s middags`, `'s avonds` and `'s nachts` after a time work like *am* and *pm* (`om 8 uur 's avonds` is 20:00). Swedish works the same way: `kl halv 4` is 03:30, and `på morgonen`, `på kvällen`, `fm` and `em` after a time work like *am* and *pm* (`kl 7 på kvällen` is 19:00). The Swedish abbreviations `mån`, `sön` and `tor` count only next to a date, as the Dutch ones do, since without accents they are the words *man*, *son* and the name *Tor*. Swedish ordinal numbers with a colon (`15:e`) are not read yet: write `den 15`.
 
 ## Views and defaults
 
