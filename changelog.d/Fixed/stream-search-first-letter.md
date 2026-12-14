@@ -1,0 +1,1 @@
+- Notes: the first letter typed in the search answers about three times faster in the Stream on a phone, which now shows its first notes at once and the rest a moment later (#2326).
