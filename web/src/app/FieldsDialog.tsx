@@ -245,7 +245,8 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
   return (
     <li data-drag-id="field-definition" data-field-def={def.id} className={`space-y-2 px-3 py-2 ${ghost}`}
       draggable={!renaming && !editingOptions} onDragStart={onDragStart} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-      <div className="flex items-center gap-2">
+      {/* The type and the default go on a second line, or no room is left for the name. */}
+      <div className="flex flex-wrap items-center gap-x-2">
         <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name: def.name })} size="sm" className="shrink-0 cursor-grab" data-field-handle onKeyDown={onHandleKey} />
         {renaming ? (
           <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void saveName() }}>
@@ -257,9 +258,10 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
         ) : (
           <span className="user-text min-w-0 flex-1 truncate text-body text-default">{def.name}</span>
         )}
-        <span className="shrink-0 text-meta text-faint" data-field-type>{typeLabel(def.type)}</span>
+        <span className="order-1 basis-full" aria-hidden />
+        <span className="shrink-0 text-meta text-faint order-1 ps-10" data-field-type>{typeLabel(def.type)}</span>
         {!renaming && <IconButton icon="pencil" size="sm" label={t('Rename {name}', { name: def.name })} onClick={() => { setName(def.name); setRenaming(true) }} />}
-        <Button size="sm" variant="ghost" className="max-w-40 shrink-0 truncate" aria-expanded={editingDefault} onClick={() => setEditingDefault((v) => !v)} data-field-default-toggle>
+        <Button size="sm" variant="ghost" className="max-w-40 shrink-0 truncate order-1" aria-expanded={editingDefault} onClick={() => setEditingDefault((v) => !v)} data-field-default-toggle>
           {preset === undefined ? t('Default') : t('Default: {value}', { value: formatValue(def, preset) })}
         </Button>
         {def.type === 'choice' && <IconButton icon="list" size="sm" label={t('Edit the options of {name}', { name: def.name })} aria-expanded={editingOptions} onClick={() => setEditingOptions((v) => !v)} />}

@@ -338,6 +338,8 @@ describe('Move several projects to the Trash, restore several', () => {
     expect((await db.projects.get(work))?.deleted_at).toBeFalsy()
     await waitFor(() => names(r.container).join() === 'Work')
     const { undoBatch } = await import('../lib/undo')
+    // Undo is recorded after the projects change.
+    await waitFor(async () => (await db.assistantUndo.count()) > 0, 'undo recorded')
     const last = (await db.assistantUndo.orderBy('created_at').last())!
     expect(last.label).toBe('Moved 1 project to the Trash')
     await undoBatch(last.id)

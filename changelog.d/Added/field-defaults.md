@@ -1,1 +1,0 @@
-- **Custom fields can have a default value** ([#2626](https://github.com/OpenTodoApp/opentodo/issues/2626)). In a project's **Fields…** dialog, **Default** sets the value a new task in the project starts with, such as "Quote" for a Status field. Tasks that already exist keep their values.

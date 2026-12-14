@@ -1,1 +1,0 @@
-- **A completed task's reminder notification goes away on your other devices.** Complete a task on your phone, or have someone you share it with complete it, and its reminder notification closes in the browsers that showed it (Safari keeps it until you dismiss it).

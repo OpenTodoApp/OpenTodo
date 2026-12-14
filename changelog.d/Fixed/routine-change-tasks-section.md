@@ -1,1 +1,0 @@
-- **Change tasks in a routine offers a section again.** The step's changes showed Section only after a project was chosen; now Section lists the sections of every project, and choosing one moves the task there.

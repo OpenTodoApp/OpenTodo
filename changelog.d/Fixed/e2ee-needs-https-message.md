@@ -1,1 +1,0 @@
-- **End-to-end encryption at a plain http address says it needs https.** Entering a passphrase in the Android app or a browser opened at an `http://` address said "You are offline" although sync worked. Browsers only allow the cryptography encryption needs over https or on localhost; the message now says so (#2842).

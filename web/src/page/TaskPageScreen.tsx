@@ -9,6 +9,7 @@ import { MarkdownView as Markdown } from '../app/MarkdownView'
 import { formatDate, formatDueLong, formatInstant } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { sha256 } from '../lib/ids'
+import { safeUrl } from '../lib/share'
 import { PageError, pageApi } from '../lib/taskPageApi'
 import { decryptSnapshot, encryptReply, shareKeyFromFragment } from '../lib/taskPageCrypto'
 import type { TaskPageContent, TaskPageRights } from '../lib/types'
@@ -259,7 +260,17 @@ export function Attachments({ links, files, fileHref, breakNames }: Pick<TaskPag
     <section aria-labelledby="page-attachments" className="space-y-1">
       <h2 id="page-attachments" className="text-meta font-medium text-muted">{t('Attachments')}</h2>
       <ul className="space-y-1">
-        {links.map((l) => <li key={l.id}><a className={link} href={l.url} target="_blank" rel="nofollow noopener noreferrer"><Icon name="link" />{l.name || l.url}</a></li>)}
+        {links.map((l) => {
+          // A link to another app is text here: a guest has no list of allowed apps, and nothing would ask first.
+          const href = safeUrl(l.url)
+          return (
+            <li key={l.id}>
+              {href
+                ? <a className={link} href={href} target="_blank" rel="nofollow noopener noreferrer"><Icon name="link" />{l.name || l.url}</a>
+                : <span className="inline-flex min-h-11 items-center gap-2 text-body text-muted"><Icon name="link" />{l.name || l.url}</span>}
+            </li>
+          )
+        })}
         {files.map((f) => <li key={f.id}><a className={`${link}${breakNames ? ' break-all' : ''}`} href={fileHref(f.id)} download={f.name}><Icon name="paperclip" />{f.name}</a></li>)}
       </ul>
     </section>

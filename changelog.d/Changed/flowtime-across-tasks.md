@@ -1,1 +1,0 @@
-- **A Flowtime session keeps counting when you move to the next task.** Next task, Change task and completing a task with more of today's focus to come carry the session over; each task still gets its own time entry, and the break counts the whole session.

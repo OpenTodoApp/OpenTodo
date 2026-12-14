@@ -1,1 +1,0 @@
-- **The Android app connects to a server behind mutual TLS.** When the server, or a proxy in front of it, asks for a client certificate, Android's certificate picker opens; the app remembers the certificate you choose for that server and uses it for the app, its offline copy, downloads and the widgets' background runs. **Change server → Forget certificate** chooses again (#2715).

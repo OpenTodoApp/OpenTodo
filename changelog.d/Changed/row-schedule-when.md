@@ -1,1 +1,0 @@
-- **Set a repeat from a row's Schedule.** With a mouse, a row's **Schedule** and the edit bar's **Date** open the same **When** editor as the task panel, so **Repeat**, **Start** and **Deadline** are a tab away without opening the task.
