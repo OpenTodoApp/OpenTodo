@@ -96,4 +96,22 @@ describe('the Stream', () => {
     const groups = streamGroups([e('a', now - 2 * day), e('b', now), e('c', now - 2 * day + 1000)])
     expect(groups.map((g) => g.entries.map((x) => x.id))).toEqual([['b'], ['c', 'a']])
   })
+
+  it('mounts the first entries at once and the rest a batch a frame, up to 50', async () => {
+    for (let i = 0; i < 60; i++) await createNote({ description: `note ${i}` })
+    navigate({ view: 'notes', stream: true })
+    // The number of entries each time it changes, as the DOM changes.
+    const counts: number[] = []
+    const watch = new MutationObserver(() => {
+      const n = document.querySelectorAll('[data-stream-entry]').length
+      if (n !== counts.at(-1)) counts.push(n)
+    })
+    watch.observe(document.body, { childList: true, subtree: true })
+    const { container } = await render(<NotesPage />)
+    await flush()
+    await waitFor(() => entries(container).length === 50, 'all 50 entries')
+    watch.disconnect()
+    expect(counts.filter((n) => n > 0)[0]).toBe(4)
+    expect(container.querySelector('[data-notes-count]')?.textContent).toBe('50 of 60')
+  })
 })
