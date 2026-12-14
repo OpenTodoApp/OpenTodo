@@ -289,9 +289,13 @@ var Schema = map[string]map[string]Field{
 		"workspace_id": {Kind: kNullableString, Default: `null`},
 		"type":         {Kind: kString, Default: `"text"`},
 		"options":      {Kind: kString, Default: `""`, Content: true},
-		"position":     {Kind: kNumber, Default: `0`},
-		"created_at":   {Kind: kNumber, Default: `0`},
-		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
+		// field-defaults D1: the value a task created where the field applies
+		// starts with, as JSON ("" none); the device that creates the task
+		// writes it. Content; additive.
+		"default_value": {Kind: kString, Default: `""`, Content: true},
+		"position":      {Kind: kNumber, Default: `0`},
+		"created_at":    {Kind: kNumber, Default: `0`},
+		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
 	},
 	// form: a desk's request form (desk-forms D3), in its project's sharing scope like a
 	// section; project_id is fixed. Its public link is server data (form_links), never an

@@ -11,7 +11,7 @@ order: 35
 
 <picture><source srcset="images/custom-fields-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/custom-fields-light.webp" alt="The Side project list in the columns layout, with the columns Effort, Stage and Link next to each task."></picture>
 
-A project can give its tasks a few typed fields: a cost, a client, a stage, a link. You see and filter them like any other property.
+A project can give its tasks typed fields: a cost, a client, a stage, a link.
 
 ## Define the fields of a project
 
@@ -26,7 +26,7 @@ Open the project, open the **⋯** menu and choose **Fields…** (or press <kbd>
 | Link | an `http` or `https` address |
 | Checkbox | on or off |
 
-A project has at most 30 fields, each with its own name. The type of a field is fixed once it exists. In the same dialog you can rename a field, edit the options of a choice, move a field up or down (drag it, or press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> on its handle) and delete it.
+A project has at most 30 fields, each with its own name. The type of a field is fixed once it exists. In the same dialog you can rename a field, edit the options of a choice, move a field up or down (drag it, or press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> on its handle) and delete it. **Default** sets the value new tasks start with; existing tasks keep theirs.
 
 Editors of a project manage its fields; viewers see the values only. The Inbox has no fields.
 

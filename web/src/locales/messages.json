@@ -5138,11 +5138,15 @@
   ],
   "Default": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/FieldsDialog.tsx",
     "web/src/app/WorkspacesSettings.tsx",
     "web/src/app/themes/EditorSections.tsx"
   ],
   "Default (Server default: {name})": [
     "web/src/app/ThemeRow.tsx"
+  ],
+  "Default for new tasks": [
+    "web/src/app/FieldsDialog.tsx"
   ],
   "Default reminders": [
     "web/src/lib/settingsCopy.ts"
@@ -5152,6 +5156,9 @@
   ],
   "Default theme": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Default: {value}": [
+    "web/src/app/FieldsDialog.tsx"
   ],
   "Defaults": [
     "web/src/app/settingsSections.ts"
