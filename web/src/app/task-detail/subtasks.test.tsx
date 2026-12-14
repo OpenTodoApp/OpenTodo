@@ -50,6 +50,21 @@ describe('subtasks', () => {
     await unmount()
   })
 
+  it('a subtask with subtasks of its own shows their progress (#2940)', async () => {
+    const id = await createTask({ title: 'Renovate' })
+    const paint = await createSubtask(id, 'Paint')
+    await createSubtask(id, 'Tiles')
+    const walls = await createSubtask(paint, 'Walls')
+    await createSubtask(paint, 'Ceiling')
+    await db.tasks.update(walls, { completed_at: 1 })
+    const { container, unmount } = await open(id)
+    await waitFor(() => section(container).querySelectorAll('[data-subtask-children]').length === 1)
+    const count = section(container).querySelector(`[data-subtask-row="${paint}"] [data-subtask-children]`)!
+    expect(visibleText(count)).toBe('1/2')
+    expect(spokenText(count)).toContain('1 of 2 subtasks completed')
+    await unmount()
+  })
+
   it('a viewer sees the checklist without the add line', async () => {
     const id = await createTask({ title: 'Renovate' })
     await createSubtask(id, 'Paint')
