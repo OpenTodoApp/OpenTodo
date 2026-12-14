@@ -57,6 +57,12 @@
             "state": "translated",
             "value": "%@ o %@"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kl. %@"
+          }
         }
       }
     },
@@ -115,6 +121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@，已完成"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, klar"
           }
         }
       }
@@ -175,6 +187,12 @@
             "state": "translated",
             "value": "%lld z %lld zrobione dziś"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld av %lld klara idag"
+          }
         }
       }
     },
@@ -233,6 +251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld z %lld zrobione · %lld do zrobienia"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld av %lld klara · %lld kvar"
           }
         }
       }
@@ -293,6 +317,12 @@
             "state": "translated",
             "value": "ukończono %lld z %lld podzadań"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld av %lld deluppgifter slutförda"
+          }
         }
       }
     },
@@ -351,6 +381,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 项任务"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld uppgifter"
           }
         }
       }
@@ -411,6 +447,12 @@
             "state": "translated",
             "value": "%lld dziś"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld idag"
+          }
         }
       }
     },
@@ -470,6 +512,12 @@
             "state": "translated",
             "value": "%lld dziś · %lld po terminie"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld idag · %lld försenade"
+          }
         }
       }
     },
@@ -525,6 +573,12 @@
           }
         },
         "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d"
+          }
+        },
+        "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld d"
@@ -588,6 +642,12 @@
             "state": "translated",
             "value": "%lld d po terminie"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d över"
+          }
         }
       }
     },
@@ -647,6 +707,12 @@
             "state": "translated",
             "value": "1 项任务"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 uppgift"
+          }
         }
       }
     },
@@ -693,6 +759,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "As tarefas abertas de um projeto ou vista guardada"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De öppna uppgifterna i ett projekt eller en sparad vy"
           }
         },
         "tr": {
@@ -765,6 +837,12 @@
             "state": "translated",
             "value": "添加任务"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till uppgift"
+          }
         }
       }
     },
@@ -823,6 +901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "休息结束"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen är slut"
           }
         }
       }
@@ -883,6 +967,12 @@
             "state": "translated",
             "value": "Anuluj"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avbryt"
+          }
         }
       }
     },
@@ -941,6 +1031,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zmienić serwer?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byta server?"
           }
         }
       }
@@ -1001,6 +1097,12 @@
             "state": "translated",
             "value": "Zmiany, które nie dotarły do serwera, zostaną utracone. Twoje zadania pozostaną na serwerze."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändringar som inte har nått servern går förlorade. Dina uppgifter finns kvar på servern."
+          }
         }
       }
     },
@@ -1059,6 +1161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成：%@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutför %@"
           }
         }
       }
@@ -1119,6 +1227,12 @@
             "state": "translated",
             "value": "完成任务"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutför en uppgift"
+          }
         }
       }
     },
@@ -1177,6 +1291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成任务"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutför uppgift"
           }
         }
       }
@@ -1237,6 +1357,12 @@
             "state": "translated",
             "value": "已完成"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutförda"
+          }
         }
       }
     },
@@ -1295,6 +1421,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已完成 %@。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutförde %@."
           }
         }
       }
@@ -1355,6 +1487,12 @@
             "state": "translated",
             "value": "每天完成：%@"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutförda per dag: %@"
+          }
         }
       }
     },
@@ -1413,6 +1551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Połącz"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslut"
           }
         }
       }
@@ -1473,6 +1617,12 @@
             "state": "translated",
             "value": "日期"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum"
+          }
         }
       }
     },
@@ -1531,6 +1681,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Termin %@, %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadline %@, %@"
           }
         }
       }
@@ -1591,6 +1747,12 @@
             "state": "translated",
             "value": "Zamknij"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng"
+          }
         }
       }
     },
@@ -1649,6 +1811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zrobione"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klar"
           }
         }
       }
@@ -1709,6 +1877,12 @@
             "state": "translated",
             "value": "到期"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planerat datum"
+          }
         }
       }
     },
@@ -1767,6 +1941,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "查找任务"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitta uppgifter"
           }
         }
       }
@@ -1827,6 +2007,12 @@
             "state": "translated",
             "value": "专注时段"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fokuspass"
+          }
         }
       }
     },
@@ -1873,6 +2059,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Casa"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemma"
           }
         },
         "tr": {
@@ -1945,6 +2137,12 @@
             "state": "translated",
             "value": "本周完成了多少任务"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hur många uppgifter du har slutfört den här veckan"
+          }
         }
       }
     },
@@ -2003,6 +2201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skrzynka"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inkorg"
           }
         }
       }
@@ -2069,6 +2273,12 @@
             "state": "translated",
             "value": "收件箱"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inkorg"
+          }
         }
       }
     },
@@ -2127,6 +2337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已锁定。在 iPhone 上打开 OpenTodo 查看任务。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst. Öppna OpenTodo på din iPhone för att se dina uppgifter."
           }
         }
       }
@@ -2187,6 +2403,12 @@
             "state": "translated",
             "value": "Zablokowane. Otwórz OpenTodo, aby zobaczyć zadania."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst. Öppna OpenTodo för att se dina uppgifter."
+          }
         }
       }
     },
@@ -2245,6 +2467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已锁定：仅显示今天的数量"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst: bara dagens antal"
           }
         }
       }
@@ -2305,6 +2533,12 @@
             "state": "translated",
             "value": "长休息"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lång paus"
+          }
         }
       }
     },
@@ -2363,6 +2597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已将 %@ 移至 %@。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flyttade %@ till %@."
           }
         }
       }
@@ -2423,6 +2663,12 @@
             "state": "translated",
             "value": "新建笔记"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny anteckning"
+          }
         }
       }
     },
@@ -2481,6 +2727,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新建语音笔记"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny röstanteckning"
           }
         }
       }
@@ -2541,6 +2793,12 @@
             "state": "translated",
             "value": "Następne"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa"
+          }
         }
       }
     },
@@ -2599,6 +2857,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brak odpowiedzi z tego adresu. Sprawdź adres i połączenie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget svar från den adressen. Kontrollera adressen och din anslutning."
           }
         }
       }
@@ -2659,6 +2923,12 @@
             "state": "translated",
             "value": "Brak połączenia z twoim serwerem."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen anslutning till din server."
+          }
         }
       }
     },
@@ -2717,6 +2987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有匹配的未完成任务。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hittar ingen matchande öppen uppgift."
           }
         }
       }
@@ -2777,6 +3053,12 @@
             "state": "translated",
             "value": "Skrzynka jest pusta."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget i Inkorgen."
+          }
         }
       }
     },
@@ -2836,6 +3118,12 @@
             "state": "translated",
             "value": "Na dziś nic nie zostało."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget kvar för idag."
+          }
         }
       }
     },
@@ -2882,6 +3170,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nada por fazer aqui."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget kvar här."
           }
         },
         "tr": {
@@ -2954,6 +3248,12 @@
             "state": "translated",
             "value": "Otwórz OpenTodo raz, aby widzieć tu dzisiejszy dzień."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna OpenTodo en gång för att se dagen här."
+          }
         }
       }
     },
@@ -3012,6 +3312,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otwórz OpenTodo, aby wypełnić ten widżet."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna OpenTodo för att fylla den här widgeten."
           }
         }
       }
@@ -3072,6 +3378,12 @@
             "state": "translated",
             "value": "Otwórz Dziś"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Idag"
+          }
         }
       }
     },
@@ -3130,6 +3442,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开菜单"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna meny"
           }
         }
       }
@@ -3190,6 +3508,12 @@
             "state": "translated",
             "value": "Otwórz szybkie dodawanie"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna snabbinmatning"
+          }
         }
       }
     },
@@ -3248,6 +3572,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo 没有响应。请打开它后重试。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo svarade inte. Öppna appen och försök igen."
           }
         }
       }
@@ -3308,6 +3638,12 @@
             "state": "translated",
             "value": "Przypomnienie OpenTodo"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påminnelse från OpenTodo"
+          }
         }
       }
     },
@@ -3366,6 +3702,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo działa na twoim własnym serwerze. Wpisz adres, którego używasz w przeglądarce."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo körs på din egen server. Ange adressen som du använder i webbläsaren."
           }
         }
       }
@@ -3426,6 +3768,12 @@
             "state": "translated",
             "value": "Po terminie"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försenade"
+          }
         }
       }
     },
@@ -3484,6 +3832,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂停"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa"
           }
         }
       }
@@ -3544,6 +3898,12 @@
             "state": "translated",
             "value": "已暂停"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausad"
+          }
         }
       }
     },
@@ -3590,6 +3950,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolha o projeto ou a vista guardada a mostrar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj projektet eller den sparade vyn som ska visas."
           }
         },
         "tr": {
@@ -3662,6 +4028,12 @@
             "state": "translated",
             "value": "主要位置"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huvudnavigering"
+          }
         }
       }
     },
@@ -3720,6 +4092,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Priorytet %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioritet %lld"
           }
         }
       }
@@ -3780,6 +4158,12 @@
             "state": "translated",
             "value": "项目"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt"
+          }
         }
       }
     },
@@ -3838,6 +4222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "项目"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt"
           }
         }
       }
@@ -3898,6 +4288,12 @@
             "state": "translated",
             "value": "Usuń serwer i jego dane"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort servern och dess data"
+          }
         }
       }
     },
@@ -3956,6 +4352,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新安排任务"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boka om en uppgift"
           }
         }
       }
@@ -4016,6 +4418,12 @@
             "state": "translated",
             "value": "继续"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsätt"
+          }
         }
       }
     },
@@ -4062,6 +4470,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vista guardada"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparad vy"
           }
         },
         "tr": {
@@ -4134,6 +4548,12 @@
             "state": "translated",
             "value": "说出一个任务，包括日期和时间。"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Säg en uppgift med dag och tid."
+          }
         }
       }
     },
@@ -4192,6 +4612,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök"
           }
         }
       }
@@ -4252,6 +4678,12 @@
             "state": "translated",
             "value": "Adres serwera"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveradress"
+          }
         }
       }
     },
@@ -4310,6 +4742,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "专注时段已完成"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passet är klart"
           }
         }
       }
@@ -4370,6 +4808,12 @@
             "state": "translated",
             "value": "短休息"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kort paus"
+          }
         }
       }
     },
@@ -4428,6 +4872,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zaloguj się tutaj"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logga in här"
           }
         }
       }
@@ -4488,6 +4938,12 @@
             "state": "translated",
             "value": "Odłóż o 10 min"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snooza 10 min"
+          }
         }
       }
     },
@@ -4546,6 +5002,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "停止"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa"
           }
         }
       }
@@ -4606,6 +5068,12 @@
             "state": "translated",
             "value": "Zadanie"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppgift"
+          }
         }
       }
     },
@@ -4664,6 +5132,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ten adres nie odpowiada jak serwer OpenTodo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den adressen svarar inte som en OpenTodo-server."
           }
         }
       }
@@ -4724,6 +5198,12 @@
             "state": "translated",
             "value": "Tego adresu nie można użyć."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det är ingen användbar adress."
+          }
         }
       }
     },
@@ -4782,6 +5262,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Certyfikat tego serwera nie jest zaufany."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den serverns certifikat är inte betrott."
           }
         }
       }
@@ -4842,6 +5328,12 @@
             "state": "translated",
             "value": "该任务已不存在。"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den uppgiften finns inte längre."
+          }
         }
       }
     },
@@ -4900,6 +5392,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nie udało się wczytać aplikacji."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appen kunde inte läsas in."
           }
         }
       }
@@ -4960,6 +5458,12 @@
             "state": "translated",
             "value": "To urządzenie nie ufa certyfikatowi tego serwera."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här enheten litar inte på den serverns certifikat."
+          }
         }
       }
     },
@@ -5018,6 +5522,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ten adres odpowiada stroną internetową, a nie jak serwer OpenTodo. Jeśli twój serwer jest za stroną logowania, zaloguj się tutaj; w przeciwnym razie sprawdź adres."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här adressen svarar med en webbsida, inte som en OpenTodo-server. Om din server ligger bakom en inloggningssida loggar du in på den här; annars kontrollerar du adressen."
           }
         }
       }
@@ -5078,6 +5588,12 @@
             "state": "translated",
             "value": "To połączenie nie jest szyfrowane."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här anslutningen är inte krypterad."
+          }
         }
       }
     },
@@ -5136,6 +5652,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tak wygląda przypomnienie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Så här ser en påminnelse ut."
           }
         }
       }
@@ -5196,6 +5718,12 @@
             "state": "translated",
             "value": "此列表来自 %@。"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här listan är från %@."
+          }
         }
       }
     },
@@ -5242,6 +5770,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este projeto já não existe. Toque sem soltar para escolher outro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projektet finns inte längre. Håll fingret på widgeten för att välja ett annat."
           }
         },
         "tr": {
@@ -5314,6 +5848,12 @@
             "state": "translated",
             "value": "Ten serwer jest za stroną logowania. Zaloguj się tutaj; aplikacja połączy się, gdy tylko przejdziesz dalej."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här servern ligger bakom en inloggningssida. Logga in på den här; appen ansluter så snart du är igenom."
+          }
         }
       }
     },
@@ -5372,6 +5912,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Z tym serwerem trzeba łączyć się przez https."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här servern måste nås via https."
           }
         }
       }
@@ -5432,6 +5978,12 @@
             "state": "translated",
             "value": "Dziś"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idag"
+          }
         }
       }
     },
@@ -5491,6 +6043,12 @@
             "state": "translated",
             "value": "Dzisiejsze i zaległe zadania z twojego własnego serwera."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagens och försenade uppgifter från din egen server."
+          }
         }
       }
     },
@@ -5537,6 +6095,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toque sem soltar para escolher um projeto."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Håll fingret på widgeten för att välja ett projekt."
           }
         },
         "tr": {
@@ -5609,6 +6173,12 @@
             "state": "translated",
             "value": "Spróbuj ponownie"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försök igen"
+          }
         }
       }
     },
@@ -5667,6 +6237,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请先解锁 OpenTodo。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp OpenTodo först."
           }
         }
       }
@@ -5727,6 +6303,12 @@
             "state": "translated",
             "value": "解锁设备即可查看今天。"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp för att se dagen."
+          }
         }
       }
     },
@@ -5785,6 +6367,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "即将到来"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommande"
           }
         }
       }
@@ -5851,6 +6439,12 @@
             "state": "translated",
             "value": "即将到来"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommande"
+          }
         }
       }
     },
@@ -5909,6 +6503,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zaktualizowano %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppdaterad %@"
           }
         }
       }
@@ -5969,6 +6569,12 @@
             "state": "translated",
             "value": "Użyj %@"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd %@"
+          }
         }
       }
     },
@@ -6027,6 +6633,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Co na dziś"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad som händer idag"
           }
         }
       }
@@ -6087,6 +6699,12 @@
             "state": "translated",
             "value": "关键词"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökord"
+          }
         }
       }
     },
@@ -6145,6 +6763,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbete"
           }
         }
       }
@@ -6205,6 +6829,12 @@
             "state": "translated",
             "value": "工作 · %lld / %lld"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbete · %lld av %lld"
+          }
         }
       }
     },
@@ -6263,6 +6893,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的下一项任务和今天的数量。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din nästa uppgift och antalet uppgifter idag."
           }
         }
       }
@@ -6323,6 +6959,12 @@
             "state": "translated",
             "value": "Twoje zadania bez projektu i daty"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina uppgifter utan projekt eller datum"
+          }
         }
       }
     },
@@ -6381,6 +7023,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "zrobione dziś"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "klara idag"
           }
         }
       }
@@ -6441,6 +7089,12 @@
             "state": "translated",
             "value": "za %lld godz. %lld min"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "om %lld tim %lld min"
+          }
         }
       }
     },
@@ -6500,6 +7154,12 @@
             "state": "translated",
             "value": "za %lld min"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "om %lld min"
+          }
         }
       }
     },
@@ -6558,6 +7218,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "do zrobienia"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kvar"
           }
         }
       }

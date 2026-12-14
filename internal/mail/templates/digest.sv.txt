@@ -1,0 +1,26 @@
+Din vecka i OpenTodo: {{.Completed}} slutförda
+
+Det här är din veckosammanfattning från OpenTodo på {{.Origin}}.
+
+Förra veckan ({{.Week}})
+  Slutförda: {{.Completed}}
+  Skapade: {{.Created}}
+  Slutförda sent: {{.Late}}
+  Passerade planerat datum: {{.Slipped}}
+
+Fortfarande öppna sedan tidigare
+{{.Overdue}}
+
+Planerade de kommande sju dagarna
+{{.Ahead}}
+
+Projekt utan nästa åtgärd
+{{.Idle}}
+
+Senaste genomgång: {{.LastReview}}
+
+Börja din veckogenomgång:
+
+{{.Link}}
+
+Du får det här meddelandet eftersom du har slagit på veckosammanfattningen för {{.Email}} under Inställningar, Aviseringar. Där kan du när som helst stänga av den.

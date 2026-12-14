@@ -247,6 +247,7 @@
 		169AD1C2390688141E0F475F /* Parts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parts.swift; sourceTree = "<group>"; };
 		16AF3DC74A2267EFDBC4C931 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
 		177D0178714F6F5ECBBB106B /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		9FFDB0F882E2BDA18BB7DB4C /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		1B3B9E0C12445930A9813C72 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		1B6019A5780F105DB4724DAE /* TaskRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRow.swift; sourceTree = "<group>"; };
 		1BC891710726BD12FF8B163B /* OpenTodoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OpenTodoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -820,6 +821,7 @@
 				nl,
 				pl,
 				pt,
+				sv,
 				tr,
 				zh,
 			);
@@ -1132,6 +1134,7 @@
 				BB4F967B13269BD6277D50FF /* nl */,
 				65426F143CBCE134052A68F7 /* pl */,
 				177D0178714F6F5ECBBB106B /* pt */,
+				9FFDB0F882E2BDA18BB7DB4C /* sv */,
 				1B3B9E0C12445930A9813C72 /* tr */,
 				8307D2FDFC125FAAE4DB8984 /* zh */,
 			);
