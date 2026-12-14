@@ -18,7 +18,7 @@ Open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?te
 ## Scaffold it
 
 ```sh
-node scripts/i18n/new-language.mjs sv "Svenska"   # every file below that can start empty
+node scripts/i18n/new-language.mjs fi "Suomi"     # every file below that can start empty
 make i18n-status                                   # translated / total per language and surface
 ```
 
