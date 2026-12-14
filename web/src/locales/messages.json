@@ -13665,14 +13665,14 @@
   "OpenTodo {appVersion}": [
     "web/src/app/RestoreSection.tsx"
   ],
-  "OpenTodo {version} · AGPL-3.0 · no tracking, no telemetry": [
-    "web/src/app/InstanceBrand.tsx"
-  ],
   "OpenTodo {version} · free and open source · no tracking, no telemetry.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "OpenTodo {version} · works offline": [
     "web/src/app/help/HelpView.tsx"
+  ],
+  "OpenTodo · AGPL-3.0 · no tracking, no telemetry": [
+    "web/src/app/InstanceBrand.tsx"
   ],
   "Opening the shared files…": [
     "web/src/app/ShareCapture.tsx"
@@ -14443,7 +14443,7 @@
   "Posts a signed request to your endpoint when tasks or projects change.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Powered by OpenTodo {version} · AGPL-3.0 · no tracking, no telemetry": [
+  "Powered by OpenTodo · AGPL-3.0 · no tracking, no telemetry": [
     "web/src/app/InstanceBrand.tsx"
   ],
   "Prefer modal editing? Vim keybindings can be enabled in Settings → General → Keyboard.": [

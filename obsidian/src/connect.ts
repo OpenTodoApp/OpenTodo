@@ -39,7 +39,7 @@ export async function connect(server: string, token: string, request: Request): 
   if (!token.trim()) throw new ConnectError(tr('Paste an API token. Create one in OpenTodo under Settings → Integrations → API tokens.'))
   let version: string | undefined
   try {
-    version = (await new Client(server, '', request).health()).version
+    version = (await new Client(server, token.trim(), request).health()).version || undefined
   } catch (err) {
     if (err instanceof NetworkError) throw new ConnectError(tr('Could not reach {server}. Check the address and your connection.', { server }))
     throw new ConnectError(tr('{server} does not look like an OpenTodo server.', { server }))
