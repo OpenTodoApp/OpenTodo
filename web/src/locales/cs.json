@@ -4377,6 +4377,7 @@
   "Rename, colour, icon or archive a project": "Přejmenovat, obarvit, změnit ikonu nebo archivovat projekt",
   "Renamed “{from}” → “{to}”": "Přejmenováno „{from}“ → „{to}“",
   "Reopen": "Znovu otevřít",
+  "Reopen subtasks when it repeats": "Při opakování znovu otevřít podúkoly",
   "Reopen task": "Znovu otevřít úkol",
   "Reopen the day": "Znovu otevřít den",
   "Reopen {title}": "Znovu otevřít {title}",

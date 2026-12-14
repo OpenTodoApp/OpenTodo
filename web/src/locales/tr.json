@@ -4246,6 +4246,7 @@
   "Rename, colour, icon or archive a project": "Projeyi yeniden adlandır, renklendir, simge seç veya arşivle",
   "Renamed “{from}” → “{to}”": "“{from}” → “{to}” olarak yeniden adlandırıldı",
   "Reopen": "Yeniden aç",
+  "Reopen subtasks when it repeats": "Tekrarlandığında alt görevleri yeniden aç",
   "Reopen task": "Görevi yeniden aç",
   "Reopen the day": "Günü yeniden aç",
   "Reopen {title}": "{title} öğesini yeniden aç",

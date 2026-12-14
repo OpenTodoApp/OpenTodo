@@ -3912,6 +3912,7 @@
   "Rename, colour, icon or archive a project": "Renombrar, cambiar el color o el icono o archivar un proyecto",
   "Renamed “{from}” → “{to}”": "Renombrado «{from}» → «{to}»",
   "Reopen": "Reabrir",
+  "Reopen subtasks when it repeats": "Reabrir las subtareas cuando se repite",
   "Reopen task": "Reabrir tarea",
   "Reopen the day": "Reabrir el día",
   "Reopen {title}": "Reabrir {title}",

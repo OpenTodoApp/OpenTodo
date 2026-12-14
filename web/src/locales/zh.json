@@ -3966,6 +3966,7 @@
   "Rename, colour, icon or archive a project": "重命名项目、更改颜色或图标，或归档项目",
   "Renamed “{from}” → “{to}”": "已将“{from}”重命名为“{to}”",
   "Reopen": "重新打开",
+  "Reopen subtasks when it repeats": "重复时重新打开子任务",
   "Reopen task": "重新打开任务",
   "Reopen the day": "重新打开这一天",
   "Reopen {title}": "重新打开 {title}",

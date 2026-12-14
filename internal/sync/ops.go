@@ -211,6 +211,9 @@ var Schema = map[string]map[string]Field{
 		// D5): set in the completion batch, never copied from the series; a
 		// full completion writes false. Not content; additive.
 		"tiny": {Kind: kBool, Default: `false`},
+		// recurring-checklists D1: a repeating task whose completed subtasks
+		// reopen when it moves to its next occurrence. Not content; additive.
+		"reopen_subtasks": {Kind: kBool, Default: `false`},
 		// Account id of whoever completed the task, or null (OpenSpec change
 		// completed-date-filters, design D5); additive. Written beside
 		// completed_at; ApplyStrict fills it in for server-side completions.

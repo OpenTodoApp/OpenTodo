@@ -15657,6 +15657,9 @@
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
+  "Reopen subtasks when it repeats": [
+    "web/src/app/RecurrenceField.tsx"
+  ],
   "Reopen task": [
     "web/src/app/task-detail/TaskHead.tsx",
     "web/src/phone/components/PhoneRow.tsx",

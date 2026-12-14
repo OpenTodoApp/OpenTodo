@@ -1054,6 +1054,10 @@
                   "maxLength": 200,
                   "type": "string"
                 },
+                "reopen_subtasks": {
+                  "description": "On a repeating task: true reopens its completed subtasks each time it moves to its next occurrence (a recurring checklist).",
+                  "type": "boolean"
+                },
                 "section_id": {
                   "description": "Section id inside that project.",
                   "type": "string"
@@ -1309,6 +1313,10 @@
                     "string",
                     "null"
                   ]
+                },
+                "reopen_subtasks": {
+                  "description": "On a repeating task: true reopens its completed subtasks each time it moves to its next occurrence (a recurring checklist).",
+                  "type": "boolean"
                 },
                 "rotation": {
                   "description": "Account ids of the members who take turns on a recurring task of a shared project, in order (see the task's assignee and rotation); completing the task assigns the next of them. An empty array or null stops taking turns.",
