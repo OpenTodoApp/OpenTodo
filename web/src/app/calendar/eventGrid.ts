@@ -63,7 +63,7 @@ export function eventGhost(drag: DragState | null, events: Map<string, GridEvent
   const title = g.ev.summary
   const length = g.place.end - g.place.start
   if (target.type === 'slot' && target.date === date) return { id: 'drag-ghost', start: target.start, length, title }
-  if (target.type === 'resize' && g.place.date === date) return { id: 'drag-ghost', start: g.place.start, length: target.estimate, title }
-  if (target.type === 'resize-start' && target.date === date) return { id: 'drag-ghost', start: target.start, length: target.estimate, title }
+  if (target.type === 'resize' && g.place.date === date) return { id: 'drag-ghost', start: g.place.start, length: target.estimate, title, resize: true }
+  if (target.type === 'resize-start' && target.date === date) return { id: 'drag-ghost', start: target.start, length: target.estimate, title, resize: true }
   return null
 }
