@@ -134,7 +134,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
 | `workspace-feature-switches` | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | Shipped in 1.8 |
-| `workspace-calendars` | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | In progress (7 of 7) |
+| `workspace-calendars` | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | Shipped |
 | `workspace-fields` | Fields a workspace's owner defines once for every project of the workspace | Shipped in 1.10 |
 | `global-fields` | Fields a person defines once for every project of theirs, in every workspace | Shipped in 1.17 |
 | `caldav-push` | Push to calendar apps: a change on any device wakes a subscribed CalDAV client (WebDAV-Push), off until the owner turns it on | Shipped in 1.6 |
