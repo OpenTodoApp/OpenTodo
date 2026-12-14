@@ -60,4 +60,4 @@ The project menu has **Move to workspace…** for projects you own. Its tasks, s
 - A [filter](filters.md#workspaces) such as `workspace: Home | workspace: Work` looks across workspaces.
 - With [end-to-end encryption](e2ee.md) you can create workspaces and move things, but not add members, groups or invite links yet.
 - An account owns at most 20 workspaces; a workspace has up to 200 members and 50 groups.
-- Sharing works as described in [Sharing and comments](sharing.md); labels and filters belong to one workspace each ([Labels and filters](labels-and-filters.md)).
+- You can [share projects](sharing.md) and [calendars](shared-calendars.md); labels and filters belong to one workspace each ([Labels and filters](labels-and-filters.md)).

@@ -8200,5 +8200,7 @@
   "Ask for your fingerprint or screen lock when the app opens.": "Uygulama açılırken parmak izini veya ekran kilidini iste.",
   "Ask how much at each check-in": "Her işaretlemede miktarı sor",
   "Copy subtasks to project": "Alt görevleri projeye kopyala",
-  "Copied {subtasks} to {target}": "{subtasks} {target} hedefine kopyalandı"
+  "Copied {subtasks} to {target}": "{subtasks} {target} hedefine kopyalandı",
+  "Share with": "Şununla paylaş",
+  "Nobody": "Hiç kimse"
 }

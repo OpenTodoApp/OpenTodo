@@ -5108,7 +5108,9 @@
         "subscriptions[].id": "string",
         "subscriptions[].lastSuccessAt": "number|null",
         "subscriptions[].managed": "boolean",
-        "subscriptions[].name": "string"
+        "subscriptions[].mine": "boolean",
+        "subscriptions[].name": "string",
+        "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -5138,13 +5140,15 @@
         "subscriptions[].lastError": "string",
         "subscriptions[].lastFetchAt": "number|null",
         "subscriptions[].lastSuccessAt": "number|null",
+        "subscriptions[].mine": "boolean",
         "subscriptions[].name": "string",
         "subscriptions[].nextFetchAt": "number",
         "subscriptions[].refreshSeconds": "number|null",
         "subscriptions[].stoppedReason": "string",
         "subscriptions[].updatedAt": "number",
         "subscriptions[].url": "string",
-        "subscriptions[].warnings": "array"
+        "subscriptions[].warnings": "array",
+        "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -8262,7 +8266,8 @@
         "color": "string|null?",
         "enabled": "boolean|null?",
         "name": "string|null?",
-        "url": "string|null?"
+        "url": "string|null?",
+        "workspaceId": "any"
       },
       "response": {
         "subscription": "object|null",
@@ -8275,13 +8280,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -9774,7 +9781,8 @@
         "color": "string|null?",
         "enabled": "boolean|null?",
         "name": "string|null?",
-        "url": "string|null?"
+        "url": "string|null?",
+        "workspaceId": "any"
       },
       "response": {
         "subscription": "object|null",
@@ -9787,13 +9795,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "201"
@@ -9812,13 +9822,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "200"

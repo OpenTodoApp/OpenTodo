@@ -1,0 +1,1 @@
+- **Share a calendar with your family or team.** When you subscribe to a calendar, such as the school's or the rota, choose a workspace under **Share with**: everyone in it sees the events next to their tasks, and only you see the address. An API token limited to a workspace can now read the calendars shared with it.

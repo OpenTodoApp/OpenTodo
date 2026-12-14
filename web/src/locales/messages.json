@@ -12207,6 +12207,9 @@
   "No zone matches": [
     "web/src/app/task-detail/ZoneControl.tsx"
   ],
+  "Nobody": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
   "Nobody matches.": [
     "web/src/app/TriageView.tsx"
   ],
@@ -17293,6 +17296,9 @@
   ],
   "Share the current project: add members by email, change roles, remove, leave, transfer": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Share with": [
+    "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "Share with a public link": [
     "web/src/app/PublicLinksSection.tsx"
