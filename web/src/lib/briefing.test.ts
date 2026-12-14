@@ -36,6 +36,17 @@ describe('briefing facts', () => {
     })
   }
 
+  it('a target habit is never late (#2948)', () => {
+    const b = briefingFacts({
+      view: 'today', today: fixtures.today, projects: [], dayLength: 480, notifications: [], closed: false, dayStart: 0,
+      tasks: [
+        task({ title: 'Gym', habit: true, habit_target: 2, habit_period: 'week', recurrence: 'every day', due: { date: '2026-10-15' } }),
+        task({ title: 'Read', habit: true, recurrence: 'every day', due: { date: '2026-10-15' } }),
+      ],
+    })
+    expect(b.mode === 'today' && b.facts.filter((f) => f.kind === 'late').map((f) => f.task?.title ?? f.count)).toEqual(['Read'])
+  })
+
   it('a deleted task is never counted', () => {
     const b = briefingFacts({
       view: 'today', today: fixtures.today, projects: [], dayLength: 480, notifications: [], closed: false, dayStart: 0,
