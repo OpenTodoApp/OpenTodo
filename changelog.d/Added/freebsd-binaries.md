@@ -1,1 +1,0 @@
-- **A FreeBSD build.** Each release now carries `opentodo-freebsd-amd64` and `ot-freebsd-amd64` beside the Linux, macOS and Windows binaries, for hosts without Docker such as FreeBSD shared hosting.

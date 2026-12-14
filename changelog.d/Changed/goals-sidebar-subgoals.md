@@ -1,1 +1,0 @@
-- **Sub-goals sit under their parent in the Goals sidebar.** A goal with sub-goals folds with its chevron, or Left and Right on its row, and stays folded on this device.

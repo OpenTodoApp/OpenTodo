@@ -1,1 +1,0 @@
-- **Copy subtasks to a project.** Select tasks such as recipes, choose **Copy subtasks to project** in their menu and pick or create a project: their open subtasks become one list, each item once.

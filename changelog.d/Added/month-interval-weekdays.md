@@ -1,1 +1,0 @@
-- **Repeat every few months on a weekday of the month.** Rules like `every 6 months on the last weekday` or `every 3 months on the 2nd tuesday` now work in the Repeat field, the API, CalDAV and imports.

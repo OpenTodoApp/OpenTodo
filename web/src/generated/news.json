@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.21.0",
+   "date": "2026-12-14",
+   "body": "Share a calendar, such as the school's or the rota, with everyone in a workspace. Repeating tasks can reopen their subtasks each time, repeat on several days of the month, and ring their reminder again until they are done. Give a task a start time to keep it out of Today until then, give custom fields a default value, and open tasks in a dialog over the list. The Android app can now ask for your fingerprint or screen lock when it opens."
+  },
+  {
    "version": "1.20.0",
    "date": "2026-12-12",
    "body": "A security release with the fixes of December's audit, so please upgrade. Notes grow into a place to think: the Stream for quick notes, voice notes that write down what you say, live Markdown, and shared notes where you see who is writing and comment on a passage. Make task and Make a project turn a note into work and keep it linked, Resurface brings older notes back, and notes come in from clips, scans and other apps. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets."

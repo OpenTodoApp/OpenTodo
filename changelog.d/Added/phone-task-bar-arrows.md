@@ -1,1 +1,0 @@
-- **Next and previous task in a phone's task bar, if you want them.** **Arrows in the bar** in a task's menu on a phone puts the arrows back in the bar, one tap per task, on this device.

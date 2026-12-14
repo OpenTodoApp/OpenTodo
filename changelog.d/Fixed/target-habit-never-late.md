@@ -1,1 +1,0 @@
-- **A habit with a weekly or monthly target is no longer called late.** Between check-ins such a habit rests on a past day, and the Today briefing, the Android Today widget and AI assistants read that day as missed, even after the week's target was met. They now treat it like the Habits screen does: due while the target is open, never late (#2948, #2910).

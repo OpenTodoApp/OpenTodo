@@ -1,1 +1,0 @@
-- **An amount habit can ask how much at each check-in** ([#2846](https://github.com/OpenTodoApp/opentodo/issues/2846)). Tick **Ask how much at each check-in** in the habit form, under the daily target, and the check button opens a field for the day's amount, filled in with the step, instead of adding the step. "Meditate, 5 minutes" can then take 20 minutes in one go.

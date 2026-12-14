@@ -1,1 +1,0 @@
-- **Opening a note is faster.** A note shows its text and Linked references sooner, most of all with thousands of notes and tasks on the device: Nearby is worked out a moment after the note appears, and the note's size is measured when you first type instead of when it opens (#2326).
