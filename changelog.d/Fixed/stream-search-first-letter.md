@@ -1,1 +1,1 @@
-- Notes: the first letter typed in the search answers about three times faster in the Stream on a phone, which now shows its first notes at once and the rest a moment later (#2326).
+- **Searching notes in the Stream on a phone answers faster** ([#2326](https://github.com/OpenTodoApp/opentodo/issues/2326)). The first letter typed used to hold the phone for most of a second while every match was drawn; the Stream now shows the first matches at once and the rest a moment later.
