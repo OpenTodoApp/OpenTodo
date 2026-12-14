@@ -134,7 +134,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
 | `workspace-feature-switches` | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | Shipped in 1.8 |
-| `workspace-calendars` | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | Shipped |
+| `workspace-calendars` | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | Shipped in 1.21 |
 | `workspace-fields` | Fields a workspace's owner defines once for every project of the workspace | Shipped in 1.10 |
 | `global-fields` | Fields a person defines once for every project of theirs, in every workspace | Shipped in 1.17 |
 | `caldav-push` | Push to calendar apps: a change on any device wakes a subscribed CalDAV client (WebDAV-Push), off until the owner turns it on | Shipped in 1.6 |
@@ -150,7 +150,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `theme-title-weight` | A theme can set how heavy task titles are (`titleWeight`), with the control in the theme editor | Shipped in 1.6 |
 | `subtask-panel-order` | Reorder a task's subtasks from the task panel and the task page: drag the handle, Alt+arrows on it, or Move up and Move down | Shipped in 1.6 |
 | `app-links` | Opt-in links to other apps (`zotero:`, `mid:`, `onenote:`…) in notes and origins, checked on the viewer's device | Shipped in 1.6 |
-| `attachment-app-links` | A link attachment can be a link to another app, opened for the viewer's own list | Shipped |
+| `attachment-app-links` | A link attachment can be a link to another app, opened for the viewer's own list | Shipped in 1.21 |
 | `obsidian-plugin` | An Obsidian community plugin, mobile included (built and released; waiting for the directory listing) | Shipped in 1.6 |
 | `obsidian-vault-sync` | Vault sync from inside Obsidian (built; waiting for the manual runs on devices) | Shipped in 1.6 |
 | `voice-ramble` | Speak a brain dump or drop a photo of notes; review the proposed tasks | Shipped in 0.20 |
@@ -307,7 +307,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `habits-board` | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | Shipped in 1.10 |
 | `today-habits-cards` | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | Shipped in 1.13 |
 | `habits-space` | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | Shipped in 1.18 |
-| `habit-mark-sweep` | An amount habit's mark sweeps to its new share instead of jumping | Shipped |
+| `habit-mark-sweep` | An amount habit's mark sweeps to its new share instead of jumping | Shipped in 1.21 |
 
 ## Shells that feel native
 
