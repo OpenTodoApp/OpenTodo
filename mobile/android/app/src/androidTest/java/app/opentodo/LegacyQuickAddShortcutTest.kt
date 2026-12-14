@@ -22,6 +22,9 @@ class LegacyQuickAddShortcutTest {
         assertEquals(LegacyQuickAddShortcutActivity::class.java.name, alias.targetActivity)
         assertFalse(pm.getActivityInfo(ComponentName(context, QuickAddPanelActivity::class.java), 0).exported)
         val preset = "/?add=Plan%20trip&project=work&label=errands&label=due"
+        assertEquals(QuickAddPanelActivity::class.java.name, WidgetStore.openIntent(context, preset).component?.className)
+        assertEquals(preset, WidgetStore.openIntent(context, preset).data?.schemeSpecificPart)
+        assertEquals(QuickAddPanelActivity::class.java.name, WidgetStore.openIntent(context, "/?add=Plan%20trip").component?.className)
         assertEquals(preset, LegacyQuickAddShortcutActivity.capturePath(launch(preset)))
         assertEquals("/?add=", LegacyQuickAddShortcutActivity.capturePath(launch("/?add=")))
         for (path in listOf("/today", "//example.com/?add=", "/?add=&complete=t", "/?add=#anything")) {

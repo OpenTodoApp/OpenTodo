@@ -43,15 +43,10 @@ class LegacyQuickAddShortcutActivity : Activity() {
     }
 
     companion object {
-        private val presetParameters = setOf("add", "workspace", "project", "label", "priority", "due")
-
         internal fun capturePath(intent: Intent?): String? {
             val data = intent?.data ?: return null
             if (intent.action != Intent.ACTION_VIEW || data.scheme != "opentodo-open" || data.fragment != null) return null
-            val path = data.schemeSpecificPart ?: return null
-            if (!QuickAddPanelActivity.accepts(path)) return null
-            val link = Uri.parse(path)
-            return path.takeIf { link.fragment == null && presetParameters.containsAll(link.queryParameterNames) }
+            return data.schemeSpecificPart?.takeIf { QuickAddPanelActivity.accepts(it) }
         }
     }
 }
