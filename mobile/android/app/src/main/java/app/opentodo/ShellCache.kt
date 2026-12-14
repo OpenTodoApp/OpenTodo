@@ -156,8 +156,8 @@ object ShellCache {
      * Downloads the precache into [store]. Unchanged files stay. A failure leaves
      * the previous copy in place. Blocking; call off the main thread.
      */
-    fun refresh(origin: String, cookies: String?, store: ShellStore): Boolean =
-        refresh(store) { path -> httpGet(origin, path, cookies) }
+    fun refresh(origin: String, cookies: String?, store: ShellStore, secure: (HttpURLConnection) -> Unit = {}): Boolean =
+        refresh(store) { path -> httpGet(origin, path, cookies, secure) }
 
     fun refresh(store: ShellStore, get: (String) -> Fetched?): Boolean {
         val gen = store.generation()
@@ -200,8 +200,8 @@ object ShellCache {
         return store.replace(gen, manifest, entries, fresh, csp ?: store.csp())
     }
 
-    /** One GET. Redirects are not followed: another origin is another server. */
-    fun httpGet(origin: String, path: String, cookies: String?): Fetched? {
+    /** One GET. Redirects are not followed: another origin is another server. [secure]: the client certificate (android-client-certificates). */
+    fun httpGet(origin: String, path: String, cookies: String?, secure: (HttpURLConnection) -> Unit = {}): Fetched? {
         if (!path.startsWith("/") || path.startsWith("//")) return null
         val url = try {
             val base = URI(origin)
@@ -212,6 +212,7 @@ object ShellCache {
         } catch (e: Exception) { return null }
         val conn = try { url.openConnection() as HttpURLConnection } catch (e: IOException) { return null }
         return try {
+            secure(conn)
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 15_000
             conn.readTimeout = 20_000

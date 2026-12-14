@@ -18221,6 +18221,9 @@
   "Start the timer on {task}": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Start time": [
+    "web/src/app/task-detail/WhenControl.tsx"
+  ],
   "Start tracking": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/task-detail/TimeTab.tsx",

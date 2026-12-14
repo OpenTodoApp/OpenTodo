@@ -1169,10 +1169,17 @@ export function planProjectChange(task: Task, all: Task[], patch: Partial<Omit<T
  * stays behind, so a subtask is always in its parent's project. A move into another
  * sharing scope becomes copy + tombstone and returns the copy's id.
  */
+/** A start that is no longer a date drops its time in the same batch (start-time D1). */
+export function withStartTime<P extends Partial<Task>>(task: Pick<Task, 'start_time'> | undefined, patch: P): P {
+  if ('start' in patch && (!patch.start || patch.start === 'someday') && !('start_time' in patch) && task?.start_time) return { ...patch, start_time: null }
+  return patch
+}
+
 /** What else a patch writes on its task: un-parking on a date, ending a repetition with no date. */
 function fullPatch(task: Task | undefined, patch: Partial<Omit<Task, 'id' | '_clock'>>): Partial<Omit<Task, 'id' | '_clock'>> {
   // Scheduling a parked task un-parks it in the same batch (someday-and-evening D3).
   if (!('start' in patch) && patch.due && task?.start === 'someday') patch = { ...patch, start: null }
+  patch = withStartTime(task, patch)
   // A recurrence rule needs a due date; clearing the date ends the repetition.
   if (patch.due === null && !('recurrence' in patch) && task?.recurrence) patch = { ...patch, recurrence: null }
   return patch

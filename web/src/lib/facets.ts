@@ -13,6 +13,7 @@ import { dayPartOf, dayPartWord } from './dayParts'
 import { energyName, energyOf } from './energy'
 import { formatSpan, spanOf } from './span'
 import { sectorLabel } from './sectorNames'
+import { startClock } from './startClock'
 
 export type FacetId = 'where' | 'when' | 'how' | 'labels' | 'who'
 
@@ -130,7 +131,13 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
     when.push({ id: 'deadline', text: deadlineText(task.deadline, ctx, today), tone: tone === 'overdue' ? 'overdue' : tone === 'soon' ? 'warning' : undefined, segment: 'deadline' })
   } else if (revealed.has('deadline')) when.push({ id: 'deadline', text: t('Deadline'), segment: 'deadline', empty: true })
   if (task.start === 'someday') when.push({ id: 'when', text: t('Someday'), segment: 'start' })
-  else if (task.start && !span) when.push({ id: 'when', text: task.start > today ? t('from {date}', { date: date(task.start) }) : t('since {date}', { date: date(task.start) }), segment: 'start' })
+  else if (task.start && !span) {
+    // A start time (start-time D3) follows the date.
+    const time = task.start_time ?? null
+    const at = time ? `${date(task.start)} ${formatTime(time, ctx.dateTime)}` : date(task.start)
+    const ahead = task.start > today || (!!time && task.start === today && `${task.start}T${time}` > startClock())
+    when.push({ id: 'when', text: ahead ? t('from {date}', { date: at }) : t('since {date}', { date: at }), segment: 'start' })
+  }
   else if (revealed.has('when')) when.push({ id: 'when', text: t('Start'), segment: 'start', empty: true })
   if (ctx.reminders > 0) when.push({ id: 'reminders', text: t('{reminders, plural, one {# reminder} other {# reminders}}', { reminders: ctx.reminders }), segment: 'reminders' })
   else if (revealed.has('reminders')) when.push({ id: 'reminders', text: t('Reminder'), segment: 'reminders', empty: true })

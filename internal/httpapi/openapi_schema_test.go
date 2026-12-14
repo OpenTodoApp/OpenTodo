@@ -39,10 +39,11 @@ func nullable(s schema) schema {
 // kindSchemas maps every op kind name (internal/sync kindnames.go) to its
 // schema. The compound shapes are component schemas (kindComponents).
 var kindSchemas = map[string]schema{
-	"string":   {"type": "string"},
-	"id":       {"type": "string", "description": "An id: a UUID, or for some entities a name-based id."},
-	"clock":    {"type": "string", "description": "A wall-clock time, HH:MM.", "pattern": `^\d{2}:\d{2}$`},
-	"weekdays": {"type": "string", "description": "Weekdays as a string of ISO weekday numbers (1 Monday … 7 Sunday)."},
+	"string":         {"type": "string"},
+	"id":             {"type": "string", "description": "An id: a UUID, or for some entities a name-based id."},
+	"clock":          {"type": "string", "description": "A wall-clock time, HH:MM.", "pattern": `^\d{2}:\d{2}$`},
+	"nullable_clock": {"type": []any{"string", "null"}, "description": "A wall-clock time, HH:MM, or null.", "pattern": `^\d{2}:\d{2}$`},
+	"weekdays":       {"type": "string", "description": "Weekdays as a string of ISO weekday numbers (1 Monday … 7 Sunday)."},
 	// A task's energy and sector: REST answers null for none and takes null or
 	// "" to clear (presentOptional, checkEnergy, checkSector).
 	"energy":           {"type": []any{"string", "null"}, "description": "The energy a task needs: deep, medium or low; null for none (a write also takes \"\")."},
