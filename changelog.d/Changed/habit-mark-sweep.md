@@ -1,1 +1,0 @@
-- **An amount habit's mark sweeps to its new share.** Adding a glass to "Water, 8 glasses" fills the mark smoothly instead of jumping; under reduced motion it changes at once.

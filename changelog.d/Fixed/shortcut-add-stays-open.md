@@ -1,1 +1,0 @@
-- **Add task from the Android app icon or a widget stays open again.** The add-task sheet flashed and closed when the app opened on a start view other than the Inbox, such as Today (#2808).

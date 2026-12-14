@@ -1,1 +1,0 @@
-- **The assistant works with Gemini 3 and later when it looks things up** ([#2921](https://github.com/OpenTodoApp/opentodo/issues/2921)). After reading your projects or tasks, the next step failed with "The provider refused the request." because Gemini's thought signature on each tool call was not sent back. It now is, on the server and on the device.

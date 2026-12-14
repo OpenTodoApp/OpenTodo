@@ -1,1 +1,0 @@
-- **Completed subtasks sit under their parent in a project's Completed group.** With **Show completed tasks** on, a finished task keeps its finished subtasks under it; a subtask whose task is still open names it.

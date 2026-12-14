@@ -1,1 +1,0 @@
-- **The Android Upcoming widget follows your Upcoming options.** With Start with Today on, the widget begins with today's tasks; each day keeps the order chosen in Display options; tasks of others are listed when you list them in the app; and with Show repeating occurrences on, the next dates of repeating tasks follow each day's tasks, read-only (#2662).

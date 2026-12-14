@@ -1,1 +1,0 @@
-- **A deadline shown as a date no longer pushes every title right.** With **Show deadlines as dates** on, or the deadline hidden in a list's Display options, one task with a deadline still made the list reserve its time column, an empty gap between the checkbox and the title on every row. The column now appears only when a row puts something in it.

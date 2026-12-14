@@ -1,1 +1,0 @@
-- **Fewer archive offers.** An Area project (an ongoing list) is never offered for archiving or archived automatically, and the offer after the last task now has **Don’t ask again** for a project that is often empty for a while (#2952).
