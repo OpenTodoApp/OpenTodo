@@ -629,7 +629,7 @@ function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: stri
  * labels is listed once, under the first of them in label order, since a list page
  * selects, drags and opens a task by its id.
  */
-export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf'>, once = false): ViewGroup[] {
+export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf' | 'me' | 'members'>, once = false): ViewGroup[] {
   const buckets = new Map<string, Task[]>()
   const put = (key: string, task: Task) => {
     const list = buckets.get(key)
@@ -662,6 +662,15 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       }
       return emit([...labels.map((l): [string, string] => [l.id, l.name]), ['none', t('No label')]])
     }
+    case 'assignee': {
+      // You first, then the other people by name, then Unassigned (group-by-assignee); someone the cache no longer knows is Other.
+      const me = ctx.me ?? null
+      const people = (ctx.members ?? []).filter((m) => m.userId !== me).map((m): [string, string] => [m.userId, m.name || m.email])
+        .sort((a, b) => a[1].localeCompare(b[1]))
+      const known = new Set([...people.map(([id]) => id), ...(me ? [me] : [])])
+      for (const tk of tasks) put(!tk.assignee_id ? 'person:' : known.has(tk.assignee_id) ? `person:${tk.assignee_id}` : 'person:?', tk)
+      return emit([...(me ? [[`person:${me}`, t('You')] as [string, string]] : []), ...people.map(([id, name]): [string, string] => [`person:${id}`, name]), ['person:?', t('Other')], ['person:', t('Unassigned')]])
+    }
     case 'workspace': {
       // Each task under the workspace it belongs to (group-by-workspace), in the workspaces' order.
       const { workspaces = [], workspaceOf } = ctx
@@ -684,9 +693,17 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
   }
 }
 
-/** The Group by choices of a view's display panel: Workspace with several workspaces, or while the view is grouped by it (group-by-workspace). */
-export function viewGroupOptions(workspaces: number, current: GroupBy): readonly GroupBy[] {
-  return workspaces > 1 || current === 'workspace' ? GROUP_BY_OPTIONS : GROUP_BY_OPTIONS.filter((g) => g !== 'workspace')
+/**
+ * The Group by choices of a view's display panel: Workspace with several workspaces (group-by-workspace),
+ * Assignee when you share a project with someone (group-by-assignee), each also while the view is grouped by it.
+ */
+export function viewGroupOptions(workspaces: number, current: GroupBy, people = 0): readonly GroupBy[] {
+  return GROUP_BY_OPTIONS.filter((g) => g === current || (g === 'workspace' ? workspaces > 1 : g === 'assignee' ? people > 0 : true))
+}
+
+/** How many other people share a project with the viewer: Group by Assignee is offered with at least one. */
+export function otherPeople(ctx: Pick<FilterContext, 'me' | 'members'>): number {
+  return (ctx.members ?? []).filter((m) => m.userId !== ctx.me).length
 }
 
 /** Evaluate one list view: its query through the filter compiler, then its sort and grouping. */

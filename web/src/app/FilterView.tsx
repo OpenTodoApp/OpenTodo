@@ -10,7 +10,7 @@ import { useAllLabels, useProjects } from '../lib/localData'
 import { addFilterHistory, clearFilterDraft, compile, getFilterDraft, saveFilterDraft, type FilterDraft, fieldSuggestions, getFilterHistory, mentionsState, namesWorkspace, originSuggestions, parse, withCompletedTasks, type Node } from '../lib/filter'
 import { useWorkspaceFilter } from './useWorkspaceFilter'
 import { useFieldDefs } from './useFields'
-import { compareTasks, createView, groupTasks, viewGroupOptions } from '../lib/views'
+import { compareTasks, createView, groupTasks, otherPeople, viewGroupOptions } from '../lib/views'
 import { navigate } from './router'
 import { setCurrentFilter } from './listActions'
 import { useListKeys } from './useListKeys'
@@ -251,7 +251,7 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
         <PageHeader title={<ViewsCrumb name={t('New view')} />} meta={count ?? undefined} help="filter"
           actions={<Button variant="secondary" size="sm" disabled={!canSave} onClick={() => setSaving(true)}>{t('Save as view')}</Button>} />
       )}
-      <ViewToolbar query={query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={{ ...display, rowLayout: display.rowLayout ?? account }} sortOptions={NEW_VIEW_SORT_OPTIONS} sortFields={fieldDefs} groupOptions={viewGroupOptions(ws.workspaces?.length ?? 0, display.groupBy)}
+      <ViewToolbar query={query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={{ ...display, rowLayout: display.rowLayout ?? account }} sortOptions={NEW_VIEW_SORT_OPTIONS} sortFields={fieldDefs} groupOptions={viewGroupOptions(ws.workspaces?.length ?? 0, display.groupBy, otherPeople(directory))}
         onDisplay={(patch) => setDisplay((d) => ({ ...d, ...patch }))}
         onAdd={() => document.querySelector<HTMLButtonElement>('[data-filter-panel] [data-add-condition]')?.click()} />
       {filterOpen && (

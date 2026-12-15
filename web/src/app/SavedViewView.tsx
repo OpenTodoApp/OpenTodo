@@ -8,7 +8,7 @@ import { Button, EmptyState, ErrorText, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { parse } from '../lib/filter'
 import { SORT_BY_OPTIONS, type View } from '../lib/types'
-import { displayOptions, runView, updateView, viewGroupOptions, viewOptions, type ViewPatch } from '../lib/views'
+import { displayOptions, runView, updateView, viewGroupOptions, otherPeople, viewOptions, type ViewPatch } from '../lib/views'
 import { DashboardView } from './DashboardView'
 import { ViewMark, ViewMenu } from './ViewsView'
 import { useListKeys, type KeyRow } from './useListKeys'
@@ -225,7 +225,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
   })
 
   // Group by, Order by and the direction from the keyboard (display-keys): the panel's write.
-  const groupOptions = viewGroupOptions(ctx.workspaces?.length ?? 0, opts.groupBy)
+  const groupOptions = viewGroupOptions(ctx.workspaces?.length ?? 0, opts.groupBy, otherPeople(ctx))
   useDisplayKeys({ value: display, groupOptions, sortOptions: SORT_BY_OPTIONS, sortFields: ctx.fields, set: (patch) => updateView(view.id, displayPatch(patch)) })
 
   useRevealSelected(selected, wasDropped)
