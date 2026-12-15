@@ -442,8 +442,7 @@ export function commands(ctx: PaletteContext): Command[] {
       section: s.row,
       rename: () => prompt(t('Rename section'), t('Section name'), s.row.name, (n) => renameSection(s.row.id, n)),
       move: (d) => reorderSection(s.row.id, d),
-      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)),
-      toTask: () => withUndoToast(sectionToTaskUndoable(s.row.id)),
+      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)), toTask: () => withUndoToast(sectionToTaskUndoable(s.row.id)),
     }), 'section'))
   }
 
