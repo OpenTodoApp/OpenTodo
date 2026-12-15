@@ -54,6 +54,10 @@ type Result struct {
 	Due      *Due   `json:"due"`
 	Deadline string `json:"deadline,omitempty"`
 	Someday  bool   `json:"someday,omitempty"`
+	// StartDate and StartTime come from a start phrase ("start friday 9am",
+	// quick-add-start): the task's start and the time it begins, or "".
+	StartDate string `json:"startDate,omitempty"`
+	StartTime string `json:"startTime,omitempty"`
 	// Sector is the time sector from a sector phrase on a line without a date
 	// (time-sectors D8), resolved on Today with WeekStart.
 	Sector  string `json:"sector,omitempty"`
@@ -106,7 +110,7 @@ func Parse(line string, ctx Context) Result {
 
 // Mark is one recognised attribute and the span of the line it came from, in
 // line order: the chips a client previews (OpenSpec change extension-v2, D1).
-// Kind is date, time, deadline, evening, daypart, someday, project, label,
+// Kind is date, time, deadline, start, evening, daypart, someday, project, label,
 // priority, energy, estimate, recurrence, reminder, link or assignee.
 type Mark struct {
 	Kind string
@@ -145,6 +149,7 @@ func (p *parser) marks(r Result) []Mark {
 	add("date", p.date.span, p.date.set && (p.evening == nil || p.date.span != *p.evening) && (!p.dayPart.set || p.date.span != p.dayPart.span))
 	add("time", p.timeV.span, p.timeV.set)
 	add("deadline", p.deadline.span, p.deadline.set)
+	add("start", p.start.span, p.start.set)
 	if p.evening != nil {
 		add("evening", *p.evening, true)
 	}
@@ -190,6 +195,9 @@ type parser struct {
 	tokens         []token
 
 	date, deadline, project, rec found
+	// start is a start phrase's date and startTime its time (quick-add-start).
+	start     found
+	startTime string
 	// dateBare marks a date from a month name alone, which a later complete
 	// date phrase replaces (quick-add-month-and-every-other D1); recStart is the
 	// date of a start phrase next to the rule (quick-add-weekday-recurrence D3).
@@ -289,6 +297,12 @@ func (p *parser) attribute(i int) (int, bool) {
 				next = tm.to
 			}
 			return next, true
+		}
+	}
+	if !p.start.set {
+		if sm := matchStartAt(tokens, i, dctx); sm != nil {
+			p.start, p.startTime = found{sm.date, p.span(sm.from, sm.to), true}, sm.time
+			return sm.to, true
 		}
 	}
 	if next, ok := p.thisPart(i); ok {
@@ -500,7 +514,7 @@ func (p *parser) due() *Due {
 // spans (quoted text always stays).
 func (p *parser) result(quotes []Span) Result {
 	sectored := p.sector.set && !p.date.set && !p.timeV.set && !p.rec.set
-	parked := p.someday != nil && !sectored && !p.date.set && !p.timeV.set && !p.deadline.set && !p.rec.set
+	parked := p.someday != nil && !sectored && !p.date.set && !p.timeV.set && !p.deadline.set && !p.rec.set && !p.start.set
 	var remove []Span
 	add := func(s Span, ok bool) {
 		if ok {
@@ -518,6 +532,7 @@ func (p *parser) result(quotes []Span) Result {
 	}
 	add(p.sector.span, sectored)
 	add(p.deadline.span, p.deadline.set)
+	add(p.start.span, p.start.set)
 	add(p.project.span, p.project.set)
 	add(p.rec.span, p.rec.set)
 	add(p.priority.span, p.priority.value > 0)
@@ -530,7 +545,7 @@ func (p *parser) result(quotes []Span) Result {
 		// The form a 1.0 client reads when one means the same thing (recurrence-1-0-compatible).
 		rule = recurrence.Compatible(rule, due.Date)
 	}
-	out := Result{Due: due, Deadline: p.deadline.value, Someday: parked, Sector: map[bool]string{true: p.sector.value}[sectored], Evening: p.evening != nil, DayPart: p.dayPart.value, ProjectID: p.project.value,
+	out := Result{Due: due, Deadline: p.deadline.value, StartDate: p.start.value, StartTime: p.startTime, Someday: parked, Sector: map[bool]string{true: p.sector.value}[sectored], Evening: p.evening != nil, DayPart: p.dayPart.value, ProjectID: p.project.value,
 		Priority: p.priority.value, EstimateMinutes: p.estimate.value, SpentMinutes: p.spent, Recurrence: rule, Labels: []string{}, Reminders: []Reminder{},
 		AssigneeID: p.assignee.value}
 	for _, e := range p.energies {

@@ -373,6 +373,44 @@ func matchDeadlineAt(tokens []token, i int, ctx *dateCtx) *dateMatch {
 	return best
 }
 
+// startMatch is a start phrase: the day it names and the time after it, if any.
+type startMatch struct {
+	date, time string
+	from, to   int
+}
+
+// matchStartAt is a start word directly followed by a date phrase and an
+// optional time ("start friday 9am"), or by a time alone, which starts today
+// ("start at 9am") (quick-add-start D1).
+func matchStartAt(tokens []token, i int, ctx *dateCtx) *startMatch {
+	if tok(tokens, i) == nil {
+		return nil
+	}
+	var best *startMatch
+	for _, v := range ctx.vocabs {
+		n := phraseAt(tokens, i, v.StartOnWords)
+		if n == 0 {
+			continue
+		}
+		var m *startMatch
+		if dm := matchDateAt(tokens, i+n, ctx); dm != nil {
+			m = &startMatch{date: dm.date, from: i, to: dm.to}
+			if tm := matchTimeAt(tokens, dm.to, ctx); tm != nil {
+				m.time, m.to = tm.time, tm.to
+			}
+		} else if tm := matchTimeAt(tokens, i+n, ctx); tm != nil {
+			m = &startMatch{date: tm.date, time: tm.time, from: i, to: tm.to}
+			if m.date == "" {
+				m.date = ctx.today
+			}
+		}
+		if m != nil && (best == nil || m.to > best.to) {
+			best = m
+		}
+	}
+	return best
+}
+
 // matchByTimeAt is a "by" word followed by a time ("by 5pm"): a due time, the
 // word removed with it (quick-add-by-deadline D2).
 func matchByTimeAt(tokens []token, i int, ctx *dateCtx) *timeMatch {
