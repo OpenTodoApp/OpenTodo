@@ -60,11 +60,11 @@ This is an umbrella change. Its own tasks are planning, docs and checks. Each st
 
 ## 9. Phase 6: Apple Watch
 
-- [ ] 9.1 Write `watch-companion-ios`. Verified by `make openspec-validate`.
+- [x] 9.1 Write `watch-companion-ios`. Verified by `make openspec-validate`. Written 2026-12-15.
 - [ ] 9.2 `watch-companion-ios` archived and the watch app in TestFlight. Verified by simulator rows on a rented Mac and, before promotion, a real watch run.
 
 ## 10. Phase 7 and success
 
 - [ ] 10.1 Write and ship `native-default`. Verified by one release with Native screens on by default and no regression report attributed to it.
-- [ ] 10.2 Write `app-intents-engine` and decide `native-task-page` by the promotion rule (D7). Verified by `make openspec-validate`, or by a recorded "not promoted" with the reason.
+- [x] 10.2 Write `app-intents-engine` and decide `native-task-page` by the promotion rule (D7). Verified by `make openspec-validate`, or by a recorded "not promoted" with the reason. `app-intents-engine` written 2026-12-15. `native-task-page`: not promoted (2026-12-15), because rule 4 needs the tester script and no tester round has run yet (6.4, 8.5); to be decided again after 8.5.
 - [ ] 10.3 Final tester round. D12 met on Android and iOS. Verified by the ratings in `mobile/AUDIT.md`. Then archive this change.
