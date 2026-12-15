@@ -577,6 +577,41 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellFindQuery": {
+      "description": "The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 200 },
+        "project": { "type": "string", "maxLength": 200 },
+        "due": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      },
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFoundTask": {
+      "description": "A task the `find` query found: its id, its title, its project's name and its due day.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 4000 },
+        "project": { "type": "string", "maxLength": 200 },
+        "due": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      },
+      "required": ["id", "title"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
+    "ShellFound": {
+      "description": "The `find` query's answer: at most 20 open tasks, by due day then title. `locked`: the account is locked, so nothing was read.",
+      "type": "object",
+      "properties": {
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/ShellFoundTask" }, "maxItems": 20 },
+        "locked": { "type": "boolean", "const": true }
+      },
+      "required": ["tasks"],
+      "additionalProperties": false,
+      "x-since": 1
+    },
     "ShellListRef": {
       "description": "Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`).",
       "type": "object",
@@ -771,7 +806,8 @@
       "today": { "since": 1, "data": "ShellListView" },
       "list": { "since": 1, "args": "ShellListRef", "data": "ShellListView" },
       "sidebar": { "since": 1, "data": "ShellSidebarView" },
-      "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" }
+      "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" },
+      "find": { "since": 1, "args": "ShellFindQuery", "data": "ShellFound" }
     },
     "intents": {
       "navigate": { "since": 1, "args": "ShellNavigate", "data": "ShellIntentResult" },
