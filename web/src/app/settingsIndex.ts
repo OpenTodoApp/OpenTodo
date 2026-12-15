@@ -80,6 +80,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       formatting: 'formatting-button',
     },
   },
+  'features-workspace': { section: 'features', keywords: 'notes calendar habits time tracking focus routines reviews locations workspace turn on' },
   'features-planning': { section: 'features', keywords: 'planning habits goals objectives sectors energy' },
   'features-tasks': { section: 'features', keywords: 'billing mentions formatting' },
   invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },

@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { startFakeLLM } from './fake-llm.mjs'
 import { chooseProjectLayout, setListColumns } from './lib/harness.mjs'
+import { allFeaturesOn } from './lib/features.mjs'
 
 const OUT = 'docs/images'
 let eisenhowerPath = null
@@ -199,6 +200,8 @@ async function plainSetup() {
   const { link } = await api('POST', '/api/v1/invitations', { email: 'bob@example.com' })
   const bc = await browser.newContext()
   await api('POST', '/api/v1/auth/register', { email: 'bob@example.com', name: 'Bob Okafor', password: PASSWORD, invitation: link.split('/invite/')[1] }, bc)
+  await allFeaturesOn(api)
+  await allFeaturesOn((m, path, b) => api(m, path, b, bc))
   await api('POST', '/api/v1/invitations', { email: 'chen@example.com' })
   const home = await api('POST', '/api/v1/projects', { name: 'Home renovation', color: '#f59e0b' })
   await api('POST', `/api/v1/projects/${home.id}/members`, { email: 'bob@example.com', role: 'editor' })
@@ -335,6 +338,7 @@ async function assistantSetup() {
     const t = await r.text(); return t ? JSON.parse(t) : null
   }
   await api('POST', '/api/v1/auth/register', { email: 'ada@example.com', name: 'Ada Lovelace', password: PASSWORD })
+  await allFeaturesOn(api)
   const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
   const home = await api('POST', '/api/v1/projects', { name: 'Home renovation', color: '#f59e0b' })
   await api('POST', '/api/v1/tasks', { title: 'Water the plants', due: { date: day(-2) } })

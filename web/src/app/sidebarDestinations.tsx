@@ -10,7 +10,7 @@ import { useReviewRow } from '../lib/localData'
 import { readMethodMode, type MethodMode } from '../lib/method/mode'
 import { dayClosed, monthlyDue, reviewAgo, reviewDue } from '../lib/review'
 import { SHORTCUTS } from '../lib/shortcuts'
-import type { FeatureId } from '../lib/features'
+import { FEATURES, type FeatureId } from '../lib/features'
 import type { Review, UserPrefs } from '../lib/types'
 import { navigateFromSidebar, type Route } from './router'
 import { ROUTE_FEATURES } from './screens'
@@ -86,7 +86,7 @@ function UnreadBadge({ n, label }: { n: number; label: string }) {
 }
 
 // Each More destination once, as data: an item in the inline group, or a menu item.
-export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'places' | 'rules'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
+export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'places' | 'rules' | 'features'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
 
 /** Whether a destination's route is on in the current workspace (workspace-feature-switches D4). */
 const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) => on(ROUTE_FEATURES[r.view])
@@ -112,6 +112,8 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
     { id: 'trash', route: { view: 'trash' }, label: t('Trash'), icon: 'trash-2' },
     { id: 'filter', route: { view: 'filter' }, label: t('New view'), icon: 'filter' },
     ...(o.ask ? [{ id: 'ask' as const, route: { view: 'ask' } as Route, label: t('Assistant'), icon: 'message-circle' as IconName }] : []),
+    // While the workspace has a feature off (a new account starts with the core, #2746): where to turn it on.
+    ...(FEATURES.some((f) => !on(f)) ? [{ id: 'features' as const, route: { view: 'settings', section: 'features' } as Route, label: t('Add features'), icon: 'sliders-horizontal' as IconName }] : []),
   ]
   return all.filter((m) => routeOn(m.route, on))
 }

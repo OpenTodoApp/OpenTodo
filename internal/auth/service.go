@@ -258,7 +258,7 @@ func (s *Service) RegisterFrom(ctx context.Context, email, name, password, invit
 		return nil, err
 	}
 	u := &User{ID: ids.New(), Email: email, Name: strings.TrimSpace(name), Role: role, CreatedAt: now}
-	if err := insertUser(ctx, tx, u, hash); err != nil {
+	if err := insertUser(ctx, tx, u, hash, true); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return nil, ErrEmailTaken
 		}
@@ -494,7 +494,7 @@ func (s *Service) CreateAccount(ctx context.Context, email, name, password, role
 		}
 	}
 	u := &User{ID: ids.New(), Email: email, Name: strings.TrimSpace(name), Role: role, CreatedAt: s.clock().UnixMilli()}
-	if err := insertUser(ctx, tx, u, hash); err != nil {
+	if err := insertUser(ctx, tx, u, hash, true); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return nil, ErrEmailTaken
 		}
@@ -515,7 +515,7 @@ func (s *Service) CreatePasswordlessAccount(ctx context.Context, email, name str
 		return nil, ErrInvalidEmail
 	}
 	u := &User{ID: ids.New(), Email: email, Name: strings.TrimSpace(name), Role: "member", CreatedAt: s.clock().UnixMilli()}
-	if err := insertUser(ctx, s.db, u, ""); err != nil {
+	if err := insertUser(ctx, s.db, u, "", false); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return nil, ErrEmailTaken
 		}

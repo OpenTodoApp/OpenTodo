@@ -5,6 +5,7 @@
 // layout check (scripts/e2e-layout.mjs) and the audit tour (scripts/ux-audit/tour.mjs).
 import { startFakeLLM } from '../fake-llm.mjs'
 import { launch } from '../lib/harness.mjs'
+import { allFeaturesOn } from '../lib/features.mjs'
 
 export const PASSWORD = 'correct horse battery staple'
 
@@ -48,6 +49,8 @@ export async function seed({ base, pw, lang = '', now = Date.now() }) {
   const bctx = await browser.newContext()
   const B = call(bctx)
   const { user: bob } = await B('POST', '/api/v1/auth/register', { email: 'bob@example.com', name: 'Bob Okafor', password: PASSWORD, invitation: link.split('/invite/')[1] })
+  await allFeaturesOn(A)
+  await allFeaturesOn(B)
   const me = (await A('GET', '/api/v1/me')).user
 
   const L = {}

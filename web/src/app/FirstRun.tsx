@@ -2,7 +2,8 @@
 // lean-chrome D3-D5): the first time an account opens the Inbox, a start guide opens
 // over it, one step at a time: add a first task (its own quick add, focused, with one
 // example; the task lands in the Inbox behind), choose how you work and the
-// appearance, install the app or skip. It is a Dialog with placement="sheet": a
+// appearance, then add more: the workspace's feature switches (a new account starts
+// with the core only, issue #2746; installing is on the first-day checklist). It is a Dialog with placement="sheet": a
 // centred card from 640 px, a bottom sheet below, never a row of the list. Every step
 // is skippable, and every way of closing it (Close, Escape, the scrim, Skip all)
 // finishes it: an ordinary preference op (`first_run`) that syncs to the account's
@@ -15,25 +16,26 @@
 // ends on "Your first day", the first-day checklist (D5, FirstDay.tsx), which the
 // sidebar's "Start guide" entry reopens.
 import { Button, Dialog } from '../ui'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { lazy } from '../lib/lazy'
 import { readAppearance, setAppearance, THEME_MODES } from '../lib/appearance'
 import { logicalToday } from '../lib/dates'
 import { useDemo } from '../lib/demo'
-import { useHasTask, useLabels, useProjects, useTopLevelTaskCount, useUserPrefsRow } from '../lib/localData'
+import { useHasTask, useLabels, useProjects, useTopLevelTaskCount, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { createTask } from '../lib/ops'
 import { createSampleTasks, useSampleOfferTaken } from '../lib/sampleTasks'
 import { closeStartGuide, useStartGuideRequest } from '../lib/startGuide'
 import { useSyncStatus } from '../lib/sync'
+import { useOnline } from '../lib/online'
 import type { ThemeModePref, User } from '../lib/types'
 import { firstRunDone, setFirstRunDone } from '../lib/userPrefs'
 import { METHOD_NAME } from '../lib/method'
 import { setMethodMode, type MethodMode } from '../lib/method/mode'
 import { FirstDayView } from './FirstDay'
 import { MethodModeChooser } from './method/MethodModeChooser'
-import { installPrompt, useInstallPrompt } from './installPrompt'
 import { taskDefaults } from './listActions'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
-import { navigate, useRoute } from './router'
+import { useRoute } from './router'
 import { useWelcome } from './WelcomeDialog'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
@@ -62,11 +64,11 @@ export function useFirstRun(user: Pick<User, 'role' | 'createdAt'>): boolean {
   return shown.current
 }
 
-type StepId = 'task' | 'work' | 'install' | 'first-day'
+type StepId = 'task' | 'work' | 'more' | 'first-day'
 const STEPS: { id: StepId; title: string }[] = [
   { id: 'task', get title() { return t('Add your first task') } },
   { id: 'work', get title() { return t('How do you want to work?') } },
-  { id: 'install', get title() { return t('Install the app') } },
+  { id: 'more', get title() { return t('Add more') } },
   { id: 'first-day', get title() { return t('Your first day') } },
 ]
 /** The numbered steps; the last view, "Your first day", is not one of them. */
@@ -101,8 +103,8 @@ export function FirstRunGuide({ user }: { user: User }) {
 /** The guide itself; `self` when it opened on its own (the first task from any quick add moves it on). Exported for the stories. */
 export function StartGuide({ self, userId, onClose, initialStep = 0 }: { self: boolean; userId?: string; onClose: () => void; initialStep?: number }) {
   const [step, setStep] = useState(initialStep)
-  // Companion is preselected but written only when the user continues (first-run "Three-step first run").
-  const [method, setMethod] = useState<MethodMode>('companion')
+  // Simple lists is preselected but written only when the user continues (first-run "Three-step first run").
+  const [method, setMethod] = useState<MethodMode>('lists')
   const taskCount = useTopLevelTaskCount()
   // On a fresh account the first task, from any quick add, moves the guide on.
   useEffect(() => { if (self && step === 0 && taskCount > 0) setStep(1) }, [self, step, taskCount])
@@ -132,17 +134,14 @@ function GuideStep({ step, id, userId, method, onMethod, next, onAdded, onClose 
       <p className="text-meta text-muted">{t('Step {n} of {count}', { n: step + 1, count: STEP_COUNT })}</p>
       {id === 'task' && <TaskStep userId={userId} onAdded={onAdded} />}
       {id === 'work' && <WorkStep method={method} onMethod={onMethod} />}
-      {id === 'install' && (
-        <p className="mt-1 text-body text-muted">{t('Installed, OpenTodo opens in its own window and works offline on your phone, tablet or computer.')}</p>
-      )}
+      {id === 'more' && <MoreStep />}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {id === 'install' && <InstallButton next={next} />}
         {id === 'work' && (
           <Button size="sm" variant="primary" data-first-run-continue onClick={() => act(setMethodMode(method).then(next))}>{t('Continue')}</Button>
         )}
-        <Button size="sm" variant={id === 'install' ? 'ghost' : 'secondary'} data-first-run-next onClick={next}>
-          {id === 'install' ? t('Skip') : t('Skip this step')}
-        </Button>
+        {id === 'more'
+          ? <Button size="sm" variant="primary" data-first-run-next onClick={next}>{t('Continue')}</Button>
+          : <Button size="sm" variant="secondary" data-first-run-next onClick={next}>{t('Skip this step')}</Button>}
         {id === 'task' && offer && (
           <Button size="sm" variant="ghost" icon="rocket" data-first-run-sample onClick={() => act(createSampleTasks().then(onAdded))}>
             {t('Start with three sample tasks')}
@@ -194,13 +193,22 @@ function WorkStep({ method, onMethod }: { method: MethodMode; onMethod: (m: Meth
   )
 }
 
-function InstallButton({ next }: { next: () => void }) {
-  const canInstall = useInstallPrompt()
+const WorkspaceFeatures = lazy(() => import('./WorkspaceFeatures'))
+
+/**
+ * Step three: the feature switches of the account's default workspace, the same
+ * tiles as Settings → Workspaces → Features. A new account starts with the core only
+ * (workspaces "Workspace features"); each switch writes at once and needs a connection.
+ */
+function MoreStep() {
+  const ws = useWorkspaceState().list.find((w) => w.default)
+  const online = useOnline()
   return (
-    <Button size="sm" variant="primary" data-first-run-install onClick={() => {
-      if (canInstall) void installPrompt().then(next)
-      else { navigate({ view: 'help', page: 'install-app' }); next() }
-    }}>{canInstall ? t('Install') : t('How to install')}</Button>
+    <>
+      <p className="mt-1 text-body text-muted" data-first-run-more-intro>{t('OpenTodo starts with your tasks and lists. Turn on anything else you want now, or later in Settings.')}</p>
+      {!online && <p className="mt-2 text-meta text-muted" data-first-run-more-offline>{t('Turning these on needs a connection to your server.')}</p>}
+      {ws && <div className="mt-3"><Suspense fallback={null}><WorkspaceFeatures ws={ws} online={online} /></Suspense></div>}
+    </>
   )
 }
 
