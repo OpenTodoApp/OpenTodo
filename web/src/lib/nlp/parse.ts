@@ -168,6 +168,25 @@ function lineDue(
   return due
 }
 
+type DatedWord = { kind: 'deadline'; value: string; span: Span; to: number } | { kind: 'start'; value: Due; span: Span; to: number }
+
+/**
+ * A deadline phrase (deadlines D7) or a start phrase (quick-add-start D1) at token `i`,
+ * outside a live dismissal; `to` is where reading goes on. A deadline has no time, so
+ * a time right after it is skipped and stays in the title.
+ */
+function datedWordAt(line: string, tokens: readonly Token[], i: number, dctx: DateContext, dismissed: readonly Span[], deadline: boolean, start: boolean): DatedWord | null {
+  const dl = deadline ? matchDeadlineAt(tokens, i, dctx) : null
+  if (dl) {
+    const span = spanOf(line, tokens, dl.from, dl.to)
+    if (span && !overlaps(span, dismissed)) return { kind: 'deadline', value: dl.date, span, to: matchTimeAt(tokens, dl.to, dctx)?.to ?? dl.to }
+  }
+  const sm = start ? matchStartAt(tokens, i, dctx) : null
+  const span = sm ? spanOf(line, tokens, sm.from, sm.to) : null
+  if (!sm || !span || overlaps(span, dismissed)) return null
+  return { kind: 'start', value: { date: sm.date, ...(sm.time ? { time: sm.time } : {}) }, span, to: sm.to }
+}
+
 /**
  * The first `&name` naming a member of the target project (the line's #project, else the
  * field's) is the assignee (quick-add-assignee D3); a name no member answers to stays
@@ -287,28 +306,10 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       }
     }
 
-    // A deadline word directly before a date phrase: the first one wins (deadlines D7).
-    if (!deadline) {
-      const dl = matchDeadlineAt(tokens, i, dctx)
-      const span = dl ? spanOf(line, tokens, dl.from, dl.to) : null
-      if (dl && span && !overlaps(span, dismissed)) {
-        deadline = { value: dl.date, span }
-        // A deadline has no time: a time right after it stays in the title.
-        i = matchTimeAt(tokens, dl.to, dctx)?.to ?? dl.to
-        continue
-      }
-    }
-
-    // A start word directly before a date or time phrase: the first one wins (quick-add-start D1).
-    if (!start) {
-      const sm = matchStartAt(tokens, i, dctx)
-      const span = sm ? spanOf(line, tokens, sm.from, sm.to) : null
-      if (sm && span && !overlaps(span, dismissed)) {
-        start = { value: { date: sm.date, ...(sm.time ? { time: sm.time } : {}) }, span }
-        i = sm.to
-        continue
-      }
-    }
+    // A deadline or start word directly before a date phrase: the first of each wins (deadlines D7, quick-add-start D1).
+    const dw = datedWordAt(line, tokens, i, dctx, dismissed, !deadline, !start)
+    if (dw?.kind === 'deadline') { deadline = dw; i = dw.to; continue }
+    if (dw?.kind === 'start') { start = dw; i = dw.to; continue }
 
     // "tonight" / "this evening": due today (unless a date came first) and the
     // evening flag (someday-and-evening D6). Checked before the day words.
