@@ -18,16 +18,18 @@ function Controls() {
           control={<Switch checked={habits} onChange={setHabits} label={F.habits.label} hideLabel />} />
       </SettingsSection>
       <SettingsSection title="One of a few: RadioGroup" level={3}>
-        <RadioGroup label="Week starts on" variant="list" value={week} onChange={setWeek}
-          options={[{ value: 'mon', label: 'Monday' }, { value: 'sun', label: 'Sunday' }]} />
+        <SettingRow label="Week starts on" stack
+          control={<RadioGroup label="Week starts on" hideLabel variant="list" value={week} onChange={setWeek}
+            options={[{ value: 'mon', label: 'Monday' }, { value: 'sun', label: 'Sunday' }]} />} />
       </SettingsSection>
-      <SettingsSection title="Saved with the form: Checkbox" level={3}>
-        <div className="flex flex-col items-start gap-2 py-3">
+      <section>
+        <h3 className="mb-3 text-body font-semibold text-strong">Saved with the form: Checkbox</h3>
+        <Card className="flex flex-col items-start gap-3">
           <Checkbox label="Copy notes" checked={copy.notes} onChange={(e) => setCopy({ ...copy, notes: e.target.checked })} />
           <Checkbox label="Copy subtasks" checked={copy.subtasks} onChange={(e) => setCopy({ ...copy, subtasks: e.target.checked })} />
-        </div>
-        <div className="pb-3"><Button size="sm" variant="primary">Duplicate</Button></div>
-      </SettingsSection>
+          <Button size="sm" variant="primary">Duplicate</Button>
+        </Card>
+      </section>
     </div>
   )
 }
