@@ -435,3 +435,33 @@ func TestUIDInTheBinGetsANewEvent(t *testing.T) {
 		t.Fatalf("due = %v", d)
 	}
 }
+
+// GitHub issue 3061: Google answers 409 to a replace that turns an all-day
+// event into a timed one. The event is written anew instead of the cycle
+// failing with http_409 every time.
+func TestKindChangeRefusedWritesTheEventAnew(t *testing.T) {
+	h := newHarness(t)
+	h.srv.RefuseKindChange, h.srv.KeepDeletedUIDs = true, true
+	h.task("alice", "t1", map[string]any{"title": "Call Ana", "due": map[string]string{"date": "2026-11-03"}})
+	c := h.connect(true)
+	h.cycle(c)
+	if body := h.srv.Get("work", "t1.ics"); !strings.Contains(body, "VALUE=DATE:") {
+		t.Fatalf("not all-day:\n%s", body)
+	}
+	h.edit("alice", "t1", map[string]any{"due": map[string]string{"date": "2026-11-03", "time": "09:00"}})
+	n, err := h.w.Cycle(h.ctx, h.conn(c.ID))
+	if err != nil || n.Written != 1 || n.Partial {
+		t.Fatalf("cycle = %+v, %v", n, err)
+	}
+	members := h.srv.Members("work")
+	if len(members) != 1 || !strings.HasPrefix(members[0], "t1-") {
+		t.Fatalf("members = %v", members)
+	}
+	if body := h.srv.Get("work", members[0]); !strings.Contains(body, "T090000") {
+		t.Fatalf("not timed:\n%s", body)
+	}
+	if n := h.cycle(h.conn(c.ID)); n.Written != 0 {
+		t.Fatalf("after = %+v", n)
+	}
+
+}
