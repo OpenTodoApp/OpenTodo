@@ -19,6 +19,7 @@ import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { resumable, useResume } from './reauthResume'
 import { AiAccessLine } from './AiAccessLine'
+import { navigate } from './router'
 import { publishAiAccess, useAiAccess } from '../lib/aiAccess'
 
 export type CopyTarget = 'endpoint' | 'token' | 'snippet'
@@ -115,6 +116,7 @@ export function ConnectSteps({ p, disabled }: { p: AssistantsViewProps; disabled
         </div>
       </Step>
       <Step n={2} title={t('Token')}>
+        <p className="text-meta text-muted" data-mcp-token-apps>{t('For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.')}</p>
         <RadioGroup label={t('What the app may do')} hideLabel variant="cards" name="mcp-token-scope" dataKey="mcp-scope"
           value={scope} onChange={setChoice} options={options.map((o) => ({ value: o.scope, label: o.label, description: o.line }))} />
         {p.secret ? (
@@ -123,7 +125,10 @@ export function ConnectSteps({ p, disabled }: { p: AssistantsViewProps; disabled
             <div className="flex justify-end"><Button size="sm" variant="ghost" onClick={p.onDismissSecret}>{t('Done')}</Button></div>
           </div>
         ) : (
-          <Button variant="primary" disabled={disabled} busy={p.busy} onClick={() => p.onCreateToken(scope)} data-mcp-create>{t('Create token')}</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" disabled={disabled} busy={p.busy} onClick={() => p.onCreateToken(scope)} data-mcp-create>{t('Create token')}</Button>
+            <Button variant="ghost" onClick={() => navigate({ view: 'settings', section: 'integrations', page: 'tokens' })} data-mcp-tokens>{t('Your tokens')}</Button>
+          </div>
         )}
       </Step>
       <Step n={3} title={t('Add it to your app')}>

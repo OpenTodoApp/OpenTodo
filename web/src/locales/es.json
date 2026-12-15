@@ -8232,5 +8232,7 @@
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Un temporizador Pomodoro, Flowtime o Cuenta atrás para una tarea cada vez.",
   "Start and stop a timer on a task, or add past work by hand.": "Inicia y detén un temporizador en una tarea, o añade a mano trabajo pasado.",
   "Give a task a place, and keep the places you use on a map.": "Dale un lugar a una tarea y guarda en un mapa los lugares que usas.",
-  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "El calendario no dejó guardar una tarea: esta contraseña solo puede leer. Dale acceso de escritura a los calendarios y vuelve a conectar."
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "El calendario no dejó guardar una tarea: esta contraseña solo puede leer. Dale acceso de escritura a los calendarios y vuelve a conectar.",
+  "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Para apps en las que pegas un token, como Claude Desktop o Claude Code. ChatGPT, claude.ai y Gemini inician sesión con OAuth: dales el endpoint.",
+  "Your tokens": "Tus tokens"
 }

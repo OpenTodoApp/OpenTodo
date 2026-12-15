@@ -58,6 +58,9 @@ describe('AssistantsView', () => {
     expect(button(html, 'Copy URL')).toBeTruthy()
     expect(radios(html)).toEqual([{ scope: 'read', attrs: expect.stringContaining('checked=""') }])
     expect(button(html, 'Create token')?.attrs).toContain('ui-btn--primary')
+    // Which apps take the token and which sign in with OAuth, and where the tokens are (issue 2933).
+    expect(html).toContain('ChatGPT, claude.ai and Gemini sign in with OAuth')
+    expect(button(html, 'Your tokens')).toBeTruthy()
     expect(html).toContain('>Claude Desktop<')
     expect(html).toContain('>Claude Code<')
     expect(html).toContain('>Other MCP clients<')

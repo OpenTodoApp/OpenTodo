@@ -7528,6 +7528,9 @@
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": [
+    "web/src/app/AssistantsPanel.tsx"
+  ],
   "For each item": [
     "web/src/app/routines/StepCard.tsx"
   ],
@@ -23886,6 +23889,9 @@
     "web/src/app/ThemeRow.tsx",
     "web/src/app/themes/YourThemes.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your tokens": [
+    "web/src/app/AssistantsPanel.tsx"
   ],
   "Your webhooks are listed when you are online.": [
     "web/src/app/routines/words.tsx"
