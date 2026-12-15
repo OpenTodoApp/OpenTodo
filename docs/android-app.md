@@ -162,6 +162,10 @@ The app opens on its icon over the app's background colour, light or dark with t
 
 Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
 
+### Complete a task from an NFC tag
+
+Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then `https://your-server/task/<id>?complete`) and write it to an NFC tag, on the washing machine or the bin. A tap of the phone opens it in the browser you are signed in to, which asks **Complete task** with the task's title: **Complete** ticks it as its checkbox does (a repeating task moves to its next date, with Undo), **Cancel** changes nothing. It works offline and syncs later like any completion. The link never completes anything by itself: it needs your signed-in session and your answer. The Android app does not open your server's links itself, so the tag opens the browser.
+
 ## Back
 
 Back closes what is open (a dialog, a sheet, a task), then goes back through the app. On the screen the app started on, Back opens the sidebar; Back again, with that sidebar still open, leaves the app. A sidebar you opened with the menu button closes with Back, as before. On a tablet, where the sidebar is always shown, Back on the first screen leaves the app.

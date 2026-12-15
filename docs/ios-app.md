@@ -76,7 +76,7 @@ Ask Siri **"What's on today in OpenTodo"**: it answers with today's count, the o
 
 Siri also acts on the tasks you have. **"Complete a task in OpenTodo"** and **"Reschedule a task in OpenTodo"** ask which task, offering today's tasks and matching what you say, and Reschedule asks for the day. **"Find tasks in OpenTodo"** reads out up to five open tasks by their words, project or due day. The app answers these itself from what is on your phone, also offline, so the change syncs as any other. An encrypted account has to be unlocked first; if the app takes too long to answer, Siri says so and nothing changes.
 
-All eight are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). Siri knows the phrases in each of the app's languages that it speaks itself.
+All eight are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). To tick a chore where it happens, make a personal automation **When NFC tag is scanned** that runs **Complete a task** with that task chosen: a tap on the tag completes it (a repeating task moves to its next date). Siri knows the phrases in each of the app's languages that it speaks itself.
 
 ## Widgets
 
