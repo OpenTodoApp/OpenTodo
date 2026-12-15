@@ -51,7 +51,7 @@ sudo dnf install opentodo-cli
 
 On openSUSE, `sudo zypper addrepo https://opentodoapp.github.io/packages/opentodo.repo`, then `sudo zypper install opentodo-cli`. On Alpine, download `opentodo-cli_<version>-r1_<arch>.apk` from the release and install it with `apk add --allow-untrusted`.
 
-**Release assets.** Every release also has the bare binaries for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`), the `.deb`, `.rpm` and `.apk` packages, and `SHA256SUMS`: download one, check it, make it executable and put it on your `PATH`.
+**Release assets.** Every release also has the bare binaries for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`), the `.deb`, `.rpm` and `.apk` packages, and `SHA256SUMS`: download one, check it, make it executable and put it on your `PATH`. On macOS, a binary downloaded with a browser is stopped on launch (`Killed: 9`) until you clear its quarantine flag: `xattr -d com.apple.quarantine ./ot-darwin-arm64`.
 
 **From source** (Go 1.27+, no other dependency):
 
