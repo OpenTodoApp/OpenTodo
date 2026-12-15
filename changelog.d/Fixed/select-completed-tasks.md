@@ -1,0 +1,1 @@
+- **Selecting completed tasks counts them.** Ticking tasks in a project's Completed group, or completed tasks shown in a section, showed "0 selected" and offered no actions; the bar now counts them and its Actions apply to them.
