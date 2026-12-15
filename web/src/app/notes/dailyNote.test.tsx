@@ -86,6 +86,8 @@ describe('a daily note', () => {
     if (draft.isConnected) await key(draft, 'i')
     await waitFor(() => !!container.querySelector('.ProseMirror'), 'the editor')
     await waitFor(() => container.querySelector('.ProseMirror')!.textContent!.includes('Hi'), 'the typed text in the note')
+    // In the note's first write, so no later fold of its document can drop it.
+    expect((await db.notes.get(dailyNoteId('u1', '2026-11-12')))!.description).toContain('H')
   })
 })
 

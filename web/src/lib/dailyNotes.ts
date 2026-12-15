@@ -86,15 +86,17 @@ export async function planDailyNote(userId: string, day: string, prefs: Partial<
 
 /**
  * Writes `day`'s note when it does not exist yet (or brings it back) and builds its document; returns its id, or null when signed out.
- * `beforeWrite` gets the id before anything is written, while the note can't have opened yet.
+ * `typed` is what was typed into the draft so far, read just before the write and written after the template's text,
+ * so it is in the note's first document (GitHub issue #3021); `wrote` says how much of it went in.
  */
-export async function ensureDailyNote(day: string, prefs: Partial<UserPrefs> | null | undefined, now = Date.now(), beforeWrite?: (id: string) => void): Promise<string | null> {
+export async function ensureDailyNote(day: string, prefs: Partial<UserPrefs> | null | undefined, now = Date.now(), typed?: () => string, wrote?: (n: number) => void): Promise<string | null> {
   const userId = await currentUserId()
   if (!userId) return null
-  beforeWrite?.(dailyNoteId(userId, day))
   const notes = await db.notes.toArray()
   const draft = await dailyDraft(day, dailyTemplateOf(prefs, notes), now)
-  const changes = await planDailyNote(userId, day, prefs, draft, now)
+  const text = (await db.notes.get(dailyNoteId(userId, day))) ? '' : typed?.() ?? ''
+  const changes = await planDailyNote(userId, day, prefs, { ...draft, description: draft.description + text }, now)
+  wrote?.(text.length)
   if (changes.length) {
     await mutateMany(changes)
     await foldNote('note', dailyNoteId(userId, day))

@@ -68,8 +68,7 @@ function takeFocusOnOpen(id: string): 'title' | 'body' | null {
 let pendingInput: { id: string; text: string } | null = null
 resettable('notePendingInput', () => { pendingInput = null })
 export function typeOnOpen(id: string, text: string): void {
-  // Keys typed while the note is being written add up.
-  pendingInput = { id, text: (pendingInput?.id === id ? pendingInput.text : '') + text }
+  pendingInput = { id, text }
   focusBodyOnOpen(id)
 }
 function takePendingInput(id: string): string | undefined {
