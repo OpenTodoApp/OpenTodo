@@ -31,6 +31,7 @@ import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
+import { moveToNewProjectWithUndo } from '../undoable'
 import { navigate } from '../router'
 import { createStore } from '../../lib/store'
 import { startFocusOn } from '../focus/startFocus'
@@ -348,6 +349,8 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
           // Another workspace's "No project": only the workspace changes, at once with Undo, as from the task's picker.
           if (i.value === null && i.workspace && i.key !== INBOX_KEY) { void moveToWorkspace(ids, i.workspace, i.group ?? i.label); return }
           a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
+        // "Create “…”": a new project named as typed, with the tasks in it (move-to-new-project).
+        onCreate: (name: string) => moveToNewProjectWithUndo(ids, name),
       } },
       ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {

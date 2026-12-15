@@ -241,3 +241,10 @@ For a user who chose the side panel (`appearance-preferences` "Task opening pref
 #### Scenario: No empty pane on a medium screen
 - **WHEN** the user opens the Inbox with four tasks and nothing selected in a 1280 px window, or zooms out a smaller window to that width
 - **THEN** the list takes the whole width and no pane is shown; pressing `j` shows the first task in a pane beside the list, and Escape removes the pane again
+
+### Requirement: Move to a new project while processing
+In the Process mode's Move picker on a wide screen, typing a name no project has SHALL offer "Create “<name>”"; choosing it SHALL create that project and move the current task into it as one step with Undo, and the mode SHALL move on to the next task as after any move.
+
+#### Scenario: Create from Process
+- **WHEN** the user presses `m` on a task, types "Garden" and chooses "Create “Garden”"
+- **THEN** the project "Garden" exists with the task in it, Undo is offered, and the next Inbox task is shown

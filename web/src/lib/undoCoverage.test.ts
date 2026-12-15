@@ -12,7 +12,7 @@ import { setCurrentUserId } from './sharing'
 import { redoBatch, undoBatch } from './undo'
 import {
   completeUndoable, deleteFieldUndoable, deleteLabelUndoable, deleteSectionUndoable, mergeLabelsUndoable,
-  moveTaskByUndoable, moveTaskUndoable, sectionMoveUndoable,
+  moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, sectionMoveUndoable,
 } from './undoActions'
 
 let n = 0
@@ -52,6 +52,30 @@ describe('Deleting a section is a step', () => {
     const sid = await createSection(pid, 'Kitchen')
     await deleteSectionUndoable(sid)
     expect((await deleteSectionUndoable(sid)).entry).toBeNull()
+  })
+})
+
+// move-to-new-project (#2994): Create “…” in the Move picker.
+describe('Moving to a new project is a step', () => {
+  it('creates the project and moves the tasks in one batch; Undo removes the project and puts them back', async () => {
+    const home = await createProject({ name: 'Home' })
+    const a = await createTask({ title: 'Pack books' })
+    const b = await createTask({ title: 'Book the van', project_id: home })
+    await db.outbox.clear()
+    const r = await moveToNewProjectUndoable([a, b], '  Moving house ')
+    expect(r.label).toBe('Moved to Moving house')
+    expect(await batches()).toBe(1)
+    const project = (await db.projects.get(r.projectId!))!
+    expect([project.name, project.parent_id, project.deleted_at]).toEqual(['Moving house', null, null])
+    expect((await db.tasks.bulkGet([a, b])).map((tk) => tk?.project_id)).toEqual([r.projectId, r.projectId])
+    await undoBatch(r.entry!.id)
+    expect((await db.projects.get(r.projectId!))?.deleted_at).toBeTruthy()
+    expect((await db.tasks.bulkGet([a, b])).map((tk) => tk?.project_id ?? null)).toEqual([null, home])
+  })
+
+  it('does nothing for an empty name', async () => {
+    const a = await createTask({ title: 'Pack books' })
+    expect((await moveToNewProjectUndoable([a], '  ')).entry).toBeNull()
   })
 })
 
