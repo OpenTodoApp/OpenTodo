@@ -164,7 +164,7 @@ A task without a deadline SHALL be served with DUE = its due date: DATE for a du
 - **THEN** nothing is completed and the series is unchanged
 
 ### Requirement: Deadline mapping
-A task with a deadline SHALL be served with DUE = the deadline as a DATE and, when it has a due date, DTSTART = the due date in the forms above. Inbound, DTSTART and DUE that differ SHALL set the due date from DTSTART and the deadline from the date of DUE, except when the task has no deadline and the DUE is exactly its current due date, time and zone (the DUE this server served): then the client moved the task and the due date follows DTSTART with no deadline written. Equal DTSTART and DUE SHALL set the due date only. A DUE without DTSTART on a task that has a deadline SHALL set the deadline and clear the due date. A VTODO without DUE SHALL never clear the deadline: on a task that has one, DTSTART with a duration sets the due date and keeps the deadline, and a VTODO with neither DUE nor DTSTART keeps both dates as they are (see "Inbound date shapes").
+A task with a deadline SHALL be served with DUE = the deadline as a DATE and, when it has a due date, DTSTART = the due date in the forms above. A deadline that would put DUE before DTSTART, one on an earlier day than the due date or on the day of a due time, SHALL NOT be served: such a task SHALL be served with DTSTART equal to DUE, the due date, and that DTSTART SHALL NOT be stored as client data; the deadline stays on the task. Inbound, DTSTART and DUE that differ SHALL set the due date from DTSTART and the deadline from the date of DUE, except when the task has no deadline and the DUE is exactly its current due date, time and zone (the DUE this server served): then the client moved the task and the due date follows DTSTART with no deadline written. Equal DTSTART and DUE SHALL set the due date only. A DUE without DTSTART on a task that has a deadline SHALL set the deadline and clear the due date. A VTODO without DUE SHALL never clear the deadline: on a task that has one, DTSTART with a duration sets the due date and keeps the deadline, and a VTODO with neither DUE nor DTSTART keeps both dates as they are (see "Inbound date shapes").
 
 #### Scenario: Deadline served
 - **WHEN** a task due `2026-10-13` at `09:30` with the deadline `2026-10-17` is fetched
@@ -209,6 +209,10 @@ A task with a deadline SHALL be served with DUE = the deadline as a DATE and, wh
 #### Scenario: A changed DUE is a deadline
 - **WHEN** a task due 2026-10-21 at 15:00 without a deadline is sent back with `DTSTART:20261021T150000` and `DUE;VALUE=DATE:20261031`
 - **THEN** the task keeps its due date and gains the deadline 2026-10-31
+
+#### Scenario: Deadline before the due date not served
+- **WHEN** a task due `2026-12-20` at `18:00` with the deadline `2026-12-18` is fetched
+- **THEN** the VTODO carries `DUE:20261220T180000` and `DTSTART:20261220T180000`, so no client sees DUE before DTSTART, and a client sending it back with both moved to the 21st leaves the task due 2026-12-21 at 18:00 with the deadline 2026-12-18
 
 ### Requirement: Unmapped properties preserved
 Properties not in the mapping, including X- properties, RRULEs the recurrence grammar cannot express, a DTSTART that sets nothing (see "Inbound date shapes") and alarms the alarm mapping cannot express, SHALL be stored in the task's `ical_extra` field and returned unchanged. A property the mapping consumes (ESTIMATED-DURATION, a mapped VALARM, a DTSTART equal to a DUE with a time, which this server serves itself) SHALL NOT also be stored there.
