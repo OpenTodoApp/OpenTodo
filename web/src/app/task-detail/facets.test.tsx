@@ -364,6 +364,20 @@ describe('origin', () => {
     expect(items.some((i) => (i.textContent ?? '').includes('Origin'))).toBe(false)
     await unmount()
   })
+
+  // import-origin-quiet D1 (#3018): an import's origin without a link sits at the panel's foot.
+  it('an import without a link leaves the Where line for the foot; one with a link stays', async () => {
+    const id = await createTask({ title: 'Imported', origin: { kind: 'import', provider: 'todoist', id: 'a:1' } })
+    const first = await open(id)
+    expect(first.row('origin')).toBeNull()
+    expect(first.container.querySelector('[data-origin-foot]')?.textContent).toBe('Imported from Todoist')
+    await first.unmount()
+    const linked = await createTask({ title: 'Card', origin: { kind: 'import', provider: 'trello', id: 'c', url: 'https://trello.com/c/AbCd1234' } })
+    const second = await open(linked)
+    expect(second.row('origin')).not.toBeNull()
+    expect(second.container.querySelector('[data-origin-foot]')).toBeNull()
+    await second.unmount()
+  })
 })
 
 describe('blocked by', () => {
