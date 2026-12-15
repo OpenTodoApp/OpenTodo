@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { Button, IconButton } from '../Button'
-import { MenuItem, MenuSeparator } from '../Menu'
+import { MenuItem, MenuSeparator } from '../MenuItem'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../useMediaQuery'
 import { usePageBar } from './pageBar'
 import { PageActions, PageBarTitle, PageBody, PageHeader, type PageWidth } from './PageHeader'

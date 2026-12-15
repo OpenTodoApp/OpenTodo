@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { Menu } from './overlay/Menu'
 import { Icon } from './Icon'
-import { MenuGroup, MenuItem, MenuSeparator } from './Menu'
+import { MenuGroup, MenuItem, MenuSeparator } from './MenuItem'
 
 interface DemoProps {
   /** Controlled when given; leave it undefined for a menu that opens from its trigger. */
@@ -36,7 +36,7 @@ function Demo({ open, onSelect }: DemoProps) {
 const meta: Meta<DemoProps> = { title: 'UI/Menu', parameters: { layout: 'padded' } }
 export default meta
 
-// The unit test (Menu.test.tsx) composes this story with `open` left undefined, so the menu
+// The unit test (MenuItem.test.tsx) composes this story with `open` left undefined, so the menu
 // opens from its trigger and it checks the keys, the announced shortcuts and the pressed colours
 // on the same items the workbench shows.
 /**

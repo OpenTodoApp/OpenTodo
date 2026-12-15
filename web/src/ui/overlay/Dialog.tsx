@@ -50,8 +50,11 @@ export interface DialogProps {
    * screen below, above the on-screen keyboard; its body scrolls between the header and
    * `footer`. It opens and closes without motion and leaves the app behind it reachable
    * (the undo toasts), like the contextual Help and the assistant.
+   * `page`: a large fixed card for a whole page shown over the app (the task in a dialog,
+   * design-system-consolidation D8): no title bar and no body padding, the content brings
+   * its own header and Close; `title` names it for assistive technology.
    */
-  placement?: 'center' | 'sheet' | 'palette' | 'bottom' | 'side'
+  placement?: 'center' | 'sheet' | 'palette' | 'bottom' | 'side' | 'page'
   /**
    * What Escape does, when it is not closing: a dialog with a second view (the template
    * library's detail) steps back first. The close button and a tap outside still close.
@@ -80,6 +83,7 @@ const CARD = {
   sheet: 'dialog-sheet mt-auto h-fit max-h-[66dvh] w-full overflow-y-auto overscroll-contain rounded-t-card border-t border-default bg-surface shadow-3 outline-none sm:surface-overlay sm:my-auto sm:max-h-none sm:overflow-visible sm:border-t-0',
   bottom: 'dialog-sheet mt-auto h-fit max-h-[80dvh] w-full overflow-y-auto overscroll-contain rounded-t-card border-t border-default bg-surface shadow-3 outline-none sm:max-w-2xl',
   side: 'flex h-full w-full flex-col bg-surface pe-safe max-sm:ps-safe shadow-3 outline-none sm:border-s sm:border-default',
+  page: 'flex h-full max-h-[56rem] w-full max-w-4xl flex-col overflow-hidden surface-overlay outline-none',
 }
 
 /**
@@ -96,6 +100,7 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
   const opener = useRef(trigger ?? null)
   const titleId = useId()
   const side = placement === 'side'
+  const page = placement === 'page'
   useOverlay({ panel, onClose: onEscape ?? onClose, trigger: opener, blocking: !side })
   // A bottom sheet is dragged away by the rule of the tap outside (sheet-drag-dismiss).
   const wide = useWide()
@@ -109,11 +114,12 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
     return () => { if (motion === 'dialog') playExit(el, { closing: '.dialog-card', className: 'overlay-scrim-exit' }) }
   }, [motion, side])
   const tree = (
-    <div ref={root} className={`fixed z-overlay flex bg-scrim ${side ? 'inset-x-0 top-0 justify-end' : `inset-0 justify-center overflow-y-auto overscroll-contain px-safe sm:ps-[max(1rem,var(--safe-start))] sm:pe-[max(1rem,var(--safe-end))] sm:pt-4 ${placement === 'bottom' ? '' : 'sm:pb-[max(1rem,var(--safe-bottom))]'}`}`} style={side || placement === 'palette' ? { bottom: 'var(--vv-bottom, 0px)' } : undefined} data-overlay-root {...isolate}
+    <div ref={root} className={`fixed z-overlay flex bg-scrim ${page ? 'inset-0 items-center justify-center p-8' : side ? 'inset-x-0 top-0 justify-end' : `inset-0 justify-center overflow-y-auto overscroll-contain px-safe sm:ps-[max(1rem,var(--safe-start))] sm:pe-[max(1rem,var(--safe-end))] sm:pt-4 ${placement === 'bottom' ? '' : 'sm:pb-[max(1rem,var(--safe-bottom))]'}`}`} style={side || placement === 'palette' ? { bottom: 'var(--vv-bottom, 0px)' } : undefined} data-overlay-root {...isolate}
       onClick={(e) => { if (dismissable && e.target === e.currentTarget) onClose() }}
       onKeyDown={(e) => { if (panel.current) trapTab(e, panel.current); e.stopPropagation() }}>
-      <div ref={panel} role={role} aria-modal="true" aria-labelledby={label ? undefined : titleId} aria-label={label} tabIndex={-1} data-overlay="dialog" data-testid={testId} {...data}
-        data-placement={placement === 'center' ? undefined : placement} className={`${CARD[placement]} ${side ? '' : motion === 'fade' ? 'overlay-fade-in' : 'dialog-card'} ${placement === 'palette' || placement === 'bottom' ? '' : WIDTH[size]}`}>
+      <div ref={panel} role={role} aria-modal="true" aria-labelledby={label || page ? undefined : titleId} aria-label={label ?? (page && typeof title === 'string' ? title : undefined)} tabIndex={-1} data-overlay="dialog" data-testid={testId} {...data}
+        data-placement={placement === 'center' ? undefined : placement} className={`${CARD[placement]} ${side ? '' : motion === 'fade' ? 'overlay-fade-in' : 'dialog-card'} ${placement === 'palette' || placement === 'bottom' || page ? '' : WIDTH[size]}`}>
+        {page ? children : <>
         <div className={`${side ? HEADER_SIDE : placement === 'sheet' || placement === 'bottom' ? HEADER_SHEET : placement === 'palette' ? HEADER_PALETTE : HEADER} ${draggable ? 'touch-none' : ''}`} data-sheet-grip={draggable ? '' : undefined}>
           {draggable && <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint sm:hidden" />}
           <h2 id={titleId} className={`min-w-0 flex-1 py-2 text-body font-semibold ${placement === 'palette' ? 'sm:sr-only' : side ? 'truncate' : ''}`}>{title}</h2>
@@ -122,6 +128,7 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
         </div>
         <div className={`${side ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3' : placement === 'palette' ? 'pb-[var(--safe-bottom)] max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col' : 'p-4 pb-[max(1rem,var(--safe-bottom))]'} ${className}`} data-overlay-body>{children}</div>
         {footer && <div className="border-t border-default px-3 pb-[max(0.75rem,var(--safe-bottom))] pt-2">{footer}</div>}
+        </>}
       </div>
     </div>
   )

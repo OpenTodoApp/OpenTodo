@@ -7,7 +7,7 @@
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { click, render, minWidthPx, waitFor } from '../test-utils'
-import { MenuItem } from '../Menu'
+import { MenuItem } from '../MenuItem'
 import { Dialog } from './Dialog'
 import { Menu } from './Menu'
 

@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes, type ReactNode, type RefObject, isValidElement, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
-import { MenuCloseContext, MenuSeparator, MenuTailContext, useRovingMenu } from '../Menu'
+import { MenuCloseContext, MenuSeparator, MenuTailContext, useRovingMenu } from '../MenuItem'
 import { Tooltip } from '../Tooltip'
 import { Popover } from './Popover'
 
@@ -11,10 +11,11 @@ import { Popover } from './Popover'
  *
  * kind="menu" (OpenSpec change ui-primitives D5) is for action menus built from
  * MenuItem: menu roles, focus on the first item, arrow keys, Home/End and
- * type-ahead, and an item closes the menu. kind="dialog" (default) stays for
- * panels with form controls (label colours, the project "Move to" select).
+ * type-ahead, and an item closes the menu. kind="dialog" is for panels with form
+ * controls (label colours, the project "Move to" select). The kind has no default
+ * (design-system-consolidation D8): a forgotten one used to drop menu semantics.
  */
-export function Menu({ label, title, trigger, triggerClassName = '', triggerProps, tip, tipSide, tipShortcut, align = 'end', width, className = 'p-1', open: openProp, onOpenChange, kind = 'dialog', namedByContent = false, anchor, anchored = false, headless = false, onBack, children }: {
+export function Menu({ label, title, trigger, triggerClassName = '', triggerProps, tip, tipSide, tipShortcut, align = 'end', width, className = 'p-1', open: openProp, onOpenChange, kind, namedByContent = false, anchor, anchored = false, headless = false, onBack, children }: {
   /** Accessible name of the trigger. */
   label: string
   /** The trigger shows its whole name as text (with a badge, say): it is named by that text, not by `label`. */
@@ -35,7 +36,7 @@ export function Menu({ label, title, trigger, triggerClassName = '', triggerProp
   className?: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  kind?: 'menu' | 'dialog'
+  kind: 'menu' | 'dialog'
   /** Places the panel at this element instead of the trigger (a row's More button for a menu whose trigger is hidden). */
   anchor?: RefObject<HTMLElement | null>
   /** Stay next to the trigger on a phone, instead of becoming a sheet. */

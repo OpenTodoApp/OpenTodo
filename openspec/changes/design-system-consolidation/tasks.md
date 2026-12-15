@@ -24,8 +24,8 @@
 - [x] 4.2 `Input`/`Select`/`Textarea` replace the raw `ui-input` fields in app (113); lint forbids `ui-input` outside `web/src/ui`. Verify: lint + `npm test`.
 - [x] 4.3 `Notice` gains `className` and `flush`; hand-made warning boxes (≈10) use it; hand-made red error lines (19) use `ErrorText`; plain-text empty views (FeedView, WorkspaceActivity, SavedViewView) use `EmptyState`. Verify: `npm test`, affected story baselines reviewed.
 - [x] 4.4 `Button variant="link"`; hand-styled text links (25), `EmptyState` and `LearnMore` use it; lint flags a raw `button` styled as a link outside `web/src/ui`. Verify: `Button.test.tsx` covers the variant; lint passes.
-- [ ] 4.5 Rename `ui/Menu.tsx` → `ui/MenuItem.tsx`; overlay `Menu` `kind` is required; static object menus move to `ActionMenu`. Verify: `npm test -- src/ui src/app/menus`, `tsc` clean.
-- [ ] 4.6 `Dialog size="page"`; `TaskDialog` renders `Dialog` and drops its own portal, backdrop, exit and focus code. Verify: `taskPageDialog` story and dialog tests (Escape closes, focus returns).
+- [x] 4.5 Rename `ui/Menu.tsx` → `ui/MenuItem.tsx`; overlay `Menu` `kind` is required (composed menus stay on `Menu`, design D8). Verify: `npm test -- src/ui src/app/menus`, `tsc` clean.
+- [x] 4.6 `Dialog placement="page"`; `TaskDialog` renders `Dialog` and drops its own portal, backdrop, exit and focus code. Verify: `taskPageDialog` story and dialog tests (Escape closes, focus returns).
 
 ## 5. One prop vocabulary
 

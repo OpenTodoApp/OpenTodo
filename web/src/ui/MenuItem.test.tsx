@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest'
 import { Menu } from './overlay/Menu'
-import { nextIndex } from './Menu'
-import * as stories from './Menu.stories'
+import { nextIndex } from './MenuItem'
+import * as stories from './MenuItem.stories'
 import { storiesOf } from './storyTest'
 import { click, key, render, waitFor } from './test-utils'
 
@@ -93,7 +93,7 @@ describe('nextIndex', () => {
 
 describe('Menu kind="dialog" (default)', () => {
   it('keeps the dialog semantics for panels with form controls', async () => {
-    const r = await render(<Menu label="Label actions" trigger="…"><select aria-label="Merge into"><option>x</option></select></Menu>)
+    const r = await render(<Menu kind="dialog" label="Label actions" trigger="…"><select aria-label="Merge into"><option>x</option></select></Menu>)
     expect(r.container.querySelector('button')!.getAttribute('aria-haspopup')).toBe('dialog')
     await r.unmount()
     void vi

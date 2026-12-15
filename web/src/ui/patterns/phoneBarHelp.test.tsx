@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { closeHelp, useHelpRequest, type HelpRequest } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
-import { MenuItem } from '../Menu'
+import { MenuItem } from '../MenuItem'
 import { click, key, render, waitFor } from '../test-utils'
 import { PageActions } from './PageHeader'
 
@@ -61,7 +61,7 @@ describe('Help in the phone bar', () => {
     const other = await render(<PageActions menu={<button type="button">Revoke</button>} help="settings" helpInMenu />)
     expect(helpButton()).not.toBeNull()
     await other.unmount()
-    const panel = await render(<PageActions menu={<Menu label="Colours" trigger="…"><p>Panel</p></Menu>} help="settings" helpInMenu />)
+    const panel = await render(<PageActions menu={<Menu kind="dialog" label="Colours" trigger="…"><p>Panel</p></Menu>} help="settings" helpInMenu />)
     expect(helpButton()).not.toBeNull()
     await panel.unmount()
   })

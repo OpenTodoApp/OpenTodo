@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { storiesOf } from '../storyTest'
 import * as overlay from './Overlay.stories'
-import * as menu from '../Menu.stories'
+import * as menu from '../MenuItem.stories'
 
 const { DialogOpen, DialogWithFooter, DialogDangerFooter, DialogSheet, DialogBottom, DialogSide, PopoverOpen, OverlaysSideBySide, MenuOpen } = storiesOf(overlay)
 const { Open: ViewMenu, OpenedFromTheTrigger } = storiesOf(menu)

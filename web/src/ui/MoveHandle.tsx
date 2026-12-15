@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 import { t } from '../lib/i18n'
 import { Icon } from './Icon'
-import { MenuItem } from './Menu'
+import { MenuItem } from './MenuItem'
 import { Menu } from './overlay/Menu'
 
 /**

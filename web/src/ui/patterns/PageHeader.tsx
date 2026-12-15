@@ -17,7 +17,7 @@
 import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { openHelp } from '../../lib/helpRequest'
 import { Menu } from '../overlay/Menu'
-import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
+import { MenuItem, MenuTailContext, type MenuTail } from '../MenuItem'
 import { IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
 import { TruncatedText } from '../TruncatedText'
