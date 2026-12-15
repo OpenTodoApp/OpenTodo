@@ -1,0 +1,1 @@
+- **Each reminder of a habit names its own time.** A habit with reminders at 14:00, 17:00 and 21:00 said "Today 14:00" in all three notifications; the second and third now say 17:00 and 21:00, in the browser and in the phone apps.
