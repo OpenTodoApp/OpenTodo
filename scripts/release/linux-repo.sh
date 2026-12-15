@@ -104,7 +104,9 @@ if [ "${LINUX_REPO_RPM:-}" != skip ]; then
   # In Fedora: sign every package, then write and sign each architecture's repodata. The
   # passphrase goes in a file of the temporary GnuPG home, never on a command line.
   printf '%s' "$SIGNING_PASSPHRASE" > "$GNUPGHOME/passphrase"
-  docker run --rm -e FPR="$fpr" -v "$GNUPGHOME:/gnupg" -v "$site/rpm:/rpm" "$FEDORA" sh -euc '
+  # The container runs as root: what it writes goes back to the caller, or the temporary folders
+  # could not be removed afterwards.
+  docker run --rm -e FPR="$fpr" -e OWNER="$(id -u):$(id -g)" -v "$GNUPGHOME:/gnupg" -v "$site/rpm:/rpm" "$FEDORA" sh -euc '
     dnf install -y -q createrepo_c rpm-sign gnupg2 >/dev/null
     export GNUPGHOME=/gnupg
     pass="--batch --pinentry-mode loopback --passphrase-file /gnupg/passphrase"
@@ -115,6 +117,7 @@ if [ "${LINUX_REPO_RPM:-}" != skip ]; then
       createrepo_c --quiet "$d"
       gpg $pass --yes -u "$FPR" --armor --detach-sign "$d/repodata/repomd.xml"
     done
+    chown -R "$OWNER" /rpm /gnupg
   '
 fi
 echo "signed with $fpr"

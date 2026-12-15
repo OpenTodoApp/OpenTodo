@@ -33,6 +33,9 @@ Install `ot` on the machine you type on with your package manager. The package i
 
 Homebrew, the Linux packages and the AUR package also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
 
+Both repositories are signed with the same key, whose fingerprint is `7DE3 6EE2 D829 C661 4390 EB9F 2E3D 0FAD 3372 4E87`.
+To check the key you downloaded: `curl -fsSL https://opentodoapp.github.io/packages/opentodo.asc | gpg --show-keys`.
+
 **APT (Debian, Ubuntu).** Add the repository's signing key and the repository once:
 
 ```bash
