@@ -104,10 +104,13 @@ extension PageHeader where Leading == EmptyView, Trailing == EmptyView {
 /// handle, and the content above the keyboard. Dragged down from the handle or the header it
 /// follows the finger and closes past 80 pt or on a flick, else springs back; under Reduce Motion
 /// it does not follow and closes on the same release. A sheet that is not `dismissible` has no
-/// handle and does not move. `onDismiss` is the same close as a tap on the scrim.
+/// handle and does not move. `onDismiss` is the same close as a tap on the scrim. With
+/// `dialogWidth` (an iPad, native-tablet-ios D5) it is a centred dialog that wide instead, rounded
+/// on all corners, near the top of the window: no handle and no drag.
 struct Sheet<Header: View, Content: View>: View {
     let onDismiss: () -> Void
     var dismissible = true
+    var dialogWidth: Double? = nil
     @ViewBuilder var header: () -> Header
     @ViewBuilder var content: () -> Content
     @Environment(\.kit) private var kit
@@ -116,6 +119,32 @@ struct Sheet<Header: View, Content: View>: View {
     @State private var lastMove = Date()
 
     var body: some View {
+        if let dialogWidth { dialog(dialogWidth) } else { sheet }
+    }
+
+    /// The dialog's top, as a share of the window's height: its body is in the top third.
+    static var dialogTop: Double { 0.15 }
+
+    private func dialog(_ width: Double) -> some View {
+        GeometryReader { g in
+            ZStack(alignment: .top) {
+                kit.color("scrim").ignoresSafeArea()
+                    .onTapGesture { if dismissible { onDismiss() } }
+                    .accessibilityAddTraits(.isButton)
+                VStack(spacing: 0) {
+                    header().padding(.horizontal, 16)
+                    content()
+                }
+                .padding(.top, 8)
+                .frame(maxWidth: width)
+                .background(RoundedRectangle(cornerRadius: Tokens.Radius.popover).fill(kit.color("surface")))
+                .padding(.horizontal, 16)
+                .padding(.top, g.size.height * Self.dialogTop)
+            }
+        }
+    }
+
+    private var sheet: some View {
         ZStack(alignment: .bottom) {
             kit.color("scrim").ignoresSafeArea()
                 .onTapGesture { if dismissible { onDismiss() } }
