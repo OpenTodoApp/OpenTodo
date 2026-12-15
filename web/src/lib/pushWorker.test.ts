@@ -536,9 +536,9 @@ describe('service worker texts in the stored language (app-localization D9)', ()
   })
 
   it('a language with an empty entry shows English (more-languages D4)', () => {
-    const self = worker(source.replace('const OWN_TEXT = {', 'const OWN_TEXT = {\n    sv: {},'))
+    const self = worker(source.replace('const OWN_TEXT = {', 'const OWN_TEXT = {\n    fi: {},'))
     const of = self.__opentodoTextOf as (prefs: { language: string }) => Texts
-    expect(of({ language: 'sv' })).toEqual(KEYS)
+    expect(of({ language: 'fi' })).toEqual(KEYS)
   })
 
   it('a pushed reminder is German when the synced language is German', async () => {

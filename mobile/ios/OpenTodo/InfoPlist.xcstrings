@@ -58,6 +58,12 @@
             "state": "translated",
             "value": "添加任务"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till uppgift"
+          }
         }
       }
     },
@@ -118,6 +124,12 @@
             "state": "translated",
             "value": "更换服务器"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt server"
+          }
         }
       }
     },
@@ -170,6 +182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo 会将你的紧急提醒以闹钟方式响铃。"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo ringer dina brådskande påminnelser som larm."
           }
         }
       }
@@ -224,6 +242,12 @@
             "state": "translated",
             "value": "OpenTodo gebruikt Face ID om je versleutelde taken op deze iPhone te ontgrendelen."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo använder Face ID för att låsa upp dina krypterade uppgifter på den här iPhonen."
+          }
         }
       }
     },
@@ -277,6 +301,12 @@
             "state": "translated",
             "value": "仅当你为任务选择“使用我的位置”时，OpenTodo 才会使用你的位置。"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo använder din plats bara när du väljer Använd min plats för en uppgift."
+          }
         }
       }
     },
@@ -329,6 +359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo bewaart de afbeeldingen die je kiest in je fotobibliotheek."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo sparar bilderna du väljer i ditt bildbibliotek."
           }
         }
       }
@@ -390,6 +426,12 @@
             "state": "translated",
             "value": "今天"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idag"
+          }
         }
       }
     },
@@ -449,6 +491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "语音笔记"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röstanteckning"
           }
         }
       }
