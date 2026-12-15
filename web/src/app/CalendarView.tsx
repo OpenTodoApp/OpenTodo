@@ -353,13 +353,15 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
       {chrome.element}
       {drag && (dragTask || dragSlot) && (
-        <div className="pointer-events-none fixed z-overlay max-w-56 truncate rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
-          {dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
-          {drag.target?.type === 'into-slot' && ` · ${slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' })}`}
-          {drag.target?.type === 'slot' && ` · ${formatTime(drag.target.start)}`}
-          {drag.target?.type === 'lane' && ` · ${t('unscheduled')}`}
-          {drag.target?.type === 'resize' && ` · ${formatMinutes(drag.target.estimate)}`}
-          {drag.target?.type === 'resize-start' && ` · ${formatTime(drag.target.start)} · ${formatMinutes(drag.target.estimate)}`}
+        <div data-calendar-drag-tooltip className="pointer-events-none fixed z-overlay flex max-w-56 items-baseline gap-1 rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
+          {drag.target?.type === 'resize' && <span className="shrink-0 whitespace-nowrap">{`${formatMinutes(drag.target.estimate)} ·`}</span>}
+          {drag.target?.type === 'resize-start' && <span className="shrink-0 whitespace-nowrap">{`${formatTime(drag.target.start)} · ${formatMinutes(drag.target.estimate)} ·`}</span>}
+          <span className="min-w-0 truncate">
+            {dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
+            {drag.target?.type === 'into-slot' && ` · ${slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' })}`}
+            {drag.target?.type === 'slot' && ` · ${formatTime(drag.target.start)}`}
+            {drag.target?.type === 'lane' && ` · ${t('unscheduled')}`}
+          </span>
         </div>
       )}
     </PageBody></CalendarLoading.Provider>

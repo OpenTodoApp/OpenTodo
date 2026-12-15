@@ -1,0 +1,1 @@
+- **Calendar resize hints keep the duration visible.** Long task titles can still shorten to fit, but they no longer hide the duration in the hint that follows the pointer.

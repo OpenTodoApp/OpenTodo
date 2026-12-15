@@ -46,11 +46,12 @@ function layout(start: number, length: number) {
   document.elementFromPoint = () => column()
 }
 
-async function drag(el: Element, fromY: number, toY: number) {
+async function drag(el: Element, fromY: number, toY: number, duringDrag?: () => void) {
   const init = { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: 50 }
   await act(async () => { el.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientY: fromY })) })
   await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: fromY + (toY > fromY ? 6 : -6) })) })
   await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: toY })) })
+  duringDrag?.()
   await act(async () => { window.dispatchEvent(new PointerEvent('pointerup', { ...init, clientY: toY })) })
 }
 
@@ -58,6 +59,24 @@ function Toast() {
   const toast = useBulkToast()
   return <p data-test-toast>{toast?.label ?? ''}</p>
 }
+
+it('keeps the resize duration outside the truncated title in the pointer tooltip', async () => {
+  const title = 'Prepare the quarterly financial report for the entire project team'
+  const id = await createTask({ title, due: { date: DAY, time: '10:00' }, estimate_minutes: 60 })
+  const r = await render(<CalendarView mode="day" />)
+  await waitFor(() => r.container.querySelector(`[data-block="${id}"]`) !== null)
+  layout(10 * 60, 60)
+  const block = r.container.querySelector(`[data-block="${id}"]`)!
+  const handle = block.querySelector('[data-resize-handle]')!
+  expect(handle).toBeTruthy()
+  await drag(handle, y(11 * 60) - 1, y(11 * 60 + 30), () => {
+    const tooltip = r.container.querySelector('[data-calendar-drag-tooltip]')
+    expect(tooltip?.querySelector('.shrink-0')?.textContent).toBe('1h 30m ·')
+    expect(tooltip?.querySelector('.truncate')?.textContent).toBe(title)
+    expect(tooltip?.classList.contains('truncate')).toBe(false)
+  })
+  await r.unmount()
+})
 
 describe('the upper edge of a block', () => {
   it('dragging the upper edge up 30 minutes starts earlier and keeps the end, as one change with Undo', async () => {
