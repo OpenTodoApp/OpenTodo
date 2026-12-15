@@ -269,6 +269,24 @@ func servedDue(t Task) *Due {
 	return &Due{Date: date, Time: &clock, TZ: &utc}
 }
 
+// DeadlineServed reports whether a task's deadline is served as its DUE: it
+// is unless DUE would come before DTSTART, the due date (issue #2984), as it
+// does for a deadline on an earlier day, or on the same day as a due time.
+func DeadlineServed(due *Due, deadline string) bool {
+	if deadline == "" {
+		return false
+	}
+	if due == nil {
+		return true
+	}
+	return deadline > due.Date || (deadline == due.Date && due.Time == nil)
+}
+
+// DropStart is a stored remainder without its top-level DTSTART.
+func DropStart(extra string) string {
+	return strings.Join(dropTopLevel(extraLines(extra), "DTSTART"), "\r\n")
+}
+
 // Encode renders a task as a complete VCALENDAR object.
 func Encode(t Task) []byte {
 	cal := &Component{Name: "VCALENDAR", Props: []Prop{
@@ -300,7 +318,15 @@ func Encode(t Task) []byte {
 		add("DESCRIPTION", EscapeText(t.Description))
 	}
 	extra := extraLines(t.Extra)
-	if t.Deadline != "" {
+	switch {
+	case t.Deadline != "" && !DeadlineServed(t.Due, t.Deadline):
+		// A deadline before the due date would make DUE earlier than DTSTART,
+		// which clients reject with the whole collection (issue #2984): the
+		// task is served with DTSTART equal to DUE, the due date, so a client
+		// sending the pair back writes the due date only and keeps the deadline.
+		todo.Props = append(todo.Props, dueProp("DUE", due), dueProp("DTSTART", due))
+		extra = dropTopLevel(extra, "DTSTART")
+	case t.Deadline != "":
 		// With a deadline, DUE is the deadline (a date) and DTSTART the planned
 		// day (OpenSpec change deadlines, design D6).
 		todo.Props = append(todo.Props, Prop{Name: "DUE", Params: []Param{{Name: "VALUE", Values: []string{"DATE"}}}, Value: dateValue(t.Deadline)})
@@ -308,7 +334,7 @@ func Encode(t Task) []byte {
 			todo.Props = append(todo.Props, dueProp("DTSTART", due))
 			extra = dropTopLevel(extra, "DTSTART")
 		}
-	} else if due != nil {
+	case due != nil:
 		todo.Props = append(todo.Props, dueProp("DUE", due))
 		switch {
 		case due.Time != nil:

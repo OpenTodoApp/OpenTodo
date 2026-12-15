@@ -326,6 +326,11 @@ func (d *davRequest) fields(v *davView, in *caldav.Inbound, current opsync.Entit
 		f["sector"] = mustJSON(*in.Sector)
 	}
 	extra := in.Extra
+	if dl := idOf(current["deadline"]); in.Shape == caldav.ShapeStartDueEqual && dl != "" && !caldav.DeadlineServed(in.Due, dl) {
+		// The DTSTART served beside the due date when the deadline is not
+		// (issue #2984) is this server's, not client data.
+		extra = caldav.DropStart(extra)
+	}
 	alarms, err := d.alarmWrites(v, in, current, id, f, ts)
 	if err != nil {
 		return davFields{}, err
