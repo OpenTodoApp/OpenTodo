@@ -7,3 +7,6 @@
 "What's on today in ${applicationName}" = "Wat staat er vandaag in ${applicationName}";
 "New note in ${applicationName}" = "Nieuwe notitie in ${applicationName}";
 "Record a voice note in ${applicationName}" = "Spraaknotitie opnemen in ${applicationName}";
+"Complete a task in ${applicationName}" = "Rond een taak af in ${applicationName}";
+"Reschedule a task in ${applicationName}" = "Verplaats een taak in ${applicationName}";
+"Find tasks in ${applicationName}" = "Zoek taken in ${applicationName}";

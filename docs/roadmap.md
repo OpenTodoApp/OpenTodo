@@ -349,7 +349,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 
 | Change | What | Status |
 | --- | --- | --- |
-| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (22 of 37) |
+| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (24 of 37) |
 | `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | In progress (18 of 20) |
 | `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Shipped in 1.17 |
 | `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | Shipped in 1.17 |
@@ -363,10 +363,10 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-today-ios` | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | In progress (7 of 8) |
 | `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | In progress (5 of 6) |
 | `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | In progress (5 of 6) |
-| `native-tablet-ios` | The same native set on iPad | Planned |
+| `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
 | `watch-companion-ios` | An Apple Watch app with complications | Planned |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-default` | Native screens on by default | Planned |
-| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | Planned |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 <!-- roadmap:end -->

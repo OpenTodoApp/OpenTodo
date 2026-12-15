@@ -50,6 +50,10 @@ final class ListSurface: ObservableObject {
     var pageWanted: () -> Void = {}
     /// A section's add: the frame opens quick add over this list for the section; nil hides the `+`.
     var addWanted: ((String) -> Void)?
+    /// The task the tablet's detail pane shows, marked in the list (native-tablet-ios D3).
+    @Published var openRoute: String?
+    /// Whether a task opened now takes the place of the one in the pane (`navigate` `replace`).
+    var replacing: () -> Bool = { false }
 
     let overlay: ListOverlay
     private var channel: SurfaceChannel?
@@ -206,8 +210,10 @@ final class ListSurface: ObservableObject {
     /// Opens a route in the web app (a row, a tile, a card): the frame pushes its page; this list's own route shows its page.
     func open(_ route: String) {
         if route == self.route { return pageWanted() }
+        // The task already in the pane stays as it is.
+        if route == openRoute { return }
         leaving()
-        guard let args = try? ContractRaw(encoding: ShellNavigate(route: route)) else { return }
+        guard let args = try? ContractRaw(encoding: ShellNavigate(route: route, replace: replacing() ? true : nil)) else { return }
         channel?.intent(Self.navigate, args: args) { _ in }
     }
 

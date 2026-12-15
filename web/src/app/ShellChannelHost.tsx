@@ -7,11 +7,11 @@
 // `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
 // by ShellChannelGate, only in a shell that opens the channel.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
+import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
-import { useEncryption } from '../lib/e2ee'
+import { encryptionSnapshot, useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
 import type { Task } from '../lib/types'
 import type { ProjectViewMode } from '../lib/sections'
@@ -22,11 +22,12 @@ import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
 import type { QuickAddFeed } from './surfaces/QuickAddHost'
+import { findTasks } from './surfaces/findQuery'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
-import { useUserPrefsRow } from '../lib/localData'
+import { useProjects, useUserPrefsRow } from '../lib/localData'
 import { shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
@@ -163,6 +164,9 @@ export default function ShellChannelHost() {
   const live = useLiveTasks()
   const liveRef = useRef(live)
   liveRef.current = live
+  const projects = useProjects()
+  const projectsRef = useRef(projects)
+  projectsRef.current = projects
 
   useEffect(() => {
     const ch = openShellChannel(shell())
@@ -209,6 +213,12 @@ export default function ShellChannelHost() {
       if (quickAdd.engine) answer()
       else { quickAdd.waiting.push(answer); setQuickAddWanted(true) }
       return () => { live = false }
+    })
+    // Siri's task intents (app-intents-engine D1): the open tasks a query names, from the local rows, at once.
+    ch.view('find', (emit, args) => {
+      const enc = encryptionSnapshot()
+      emit(findTasks((args ?? {}) as ShellFindQuery, liveRef.current ?? NO_TASKS, projectsRef.current, enc.enabled && !enc.unlocked) as unknown as Record<string, unknown>)
+      return () => {}
     })
     ch.intent('quick-add', async (args) => {
       if (!quickAdd.engine) {
