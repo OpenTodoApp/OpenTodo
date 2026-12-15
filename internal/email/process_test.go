@@ -75,8 +75,9 @@ func TestProcessCreatesTaskOnce(t *testing.T) {
 	if v, ok := tk["project_id"]; ok && string(v) != "null" {
 		t.Fatalf("project_id = %s", v)
 	}
-	// The ops carry device "server"; project_id null is explicit (entity-id-ownership).
-	if n := h.count(`SELECT COUNT(*) FROM ops WHERE user_id = 'alice' AND device = ? AND entity_id = ?`, Device, TaskID("alice", "<once@example.org>")); n != 7 {
+	// The ops carry device "server"; project_id null is explicit (entity-id-ownership),
+	// created_by is stamped (task-created-by).
+	if n := h.count(`SELECT COUNT(*) FROM ops WHERE user_id = 'alice' AND device = ? AND entity_id = ?`, Device, TaskID("alice", "<once@example.org>")); n != 8 {
 		t.Fatalf("server ops = %d", n)
 	}
 	if len(h.tasks("bob")) != 0 {

@@ -179,6 +179,13 @@ export interface Task extends TaskFields {
    */
   completed_by?: string | null
   /**
+   * Account id of whoever created the task, or null when unknown (OpenSpec change
+   * `task-created-by`): written in the creating batch, never changed after; an
+   * occurrence record or a split piece carries its series' value. Optional on rows
+   * stored before the field; read it with `?? null`.
+   */
+  created_by?: string | null
+  /**
    * Custom field values keyed by definition id (OpenSpec `custom-fields`, design D2).
    * Each entry is its own op `fields.<id>` on the wire, so entries converge one by one;
    * `applyOps` folds them in here and `mutateMany` unfolds a partial `fields` patch.

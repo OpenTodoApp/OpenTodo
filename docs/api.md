@@ -754,6 +754,7 @@ The owner of a project, or an admin of a shared one, can keep it and its sub-pro
 | `completed_at`, `deleted_at` | unix ms or null | |
 | `completed_by` | string or null | account id of whoever completed the task; null when open or unknown (completions made before this field, imports, public links). A write that sets `completed_at` without it records you; one that clears `completed_at` clears it |
 | `created_at` | unix ms | set by the server on create if missing |
+| `created_by` | string or null | account id of whoever created the task, written when it is created: you, for a task created through the API; null when unknown (tasks created before this field, imports, the Obsidian vault). An occurrence record and a split series carry the series' value. It never changes: a create may send only null or your own id and a PATCH only the stored value (both ignored); anything else is `400 invalid_input` |
 
 ### One project's items
 

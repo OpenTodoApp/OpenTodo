@@ -5472,6 +5472,13 @@
           ],
           "description": "account id of whoever completed the task, when known"
         },
+        "created_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "account id of whoever created the task, when known"
+        },
         "deleted_at": {
           "type": [
             "number",
