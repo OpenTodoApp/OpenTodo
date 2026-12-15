@@ -68,7 +68,7 @@ export function UnlockView(p: UnlockViewProps) {
         </div>
         {p.lost
           ? <LostKeysConfirm busy={p.busy} onConfirm={p.onConfirmLost} onCancel={() => p.onLost(false)} />
-          : <Button variant="link" className="text-meta text-muted" onClick={() => p.onLost(true)}>{t('I lost both my passphrase and my recovery key')}</Button>}
+          : <Button variant="link" className="text-center text-meta text-muted" onClick={() => p.onLost(true)}>{t('I lost both my passphrase and my recovery key')}</Button>}
       </div>
     </div>
   )
