@@ -367,6 +367,6 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `watch-companion-ios` | An Apple Watch app with complications | Planned |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-default` | Native screens on by default | Planned |
-| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (2 of 5) |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 <!-- roadmap:end -->

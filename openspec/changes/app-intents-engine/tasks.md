@@ -6,8 +6,8 @@ iOS tasks run `make ios` on the CI's macOS runner. The device rows run on the ow
 
 ## 2. iOS
 
-- [ ] 2.1 `TaskEntity` and the three intents (D1, D2), with Siri phrases in the six languages. Verified by XCTests with a fake run (found, ambiguous, gone, locked, timeout).
-- [ ] 2.2 `make ios` and the full CI pass. Verified by their exit codes.
+- [x] 2.1 `TaskEntity` and the three intents (D1, D2), with Siri phrases in the six languages. Verified by XCTests with a fake run (found, ambiguous, gone, locked, timeout).
+- [x] 2.2 `make ios` and the full CI pass. Verified by their exit codes.
 
 ## 3. Check and document
 
