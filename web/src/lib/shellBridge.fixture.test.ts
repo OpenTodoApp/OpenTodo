@@ -32,12 +32,13 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
+import { findTasks } from '../app/surfaces/findQuery'
 import { buildProjectTree } from './projects'
 import type { Label, Project, View } from './types'
 import { resolveDateTime } from './dates'
@@ -779,6 +780,29 @@ function sidebarFixtures(): Record<string, unknown> {
   }
 }
 
+/**
+ * The `find` query (app-intents-engine D1) from the real function: Siri's "Find tasks" and the
+ * task entities read these. Two tasks found by their words, and a locked account.
+ */
+function findFixtures(): Record<string, unknown> {
+  const project = (id: string, name: string): Project =>
+    ({ id, name, color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null }) as Project
+  const task = (id: string, title: string, project_id: string | null, date?: string): Task =>
+    ({ id, title, project_id, parent_id: null, due: date ? { date } : null, labels: [], completed_at: null, deleted_at: null }) as unknown as Task
+  const tasks = [task('t-plumber', 'Call the plumber', 'home', '2026-12-16'), task('t-anna', 'Call Anna', 'work', '2026-12-15'), task('t-milk', 'Buy milk', null)]
+  const projects = [project('home', 'Zuhause'), project('work', 'Work')]
+  const entry = (description: string, query: ShellFindQuery, locked: boolean) => ({
+    description: `The find query (app-intents-engine D1): ${description}`,
+    view: 'find',
+    args: JSON.stringify(query),
+    data: JSON.stringify(findTasks(query, tasks, projects, locked)),
+  })
+  return {
+    'find-found.json': entry('the open tasks whose title holds "call", by due day.', { text: 'call' }, false),
+    'find-locked.json': entry('a locked encrypted account: nothing read.', { text: 'call' }, true),
+  }
+}
+
 /** The `quick-add` view (native-quick-add D1): a line's preview as the native sheet draws it. */
 function quickAddFixtures(): Record<string, unknown> {
   const projects = [{ id: 'home', name: 'Home', color: '#2563eb' }, { id: 'work', name: 'Work' }]
@@ -930,7 +954,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -975,6 +999,10 @@ describe('Android bridge fixtures', () => {
     for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
     for (const [name, f] of Object.entries({ ...todayFixtures(), ...listFixtures() }) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
     for (const [name, f] of Object.entries(sidebarFixtures()) as [string, { data: string }][]) expect(validate('ShellSidebarView', JSON.parse(f.data)), name).toBeNull()
+    for (const [name, f] of Object.entries(findFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellFound', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellFindQuery', JSON.parse(f.args)), name).toBeNull()
+    }
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellQuickAddLine', JSON.parse(f.line)), name).toBeNull()

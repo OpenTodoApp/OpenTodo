@@ -74,7 +74,9 @@ The app appears in the share sheet of other apps. A link, some text or files ope
 
 Ask Siri **"What's on today in OpenTodo"**: it answers with today's count, the overdue count and up to five tasks with their times, from the list the app last published, without opening the app or asking the server. While your phone is locked, or for an encrypted account that was locked at the time, it gives the counts only. A list from an earlier day comes with its date. **"Open Today in OpenTodo"** and **"Open quick add in OpenTodo"** open the app there. **"New note in OpenTodo"** opens a new note, and **"Record a voice note in OpenTodo"** opens the recording sheet.
 
-All five are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). Siri knows the phrases in each of the app's languages that it speaks itself.
+Siri also acts on the tasks you have. **"Complete a task in OpenTodo"** and **"Reschedule a task in OpenTodo"** ask which task, offering today's tasks and matching what you say, and Reschedule asks for the day. **"Find tasks in OpenTodo"** reads out up to five open tasks by their words, project or due day. The app answers these itself from what is on your phone, also offline, so the change syncs as any other. An encrypted account has to be unlocked first; if the app takes too long to answer, Siri says so and nothing changes.
+
+All eight are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). Siri knows the phrases in each of the app's languages that it speaks itself.
 
 ## Widgets
 

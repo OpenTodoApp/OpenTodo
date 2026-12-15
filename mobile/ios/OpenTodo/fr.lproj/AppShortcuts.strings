@@ -7,3 +7,6 @@
 "What's on today in ${applicationName}" = "Qu’est-ce qui est prévu aujourd’hui dans ${applicationName}";
 "New note in ${applicationName}" = "Nouvelle note dans ${applicationName}";
 "Record a voice note in ${applicationName}" = "Enregistrer une note vocale dans ${applicationName}";
+"Complete a task in ${applicationName}" = "Termine une tâche dans ${applicationName}";
+"Reschedule a task in ${applicationName}" = "Reporte une tâche dans ${applicationName}";
+"Find tasks in ${applicationName}" = "Cherche des tâches dans ${applicationName}";

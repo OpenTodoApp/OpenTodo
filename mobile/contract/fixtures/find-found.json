@@ -1,0 +1,6 @@
+{
+  "description": "The find query (app-intents-engine D1): the open tasks whose title holds \"call\", by due day.",
+  "view": "find",
+  "args": "{\"text\":\"call\"}",
+  "data": "{\"tasks\":[{\"id\":\"t-anna\",\"title\":\"Call Anna\",\"project\":\"Work\",\"due\":\"2026-12-15\"},{\"id\":\"t-plumber\",\"title\":\"Call the plumber\",\"project\":\"Zuhause\",\"due\":\"2026-12-16\"}]}"
+}
