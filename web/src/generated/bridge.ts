@@ -330,6 +330,27 @@ export interface ShellSidebarView {
   locked?: boolean
 }
 
+/** The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing. */
+export interface ShellFindQuery {
+  text?: string
+  project?: string
+  due?: string
+}
+
+/** A task the `find` query found: its id, its title, its project's name and its due day. */
+export interface ShellFoundTask {
+  id: string
+  title: string
+  project?: string
+  due?: string
+}
+
+/** The `find` query's answer: at most 20 open tasks, by due day then title. `locked`: the account is locked, so nothing was read. */
+export interface ShellFound {
+  tasks: ShellFoundTask[]
+  locked?: true
+}
+
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
 export interface ShellListRef {
   route: string
@@ -774,6 +795,7 @@ export interface ChannelViews {
   "list": { args: ShellListRef; data: ShellListView }
   "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
+  "find": { args: ShellFindQuery; data: ShellFound }
 }
 
 /** The intents of the version 2 channel: their arguments and the data of an applied answer. */
@@ -846,6 +868,9 @@ export const SINCE = {
   ShellSidebarEntry: 1,
   ShellSidebarGroup: 1,
   ShellSidebarView: 1,
+  ShellFindQuery: 1,
+  ShellFoundTask: 1,
+  ShellFound: 1,
   ShellListRef: 1,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,

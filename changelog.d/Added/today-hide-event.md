@@ -1,1 +1,0 @@
-- **Hide one calendar event from Today.** Open an event in Today's agenda and choose Hide from Today, or for a repeating event Hide this one or Hide all in this series. It stays on the calendar. Undo brings it back, and Show hidden events in Today's menu brings back all of them. Remembered on this device.

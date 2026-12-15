@@ -8,6 +8,7 @@ import type { User } from '../lib/types'
 import { render, waitFor } from '../ui/test-utils'
 import { FeaturesSettings } from './FeaturesSettings'
 import { anchorTarget } from './settingsIndex'
+import { storeWorkspaces } from '../lib/workspaces'
 
 /** The feature rows on Settings → Features, in order: Planning, then Tasks and notes. */
 const FEATURE_SWITCH_IDS = ['habits', 'goals', 'objectives', 'time-sectors', 'energy-levels', 'billing', 'unlinked-mentions', 'formatting-button'] as const
@@ -40,6 +41,19 @@ describe('FeaturesSettings', () => {
     }
     const groups = [...r.container.querySelectorAll('[data-settings-card] h2')].map((h) => h.textContent)
     expect(groups).toEqual(['Planning', 'Tasks and notes'])
+    await r.unmount()
+  })
+
+  it('starts with the workspace\'s switches, so a feature that is off is found here too (#2746)', async () => {
+    await storeWorkspaces([{ id: 'w-p', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1', features: { habits: false }, members: [], groups: [] }])
+    const r = await render(<FeaturesSettings />)
+    await waitFor(() => !!r.container.querySelector('[data-feature-switch="habits"]'))
+    expect(r.container.querySelector('[data-feature-switch="habits"]')!.getAttribute('aria-checked')).toBe('false')
+    expect(r.container.querySelector('[data-feature-switch="notes"]')!.getAttribute('aria-checked')).toBe('true')
+    const groups = [...r.container.querySelectorAll('[data-settings-card] h2')].map((h) => h.textContent)
+    expect(groups).toEqual(['In this workspace', 'Planning', 'Tasks and notes'])
+    // The personal Habits row waits for the workspace's switch.
+    expect(r.container.querySelector('#habits')).toBeNull()
     await r.unmount()
   })
 

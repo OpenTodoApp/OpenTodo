@@ -1,1 +1,0 @@
-- **Webhook deliveries name who made the change.** A delivery now carries `actor`, the id and name of the person whose change it reports (`null` for a routine's change), so a receiver no longer has to read the task's activity to find out.

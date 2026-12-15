@@ -628,22 +628,39 @@ function readOnlyStops(doc: import('prosemirror-model').Node) {
 }
 
 /**
- * Clicks on links: Ctrl/Cmd-click opens one (a plain click places the caret). An
- * app link has no href to follow (app-links D3): in a read-only note a plain click
- * opens it, and a middle click, or Enter on one with focus, asks first as a click
- * does. Its address is read from the note, never from the page (linkHrefAt), and
- * whether the note is read-only from the view as it is now.
+ * Clicks on links: Ctrl/Cmd-click opens one. A plain click opens it too while the
+ * note is not being written in (GitHub issue #2956): the press on the link takes no
+ * focus and places no caret, so a note read in a task's panel opens its links as a
+ * page does; once the caret is in the note, a plain click places the caret. An app
+ * link has no href to follow (app-links D3): in a read-only note a plain click opens
+ * it, and a middle click, or Enter on one with focus, asks first as a click does. Its
+ * address is read from the note, never from the page (linkHrefAt), and whether the
+ * note is read-only from the view as it is now.
  */
 function linkClicks() {
+  // The link a plain press landed on while the note was not being written in.
+  let pressed: Element | null = null
+  const plain = (event: MouseEvent) => event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
   const appLink = (pv: EditorView, event: Event) => {
     const a = (event.target as HTMLElement).closest?.(`a[${APP_HREF}]`)
     return a ? linkHrefAt(pv, a) : ''
   }
   const open = (event: Event, href: string) => { event.preventDefault(); openAppLink(href); return true }
   return {
+    mousedown: (pv: EditorView, event: MouseEvent) => {
+      const a = (event.target as HTMLElement).closest?.('a')
+      pressed = a && pv.editable && !pv.hasFocus() && plain(event) ? a : null
+      if (!pressed) return false
+      event.preventDefault()
+      return true
+    },
     click: (pv: EditorView, event: MouseEvent) => {
       const a = (event.target as HTMLElement).closest('a')
+      const away = !!a && a === pressed && plain(event)
+      pressed = null
       if (!a) return false
+      // As a tap does: a note, task or project opens in the app (touch-note-links).
+      if (away) { event.preventDefault(); openTapped(pv, a as HTMLAnchorElement); return true }
       const app = a.hasAttribute(APP_HREF)
       const href = app ? linkHrefAt(pv, a) : a.getAttribute('href') ?? ''
       if (!href || !(event.metaKey || event.ctrlKey || (app && !pv.editable))) return false

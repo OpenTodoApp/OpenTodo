@@ -16,6 +16,12 @@ class AppLockTest {
         assertTrue(AppLock.locks(on = true, secure = true, awayAt = 1_000L, now = 1_000L + AppLock.GRACE_MS))
     }
 
+    @Test fun leftWhileLockedItLocksAgainHoweverSoonItIsBack() {
+        // A new font size or language recreates the activity, so the cover itself is gone.
+        assertTrue(AppLock.locks(on = true, secure = true, awayAt = AppLock.left(locked = true, now = 1_000L), now = 1_001L))
+        assertFalse(AppLock.locks(on = true, secure = true, awayAt = AppLock.left(locked = false, now = 1_000L), now = 1_001L))
+    }
+
     @Test fun neverWhenOffOrWithoutAScreenLock() {
         assertFalse(AppLock.locks(on = false, secure = true, awayAt = null, now = 0L))
         // Without a PIN, pattern or password nothing could answer the prompt: nobody is locked out.

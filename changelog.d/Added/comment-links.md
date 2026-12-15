@@ -1,1 +1,0 @@
-- **Link to a comment.** Adding `#comment-<id>` to a task's address opens the task with that comment in view, so a message or an agent can point at one comment (#2928).

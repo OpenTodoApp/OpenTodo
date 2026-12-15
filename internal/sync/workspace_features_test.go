@@ -1,12 +1,15 @@
 package sync
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"reflect"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // fs turns plain switches into the input's pointers.
@@ -132,5 +135,25 @@ func TestWorkspaceFeaturesMatchWeb(t *testing.T) {
 	}
 	if !reflect.DeepEqual(web, WorkspaceFeatures) {
 		t.Fatalf("web FEATURES = %v, server = %v", web, WorkspaceFeatures)
+	}
+}
+
+// The core map new accounts start with names only known features, all off, and
+// leaves Calendar on (issue #2746).
+func TestCoreFeaturesAreKnown(t *testing.T) {
+	var m map[string]*bool
+	if err := json.Unmarshal([]byte(store.CoreFeatures), &m); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkFeatures(m); err != nil {
+		t.Fatal(err)
+	}
+	for id, on := range m {
+		if *on {
+			t.Fatalf("%s is on in the core map", id)
+		}
+	}
+	if _, ok := m["calendar"]; ok || len(m) != len(WorkspaceFeatures)-1 {
+		t.Fatalf("core map = %v, want every feature but calendar off", m)
 	}
 }

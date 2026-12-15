@@ -1,1 +1,0 @@
-- **Change when a task was completed.** A completed task shows when it was completed among its facts; open it to set another day or time, with one Undo. Who completed it stays the same (#1667).

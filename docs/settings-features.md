@@ -13,6 +13,10 @@ order: 143
 
 **Settings → Features** lists the optional features. Each row says what the feature does, links to its guide with **Learn more**, and has a switch. A switch applies to all your devices, also offline, and turning a feature off hides it and keeps its data.
 
+## In this workspace
+
+First come the switches of the workspace you are in: Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations, the same as in [Workspace features](workspace-features.md). A new account starts with only Calendar on; turn on the rest here.
+
 ## Planning
 
 - [Habits](habits.md): a Habits screen, cards in Today and the last seven days of each habit.
@@ -27,4 +31,4 @@ order: 143
 - [Unlinked mentions](note-links.md#unlinked-mentions): notes that name a task, note or project without linking it.
 - [Formatting button](formatting-row.md): a button beside notes and comments on a computer that shows bold, lists and links.
 
-A feature a workspace owner turned off for the workspace, in **Settings → Workspaces → Features**, has no row there.
+A personal row waits for its workspace switch: Habits and Objectives show only while Habits and Reviews are on above.

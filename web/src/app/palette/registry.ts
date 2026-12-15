@@ -62,7 +62,7 @@ import { openNoteComposer } from '../notes/noteComposer'
 import { openVoiceNote } from '../notes/voiceNote'
 import { canRecord } from '../../lib/voice/support'
 import { noteAssistantCommands } from '../notes/noteAssistant'
-import type { FeatureId } from '../../lib/features'
+import { FEATURES, featureName, type FeatureId } from '../../lib/features'
 import { ROUTE_FEATURES } from '../screens'
 
 /** What the registry needs to know about the screen the palette was opened on. */
@@ -532,7 +532,16 @@ export function commands(ctx: PaletteContext): Command[] {
     const q = ctx.query.trim()
     out.push({ id: 'app:help-search', label: t('Search Help for “{query}”', { query: q }), icon: 'search', run: () => navigate({ view: 'help', q }) })
   }
+  out.push(...turnOnCommands(on))
   return out.filter((c) => on(COMMAND_FEATURES[c.id]))
+}
+
+/** A feature the workspace has off is still found by name (simple-core, #2746): Turn on opens its switch. */
+function turnOnCommands(on: (id: FeatureId) => boolean): Command[] {
+  return FEATURES.filter((id) => !on(id)).map((id) => ({
+    id: `feature:on:${id}`, label: t('Turn on {feature}', { feature: featureName(id) }), icon: 'sliders-horizontal' as const,
+    keywords: `${id} ${featureName(id)} feature enable add`, run: () => navigate({ view: 'settings', section: 'features' }),
+  }))
 }
 
 /** Commands as palette entries. */

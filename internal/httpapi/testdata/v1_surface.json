@@ -2442,6 +2442,7 @@
       },
       "fields": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -2698,6 +2699,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",
@@ -3054,6 +3056,7 @@
         "items[].priority": "integer?",
         "items[].project_id": "string?",
         "items[].recurrence": "string?",
+        "items[].reopen_subtasks": "boolean?",
         "items[].section_id": "string?",
         "items[].sector": "string|null?",
         "items[].span": "boolean?",
@@ -3664,6 +3667,7 @@
         "updates[].origin_url": "string|null?",
         "updates[].priority": "integer?",
         "updates[].recurrence": "string|null?",
+        "updates[].reopen_subtasks": "boolean?",
         "updates[].rotation": "array|null?",
         "updates[].sector": "string|null?",
         "updates[].span": "boolean?",
@@ -3718,6 +3722,7 @@
     },
     "field": {
       "created_at": "number",
+      "default_value": "string",
       "deleted_at": "nullable_number",
       "name": "string",
       "options": "string",
@@ -3990,6 +3995,7 @@
       "priority": "priority",
       "project_id": "nullable_string",
       "recurrence": "recurrence",
+      "reopen_subtasks": "bool",
       "request_status": "string",
       "requester": "requester",
       "rotation": "id_list",
@@ -5102,7 +5108,9 @@
         "subscriptions[].id": "string",
         "subscriptions[].lastSuccessAt": "number|null",
         "subscriptions[].managed": "boolean",
-        "subscriptions[].name": "string"
+        "subscriptions[].mine": "boolean",
+        "subscriptions[].name": "string",
+        "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -5132,13 +5140,15 @@
         "subscriptions[].lastError": "string",
         "subscriptions[].lastFetchAt": "number|null",
         "subscriptions[].lastSuccessAt": "number|null",
+        "subscriptions[].mine": "boolean",
         "subscriptions[].name": "string",
         "subscriptions[].nextFetchAt": "number",
         "subscriptions[].refreshSeconds": "number|null",
         "subscriptions[].stoppedReason": "string",
         "subscriptions[].updatedAt": "number",
         "subscriptions[].url": "string",
-        "subscriptions[].warnings": "array"
+        "subscriptions[].warnings": "array",
+        "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -5279,6 +5289,7 @@
       "response": {
         "fields": "array",
         "fields[].created_at": "number",
+        "fields[].default_value": "string",
         "fields[].deleted_at": "nullable_number",
         "fields[].id": "string",
         "fields[].name": "string",
@@ -5293,6 +5304,7 @@
       "policy": "signed-in",
       "response": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -7581,6 +7593,7 @@
         "tasks[].priority": "priority",
         "tasks[].project_id": "nullable_string",
         "tasks[].recurrence": "recurrence",
+        "tasks[].reopen_subtasks": "bool",
         "tasks[].request_status": "string",
         "tasks[].requester": "requester",
         "tasks[].rotation": "id_list",
@@ -7644,6 +7657,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",
@@ -8252,7 +8266,8 @@
         "color": "string|null?",
         "enabled": "boolean|null?",
         "name": "string|null?",
-        "url": "string|null?"
+        "url": "string|null?",
+        "workspaceId": "any"
       },
       "response": {
         "subscription": "object|null",
@@ -8265,13 +8280,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -8424,6 +8441,7 @@
       "policy": "signed-in",
       "request": {
         "created_at": "number?",
+        "default_value": "string?",
         "deleted_at": "nullable_number?",
         "name": "string?",
         "options": "string?",
@@ -8434,6 +8452,7 @@
       },
       "response": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -9012,6 +9031,7 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "reopen_subtasks": "bool?",
         "request_status": "string?",
         "requester": "requester?",
         "rotation": "id_list?",
@@ -9072,6 +9092,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",
@@ -9760,7 +9781,8 @@
         "color": "string|null?",
         "enabled": "boolean|null?",
         "name": "string|null?",
-        "url": "string|null?"
+        "url": "string|null?",
+        "workspaceId": "any"
       },
       "response": {
         "subscription": "object|null",
@@ -9773,13 +9795,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "201"
@@ -9798,13 +9822,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -10031,6 +10057,7 @@
       "policy": "signed-in",
       "request": {
         "created_at": "number?",
+        "default_value": "string?",
         "deleted_at": "nullable_number?",
         "name": "string?",
         "options": "string?",
@@ -10041,6 +10068,7 @@
       },
       "response": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -12392,6 +12420,7 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "reopen_subtasks": "bool?",
         "request_status": "string?",
         "requester": "requester?",
         "rotation": "id_list?",
@@ -12452,6 +12481,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",

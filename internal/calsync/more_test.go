@@ -121,7 +121,7 @@ func TestShownCalendarsBecomeEvents(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.cycle(h.conn(c.ID))
-	events, err := h.w.Feeds.EventsOf(h.ctx, "alice", "2026-10-20", "2026-10-25", false, true)
+	events, err := h.w.Feeds.EventsOf(h.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-20", "2026-10-25", false, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func TestShownCalendarsBecomeEvents(t *testing.T) {
 		t.Fatalf("events = %v (OpenTodo's own events must be left out)", names)
 	}
 	// Managed subscriptions never show up as the user's subscriptions.
-	if list, _ := h.w.Feeds.List(h.ctx, "alice"); len(list) != 0 {
+	if list, _ := h.w.Feeds.List(h.ctx, calfeed.Reader{UserID: "alice"}); len(list) != 0 {
 		t.Fatalf("subscriptions = %+v", list)
 	}
 	// One cycle creates both in the same millisecond: find the shown calendar by
@@ -272,7 +272,7 @@ func TestShownCalendarUnreadableIsSkipped(t *testing.T) {
 	// stopped all sync; h.cycle fatals on a cycle error.
 	h.cycle(h.conn(c.ID))
 	// The readable shown calendar still shows, and the task still reached the target.
-	events, err := h.w.Feeds.EventsOf(h.ctx, "alice", "2026-10-20", "2026-10-25", false, true)
+	events, err := h.w.Feeds.EventsOf(h.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-20", "2026-10-25", false, true)
 	if err != nil {
 		t.Fatal(err)
 	}

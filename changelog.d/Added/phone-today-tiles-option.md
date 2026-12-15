@@ -1,1 +1,0 @@
-- **Hide Today's cards on a phone.** Today's Display options on a phone have **Cards**: Hide leaves out Up next, Done today and Late and the ring in the bar, on this device.

@@ -82,6 +82,10 @@ struct OpenTodoShortcuts: AppShortcutsProvider {
         AppShortcut(intent: OpenQuickAddIntent(), phrases: ["Open quick add in \(.applicationName)"])
         AppShortcut(intent: NewNoteIntent(), phrases: ["New note in \(.applicationName)"])
         AppShortcut(intent: NewVoiceNoteIntent(), phrases: ["Record a voice note in \(.applicationName)"])
+        // Tasks that exist (app-intents-engine): Siri asks which one, and the web app answers.
+        AppShortcut(intent: CompleteTaskByNameIntent(), phrases: ["Complete a task in \(.applicationName)"])
+        AppShortcut(intent: RescheduleTaskIntent(), phrases: ["Reschedule a task in \(.applicationName)"])
+        AppShortcut(intent: FindTasksIntent(), phrases: ["Find tasks in \(.applicationName)"])
     }
 }
 

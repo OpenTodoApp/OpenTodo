@@ -364,7 +364,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onStop() {
         frame?.stopped()
-        awayAt = SystemClock.elapsedRealtime()
+        awayAt = AppLock.left(lockView.visibility == View.VISIBLE, SystemClock.elapsedRealtime())
         super.onStop()
     }
 
@@ -1211,7 +1211,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     companion object {
-        /** android-app-lock D2: when the app last left the screen, for this process; null until it did. */
+        /** android-app-lock D2: when the app last left the screen unlocked, for this process; null until it did. */
         private var awayAt: Long? = null
         const val ACTION_CHANGE_SERVER = "app.opentodo.CHANGE_SERVER"
         private const val STATE_SSO = "sso_pending"

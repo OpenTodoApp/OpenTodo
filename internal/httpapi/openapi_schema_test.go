@@ -144,6 +144,8 @@ var fieldTypes = map[string]struct{ when, typ string }{
 	"pending": {"any", "pending_members"},
 	// handleAuditList: the next page's cursor, null on the last page.
 	"cursor": {"any", "number|null"},
+	// subscriptionInput: an optionalString, which tells null from absent.
+	"workspaceId": {"any", "string|null"},
 	// projectAgentAccess: the id of the ancestor project it is kept away by.
 	"inherited_from": {"any", "string|null"},
 	// microsoftClientView: when Microsoft refused the client, Unix ms.
@@ -163,6 +165,9 @@ var requestDefaults = map[string][]string{
 	// appendHandler: an empty id gets a new one.
 	"POST /api/v1/notes/{id}/append":      {"id"},
 	"POST /api/v1/tasks/{id}/note/append": {"id"},
+	// subscriptionInput: shared with nobody, or left as it is.
+	"POST /api/v1/calendar-feeds/subscriptions":       {"workspaceId"},
+	"PATCH /api/v1/calendar-feeds/subscriptions/{id}": {"workspaceId"},
 }
 
 // routeAnswer corrects what the analysis cannot see of one route: a handler

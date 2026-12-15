@@ -1,1 +1,0 @@
-- **Zoom the Day and Week grid.** Hold Ctrl (⌘ on a Mac) and scroll, or pinch, over the grid to make hours taller or shorter; the time under the pointer stays put. Zoom in and Zoom out are also in the ⋯ menu, and each device remembers its zoom.

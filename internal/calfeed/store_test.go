@@ -40,16 +40,16 @@ func TestStoreSubscriptionsAndEvents(t *testing.T) {
 	s, _ := newStore(t)
 	ctx := context.Background()
 	for i := range MaxSubscriptions {
-		if _, err := s.Create(ctx, "u1", fmt.Sprintf("https://cal.example/%d.ics", i), "", ""); err != nil {
+		if _, err := s.Create(ctx, "u1", fmt.Sprintf("https://cal.example/%d.ics", i), "", "", ""); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := s.Create(ctx, "u1", "https://cal.example/x.ics", "", ""); !errors.Is(err, ErrLimit) {
+	if _, err := s.Create(ctx, "u1", "https://cal.example/x.ics", "", "", ""); !errors.Is(err, ErrLimit) {
 		t.Fatalf("eleventh = %v", err)
 	}
-	list, _ := s.List(ctx, "u1")
+	list, _ := s.List(ctx, Reader{UserID: "u1"})
 	sub := list[0]
-	if _, err := s.Get(ctx, "u2", sub.ID); !errors.Is(err, ErrNotFound) {
+	if _, err := s.Get(ctx, Reader{UserID: "u2"}, sub.ID); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("foreign id = %v", err)
 	}
 	// A floating 23:00 event and a zoned one; a replace leaves only the new rows.
@@ -59,7 +59,7 @@ func TestStoreSubscriptionsAndEvents(t *testing.T) {
 	if err := s.Success(ctx, sub.ID, &Result{Replaced: true, Occurrences: occ}); err != nil {
 		t.Fatal(err)
 	}
-	ev, err := s.Events(ctx, "u1", "2026-10-20", "2026-10-20")
+	ev, err := s.Events(ctx, Reader{UserID: "u1"}, "2026-10-20", "2026-10-20")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,16 +74,16 @@ func TestStoreSubscriptionsAndEvents(t *testing.T) {
 	if ev[0].Start.Time == nil || *ev[0].Start.Time != "23:00" || ev[0].Start.TZ != nil {
 		t.Fatalf("floating = %+v", ev[0].Start)
 	}
-	if ev, _ := s.Events(ctx, "u1", "2026-10-19", "2026-10-19"); len(ev) != 0 {
+	if ev, _ := s.Events(ctx, Reader{UserID: "u1"}, "2026-10-19", "2026-10-19"); len(ev) != 0 {
 		t.Fatalf("19th = %+v", ev)
 	}
 	if err := s.Success(ctx, sub.ID, &Result{Replaced: true, Occurrences: occ[:1]}); err != nil {
 		t.Fatal(err)
 	}
-	if ev, _ := s.Events(ctx, "u1", "2026-10-01", "2026-10-31"); len(ev) != 1 {
+	if ev, _ := s.Events(ctx, Reader{UserID: "u1"}, "2026-10-01", "2026-10-31"); len(ev) != 1 {
 		t.Fatalf("after replace = %d", len(ev))
 	}
-	if ev, _ := s.Events(ctx, "u2", "2026-10-01", "2026-10-31"); len(ev) != 0 {
+	if ev, _ := s.Events(ctx, Reader{UserID: "u2"}, "2026-10-01", "2026-10-31"); len(ev) != 0 {
 		t.Fatal("another user sees events")
 	}
 }
@@ -224,11 +224,11 @@ func TestWorkerBackoffAndStop(t *testing.T) {
 	})
 	notified := 0
 	w := &Worker{Store: s, Fetcher: localFetcher(), Notify: func(string) { notified++ }}
-	sub, _ := s.Create(ctx, "u1", failing.URL, "", "")
+	sub, _ := s.Create(ctx, "u1", failing.URL, "", "", "")
 	var gaps []time.Duration
 	for range 6 {
 		w.RunOnce(ctx)
-		got, _ := s.Get(ctx, "u1", sub.ID)
+		got, _ := s.Get(ctx, Reader{UserID: "u1"}, sub.ID)
 		gaps = append(gaps, time.Duration(got.NextFetchAt-c.t.UnixMilli())*time.Millisecond)
 		c.t = time.UnixMilli(got.NextFetchAt).UTC()
 	}
@@ -237,24 +237,24 @@ func TestWorkerBackoffAndStop(t *testing.T) {
 		t.Fatalf("backoff = %v", gaps)
 	}
 	// A success resets the interval and notifies; a failure after it starts again at 30 min.
-	ok, _ := s.Create(ctx, "u1", flaky.URL, "", "")
+	ok, _ := s.Create(ctx, "u1", flaky.URL, "", "", "")
 	w.RunOnce(ctx)
-	got, _ := s.Get(ctx, "u1", ok.ID)
+	got, _ := s.Get(ctx, Reader{UserID: "u1"}, ok.ID)
 	if got.LastError != "" || got.EventCount == 0 || got.Name != "Work" || notified != 1 {
 		t.Fatalf("success = %+v notified %d", got, notified)
 	}
 	healthy = false
 	c.t = time.UnixMilli(got.NextFetchAt).UTC()
 	w.RunOnce(ctx)
-	got, _ = s.Get(ctx, "u1", ok.ID)
+	got, _ = s.Get(ctx, Reader{UserID: "u1"}, ok.ID)
 	if got.IntervalSeconds != int64(BackoffStart/time.Second) || got.EventCount == 0 {
 		t.Fatalf("after failure = %+v", got)
 	}
 	// A private target stops the subscription: it is never picked again.
 	strict := &Worker{Store: s, Fetcher: NewFetcher(func(context.Context) bool { return false }, "test")}
-	p, _ := s.Create(ctx, "u2", flaky.URL, "", "")
+	p, _ := s.Create(ctx, "u2", flaky.URL, "", "", "")
 	strict.RunOnce(ctx)
-	got, _ = s.Get(ctx, "u2", p.ID)
+	got, _ = s.Get(ctx, Reader{UserID: "u2"}, p.ID)
 	if got.StoppedReason != "private_target" {
 		t.Fatalf("stopped = %+v", got)
 	}

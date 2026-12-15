@@ -1,1 +1,0 @@
-- **Vault files are readable by you only.** `ot vault` now writes the Markdown files and folders of a vault with owner-only permissions (0600 and 0700) instead of letting other accounts on the same computer read your tasks and notes. Files already written change on their next sync.

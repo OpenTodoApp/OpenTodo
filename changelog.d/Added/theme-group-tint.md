@@ -1,1 +1,0 @@
-- **A theme can make group headers more colourful.** The new `groupTint` key of a theme file (5 to 50) sets how much of a project's or section's colour tints its header, so groups are easier to tell apart. Without it, headers keep their soft tint (#2097).

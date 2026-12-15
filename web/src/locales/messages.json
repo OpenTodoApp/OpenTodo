@@ -1274,6 +1274,9 @@
   "Add everyone in {group}": [
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
+  "Add features": [
+    "web/src/app/sidebarDestinations.tsx"
+  ],
   "Add field": [
     "web/src/app/FieldsDialog.tsx"
   ],
@@ -1308,6 +1311,9 @@
   ],
   "Add location": [
     "web/src/app/locations/PlacesView.tsx"
+  ],
+  "Add more": [
+    "web/src/app/FirstRun.tsx"
   ],
   "Add new tasks": [
     "web/src/lib/settingsCopy.ts"
@@ -5138,11 +5144,15 @@
   ],
   "Default": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/FieldsDialog.tsx",
     "web/src/app/WorkspacesSettings.tsx",
     "web/src/app/themes/EditorSections.tsx"
   ],
   "Default (Server default: {name})": [
     "web/src/app/ThemeRow.tsx"
+  ],
+  "Default for new tasks": [
+    "web/src/app/FieldsDialog.tsx"
   ],
   "Default reminders": [
     "web/src/lib/settingsCopy.ts"
@@ -5152,6 +5162,9 @@
   ],
   "Default theme": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Default: {value}": [
+    "web/src/app/FieldsDialog.tsx"
   ],
   "Defaults": [
     "web/src/app/settingsSections.ts"
@@ -8523,8 +8536,7 @@
     "web/src/app/CaldavPanel.tsx"
   ],
   "How to install": [
-    "web/src/app/CaptureSettings.tsx",
-    "web/src/app/FirstRun.tsx"
+    "web/src/app/CaptureSettings.tsx"
   ],
   "How to use it": [
     "web/src/app/templates/TemplateLibrary.tsx"
@@ -8962,6 +8974,9 @@
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In this workspace": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "In {breadcrumb}": [
     "web/src/app/TaskRow.tsx"
   ],
@@ -9072,12 +9087,8 @@
   "Insert {step}": [
     "web/src/lib/rules/fixes.ts"
   ],
-  "Install": [
-    "web/src/app/FirstRun.tsx"
-  ],
   "Install the app": [
     "web/src/app/FirstDay.tsx",
-    "web/src/app/FirstRun.tsx",
     "web/src/app/help/HelpView.tsx"
   ],
   "Install the app and use your phone's share menu.": [
@@ -9091,9 +9102,6 @@
   ],
   "Installed font name": [
     "web/src/app/themes/EditorSections.tsx"
-  ],
-  "Installed, OpenTodo opens in its own window and works offline on your phone, tablet or computer.": [
-    "web/src/app/FirstRun.tsx"
   ],
   "Instruction": [
     "web/src/lib/rules/sentence.ts"
@@ -12205,6 +12213,9 @@
   "No zone matches": [
     "web/src/app/task-detail/ZoneControl.tsx"
   ],
+  "Nobody": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
   "Nobody matches.": [
     "web/src/app/TriageView.tsx"
   ],
@@ -13668,6 +13679,9 @@
   ],
   "OpenTodo recovery key": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "OpenTodo starts with your tasks and lists. Turn on anything else you want now, or later in Settings.": [
+    "web/src/app/FirstRun.tsx"
   ],
   "OpenTodo theme template, made from {name}.": [
     "web/src/app/themes/templateText.ts"
@@ -15650,6 +15664,9 @@
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
+  "Reopen subtasks when it repeats": [
+    "web/src/app/RecurrenceField.tsx"
+  ],
   "Reopen task": [
     "web/src/app/task-detail/TaskHead.tsx",
     "web/src/phone/components/PhoneRow.tsx",
@@ -17286,6 +17303,9 @@
   "Share the current project: add members by email, change roles, remove, leave, transfer": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Share with": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
   "Share with a public link": [
     "web/src/app/PublicLinksSection.tsx"
   ],
@@ -17823,7 +17843,6 @@
     "web/src/app/assistant/AssistantComposer.tsx"
   ],
   "Skip": [
-    "web/src/app/FirstRun.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/ProjectWalk.tsx",
@@ -21785,6 +21804,9 @@
   "Turn on voice capture?": [
     "web/src/app/VoiceSettings.tsx"
   ],
+  "Turn on {feature}": [
+    "web/src/app/palette/registry.ts"
+  ],
   "Turn optional features such as Habits, Time sectors and Billing on or off.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -21838,6 +21860,10 @@
   ],
   "Turning on…": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "Turning these on needs a connection to your server.": [
+    "web/src/app/FeaturesSettings.tsx",
+    "web/src/app/FirstRun.tsx"
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [
     "web/src/lib/method/vocabulary.json"
