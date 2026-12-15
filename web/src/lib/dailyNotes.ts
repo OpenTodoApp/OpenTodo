@@ -84,10 +84,14 @@ export async function planDailyNote(userId: string, day: string, prefs: Partial<
   }]
 }
 
-/** Writes `day`'s note when it does not exist yet (or brings it back) and builds its document; returns its id, or null when signed out. */
-export async function ensureDailyNote(day: string, prefs: Partial<UserPrefs> | null | undefined, now = Date.now()): Promise<string | null> {
+/**
+ * Writes `day`'s note when it does not exist yet (or brings it back) and builds its document; returns its id, or null when signed out.
+ * `beforeWrite` gets the id before anything is written, while the note can't have opened yet.
+ */
+export async function ensureDailyNote(day: string, prefs: Partial<UserPrefs> | null | undefined, now = Date.now(), beforeWrite?: (id: string) => void): Promise<string | null> {
   const userId = await currentUserId()
   if (!userId) return null
+  beforeWrite?.(dailyNoteId(userId, day))
   const notes = await db.notes.toArray()
   const draft = await dailyDraft(day, dailyTemplateOf(prefs, notes), now)
   const changes = await planDailyNote(userId, day, prefs, draft, now)

@@ -3,7 +3,7 @@
 // [ and ] outside text fields) to the previous and next day. A day without one
 // shows its draft, the filled template, and writes the note only at the first
 // change (D3): the key typed or the text pasted is applied once the editor opens.
-import type { ClipboardEvent, KeyboardEvent } from 'react'
+import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { dailyDraft, dailyNoteId, dailyTemplateOf, dailyTitle, ensureDailyNote, shiftDay, type DailyDraft } from '../../lib/dailyNotes'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
@@ -58,8 +58,22 @@ function useDaily(day: string) {
 export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
   const prefs = useUserPrefsRow()
   const creating = useAction()
+  // The note's editor can open as soon as the write lands, before the write's
+  // promise settles: what was typed is handed over before the write, and keys
+  // typed meanwhile add to it, so none is lost (GitHub issue #3021).
+  const noteId = useRef<string | null>(null)
+  const typed = useRef<string | null>(null)
   const start = (text: string) => {
-    act(creating.act(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
+    if (noteId.current) return typeOnOpen(noteId.current, text)
+    if (typed.current !== null) {
+      typed.current += text
+      return
+    }
+    typed.current = text
+    act(creating.act(() => ensureDailyNote(day, prefs, Date.now(), (id) => {
+      noteId.current = id
+      typeOnOpen(id, typed.current ?? '')
+    })))
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
