@@ -325,6 +325,9 @@
   "A Photon server; the public Photon by default.": [
     "web/src/app/locations/MapsSettings.tsx"
   ],
+  "A Pomodoro, Flowtime or Countdown timer for one task at a time.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "A VS Code colour theme file": [
     "web/src/app/themes/YourThemes.tsx"
   ],
@@ -339,6 +342,9 @@
   ],
   "A calendar": [
     "web/src/app/CalendarSyncPanel.tsx"
+  ],
+  "A calendar of your dated tasks, with your other calendars beside them.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "A calendar per project": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -7807,6 +7813,9 @@
   "GitHub’s public service.": [
     "web/src/app/IssueEditor.tsx"
   ],
+  "Give a task a place, and keep the places you use on a map.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Give an AI its own account to assign tasks to": [
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
@@ -8973,9 +8982,6 @@
   ],
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": [
     "web/src/lib/shortcuts.ts"
-  ],
-  "In this workspace": [
-    "web/src/lib/settingsCopy.ts"
   ],
   "In {breadcrumb}": [
     "web/src/app/TaskRow.tsx"
@@ -10244,7 +10250,8 @@
   "Locations": [
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/sidebarDestinations.tsx",
-    "web/src/lib/features.ts"
+    "web/src/lib/features.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Lock this device": [
     "web/src/app/EncryptionPanel.tsx"
@@ -12545,10 +12552,14 @@
     "web/src/lib/features.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
+    "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Notes (CSV)": [
     "web/src/app/DataSettings.tsx"
+  ],
+  "Notes and habits": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Notes and subtasks": [
     "web/src/app/focus/FocusParts.tsx"
@@ -16125,6 +16136,7 @@
   ],
   "Reviews": [
     "web/src/lib/features.ts",
+    "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts"
   ],
   "Reviews paused": [
@@ -17101,6 +17113,9 @@
   "Set by an OPENTODO_OIDC_* environment variable": [
     "web/src/app/SsoPanel.tsx"
   ],
+  "Set by the workspace owner": [
+    "web/src/app/FeaturesSettings.tsx"
+  ],
   "Set by {variable}": [
     "web/src/app/OutgoingEmailPanel.tsx",
     "web/src/app/SpeechServerPanel.tsx",
@@ -17992,6 +18007,9 @@
   "Some items changed since they were proposed and were unchecked. Review and apply again.": [
     "web/src/app/assistant/useAssistantConversation.ts"
   ],
+  "Some switches need a connection to your server.": [
+    "web/src/app/FeaturesSettings.tsx"
+  ],
   "Someday": [
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
@@ -18185,6 +18203,9 @@
   "Start again: choose a passphrase.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
+  "Start and stop a timer on a task, or add past work by hand.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Start another session": [
     "web/src/app/focus/FocusView.tsx"
   ],
@@ -18371,6 +18392,9 @@
   ],
   "Steps of {name}": [
     "web/src/app/routines/RoutineEditor.tsx"
+  ],
+  "Steps that run on a schedule, such as making the same tasks every Friday.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Still open from last week": [
     "web/src/app/objectives/ReviewObjectives.tsx"
@@ -18887,9 +18911,6 @@
   ],
   "Tasks and fields": [
     "web/src/app/FieldColumns.tsx"
-  ],
-  "Tasks and notes": [
-    "web/src/lib/settingsCopy.ts"
   ],
   "Tasks and projects without notes": [
     "web/src/app/notes/NotesPage.tsx"
@@ -20181,6 +20202,9 @@
   "The weekly digest is set on the server, so changing it needs a connection.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "The weekly review, the Daily check, Close the day and Statistics.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "The whole server as one archive, to restore into your own OpenTodo server.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -21243,7 +21267,8 @@
     "web/src/lib/feed.ts"
   ],
   "Time tracking": [
-    "web/src/lib/features.ts"
+    "web/src/lib/features.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Time zone": [
     "web/src/app/task-detail/ZoneControl.tsx"
@@ -21862,7 +21887,6 @@
     "web/src/app/EncryptionPanel.tsx"
   ],
   "Turning these on needs a connection to your server.": [
-    "web/src/app/FeaturesSettings.tsx",
     "web/src/app/FirstRun.tsx"
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [
@@ -23165,6 +23189,7 @@
   "Work": [
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/routines/Starters.tsx",
+    "web/src/lib/settingsCopy.ts",
     "web/src/lib/templateLibrary.ts"
   ],
   "Work done before this time counts for the previous day.": [
@@ -23313,6 +23338,9 @@
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Write it here. It opens as a GitHub issue or an email.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Write notes that are not tasks, and turn their lines into tasks.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Write one line of up to 200 characters.": [

@@ -106,14 +106,21 @@ export const SETTINGS_COPY = {
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       unlinked: { label: msg('Unlinked mentions'), description: msg('Notes that name a task, note or project without linking it, below Linked references.') },
+      // Workspace features (features-one-list D2): the switch is the workspace's.
+      notes: { label: msg('Notes'), description: msg('Write notes that are not tasks, and turn their lines into tasks.') },
+      calendar: { label: msg('Calendar'), description: msg('A calendar of your dated tasks, with your other calendars beside them.') },
+      routines: { label: msg('Routines'), description: msg('Steps that run on a schedule, such as making the same tasks every Friday.') },
+      reviews: { label: msg('Reviews'), description: msg('The weekly review, the Daily check, Close the day and Statistics.') },
+      focus: { label: msg('Focus'), description: msg('A Pomodoro, Flowtime or Countdown timer for one task at a time.') },
+      tracking: { label: msg('Time tracking'), description: msg('Start and stop a timer on a task, or add past work by hand.') },
+      locations: { label: msg('Locations'), description: msg('Give a task a place, and keep the places you use on a map.') },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), keywords: ['formatting', 'toolbar', 'bold', 'italic', 'lists', 'links', 'editor'] },
     },
   },
-  // Settings → Features, its two groups (settings-features-section D3).
-  // The workspace's switches at the top of Features (simple-core, #2746).
-  'features-workspace': { title: msg('In this workspace'), icon: 'layers' },
-  'features-planning': { title: msg('Planning'), icon: 'calendar-range' },
-  'features-tasks': { title: msg('Tasks and notes'), icon: 'list-checks' },
+  // Settings → Features, its three groups by purpose (features-one-list D1).
+  'features-plan': { title: msg('Planning'), icon: 'calendar-range' },
+  'features-work': { title: msg('Work'), icon: 'timer' },
+  'features-notes': { title: msg('Notes and habits'), icon: 'notebook-pen' },
   // Settings → Account → Invitations (member-add-consent).
   invitations: {
     title: msg('Invitations'),
