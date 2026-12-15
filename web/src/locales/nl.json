@@ -8231,5 +8231,7 @@
   "The weekly review, the Daily check, Close the day and Statistics.": "De weekreview, de Dagcheck, Dag afsluiten en Statistieken.",
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Een Pomodoro-, Flowtime- of Afteltimer voor één taak tegelijk.",
   "Start and stop a timer on a task, or add past work by hand.": "Start en stop een timer op een taak, of voeg eerder werk met de hand toe.",
-  "Give a task a place, and keep the places you use on a map.": "Geef een taak een plek, en bewaar de plekken die je gebruikt op een kaart."
+  "Give a task a place, and keep the places you use on a map.": "Geef een taak een plek, en bewaar de plekken die je gebruikt op een kaart.",
+  "{name} hasn’t synced since {when}": "{name} is sinds {when} niet gesynchroniseerd",
+  "{name} hasn’t synced": "{name} is niet gesynchroniseerd"
 }

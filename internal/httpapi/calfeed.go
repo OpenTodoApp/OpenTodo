@@ -380,6 +380,21 @@ type managedSub struct {
 	CalendarURL  string       `json:"calendarUrl"`
 	Caps         calsync.Caps `json:"caps"`
 	EditEvents   bool         `json:"editEvents"`
+	// SyncState is the connection's state while it is failed, reconnect or
+	// stopped, with its name and last success, so the calendar views say so
+	// (calsync-health-in-views).
+	SyncState      string `json:"syncState,omitempty"`
+	ConnectionName string `json:"connectionName"`
+	SyncedAt       *int64 `json:"syncedAt"`
+}
+
+// troubled is a connection's state when it needs the person's attention.
+func troubled(c *calsync.Connection) string {
+	switch st := c.State(); st {
+	case calsync.StateFailed, calsync.StateReconnect, calsync.StateStopped:
+		return st
+	}
+	return ""
 }
 
 // decorateManaged sets rev, access and changedBy on the events of connected
@@ -404,7 +419,8 @@ func (s *Server) decorateManaged(ctx context.Context, uid string, events []calfe
 			if cal := c.Calendar(url); cal != nil {
 				caps = cal.CapsOf()
 			}
-			out[mc.SubscriptionID] = &managedSub{ConnectionID: c.ID, CalendarURL: url, Caps: caps, EditEvents: c.EditEvents}
+			out[mc.SubscriptionID] = &managedSub{ConnectionID: c.ID, CalendarURL: url, Caps: caps, EditEvents: c.EditEvents,
+				SyncState: troubled(c), ConnectionName: c.Name, SyncedAt: c.LastSuccessAt}
 		}
 	}
 	rows := make([]*calfeed.EventRow, len(events))

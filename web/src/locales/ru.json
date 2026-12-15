@@ -8231,5 +8231,7 @@
   "The weekly review, the Daily check, Close the day and Statistics.": "Еженедельный обзор, Ежедневная проверка, Завершить день и Статистика.",
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Таймер Pomodoro, Flowtime или Обратный отсчёт для одной задачи за раз.",
   "Start and stop a timer on a task, or add past work by hand.": "Запускайте и останавливайте таймер задачи или добавляйте прошлую работу вручную.",
-  "Give a task a place, and keep the places you use on a map.": "Привязывайте задачу к месту и храните свои места на карте."
+  "Give a task a place, and keep the places you use on a map.": "Привязывайте задачу к месту и храните свои места на карте.",
+  "{name} hasn’t synced since {when}": "{name}: нет синхронизации с {when}",
+  "{name} hasn’t synced": "{name}: нет синхронизации"
 }

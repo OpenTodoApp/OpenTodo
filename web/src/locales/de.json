@@ -8231,5 +8231,7 @@
   "The weekly review, the Daily check, Close the day and Statistics.": "Der Wochenrückblick, der Tagescheck, Tag abschließen und Statistiken.",
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Ein Pomodoro-, Flowtime- oder Countdown-Timer für eine Aufgabe nach der anderen.",
   "Start and stop a timer on a task, or add past work by hand.": "Starte und stoppe einen Timer an einer Aufgabe oder trage frühere Arbeit von Hand ein.",
-  "Give a task a place, and keep the places you use on a map.": "Gib einer Aufgabe einen Ort und behalte deine Orte auf einer Karte."
+  "Give a task a place, and keep the places you use on a map.": "Gib einer Aufgabe einen Ort und behalte deine Orte auf einer Karte.",
+  "{name} hasn’t synced since {when}": "{name} wurde seit {when} nicht synchronisiert",
+  "{name} hasn’t synced": "{name} wurde noch nicht synchronisiert"
 }

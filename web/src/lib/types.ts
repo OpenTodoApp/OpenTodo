@@ -1563,6 +1563,11 @@ export interface CalendarSubscription {
   calendarUrl?: string
   caps?: CalendarCaps
   editEvents?: boolean
+  /** Its connection needs attention (calsync-health-in-views): absent while it syncs. */
+  syncState?: 'failed' | 'reconnect' | 'stopped'
+  connectionName?: string
+  /** The connection's last successful sync (Unix ms). */
+  syncedAt?: number | null
 }
 
 /** One calendar of a calendar sync account, as discovery found it. */

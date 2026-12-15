@@ -7,13 +7,16 @@ import { t } from '../lib/i18n'
 import { CaldavPanel } from './CaldavPanel'
 import { CalendarFeedsPanel } from './CalendarFeedsPanel'
 import { CalendarSyncPanel } from './CalendarSyncPanel'
+import { peekSettingsFocus } from './settingsIndex'
 
 type CalendarPart = 'apps' | 'feeds' | 'sync'
 
 // A calendar sign-in returns to the sync address with its result in the query (?calendar-sync=…),
-// so that visit opens the Sync part where the result is shown.
+// so that visit opens the Sync part where the result is shown, as does a link to the
+// calendar sync card (a calendar view's "hasn't synced" line, the settings search).
 function initialPart(): CalendarPart {
   if (typeof window === 'undefined') return 'apps'
+  if (peekSettingsFocus()?.startsWith('calendar-sync')) return 'sync'
   return new URLSearchParams(window.location.search).has('calendar-sync') ? 'sync' : 'apps'
 }
 

@@ -299,7 +299,7 @@ export function MonthView({ date }: { date?: string }) {
   const focusedTasks = [...spansOn(focused), ...(cells.get(focused) ?? [])]
   const focusedDeadlines = deadlines.get(focused) ?? []
   // How fresh the calendars are, after the filter chip, as in Day and Week.
-  const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
+  const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   return (
     <PageBody width="full" className="flex flex-col" data-calendar-page="month" aria-busy={liveTasks === undefined || undefined}>

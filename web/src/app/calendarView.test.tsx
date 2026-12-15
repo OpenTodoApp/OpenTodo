@@ -184,6 +184,23 @@ describe('calendar events', () => {
     vi.restoreAllMocks()
     await r.unmount()
   })
+
+  it('names a calendar sync account that stopped syncing, linking to its settings (issue 3044)', async () => {
+    await seed()
+    const since = new Date(2026, 9, 14, 9, 5).getTime()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncState: 'failed', syncedAt: since })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => r.container.querySelector('[data-calendars-status="sync"]') !== null)
+    const line = r.container.querySelector('[data-calendars-status="sync"]')!
+    expect(line.textContent).toBe('Fastmail hasn’t synced since 09:05')
+    expect(line.getAttribute('href')).toBe('/settings/integrations/calendars')
+    await r.unmount()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncedAt: since })
+    const ok = await render(<CalendarView mode="day" />)
+    await waitFor(() => ok.container.querySelector('[data-event="ev1"]') !== null)
+    expect(ok.container.querySelector('[data-calendars-status="sync"]')).toBeNull()
+    await ok.unmount()
+  })
 })
 
 describe('Week on a phone (ux-overhaul, time-blocking "Week on a phone")', () => {
