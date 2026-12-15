@@ -2527,13 +2527,15 @@
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
   "Attach files": [
-    "web/src/app/task-detail/Composer.tsx"
+    "web/src/app/task-detail/Composer.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Attach files…": [
     "web/src/app/notes/NoteRow.tsx"
   ],
   "Attached files": [
-    "web/src/app/task-detail/AttachmentsRow.tsx"
+    "web/src/app/task-detail/AttachmentsRow.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Attachment name": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
@@ -3425,7 +3427,8 @@
   ],
   "Check your email": [
     "web/src/app/AuthScreen.tsx",
-    "web/src/app/EmailScreens.tsx"
+    "web/src/app/EmailScreens.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Check your operating system's notification settings for this browser, and any do-not-disturb mode.": [
     "web/src/lib/push.ts"
@@ -4199,7 +4202,8 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Confirm email": [
-    "web/src/app/EmailScreens.tsx"
+    "web/src/app/EmailScreens.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Confirm it's you": [
     "web/src/app/ReauthDialogView.tsx"
@@ -10214,6 +10218,7 @@
     "web/src/app/PlanView.tsx"
   ],
   "Loading…": [
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/NotePageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx",
     "web/src/ui/Combobox/Combobox.tsx",
@@ -15491,7 +15496,8 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/routines/wordPicker.tsx",
-    "web/src/app/task-detail/AttachmentsRow.tsx"
+    "web/src/app/task-detail/AttachmentsRow.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Remove attachment?": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
@@ -16959,6 +16965,7 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/assistant/AssistantComposer.tsx",
     "web/src/app/desk/FormPreview.tsx",
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Send a confirmation link": [
@@ -19155,7 +19162,8 @@
     "web/src/app/WelcomeNote.tsx"
   ],
   "Thanks, we got your request.": [
-    "web/src/app/desk/FormBuilder.tsx"
+    "web/src/app/desk/FormBuilder.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "That address is on a private network (LAN, localhost or similar). The server owner can allow private network targets below.": [
     "web/src/lib/webhooks.ts"
@@ -19179,6 +19187,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "That did not go through. Check the connection and try again.": [
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "That file could not be read. Choose it again, or copy it to this device first.": [
@@ -19622,6 +19631,7 @@
     "web/src/app/MembersPanel.tsx"
   ],
   "The link was revoked or has expired. Ask the person who sent it for a new one.": [
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/NotePageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -21648,6 +21658,7 @@
   ],
   "Too many requests from this network. Wait a minute, then reload the page.": [
     "web/src/app/PublicListScreen.tsx",
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/RoutineEmailStopScreen.tsx"
   ],
   "Too many tests in a short time. Try again in a few minutes.": [
@@ -22362,7 +22373,8 @@
     "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/desk/FormPreview.tsx",
-    "web/src/app/desk/FormShareDialog.tsx"
+    "web/src/app/desk/FormShareDialog.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Untitled heading": [
     "web/src/app/editor/NoteOutline.tsx"
@@ -23728,7 +23740,8 @@
     "web/src/lib/i18n/errors.ts"
   ],
   "Your email": [
-    "web/src/app/desk/FormPreview.tsx"
+    "web/src/app/desk/FormPreview.tsx",
+    "web/src/page/FormPageScreen.tsx"
   ],
   "Your files need a connection to be decrypted. Encryption stays on; try again when you are online.": [
     "web/src/app/EncryptionPanel.tsx"
@@ -23756,6 +23769,7 @@
   ],
   "Your name": [
     "web/src/app/desk/FormPreview.tsx",
+    "web/src/page/FormPageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Your name, email and profile picture are account data and are never encrypted.": [
