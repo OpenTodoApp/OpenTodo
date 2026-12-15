@@ -58,6 +58,20 @@ struct TaskEngine {
         }
     }
 
+    /// Adds a line through the web app's quick add, parsed as the native sheet's line (watch-companion-ios D3).
+    func add(_ line: ShellQuickAdd) async -> Answer {
+        guard let args = try? ContractRaw(encoding: line) else { return .unavailable }
+        switch await ask({ c, done in c.intent("quick-add", args: args, done: done) }) {
+        case .data(let raw?)?:
+            guard let result = try? raw.decode(ShellIntentResult.self) else { return .unavailable }
+            return .done(result.status)
+        case .failed(.locked, _)?:
+            return .locked
+        default:
+            return .unavailable
+        }
+    }
+
     /// The answer to one request, or nil when the run or its answer took longer than `timeout`.
     private func ask(_ send: (SurfaceChannel, @escaping (SurfaceChannel.Answer) -> Void) -> Void) async -> SurfaceChannel.Answer? {
         let deadline = now().addingTimeInterval(timeout)

@@ -144,6 +144,12 @@ It is off at first and applies to this device only, at once. To go back to the u
 
 On an iPad, or any window 600 pt wide or more, the app shows its own sidebar beside the lists, with the same places, favourites, projects, labels and filters, counts and folds as the page's sidebar. From 900 pt a task opens in a pane beside its list, which keeps its place and marks the open task; opening another task replaces it, and Back closes it. Below 900 pt a task slides in over the list, as on an iPhone. In a narrow Split View or Stage Manager window the sidebar shrinks to a rail of icons. Quick add opens as a sheet in the middle of the screen. With a hardware keyboard, Space completes the focused task with Undo and Delete deletes it; every other key is a [keyboard shortcut](keyboard.md) of the page.
 
+## Apple Watch
+
+The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. Its complication shows your next task and how many are left today. The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
+
+The watch app is not in TestFlight yet.
+
 ## Building it
 
 Instead of installing it, you can build the app yourself and sign it for your own devices, for example to get the offline start above. Needs a Mac with Xcode 16 or newer and an iOS simulator runtime:

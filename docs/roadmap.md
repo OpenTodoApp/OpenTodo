@@ -364,7 +364,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | In progress (5 of 6) |
 | `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | In progress (5 of 6) |
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
-| `watch-companion-ios` | An Apple Watch app with complications | Planned |
+| `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-default` | Native screens on by default | Planned |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
