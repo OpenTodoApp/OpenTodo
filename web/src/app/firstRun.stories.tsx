@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { StartGuide } from './FirstRun'
 import { createSampleTasks } from '../lib/sampleTasks'
+import { storeWorkspaces } from '../lib/workspaces'
 import { seedInbox, storyUser, withSeed } from './stories/fixtures'
 import { TaskListView } from './TaskListView'
 
@@ -24,10 +25,19 @@ function Over({ step }: { step: number }) {
 
 /** Step 1: its own quick add, focused, with one example; the task lands in the Inbox behind. */
 export const AddFirstTask: StoryObj = { render: () => <Over step={0} /> }
-/** Step 2: how you work (Companion preselected) and light, dark or system. */
-export const HowYouWork: StoryObj = { render: () => <Over step={1} /> }
-/** Step 3: add more, the workspace feature switches. */
-export const AddMore: StoryObj = { render: () => <Over step={2} /> }
+/** Step 2: add more, the workspace feature switches, each with its line (start-guide-discovery D1). */
+export const AddMore: StoryObj = {
+  // A new account's workspace: the core only, every switchable feature off (simple-core).
+  ...withSeed(async () => {
+    await seedInbox()
+    await storeWorkspaces([{ id: 'ws-personal', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: storyUser.id,
+      features: { notes: false, habits: false, routines: false, focus: false, reviews: false, 'time-tracking': false, locations: false },
+      members: [{ userId: storyUser.id, name: storyUser.name, role: 'owner' }], groups: [] }])
+  }),
+  render: () => <Over step={1} />,
+}
+/** Step 3: how you work (Simple lists preselected) and light, dark or system. */
+export const HowYouWork: StoryObj = { render: () => <Over step={2} /> }
 /** The last view, "Your first day" (moments-and-onboarding D5): three steps read from the seeded data. */
 export const YourFirstDay: StoryObj = { name: 'Your first day', render: () => <Over step={3} /> }
 

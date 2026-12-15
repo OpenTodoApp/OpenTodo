@@ -1,0 +1,140 @@
+import SwiftUI
+import WatchConnectivity
+import WatchKit
+import WidgetKit
+
+// The Apple Watch companion (OpenSpec change watch-companion-ios): Today's rows from the phone,
+// complete with a tap, add by dictation. The watch never syncs, holds no key and calls no
+// server (umbrella D8): the phone is its only way in, and the web app on the phone does the work.
+
+@main
+struct OpenTodoWatchApp: App {
+    @StateObject private var store = WatchStore.shared
+
+    var body: some Scene {
+        WindowGroup {
+            TodayView(store: store)
+        }
+    }
+}
+
+/// The watch's state: the last context, the rows completed here, and the session to the phone.
+@MainActor
+final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
+    static let shared = WatchStore()
+    /// Shared with the complication (D4).
+    static let group = "group.app.open-todo"
+
+    @Published private(set) var today = WatchToday()
+
+    override init() {
+        super.init()
+        if let saved = UserDefaults(suiteName: Self.group)?.dictionary(forKey: WatchContext.key).flatMap(WatchContext.init) {
+            today.received(saved)
+        }
+        guard WCSession.isSupported() else { return }
+        WCSession.default.delegate = self
+        WCSession.default.activate()
+    }
+
+    func complete(_ id: String) {
+        guard let request = today.complete(id) else { return }
+        WKInterfaceDevice.current().play(.success)
+        send(request)
+    }
+
+    func add(_ text: String) {
+        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !line.isEmpty else { return }
+        WKInterfaceDevice.current().play(.click)
+        send(.add(line))
+    }
+
+    /// While the phone is reachable a message, answered at once; otherwise a transfer the phone
+    /// takes when it next runs (D1, D2: the same id, so it is applied once).
+    private func send(_ request: WatchRequest) {
+        let session = WCSession.default
+        guard session.activationState == .activated else { return }
+        if session.isReachable {
+            session.sendMessage(request.dictionary(), replyHandler: nil) { _ in
+                session.transferUserInfo(request.dictionary())
+            }
+        } else {
+            session.transferUserInfo(request.dictionary())
+        }
+    }
+
+    private func received(_ context: WatchContext) {
+        today.received(context)
+        UserDefaults(suiteName: Self.group)?.set(context.dictionary(), forKey: WatchContext.key)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        let context = WatchContext(session.receivedApplicationContext)
+        Task { @MainActor in if let context { self.received(context) } }
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        let context = WatchContext(applicationContext)
+        Task { @MainActor in if let context { self.received(context) } }
+    }
+}
+
+struct TodayView: View {
+    @ObservedObject var store: WatchStore
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if store.today.locked {
+                    Text("Locked. Open OpenTodo on your iPhone to see your tasks.")
+                        .foregroundStyle(.secondary)
+                } else if store.today.rows.isEmpty {
+                    Text("Nothing left for today.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(store.today.rows) { row in
+                    Button {
+                        store.complete(row.id)
+                    } label: {
+                        HStack(alignment: .firstTextBaseline) {
+                            Image(systemName: row.done ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(row.done ? .green : Self.tint(row.priority))
+                            VStack(alignment: .leading) {
+                                Text(row.title)
+                                    .strikethrough(row.done)
+                                    .foregroundStyle(row.done ? .secondary : .primary)
+                                if let detail = row.detail {
+                                    Text(detail).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                    .disabled(row.done)
+                    .accessibilityLabel(row.done ? Text("\(row.title), done") : Text(row.title))
+                }
+            }
+            .navigationTitle("Today")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    TextFieldLink(prompt: Text("Add task")) {
+                        Image(systemName: "plus")
+                    } onSubmit: { text in
+                        store.add(text)
+                    }
+                    .accessibilityLabel(Text("Add task"))
+                }
+            }
+        }
+    }
+
+    private static func tint(_ priority: Int) -> Color {
+        switch priority {
+        case 1: return .red
+        case 2: return .orange
+        case 3: return .blue
+        default: return .secondary
+        }
+    }
+}

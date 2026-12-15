@@ -192,7 +192,10 @@ struct ListScreen: View {
             .padding(.leading, indent)
             .listRowInsets(EdgeInsets(top: 0, leading: Tokens.Space.pageGutter, bottom: 0, trailing: Tokens.Space.pageGutter))
             .listRowSeparator(.hidden)
-            .listRowBackground(RowCard(first: first, last: last, indent: indent).padding(.horizontal, Tokens.Space.pageGutter))
+            .listRowBackground(RowCard(first: first, last: last, indent: indent, selected: r.route == surface.openRoute).padding(.horizontal, Tokens.Space.pageGutter))
+            // A hardware keyboard on a focused row: Space completes, Delete deletes (native-tablet-ios D4).
+            .modifier(RowKeys(complete: complete.map { a in { surface.act(a, section: section) } },
+                              delete: r.actions.first { $0.id == "delete" }.map { a in { surface.act(a, section: section) } }))
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 if let complete {
                     Button {
@@ -234,6 +237,30 @@ struct ListScreen: View {
         guard next != ids else { return }
         playHaptic("tick")
         surface.reorder(section: section, ids: next, id: id)
+    }
+}
+
+/// The keys a focused native row acts on itself, beyond Return and the arrows (native-tablet-ios D4):
+/// Space completes, Delete deletes. Every other key goes on to the web app's shortcuts.
+struct RowKeys: ViewModifier {
+    let complete: (() -> Void)?
+    let delete: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        // An iPad, where a hardware keyboard is at home; an iPhone's rows keep their taps as they are.
+        if #available(iOS 17, *), UIDevice.current.userInterfaceIdiom == .pad {
+            content
+                .focusable()
+                .onKeyPress(keys: [.space, .delete, .deleteForward], phases: .down) { press in
+                    guard press.modifiers.isEmpty else { return .ignored }
+                    let act = press.key == .space ? complete : delete
+                    guard let act else { return .ignored }
+                    act()
+                    return .handled
+                }
+        } else {
+            content
+        }
     }
 }
 

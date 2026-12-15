@@ -1082,6 +1082,12 @@ jobs:
           path: mobile/ios/build/Logs/Test/*.xcresult
           if-no-files-found: ignore
           retention-days: 7
+      # The Apple Watch companion (watch-companion-ios): not in the TestFlight build until its App ID
+      # is registered, so it is built here on its own, for the watch simulator and unsigned.
+      - name: The watch app and its complication (watchOS simulator build)
+        run: |
+          cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodoWatch -configuration Debug \
+            -derivedDataPath build -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
       - name: Archive with the newest Xcode, signed ad hoc (the TestFlight job's first half)
         run: |
           scripts/release/ios-testflight.sh xcode

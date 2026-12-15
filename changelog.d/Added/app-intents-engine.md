@@ -1,0 +1,1 @@
+- **Siri completes, reschedules and finds tasks on iPhone.** Say "Complete a task in OpenTodo", "Reschedule a task in OpenTodo" or "Find tasks in OpenTodo"; the app answers from the tasks on your phone, also offline, and all three are in the Shortcuts app.
