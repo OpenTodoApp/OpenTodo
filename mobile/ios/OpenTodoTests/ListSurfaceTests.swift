@@ -304,4 +304,71 @@ final class ListSurfaceTests: XCTestCase {
         locked.restore(try raw("today-locked.json"))
         XCTAssertNil(locked.view, "a locked view is never drawn from storage")
     }
+
+    // MARK: - The iPad's sidebar and widths (native-tablet-ios 1.1, 1.2)
+
+    func testTheTabletWidths() {
+        for w in [412.0, 599] { XCTAssertFalse(TabletLayout.tablet(setting: true, width: w, onServerPage: true), "\(w)") }
+        for w in [600.0, 673, 899, 900, 1366] { XCTAssertTrue(TabletLayout.tablet(setting: true, width: w, onServerPage: true), "\(w)") }
+        XCTAssertFalse(TabletLayout.tablet(setting: false, width: 1366, onServerPage: true))
+        XCTAssertFalse(TabletLayout.tablet(setting: true, width: 1366, onServerPage: false))
+        XCTAssertEqual(TabletLayout.sidebarWidth(673), TabletLayout.rail, "the list would keep less than 400 pt")
+        XCTAssertEqual(TabletLayout.sidebarWidth(1180), TabletLayout.sidebar)
+        XCTAssertEqual(TabletLayout.listWidth(900), 400)
+        XCTAssertEqual(TabletLayout.listWidth(1100), 440)
+        XCTAssertNil(QuickAddSheet.dialogWidth(599))
+        XCTAssertEqual(QuickAddSheet.dialogWidth(600), 560)
+    }
+
+    func testTheSidebarFollowsItsViewAndFoldsThroughTheWebApp() throws {
+        let (ch, sent) = channel()
+        let s = SidebarSurface()
+        s.attach(ch)
+        s.start()
+        XCTAssertEqual(sent().last?["name"] as? String, "sidebar")
+        s.received(try raw("sidebar-seeded.json"))
+        let v = try XCTUnwrap(s.view)
+        XCTAssertEqual(v.destinations.map(\.title), ["Inbox", "Today", "Upcoming"])
+        XCTAssertEqual(v.selected, "/today")
+        let projects = try XCTUnwrap(v.groups.first { $0.id == "projects" })
+        XCTAssertEqual(s.visible(projects.entries).count, projects.entries.count)
+        // Folding the parent hides its sub-project at once and tells the web app.
+        let parent = try XCTUnwrap(projects.entries.first { $0.folded != nil })
+        s.toggle(parent.id, view: parent.folded)
+        XCTAssertEqual(s.visible(projects.entries).count, projects.entries.count - 1)
+        let m = try XCTUnwrap(sent().last)
+        XCTAssertEqual(m["name"] as? String, "task")
+        let args = try XCTUnwrap(m["args"] as? [String: Any])
+        XCTAssertEqual(args["action"] as? String, "fold")
+        XCTAssertEqual(args["route"] as? String, "sidebar")
+        XCTAssertEqual(args["section"] as? String, parent.id)
+        XCTAssertEqual(args["open"] as? Bool, false)
+        // Opening an entry navigates.
+        s.open("/project/work")
+        XCTAssertEqual(sent().last?["name"] as? String, "navigate")
+        XCTAssertEqual((sent().last?["args"] as? [String: Any])?["route"] as? String, "/project/work")
+    }
+
+    func testALockedSidebarHasItsPlacesOnly() throws {
+        let s = SidebarSurface()
+        s.received(try raw("sidebar-locked.json"))
+        let v = try XCTUnwrap(s.view)
+        XCTAssertEqual(v.locked, true)
+        XCTAssertTrue(v.groups.isEmpty)
+        XCTAssertEqual(v.destinations.count, 3)
+    }
+
+    func testATaskInThePaneIsReplacedNotPushed() throws {
+        let (ch, sent) = channel()
+        let s = ListSurface(route: "/inbox")
+        s.attach(ch)
+        s.replacing = { true }
+        s.openRoute = "/task/a"
+        s.open("/task/a")
+        XCTAssertNotEqual(sent().last?["name"] as? String, "navigate", "the task in the pane stays")
+        s.open("/task/b")
+        let m = try XCTUnwrap(sent().last)
+        XCTAssertEqual(m["name"] as? String, "navigate")
+        XCTAssertEqual((m["args"] as? [String: Any])?["replace"] as? Bool, true)
+    }
 }
