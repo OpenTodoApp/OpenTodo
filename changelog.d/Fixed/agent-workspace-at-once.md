@@ -1,0 +1,1 @@
+- **Agent accounts join a workspace you created.** Switching an agent on for a project of your workspace adds it to the workspace too, and adding it to the workspace by its address no longer leaves an invitation it can never accept.

@@ -56611,7 +56611,8 @@
             "application/json": {
               "example": {
                 "email": "ada@example.com",
-                "role": "member"
+                "role": "member",
+                "userId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
@@ -56620,11 +56621,15 @@
                   },
                   "role": {
                     "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
                   }
                 },
                 "required": [
                   "email",
-                  "role"
+                  "role",
+                  "userId"
                 ],
                 "type": "object"
               }
