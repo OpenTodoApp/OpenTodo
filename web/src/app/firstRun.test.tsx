@@ -65,6 +65,12 @@ const guide = () => q('[data-overlay="dialog"] [data-first-run]')
 // eslint-disable-next-line test-hygiene/no-fixed-wait -- the guide's reads announce no "decided" (see above)
 const guideSettled = () => flush(150)
 const stepOf = () => guide()?.getAttribute('data-first-run-step')
+/** From the step after the first task, Add more, on to How do you want to work (start-guide-discovery D2). */
+async function toWork() {
+  await waitFor(() => stepOf() === 'more')
+  await click(q('[data-first-run-next]')!)
+  await waitFor(() => stepOf() === 'work')
+}
 let lastHelp: string | null = null
 const helpScreen = () => lastHelp
 function HelpSpy() { lastHelp = useHelpRequest()?.screen ?? null; return null }
@@ -90,11 +96,23 @@ describe('three-step first run', () => {
     await type(field, 'Call the dentist')
     await act(async () => { field.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) })
     // The task lands in the Inbox behind the guide, which moves on.
-    await waitFor(() => stepOf() === 'work')
+    await waitFor(() => stepOf() === 'more')
     await waitFor(() => r.container.textContent!.includes('Call the dentist'))
     expect((await db.tasks.toArray()).map((t) => t.project_id)).toEqual([null])
 
-    // Step two: Simple lists is preselected; pick Companion, decline the starter labels it offers, pick dark, continue.
+    // Step two: the default workspace's switches, the core on and the rest off; Habits on writes it at once.
+    await waitFor(() => q('[data-feature-switch="habits"]') !== null)
+    expect(q('[data-feature-switch="calendar"]')!.getAttribute('aria-checked')).toBe('true')
+    expect(q('[data-feature-switch="notes"]')!.getAttribute('aria-checked')).toBe('false')
+    await click(q('[data-feature-switch="habits"]')!)
+    expect(update).toHaveBeenCalledWith('w-p', { features: { habits: true } })
+    update.mockRestore()
+    // Each tile says what it is for, the most-missed features first (start-guide-discovery D1).
+    expect([...document.querySelectorAll('[data-feature-switch]')].slice(0, 3).map((el) => el.getAttribute('data-feature-switch'))).toEqual(['notes', 'habits', 'routines'])
+    expect(q('[data-feature-switch="routines"] [data-feature-line]')!.textContent).toBe('Rules that run steps for you')
+    await click(q('[data-first-run-next]')!)
+    await waitFor(() => stepOf() === 'work')
+    // Step three: Simple lists is preselected; pick Companion, decline the starter labels it offers, pick dark, continue.
     expect(q('[data-method-mode="lists"]')!.getAttribute('aria-checked')).toBe('true')
     expect(q('[data-offer="contexts"]')).toBeNull()
     await click(q('[data-method-mode="companion"]')!)
@@ -104,21 +122,12 @@ describe('three-step first run', () => {
     await click(q('[data-first-run-mode="dark"]')!)
     await waitFor(() => q('[data-first-run-mode="dark"]')?.getAttribute('aria-checked') === 'true')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.theme_mode).toBe('dark')
+    // Continue ends on "Your first day"; Done closes the guide for good.
     await click(q('[data-first-run-continue]')!)
-    await waitFor(() => stepOf() === 'more')
+    await waitFor(() => stepOf() === 'first-day')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('companion')
     expect(await db.labels.count()).toBe(0)
 
-    // Step three: the default workspace's switches, the core on and the rest off; Habits on writes it at once.
-    await waitFor(() => q('[data-feature-switch="habits"]') !== null)
-    expect(q('[data-feature-switch="calendar"]')!.getAttribute('aria-checked')).toBe('true')
-    expect(q('[data-feature-switch="notes"]')!.getAttribute('aria-checked')).toBe('false')
-    await click(q('[data-feature-switch="habits"]')!)
-    expect(update).toHaveBeenCalledWith('w-p', { features: { habits: true } })
-    update.mockRestore()
-    // Continue ends on "Your first day"; Done closes the guide for good.
-    await click(q('[data-first-run-next]')!)
-    await waitFor(() => stepOf() === 'first-day')
     await click(q('[data-first-day-done]')!)
     await waitFor(() => guide() === null)
     expect((await db.userPrefs.get(USER_PREFS_ID))?.first_run).toBe('done')
@@ -142,9 +151,9 @@ describe('three-step first run', () => {
     const r = await inbox()
     await waitFor(() => guide() !== null)
     await createTask({ title: 'Plan the move' })
-    await waitFor(() => stepOf() === 'work')
+    await toWork()
     await click(q('[data-first-run-continue]')!)
-    await waitFor(() => stepOf() === 'more')
+    await waitFor(() => stepOf() === 'first-day')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('lists')
     await r.unmount()
   })
@@ -156,8 +165,7 @@ describe('three-step first run', () => {
       const r = await inbox()
       await waitFor(() => guide() !== null)
       await createTask({ title: 'Plan the move' })
-      await waitFor(() => stepOf() === 'work')
-      await click(q('[data-first-run-next]')!)
+      await waitFor(() => stepOf() === 'more')
       await waitFor(() => q('[data-feature-switch="habits"]') !== null)
       expect(q<HTMLButtonElement>('[data-feature-switch="habits"]')!.disabled).toBe(true)
       expect(q('[data-first-run-more-offline]')).not.toBeNull()
@@ -173,14 +181,14 @@ describe('three-step first run', () => {
     const r = await inbox()
     await waitFor(() => guide() !== null)
     await createTask({ title: 'Plan the move' })
-    await waitFor(() => stepOf() === 'work')
+    await toWork()
     await click(q('[data-method-mode="first"]')!)
     await waitFor(() => q('[data-offer="contexts"]') !== null)
     expect(q('[data-offer="start"]')).toBeNull()
     await click([...document.querySelectorAll<HTMLButtonElement>('[data-offer="contexts"] button')].find((b) => b.textContent === 'Create them')!)
     await waitFor(() => q('[data-offer="contexts"]') === null)
     await click(q('[data-first-run-continue]')!)
-    await waitFor(() => stepOf() === 'more')
+    await waitFor(() => stepOf() === 'first-day')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('first')
     expect((await db.labels.toArray()).map((l) => l.name).sort()).toEqual(['@calls', '@computer', '@errands', '@home'])
     expect(await getStartView()).toBe('inbox')
@@ -190,11 +198,11 @@ describe('three-step first run', () => {
   // Plain words (onboarding-plain-language D3, first-run "Plain words in the start guide"):
   // step 2 explains the method before the choice, uses no internal mode name or method
   // jargon as a label, and explains "Loop home" and "context" where they first show.
-  it('Plain words in step 2: the method explained first, no jargon labels, terms explained where they show', async () => {
+  it('Plain words in step 3: the method explained first, no jargon labels, terms explained where they show', async () => {
     const r = await inbox()
     await waitFor(() => guide() !== null)
     await createTask({ title: 'Buy stamps' })
-    await waitFor(() => stepOf() === 'work')
+    await toWork()
     await click(q('[data-method-mode="first"]')!)
     await waitFor(() => q('[data-offer="contexts"]') !== null)
     const intro = q('[data-first-run-method-intro]')!
@@ -220,7 +228,7 @@ describe('three-step first run', () => {
     const r = await render(<><TaskListView route={{ view: 'inbox' }} /><FirstRunGuide user={member} /><HelpSpy /></>)
     await waitFor(() => guide() !== null)
     await createTask({ title: 'Water the plants' })
-    await waitFor(() => stepOf() === 'work')
+    await toWork()
     await click(q('[data-learn-method]')!)
     expect(helpScreen()).toBe('method/overview')
     expect(stepOf()).toBe('work')
@@ -248,11 +256,11 @@ describe('three-step first run', () => {
     await r2.unmount()
   })
 
-  it('Closed with Escape on the second step: lists, and it never returns', async () => {
+  it('Closed with Escape on the third step: lists, and it never returns', async () => {
     const r = await inbox()
     await waitFor(() => guide() !== null)
     await createTask({ title: 'Buy stamps' })
-    await waitFor(() => stepOf() === 'work')
+    await toWork()
     await key(q('[data-first-run-continue]')!, 'Escape')
     await waitFor(() => guide() === null)
     expect((await db.userPrefs.get(USER_PREFS_ID))?.first_run).toBe('done')
@@ -370,7 +378,7 @@ describe('sample tasks (moments-and-onboarding D2)', () => {
     await waitFor(() => q('[data-first-run-sample]') !== null)
     const before = await db.outbox.count()
     await click(q('[data-first-run-sample]')!)
-    await waitFor(() => stepOf() === 'work')
+    await waitFor(() => stepOf() === 'more')
     // The dated one leaves the Inbox for Today (inbox-means-unplaced), and the Inbox lists only its own (inbox-only-inbox).
     await waitFor(() => r.container.querySelectorAll('[data-task-id] [data-sample]').length >= 2)
     const tasks = await db.tasks.toArray()
