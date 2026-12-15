@@ -1,1 +1,0 @@
-- **Move a task to a project that does not exist yet.** In a task's **Move to project** picker, or with `m` while processing the Inbox, type a new name and choose **Create**: the project is made and the task moved into it, with one Undo.

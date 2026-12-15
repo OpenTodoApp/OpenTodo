@@ -1,1 +1,0 @@
-- **German: shelved notes are now “archiviert”.** “Ablegen” and “Abgelegte Notizen” read as filing the note away; the menu, Wiedersehen and the Notes view now say “Archivieren”, “Archiviert” and “Archivierte Notizen”, as projects do.

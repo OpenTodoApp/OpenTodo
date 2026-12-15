@@ -1,1 +1,0 @@
-- **Typing into today's daily note keeps what you type.** The first keys typed into a day's draft created the note but were lost, and the note did not take the keys after them. A template's `{{date}}` is written with the language's separator (15.12.2026 in German), and `{{weekday}}` is translated in Czech, Polish, Russian and Turkish.

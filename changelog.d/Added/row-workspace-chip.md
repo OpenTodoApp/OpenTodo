@@ -1,1 +1,0 @@
-- **Workspace on a view's rows.** With more than one workspace, a saved view's **Show on rows** offers **Workspace**: turn it on and each row says which workspace its task is in. It is off until you turn it on. ([Saved filters](docs/filters.md), closes #2619)

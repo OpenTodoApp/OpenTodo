@@ -1,1 +1,0 @@
-- **Quick add sets a start date and time.** Type `start` before a date, with a time if you like: `Write report start friday 9am` starts the task Friday at 09:00 without giving it a due date. Each language has its own word (`Beginn`, `début`, `inicio`, …).

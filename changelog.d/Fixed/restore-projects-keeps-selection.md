@@ -1,1 +1,0 @@
-- **Restoring archived projects keeps your next pick.** A project ticked on the Archived tab while **Restore** was still finishing was unticked again; the selection now clears as soon as you press Restore.

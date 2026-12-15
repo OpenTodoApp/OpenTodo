@@ -1,1 +1,0 @@
-- **The label beside the pointer keeps the time while you resize a calendar block.** It shows the new end and length before the title, and only a long title is cut short.

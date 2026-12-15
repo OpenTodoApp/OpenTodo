@@ -1,1 +1,0 @@
-- **Google Calendar keeps syncing after a task gets a time.** When a task written as an all-day event got a time, Google answered `409` to the update and every sync stopped with `http_409`. The event is now removed and written again. (closes #3061)
