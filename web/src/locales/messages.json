@@ -1047,7 +1047,7 @@
     "web/src/app/FieldsDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx"
   ],
-  "Add a first task, choose how you work, install the app.": [
+  "Add a first task, add more, choose how you work.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Add a link": [
@@ -3823,6 +3823,9 @@
   ],
   "Close the day, What moves: the previous row": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Close the day, review the week": [
+    "web/src/lib/features.ts"
   ],
   "Close the day: how it went, carry over what is left, a line for tomorrow": [
     "web/src/lib/shortcuts.ts"
@@ -8412,6 +8415,9 @@
   "Hide the start guide": [
     "web/src/app/FirstDay.tsx"
   ],
+  "Hide this button": [
+    "web/src/app/MoreFeaturesEntry.tsx"
+  ],
   "Hide this one": [
     "web/src/app/calendar/HideEventActions.tsx"
   ],
@@ -8586,6 +8592,9 @@
   ],
   "Ideas you keep coming back to": [
     "web/src/lib/review.ts"
+  ],
+  "Ideas, lists and daily notes": [
+    "web/src/lib/features.ts"
   ],
   "Identity": [
     "web/src/app/SsoPanel.tsx"
@@ -9369,6 +9378,9 @@
     "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/rules/RuleFields.tsx"
+  ],
+  "Keep a streak, like reading daily": [
+    "web/src/lib/features.ts"
   ],
   "Keep as sections": [
     "web/src/app/ImportScreen.tsx"
@@ -10838,6 +10850,9 @@
   ],
   "More actions for this comment": [
     "web/src/app/task-detail/CommentsTab.tsx"
+  ],
+  "More features": [
+    "web/src/app/MoreFeaturesEntry.tsx"
   ],
   "More for {title}": [
     "web/src/app/review/CarryOver.tsx"
@@ -13281,6 +13296,9 @@
   "One task, a timer, a break when you need one": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
+  "One task, one timer": [
+    "web/src/lib/features.ts"
+  ],
   "One task, or one task per line": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -13680,7 +13698,7 @@
   "OpenTodo recovery key": [
     "web/src/app/EncryptionPanel.tsx"
   ],
-  "OpenTodo starts with your tasks and lists. Turn on anything else you want now, or later in Settings.": [
+  "OpenTodo starts with your tasks, lists and calendar. Turn on more now, or later in Settings.": [
     "web/src/app/FirstRun.tsx"
   ],
   "OpenTodo theme template, made from {name}.": [
@@ -15714,6 +15732,12 @@
   "Repeat and remind (6 languages)": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Repeat every day": [
+    "web/src/app/task-list/repeatTip.ts"
+  ],
+  "Repeat every week": [
+    "web/src/app/task-list/repeatTip.ts"
+  ],
   "Repeat for each": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -15753,6 +15777,12 @@
   ],
   "Repeats after completion, so made a task, not a habit: {titles}": [
     "web/src/app/NotesEditor.tsx"
+  ],
+  "Repeats every day": [
+    "web/src/app/task-list/repeatTip.ts"
+  ],
+  "Repeats every week": [
+    "web/src/app/task-list/repeatTip.ts"
   ],
   "Rephrase selection": [
     "web/src/app/notes/noteAssistant.ts"
@@ -16306,6 +16336,9 @@
   "Rules for signing in and inviting people that apply to every account.": [
     "web/src/app/SettingsView.tsx"
   ],
+  "Rules that run steps for you": [
+    "web/src/lib/features.ts"
+  ],
   "Run": [
     "web/src/app/palette/BarParts.tsx",
     "web/src/app/routines/RunHistory.tsx"
@@ -16831,6 +16864,9 @@
   "See statistics": [
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "See where your time goes": [
+    "web/src/lib/features.ts"
   ],
   "Select": [
     "web/src/app/surfaces/listView.ts",
@@ -18893,6 +18929,9 @@
   ],
   "Tasks and projects without notes": [
     "web/src/app/notes/NotesPage.tsx"
+  ],
+  "Tasks for a place, on a map": [
+    "web/src/lib/features.ts"
   ],
   "Tasks for today’s focus": [
     "web/src/lib/rules/sentence.ts"
@@ -21622,13 +21661,17 @@
     "web/src/app/task-detail/TimeTab.tsx"
   ],
   "Track as a habit": [
-    "web/src/app/habits/HabitSection.tsx"
+    "web/src/app/habits/HabitSection.tsx",
+    "web/src/app/undoable.ts"
   ],
   "Track time on a task": [
     "web/src/lib/rules/sentence.ts"
   ],
   "Tracked": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "Tracked as a habit": [
+    "web/src/app/undoable.ts"
   ],
   "Tracked time": [
     "web/src/app/filter/ConditionEditor.tsx",
@@ -21863,7 +21906,8 @@
   ],
   "Turning these on needs a connection to your server.": [
     "web/src/app/FeaturesSettings.tsx",
-    "web/src/app/FirstRun.tsx"
+    "web/src/app/FirstRun.tsx",
+    "web/src/app/MoreFeaturesEntry.tsx"
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [
     "web/src/lib/method/vocabulary.json"
@@ -22949,6 +22993,9 @@
   "What did you get done?": [
     "web/src/app/palette/BarParts.tsx"
   ],
+  "What each one does": [
+    "web/src/app/WorkspaceFeatures.tsx"
+  ],
   "What else is on your mind? Read each prompt and catch whatever comes up. Process it in the Inbox step afterwards.": [
     "web/src/app/review/ReviewView.tsx"
   ],
@@ -23492,6 +23539,9 @@
   "You have a reminder": [
     "web/src/push-sw.js"
   ],
+  "You have done this before": [
+    "web/src/app/task-list/repeatTip.ts"
+  ],
   "You have not accepted yet; the assistant asks before your first message.": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -23633,6 +23683,9 @@
   ],
   "Your day": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your day by the hour": [
+    "web/src/lib/features.ts"
   ],
   "Your default workspace": [
     "web/src/app/WorkspacesSettings.tsx"
@@ -26812,6 +26865,9 @@
   ],
   "{n, plural, one {# more deadline} other {# more deadlines}}": [
     "web/src/app/assistant/blocks/DeadlinesBlock.tsx"
+  ],
+  "{n, plural, one {# more feature} other {# more features}}": [
+    "web/src/app/MoreFeaturesEntry.tsx"
   ],
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": [
     "web/src/app/ShareCapture.tsx"

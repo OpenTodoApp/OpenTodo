@@ -1367,6 +1367,23 @@ const shots = [
     await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Features/ }).click()
     await p.locator('[data-feature-switch="locations"]').waitFor(); await settle(p, 600)
   } },
+  // What else it can do (start-guide-discovery D6): a new account's core, the sidebar's "more features" row and its sheet.
+  { name: 'what-else', server: P, async run(p) {
+    const head = { Origin: plainBase, 'Content-Type': 'application/json' }
+    const { workspaces } = await (await p.request.fetch(plainBase + '/api/v1/workspaces', { headers: head })).json()
+    const own = workspaces.find((w) => w.default)
+    const core = { notes: false, habits: false, 'time-tracking': false, focus: false, routines: false, reviews: false, locations: false }
+    await p.request.fetch(plainBase + `/api/v1/workspaces/${own.id}`, { method: 'PATCH', headers: head, data: JSON.stringify({ features: core }) })
+    await go(p, plainBase, '/inbox', () => p.locator('[data-more-features-open]').waitFor())
+    await p.locator('[data-more-features-open]').click()
+    await p.locator('[data-testid="more-features"] [data-feature-line]').first().waitFor(); await settle(p, 600)
+  }, async after(p) {
+    const head = { Origin: plainBase, 'Content-Type': 'application/json' }
+    const { workspaces } = await (await p.request.fetch(plainBase + '/api/v1/workspaces', { headers: head })).json()
+    const own = workspaces.find((w) => w.default)
+    const all = { notes: true, habits: true, 'time-tracking': true, focus: true, routines: true, reviews: true, locations: true }
+    await p.request.fetch(plainBase + `/api/v1/workspaces/${own.id}`, { method: 'PATCH', headers: head, data: JSON.stringify({ features: all }) })
+  } },
   // All workspaces (all-workspaces): Today with Personal's and Family's tasks, each chip with its workspace.
   { name: 'all-workspaces', server: P, async run(p) {
     const head = { Origin: plainBase, 'Content-Type': 'application/json' }

@@ -6,7 +6,13 @@ import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoa
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Task } from '../lib/types'
-import { hideBulkToast, showActionToast, showUndoToast } from './bulk/toastStore'
+import { hideBulkToast, showActionToast, showBulkToast, showUndoToast, TIP_TOAST_MS } from './bulk/toastStore'
+import { habitsChoice } from '../lib/habits'
+import { trackAsHabit } from '../lib/habitPrefs'
+import { currentUserPrefsRow } from '../lib/localData'
+import { habitTipFor, markTipOffered } from '../lib/tips'
+import { t } from '../lib/i18n'
+import { act } from './actionError'
 import { markCompleted, withListTransition, success } from './motion'
 import { prepareCompletionSound } from './completionSound'
 
@@ -22,7 +28,19 @@ export async function completeWithUndo(id: string, completed: boolean): Promise<
   }
   const r = await completeUndoable(id, completed)
   if (r.completed) cue?.()
-  if (r.entry) showUndoToast(r.label, r.entry.id)
+  if (!r.entry) return
+  // A third run of a repeating task offers Track as a habit once (start-guide-discovery D3); Undo stays.
+  const series = r.completed ? await habitTipFor(id).catch(() => null) : null
+  if (!series) return showUndoToast(r.label, r.entry.id)
+  showBulkToast(r.label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('Track as a habit'), run: () => act(trackHabitFromTip(series)) } })
+  void markTipOffered('habit').catch(() => undefined)
+}
+
+/** The habit tip's action: the flag, and Habits on while undecided, as the repeat editor's switch writes them. */
+async function trackHabitFromTip(series: Task): Promise<void> {
+  await trackAsHabit(series, true, habitsChoice(currentUserPrefsRow()))
+  hideBulkToast()
+  showActionToast(t('Tracked as a habit'))
 }
 
 // The rest move one row out of a list or to another place in it: the rows that stay

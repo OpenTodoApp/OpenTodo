@@ -72,7 +72,7 @@ function WorkspaceSwitches() {
   return (
     <SettingsSection {...cardCopy('features-workspace')}>
       {!online && <p className="pb-3 text-meta text-muted" data-features-offline>{t('Turning these on needs a connection to your server.')}</p>}
-      <Suspense fallback={null}><WorkspaceFeatures ws={ws} online={online && !demo} /></Suspense>
+      <Suspense fallback={null}><WorkspaceFeatures ws={ws} online={online && !demo} described /></Suspense>
     </SettingsSection>
   )
 }
