@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import css from '../../index.css?raw'
-import { STYLE_NOT_YET_MIGRATED, STYLE_NOT_YET_MIGRATED_MAX, TITLE_NOT_YET_MIGRATED, TITLE_NOT_YET_MIGRATED_MAX } from './notYetMigrated'
-import { cancelledRings, cursorDefault, format, handMadeSurfaces, momentOnHover, nativeTitles, rawStyles } from './styleLint'
+import { cancelledRings, cursorDefault, format, handMadeSurfaces, inlineTokenColours, momentOnHover, nativeTitles, rawStyles } from './styleLint'
 
 // OpenSpec design-system "Semantic design tokens": shared UI, screens and the
 // component style classes colour through tokens, never raw Tailwind palette
@@ -9,7 +8,8 @@ import { cancelledRings, cursorDefault, format, handMadeSurfaces, momentOnHover,
 // passed as `color=` is stored data (a project or label colour mapped through the
 // palette), not styling.
 const ui = import.meta.glob<string>(['../**/*.tsx', '!../**/*.test.tsx'], { query: '?raw', import: 'default', eager: true })
-const app = import.meta.glob<string>(['../../app/**/*.tsx', '!../../app/**/*.test.tsx', '!../../app/**/*.stories.tsx'], {
+// The screens: the app, the task and note pages and the phone UI (design-system-consolidation D9).
+const app = import.meta.glob<string>(['../../{app,page,phone}/**/*.tsx', '!../../**/*.test.tsx', '!../../**/*.stories.tsx', '!../../**/stories/**'], {
   query: '?raw', import: 'default', eager: true,
 })
 
@@ -29,16 +29,6 @@ export function rawColours(path: string, source: string): string[] {
     [...line.matchAll(RAW_CLASS), ...(/\bcolor=/.test(line) ? [] : line.matchAll(HEX)), ...line.matchAll(COLOUR_FN)].map((m) => `${path}:${i + 1}: ${m[0]}`),
   )
 }
-
-/**
- * Screens being rewritten by an open change keep their raw colours until that
- * change lands (screen-token-migration design D3). This list may only shrink.
- */
-export const REDESIGN_ALLOW_LIST: readonly string[] = []
-const REDESIGN_ALLOW_LIST_MAX = 0
-
-/** Files the migration has not reached yet; removed as each slice lands, empty at the end. */
-export const NOT_YET_MIGRATED: readonly string[] = []
 
 /** The @layer components blocks of index.css, with their line offsets. */
 function componentLayers(source: string): { text: string; line: number }[] {
@@ -152,28 +142,18 @@ describe('token lint', () => {
     expect(found).toEqual([])
   })
 
-  it('screens in src/app use tokens instead of raw colours', () => {
-    const skip = new Set([...REDESIGN_ALLOW_LIST, ...NOT_YET_MIGRATED])
+  it('screens use tokens instead of raw colours, with no file allowed out', () => {
     const found = Object.entries(app)
       .map(([path, src]) => [path.replace(/^\.\.\/\.\.\//, 'src/'), src] as const)
-      .filter(([path]) => !skip.has(path))
       .flatMap(([path, src]) => rawColours(path, src))
     expect(found).toEqual([])
   })
 
   it('component style classes in index.css use tokens', () => {
-    if (NOT_YET_MIGRATED.includes('src/index.css')) return
     const found = componentLayers(css).flatMap(({ text, line }) =>
       rawColours('src/index.css', text).map((f) => f.replace(/:(\d+):/, (_, n) => `:${Number(n) + line - 1}:`)),
     )
     expect(found).toEqual([])
-  })
-
-  it('the redesign allow-list only shrinks and names real files', () => {
-    expect(REDESIGN_ALLOW_LIST.length).toBeLessThanOrEqual(REDESIGN_ALLOW_LIST_MAX)
-    const files = new Set(Object.keys(app).map((p) => p.replace(/^\.\.\/\.\.\//, 'src/')))
-    files.add('src/index.css')
-    for (const f of [...REDESIGN_ALLOW_LIST, ...NOT_YET_MIGRATED]) expect(files.has(f), f).toBe(true)
   })
 
   it('detects raw classes, white and black, and hex literals', () => {
@@ -210,9 +190,9 @@ describe('token lint', () => {
     expect(found).toEqual([])
   })
 
-  it('layers stack through the z-index tokens; only 0 to 9 stay bare (the phone UI not yet)', () => {
+  it('layers stack through the z-index tokens; only 0 to 9 stay bare', () => {
     const raw = /(?<![\w-])z-(?:\[[^\]]*\]|\d{2,})(?![\w-])/g
-    const files = [['src/index.css', css], ...Object.entries(code).filter(([path]) => !path.includes('/phone/'))]
+    const files = [['src/index.css', css], ...Object.entries(code)]
     expect(files.flatMap(([path, src]) => src.split('\n').flatMap((l, i) => [...l.matchAll(raw)].map((m) => `${path}:${i + 1}: ${m[0]}`)))).toEqual([])
   })
 
@@ -235,9 +215,8 @@ describe('token lint', () => {
     expect(inScreens).toEqual([])
   })
 
-  it('screens off the not-yet list use no raw sizes, radii, shadows or legacy classes', () => {
-    const skip = new Set(STYLE_NOT_YET_MIGRATED)
-    const found = appFiles.filter(([path]) => !skip.has(path)).flatMap(([path, src]) => rawStyles(path, src)).map(format)
+  it('screens use no raw sizes, radii, shadows or legacy classes', () => {
+    const found = appFiles.flatMap(([path, src]) => rawStyles(path, src)).map(format)
     expect(found).toEqual([])
   })
 
@@ -245,17 +224,16 @@ describe('token lint', () => {
     const found = appFiles.flatMap(([path, src]) => handMadeSurfaces(path, src)).map(format)
     expect(found).toEqual([])
     // The rule itself: a hand-made card in a panel fails with file and line; the allowed classes do not.
-    const panel = 'import { SettingsSection } from "../ui"\n<div className="space-y-2">\n<div className="rounded-card border border-default bg-surface p-4 shadow-1" />'
-    expect(handMadeSurfaces('Fixture.tsx', panel).map(format)).toEqual(['Fixture.tsx:3: rounded-card border border-default bg-surface p-4 shadow-1'])
+    const panel = 'import { SettingsSection } from "../ui"\n<div className="space-y-2">\n<div className="rounded-card border border-default bg-surface p-4" />'
+    expect(handMadeSurfaces('Fixture.tsx', panel).map(format)).toEqual(['Fixture.tsx:3: rounded-card border border-default bg-surface p-4'])
     expect(handMadeSurfaces('Fixture.tsx', 'import { SettingsSection } from "../ui"\n<div className="ui-section-flat" /><div className="ui-column" />')).toEqual([])
-    expect(handMadeSurfaces('Board.tsx', '<div className="rounded-card shadow-1" />')).toEqual([])
+    expect(handMadeSurfaces('Board.tsx', '<div className="rounded-card bg-surface" />')).toEqual([])
   })
 
-  it('screens off the not-yet list use the Tooltip primitive, not the native title', () => {
-    const skip = new Set(TITLE_NOT_YET_MIGRATED)
+  it('screens use the Tooltip primitive, not the native title', () => {
     const found = [
       ...uiCode.flatMap(([path, src]) => nativeTitles(path.replace(/^\.\.\//, 'src/ui/'), src)),
-      ...appFiles.filter(([path]) => !skip.has(path)).flatMap(([path, src]) => nativeTitles(path, src)),
+      ...appFiles.flatMap(([path, src]) => nativeTitles(path, src)),
     ].map(format)
     expect(found).toEqual([])
   })
@@ -304,24 +282,24 @@ describe('token lint', () => {
     expect(cursorDefault('Cell.tsx', '<div className="cursor-grab" />')).toEqual([])
   })
 
-  it('the not-yet lists only shrink and name files that still need them', () => {
-    expect(STYLE_NOT_YET_MIGRATED.length).toBeLessThanOrEqual(STYLE_NOT_YET_MIGRATED_MAX)
-    expect(TITLE_NOT_YET_MIGRATED.length).toBeLessThanOrEqual(TITLE_NOT_YET_MIGRATED_MAX)
-    const byPath = new Map(appFiles)
-    for (const f of STYLE_NOT_YET_MIGRATED) {
-      expect(byPath.has(f), f).toBe(true)
-      expect(rawStyles(f, byPath.get(f)!).length, `${f} is clean: remove it from STYLE_NOT_YET_MIGRATED`).toBeGreaterThan(0)
-    }
-    for (const f of TITLE_NOT_YET_MIGRATED) {
-      expect(byPath.has(f), f).toBe(true)
-      expect(nativeTitles(f, byPath.get(f)!).length, `${f} is clean: remove it from TITLE_NOT_YET_MIGRATED`).toBeGreaterThan(0)
-    }
+  it('no token is written into an inline style (design-system-consolidation D9)', () => {
+    const screens = [...uiCode.map(([path, src]) => [path.replace(/^\.\.\//, 'src/ui/'), src] as const), ...appFiles]
+    expect(screens.flatMap(([path, src]) => inlineTokenColours(path, src)).map(format)).toEqual([])
+    expect(inlineTokenColours('x.tsx', "<q style={{ borderColor: 'var(--ot-hue-yellow-solid)' }} />")).toHaveLength(1)
+    expect(inlineTokenColours('x.tsx', '<span style={{ backgroundColor: project.color }} />')).toEqual([])
+  })
+
+  it('arbitrary reading widths, radii and line heights fail; layout widths pass (design-system-consolidation D9)', () => {
+    expect(rawStyles('x.tsx', '<div className="max-w-[46rem] lg:max-w-[60rem] rounded-[3px] rounded-t-[2px] leading-[10px]" />').map((f) => f.text))
+      .toEqual(['max-w-[46rem]', 'lg:max-w-[60rem]', 'rounded-[3px]', 'rounded-t-[2px]', 'leading-[10px]'])
+    expect(rawStyles('x.tsx', '<div className="max-w-reading max-w-[45%] max-w-[calc(100vw-1rem)] rounded-mark rounded-box leading-none" />')).toEqual([])
   })
 
   it('detects raw sizes, radii, shadows, legacy classes and native titles', () => {
     expect(rawStyles('x.tsx', '<div className="text-xs rounded-md shadow-lg sm:rounded-t-xl text-[11px] rounded shadow" />').map((f) => f.text))
       .toEqual(['text-xs', 'text-[11px]', 'rounded-md', 'sm:rounded-t-xl', 'rounded', 'shadow-lg', 'shadow'])
-    expect(rawStyles('x.tsx', '<div className="text-meta rounded-card shadow-1 rounded-full shadow-none text-h1 shadow-(--x)" />')).toEqual([])
+    expect(rawStyles('x.tsx', '<div className="text-meta rounded-card shadow-2 rounded-full shadow-none text-h1 shadow-(--x)" />')).toEqual([])
+    expect(rawStyles('x.tsx', '<div className="shadow-1" />').map((f) => f.text)).toEqual(['shadow-1'])
     expect(rawStyles('x.tsx', '<button className="btn-primary">x</button><input className="input" /><span className="kbd">q</span>').map((f) => f.text)).toEqual(['btn-primary', 'input', 'kbd'])
     expect(rawStyles('x.tsx', '<Button className="ui-btn">x</Button> const input = 1; <input aria-label="Filter query input" className={`a ${b} kbd`} />').map((f) => f.text)).toEqual(['kbd'])
     expect(rawStyles('x.tsx', '<div className="text-xs" /> // style-lint-allow')).toEqual([])

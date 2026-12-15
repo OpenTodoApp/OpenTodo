@@ -12,7 +12,7 @@ function Controls() {
   const [week, setWeek] = useState<'mon' | 'sun'>('mon')
   const [copy, setCopy] = useState({ notes: true, subtasks: false })
   return (
-    <div className="max-w-[45rem] space-y-8">
+    <div className="max-w-reading space-y-8">
       <SettingsSection title="Applies at once: Switch" level={3}>
         <SettingRow label={F.habits.label} description={F.habits.description}
           control={<Switch checked={habits} onChange={setHabits} label={F.habits.label} hideLabel />} />

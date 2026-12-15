@@ -62,6 +62,14 @@
   --spacing-page-row: 2.5rem;
   --spacing-page-gap: 0.75rem;
   --spacing-page-section: 1.5rem;
+  /* Measures (design-system-consolidation D9): how wide a column of content may grow.
+     max-w-narrow for a form, a dialog or a note column; max-w-reading for a stream of
+     cards or a settings page; max-w-wide for a board of tiles or a wide settings page;
+     max-w-text for a run of prose, counted in characters. */
+  --container-narrow: 42rem;
+  --container-reading: 48rem;
+  --container-wide: 60rem;
+  --container-text: 72ch;
 }
 @media (min-width: 48rem) {
   :root { --spacing-page-gutter: 1.5rem; }
@@ -160,10 +168,13 @@
   --radius-popover: var(--ot-radius-popover, 12px);
   /* A card of phone rows and a phone tile (phone-modern-look D3): rounder than a desktop card, as a phone's grouped lists are. */
   --radius-phone-card: var(--ot-radius-phone-card, 16px);
+  /* Small marks (design-system-consolidation D9): a 16 px tick box takes the box radius;
+     a chart bar, a heat cell, a deadline diamond or a progress bar the mark radius. */
+  --radius-box: 4px;
+  --radius-mark: 2px;
   /* Lists and cards are flat (precision-tokens D4); only overlays keep a shadow. Each
      elevation is a close and a far layer in the theme's shadow ink, so it also reads on a
      dark canvas (floating-surfaces D2). */
-  --shadow-1: 0 0 #0000;
   --shadow-2: 0 1px 2px var(--ot-shadow-near), 0 4px 12px -2px var(--ot-shadow-far);
   --shadow-3: 0 2px 6px var(--ot-shadow-near), 0 12px 32px -4px var(--ot-shadow-far);
   --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -915,7 +926,7 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 .ui-btn--icon.ui-btn--sm { @apply h-8 w-8 p-0; }
 .ui-btn--icon.ui-btn--md { @apply h-10 w-10 p-0; }
 .ui-btn--icon.ui-btn--lg { @apply h-12 w-12 p-0; }
-.ui-btn--primary { @apply bg-accent text-on-accent shadow-1 hover:bg-accent-hover active:translate-y-px; }
+.ui-btn--primary { @apply bg-accent text-on-accent hover:bg-accent-hover active:translate-y-px; }
 /* A disabled primary button loses the accent (state-fixes): at half opacity the dark theme's deep accent still read as enabled. */
 .ui-btn--primary:disabled { @apply translate-y-0 bg-selected text-muted shadow-none; }
 .ui-btn--secondary { @apply border border-default bg-surface text-default hover:bg-hover active:bg-selected; }
@@ -982,9 +993,10 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
   @apply -mx-2 min-h-8 w-[calc(100%+1rem)] resize-y rounded-control border border-transparent bg-transparent px-2 py-1 text-body text-default
     placeholder:text-faint focus:min-h-28 focus:border-input focus:bg-surface focus:outline-none focus:ring-2 focus:ring-focus/30 dark:focus:bg-raised;
 }
+/* Headings take steps of the type scale (design-system-consolidation D9): h2, title, prose. */
 .notes-editor h1 { @apply text-h2 font-semibold; }
-.notes-editor h2 { @apply font-semibold; font-size: 1.0625rem; line-height: 1.5rem; letter-spacing: -0.005em; }
-.notes-editor h3 { @apply text-title; }
+.notes-editor h2 { @apply text-title; }
+.notes-editor h3 { @apply text-prose font-semibold; }
 .notes-editor h4, .notes-editor h5, .notes-editor h6 { @apply font-semibold; }
 /* notes-writing D7: a heading belongs to what follows it, so more room above than below;
    balanced heading lines and no lone last word in a paragraph. */
@@ -1058,10 +1070,11 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 /* notes-writing D7: a standalone note (its page, or docked beside the list) is read as a
    page: a larger body in a reading column, paragraphs 12 px apart, words hyphenated in
    the app's language. The task panel and the composer keep the compact text. */
-[data-note-form] .notes-editor { @apply space-y-3; font-size: 1rem; line-height: 1.625rem; max-inline-size: 42rem; hyphens: auto; }
-[data-note-form] .notes-editor h1 { font-size: 1.375rem; line-height: 1.875rem; font-weight: 650; letter-spacing: -0.015em; }
-[data-note-form] .notes-editor h2 { font-size: 1.1875rem; line-height: 1.75rem; }
-[data-note-form] .notes-editor h3 { font-size: 1.0625rem; line-height: 1.625rem; }
+[data-note-form] .notes-editor { @apply space-y-3; font-size: 1rem; line-height: 1.625rem; max-inline-size: var(--container-narrow); hyphens: auto; }
+/* A page's headings, one step up the scale each: display, h1, h2. */
+[data-note-form] .notes-editor h1 { @apply text-display; }
+[data-note-form] .notes-editor h2 { @apply text-h1; }
+[data-note-form] .notes-editor h3 { @apply text-h2; }
 [data-note-form] .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
 [data-note-form] .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
 @media (max-width: 639px) { [data-note-form] .notes-editor { font-size: 1.0625rem; } }
@@ -1074,7 +1087,7 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor figure.note-image { @apply my-1; }
 .notes-editor figure.note-image.ProseMirror-selectednode { @apply rounded-control ring-2 ring-focus; }
 /* A recording in a note (voice-notes D3): one row, the waveform takes the room. */
-.voice-player { @apply flex min-h-11 max-w-[42rem] items-center gap-2 rounded-control bg-sunken px-1 dark:bg-raised; }
+.voice-player { @apply flex min-h-11 max-w-narrow items-center gap-2 rounded-control bg-sunken px-1 dark:bg-raised; }
 .voice-wave { @apply flex h-8 min-w-0 max-w-64 flex-1 cursor-pointer touch-none items-center gap-0 rounded-control sm:gap-px focus-visible:outline-2 focus-visible:outline-focus; }
 .voice-wave__bar { @apply min-w-px flex-1 rounded-full bg-faint; }
 .voice-wave__bar--played { @apply bg-accent; }
@@ -1229,7 +1242,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
   hover:bg-hover hover:text-default focus-visible:bg-selected focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus; }
 .note-outline__item[aria-current="location"] { box-shadow: inset 2px 0 0 var(--ot-accent); }
 .note-outline__item[aria-current="location"]:dir(rtl) { box-shadow: inset -2px 0 0 var(--ot-accent); }
-.note-column { @apply mx-auto w-full max-w-[40rem]; }
+.note-column { @apply mx-auto w-full max-w-narrow; }
 .note-column:has(.notes-frame[data-outline="column"]) { max-width: 53.5rem; padding-inline-start: 13.5rem; }
 [data-task-notes-block]:has(.notes-frame[data-outline="column"]) { padding-inline-start: 13.5rem; }
 }
@@ -1466,7 +1479,7 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    content surface, the header included, so every title, first row and last action
    share the surface's padding. Only a form page keeps its fields at 42 rem from the
    left edge; its header still spans the surface. */
-.page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 42rem; }
+.page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: var(--container-narrow); }
 /* The selected row (inline-task-editing D5, precision-rows D4): a 2 px leading accent
    bar on the neutral selected-row surface, no ring. Hovering another row gives it the
    lighter hover surface; hovering the selected row adds nothing. */
@@ -1663,8 +1676,8 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
 .phone-glow {
   position: absolute; inset-inline: 0; top: 0; height: 22rem; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(70% 60% at 12% 0%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 22%, transparent), transparent 70%),
-    radial-gradient(60% 50% at 95% 8%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 14%, transparent), transparent 70%);
+    radial-gradient(70% 60% at 12% 0%, color-mix(in oklab, var(--ot-accent) 22%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 95% 8%, color-mix(in oklab, var(--ot-info) 14%, transparent), transparent 70%);
 }
 @media print { .phone-glow { display: none; } }
 /* phone-delight D1: the Done today ring moves to its new value. D8: an empty list sits in the middle of the free height,
@@ -1845,7 +1858,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-meta="row"] [data-row-labels] { margin-inline: 0; }
   /* A readable measure on a very wide list (task-list-width D1): a long title wraps
      at about 100 characters before its two lines end, whatever room the column leaves. */
-  [data-row-title] { max-width: 48rem; }
+  [data-row-title] { max-width: var(--container-reading); }
 }
 @container row (40rem <= width < 48rem) {
   [data-row-props] { --slot-estimate: 0rem; --slot-assignee: 0rem; }
@@ -2226,7 +2239,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .focus-page[data-resting] > [data-page-header] { @apply bg-sunken!; }
 .focus-page > [data-page-header] { @apply transition-colors duration-(--duration-moment) ease-calm; }
 .focus-stage { @apply flex w-full flex-1 flex-col items-center pt-6 pb-8 text-center md:justify-center md:py-12; }
-.focus-title { @apply mt-1 max-w-[32rem] text-display text-strong transition-opacity duration-(--duration-moment) ease-calm; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.focus-title { @apply mt-1 max-w-lg text-display text-strong transition-opacity duration-(--duration-moment) ease-calm; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .focus-title[data-resting] { @apply text-muted; }
 .focus-clock-line { @apply text-meta text-muted; }
 /* A break in minutes (focus-break-visible D1): calm, at the title's step, wrapping rather than scrolling at 360 px. */

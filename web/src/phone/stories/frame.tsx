@@ -37,10 +37,10 @@ const TABS: { id: string; label: string; icon: IconName }[] = [
 export function StoryChrome({ current = 'today' }: { current?: string }) {
   return (
     <>
-      <div aria-hidden className="absolute bottom-[4.5rem] inset-e-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-3">
+      <div aria-hidden className="absolute bottom-[4.5rem] inset-e-4 z-sticky flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-3">
         <Icon name="plus" size="lg" />
       </div>
-      <div aria-hidden className="absolute inset-x-0 bottom-0 z-20 flex border-t border-soft bg-canvas">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 z-sticky flex border-t border-soft bg-canvas">
         {TABS.map((tab) => (
           <span key={tab.id} className={`flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-hint ${tab.id === current ? 'text-strong' : 'text-muted'}`}>
             <Icon name={tab.icon} size="md" />{tab.label}
@@ -54,7 +54,7 @@ export function StoryChrome({ current = 'today' }: { current?: string }) {
 /** A drawing of a bottom sheet over a screen: the scrim, the handle, the title. Stories only. */
 export function StorySheet({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="absolute inset-0 z-30 flex flex-col justify-end bg-scrim">
+    <div className="absolute inset-0 z-panel flex flex-col justify-end bg-scrim">
       <div role="dialog" aria-label={title} className="max-h-[92%] overflow-y-auto rounded-t-[1.25rem] bg-surface shadow-3">
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-sunken" />
         <div className="flex min-h-11 items-center px-5 pb-1 pt-1">

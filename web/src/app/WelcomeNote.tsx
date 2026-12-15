@@ -46,7 +46,7 @@ export function WelcomeNote({ onClose }: { onClose: () => void }) {
 export function CoffeeButton({ className = '' }: { className?: string }) {
   return (
     <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" data-welcome-coffee
-      className={`flex items-center justify-center gap-2 rounded-control bg-coffee px-4 py-2.5 text-body font-semibold text-on-coffee shadow-1 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}>
+      className={`flex items-center justify-center gap-2 rounded-control bg-coffee px-4 py-2.5 text-body font-semibold text-on-coffee hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}>
       <Icon name="coffee" />
       {t('Buy me a coffee')}
     </a>

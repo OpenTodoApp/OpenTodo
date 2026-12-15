@@ -31,7 +31,7 @@ async function seedHousehold(rotation: string[]) {
 }
 
 function PopoverBody({ children }: { children: ReactNode }) {
-  return <div className="w-full max-w-[22rem] rounded-card border border-default bg-surface p-3 shadow-2">{children}</div>
+  return <div className="w-full max-w-88 rounded-card border border-default bg-surface p-3 shadow-2">{children}</div>
 }
 
 function Editor() {

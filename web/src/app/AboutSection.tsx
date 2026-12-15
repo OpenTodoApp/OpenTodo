@@ -86,7 +86,7 @@ export function AboutSection({ user }: { user: User }) {
         <div className="grid gap-2 pt-1 sm:grid-cols-2" data-about-support>
           <CoffeeButton />
           <a href={SPONSORS_URL} target="_blank" rel="noopener noreferrer" data-welcome-sponsors
-            className="flex items-center justify-center gap-2 rounded-control border border-default bg-surface px-4 py-2.5 text-body font-semibold text-default shadow-1 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            className="flex items-center justify-center gap-2 rounded-control border border-default bg-surface px-4 py-2.5 text-body font-semibold text-default hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             <Icon name="heart" />
             {t('Sponsor on GitHub')}
           </a>

@@ -47,7 +47,7 @@ export function HabitsOverview({ habits, rowsOf, today, opts, progress }: {
     return { week: weekProgress(habits, rowsOf, dates, today, opts), best }
   }, [habits, rowsOf, today, opts])
   return (
-    <dl className="mb-4 grid max-w-[60rem] grid-cols-1 gap-3 min-[30rem]:grid-cols-3" data-habits-overview>
+    <dl className="mb-4 grid max-w-wide grid-cols-1 gap-3 min-[30rem]:grid-cols-3" data-habits-overview>
       <TodayTile progress={progress} />
       <StatTile testId="week" label={t('Last 7 days')} value={week.due ? `${Math.round((week.kept / week.due) * 100)} %` : '–'}
         note={week.due ? t('{kept} of {of}', { kept: week.kept, of: week.due }) : undefined} />

@@ -134,7 +134,7 @@ function useRefreshOnEvent(event: string, refresh: () => void, subscribe?: (agai
 function ColdStart({ route }: { route: Route }) {
   return (
     <PhoneFrameSkeleton route={route} signedIn={localStorage.getItem('opentodo.user') !== null}>
-      <div className="w-full max-w-[62rem] px-page-gutter pt-page-top pb-6 md:max-w-[64rem]"><Skeleton shape="row" count={8} label={t('Loading your tasks')} /></div>
+      <div className="w-full max-w-wide px-page-gutter pt-page-top pb-6 md:max-w-5xl"><Skeleton shape="row" count={8} label={t('Loading your tasks')} /></div>
     </PhoneFrameSkeleton>
   )
 }

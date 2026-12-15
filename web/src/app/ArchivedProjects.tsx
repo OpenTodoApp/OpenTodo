@@ -82,7 +82,7 @@ export function ArchivedProjectsList({ rows, onRestore, listRef, headingRef, bar
                 onClick={tick ? (e) => onRowClick(e, r.project.id) : undefined}
                 onKeyDown={onSelectKey ? (e) => onRowKey(e, r.project.id) : undefined}
                 leading={tk?.shown
-                  ? <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded-[4px] border ${tk.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-project-tick>{tk.ticked && <Icon name="check" size={12} />}</span>
+                  ? <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded-box border ${tk.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-project-tick>{tk.ticked && <Icon name="check" size={12} />}</span>
                   : <ProjectMark project={r.project} />}
                 label={r.project.name}
                 meta={[r.parentName ? t('In {name}', { name: r.parentName }) : '', t('{n, plural, one {# open task} other {# open tasks}}', { n: r.open }), r.canRestore ? '' : t('Only the owner or an admin can restore it')].filter(Boolean).join(' · ')}

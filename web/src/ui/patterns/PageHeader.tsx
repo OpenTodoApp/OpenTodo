@@ -203,7 +203,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
           </div>
           {toolsEnd}
         </div>
-        {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
+        {briefing && <div className="mt-2 max-w-text text-prose text-muted" data-page-briefing>{briefing}</div>}
       </>}
       {ownRow && !day && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
         {backLink}

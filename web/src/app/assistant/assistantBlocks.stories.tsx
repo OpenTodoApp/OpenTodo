@@ -59,7 +59,7 @@ function Page({ children, min = 'min-h-[48rem]' }: { children: ReactNode; min?: 
     }, 20)
     return () => clearInterval(timer)
   }, [])
-  return <div ref={root} className={`-m-4 ${min} bg-surface px-4 py-6`} data-story-pending={pending || undefined}><div className="mx-auto w-full max-w-[46rem]">{children}</div></div>
+  return <div ref={root} className={`-m-4 ${min} bg-surface px-4 py-6`} data-story-pending={pending || undefined}><div className="mx-auto w-full max-w-reading">{children}</div></div>
 }
 
 function Conversation({ messages }: { messages: () => AssistantMessage[] }) {
@@ -359,7 +359,7 @@ function SourcesView() {
   }, [])
   return (
     <div ref={root} className="-m-4 min-h-[32rem] bg-surface px-4 py-6" data-story-pending={pending || undefined}>
-      <div className="mx-auto w-full max-w-[46rem]">
+      <div className="mx-auto w-full max-w-reading">
         <AssistantPanelBody {...base} layout="page" messages={[
           { role: 'user', text: 'What is overdue, and is anything in Errands?', at: 1 },
           {

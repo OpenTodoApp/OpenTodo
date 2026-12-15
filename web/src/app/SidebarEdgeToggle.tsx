@@ -31,7 +31,7 @@ export function SidebarEdgeToggle({ collapsed, onToggle, controls }: {
   return (
     <Tooltip label={label} shortcut={keysOf('global.sidebar')} side="right">
       <button type="button" aria-label={label} aria-expanded={!collapsed} aria-controls={controls} onClick={onToggle} data-sidebar-edge
-        className={`absolute top-[calc(max(0.75rem,var(--safe-top))+0.25rem)] hidden size-6 items-center justify-center rounded-full border border-default bg-surface text-muted shadow-1 outline-none hover:text-strong focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? `${RAIL} ${TOUCH_RAIL}` : `${COLUMN} ${TOUCH_COLUMN}`} ${TOUCH}`}>
+        className={`absolute top-[calc(max(0.75rem,var(--safe-top))+0.25rem)] hidden size-6 items-center justify-center rounded-full border border-default bg-surface text-muted outline-none hover:text-strong focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? `${RAIL} ${TOUCH_RAIL}` : `${COLUMN} ${TOUCH_COLUMN}`} ${TOUCH}`}>
         <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size="xs" />
       </button>
     </Tooltip>

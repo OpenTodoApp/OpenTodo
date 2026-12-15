@@ -78,7 +78,7 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
         className={`${GRID} min-w-0 flex-1 items-baseline rounded-control px-2 py-1.5 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`}>
         {/* The checkbox takes the kind icon's 20 px slot, so the row's grid does not move (D2). */}
         {tick?.shown
-          ? <span aria-hidden className={`flex h-4 w-4 items-center justify-center self-center justify-self-center rounded-[4px] border max-md:mt-0.5 max-md:self-start ${tick.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-note-tick>{tick.ticked && <Icon name="check" size={12} />}</span>
+          ? <span aria-hidden className={`flex h-4 w-4 items-center justify-center self-center justify-self-center rounded-box border max-md:mt-0.5 max-md:self-start ${tick.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-note-tick>{tick.ticked && <Icon name="check" size={12} />}</span>
           : <span className="flex h-5 w-5 items-center justify-center self-center text-muted max-md:self-start"><Icon name={SOURCE_ICON[entry.source]} label={SOURCE_NAME[entry.source]()} /></span>}
         <span className={`flex min-w-0 items-baseline gap-x-2 max-md:col-span-2 ${snippet?.length ? 'max-md:flex-wrap' : ''}`} data-note-line>
           <span className={`user-text title-phone min-w-0 text-body ${snippet?.length ? 'md:max-w-[60%] md:shrink-0' : ''} ${entry.title.trim() ? 'text-default' : 'text-muted'}`} data-note-title>{title}</span>

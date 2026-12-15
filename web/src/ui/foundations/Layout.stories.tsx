@@ -38,7 +38,7 @@ function Elevation() {
   return (
     <Section title="Elevation">
       <div className="flex flex-wrap gap-6">
-        {[['border border-default', '0 · border'], ['shadow-1 dark:border dark:border-default', '1 · cards'], ['shadow-2 bg-raised dark:border dark:border-default', '2 · popovers'], ['shadow-3 bg-raised dark:border dark:border-default', '3 · dialogs']].map(([cls, label]) => (
+        {[['border border-default', 'Cards: a border, no shadow'], ['shadow-2 bg-raised dark:border dark:border-default', 'shadow-2 · popovers'], ['shadow-3 bg-raised dark:border dark:border-default', 'shadow-3 · dialogs']].map(([cls, label]) => (
           <div key={label} className={`flex h-24 w-36 items-center justify-center rounded-card bg-surface text-meta ${cls}`}>{label}</div>
         ))}
       </div>

@@ -124,7 +124,7 @@ export interface EncryptedRoutineNoteViewProps {
 export function EncryptedRoutineNoteView(p: EncryptedRoutineNoteViewProps) {
   const names = p.devices.map((d) => d.label || t('Device')).join(', ')
   return (
-    <div className="mx-auto max-w-[44rem]" data-routine-device-note>
+    <div className="mx-auto max-w-narrow" data-routine-device-note>
       <Notice tone="warning">
         <p>{t('This routine reads text, so it runs on one of your devices. When it is due, a device with Run my routines turned on must be online and unlocked.')}</p>
         {p.devices.length > 0 && <p className="mt-1">{t('Runs on: {devices}', { devices: names })}</p>}

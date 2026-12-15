@@ -478,7 +478,7 @@ function TimelineBar({ task, s, selected, from, totalDays, px, today, hue, edita
       )}
       {deadlineIn && (
         // The deadline diamond (D8): a 10 px square turned 45 degrees, centred on its day.
-        <span data-deadline-marker className={`absolute top-1/2 size-2.5 -translate-y-1/2 rotate-45 rounded-[2px] ${s.late ? 'bg-danger' : 'bg-warning'}`} style={{ left: (dayOffset(from, s.deadlineAt!) - first + 0.5) * px - 5 }} aria-hidden />
+        <span data-deadline-marker className={`absolute top-1/2 size-2.5 -translate-y-1/2 rotate-45 rounded-mark ${s.late ? 'bg-danger' : 'bg-warning'}`} style={{ left: (dayOffset(from, s.deadlineAt!) - first + 0.5) * px - 5 }} aria-hidden />
       )}
       {clippedRight && <Icon name="chevron-right" size="xs" className="relative ms-auto text-muted" />}
       {editable && !clippedRight && <span data-drag-id="timeline-bar-end" data-bar-edge="end" className="absolute inset-y-0 inset-e-0 w-1.5 cursor-ew-resize" onPointerDown={(e) => { if (e.pointerType !== 'touch') onDrag(e, task, 'end') }} />}

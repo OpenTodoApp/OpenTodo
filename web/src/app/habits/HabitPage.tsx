@@ -158,7 +158,7 @@ export function HabitPage({ id }: { id: string }) {
         <PageHeader title={task.title || t('Untitled')} back={back} meta={habitFacts(task)}
           leading={<span className="h-3 w-3 shrink-0 rounded-full bg-hue-solid" aria-hidden="true" />}
           menu={<ActionMenu label={t('Habit actions')} groups={[{ items: menuItems(task, graduated, choice, today) }]} />} />
-        <div className="max-w-[72rem] space-y-4 px-1 pb-8">
+        <div className="max-w-6xl space-y-4 px-1 pb-8">
           {!graduated && <LogToday task={task} state={state} />}
           <CheckInNote seriesId={task.id} title={task.title || t('Untitled')} />
           {graduated && (

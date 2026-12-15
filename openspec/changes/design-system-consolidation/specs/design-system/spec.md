@@ -79,7 +79,7 @@ An animation started from script SHALL take its duration from the motion tokens 
 - **THEN** the motion test fails naming the file and line
 
 ### Requirement: Reading widths are tokens
-A page or panel that limits the length of its lines SHALL use one of three measure tokens: narrow (forms and dialogs), reading (settings pages, prose and assistant pages) and wide (tables and editors). The notes editor's headings SHALL use the type scale's heading tokens.
+A page or panel that limits the length of its lines SHALL use a measure token: narrow (42 rem: forms, dialogs, a note column), reading (48 rem: a stream of cards, a settings page, the assistant), wide (60 rem: a board of tiles, a wide settings page) or text (72 characters: a run of prose), or a step of the named width scale. A small mark (a tick box, a chart bar, a heat cell) SHALL take the box or mark radius token. The notes editor's headings SHALL use the type scale's heading tokens.
 
 #### Scenario: Settings and routines line up
 - **WHEN** a settings page and the routine editor are shown side by side at 1280 px

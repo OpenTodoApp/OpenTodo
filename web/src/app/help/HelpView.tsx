@@ -122,7 +122,7 @@ export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?
         </section>
       ) : page ? (
         <div className="mt-4 gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_14rem]">
-          <article className="min-w-0 max-w-[70ch]">
+          <article className="min-w-0 max-w-text">
             <HelpContent page={page} anchor={anchor} onOpen={open} />
           </article>
           {page.toc.length > 1 && (

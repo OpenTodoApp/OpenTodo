@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import css from '../../index.css?raw'
-import { ACCENTS, DARK_BAR } from './accents'
+import { DEFAULT_RADIUS, RADIUS_STEPS } from '../../lib/theme/tokens'
+import { ACCENTS, DARK_BAR, LIGHT_BAR } from './accents'
 import { parseAccentMapping, parseAccents, parseConstants, parseThemes } from './css'
 import { HUE_NAMES } from './pairs'
 import { resolveToken, toHex } from './resolve'
@@ -69,6 +70,16 @@ describe('theme blocks', () => {
   it('the bar colour of each accent is its resolved light accent, and the dark bar is the dark canvas', () => {
     for (const a of ACCENTS) expect(a.bar, a.id).toBe(toHex(resolveToken(accents[a.id].light, 'accent')))
     expect(DARK_BAR).toBe(toHex(resolveToken(darkTokens, 'canvas')))
+    expect(LIGHT_BAR).toBe(toHex(resolveToken(lightTokens, 'canvas')))
+  })
+
+  // design-system-consolidation D9: the theme editor's default radii are the stylesheet's fallbacks.
+  it('the default radius of each step is the stylesheet fallback', () => {
+    for (const step of RADIUS_STEPS) {
+      const m = new RegExp(`--radius-${step}: var\\(--ot-radius-${step}, (\\d+)px\\)`).exec(css)
+      expect(m, step).not.toBeNull()
+      expect(DEFAULT_RADIUS[step], step).toBe(Number(m![1]))
+    }
   })
 
   it('emerald is the base theme unchanged', () => {

@@ -113,7 +113,7 @@ export function EstimateField({ task }: { task: Task }) {
           const on = (current ?? task.estimate_minutes) === m
           return (
             <button key={m} type="button" aria-pressed={on} onClick={() => set(m)} data-estimate-preset={m}
-              className={`touch-target min-h-6 min-w-0 rounded-chip px-2 py-0.5 text-meta font-medium tabular-nums outline-none transition duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus ${on ? 'bg-surface text-strong shadow-1' : 'text-muted pointer-fine:hover:text-default'}`}>
+              className={`touch-target min-h-6 min-w-0 rounded-chip px-2 py-0.5 text-meta font-medium tabular-nums outline-none transition duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus ${on ? 'bg-surface text-strong' : 'text-muted pointer-fine:hover:text-default'}`}>
               {formatMinutes(m)}
             </button>
           )

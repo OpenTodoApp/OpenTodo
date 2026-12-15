@@ -46,7 +46,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
         overlay={(dropIndicator === 'before' || dropIndicator === 'after') ? (
           <>
             <span aria-hidden="true" data-drop-indicator={dropIndicator} data-drop-depth={dropDepth} className={`${feedback.line} ${dropIndicator === 'before' ? '-top-px' : '-bottom-px'}`} />
-            {dropNote && <span data-drop-note className={`pointer-events-none absolute end-2 z-10 rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>}
+            {dropNote && <span data-drop-note className={`pointer-events-none absolute end-2 z-raised rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>}
           </>
         ) : undefined}
         attrs={{

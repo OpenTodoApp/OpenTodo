@@ -372,7 +372,7 @@ function OrDivider() {
 export function AuthCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full items-start justify-center bg-canvas p-6 pt-[max(1.5rem,var(--safe-top))] sm:items-center">
-      <div className="w-full max-w-sm rounded-card border border-default bg-surface p-6 shadow-1">
+      <div className="w-full max-w-sm rounded-card border border-default bg-surface p-6">
         <div className="mb-6 flex items-center gap-3">
           <InstanceMark size={32} />
           <div>

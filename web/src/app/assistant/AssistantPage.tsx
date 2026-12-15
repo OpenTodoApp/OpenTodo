@@ -51,7 +51,7 @@ export default function AssistantPage({ name }: { name: string }) {
             <Button variant="secondary" size="sm" icon="plus" className="touch-target" onClick={c.startNew}><span className="max-md:sr-only">{t('New chat')}</span></Button>
           </>
         ) : undefined} />
-      <div className="mx-auto w-full max-w-[46rem] flex-1 py-4">
+      <div className="mx-auto w-full max-w-reading flex-1 py-4">
         <AssistantPanelBody status={status} connected={online} messages={c.thread?.messages ?? []} streaming={streaming} announce={c.live.announce}
           statusAnnounce={c.statusAnnounce} review={rv.review} result={rv.result} reviewBusy={rv.reviewBusy} error={c.error} draft={composer.draft}
           consentBusy={c.consent.consentBusy} consentError={c.consent.consentError} threads={c.threads} reviewRef={rv.reviewRef}
@@ -62,7 +62,7 @@ export default function AssistantPage({ name }: { name: string }) {
         onFollowUp={(s) => void c.followUp(s)} />
       </div>
       {usable && !empty && (
-        <div className="sticky bottom-0 mx-auto w-full max-w-[46rem] space-y-1 bg-surface pb-4 pt-2" data-assistant-foot>
+        <div className="sticky bottom-0 mx-auto w-full max-w-reading space-y-1 bg-surface pb-4 pt-2" data-assistant-foot>
           <JumpToLatest follow={follow} />
           {composerFor(false)}
           <div className="flex flex-wrap items-center justify-between gap-x-2 text-meta text-faint">

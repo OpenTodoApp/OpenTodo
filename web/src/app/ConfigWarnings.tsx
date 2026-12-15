@@ -27,7 +27,7 @@ export function ConfigWarningList({ warnings }: { warnings: ConfigWarning[] }) {
   if (warnings.length === 0) return null
   return (
     <section aria-labelledby="config-warnings-heading" data-testid="config-warnings"
-      className="space-y-2 rounded-card border border-default bg-warning-soft p-4 text-body text-on-warning-soft shadow-1">
+      className="space-y-2 rounded-card border border-default bg-warning-soft p-4 text-body text-on-warning-soft">
       <h2 id="config-warnings-heading" className="flex items-center gap-2 font-semibold">
         <Icon name="alarm-clock" />
         {warnings.length === 1 ? t('Server configuration warning') : t('Server configuration warnings')}

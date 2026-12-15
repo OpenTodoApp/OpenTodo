@@ -23,7 +23,7 @@ const WEEK = SETTINGS_COPY['date-time'].rows.weekStart
 function Section({ learnMore }: { learnMore?: string }) {
   const [on, setOn] = useState(true)
   return (
-    <div className="max-w-[45rem] space-y-8">
+    <div className="max-w-reading space-y-8">
       <SettingsSection title={MFA.title} description={MFA.description} learnMore={learnMore}>
         <SettingRow label={MFA.rows.status.label} status={<StatusIndicator tone="ok">On · Authenticator app</StatusIndicator>} control={<Button size="sm">Manage</Button>} />
         <SettingRow label={MFA.rows.recovery.label} description={MFA.rows.recovery.description} status="7 of 10 left" control={<Button size="sm">View</Button>} />
@@ -46,7 +46,7 @@ function IconRows() {
   const [habits, setHabits] = useState(true)
   const [billing, setBilling] = useState(false)
   return (
-    <div className="max-w-[45rem]">
+    <div className="max-w-reading">
       <SettingsSection title="Planning">
         <SettingRow icon="leaf" label={F.habits.label} description={<>{F.habits.description} <LearnMoreLink screen="features/habits" topic={F.habits.label} /></>}
           control={<Switch checked={habits} onChange={setHabits} label={F.habits.label} hideLabel />} />

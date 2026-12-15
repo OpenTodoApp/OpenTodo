@@ -9,8 +9,14 @@ const VARIANT = '(?:[\\w-]+:)*'
 const RAW_SIZE = new RegExp(`(?<![\\w-])${VARIANT}text-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|\\[\\d+(?:\\.\\d+)?(?:px|rem|em)\\])(?![\\w-])`, 'g')
 /** Raw radii: the tokens are rounded-chip, rounded-control and rounded-card (plus full and none). */
 const RAW_RADIUS = new RegExp(`(?<![\\w-])${VARIANT}rounded(?:-(?:t|b|l|r|tl|tr|bl|br|s|e|ss|se|es|ee))?(?:-(?:xs|sm|md|lg|xl|2xl|3xl))?(?!-(?:full|none|chip|control|card))(?![\\w-])`, 'g')
-/** Raw shadows: the tokens are shadow-1, shadow-2 and shadow-3 (plus none). */
-const RAW_SHADOW = new RegExp(`(?<![\\w-])${VARIANT}shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl|inner))?(?!-(?:[123]|none|\\(|\\[))(?![\\w-])`, 'g')
+/** Raw shadows: the tokens are shadow-2 (popovers) and shadow-3 (dialogs), plus none; lists and cards are flat, so `shadow-1` is gone (design-system-consolidation D9). */
+const RAW_SHADOW = new RegExp(`(?<![\\w-])${VARIANT}shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl|inner|1))?(?!-(?:[23]|none|\\(|\\[))(?![\\w-])`, 'g')
+/**
+ * Arbitrary lengths with a token instead (design-system-consolidation D9): a reading width
+ * (`max-w-narrow`, `-reading`, `-wide`, `-text` or the named scale), a radius, a line height.
+ * Percentages, `calc()` and `min()` widths are layout, not a measure, and pass.
+ */
+const ARBITRARY = new RegExp(`(?<![\\w-])${VARIANT}(?:max-w-\\[\\d[\\d.]*(?:rem|px|em|ch)\\]|rounded(?:-[a-z]{1,2})?-\\[[^\\]]+\\]|leading-\\[[^\\]]+\\])(?![\\w-])`, 'g')
 /** The legacy classes, as tokens of a className value. */
 const LEGACY = /(?<![\w-])(?:btn|btn-primary|btn-secondary|btn-ghost|btn-danger|input|kbd)(?![\w-])/g
 /** `className="…"`, `className='…'` or `className={…}` (one level of braces). */
@@ -41,6 +47,7 @@ export function rawStyles(path: string, source: string): Finding[] {
     for (const m of line.matchAll(RAW_SIZE)) out.push({ path, line: i + 1, text: m[0] })
     for (const m of line.matchAll(RAW_RADIUS)) out.push({ path, line: i + 1, text: m[0] })
     for (const m of line.matchAll(RAW_SHADOW)) out.push({ path, line: i + 1, text: m[0] })
+    for (const m of line.matchAll(ARBITRARY)) out.push({ path, line: i + 1, text: m[0] })
     for (const value of classTokens(line)) for (const m of value.matchAll(LEGACY)) out.push({ path, line: i + 1, text: m[0] })
   })
   return out
@@ -80,8 +87,8 @@ export function nativeTitles(path: string, source: string): Finding[] {
 /**
  * Hand-made card surfaces in a settings panel (OpenSpec change surfaces-v2, settings
  * "Card tiers"): a file that renders `SettingsSection` gets its card or flat section
- * from that component's `tier`, so a className holding both `rounded-card` and a
- * `shadow-<n>` there is a card the tiers cannot see. Lines marked
+ * from that component's `tier`, so a className holding `rounded-card` with a card fill
+ * (`bg-surface`, `bg-raised`) or a shadow there is a card the tiers cannot see. Lines marked
  * `surface-lint-allow` are a deliberate standalone card (a gate shown instead of the page).
  */
 export function handMadeSurfaces(path: string, source: string): Finding[] {
@@ -91,7 +98,7 @@ export function handMadeSurfaces(path: string, source: string): Finding[] {
     if (line.includes('surface-lint-allow')) return
     for (const value of classTokens(line)) {
       const tokens = value.split(/\s+/)
-      if (tokens.includes('rounded-card') && tokens.some((tk) => /^(?:[\w-]+:)*shadow-[123]$/.test(tk))) out.push({ path, line: i + 1, text: value.trim() })
+      if (tokens.includes('rounded-card') && tokens.some((tk) => /^(?:[\w-]+:)*(?:shadow-[23]|bg-surface|bg-raised)$/.test(tk))) out.push({ path, line: i + 1, text: value.trim() })
     }
   })
   return out
@@ -151,6 +158,21 @@ export function cursorDefault(path: string, source: string): Finding[] {
     for (const value of classTokens(line)) {
       if (value.split(/\s+/).some((tk) => /^(?:[\w-]+:)*cursor-(?:default|auto)$/.test(tk))) out.push({ path, line: i + 1, text: value.trim() })
     }
+  })
+  return out
+}
+
+/**
+ * A token written into an inline style (design-system-consolidation D9): `style={{ color:
+ * 'var(--ot-…)' }}` is a class (`text-…`, `border-…`, `data-hue` with `border-hue-solid`).
+ * A stored colour passed in a variable is data and passes; so does a line marked
+ * `style-lint-allow`.
+ */
+export function inlineTokenColours(path: string, source: string): Finding[] {
+  const out: Finding[] = []
+  source.split('\n').forEach((line, i) => {
+    if (line.includes('style-lint-allow')) return
+    for (const m of line.matchAll(/style=\{\{[^}]*?([A-Za-z]+):\s*(['"`])var\(--ot-[\w-]+\)\2/g)) out.push({ path, line: i + 1, text: m[0] })
   })
   return out
 }

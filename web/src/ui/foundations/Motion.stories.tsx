@@ -28,7 +28,7 @@ function Row({ row, done = false, state, card = false }: { row: DemoRow; done?: 
     <li data-departing={state === 'leave' ? row.id : undefined} data-rolled={state === 'rolled' || undefined} data-restored={state === 'restored' || undefined}
       aria-hidden={state === 'leave' || undefined}
       ref={(el) => { if (el && state === 'leave') el.style.setProperty('--row-h', `${el.offsetHeight}px`) }}
-      className={`flex items-start gap-2 rounded-control px-2 ${card ? 'border border-default bg-surface py-2 shadow-1' : 'row-pad'}`}>
+      className={`flex items-start gap-2 rounded-control px-2 ${card ? 'border border-default bg-surface py-2' : 'row-pad'}`}>
       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
         <span data-check-mark className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${done || state === 'leave' ? 'border-input bg-faint text-on-accent' : 'border-p4'}`}>
           {(done || state === 'leave') && <Icon name="check" size="xs" />}

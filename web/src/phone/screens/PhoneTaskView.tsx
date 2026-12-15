@@ -62,7 +62,7 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
         lead={(
           <button type="button" onClick={p.onBack} aria-label={p.backLabel ? undefined : t('Back to the list')} data-page-back
             className="flex min-h-11 min-w-11 items-center gap-0.5 rounded-control ps-1 pe-2 text-prose text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
-            <Icon name="chevron-left" size="md" /><span className="max-w-[8rem] truncate">{p.backLabel}</span>
+            <Icon name="chevron-left" size="md" /><span className="max-w-32 truncate">{p.backLabel}</span>
           </button>
         )}
         trailing={<>{p.steps}{p.menu}</>} />

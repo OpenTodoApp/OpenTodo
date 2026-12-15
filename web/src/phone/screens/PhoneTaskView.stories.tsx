@@ -15,7 +15,7 @@ function Rest() {
   return (
     <section>
       <h2 className="px-1 pb-1.5 text-meta font-semibold text-muted">Subtasks <span className="font-normal">1 of 3</span></h2>
-      <ul className="overflow-hidden rounded-card bg-surface shadow-1 [&>li+li]:border-t [&>li+li]:border-soft">
+      <ul className="overflow-hidden rounded-card bg-surface [&>li+li]:border-t [&>li+li]:border-soft">
         {[['Find the old passport', true], ['Take a photo', false], ['Fill in the form', false]].map(([title, done]) => (
           <li key={String(title)} className="flex min-h-12 items-center gap-3 px-3 text-prose">
             <span aria-hidden className={`h-5 w-5 rounded-full border-2 ${done ? 'border-transparent bg-faint' : 'border-input'}`} />

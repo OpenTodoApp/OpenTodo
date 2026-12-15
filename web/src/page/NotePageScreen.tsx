@@ -113,7 +113,7 @@ function PageComments({ comments }: { comments: PageComment[] }) {
       <h2 id="page-comments" className="text-meta font-medium text-muted">{t('Comments')}</h2>
       {[...threads.values()].map((thread) => (
         <div key={thread[0].thread} className="space-y-2">
-          {thread[0].quote && <blockquote className="border-s-2 ps-3 text-body text-muted" style={{ borderColor: 'var(--ot-hue-yellow-solid)' }}>{thread[0].quote}</blockquote>}
+          {thread[0].quote && <blockquote data-hue="yellow" className="border-s-2 border-s-hue-solid ps-3 text-body text-muted">{thread[0].quote}</blockquote>}
           <ol className="space-y-3">
             {thread.map((c) => (
               <li key={c.id} className="space-y-1">

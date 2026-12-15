@@ -612,7 +612,7 @@ export function StatsView() {
   const chooser = <PeriodChooser value={period} onChange={choose} />
   const exportItem = <MenuItem label={t('Export time entries')} icon="download" description={t('A CSV of the period, made on this device')} onSelect={exportCsv} data-export-time />
   return (
-    <PageBody width="full" className="max-w-[100rem]" data-stats-page>
+    <PageBody width="full" className="max-w-400" data-stats-page>
       {/* One row: the title, the period button and the page's menu (header-diet). */}
       <PageHeader title={t('Statistics')} titleRef={title} titleTabIndex={-1} actions={chooser} barActions overflow={exportItem} />
       {ready && <StatsContent tasks={tasks} projects={projects} labels={labels} memberships={memberships} me={me} today={today} weekStart={weekStart}

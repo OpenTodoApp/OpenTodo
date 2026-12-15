@@ -93,7 +93,7 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
     <li data-drag-id="phone-row" data-phone-row={row.id} data-task-id={row.id} {...attrs} onPointerDown={press}
       data-ticked={ticked || undefined} data-depth={depth || undefined}
       style={depth ? { paddingInlineStart: `${Math.min(depth, MAX_DEPTH) * INDENT_REM}rem` } : undefined}
-      className={`relative flex min-w-0 items-start ${ticked ? 'bg-accent-soft' : 'bg-surface'} ${swipe ? 'touch-pan-y' : ''} ${lifted ? 'z-[2] opacity-70 shadow-3' : ''}`}>
+      className={`relative flex min-w-0 items-start ${ticked ? 'bg-accent-soft' : 'bg-surface'} ${swipe ? 'touch-pan-y' : ''} ${lifted ? 'z-2 opacity-70 shadow-3' : ''}`}>{/* tone-lint-allow: a lifted row is a dragged ghost */}
       {swipe?.layers}{overlay}
       {mark ? (
         <span aria-hidden data-phone-mark className="flex h-(--phone-row) w-12 shrink-0 items-center justify-center text-faint">{mark}</span>
@@ -101,7 +101,7 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
         <button type="button" role="checkbox" aria-checked={ticked} disabled={!tickable} aria-label={t('Select {title}', { title: row.title })}
           onClick={() => onTick?.(row.id)} data-phone-tick
           className="press-selected flex h-(--phone-row) w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-(--phone-row-pad) focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
-          <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-md border-2 ${ticked ? 'border-transparent bg-accent text-on-accent' : 'border-input'} ${tickable ? '' : 'opacity-40'}`}>
+          <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-chip border-2 ${ticked ? 'border-transparent bg-accent text-on-accent' : 'border-input'} ${tickable ? '' : 'opacity-40'}`}>{/* tone-lint-allow: a disabled tick box */}
             {ticked && <Icon name="check" size="xs" />}
           </span>
         </button>

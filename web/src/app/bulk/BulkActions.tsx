@@ -575,7 +575,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
   return (
     <div data-selection-dock style={box ? { left: box.left, right: "auto", width: box.width } : undefined}
       className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--toast-lift,4.25rem)-0.25rem+var(--safe-bottom))] z-panel flex justify-center px-4 md:bottom-[calc(1.25rem+var(--safe-bottom))] md:px-8">
-      <div className="pointer-events-auto flex w-full max-w-[40rem] items-center gap-2 rounded-control border border-default bg-selected px-3 py-1.5 text-body shadow-2" data-selection-bar>
+      <div className="pointer-events-auto flex w-full max-w-narrow items-center gap-2 rounded-control border border-default bg-selected px-3 py-1.5 text-body shadow-2" data-selection-bar>
         <span role="status" className="min-w-0 flex-1 font-medium text-strong">{t('{count} selected', { count: ids.length })}</span>
         {ids.length > 0 && (menu
           ? menu(<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')

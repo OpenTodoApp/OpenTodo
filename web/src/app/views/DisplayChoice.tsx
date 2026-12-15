@@ -13,7 +13,7 @@ export function DisplayChoice<T extends string>({ label, items, value, labels, i
     <div role="radiogroup" aria-label={label} className={`grid gap-0.5 rounded-control bg-sunken p-0.5 ${stacked ? 'grid-cols-4' : 'grid-cols-2'}`} {...{ [`data-display-${attr}`]: '' }}>
       {items.map((l) => (
         <button key={l} type="button" role="radio" aria-checked={value === l}
-          className={`touch-target flex min-w-0 items-center justify-center rounded-control ${stacked ? 'flex-col gap-0.5 px-1 py-1.5' : 'gap-1.5 px-3 py-1.5'} ${value === l ? 'bg-raised text-strong shadow-1' : 'text-muted hover:text-default'}`}
+          className={`touch-target flex min-w-0 items-center justify-center rounded-control ${stacked ? 'flex-col gap-0.5 px-1 py-1.5' : 'gap-1.5 px-3 py-1.5'} ${value === l ? 'bg-raised text-strong' : 'text-muted hover:text-default'}`}
           onClick={() => onChange(l)}
           onKeyDown={(e) => {
             if (inlineKey(e) !== 'ArrowLeft' && inlineKey(e) !== 'ArrowRight') return

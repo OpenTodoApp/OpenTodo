@@ -11,7 +11,7 @@ const meta: Meta = { title: 'Task/Sector choice', decorators: [withClock] }
 export default meta
 
 function Popover({ children }: { children: ReactNode }) {
-  return <div className="w-full max-w-[28rem] rounded-card border border-default bg-surface p-3 shadow-2">{children}</div>
+  return <div className="w-full max-w-md rounded-card border border-default bg-surface p-3 shadow-2">{children}</div>
 }
 
 /** No sector yet: the six quick choices, each with its period and dates. */

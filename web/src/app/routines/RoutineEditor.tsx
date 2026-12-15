@@ -481,7 +481,7 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
   let body: ReactNode
   if (wide) {
     body = (
-      <div className="mx-auto grid w-full max-w-[69rem] grid-cols-[minmax(0,44rem)_22rem] justify-center gap-12 pb-[min(40vh,20rem)] pt-4">
+      <div className="mx-auto grid w-full grid-cols-[minmax(0,var(--container-narrow))_22rem] justify-center gap-12 pb-[min(40vh,20rem)] pt-4">
         <div className="min-w-0 space-y-4">
           <NameField draft={draft} edit={edit} />
           {notices}
@@ -497,7 +497,7 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
   } else {
     const tabs = [{ id: 'steps', label: t('Steps') }, ...sideTabs]
     body = (
-      <div className="mx-auto w-full max-w-[44rem] space-y-4 pb-6 pt-3">
+      <div className="mx-auto w-full max-w-narrow space-y-4 pb-6 pt-3">
         <NameField draft={draft} edit={edit} />
         {notices}
         <Tabs label={t('Routine')} value={pane === 'history' && !saved ? 'test' : pane} onChange={(id) => setPane(id as Pane)} tabs={tabs}>

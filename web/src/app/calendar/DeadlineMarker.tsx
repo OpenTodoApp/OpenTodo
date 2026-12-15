@@ -8,7 +8,7 @@ import type { Task } from '../../lib/types'
 
 /** The diamond; dimmed on days before today (by tone, never by opacity). */
 export function DeadlineDiamond({ past = false, className = '' }: { past?: boolean; className?: string }) {
-  return <span aria-hidden data-deadline-diamond className={`inline-block size-2 shrink-0 rotate-45 rounded-[1px] ${past ? 'bg-faint' : 'bg-warning'} ${className}`} />
+  return <span aria-hidden data-deadline-diamond className={`inline-block size-2 shrink-0 rotate-45 rounded-mark ${past ? 'bg-faint' : 'bg-warning'} ${className}`} />
 }
 
 /** The spoken mark of a task drawn on its deadline day. */

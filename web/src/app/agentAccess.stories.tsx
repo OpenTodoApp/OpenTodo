@@ -3,7 +3,7 @@ import { AgentAccessView } from './AgentAccessRow'
 
 // The share dialog's "AI assistants" row (agent-planning-fields D9).
 const noop = () => {}
-const card = (children: React.ReactNode) => <section className="max-w-md rounded-card border border-default bg-surface p-4 shadow-1 sm:p-6">{children}</section>
+const card = (children: React.ReactNode) => <section className="max-w-md rounded-card border border-default bg-surface p-4 sm:p-6">{children}</section>
 
 const meta: Meta = { title: 'Sharing/AI assistants' }
 export default meta

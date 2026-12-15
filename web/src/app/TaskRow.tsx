@@ -680,7 +680,7 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
       )}
       {task.completed_at ? <span className="sr-only">{t('(completed)')}</span> : null}
       {/* The deadline diamond when the row is on its deadline day (calendar-clarity D1). */}
-      {task.deadline === date && !task.completed_at && <span className="inline-flex shrink-0 items-center"><span aria-hidden data-deadline-diamond className={`inline-block size-2 rotate-45 rounded-[1px] ${date < today ? 'bg-faint' : 'bg-warning'}`} /><span className="sr-only">{`, ${t('deadline today')}`}</span></span>}
+      {task.deadline === date && !task.completed_at && <span className="inline-flex shrink-0 items-center"><span aria-hidden data-deadline-diamond className={`inline-block size-2 rotate-45 rounded-mark ${date < today ? 'bg-faint' : 'bg-warning'}`} /><span className="sr-only">{`, ${t('deadline today')}`}</span></span>}
       {readOnly && <span className="sr-only">{`, ${t('read-only')}`}</span>}
     </button>
   )
@@ -948,7 +948,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined}
       data-expanded={showDetails || undefined}
       data-row-layout={detailed ? 'detailed' : undefined} {...(card && edge ? { 'data-hue': edge, 'data-card-edge': '' } : {})}
-      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
+      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
     >
       {(dropIndicator === 'before' || dropIndicator === 'after') && (
         // The drop position: a line with a dot at its start (task-list-presentation "Drag feedback").

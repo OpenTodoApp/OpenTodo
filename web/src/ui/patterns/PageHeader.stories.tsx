@@ -99,7 +99,7 @@ export const FormPage: StoryObj = {
   render: () => (
     <Page width="form">
       <PageHeader title="General" back={{ label: 'Settings', onClick: noop }} help="settings/preferences" />
-      <div className="rounded-card border border-default bg-surface p-6 shadow-1 text-body text-muted">Sections and rows go here.</div>
+      <div className="rounded-card border border-default bg-surface p-6 text-body text-muted">Sections and rows go here.</div>
     </Page>
   ),
 }

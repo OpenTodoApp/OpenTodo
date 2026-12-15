@@ -94,7 +94,7 @@ function useTabHold() {
  * on each side, so a name that just fits ("Demnächst", "Aujourd’hui", "Rechercher") is not cut by a
  * fraction of a pixel, and stays clear of the next tab's.
  */
-const TAB_LABEL = 'w-[calc(100%+1.5px)] shrink-0 text-center whitespace-normal break-keep text-balance line-clamp-2 text-ellipsis leading-[1.1]'
+const TAB_LABEL = 'w-[calc(100%+1.5px)] shrink-0 text-center whitespace-normal break-keep text-balance line-clamp-2 text-ellipsis leading-[1.1]' // style-lint-allow: two lines of a tab label fit the 44 px bar
 
 /**
  * What each tab does (app-shell "Phone navigation"): a tap opens its list or Search, a hold

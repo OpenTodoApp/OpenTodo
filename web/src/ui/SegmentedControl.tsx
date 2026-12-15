@@ -75,7 +75,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
                 data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
                 className={`touch-target flex min-h-6 min-w-7 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
                   transition-[flex-grow,background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
-                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
+                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong forced-colors:border forced-colors:border-[Highlight]' : 'shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
                 {o.icon && <Icon name={o.icon} />}
                 {on && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
               </button>
@@ -95,7 +95,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
             className={`touch-target min-h-6 min-w-0 ${wrap ? 'whitespace-normal leading-tight text-balance' : 'truncate'} rounded-chip ${fill ? 'px-2' : 'px-2.5'} py-0.5 text-meta font-medium outline-none transition duration-(--duration-ui)
               focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
-              ${on ? 'bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'text-muted pointer-fine:hover:text-default'}`}>
+              ${on ? 'bg-surface text-strong forced-colors:border forced-colors:border-[Highlight]' : 'text-muted pointer-fine:hover:text-default'}`}>
             {o.label}
             {o.count != null && <span className="ms-1.5 tabular-nums text-faint" aria-hidden={o.name ? true : undefined}>{o.count}</span>}
           </button>

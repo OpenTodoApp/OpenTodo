@@ -2,21 +2,21 @@
 
 ## 1. Tokens
 
-- [ ] 1.1 Remove `--shadow-1` and every `shadow-1` class (36 uses); the lint fails on `shadow-1`. Verify: `npm test -- src/ui/tokens` and no visual baseline diff.
-- [ ] 1.2 Add `--measure-narrow|reading|wide` and `max-w-narrow|reading|wide`; replace the 14 arbitrary `max-w-[…rem]` in TSX and the two in `index.css`. Verify: grep finds no `max-w-[` in `web/src`.
-- [ ] 1.3 Notes editor headings and paragraphs use `--text-h1/h2/h3/prose` (`index.css` ≈986–1064). Verify: notes editor story baseline reviewed.
-- [ ] 1.4 One definition each for `DEFAULT_RADIUS`, `LIGHT_BAR` and the hue names; a test compares radius and bar constants to the resolved CSS. Verify: `npm test -- src/ui/tokens src/lib/theme`.
-- [ ] 1.5 Delete `notYetMigrated.ts`, `REDESIGN_ALLOW_LIST`, `NOT_YET_MIGRATED` and their self-tests; replace `text-[9px]` in `Avatar` and `leading-[10px]` in `DayColumn` with tokens; fix `--glow-b`. Verify: `npm test -- src/ui/tokens/lint.test.ts`.
+- [x] 1.1 Remove `--shadow-1` and every `shadow-1` class (36 uses); the lint fails on `shadow-1`. Verify: `npm test -- src/ui/tokens` and no visual baseline diff.
+- [x] 1.2 Add `--measure-narrow|reading|wide` and `max-w-narrow|reading|wide`; replace the 14 arbitrary `max-w-[…rem]` in TSX and the two in `index.css`. Verify: grep finds no `max-w-[` in `web/src`.
+- [x] 1.3 Notes editor headings and paragraphs use `--text-h1/h2/h3/prose` (`index.css` ≈986–1064). Verify: notes editor story baseline reviewed.
+- [x] 1.4 One definition each for `DEFAULT_RADIUS`, `LIGHT_BAR` and the hue names; a test compares radius and bar constants to the resolved CSS. Verify: `npm test -- src/ui/tokens src/lib/theme`.
+- [x] 1.5 Delete `notYetMigrated.ts`, `REDESIGN_ALLOW_LIST`, `NOT_YET_MIGRATED` and their self-tests; replace `text-[9px]` in `Avatar` and `leading-[10px]` in `DayColumn` with tokens; fix `--glow-b`. Verify: `npm test -- src/ui/tokens/lint.test.ts`.
 
 ## 2. Motion in script
 
-- [ ] 2.1 Add `motionMs()` in `web/src/lib/motion.ts`; `reuseList.ts` flash becomes the 400 ms moment; `RowSwipe` and `ResurfaceView` use the helper. Verify: unit test of `motionMs` under no-motion returns 0.
-- [ ] 2.2 `motion.test.ts` fails on a numeric `duration` in `.animate(` in `web/src/{app,ui,phone,page}`. Verify: the test passes on the tree and fails on a planted literal (self-test).
+- [x] 2.1 Add `motionMs()` in `web/src/lib/motion.ts`; `reuseList.ts` flash becomes the 400 ms moment; `RowSwipe` and `ResurfaceView` use the helper. Verify: unit test of `motionMs` under no-motion returns 0.
+- [x] 2.2 `motion.test.ts` fails on a numeric `duration` in `.animate(` in `web/src/{app,ui,phone,page}`. Verify: the test passes on the tree and fails on a planted literal (self-test).
 
 ## 3. Lint reach
 
-- [ ] 3.1 Widen the colour, style and z-index globs to `phone/**` and `page/**`; fix `PhoneTaskPage` `z-[6]`, `PhoneRow` `z-[2]`, `NotePageScreen` inline `borderColor`. Verify: `npm test -- src/ui/tokens/lint.test.ts`.
-- [ ] 3.2 Rules for arbitrary `max-w-[`, `rounded-[`, `leading-[`, `text-[` and `z-[`; replace the 16 `rounded-[…]` (charts and others) and remaining arbitrary sizes with tokens or a marked opt-out with a reason. Verify: lint passes; self-test fails on each planted value.
+- [x] 3.1 Widen the colour, style and z-index globs to `phone/**` and `page/**`; fix `PhoneTaskPage` `z-[6]`, `PhoneRow` `z-[2]`, `NotePageScreen` inline `borderColor`. Verify: `npm test -- src/ui/tokens/lint.test.ts`.
+- [x] 3.2 Rules for arbitrary `max-w-[`, `rounded-[`, `leading-[`, `text-[` and `z-[`; replace the 16 `rounded-[…]` (charts and others) and remaining arbitrary sizes with tokens or a marked opt-out with a reason. Verify: lint passes; self-test fails on each planted value.
 
 ## 4. One component per control
 

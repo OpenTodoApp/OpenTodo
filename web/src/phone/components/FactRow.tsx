@@ -48,7 +48,7 @@ export function FactRow({ fact, open = false, anchor, onOpen }: { fact: FactMode
 /** The facts as one card, hairlines starting at the names. */
 export function FactCard({ label, children }: { label?: string; children: ReactNode }) {
   return (
-    <ul aria-label={label} className="overflow-hidden rounded-phone-card bg-surface shadow-1 dark:bg-raised [&>li+li]:relative [&>li+li]:before:absolute [&>li+li]:before:inset-s-12 [&>li+li]:before:inset-e-0 [&>li+li]:before:top-0 [&>li+li]:before:border-t [&>li+li]:before:border-soft">
+    <ul aria-label={label} className="overflow-hidden rounded-phone-card bg-surface dark:bg-raised [&>li+li]:relative [&>li+li]:before:absolute [&>li+li]:before:inset-s-12 [&>li+li]:before:inset-e-0 [&>li+li]:before:top-0 [&>li+li]:before:border-t [&>li+li]:before:border-soft">
       {children}
     </ul>
   )

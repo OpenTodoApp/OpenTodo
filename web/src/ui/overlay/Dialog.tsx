@@ -66,7 +66,7 @@ export interface DialogProps {
   [data: `data-${string}`]: string | boolean | undefined
 }
 
-const WIDTH = { sm: 'sm:max-w-sm', md: 'sm:max-w-md', lg: 'sm:max-w-lg', graph: 'sm:max-w-[48rem]', xl: 'sm:max-w-5xl' }
+const WIDTH = { sm: 'sm:max-w-sm', md: 'sm:max-w-md', lg: 'sm:max-w-lg', graph: 'sm:max-w-reading', xl: 'sm:max-w-5xl' }
 const HEADER = 'sticky top-0 z-raised flex items-center gap-2 border-b border-default bg-inherit ps-4 pe-1 pt-[var(--safe-top)] sm:-top-4 sm:rounded-t-card'
 // The sheet sits at the bottom, below the notch: no top inset, its own curved corners.
 const HEADER_SHEET = 'sticky top-0 z-raised flex items-center gap-2 rounded-t-card border-b border-default bg-inherit ps-4 pe-1 sm:-top-4'
@@ -76,7 +76,7 @@ const HEADER_PALETTE = 'sticky top-0 z-raised flex items-center gap-2 border-b b
 const HEADER_SIDE = 'flex items-center gap-1 border-b border-default ps-4 pe-1 pt-[var(--safe-top)]'
 const CARD = {
   center: 'h-fit min-h-full w-full bg-surface outline-none sm:surface-overlay sm:my-auto sm:min-h-0',
-  palette: 'h-fit min-h-full w-full bg-surface outline-none max-sm:flex max-sm:h-full max-sm:flex-col sm:h-fit sm:surface-overlay sm:relative sm:mt-[12vh] sm:mb-auto sm:min-h-0 sm:overflow-hidden sm:max-w-[40rem]',
+  palette: 'h-fit min-h-full w-full bg-surface outline-none max-sm:flex max-sm:h-full max-sm:flex-col sm:h-fit sm:surface-overlay sm:relative sm:mt-[12vh] sm:mb-auto sm:min-h-0 sm:overflow-hidden sm:max-w-narrow',
   sheet: 'dialog-sheet mt-auto h-fit max-h-[66dvh] w-full overflow-y-auto overscroll-contain rounded-t-card border-t border-default bg-surface shadow-3 outline-none sm:surface-overlay sm:my-auto sm:max-h-none sm:overflow-visible sm:border-t-0',
   bottom: 'dialog-sheet mt-auto h-fit max-h-[80dvh] w-full overflow-y-auto overscroll-contain rounded-t-card border-t border-default bg-surface shadow-3 outline-none sm:max-w-2xl',
   side: 'flex h-full w-full flex-col bg-surface pe-safe max-sm:ps-safe shadow-3 outline-none sm:border-s sm:border-default',

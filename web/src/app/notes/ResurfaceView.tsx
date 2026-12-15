@@ -146,7 +146,7 @@ function ResurfaceCard({ note, cardRef, swipe, embedded, onSwipe }: { note: Note
   return (
     <article data-drag-id="resurface-card" ref={cardRef} tabIndex={-1} aria-label={title || t('Untitled note')} data-resurface-card={note.id}
       onPointerDown={onPointerDown}
-      className={`relative max-w-[42rem] pt-2 outline-none motion-safe:animate-[row-fade-in_250ms_var(--ease-calm)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus ${swipe ? 'touch-pan-y' : ''}`}>
+      className={`relative max-w-narrow pt-2 outline-none motion-safe:animate-[row-fade-in_var(--duration-emphasis)_var(--ease-calm)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus ${swipe ? 'touch-pan-y' : ''}`}>
       {word && <span aria-hidden className="absolute top-2 text-meta font-semibold text-muted" style={{ insetInlineStart: offset > 0 ? 0 : undefined, insetInlineEnd: offset < 0 ? 0 : undefined }} data-resurface-word>{word}</span>}
       <div style={offset ? { transform: `translateX(${offset}px)` } : undefined}>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted" data-resurface-meta>

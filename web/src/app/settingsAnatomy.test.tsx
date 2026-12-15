@@ -62,7 +62,7 @@ describe('settings cards', () => {
 /** Sections of a rendered page drawn as a card surface, named by page and heading (precision-settings D3). */
 function cardOffenders(page: string, root: ParentNode): string[] {
   return [...root.querySelectorAll('[data-settings-card]')]
-    .filter((c) => /\b(shadow-1|rounded-card|bg-surface|bg-raised)\b/.test(c.className))
+    .filter((c) => /\b(shadow-[23]|rounded-card|bg-surface|bg-raised)\b/.test(c.className))
     .map((c) => `${page}: "${c.querySelector('h2, h3')?.textContent ?? '?'}" is drawn as a card`)
 }
 
@@ -115,7 +115,7 @@ describe('flat settings pages (precision-settings D3)', () => {
   })
 
   it('a section drawn as a card is named with its page', async () => {
-    const r = await render(<section data-settings-card className="rounded-card bg-surface shadow-1"><h2>Backups</h2></section>)
+    const r = await render(<section data-settings-card className="rounded-card bg-surface"><h2>Backups</h2></section>)
     expect(cardOffenders('server', r.container)).toEqual(['server: "Backups" is drawn as a card'])
     await r.unmount()
   })

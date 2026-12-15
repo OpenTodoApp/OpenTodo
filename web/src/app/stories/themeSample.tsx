@@ -36,7 +36,7 @@ export function Sample({ theme }: { theme: { id: string; name: string } }) {
       <div className="flex flex-col gap-3">
         <p className="text-title font-semibold text-strong">{theme.name}</p>
         <div className="flex flex-wrap items-start gap-3">
-          <ul className="w-full max-w-md space-y-0.5 rounded-card border border-default bg-surface p-2 shadow-1">
+          <ul className="w-full max-w-md space-y-0.5 rounded-card border border-default bg-surface p-2">
             <TaskRow {...base} showProject project={home} task={task({ id: 't1', title: 'Fix the bike light', project_id: home.id, labels: [errand.id], priority: 1, due: { date: TODAY } })} labels={[errand]} />
             <TaskRow {...base} selected task={task({ id: 't2', title: 'Read the sync protocol draft', priority: 2, due: { date: TOMORROW } })} labels={[deep]} />
             <TaskRow {...base} task={task({ id: 't3', title: 'Renew passport', priority: 3, deadline: '2026-10-20' })} />
