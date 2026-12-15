@@ -6,7 +6,8 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { db } from '../../lib/db'
-import { createSubtask, createTask } from '../../lib/ops'
+import { createSubtask, createTask, updateTask } from '../../lib/ops'
+import { addLabel, createLabel } from '../../lib/labels'
 import { click, flush, key, spokenText, type, visibleText } from '../../ui/test-utils'
 import { open, setupTaskDetailTests, waitFor } from './taskDetail.testkit'
 
@@ -29,6 +30,29 @@ describe('subtasks', () => {
     expect(s.querySelector('h3')!.textContent).toContain('Subtasks')
     expect(s.querySelector('h3')!.textContent).toContain('0 of 1')
     expect(input.value).toBe('')
+    await unmount()
+  })
+
+  it('an open subtask shows its do date and labels after its title; a completed one does not (#2791)', async () => {
+    const id = await createTask({ title: 'Renovate' })
+    const paint = await createSubtask(id, 'Paint')
+    const tiles = await createSubtask(id, 'Tiles')
+    const plain = await createSubtask(id, 'Sand')
+    const errand = await createLabel({ name: 'errand' })
+    await updateTask(paint, { due: { date: '2026-10-15' } })
+    await addLabel(paint, errand)
+    await updateTask(tiles, { due: { date: '2026-10-12' } })
+    const { container, unmount } = await open(id)
+    const rowOf = (sub: string) => section(container).querySelector<HTMLElement>(`[data-subtask-row="${sub}"]`)!
+    await waitFor(() => !!rowOf(paint)?.querySelector('[data-subtask-labels]'), 'the labels')
+    expect(visibleText(rowOf(paint).querySelector('[data-subtask-due]')!)).toBe('Tomorrow')
+    expect(visibleText(rowOf(paint).querySelector('[data-subtask-labels]')!)).toContain('errand')
+    // An earlier day takes the danger tone, as in the list (the due ladder).
+    expect(rowOf(tiles).querySelector('[data-subtask-due]')!.className).toContain('text-danger')
+    expect(rowOf(plain).querySelector('[data-subtask-due], [data-subtask-labels]')).toBeNull()
+    await act(async () => { await updateTask(paint, { completed_at: 1 }) })
+    await waitFor(() => !rowOf(paint).querySelector('[data-subtask-due]'), 'the completed subtask quiet')
+    expect(rowOf(paint).querySelector('[data-subtask-labels]')).toBeNull()
     await unmount()
   })
 
