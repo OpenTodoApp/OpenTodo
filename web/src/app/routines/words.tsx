@@ -37,6 +37,8 @@ export interface WordContext {
   types: Record<string, RoutineStepType>
   outputs: Map<string, string>
   names: RoutineNames
+  /** A shared routine's project: its pickers offer that project only (routines-shared). */
+  project?: string
 }
 
 /** The name of a reference ("the lines", "the trigger's task", "each task"). */
@@ -236,6 +238,8 @@ export function ComparePicker({ value, onSet }: { value: unknown; onSet: (a: Rou
   )
 }
 
+const NONE = new Set<string>()
+
 /** The literal editor of an input kind, for the editors under a list or in a card (pickers.tsx). */
 export function LiteralPicker({ step, def, ctx, onSet, me }: { step: RoutineStep; def: StepInput; ctx: WordContext; onSet: (a: RoutineArg | undefined) => void; me: string }) {
   const a = step.in?.[def.name]
@@ -280,7 +284,9 @@ export function LiteralPicker({ step, def, ctx, onSet, me }: { step: RoutineStep
       return <Field label={inputLabel(def.name)}><Input autoFocus defaultValue={typeof v === 'string' ? v : ''} onChange={(e) => onSet(e.target.value ? { literal: e.target.value } : undefined)} /></Field>
     }
     case 'actions':
-      return <ActionFields value={(v ?? {}) as RuleActions} onChange={(x) => onSet({ literal: x })} names={n} encrypted={encrypted} webhooks={n.webhooks} sharedProjects={shared} />
+      // A shared routine moves tasks within its own project only (issue #3024).
+      return <ActionFields value={(v ?? {}) as RuleActions} onChange={(x) => onSet({ literal: x })} encrypted={encrypted} webhooks={n.webhooks}
+        names={ctx.project ? { ...n, projects: ctx.names.projects.filter((p) => p.id === ctx.project) } : n} sharedProjects={ctx.project ? NONE : shared} />
     case 'condition':
       return <ConditionFields value={(v ?? {}) as RuleCondition} onChange={(x) => onSet({ literal: x })} names={n} />
     case 'where': {

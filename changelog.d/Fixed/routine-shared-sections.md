@@ -1,0 +1,1 @@
+- **A shared project's routine can move tasks to the project's sections.** Change tasks in such a routine now offers the project and its sections; other projects stay out, as the routine acts only in its project.
