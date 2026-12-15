@@ -19,6 +19,7 @@ import { linkHost } from '../lib/nlp/links'
 export const CHIP_HUE: Record<Chip['kind'], HueName> = {
   due: 'violet',
   deadline: 'red',
+  start: 'violet',
   someday: 'slate',
   sector: 'violet',
   evening: 'indigo',
@@ -76,6 +77,8 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
       return t('This Evening')
     case 'daypart':
       return chip.value === 'morning' ? t('Morning') : t('Afternoon')
+    case 'start':
+      return t('Starts {date}', { date: dueInWords(chip.value as Due) })
     case 'deadline':
       return t('Deadline {date}', { date: dueInWords({ date: chip.value as string }) })
     case 'project':
@@ -100,7 +103,7 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
   }
 }
 
-const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('Deadline'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link'), assignee: msg('Assignee') })
+const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('Deadline'), start: msg('Start'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link'), assignee: msg('Assignee') })
 
 
 /** Why a token stays in the title; it never names anyone (quick-add-assignee D4). */
@@ -140,6 +143,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
             <span className="sr-only">{KIND_NAME[c.kind]}: </span>
             {label?.color && <span className="inline-block h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(label.color)} aria-hidden="true" />}
             {c.kind === 'deadline' && <Icon name="hourglass" size="xs" />}
+            {c.kind === 'start' && <Icon name="calendar-range" size="xs" />}
             {c.kind === 'someday' && <Icon name="archive" size="xs" />}
             {c.kind === 'evening' && <Icon name="moon" size="xs" />}
             {c.kind === 'assignee' && <Icon name="user-round" size="xs" />}

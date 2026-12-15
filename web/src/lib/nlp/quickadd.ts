@@ -17,8 +17,10 @@ export interface QuickAddInput {
   spent_minutes?: number
   /** "YYYY-MM-DD" (deadlines). */
   deadline?: string
-  /** "someday" (someday-and-evening). */
+  /** "someday" (someday-and-evening), or the start date of a start phrase (quick-add-start). */
   start?: string
+  /** "HH:MM" of a start phrase with a time (quick-add-start). */
+  start_time?: string
   evening?: boolean
   /** Morning or Afternoon (day-parts D5). */
   day_part?: 'morning' | 'afternoon'
@@ -94,7 +96,10 @@ export async function toTaskInput(
   const out: QuickAddInput = { title: r.title }
   if (r.due) out.due = r.due
   if (r.deadline) out.deadline = r.deadline
-  if (r.start) out.start = r.start
+  if (r.startDate) {
+    out.start = r.startDate
+    if (r.startTime) out.start_time = r.startTime
+  } else if (r.start) out.start = r.start
   if (r.sector) out.sector = r.sector
   if (r.evening) out.evening = true
   else if (r.dayPart) out.day_part = r.dayPart

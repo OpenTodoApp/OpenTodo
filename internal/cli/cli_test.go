@@ -1108,6 +1108,12 @@ func TestAddNatural(t *testing.T) {
 	if due, _ := tk["due"].(map[string]any); tk["title"] != "Board" || tk["recurrence"] != "every 2nd tuesday" || due["date"] != "2026-10-13" || due["time"] != "10:00" {
 		t.Fatalf("ordinal weekday = %v", tk)
 	}
+	// A start phrase sets the start date (quick-add-start), not the due date.
+	_ = json.Unmarshal([]byte(h.mustRun("add", "--natural", "Write essay start monday", "--json")), &created)
+	tk = h.task(created.ID)
+	if tk["title"] != "Write essay" || tk["start"] != "2026-10-12" || tk["due"] != nil {
+		t.Fatalf("start phrase = %v", tk)
+	}
 	// Unknown project token stays in the title.
 	_ = json.Unmarshal([]byte(h.mustRun("add", "--natural", "Read #nosuch tomorrow", "--json")), &created)
 	tk = h.task(created.ID)

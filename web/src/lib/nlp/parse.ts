@@ -5,7 +5,7 @@ import type { Due, Priority } from '../types'
 import { addDaysISO } from '../dateParts'
 import { matchDuration, matchEnergy, matchLabel, matchMember, matchPriority, matchProject, matchSpent, memberQuery, projectMiss, type MemberRef, type ProjectRef } from './attributes'
 import { compatibleRule, firstOccurrence } from '../recurrence'
-import { matchByTimeAt, matchDateAt, matchDeadlineAt, matchTimeAt, ordinalOutOfRangeAt, partWordAt, sectorPhraseAt, wordsAt, type DateContext, type DateMatch, type TimeMatch } from './dates'
+import { matchByTimeAt, matchDateAt, matchDeadlineAt, matchStartAt, matchTimeAt, ordinalOutOfRangeAt, partWordAt, sectorPhraseAt, wordsAt, type DateContext, type DateMatch, type TimeMatch } from './dates'
 import { resolvePhrase, type SectorWord } from '../sectors'
 import { matchRecurrenceAt, type RecurrenceMatch } from './recurrence'
 import { matchReminderAt, type ReminderMatch, type ReminderPhrase } from './reminders'
@@ -13,7 +13,7 @@ import { findLinks, keptLinks, type LinkHit } from './links'
 import { stripSpans, tokenize, type Span, type Token } from './tokenize'
 import { vocabulariesFor, type DayMonthOrder } from './vocab'
 
-export type AttributeKind = 'due' | 'deadline' | 'someday' | 'sector' | 'evening' | 'daypart' | 'project' | 'label' | 'priority' | 'estimate' | 'spent' | 'recurrence' | 'reminder' | 'energy' | 'link' | 'assignee'
+export type AttributeKind = 'due' | 'deadline' | 'start' | 'someday' | 'sector' | 'evening' | 'daypart' | 'project' | 'label' | 'priority' | 'estimate' | 'spent' | 'recurrence' | 'reminder' | 'energy' | 'link' | 'assignee'
 
 /** One recognised attribute; drives a preview chip. `spans` are removed from the title. */
 export interface Chip {
@@ -69,6 +69,10 @@ export interface ParseResult {
   deadline: string | null
   /** "someday" from a someday phrase on a line without a date (someday-and-evening), or null. */
   start: 'someday' | null
+  /** "YYYY-MM-DD" from a start phrase ("start friday", quick-add-start), or null. */
+  startDate: string | null
+  /** "HH:MM" after that start phrase ("start friday 9am"), or null. */
+  startTime: string | null
   /** The time sector from a sector phrase on a line without a date (time-sectors D8), only with `sectors`; null otherwise. */
   sector: string | null
   /** Set by "tonight" / "this evening" (the task is also due today), or by "evening" after a date with day parts on. */
@@ -164,6 +168,25 @@ function lineDue(
   return due
 }
 
+type DatedWord = { kind: 'deadline'; value: string; span: Span; to: number } | { kind: 'start'; value: Due; span: Span; to: number }
+
+/**
+ * A deadline phrase (deadlines D7) or a start phrase (quick-add-start D1) at token `i`,
+ * outside a live dismissal; `to` is where reading goes on. A deadline has no time, so
+ * a time right after it is skipped and stays in the title.
+ */
+function datedWordAt(line: string, tokens: readonly Token[], i: number, dctx: DateContext, dismissed: readonly Span[], deadline: boolean, start: boolean): DatedWord | null {
+  const dl = deadline ? matchDeadlineAt(tokens, i, dctx) : null
+  if (dl) {
+    const span = spanOf(line, tokens, dl.from, dl.to)
+    if (span && !overlaps(span, dismissed)) return { kind: 'deadline', value: dl.date, span, to: matchTimeAt(tokens, dl.to, dctx)?.to ?? dl.to }
+  }
+  const sm = start ? matchStartAt(tokens, i, dctx) : null
+  const span = sm ? spanOf(line, tokens, sm.from, sm.to) : null
+  if (!sm || !span || overlaps(span, dismissed)) return null
+  return { kind: 'start', value: { date: sm.date, ...(sm.time ? { time: sm.time } : {}) }, span, to: sm.to }
+}
+
 /**
  * The first `&name` naming a member of the target project (the line's #project, else the
  * field's) is the assignee (quick-add-assignee D3); a name no member answers to stays
@@ -204,6 +227,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   let estimate: { value: number; span: Span } | null = null
   let spent: number | null = null
   let deadline: { value: string; span: Span } | null = null
+  let start: { value: Due; span: Span } | null = null
   let evening: Span | null = null
   let dayPart: { value: 'morning' | 'afternoon'; span: Span } | null = null
   // A part phrase sets one part: the evening flag or a day part, never both.
@@ -282,17 +306,10 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       }
     }
 
-    // A deadline word directly before a date phrase: the first one wins (deadlines D7).
-    if (!deadline) {
-      const dl = matchDeadlineAt(tokens, i, dctx)
-      const span = dl ? spanOf(line, tokens, dl.from, dl.to) : null
-      if (dl && span && !overlaps(span, dismissed)) {
-        deadline = { value: dl.date, span }
-        // A deadline has no time: a time right after it stays in the title.
-        i = matchTimeAt(tokens, dl.to, dctx)?.to ?? dl.to
-        continue
-      }
-    }
+    // A deadline or start word directly before a date phrase: the first of each wins (deadlines D7, quick-add-start D1).
+    const dw = datedWordAt(line, tokens, i, dctx, dismissed, !deadline, !start)
+    if (dw?.kind === 'deadline') { deadline = dw; i = dw.to; continue }
+    if (dw?.kind === 'start') { start = dw; i = dw.to; continue }
 
     // "tonight" / "this evening": due today (unless a date came first) and the
     // evening flag (someday-and-evening D6). Checked before the day words.
@@ -378,7 +395,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     }
   }
   // A sector phrase, like a someday phrase, counts only if the line ends up without a date (time-sectors D8).
-  const sectored = !!sector && !date && !time && !recurrence, parked = !!someday && !sectored && !date && !time && !deadline && !recurrence
+  const sectored = !!sector && !date && !time && !recurrence, parked = !!someday && !sectored && !date && !time && !deadline && !recurrence && !start
 
   const due = lineDue(date, time, recurrence, deadline?.value, ctx)
 
@@ -395,6 +412,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   if (parked && someday) chip('someday', [someday], 'someday')
   if (sectored && sector) chip('sector', [sector.span], sector.value)
   if (deadline) chip('deadline', [deadline.span], deadline.value)
+  if (start) chip('start', [start.span], start.value)
   if (project) chip('project', [project.span], project.id)
   for (const l of labels) chip('label', [l.span], l.value)
   if (priority) chip('priority', [priority.span], priority.value)
@@ -413,6 +431,8 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,
     start: parked ? 'someday' : null,
+    startDate: start?.value.date ?? null,
+    startTime: start?.value.time ?? null,
     sector: sectored && sector ? sector.value : null,
     evening: !!evening,
     dayPart: dayPart?.value ?? null,

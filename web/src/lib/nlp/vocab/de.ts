@@ -30,6 +30,7 @@ export const de: Vocabulary = {
   before: ['am', 'bis'],
   deadlineWords: ['frist', 'deadline'],
   byWords: ['bis'],
+  startOnWords: ['start', 'beginn', 'beginnt'],
   somedayWords: ['irgendwann'],
   // Time sectors (time-sectors D8), read only while the switch is on; "next week" alone stays a date.
   sectorPhrases: {

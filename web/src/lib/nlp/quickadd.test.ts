@@ -234,9 +234,16 @@ describe('quick-add settings', () => {
 describe('deadline in the task input (OpenSpec deadlines 7.1)', () => {
   it('passes the deadline through only when the line set one', async () => {
     const deps = { labels: [], createLabel: async () => 'x' }
-    const base = { title: 'Report', due: null, dueTimeOnly: false, start: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], assigneeId: null, chips: [], unmatched: [] }
+    const base = { title: 'Report', due: null, dueTimeOnly: false, start: null, startDate: null, startTime: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], assigneeId: null, chips: [], unmatched: [] }
     expect(await toTaskInput({ ...base, deadline: '2026-10-16' }, deps)).toEqual({ title: 'Report', deadline: '2026-10-16' })
     expect(await toTaskInput({ ...base, deadline: null }, deps)).toEqual({ title: 'Report' })
+  })
+
+  it('passes a start phrase through as start and start_time (quick-add-start)', async () => {
+    const deps = { labels: [], createLabel: async () => 'x' }
+    const base = { title: 'Report', due: null, dueTimeOnly: false, deadline: null, start: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], assigneeId: null, chips: [], unmatched: [] }
+    expect(await toTaskInput({ ...base, startDate: '2026-10-16', startTime: '09:00' }, deps)).toEqual({ title: 'Report', start: '2026-10-16', start_time: '09:00' })
+    expect(await toTaskInput({ ...base, startDate: '2026-10-16', startTime: null }, deps)).toEqual({ title: 'Report', start: '2026-10-16' })
   })
 })
 
