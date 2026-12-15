@@ -126,7 +126,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
           // The fragment follows the tab, so a reload or a shared link opens the same one.
           history.replaceState(history.state, '', id === 'archived' ? '#archived' : location.pathname + location.search)
         }}
-        tabs={[{ id: 'active', label: t('Active'), count: projects.length }, { id: 'archived', label: t('Archived'), count: archivedCount }]}>
+        tabs={[{ value: 'active', label: t('Active'), count: projects.length }, { value: 'archived', label: t('Archived'), count: archivedCount }]}>
         {tab === 'active' ? <>
           <div className="mb-3 max-w-sm">
             <Input type="search" placeholder={t('Find a project…')} aria-label={t('Find a project')} value={query}

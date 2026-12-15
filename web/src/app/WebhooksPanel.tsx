@@ -333,7 +333,7 @@ export function WebhooksPanel({ isOwner }: { isOwner: boolean }) {
             if (log?.webhookId === deleting.id) setLog(null)
             await list.reload()
           }}
-          onCancel={() => setDeleting(null)} />
+          onClose={() => setDeleting(null)} />
       )}
     </>
   )

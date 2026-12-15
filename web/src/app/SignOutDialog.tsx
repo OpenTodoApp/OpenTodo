@@ -9,6 +9,6 @@ export function SignOutDialog({ onConfirm, onCancel }: { onConfirm: () => void; 
   return (
     <ConfirmDialog title={t('Sign out of this device?')} confirmLabel={t('Sign out')}
       consequence={t('Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.')}
-      onConfirm={onConfirm} onCancel={onCancel} />
+      onConfirm={onConfirm} onClose={onCancel} />
   )
 }

@@ -1,6 +1,8 @@
 // Design-system check (OpenSpec change ui-primitives, design D10), run by
 // `make check`:
 //   1. every component file in web/src/ui and web/src/phone has a sibling *.stories.tsx,
+//      and every `UI/` story meta names its `component:` so the page has a props table
+//      (design-system-consolidation D2),
 //   2. no emoji or Unicode glyph is used as an icon in web/src/app and web/src/phone (use <Icon>),
 //   3. no user-facing text in web/src/app, web/src/phone and web/src/ui bypasses the message layer
 //      (OpenSpec change app-localization, design D8; scripts/i18n/untranslated.mjs,
@@ -263,8 +265,24 @@ export function storyProblemsIn(dir) {
     .map((f) => `${relative(repo, f)}: no stories file imports this component`)
 }
 
+/**
+ * The `UI/` story metas under `dir` that do not name their component: without
+ * `component:` Storybook draws no props table (design-system-consolidation D2).
+ * Foundations, the Guide and the Introduction document tokens and words, not a component.
+ */
+export function metaProblemsIn(dir) {
+  return walk(dir)
+    .filter((f) => f.endsWith('.stories.tsx'))
+    .filter((f) => {
+      const meta = readFileSync(f, 'utf8').match(/const meta\b[^=]*=\s*\{([\s\S]*?)\n\}|const meta\b[^=]*=\s*\{(.*)\}/)
+      const body = meta ? (meta[1] ?? meta[2]) : ''
+      return /title:\s*'UI\//.test(body) && !/\bcomponent:/.test(body)
+    })
+    .map((f) => `${relative(repo, f)}: a UI story meta names no component (add component: for the props table)`)
+}
+
 function storyProblems() {
-  return [...storyProblemsIn(join(repo, 'web/src/ui')), ...storyProblemsIn(join(repo, 'web/src/phone'))]
+  return [...storyProblemsIn(join(repo, 'web/src/ui')), ...storyProblemsIn(join(repo, 'web/src/phone')), ...metaProblemsIn(join(repo, 'web/src/ui'))]
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

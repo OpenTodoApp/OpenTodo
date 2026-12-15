@@ -159,7 +159,7 @@ export function UsersPanel({ user }: { user: User }) {
       )}
       {confirming && (
         <ConfirmDialog {...confirmCopy(confirming, name(confirming.user))}
-          onCancel={() => setConfirming(null)}
+          onClose={() => setConfirming(null)}
           onConfirm={() => {
             const { user: u } = confirming
             switch (confirming.kind) {
@@ -182,23 +182,23 @@ export type PendingAction =
   | null
 
 /** Title, consequence and button of each confirmation, naming what changes. */
-export function confirmCopy(a: NonNullable<PendingAction>, name: string): { title: string; consequence: string; confirmLabel: string; tone: 'danger' | 'default' } {
+export function confirmCopy(a: NonNullable<PendingAction>, name: string): { title: string; consequence: string; confirmLabel: string; danger: boolean } {
   switch (a.kind) {
     case 'deactivate':
-      return { title: t('Deactivate {name}?', { name }), tone: 'danger', confirmLabel: t('Deactivate'),
+      return { title: t('Deactivate {name}?', { name }), danger: true, confirmLabel: t('Deactivate'),
         consequence: t('They are signed out everywhere, their API tokens and pending invitations are revoked, and they cannot sign in until reactivated. Their devices remove their copy when they next connect, and changes not synced yet are lost. Their data on the server is kept.') }
     case 'reactivate':
-      return { title: t('Reactivate {name}?', { name }), tone: 'default', confirmLabel: t('Reactivate'),
+      return { title: t('Reactivate {name}?', { name }), danger: false, confirmLabel: t('Reactivate'),
         consequence: t('They can sign in again with their existing password. Revoked tokens are not restored.') }
     case 'reset':
-      return { title: t('Create a password reset link for {name}?', { name }), tone: 'default', confirmLabel: t('Create link'),
+      return { title: t('Create a password reset link for {name}?', { name }), danger: false, confirmLabel: t('Create link'),
         consequence: t('It works once and expires in 24 hours; any earlier link stops working. You deliver it yourself; nothing is emailed.') }
     case 'role':
       return a.role === 'admin'
-        ? { title: t('Make {name} an admin?', { name }), tone: 'default', confirmLabel: t('Make admin'), consequence: t('Admins can invite people and manage members.') }
-        : { title: t('Make {name} a member again?', { name }), tone: 'default', confirmLabel: t('Make member'), consequence: t('They can no longer invite people or manage members.') }
+        ? { title: t('Make {name} an admin?', { name }), danger: false, confirmLabel: t('Make admin'), consequence: t('Admins can invite people and manage members.') }
+        : { title: t('Make {name} a member again?', { name }), danger: false, confirmLabel: t('Make member'), consequence: t('They can no longer invite people or manage members.') }
     case 'mfa':
-      return { title: t('Reset two-factor authentication for {name}?', { name }), tone: 'danger', confirmLabel: t('Reset two-factor'),
+      return { title: t('Reset two-factor authentication for {name}?', { name }), danger: true, confirmLabel: t('Reset two-factor'),
         consequence: t('Their authenticator, recovery codes and remembered browsers stop working; they sign in with their password alone.') }
   }
 }
@@ -219,7 +219,7 @@ export function AdministrationSections({ user }: { user: User }) {
           label={t('People')}
           value={tab}
           onChange={setTab}
-          options={[{ id: 'users', label: t('Users') }, { id: 'invitations', label: t('Invitations') }]}
+          options={[{ value: 'users', label: t('Users') }, { value: 'invitations', label: t('Invitations') }]}
         />
         <Button variant="primary" size="sm" icon="plus" className="whitespace-nowrap" data-invite-someone
           onClick={() => { setTab('invitations'); setInviteSignal((n) => n + 1) }}>{t('Invite someone')}</Button>

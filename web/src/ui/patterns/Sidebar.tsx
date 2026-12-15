@@ -2,7 +2,7 @@
 // structure", design D2): one item for destinations, projects, labels and
 // filters, and one group header. The app's Sidebar composes them; drag, keyboard
 // moves and live counts stay in the app.
-import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject, useEffect } from 'react'
+import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject, useEffect, type Ref } from 'react'
 import { t } from '../../lib/i18n'
 import { IconButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
@@ -54,10 +54,7 @@ export interface SidebarItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
 }
 
 /** A destination or an entity in the sidebar: icon or leading, label, badge, count. */
-export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(function SidebarItem(
-  { label, icon, leading, count, countMode = 'always', countLabel, badge, reveal, trail = 'inline', active = false, depth, collapsed = false, className, type = 'button', ...rest },
-  ref,
-) {
+export function SidebarItem({ label, icon, leading, count, countMode = 'always', countLabel, badge, reveal, trail = 'inline', active = false, depth, collapsed = false, className, type = 'button', ref, ...rest }: SidebarItemProps & { ref?: Ref<HTMLButtonElement> }) {
   const room = trail === 'room' && countMode !== 'swap'
   // In the room trail the trail decides when the count shows, so it is not a reveal of its own.
   const quiet = countMode === 'hover' ? (room ? '' : ' ui-reveal') : countMode === 'hidden' ? ' sr-only' : countMode === 'swap' ? ' ui-swap-count' : ''
@@ -77,7 +74,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
     </button>
   )
   return collapsed && typeof label === 'string' ? <Tooltip label={label} side="right">{button}</Tooltip> : button
-})
+}
 
 export interface SidebarGroupProps {
   title: string
@@ -206,16 +203,13 @@ export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd,
 export const SIDEBAR_GROUP_ACTION = 'inline-flex min-h-6 min-w-6 items-center justify-center rounded-chip px-1.5 text-hint font-medium normal-case text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised'
 
 /** A small text action in a group header (All, New, Find). */
-export const SidebarGroupAction = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }>(function SidebarGroupAction(
-  { children, active = false, className, ...rest },
-  ref,
-) {
+export function SidebarGroupAction({ children, active = false, className, ref, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean } & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button ref={ref} type="button" className={`inline-flex min-h-6 min-w-6 items-center justify-center rounded-chip px-1.5 text-hint font-medium normal-case hover:bg-sunken dark:hover:bg-raised ${active ? 'text-accent' : 'text-faint hover:text-muted'}${className ? ` ${className}` : ''}`} {...rest}>
       {children}
     </button>
   )
-})
+}
 
 /**
  * Marks a scroller's edges for the fade masks of `.ui-scroller` (sidebar-compact-desktop):

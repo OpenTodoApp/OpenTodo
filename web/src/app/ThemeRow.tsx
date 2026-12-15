@@ -25,7 +25,8 @@ import type { CatalogueTheme } from '../lib/theme/builtin/index'
 import type { ThemeDocument } from '../lib/theme/format'
 import { msg, t, translatedMap } from '../lib/i18n'
 import { rowCopy } from '../lib/settingsCopy'
-import { Badge, Button, Dialog, Icon, IconButton, Menu, MenuItem, SegmentedControl, SettingRow, ThemeList, type ThemeCardData } from '../ui'
+import { Badge, Button, Dialog, Icon, IconButton, Menu, MenuItem, SegmentedControl, SettingRow } from '../ui'
+import { ThemeList, type ThemeCardData } from './themes/ThemeList'
 import { act } from './actionError'
 import { knownThemes, type CatalogueModule, type ThemeSettingsProps } from './themeCatalogue'
 
@@ -255,7 +256,7 @@ export function ThemeRow({ lists, onChoose, offer, creditsUrl, menuFor }: ThemeC
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-body font-medium text-default">{label}</p>
           <SegmentedControl label={label} value={activeSide} onChange={setActiveSide} data-theme-side-tabs
-            options={lists.map((l) => ({ id: l.side, label: SIDE_LABEL[l.side] }))} />
+            options={lists.map((l) => ({ value: l.side, label: SIDE_LABEL[l.side] }))} />
         </div>
       )}
       <div className="flex flex-col gap-3">

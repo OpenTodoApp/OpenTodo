@@ -205,7 +205,7 @@ function FieldList({ live, tasks, clashOf, empty }: { live: FieldDef[]; tasks: T
       {removing && (
         <ConfirmDialog title={t('Delete the field “{name}”?', { name: removing.name })} confirmLabel={t('Delete field')}
           consequence={valuesText(countValues(removing.id, tasks))}
-          onConfirm={() => withUndoToast(deleteFieldUndoable(removing.id))} onCancel={() => setRemoving(null)} />
+          onConfirm={() => withUndoToast(deleteFieldUndoable(removing.id))} onClose={() => setRemoving(null)} />
       )}
     </>
   )

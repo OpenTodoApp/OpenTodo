@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProgressRing } from './ProgressRing'
 
-const meta: Meta = { title: 'UI/ProgressRing' }
+const meta: Meta = { title: 'UI/Progress ring', component: ProgressRing }
 export default meta
 
 /** The shares the All projects table shows, with the percentage beside the ring. */

@@ -5,7 +5,7 @@ import { AgentAccessView } from './AgentAccessRow'
 const noop = () => {}
 const card = (children: React.ReactNode) => <section className="max-w-md rounded-card border border-default bg-surface p-4 sm:p-6">{children}</section>
 
-const meta: Meta = { title: 'Sharing/AI assistants' }
+const meta: Meta = { title: 'Screens/Sharing/AI assistants' }
 export default meta
 export const Allowed: StoryObj = { render: () => card(<AgentAccessView keptAway={false} canChange onChange={noop} />) }
 export const KeptAway: StoryObj = { render: () => card(<AgentAccessView keptAway canChange onChange={noop} />) }

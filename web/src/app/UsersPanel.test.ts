@@ -83,7 +83,7 @@ describe('UsersView', () => {
   })
 
   it('names what each confirmation changes', () => {
-    expect(confirmCopy({ kind: 'deactivate', user: row(member) }, 'Member')).toMatchObject({ tone: 'danger', title: 'Deactivate Member?' })
+    expect(confirmCopy({ kind: 'deactivate', user: row(member) }, 'Member')).toMatchObject({ danger: true, title: 'Deactivate Member?' })
     expect(confirmCopy({ kind: 'deactivate', user: row(member) }, 'Member').consequence).toContain('API tokens')
     expect(confirmCopy({ kind: 'role', user: row(member), role: 'admin' }, 'Member').confirmLabel).toBe('Make admin')
     expect(confirmCopy({ kind: 'reset', user: row(member) }, 'Member').consequence).toContain('24 hours')

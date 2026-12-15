@@ -15,7 +15,7 @@ import { TimeTab } from './TimeTab'
 // attachments, then the notes in full (task-panel-notes-below, GitHub issue 444) and the timeline (task-panel-timeline). Static fixtures keep the stories independent of
 // local data and of today's date; the workbench captures each in light and dark at
 // 375 and 1280.
-const meta: Meta = { title: 'Task/Panel' }
+const meta: Meta = { title: 'Screens/Task/Panel' }
 export default meta
 
 const noop = () => {}
@@ -86,7 +86,7 @@ function TabsArea({ count = 0 }: { count?: number }) {
       <div className="sticky top-0 z-5 -mx-4 flex min-h-11 items-center gap-3 bg-surface px-4 py-1.5" data-timeline-bar>
         <h2 id="story-timeline" className="text-body font-semibold text-strong">Activity</h2>
         <SegmentedControl label="Show" value="all" onChange={noop} className="ms-auto"
-          options={[{ id: 'all', label: 'All' }, { id: 'comments', label: 'Comments', count: count || undefined, name: count ? `Comments, ${count} comments` : 'Comments' }]} />
+          options={[{ value: 'all', label: 'All' }, { value: 'comments', label: 'Comments', count: count || undefined, name: count ? `Comments, ${count} comments` : 'Comments' }]} />
       </div>
       <ol className="space-y-4 pt-3" aria-label="Activity">
         <li className="flex items-start gap-3 text-meta" data-run="changes">

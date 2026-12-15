@@ -6,7 +6,7 @@ import { setEnergyLevels, setTaskEnergy } from '../../lib/energy'
 
 // The task page's facts column (task-full-page D1, D7; task-facts-set-only): the facts
 // the task has, then one Add menu for the rest. From the local data a seed writes.
-const meta: Meta = { title: 'Task/Facts' }
+const meta: Meta = { title: 'Screens/Task/Facts' }
 export default meta
 
 function SeededFacts({ readOnly = false }: { readOnly?: boolean }) {

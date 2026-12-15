@@ -125,12 +125,12 @@ function WorkspaceDetail({ ws, user, online, encrypted, onBack }: { ws: Workspac
   const shared = online && !encrypted
   // Every workspace has General and Features; the default one has no members, groups or invites.
   const tabs = [
-    { id: 'general', label: t('General') },
-    { id: 'features', label: t('Features') },
+    { value: 'general', label: t('General') },
+    { value: 'features', label: t('Features') },
     ...(ws.default ? [] : [
-      { id: 'members', label: t('Members'), count: members.length },
-      { id: 'groups', label: t('Groups') },
-      ...(canManage ? [{ id: 'invites', label: t('Invites') }] : []),
+      { value: 'members', label: t('Members'), count: members.length },
+      { value: 'groups', label: t('Groups') },
+      ...(canManage ? [{ value: 'invites', label: t('Invites') }] : []),
     ]),
   ]
   const general = <WorkspaceGeneral ws={ws} members={members} user={user} online={online} />

@@ -8,7 +8,8 @@ import { t } from '../../lib/i18n'
 import type { ContrastFailure } from '../../lib/theme/check'
 import type { ResolvedTheme } from '../../lib/theme/derive'
 import { formatRatio } from '../../lib/theme/ratio'
-import { Button, Icon, LazyContrastBadge as ContrastBadge } from '../../ui'
+import { Button, Icon } from '../../ui'
+import { LazyContrastBadge as ContrastBadge } from './themeKitLazy'
 import { tokenName } from './tokenNames'
 
 export interface ContrastPanelProps {

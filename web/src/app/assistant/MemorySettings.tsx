@@ -96,7 +96,7 @@ export function MemoryListView({ items, actions, startAdding = false }: { items:
       {clearing && (
         <ConfirmDialog title={t('Clear memory?')} confirmLabel={t('Clear all')}
           consequence={t('The assistant forgets every item, on all your devices.')}
-          onConfirm={() => { setClearing(false); actions.onClear() }} onCancel={() => setClearing(false)} />
+          onConfirm={() => { setClearing(false); actions.onClear() }} onClose={() => setClearing(false)} />
       )}
     </div>
   )

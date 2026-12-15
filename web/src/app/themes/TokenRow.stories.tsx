@@ -3,7 +3,7 @@ import { TokenRow } from './TokenRow'
 
 // A token row of the theme editor's Advanced list (OpenSpec change theme-editor,
 // design D6): derived and set, with its worst pair passing or failing.
-const meta: Meta = { title: 'UI/Token row' }
+const meta: Meta = { title: 'Settings/App/Theme kit/Token row' }
 export default meta
 
 const noop = () => {}

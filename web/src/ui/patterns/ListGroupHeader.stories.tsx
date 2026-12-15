@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button, IconButton } from '../Button'
 import { ListGroupHeader } from './ListGroupHeader'
 
-const meta: Meta = { title: 'UI/Patterns/ListGroupHeader' }
+const meta: Meta = { title: 'UI/Patterns/List group header', component: ListGroupHeader }
 export default meta
 
 const Row = ({ title }: { title: string }) => (

@@ -270,7 +270,7 @@ export function ShareCapture() {
           <h1 className="text-body font-semibold">{t('Add to {app}', { app })}</h1>
           {ready && !withFiles && (
             <SegmentedControl className="ms-auto" label={t('Add as')} value={kind} onChange={choose} data-share-kind
-              options={[{ id: 'task', label: t('Task') }, { id: 'note', label: t('Note') }]} />
+              options={[{ value: 'task', label: t('Task') }, { value: 'note', label: t('Note') }]} />
           )}
         </div>
         {ready && isEmptyShare(payload) && shared.length === 0 && files.mode !== 'extension' && (

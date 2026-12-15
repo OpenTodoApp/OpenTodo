@@ -4,9 +4,9 @@
 // accent placeholder, outlined in the danger colour when the check found an
 // error there; a DataChip is a step's output used as a value ("the lines").
 // Arrow keys move between the word buttons of one card (data-word).
-import { forwardRef, type KeyboardEvent, type ReactNode } from 'react'
-import { Icon, type IconName } from './Icon'
-import { inlineKey } from '../lib/direction'
+import { type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { Icon, type IconName } from '../../ui'
+import { inlineKey } from '../../lib/direction'
 
 export interface WordButtonProps {
   /** The input's name as read ("Project"). */
@@ -51,9 +51,7 @@ export function wordKeys(e: KeyboardEvent<HTMLElement>): void {
   }
 }
 
-export const WordButton = forwardRef<HTMLButtonElement, WordButtonProps>(function WordButton(
-  { label, value, valueText, placeholder, error, chip, onClick, action, haspopup, expanded, wrap, clamp }, ref,
-) {
+export function WordButton({ label, value, valueText, placeholder, error, chip, onClick, action, haspopup, expanded, wrap, clamp, ref }: WordButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   const empty = value === undefined || value === null || value === ''
   const read = empty ? placeholder : valueText ?? (typeof value === 'string' ? value : '')
   const asChip = chip && !empty
@@ -71,7 +69,7 @@ export const WordButton = forwardRef<HTMLButtonElement, WordButtonProps>(functio
       {asChip ? <DataChip>{value}</DataChip> : <span className={text}>{empty ? placeholder : value}</span>}
     </button>
   )
-})
+}
 
 export interface DataChipProps {
   children: ReactNode

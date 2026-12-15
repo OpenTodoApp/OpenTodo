@@ -2,7 +2,7 @@
 // clipboard, and goes back to its own label when `text` changes (a new link replaced
 // the one copied). A refused copy calls `onCopy(false)`, where the screen shows its
 // manual-copy hint.
-import { forwardRef, type ReactNode } from 'react'
+import { type ReactNode, type Ref } from 'react'
 import { t } from '../lib/i18n'
 import { Button, type ButtonProps } from './Button'
 import { useCopy } from './useCopy'
@@ -18,14 +18,11 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onClick' | 'children
   onCopy?: (ok: boolean) => void
 }
 
-export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(function CopyButton(
-  { text, children, copiedLabel, onCopy, ...rest },
-  ref,
-) {
+export function CopyButton({ text, children, copiedLabel, onCopy, ref, ...rest }: CopyButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   const { copy, copied, target } = useCopy()
   return (
     <Button ref={ref} {...rest} onClick={() => { void copy(text, text).then((ok) => onCopy?.(ok)) }}>
       {copied && target === text ? copiedLabel ?? t('Copied') : children}
     </Button>
   )
-})
+}

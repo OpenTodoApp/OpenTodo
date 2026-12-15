@@ -9,12 +9,12 @@ function Picker({ value }: { value?: string }) {
   const [v, setV] = useState(value)
   return (
     <div className="w-80 max-w-full rounded-card border border-default bg-surface p-3">
-      <AccentPicker value={v} onPick={setV} onDone={() => {}} />
+      <AccentPicker value={v} onPick={setV} onClose={() => {}} />
     </div>
   )
 }
 
-const meta: Meta = { title: 'UI/Accent picker' }
+const meta: Meta = { title: 'Settings/App/Theme kit/Accent picker' }
 export default meta
 
 /** No custom colour yet: the preview shows the default accent. */

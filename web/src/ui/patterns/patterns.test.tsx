@@ -64,7 +64,7 @@ function Harness({ onConfirm }: { onConfirm: () => void }) {
   return (
     <>
       <button ref={ref} onClick={() => setOpen(true)}>Delete label</button>
-      {open && <ConfirmDialog title="Delete label?" consequence="3 open tasks lose this label." confirmLabel="Delete label" onConfirm={onConfirm} onCancel={() => setOpen(false)} />}
+      {open && <ConfirmDialog title="Delete label?" consequence="3 open tasks lose this label." confirmLabel="Delete label" onConfirm={onConfirm} onClose={() => setOpen(false)} />}
     </>
   )
 }

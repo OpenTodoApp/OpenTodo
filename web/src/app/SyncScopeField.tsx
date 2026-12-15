@@ -70,7 +70,7 @@ export function SyncScopeField({ label, value, onChange, disabled }: { label: st
     <fieldset className="space-y-2" data-sync-scope>
       <legend className="text-body font-medium text-default">{label}</legend>
       <SegmentedControl label={label} value={value.mode} disabled={disabled} wrap
-        options={[{ id: 'all', label: t('All') }, { id: 'only', label: t('Only these') }, { id: 'except', label: t('All except these') }]}
+        options={[{ value: 'all', label: t('All') }, { value: 'only', label: t('Only these') }, { value: 'except', label: t('All except these') }]}
         onChange={(mode) => onChange({ ...value, mode })} />
       {value.mode !== 'all' && (
         <>

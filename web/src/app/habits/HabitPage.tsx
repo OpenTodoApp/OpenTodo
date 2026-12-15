@@ -123,7 +123,7 @@ function menuItems(task: Task, graduated: boolean, choice: ReturnType<typeof use
     { kind: 'action', id: 'as-task', label: t('Open as a task'), icon: 'external-link', onSelect: () => navigate({ view: 'task', id: task.id, asTask: true }) },
     { kind: 'action', id: 'stop', label: t('Stop tracking as a habit'),
       onSelect: () => act(trackAsHabit(task, false, choice ?? 'on').then(() => navigate({ view: 'task', id: task.id }))) },
-    { kind: 'confirm', id: 'delete', label: t('Delete'), icon: 'trash-2', tone: 'danger',
+    { kind: 'confirm', id: 'delete', label: t('Delete'), icon: 'trash-2', danger: true,
       confirm: { title: t('Delete habit?'), body: t('{title} and its history move to the Trash.', { title: task.title || t('Untitled') }), confirmLabel: t('Delete'),
         onConfirm: () => { navigate({ view: 'habits' }); undo(trashUndoable(task.id)) } } },
   ]

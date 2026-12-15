@@ -35,7 +35,7 @@ describe('Badge', () => {
 describe('Tabs', () => {
   it('draws each group name before its first tab and reads it with every tab of the group', async () => {
     const { container, unmount } = await render(
-      <Tabs label="Review steps" value="b" onChange={() => {}} tabs={[{ id: 'a', label: 'Inbox', group: 'Get clear' }, { id: 'b', label: 'Mind sweep', group: 'Get clear' }, { id: 'c', label: 'Look back', group: 'Get current' }]}>
+      <Tabs label="Review steps" value="b" onChange={() => {}} tabs={[{ value: 'a', label: 'Inbox', group: 'Get clear' }, { value: 'b', label: 'Mind sweep', group: 'Get clear' }, { value: 'c', label: 'Look back', group: 'Get current' }]}>
         <p>panel</p>
       </Tabs>,
     )
@@ -47,7 +47,7 @@ describe('Tabs', () => {
 
   it('scrolls the row sideways only, with a baseline nothing overflows (GitHub issue 445)', async () => {
     const { container, unmount } = await render(
-      <Tabs label="Task conversation" value="a" onChange={() => {}} tabs={[{ id: 'a', label: 'Comments' }, { id: 'b', label: 'Activity' }]}>
+      <Tabs label="Task conversation" value="a" onChange={() => {}} tabs={[{ value: 'a', label: 'Comments' }, { value: 'b', label: 'Activity' }]}>
         <p>panel</p>
       </Tabs>,
     )
@@ -74,7 +74,7 @@ describe('Tabs', () => {
     Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.getAttribute('role') === 'tablist' ? 300 : 0 } })
     try {
       const long = await render(
-        <Tabs label="Unterhaltung zur Aufgabe" value="a" onChange={() => {}} tabs={[{ id: 'a', label: 'Kommentare' }, { id: 'b', label: 'Aktivität' }, { id: 'c', label: 'Verlauf' }]}>
+        <Tabs label="Unterhaltung zur Aufgabe" value="a" onChange={() => {}} tabs={[{ value: 'a', label: 'Kommentare' }, { value: 'b', label: 'Aktivität' }, { value: 'c', label: 'Verlauf' }]}>
           <p>panel</p>
         </Tabs>,
       )
@@ -82,7 +82,7 @@ describe('Tabs', () => {
       expect(row.hasAttribute('data-fade-right')).toBe(true)
       expect(row.hasAttribute('data-fade-left')).toBe(false)
       await long.unmount()
-      const short = await render(<Tabs label="Short" value="a" onChange={() => {}} tabs={[{ id: 'a', label: 'One' }]}><p>panel</p></Tabs>)
+      const short = await render(<Tabs label="Short" value="a" onChange={() => {}} tabs={[{ value: 'a', label: 'One' }]}><p>panel</p></Tabs>)
       const fits = short.container.querySelector('[role="tablist"]')!
       expect(fits.hasAttribute('data-fade-right') || fits.hasAttribute('data-fade-left')).toBe(false)
       await short.unmount()
@@ -97,7 +97,7 @@ describe('Tabs', () => {
   function Demo() {
     const [v, setV] = useState('comments')
     return (
-      <Tabs label="Task sections" value={v} onChange={setV} tabs={[{ id: 'comments', label: 'Comments' }, { id: 'activity', label: 'Activity' }, { id: 'history', label: 'History' }]}>
+      <Tabs label="Task sections" value={v} onChange={setV} tabs={[{ value: 'comments', label: 'Comments' }, { value: 'activity', label: 'Activity' }, { value: 'history', label: 'History' }]}>
         <p>panel {v}</p>
       </Tabs>
     )

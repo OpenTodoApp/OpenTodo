@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { ComponentType } from 'react'
 import { expect, userEvent, within } from 'storybook/test'
 import { Menu } from './overlay/Menu'
 import { Icon } from './Icon'
@@ -33,7 +34,7 @@ function Demo({ open, onSelect }: DemoProps) {
   )
 }
 
-const meta: Meta<DemoProps> = { title: 'UI/Menu', parameters: { layout: 'padded' } }
+const meta: Meta<DemoProps> = { title: 'UI/Menu', component: MenuItem as unknown as ComponentType<DemoProps>, parameters: { layout: 'padded' } }
 export default meta
 
 // The unit test (MenuItem.test.tsx) composes this story with `open` left undefined, so the menu

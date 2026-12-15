@@ -3,12 +3,12 @@
 // in the user's language and its id, its value, whether it is derived or set, its
 // worst contrast pair, and Undo (its last change in this session) and Reset (make
 // it derived again). Setting a derived token's value makes it Set.
-import { Badge } from './Card'
+import { Badge } from '../../ui'
 import { ColourField } from './ColourField'
 import { ContrastBadge } from './ContrastBadge'
-import { IconButton } from './Button'
-import { colourToHex } from '../lib/theme/oklch'
-import { t } from '../lib/i18n'
+import { IconButton } from '../../ui'
+import { colourToHex } from '../../lib/theme/oklch'
+import { t } from '../../lib/i18n'
 
 export interface TokenRowProps {
   /** The token's name in the user's language ("Muted text"). */

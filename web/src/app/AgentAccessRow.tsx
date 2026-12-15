@@ -67,11 +67,11 @@ export function AgentAccessRow({ projectId, projectName, canChange }: {
       {asking !== null && (
         <ConfirmDialog
           title={asking ? t('Keep “{project}” away from AI assistants?', { project: projectName }) : t('Allow AI assistants in “{project}”?', { project: projectName })}
-          confirmLabel={asking ? t('Keep away') : t('Allow')} tone="default"
+          confirmLabel={asking ? t('Keep away') : t('Allow')} danger={false}
           consequence={asking
             ? t('No member’s assistant will see this project, its sub-projects or their tasks, and assistants cannot change them. The app, sync and calendar apps are not affected.')
             : t('Every member’s assistants can see and, where allowed, change this project again.')}
-          onConfirm={() => change(asking)} onCancel={() => setAsking(null)} />
+          onConfirm={() => change(asking)} onClose={() => setAsking(null)} />
       )}
     </>
   )

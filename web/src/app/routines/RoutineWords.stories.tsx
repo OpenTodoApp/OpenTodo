@@ -49,7 +49,7 @@ function Chips() {
   )
 }
 
-const meta: Meta = { title: 'UI/Routine words' }
+const meta: Meta = { title: 'Screens/Routine words' }
 export default meta
 export const Words: StoryObj = { render: () => <Sentence /> }
 export const OutputChips: StoryObj = { name: 'Output chips', render: () => <Chips /> }

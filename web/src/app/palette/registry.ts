@@ -401,7 +401,7 @@ export function commands(ctx: PaletteContext): Command[] {
           title: keep ? t('Keep “{project}” away from AI assistants?', { project: name }) : t('Allow AI assistants in “{project}”?', { project: name }),
           body: keep ? t('No member’s assistant will see this project, its sub-projects or their tasks, and assistants cannot change them. The app, sync and calendar apps are not affected.')
             : t('Every member’s assistants can see and, where allowed, change this project again.'),
-          confirmLabel: keep ? t('Keep away') : t('Allow'), tone: 'default',
+          confirmLabel: keep ? t('Keep away') : t('Allow'), danger: false,
           onConfirm: () => setProjectAgentAccess(p.row.id, keep),
         } }) as Step,
       })

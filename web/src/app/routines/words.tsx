@@ -15,7 +15,8 @@ import { inputLabel, itemName, triggerOutputName } from '../../lib/rules/sentenc
 import { actionParts, conditionParts } from '../../lib/rules/summary'
 import { dateLiteral, stepKind, textLiteral, triggerOutput, type StepInput } from '../../lib/rules/steps'
 import type { RoutineArg, RoutineStep, RoutineStepType, RuleActions, RuleCondition } from '../../lib/types'
-import { Button, Combobox, DataChip, Field, Input, Switch, Select } from '../../ui'
+import { Button, Combobox, Field, Input, Switch, Select } from '../../ui'
+import { DataChip } from './RoutineWords'
 import { ActionFields, ConditionFields } from '../rules/RuleFields'
 import { pickerNames, type RoutineNames } from './data'
 

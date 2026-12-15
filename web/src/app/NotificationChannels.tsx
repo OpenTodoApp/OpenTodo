@@ -133,7 +133,7 @@ export function ChannelsView(p: ChannelsViewProps) {
       {deleting && (
         <ConfirmDialog title={t('Delete {name}?', { name: deleting.name })} confirmLabel={t('Delete')}
           consequence={t('Its tokens are removed from the server and nothing more is sent to it.')}
-          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onCancel={() => setDeleting(null)} />
+          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onClose={() => setDeleting(null)} />
       )}
     </SettingsSection>
   )

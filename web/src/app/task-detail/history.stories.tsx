@@ -6,7 +6,7 @@ import { HistoryView, type HistoryViewProps } from './HistoryTab'
 // Version history, the dialog from the task's menu (OpenSpec change task-detail-redesign, D7; task-panel-timeline D4):
 // collapsed and expanded versions, a lost change and the offline state. Dates are
 // in 2025 and "now" is fixed, so the rendering never depends on today.
-const meta: Meta = { title: 'Task/History' }
+const meta: Meta = { title: 'Screens/Task/History' }
 export default meta
 
 const NOW = Date.UTC(2025, 9, 14, 12)

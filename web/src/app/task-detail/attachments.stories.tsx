@@ -5,7 +5,7 @@ import { AttachmentItem } from './AttachmentsRow'
 
 // The Attachments row of the task panel (OpenSpec change attachments, D7), one
 // item per state. Fixture rows only: no server, so images use local bytes.
-const meta: Meta = { title: 'Task/Attachments' }
+const meta: Meta = { title: 'Screens/Task/Attachments' }
 export default meta
 
 const a = (id: string, name: string, extra: Partial<Attachment> = {}): Attachment => ({

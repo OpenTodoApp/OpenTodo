@@ -45,10 +45,10 @@ export function MovesList({ rows, day, decisions, projects, cursor, onCursor, on
   // Below 640 px each choice is as wide as its word plus a share of the row, so "Когда-нибудь" fits whole.
   const wide = useMediaQuery('(min-width: 40rem)')
   const dt = useDateTimeFormat()
-  const choices: { id: Choice; label: string }[] = [
-    { id: 'tomorrow', label: t('Tomorrow') },
-    { id: 'day', label: t('Later') },
-    { id: 'someday', label: t('Someday') },
+  const choices: { value: Choice; label: string }[] = [
+    { value: 'tomorrow', label: t('Tomorrow') },
+    { value: 'day', label: t('Later') },
+    { value: 'someday', label: t('Someday') },
   ]
   return (
     <ul className="-mx-2 sm:-mx-3" aria-label={t('What moves')} data-carry-list>

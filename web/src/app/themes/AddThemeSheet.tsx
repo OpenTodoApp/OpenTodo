@@ -11,7 +11,8 @@ import type { Side } from '../../lib/theme/choice'
 import { limitMessage, type LiveTheme } from '../../lib/theme/custom'
 import type { ThemeDocument } from '../../lib/theme/format'
 import { createResolver } from '../../lib/theme/resolver'
-import { Button, Dialog, DialogFooter, Notice, ThemeSwatches } from '../../ui'
+import { Button, Dialog, DialogFooter, Notice } from '../../ui'
+import { ThemeSwatches } from './ThemeList'
 import { docSwatches } from './swatches'
 
 export interface AddThemeSheetProps {

@@ -200,7 +200,7 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
       {deleting && (
         <ConfirmDialog title={t('Delete {name}?', { name: deleting.name })} confirmLabel={t('Delete')}
           consequence={t('Its events disappear from Day and Week on every device. The calendar itself is not changed.')}
-          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onCancel={() => setDeleting(null)} />
+          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onClose={() => setDeleting(null)} />
       )}
       {confirmFeed && (
         <ConfirmDialog title={confirmFeed === 'rotate' ? t('Rotate the feed URL?') : t('Revoke the feed URL?')}
@@ -209,7 +209,7 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
             ? t('The current address stops working at once. Calendar apps subscribed to it need the new one.')
             : t('The address stops working at once and calendar apps stop showing your tasks.')}
           onConfirm={async () => { await (confirmFeed === 'rotate' ? p.onRotateFeed() : p.onRevokeFeed()); setConfirmFeed(null) }}
-          onCancel={() => setConfirmFeed(null)} />
+          onClose={() => setConfirmFeed(null)} />
       )}
     </SettingsSection>
   )

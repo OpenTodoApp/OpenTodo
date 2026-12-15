@@ -285,7 +285,7 @@ export function CalendarSyncView(p: CalendarSyncViewProps) {
       {deleting && (
         <ConfirmDialog title={t('Delete {name}?', { name: deleting.name })} confirmLabel={t('Delete')}
           consequence={t('Nothing is synced any more and the password or the Google or Microsoft access is removed from the server. Your tasks stay as they are; the {n, plural, one {# event} other {# events}} already written stay in the calendar.', { n: deleting.event_count })}
-          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onCancel={() => setDeleting(null)} />
+          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onClose={() => setDeleting(null)} />
       )}
     </SettingsSection>
   )

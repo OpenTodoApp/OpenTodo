@@ -7,7 +7,7 @@ import { TaskPageDialog } from './TaskPageDialog'
 const task = { id: 't1', title: 'Paint the fence', project_id: null, parent_id: null, location: { name: 'Garden', lat: 45.07, lon: 7.69 } } as unknown as Task
 
 const meta: Meta<typeof TaskPageDialog> = {
-  title: 'Task panel/Task page dialog',
+  title: 'Screens/Task/Page dialog',
   component: TaskPageDialog,
   args: { task, onClose: () => {} },
 }

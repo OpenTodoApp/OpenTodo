@@ -10,6 +10,6 @@ export function DisplayChoice<T extends string>({ label, items, value, labels, i
   return (
     <SegmentedControl label={label} value={value} onChange={onChange} optionAttr={attr} {...{ [`data-display-${attr}`]: '' }}
       layout={items.length > 2 ? 'stacked' : 'inline'} className="w-full"
-      options={items.map((l) => ({ id: l, label: labels[l], icon: icons[l] }))} />
+      options={items.map((l) => ({ value: l, label: labels[l], icon: icons[l] }))} />
   )
 }

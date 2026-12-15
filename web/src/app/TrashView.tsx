@@ -120,7 +120,7 @@ export function TrashView() {
               <ActionMenu label={t('Actions for {name}', { name: it.title })} title={it.title} width="sm:w-56"
                 open={menuFor === key} onOpenChange={(open) => setMenuFor(open ? key : null)} groups={[
                   { items: [{ kind: 'action', id: 'restore', label: t('Restore'), icon: 'rotate-ccw', shortcut: keysOf('trash.restore'), onSelect: () => restore(it) }] },
-                  { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', tone: 'danger', shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
+                  { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', danger: true, shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
                 ]} triggerClassName={drawItem
                   ? 'touch-target flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted'
                   : 'hover-reveal touch-target flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-faint hover:bg-hover hover:text-default'} />

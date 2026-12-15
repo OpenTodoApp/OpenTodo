@@ -77,7 +77,7 @@ export function viewMenuGroups(view: View, peers: View[], isStart: boolean, a: V
       ...(a.rule && list ? [{ kind: 'action' as const, id: 'rule', label: t('Make a routine'), icon: 'zap' as const, onSelect: a.rule }] : []),
       ...(a.more ?? []),
     ] }],
-    end: [{ kind: 'confirm', id: 'delete', label: t('Delete view'), icon: 'trash-2', tone: 'danger', confirm: {
+    end: [{ kind: 'confirm', id: 'delete', label: t('Delete view'), icon: 'trash-2', danger: true, confirm: {
       title: t('Delete view “{name}”?', { name: view.name }),
       body: t('The view is removed on all your devices. Your tasks are not affected.'),
       confirmLabel: t('Delete view'),

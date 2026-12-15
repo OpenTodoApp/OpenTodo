@@ -11,9 +11,8 @@ import { Button } from '../Button'
 import { Icon } from '../Icon'
 import { Dialog } from '../overlay/Dialog'
 import { ToastRegion } from '../overlay/Toasts'
-import { Section } from './tokens'
-
-const MOMENT_MS = 400
+import { motionMs } from '../../lib/motion'
+import { Section, useCssVars } from './tokens'
 
 interface DemoRow { id: string; title: string; meta: string }
 const ROWS: DemoRow[] = [
@@ -53,13 +52,13 @@ function Stage({ title, note, onPlay, children }: { title: string; note: string;
 }
 
 /** Plays a sequence for the moment, then settles; a second press restarts it. */
-function usePlay(ms = MOMENT_MS): [number, boolean, () => void] {
+function usePlay(): [number, boolean, () => void] {
   const [run, setRun] = useState(0)
   const [playing, setPlaying] = useState(false)
   const play = () => {
     setRun((n) => n + 1)
     setPlaying(true)
-    window.setTimeout(() => setPlaying(false), ms)
+    window.setTimeout(() => setPlaying(false), motionMs('moment'))
   }
   return [run, playing, play]
 }
@@ -158,15 +157,20 @@ function ToastDemo() {
   )
 }
 
+const STEPS = ['--duration-ui', '--duration-emphasis', '--duration-moment', '--ease-calm', '--ease-spring'] as const
+
 function Tokens() {
+  const v = useCssVars(STEPS)
   return (
     <Section title="Tokens">
-      <p className="text-meta text-muted">Interface 120 ms and emphasis 250 ms, eased with ease-calm; the 400 ms moment and the spring, an ease-out that settles without overshoot, for the completion sequence, list reflow and overlay entrances. Exits take three quarters of their entrance. With reduced motion only colour and opacity fade; with data-motion="none" every duration, the moment too, is zero.</p>
+      <ul className="space-y-1 font-mono text-meta text-muted">
+        {STEPS.map((n) => <li key={n}>{n} · {v[n]}</li>)}
+      </ul>
       <div className="flex flex-wrap gap-4">
-        <button type="button" className="btn-secondary transition duration-(--duration-ui) ease-calm hover:-translate-y-0.5">Hover: UI 120 ms</button>
-        <button type="button" className="btn-secondary transition duration-(--duration-emphasis) ease-calm hover:scale-105">Hover: emphasis 250 ms</button>
-        <button type="button" className="btn-secondary transition duration-(--duration-emphasis) ease-spring hover:-translate-y-1">Hover: spring 250 ms</button>
-        <button type="button" className="btn-secondary transition duration-(--duration-moment) ease-spring hover:scale-105" data-moment>Hover: moment 400 ms</button>
+        <Button className="transition duration-(--duration-ui) ease-calm hover:-translate-y-0.5">Hover: interface</Button>
+        <Button className="transition duration-(--duration-emphasis) ease-calm hover:scale-105">Hover: emphasis</Button>
+        <Button className="transition duration-(--duration-emphasis) ease-spring hover:-translate-y-1">Hover: spring</Button>
+        <Button className="transition duration-(--duration-moment) ease-spring hover:scale-105" data-moment>Hover: moment</Button>
       </div>
     </Section>
   )

@@ -10,7 +10,7 @@ import { PageActions, PageBarTitle, PageBody, PageHeader, type PageWidth } from 
 // "No desktop top bar"): one title size, optional meta, at most two visible actions, the
 // overflow menu and Help. Below 768 px the title, the overflow and Help move to the shell's
 // bar, mirrored here by `PhoneBar`, and the page's own actions stay in the page.
-const meta: Meta = { title: 'UI/Patterns/Page template' }
+const meta: Meta = { title: 'UI/Patterns/Page template', component: PageHeader }
 export default meta
 
 const noop = () => {}

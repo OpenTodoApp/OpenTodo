@@ -1,8 +1,8 @@
 // Form controls (OpenSpec change ui-primitives, design D4): thin wrappers over
 // native elements. Field wires the label, description and error to its control.
 import {
-  createContext, forwardRef, useContext, useId,
-  type AriaAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
+  createContext, useContext, useId,
+  type AriaAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, type Ref,
 } from 'react'
 import { ErrorText } from './ErrorText'
 import { FieldHint } from './FieldHint'
@@ -58,17 +58,17 @@ function useFieldProps(props: { id?: string; 'aria-describedby'?: string; 'aria-
 
 const invalidRing = 'aria-invalid:border-danger aria-invalid:focus:ring-danger/30'
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...props }, ref) {
+export function Input({ className, ref, ...props }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
   return <input ref={ref} {...props} {...useFieldProps(props)} className={`ui-input ${invalidRing}${className ? ` ${className}` : ''}`} />
-})
+}
 
 /** Six lines tall unless the class names its own minimum height (a one-line composer, a two-line note). */
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...props }, ref) {
+export function Textarea({ className, ref, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }) {
   const minH = /(?:^|\s)(?:[\w-]+:)*min-h-/.test(className ?? '') ? '' : ' min-h-24'
   return <textarea ref={ref} {...props} {...useFieldProps(props)} className={`ui-input${minH} ${invalidRing}${className ? ` ${className}` : ''}`} />
-})
+}
 
 /** For small fixed option sets (role, sort, group by). Choosing an entity uses Combobox. */
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, ...props }, ref) {
+export function Select({ className, ref, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { ref?: Ref<HTMLSelectElement> }) {
   return <select ref={ref} {...props} {...useFieldProps(props)} className={`ui-input ${invalidRing}${className ? ` ${className}` : ''}`} />
-})
+}

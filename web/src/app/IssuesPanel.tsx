@@ -169,7 +169,7 @@ export function IssuesView(p: IssuesViewProps) {
       {deleting && (
         <ConfirmDialog title={t('Delete {name}?', { name: deleting.name })} confirmLabel={t('Delete')}
           consequence={t('The token is removed from the server and nothing is polled any more. The {n, plural, one {# task} other {# tasks}} it created stay as ordinary tasks.', { n: deleting.task_count })}
-          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onCancel={() => setDeleting(null)} />
+          onConfirm={async () => { await p.onDelete(deleting); setDeleting(null) }} onClose={() => setDeleting(null)} />
       )}
     </SettingsSection>
   )

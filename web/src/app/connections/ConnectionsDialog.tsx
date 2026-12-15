@@ -165,7 +165,7 @@ export function ConnectionsFrame({ kind, title, label, view, onView, onClose, on
       actions={(
         <>
           <SegmentedControl label={t('Show as')} value={view} onChange={onView} data-connections-view={view}
-            options={[{ id: 'graph', label: t('Graph') }, { id: 'list', label: t('List') }]} />
+            options={[{ value: 'graph', label: t('Graph') }, { value: 'list', label: t('List') }]} />
           {onGraph && <IconButton icon="waypoints" size="sm" label={t('Open in graph')} onClick={onGraph} data-connections-open-graph />}
         </>
       )}>

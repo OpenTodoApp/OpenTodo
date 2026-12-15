@@ -31,3 +31,41 @@ describe('production build', () => {
     expect(offenders).toEqual([])
   })
 })
+
+// The sections, as the preview's inline storySort lists them (Storybook reads that from
+// the file's text, so it cannot import a shared list): the top-level strings of `order`.
+export function storySections(preview: string): string[] {
+  const order = /storySort:\s*\{\s*order:\s*(\[[^\n]*\])/.exec(preview)?.[1] ?? '[]'
+  return [...order.replace(/\[[^[\]]*\]/g, (m, i) => (i === 0 ? m : '')).matchAll(/'([^']+)'/g)].map((m) => m[1])
+}
+const STORY_SECTIONS = storySections(readFileSync(path.resolve(process.cwd(), '.storybook/preview.tsx'), 'utf8'))
+
+// Every story's title, from its meta (design-system-consolidation D3).
+const stories = import.meta.glob<string>(['../**/*.stories.tsx', '../**/*.mdx'], { query: '?raw', import: 'default', eager: true })
+export function metaTitle(source: string): string | null {
+  return /(?:const meta\b[^=]*=\s*\{|export default \{|<Meta\s)[\s\S]{0,200}?title[:=]\s*['"]([^'"]+)['"]/.exec(source)?.[1] ?? null
+}
+const titles = Object.entries(stories).flatMap(([file, src]) => {
+  const title = metaTitle(src)
+  return title ? [[file.replace(/^\.\.\//, 'src/'), title] as const] : []
+})
+
+describe('workbench titles', () => {
+  it('reads the sections from the preview', () => {
+    expect(STORY_SECTIONS).toEqual(['Introduction', 'Guide', 'Proposals', 'Foundations', 'UI', 'Screens', 'Settings', 'Phone'])
+  })
+
+  it('finds the story titles', () => {
+    expect(titles.length).toBeGreaterThan(100)
+    expect(metaTitle("const meta: Meta = { title: 'UI/Badge', component: Badge }")).toBe('UI/Badge')
+  })
+
+  it('every story sits in a listed section', () => {
+    expect(titles.filter(([, t]) => !STORY_SECTIONS.includes(t.split('/')[0])).map(([f, t]) => `${f}: ${t}`)).toEqual([])
+  })
+
+  it('titles are in sentence case, not a component name', () => {
+    // "ActionMenu" is code; "Action menu" is a title. Acronyms (AI, PDF) stay.
+    expect(titles.filter(([, t]) => /[a-z][A-Z]/.test(t)).map(([f, t]) => `${f}: ${t}`)).toEqual([])
+  })
+})

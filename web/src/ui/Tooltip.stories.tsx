@@ -3,7 +3,7 @@ import { Button, IconButton } from './Button'
 import { Tooltip } from './Tooltip'
 import { TruncatedText } from './TruncatedText'
 
-const meta: Meta = { title: 'UI/Tooltip' }
+const meta: Meta = { title: 'UI/Tooltip', component: Tooltip }
 export default meta
 
 /** Icon-only buttons carry a tooltip by default; hover or focus one. */

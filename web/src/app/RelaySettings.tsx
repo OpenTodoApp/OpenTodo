@@ -43,7 +43,7 @@ export function RelayView(p: RelayViewProps) {
     <div className="space-y-1 border-t border-default pt-3" data-relay-settings>
       <SettingRow label={rowCopy('assistants', 'relay').label}
         description={<span id="relay-help">{rowCopy('assistants', 'relay').description}</span>}
-        status={p.optedIn ? <StatusIndicator tone={p.connected ? 'ok' : 'busy'}>{p.connected ? t('Ready') : t('Connecting…')}</StatusIndicator> : undefined}
+        status={p.optedIn ? <StatusIndicator tone={p.connected ? 'success' : 'busy'}>{p.connected ? t('Ready') : t('Connecting…')}</StatusIndicator> : undefined}
         control={<Switch checked={p.optedIn} disabled={p.busy || (!p.unlocked && !p.optedIn)} onChange={p.onToggle}
           label={rowCopy('assistants', 'relay').label} hideLabel describedBy="relay-help" />} />
       <Notice>

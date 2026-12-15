@@ -31,7 +31,7 @@ export function ModeSwitch({ modes, mode, onMode }: { modes: BarMode[]; mode: Ba
     // With a large text size a mode's word wraps inside its part instead of overflowing (precision-polish-2).
     <div className="mx-3 mt-2 sm:pointer-fine:hidden">
       <SegmentedControl label={t('Mode')} value={mode} onChange={onMode} fill wrap optionAttr="bar-mode" data-bar-modes
-        options={modes.map((m) => ({ id: m, label: MODE_LABEL[m] }))} />
+        options={modes.map((m) => ({ value: m, label: MODE_LABEL[m] }))} />
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { ColourField, ColourPicker } from './ColourField'
 // The theme editor's colour field (OpenSpec change theme-editor, design D5): a
 // swatch that opens swatches, a hex field and three OKLCH sliders, announced in
 // words, with the note when a colour was clamped to the screen's range.
-const meta: Meta = { title: 'UI/Colour field' }
+const meta: Meta = { title: 'Settings/App/Theme kit/Colour field' }
 export default meta
 
 function Seeds() {

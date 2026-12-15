@@ -29,21 +29,21 @@
 
 ## 5. One prop vocabulary
 
-- [ ] 5.1 `StatusIndicator` `ok`→`success`, `warn`→`warning`; `Badge` `tone`→`look` and no `title`. Verify: `tsc`, `StatusIndicator.test.tsx`.
-- [ ] 5.2 `ActionItem` and `ConfirmDialog` use boolean `danger`; `ConfirmDialog.onCancel` and `AccentPicker.onDone` → `onClose`. Verify: `tsc`, `ActionMenu.test.tsx`, confirm dialog tests.
-- [ ] 5.3 `SegmentedControl` and `Tabs` options are `{ value, label }`. Verify: `tsc`, `SegmentedControl.test.tsx`.
-- [ ] 5.4 `forwardRef` wrappers, `TruncatedText.elRef` and `Tabs.rowRef` become the `ref` prop. Verify: `tsc`, `npm test -- src/ui`.
+- [x] 5.1 `StatusIndicator` `ok`→`success`, `warn`→`warning`; `Badge` `tone`→`look` and no `title`. Verify: `tsc`, `StatusIndicator.test.tsx`.
+- [x] 5.2 `ActionItem` and `ConfirmDialog` use boolean `danger`; `ConfirmDialog.onCancel` and `AccentPicker.onDone` → `onClose`. Verify: `tsc`, `ActionMenu.test.tsx`, confirm dialog tests.
+- [x] 5.3 `SegmentedControl` and `Tabs` options are `{ value, label }`. Verify: `tsc`, `SegmentedControl.test.tsx`.
+- [x] 5.4 `forwardRef` wrappers, `TruncatedText.elRef` and `Tabs.rowRef` become the `ref` prop. Verify: `tsc`, `npm test -- src/ui`.
 
 ## 6. Design-system boundary
 
-- [ ] 6.1 Move `ThemeList`, `themeKit(Lazy)`, `ColourField`, `TokenRow`, `ContrastBadge`, `AccentPicker(Lazy)` to `app/themes/`, `RoutineWords` to `app/routines/`, `scrollTop` to `lib/`, with their stories and tests; stop exporting `ReadAs`. Verify: `barrel.test.ts`, `npm run knip`, `npm test`.
+- [x] 6.1 Move `ThemeList`, `themeKit(Lazy)`, `ColourField`, `TokenRow`, `ContrastBadge`, `AccentPicker(Lazy)` to `app/themes/`, `RoutineWords` to `app/routines/`, `scrollTop` to `lib/`, with their stories and tests (`ReadAs` stays exported, design D12). Verify: `barrel.test.ts`, `npm run knip`, `npm test`.
 
 ## 7. Workbench
 
-- [ ] 7.1 `useCssVars`; Type, Layout (rename from "Layout and motion"), Surfaces and Motion foundations read token values; delete the legacy-classes story; Motion demos use `Button`. Verify: Type story shows h1 22/28 and body 13/20; visual baselines reviewed.
-- [ ] 7.2 New foundation stories: stacking layers, breakpoints, focus ring, safe areas, page spacing. Verify: a11y gate passes, baselines added.
-- [ ] 7.3 Every `ui/**` component story names `component:`; `Playground` stories with `args` for the ten main primitives; `UI/Surfaces` becomes Card and Tabs stories; `ConfirmDialog` and `Notice` stories show each tone; the coverage check requires `component:`. Verify: `make ui-lint`, props table visible in `npm run build-storybook` output.
-- [ ] 7.4 `storyOrder.ts` shared by `preview.tsx` and `workbench.test.ts`; retitle stray sections under `Screens/` and sentence-case every title; move baselines by id map. Verify: `npm test -- src/ui/workbench.test.ts`, visual gate shows no missing baseline.
+- [x] 7.1 `useCssVars`; Type, Layout (rename from "Layout and motion"), Surfaces and Motion foundations read token values; delete the legacy-classes story; Motion demos use `Button`. Verify: Type story shows h1 22/28 and body 13/20; visual baselines reviewed.
+- [x] 7.2 New foundation stories: stacking layers, breakpoints, focus ring, safe areas, page spacing. Verify: a11y gate passes, baselines added.
+- [x] 7.3 Every `ui/**` component story names `component:`; `Playground` stories with `args` for the ten main primitives; `UI/Surfaces` becomes Card and Tabs stories; `ConfirmDialog` and `Notice` stories show each tone; the coverage check requires `component:`. Verify: `make ui-lint`, props table visible in `npm run build-storybook` output.
+- [ ] 7.4 `workbench.test.ts` reads the inline `storySort` order from `preview.tsx` (design D3); retitle stray sections under `Screens/` and sentence-case every title; `make ui-baselines` writes the renamed stories' baselines. Verify: `npm test -- src/ui/workbench.test.ts`, visual gate shows no missing baseline.
 
 ## 8. Docs and rules
 

@@ -57,7 +57,7 @@
   "frequency": "daily",
   "core": true,
   "layoutCheck": "task-repeating",
-  "story": "Task/Panel",
+  "story": "Screens/Task/Panel",
   "path": "/task/{quotes}",
   "ready": "[data-detail-for]"
  },
@@ -69,7 +69,7 @@
   "frequency": "daily",
   "core": true,
   "layoutCheck": "task-detail",
-  "story": "Task/Panel",
+  "story": "Screens/Task/Panel",
   "on": "inbox"
  },
  {
@@ -81,7 +81,7 @@
   "core": true,
   "layoutCheck": null,
   "layoutCheckReason": "the timeline filter of the panel, opened by the tour after task-detail",
-  "story": "Task/Panel",
+  "story": "Screens/Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
@@ -104,7 +104,7 @@
   "core": true,
   "layoutCheck": null,
   "layoutCheckReason": "the timeline of the panel, opened by the tour after task-detail",
-  "story": "Task/Panel",
+  "story": "Screens/Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
@@ -126,7 +126,7 @@
   "frequency": "weekly",
   "core": true,
   "layoutCheck": "task-history",
-  "story": "Task/Panel",
+  "story": "Screens/Task/Panel",
   "on": "project"
  },
  {
@@ -138,7 +138,7 @@
   "core": true,
   "layoutCheck": null,
   "layoutCheckReason": "a dialog from the panel's menu, opened by the tour after task-detail",
-  "story": "Task/Panel",
+  "story": "Screens/Task/Panel",
   "on": "inbox",
   "open": {
    "overlay": "task-detail",
@@ -160,7 +160,7 @@
   "frequency": "daily",
   "core": true,
   "layoutCheck": "when-popover",
-  "story": "Task/Panel",
+  "story": "Screens/Task/Panel",
   "on": "project"
  },
  {
@@ -329,7 +329,7 @@
   "frequency": "daily",
   "core": true,
   "layoutCheck": "bulk-toast",
-  "story": "Overlay/Toast",
+  "story": "Screens/Toast",
   "on": "inbox"
  },
  {
@@ -1285,7 +1285,7 @@
   "seed": "layout-check",
   "frequency": "rare",
   "core": false,
-  "story": "Shortcuts/Spotlight and cheat sheet",
+  "story": "Screens/Spotlight and cheat sheet",
   "layoutCheck": "spotlight",
   "on": "inbox"
  },

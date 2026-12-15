@@ -432,7 +432,7 @@ function WhereTimeGoes({ model, range, words, previous, previousName: prevName }
   const choose = (b: Breakdown) => { pick.clear(); setStored(b); writeString(BREAKDOWN_KEY, b) }
   const head = offered && (
     <SegmentedControl label={t('Group by')} value={by} onChange={choose} data-breakdown
-      options={[{ id: 'project', label: t('Projects') }, { id: 'label', label: t('Labels') }]} />
+      options={[{ value: 'project', label: t('Projects') }, { value: 'label', label: t('Labels') }]} />
   )
   if (rows.length === 0) return <EmptyPanel title={title} testId="time">{t('No time tracked and nothing completed in this period.')}</EmptyPanel>
   // Without tracked time the bars count completed tasks, and say so in each value (quiet-interface).

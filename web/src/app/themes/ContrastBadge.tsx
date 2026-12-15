@@ -2,9 +2,9 @@
 // ratio, marked as passing or below its minimum, with the minimum in words for
 // assistive technology ("3.9 to 1, needs 4.5 to 1"). The mark is an icon and a
 // word, never colour alone.
-import { Icon } from './Icon'
-import { t } from '../lib/i18n'
-import { formatRatio } from '../lib/theme/ratio'
+import { Icon } from '../../ui'
+import { t } from '../../lib/i18n'
+import { formatRatio } from '../../lib/theme/ratio'
 
 export interface ContrastBadgeProps {
   ratio: number

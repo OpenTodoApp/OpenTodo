@@ -140,7 +140,7 @@ export function PublicLinksSection({ projectId, focus = false, onChange }: {
       {revoking && (
         <ConfirmDialog title={(revoking.name ? t('Revoke “{name}”?', { name: revoking.name }) : t('Revoke this public link?'))} confirmLabel={t('Revoke')}
           consequence={t('The link stops working at once. Anyone who opens it sees that it no longer works.')}
-          onConfirm={async () => { await revoke(revoking); setRevoking(null) }} onCancel={() => setRevoking(null)} />
+          onConfirm={async () => { await revoke(revoking); setRevoking(null) }} onClose={() => setRevoking(null)} />
       )}
     </section>
   )

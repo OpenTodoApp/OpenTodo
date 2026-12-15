@@ -8,16 +8,16 @@
 // 640 px). Loaded lazily with its derivation (accentPickerLazy.ts): nothing here is
 // part of the first load.
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { Button } from './Button'
-import { Field, Input } from './Field'
-import { Icon } from './Icon'
-import { ACCENT_SWATCHES } from './tokens/accentSwatches'
-import { deriveAccent, normalizeHex, type DerivedAccent } from '../lib/accentDerive'
-import { customAccentStyle } from '../lib/appearance'
-import { hueName } from '../lib/colourNames'
-import { t } from '../lib/i18n'
-import { inlineKey } from '../lib/direction'
-import { composing } from '../lib/composeKey'
+import { Button } from '../../ui'
+import { Field, Input } from '../../ui'
+import { Icon } from '../../ui'
+import { ACCENT_SWATCHES } from '../../ui'
+import { deriveAccent, normalizeHex, type DerivedAccent } from '../../lib/accentDerive'
+import { customAccentStyle } from '../../lib/appearance'
+import { hueName } from '../../lib/colourNames'
+import { t } from '../../lib/i18n'
+import { inlineKey } from '../../lib/direction'
+import { composing } from '../../lib/composeKey'
 
 const COLS = 9
 /** The hue of each swatch column, for its accessible name. */
@@ -29,7 +29,7 @@ export interface AccentPickerProps {
   /** A swatch or a committed hex: write the custom accent (theme and colour in one batch). */
   onPick: (hex: string) => void
   /** Done: close the picker. */
-  onDone: () => void
+  onClose: () => void
 }
 
 /** The accessible name of a swatch: its hue, deep for the second row, and its code. */
@@ -54,7 +54,7 @@ function Preview({ mode, accent }: { mode: 'light' | 'dark'; accent: DerivedAcce
   )
 }
 
-export function AccentPicker({ value, onPick, onDone }: AccentPickerProps) {
+export function AccentPicker({ value, onPick, onClose }: AccentPickerProps) {
   const [text, setText] = useState(value ?? '')
   const [error, setError] = useState<string | null>(null)
   // What the preview shows: the typed colour while it is valid, else the stored one.
@@ -132,7 +132,7 @@ export function AccentPicker({ value, onPick, onDone }: AccentPickerProps) {
         </p>
       )}
       <div className="flex justify-end">
-        <Button variant="primary" onClick={onDone}>{t('Done')}</Button>
+        <Button variant="primary" onClick={onClose}>{t('Done')}</Button>
       </div>
     </div>
   )

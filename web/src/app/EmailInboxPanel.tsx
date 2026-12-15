@@ -117,7 +117,7 @@ export function EmailInboxPanel() {
         <ConfirmDialog title={t('Create a new address?')} confirmLabel={t('Create new address')}
           consequence={t('Mail sent to your current address will no longer create tasks. Update anything that forwards to it.')}
           onConfirm={() => { resetCopied(); return run(async () => show(await api.rotateEmailInbox())) }}
-          onCancel={() => setConfirmRotate(false)} />
+          onClose={() => setConfirmRotate(false)} />
       )}
     </>
   )

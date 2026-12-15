@@ -130,7 +130,7 @@ export function EncryptionView(p: EncryptionViewProps) {
         </Notice>
       )}
       {mode.kind === 'confirmReupload' && state.olderRecordDetail && p.onReuploadRecord && (
-        <ConfirmDialog title={t('Upload this device’s key record?')} confirmLabel={t('Upload this device’s key record')} onCancel={idle} onConfirm={p.onReuploadRecord}
+        <ConfirmDialog title={t('Upload this device’s key record?')} confirmLabel={t('Upload this device’s key record')} onClose={idle} onConfirm={p.onReuploadRecord}
           consequence={t('It replaces the key record on the server with this device’s, as version {next}. Other devices keep working and adopt it. If this device missed a passphrase change made elsewhere, its older passphrase is the one that works again.', { next: state.olderRecordDetail.served.version + 1 })} />
       )}
       {!!state.olderVersions && (
@@ -148,7 +148,7 @@ export function EncryptionView(p: EncryptionViewProps) {
 
       <SettingRow {...rowCopy('e2ee', 'status')} status={
         <span className="flex flex-wrap items-center gap-2" data-testid="e2ee-status">
-          <StatusIndicator tone={status === 'on' ? 'ok' : status === 'locked' ? 'warn' : 'off'}>
+          <StatusIndicator tone={status === 'on' ? 'success' : status === 'locked' ? 'warning' : 'off'}>
             {status === 'on' ? t('On') : status === 'locked' ? t('Locked on this device') : t('Off')}
           </StatusIndicator>
           {state.enabled && <span className="text-muted">{state.unlocked ? t('Unlocked on this device · key version {version}', { version: state.keyVersion }) : t('This device is locked · key version {version}', { version: state.keyVersion })}</span>}
@@ -248,12 +248,12 @@ export function EncryptionView(p: EncryptionViewProps) {
       )}
 
       {mode.kind === 'confirmPurge' && (
-        <ConfirmDialog title={t('Purge plaintext history?')} confirmLabel={p.busy ? t('Purging…') : t('Purge history')} onCancel={idle} onConfirm={p.onPurge}
+        <ConfirmDialog title={t('Purge plaintext history?')} confirmLabel={p.busy ? t('Purging…') : t('Purge history')} onClose={idle} onConfirm={p.onPurge}
           consequence={t('Deletes earlier (superseded) versions of your titles, descriptions and names from the server\'s history, including any plaintext from before encryption was on. Revision history for those fields is gone afterwards. Backups made before now, and copies of the database, may still contain plaintext: delete them if that matters to you.')} />
       )}
 
       {mode.kind === 'confirmDisable' && (
-        <ConfirmDialog title={t('Turn off encryption?')} confirmLabel={p.busy ? t('Turning off…') : t('Turn off encryption')} onCancel={idle} onConfirm={p.onDisable}
+        <ConfirmDialog title={t('Turn off encryption?')} confirmLabel={p.busy ? t('Turning off…') : t('Turn off encryption')} onClose={idle} onConfirm={p.onDisable}
           consequence={t('Your content is decrypted on this device and synced in plaintext again; the key record is deleted from the server. You will be asked to confirm your password.')} />
       )}
 

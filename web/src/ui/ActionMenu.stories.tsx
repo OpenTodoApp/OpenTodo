@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { ActionMenu, type ActionGroup } from './ActionMenu'
 
 // An object menu described as data: actions with icons and shortcuts, a disabled item with
@@ -45,7 +45,7 @@ function groups({ disabled, danger }: Args): ActionGroup[] {
       } },
     ] },
     ...(danger ? [{ items: [
-      { kind: 'confirm' as const, id: 'delete', label: 'Delete project', icon: 'trash-2' as const, tone: 'danger' as const, confirm: {
+      { kind: 'confirm' as const, id: 'delete', label: 'Delete project', icon: 'trash-2' as const, danger: true, confirm: {
         title: 'Delete project?', body: 'Its 12 open tasks move to the trash.', confirmLabel: 'Delete project', onConfirm: noop,
       } },
     ] }] : []),
@@ -97,7 +97,7 @@ function Demo(args: Args) {
 }
 
 const meta: Meta<Args> = {
-  title: 'UI/ActionMenu',
+  title: 'UI/Action menu', component: ActionMenu as unknown as ComponentType<Args>,
   parameters: { layout: 'padded' },
   render: (args) => <Demo key={args.opens} {...args} />,
   args: { open: true, opens: 'items', align: 'end', header: false, disabled: true, danger: true, pending: false },

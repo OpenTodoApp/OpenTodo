@@ -716,7 +716,7 @@ export function ImportScreen() {
     {undoing && (
       <ConfirmDialog title={t('Undo this import?')} confirmLabel={t('Undo import')}
         consequence={t('{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}', { n: created })}
-        onConfirm={() => undo(undoing)} onCancel={() => setUndoing(null)} />
+        onConfirm={() => undo(undoing)} onClose={() => setUndoing(null)} />
     )}
     </>
   )

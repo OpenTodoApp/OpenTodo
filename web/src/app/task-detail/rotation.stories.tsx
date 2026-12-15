@@ -13,7 +13,7 @@ import { RotationLine } from './RotationLine'
 // Assignee popover, the "Takes turns" line under the Who facet and the row's
 // assignee chip with its rotate mark. Check both themes and the phone width with
 // the toolbar (Theme: Side by side, Width: 375).
-const meta: Meta = { title: 'Task/Take turns', decorators: [withClock] }
+const meta: Meta = { title: 'Screens/Task/Take turns', decorators: [withClock] }
 export default meta
 
 /** A household project shared by Ada, Ben and Cleo (Ben and Cleo through the group Adults). */

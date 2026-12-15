@@ -382,7 +382,7 @@ export function RestoreSection({ offline }: { offline: boolean }) {
             }
             await load()
           }}
-          onCancel={() => setDeleting(null)} />
+          onClose={() => setDeleting(null)} />
       )}
       {restarting && <RestartScreen stopped={restarting === 'stopped'} />}
     </>

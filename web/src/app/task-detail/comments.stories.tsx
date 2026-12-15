@@ -5,7 +5,7 @@ import { CommentsView } from './CommentsTab'
 
 // The comment threads of the task timeline (OpenSpec change task-detail-redesign, D5; task-panel-timeline D1). Fixed
 // times and a fixed "now", so the relative times never change.
-const meta: Meta = { title: 'Task/Comments' }
+const meta: Meta = { title: 'Screens/Task/Comments' }
 export default meta
 
 const NOW = Date.UTC(2025, 9, 14, 12)

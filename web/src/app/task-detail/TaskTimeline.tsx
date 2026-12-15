@@ -237,8 +237,8 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
         <h2 id={`timeline-${task.id}`} className="text-body font-semibold text-strong">{t('Activity')}</h2>
         <SegmentedControl label={t('Show')} value={filter} onChange={setFilter} className="ms-auto" data-timeline-filter
           options={[
-            { id: 'all', label: t('All') },
-            { id: 'comments', label: t('Comments'), count: count || undefined,
+            { value: 'all', label: t('All') },
+            { value: 'comments', label: t('Comments'), count: count || undefined,
               name: count ? `${t('Comments')}, ${t('{n, plural, one {# comment} other {# comments}}', { n: count })}` : t('Comments') },
           ]} />
       </div>

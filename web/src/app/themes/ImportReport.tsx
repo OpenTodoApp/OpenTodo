@@ -7,7 +7,8 @@ import { useState } from 'react'
 import { t } from '../../lib/i18n'
 import type { ContrastFailure } from '../../lib/theme/check'
 import type { VsCodeReport } from '../../lib/theme/vscode'
-import { Button, Checkbox, Dialog, DialogFooter, LazyContrastBadge as ContrastBadge, Notice } from '../../ui'
+import { Button, Checkbox, Dialog, DialogFooter, Notice } from '../../ui'
+import { LazyContrastBadge as ContrastBadge } from './themeKitLazy'
 import { tokenName } from './tokenNames'
 
 export interface ImportReportProps {

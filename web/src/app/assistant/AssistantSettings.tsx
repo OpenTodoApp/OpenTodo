@@ -678,7 +678,7 @@ export default function AssistantSettingsSection({ isOwner, part = 'assistant' }
       {clearing && (
         <ConfirmDialog title={t('Clear conversations on this device?')} confirmLabel={t('Clear conversations')}
           consequence={t('Every assistant conversation stored in this browser is deleted. Your tasks and changes already applied stay as they are.')}
-          onConfirm={() => clearThreads().then(() => setCleared(true))} onCancel={() => setClearing(false)} />
+          onConfirm={() => clearThreads().then(() => setCleared(true))} onClose={() => setClearing(false)} />
       )}
     </SettingsSection></div>
   )

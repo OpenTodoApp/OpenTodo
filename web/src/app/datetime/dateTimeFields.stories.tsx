@@ -8,7 +8,7 @@ import { TimeField } from './TimeField'
 import { DateForTasks } from '../bulk/DateForTasksDialog'
 
 // Date and time fields of task editing (OpenSpec change date-time-preferences, design D4).
-const meta: Meta = { title: 'Task/Date and time fields' }
+const meta: Meta = { title: 'Screens/Task/Date and time fields' }
 export default meta
 
 const SYS = { order: 'MD' as const, hour12: true, weekStart: 1 }

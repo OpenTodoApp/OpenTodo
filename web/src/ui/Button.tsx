@@ -4,7 +4,7 @@
 // is an action drawn as a link (design-system-consolidation D7): accent text in the run of
 // the sentence around it, underlined, at the size of that text; `text-current` takes the
 // colour around it instead (inside a notice or a banner).
-import { forwardRef, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
+import { useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { Icon, type IconName } from './Icon'
 import { Tooltip } from './Tooltip'
 
@@ -51,10 +51,7 @@ function useBusy(onClick: BaseProps['onClick'], busyProp?: boolean) {
 const SPINNER = 'animate-spin motion-reduce:animate-none'
 const iconSize = (size: ButtonSize): 'sm' | 'md' => (size === 'lg' ? 'md' : 'sm')
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'secondary', size = 'md', icon, iconEnd, busy: busyProp, onClick, className, children, type = 'button', ...rest },
-  ref,
-) {
+export function Button({ variant = 'secondary', size = 'md', icon, iconEnd, busy: busyProp, onClick, className, children, type = 'button', ref, ...rest }: ButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   const { busy, handle } = useBusy(onClick, busyProp)
   return (
     <button
@@ -70,7 +67,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {iconEnd && <Icon name={iconEnd} size={iconSize(size)} />}
     </button>
   )
-})
+}
 
 export interface IconButtonProps extends BaseProps {
   icon: IconName
@@ -82,10 +79,7 @@ export interface IconButtonProps extends BaseProps {
   tooltip?: boolean
 }
 
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { icon, label, shortcut, tooltip = true, variant = 'ghost', size = 'md', busy: busyProp, onClick, className, type = 'button', ...rest },
-  ref,
-) {
+export function IconButton({ icon, label, shortcut, tooltip = true, variant = 'ghost', size = 'md', busy: busyProp, onClick, className, type = 'button', ref, ...rest }: IconButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   const { busy, handle } = useBusy(onClick, busyProp)
   // The name is the tooltip (design-system "Tooltip primitive"); no native title.
   const button = (
@@ -102,7 +96,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     </button>
   )
   return tooltip ? <Tooltip label={label} shortcut={shortcut}>{button}</Tooltip> : button
-})
+}
 
 export interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   variant?: ButtonVariant
@@ -118,10 +112,7 @@ export interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement>
   children?: ReactNode
 }
 
-export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(function LinkButton(
-  { variant = 'secondary', size = 'md', icon, iconEnd, external = false, className, children, ...rest },
-  ref,
-) {
+export function LinkButton({ variant = 'secondary', size = 'md', icon, iconEnd, external = false, className, children, ref, ...rest }: LinkButtonProps & { ref?: Ref<HTMLAnchorElement> }) {
   const iconOnly = children == null || children === false
   return (
     <a
@@ -136,4 +127,4 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(functio
       {external && !iconOnly && <Icon name="external-link" size="xs" />}
     </a>
   )
-})
+}

@@ -223,7 +223,7 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
             : t('“{name}” is shown in the notes of “{task}” and is removed from them too. You can undo right after.', { name: removing.name, task: task?.title ?? '' }))
           : noteId ? t('“{name}” is removed from this note. You can undo right after.', { name: removing.name })
             : t('“{name}” is removed from this task. You can undo right after.', { name: removing.name })}
-          confirmLabel={t('Remove')} onConfirm={() => remove(removing)} onCancel={() => setRemoving(null)} />
+          confirmLabel={t('Remove')} onConfirm={() => remove(removing)} onClose={() => setRemoving(null)} />
       )}
     </section>
   )

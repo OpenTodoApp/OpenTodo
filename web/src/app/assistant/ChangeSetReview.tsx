@@ -145,7 +145,7 @@ export function ChangeSetReview(p: ChangeSetReviewProps) {
           )}
           {shape !== 'list' && !compare && (
             <SegmentedControl label={t('Show the proposal as')} value={shown} onChange={(v) => setAsList(v === 'list')}
-              options={[{ id: shape, label: SHAPE_LABEL[shape]() }, { id: 'list', label: t('List') }]} data-shape-switch />
+              options={[{ value: shape, label: SHAPE_LABEL[shape]() }, { value: 'list', label: t('List') }]} data-shape-switch />
           )}
         </span>
         <span className="basis-full text-meta text-faint">{t('Nothing changes until you apply')}</span>

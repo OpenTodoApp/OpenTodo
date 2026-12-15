@@ -25,7 +25,7 @@
     "src/app/stories/**",
     "src/phone/stories/**",
     "src/ui/foundations/tokens.tsx",
-    "src/ui/tokens/{contrast,css,notYetMigrated,resolve,styleLint}.ts",
+    "src/ui/tokens/{contrast,css,resolve,styleLint}.ts",
     "src/lib/theme/catalogue/**",
     "src/lib/theme/{generate,sweep}.ts",
     "src/lib/voice/fakeRecognition.ts"

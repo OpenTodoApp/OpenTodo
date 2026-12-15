@@ -19,7 +19,7 @@ function Matrix() {
   )
 }
 
-const meta: Meta = { title: 'UI/CopyButton' }
+const meta: Meta = { title: 'UI/Copy button', component: CopyButton }
 export default meta
 /** Click one: it says "Copied" until its text changes. */
 export const Variants: StoryObj = { render: () => <Matrix /> }

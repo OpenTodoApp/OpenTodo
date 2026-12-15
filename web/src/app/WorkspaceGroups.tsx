@@ -111,7 +111,7 @@ function GroupEditor({ ws, group, members, canManage, online, onDeleted }: {
             : t('No project is shared with this group.')}
           confirmLabel={t('Delete group')}
           onConfirm={async () => { await workspaceApi.deleteGroup(ws.id, group.id); onDeleted() }}
-          onCancel={() => setConfirm(false)} />
+          onClose={() => setConfirm(false)} />
       )}
     </div>
   )

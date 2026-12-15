@@ -99,7 +99,7 @@ describe('OwnerAssistantSummary (settings-redesign)', () => {
   it('shows the state at a glance with the form behind Configure', () => {
     const html = summary()
     expect(html).toContain('data-assistant-owner')
-    expect(html).toMatch(/data-status="ok"[^>]*><span[^>]*><\/span><span[^>]*>On<\/span>/)
+    expect(html).toMatch(/data-status="success"[^>]*><span[^>]*><\/span><span[^>]*>On<\/span>/)
     expect(html).toContain('Everyone uses Anthropic (Claude) (claude-opus-5-5).')
     expect(html).toContain('500,000 tokens')
     expect(html).toContain('Not allowed.')

@@ -36,7 +36,7 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
     head: [renameItem(a.rename, { key: o.keys }), ...appearance],
     moves: moveItems(a.move, o, { board: o.layout === 'board', keys: o.keys }),
     groups: a.flow ? [{ items: [a.flow] }] : [],
-    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
+    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', danger: true, confirm: {
       title: t('Delete section “{name}”?', { name: title }),
       body: !o.count ? t('It has no open tasks.')
         // An Inbox section's tasks stay in the Inbox (inbox-sections D2).

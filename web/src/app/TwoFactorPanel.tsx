@@ -240,7 +240,7 @@ export function TwoFactorPanelView(p: TwoFactorPanelViewProps) {
       {st && (
         <SettingRow {...rowCopy('mfa', 'status')} status={
           <span className="flex flex-wrap items-center gap-2" data-testid="mfa-status">
-            <StatusIndicator tone={st.enrolled && !few ? 'ok' : 'warn'}>{st.enrolled ? t('On') : t('Off')}</StatusIndicator>
+            <StatusIndicator tone={st.enrolled && !few ? 'success' : 'warning'}>{st.enrolled ? t('On') : t('Off')}</StatusIndicator>
             {st.enrolled && <span>{t('{recoveryCodesRemaining} of 10 recovery codes left', { recoveryCodesRemaining: st.recoveryCodesRemaining })}</span>}
             {st.required && <span className="text-muted">{t('Required by the server owner')}</span>}
           </span>
@@ -376,12 +376,12 @@ export function TwoFactorPanel({ user }: { user: User }) {
       {confirming === 'disable' && (
         <ConfirmDialog title={t('Turn off two-factor authentication?')} confirmLabel={t('Turn off')}
           consequence={t('Sign-in will need only your password, and remembered browsers are forgotten.')}
-          onConfirm={() => run(() => api.disableTotp())} onCancel={() => setConfirming(null)} />
+          onConfirm={() => run(() => api.disableTotp())} onClose={() => setConfirming(null)} />
       )}
       {confirming === 'regenerate' && (
         <ConfirmDialog title={t('Create new recovery codes?')} confirmLabel={t('Create new codes')}
           consequence={t('Your current recovery codes stop working. Store the new set somewhere safe.')}
-          onConfirm={() => run(async () => setMode({ codes: (await api.regenerateRecoveryCodes()).recoveryCodes }))} onCancel={() => setConfirming(null)} />
+          onConfirm={() => run(async () => setMode({ codes: (await api.regenerateRecoveryCodes()).recoveryCodes }))} onClose={() => setConfirming(null)} />
       )}
     </>
   )
@@ -435,9 +435,9 @@ export function MfaPolicyPanel() {
       <MfaPolicyPanelView policy={policy} online={online} busy={busy} error={error}
         onPolicy={(p) => { if (p !== 'none' && enrolled === false) setPending(p); else apply(p) }} />
       {pending && (
-        <ConfirmDialog title={t('Require two-factor authentication?')} confirmLabel={t('Continue')} tone="default"
+        <ConfirmDialog title={t('Require two-factor authentication?')} confirmLabel={t('Continue')} danger={false}
           consequence={t('You have not set up two-factor authentication yourself. After this change you must set it up before you can continue.')}
-          onConfirm={() => apply(pending)} onCancel={() => setPending(null)} />
+          onConfirm={() => apply(pending)} onClose={() => setPending(null)} />
       )}
     </>
   )

@@ -200,7 +200,7 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         {asking?.kind === 'transfer' && (
           <ConfirmDialog title={t('Make {name} the owner?', { name: asking.name })} confirmLabel={t('Make owner')}
             consequence={t('Make {name} the owner of “{project}”? You become an admin.', { name: asking.name, project: project.name })}
-            onConfirm={() => run(() => api.transferProject(project.id, asking.userId))} onCancel={() => setAsking(null)} />
+            onConfirm={() => run(() => api.transferProject(project.id, asking.userId))} onClose={() => setAsking(null)} />
         )}
         {asking?.kind === 'remove' && (
           <ConfirmDialog title={t('Remove {name} from “{project}”?', { name: asking.name, project: project.name })} confirmLabel={t('Remove')}
@@ -209,12 +209,12 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
             onConfirm={() => runTree('remove', async () => {
               const res = await api.removeMember(project.id, asking.userId, alsoSubs)
               return { ...await api.listMembers(project.id), subprojects: res?.subprojects }
-            })} onCancel={() => setAsking(null)} />
+            })} onClose={() => setAsking(null)} />
         )}
         {asking?.kind === 'leave' && (
           <ConfirmDialog title={t('Leave “{project}”?', { project: project.name })} confirmLabel={t('Leave')}
             consequence={t('It disappears from your devices.')}
-            onConfirm={() => run(async () => { await api.removeMember(project.id, 'me') }, onClose)} onCancel={() => setAsking(null)} />
+            onConfirm={() => run(async () => { await api.removeMember(project.id, 'me') }, onClose)} onClose={() => setAsking(null)} />
         )}
     </Dialog>
   )

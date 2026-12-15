@@ -8,9 +8,9 @@ import { SegmentedControl } from './SegmentedControl'
 
 type Space = 'tasks' | 'notes' | 'habits'
 const options = [
-  { id: 'tasks' as const, label: 'Tasks', icon: 'list-checks' as const },
-  { id: 'notes' as const, label: 'Notes', icon: 'notebook-pen' as const },
-  { id: 'habits' as const, label: 'Habits', icon: 'leaf' as const },
+  { value: 'tasks' as const, label: 'Tasks', icon: 'list-checks' as const },
+  { value: 'notes' as const, label: 'Notes', icon: 'notebook-pen' as const },
+  { value: 'habits' as const, label: 'Habits', icon: 'leaf' as const },
 ]
 
 function Harness({ initial = 'tasks' }: { initial?: Space }) {

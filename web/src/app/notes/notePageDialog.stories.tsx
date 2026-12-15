@@ -7,7 +7,7 @@ import NotePageDialog from './NotePageDialog'
 const note = { id: 'n1', title: 'Babysitter how-to', description: '', project_id: null, labels: [], position: 1, created_at: 1, deleted_at: null, _clock: {} } as unknown as Note
 
 const meta: Meta<typeof NotePageDialog> = {
-  title: 'Notes/Note page dialog',
+  title: 'Screens/Note page dialog',
   component: NotePageDialog,
   args: { note, onClose: () => {} },
 }

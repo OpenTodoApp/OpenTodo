@@ -11,7 +11,7 @@ import { ReviewObjectivesView } from './ReviewObjectives'
 // 2026 (Q4 2026, week 42, Monday weeks): the Plan's strip expanded with a done,
 // struck-through card and a long title, the week at the limit, the phone's
 // summary line, and the review's Look ahead section with last week's leftovers.
-const meta: Meta = { title: 'Calendar/Objectives', decorators: [withClock] }
+const meta: Meta = { title: 'Screens/Objectives', decorators: [withClock] }
 export default meta
 
 let n = 0

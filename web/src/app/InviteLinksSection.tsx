@@ -215,7 +215,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     {revoking && (
       <ConfirmDialog title={t('Revoke this invite link?')} confirmLabel={t('Revoke')}
         consequence={revoking.email ? t('The {role} link for {email} will stop working.', { role: roleName(revoking.role), email: revoking.email }) : t('The {role} link will stop working.', { role: roleName(revoking.role) })}
-        onConfirm={() => revoke(revoking)} onCancel={() => setRevoking(null)} />
+        onConfirm={() => revoke(revoking)} onClose={() => setRevoking(null)} />
     )}
     </>
   )

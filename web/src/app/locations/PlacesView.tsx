@@ -175,12 +175,12 @@ function PlaceRow({ place, count, index, total, order, split, selected, onSelect
       { kind: 'action', id: 'down', label: t('Move down'), icon: 'arrow-down', disabled: index === total - 1, onSelect: () => move(index + 1) },
     ] },
     { items: [
-      { kind: 'confirm', id: 'delete', label: t('Delete location'), icon: 'trash-2', tone: 'danger', disabled: managed, reason: managedReason, confirm: {
+      { kind: 'confirm', id: 'delete', label: t('Delete location'), icon: 'trash-2', danger: true, disabled: managed, reason: managedReason, confirm: {
         title: t('Delete “{name}”?', { name }),
         body: count > 0
           ? t('{n, plural, one {# task keeps showing this location as it was set.} other {# tasks keep showing this location as it was set.}}', { n: count })
           : t('No task is linked to this location.'),
-        confirmLabel: t('Delete location'), tone: 'danger', onConfirm: () => deletePlace(place.id),
+        confirmLabel: t('Delete location'), danger: true, onConfirm: () => deletePlace(place.id),
       } },
     ] },
   ]

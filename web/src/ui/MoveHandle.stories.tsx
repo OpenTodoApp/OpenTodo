@@ -23,6 +23,6 @@ function Demo() {
   )
 }
 
-const meta: Meta = { title: 'UI/Move handle', parameters: { layout: 'padded' } }
+const meta: Meta = { title: 'UI/Move handle', component: MoveHandle, parameters: { layout: 'padded' } }
 export default meta
 export const List: StoryObj = { render: () => <Demo /> }

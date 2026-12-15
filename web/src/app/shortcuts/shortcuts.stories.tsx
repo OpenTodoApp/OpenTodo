@@ -7,7 +7,7 @@ import { Spotlight } from './Spotlight'
 // The sequence spotlight and the compact cheat sheet (OpenSpec change
 // shortcut-spotlight): the card that waits after a hesitated `g`, and the `?` sheet
 // with one line per shortcut and keycaps that never wrap.
-const meta: Meta = { title: 'Shortcuts/Spotlight and cheat sheet' }
+const meta: Meta = { title: 'Screens/Spotlight and cheat sheet' }
 export default meta
 
 const GO = ['go.inbox', 'go.today', 'go.upcoming', 'go.anytime', 'go.someday', 'go.completed', 'go.labels', 'go.projects', 'go.filter', 'go.views', 'go.trash',

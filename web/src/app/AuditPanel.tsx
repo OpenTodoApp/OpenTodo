@@ -211,7 +211,7 @@ export function AuditPanel() {
           consequence={t('Every stored client address will be erased from the audit log. This cannot be undone.')}
           confirmLabel={t('Turn off and erase')}
           onConfirm={() => { setConfirmErase(false); return saveAddresses(false) }}
-          onCancel={() => setConfirmErase(false)}
+          onClose={() => setConfirmErase(false)}
         />
       )}
     </>

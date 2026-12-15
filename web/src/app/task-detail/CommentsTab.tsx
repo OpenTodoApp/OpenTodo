@@ -253,7 +253,7 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
       }}>
       {request && (
         <SegmentedControl label={t('Who sees it')} value={audience} onChange={setAudience} data-comment-audience
-          options={[{ id: 'internal', label: t('Internal note') }, { id: 'public', label: t('Reply to requester') }]} />
+          options={[{ value: 'internal', label: t('Internal note') }, { value: 'public', label: t('Reply to requester') }]} />
       )}
       {published && !request && <p className="text-meta text-muted" data-page-composer-notice><Icon name="globe" size="xs" /> {t('This task is published: comments you write from now on are visible on its page.')}</p>}
       {replyTarget && (
@@ -300,7 +300,7 @@ export const CommentsView = forwardRef<HTMLElement | null, CommentsViewProps>(fu
       {deleting && (
         <ConfirmDialog title={t('Delete this comment?')} confirmLabel={t('Delete comment')}
           consequence={t('Everyone on the task sees “Comment deleted” in its place. Replies stay.')}
-          onConfirm={() => onDelete(deleting)} onCancel={() => setDeleting(null)} />
+          onConfirm={() => onDelete(deleting)} onClose={() => setDeleting(null)} />
       )}
     </div>
   )

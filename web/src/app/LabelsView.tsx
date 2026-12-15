@@ -137,7 +137,7 @@ export function labelMenuGroups(label: Label, labels: Label[], a: { rename: () =
     head: [renameItem(a.rename, { key: a.keys?.rename }), appearanceItem({ colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } } }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
     moves: moveItems(a.move, { first, last }, { keys: a.keys?.move }),
     groups: [{ items: a.more ?? [] }],
-    end: [...merge, { kind: 'confirm', id: 'delete', label: t('Delete label'), icon: 'trash-2', tone: 'danger', confirm: deleteConfirm(label) }],
+    end: [...merge, { kind: 'confirm', id: 'delete', label: t('Delete label'), icon: 'trash-2', danger: true, confirm: deleteConfirm(label) }],
   })
 }
 
@@ -254,7 +254,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
             className={`flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-start text-body ${active ? 'font-medium text-strong' : 'text-muted'}`}>
             <span data-hue={hueFor(label.color)} className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-hue-solid" />
             <span className="flex-1 truncate">{label.name}</span>
-            {duplicate && <Badge hue="yellow" title={duplicateNote()}>{t('duplicate')}</Badge>}
+            {duplicate && <Badge hue="yellow" tooltip={duplicateNote()}>{t('duplicate')}</Badge>}
             {count && quiet ? <span className="sr-only" data-open-count={count}>{`, ${t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}`}</span> : null}
             {count && !quiet ? <span className={`text-meta text-faint${swap ? ' ui-swap-count' : ''}`} data-open-count={count}><ReadAs label={t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span> : null}
             {swap && !count ? <span className="ui-swap-count" aria-hidden="true" /> : null}

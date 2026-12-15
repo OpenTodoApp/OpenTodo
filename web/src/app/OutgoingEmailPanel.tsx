@@ -80,7 +80,7 @@ export interface OutgoingEmailViewProps {
 
 function TestLine({ outcome, stage, reply, to, at }: { outcome: 'sent' | 'failed'; stage?: SmtpStage; reply?: string; to?: string; at?: number }) {
   if (outcome === 'sent') {
-    return <span data-smtp-test="sent"><StatusIndicator tone="ok">{t('Test sent')}</StatusIndicator> <span className="text-muted">{to ? t('to {to}', { to }) : ''}{at ? ` · ${formatInstant(at, 'datetime')}` : ''}</span></span>
+    return <span data-smtp-test="sent"><StatusIndicator tone="success">{t('Test sent')}</StatusIndicator> <span className="text-muted">{to ? t('to {to}', { to }) : ''}{at ? ` · ${formatInstant(at, 'datetime')}` : ''}</span></span>
   }
   return (
     <span data-smtp-test="failed" className="block">
@@ -114,7 +114,7 @@ export function OutgoingEmailView(p: OutgoingEmailViewProps) {
             description={s.configured ? undefined : rowCopy('outgoing-email', 'server').description}
             status={(
               <span className="block space-y-1">
-                <StatusIndicator tone={s.configured ? 'ok' : 'warn'}>{s.configured ? t('Configured') : t('Not configured')}</StatusIndicator>
+                <StatusIndicator tone={s.configured ? 'success' : 'warning'}>{s.configured ? t('Configured') : t('Not configured')}</StatusIndicator>
                 {s.configured && <span className="block text-muted" data-smtp-summary>{t('{host}:{port} · from {from}', { host: s.host, port: s.port, from: s.from })}</span>}
                 {s.configured && last && (
                   <span className="block">

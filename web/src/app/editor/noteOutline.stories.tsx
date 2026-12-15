@@ -4,7 +4,7 @@ import { OutlineButton, OutlineColumn, type OutlineEntry } from './NoteOutline'
 
 // A note's outline (OpenSpec change note-outline): the column beside a wide note with
 // "Hotels" current, and the Outline button in the note's corner with its menu open.
-const meta: Meta = { title: 'Task/Editor/Outline' }
+const meta: Meta = { title: 'Screens/Task/Editor/Outline' }
 export default meta
 
 const HEADINGS: OutlineEntry[] = [

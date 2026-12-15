@@ -6,8 +6,8 @@
 // tiles are. The colours are the theme's own values, drawn as they are: a preview,
 // not text, so they carry no contrast duty.
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { t } from '../lib/i18n'
-import { inlineKey } from '../lib/direction'
+import { t } from '../../lib/i18n'
+import { inlineKey } from '../../lib/direction'
 
 export interface ThemeCardData {
   id: string

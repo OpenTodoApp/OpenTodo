@@ -91,17 +91,17 @@ export default function OccurrenceScope({ m, readOnly }: { m: TaskDetailModel; r
     if (isSeries) setPanelTaskId(task.id, next === 'this' ? at ?? undefined : undefined)
     else if (next === 'all' && task.series_id && series && !series.deleted_at) setPanelTaskId(task.series_id)
   }
-  const options: { id: Scope; label: string }[] = [
-    { id: 'this', label: t('This occurrence') },
-    ...(offerFollowing || following ? [{ id: 'following' as const, label: t('This and following') }] : []),
-    { id: 'all', label: t('All occurrences') },
+  const options: { value: Scope; label: string }[] = [
+    { value: 'this', label: t('This occurrence') },
+    ...(offerFollowing || following ? [{ value: 'following' as const, label: t('This and following') }] : []),
+    { value: 'all', label: t('All occurrences') },
   ]
   return (
     <div className="space-y-2" data-occurrence-scope={scope}>
       <SegmentedControl label={t('Edit scope')} value={scope} onChange={change} data-scope-control options={options} wrap={options.length > 2} />
       {offerPast && (
         <SegmentedControl label={t('Apply to')} value={pastOn ? 'past' : 'future'} onChange={(v) => setPastFor(v === 'past' ? task.id : null)} data-past-control
-          options={[{ id: 'future', label: t('Only future ones') }, { id: 'past', label: t('Also past ones') }]} />
+          options={[{ value: 'future', label: t('Only future ones') }, { value: 'past', label: t('Also past ones') }]} />
       )}
       {pastOn && (
         <p className="flex items-center gap-1 text-meta text-muted" data-past-note>

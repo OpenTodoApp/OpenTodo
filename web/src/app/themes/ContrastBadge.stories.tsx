@@ -3,7 +3,7 @@ import { ContrastBadge } from './ContrastBadge'
 
 // A pair's measured contrast (OpenSpec change theme-editor, design D6, D8): passing
 // and below its minimum, marked by an icon and announced with the minimum.
-const meta: Meta = { title: 'UI/Contrast badge' }
+const meta: Meta = { title: 'Settings/App/Theme kit/Contrast badge' }
 export default meta
 
 export const PassAndFail: StoryObj = {

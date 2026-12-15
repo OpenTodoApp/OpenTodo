@@ -26,14 +26,14 @@ export function chooseSpace(space: Space, shown: Space): void {
 export function SpaceSwitch({ space, collapsed }: { space: Space; collapsed: boolean }) {
   const spaces = useSpaces()
   if (spaces.length < 2) return null
-  const options = spaces.map((s) => ({ id: s, label: spaceLabel(s), icon: SPACE_ICON[s] }))
+  const options = spaces.map((s) => ({ value: s, label: spaceLabel(s), icon: SPACE_ICON[s] }))
   if (collapsed) {
     return (
       <div role="group" aria-label={t('Space')} className="mb-2 flex flex-col items-center gap-0.5" data-space-switch>
         {options.map((o) => (
-          <Tooltip key={o.id} label={o.label} side="right">
-            <button type="button" aria-label={o.label} aria-pressed={space === o.id} data-segment={o.id} onClick={() => chooseSpace(o.id, space)}
-              className={`flex min-h-8 w-full items-center justify-center rounded-control ${space === o.id ? 'bg-selected text-strong' : 'text-faint hover:bg-hover hover:text-default'}`}>
+          <Tooltip key={o.value} label={o.label} side="right">
+            <button type="button" aria-label={o.label} aria-pressed={space === o.value} data-segment={o.value} onClick={() => chooseSpace(o.value, space)}
+              className={`flex min-h-8 w-full items-center justify-center rounded-control ${space === o.value ? 'bg-selected text-strong' : 'text-faint hover:bg-hover hover:text-default'}`}>
               <Icon name={o.icon} />
             </button>
           </Tooltip>

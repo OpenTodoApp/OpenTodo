@@ -13,10 +13,10 @@ describe('StatusIndicator (precision-settings D4)', () => {
     const html = renderToStaticMarkup(<StatusIndicator tone="busy">Running</StatusIndicator>)
     expect(html).toContain('animate-pulse')
     expect(html).toContain('motion-reduce:animate-none')
-    expect(renderToStaticMarkup(<StatusIndicator tone="ok">On</StatusIndicator>)).not.toContain('animate-pulse')
+    expect(renderToStaticMarkup(<StatusIndicator tone="success">On</StatusIndicator>)).not.toContain('animate-pulse')
   })
 
   it('maps the earlier badge hues', () => {
-    expect([toneForHue('green'), toneForHue('orange'), toneForHue('red'), toneForHue('blue'), toneForHue('slate')]).toEqual(['ok', 'warn', 'danger', 'busy', 'off'])
+    expect([toneForHue('green'), toneForHue('orange'), toneForHue('red'), toneForHue('blue'), toneForHue('slate')]).toEqual(['success', 'warning', 'danger', 'busy', 'off'])
   })
 })

@@ -121,7 +121,7 @@ function DangerSection({ ws, members, user, online }: { ws: Workspace; members: 
           consequence={confirm === 'delete' ? t('The workspace is removed for everyone.') : t('Projects shared with you in this workspace leave your devices.')}
           confirmLabel={confirm === 'delete' ? t('Delete') : t('Leave')}
           onConfirm={() => { act(confirm === 'delete' ? workspaceApi.remove(ws.id) : workspaceApi.leave(ws.id)); setConfirm(null) }}
-          onCancel={() => setConfirm(null)} />
+          onClose={() => setConfirm(null)} />
       )}
     </SettingsSection>
   )

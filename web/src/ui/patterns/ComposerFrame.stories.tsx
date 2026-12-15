@@ -3,7 +3,7 @@ import { IconButton } from '../Button'
 import { ComposerFrame } from './ComposerFrame'
 
 // The one composer frame (task-full-page D6): the comment composer's, and the assistant's once it adopts it.
-const meta: Meta = { title: 'UI/Patterns/Composer frame' }
+const meta: Meta = { title: 'UI/Patterns/Composer frame', component: ComposerFrame }
 export default meta
 
 const field = (text = '') => (

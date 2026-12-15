@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ThemeList, type ThemeCardData } from './ThemeList'
 import examples from './ThemeList.examples.json'
 
-const meta: Meta = { title: 'UI/Theme list' }
+const meta: Meta = { title: 'Settings/App/Theme kit/Theme list' }
 export default meta
 
 // The OpenTodo themes preview through the stylesheet's own tokens (theme-engine D14).

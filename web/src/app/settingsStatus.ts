@@ -11,13 +11,13 @@ import type { User } from '../lib/types'
 import type { StatusTone } from '../ui'
 
 /** A sub-page's state: its word and, for a state that blocks or fails, the tone the sub-page shows it in. */
-export interface PageState { text: string; tone?: Extract<StatusTone, 'warn' | 'danger'> }
+export interface PageState { text: string; tone?: Extract<StatusTone, 'warning' | 'danger'> }
 
 type Loader = (user: User) => Promise<PageState | string | null>
 
 const onOff = (on: boolean) => (on ? t('On') : t('Off'))
 const count = (n: number) => (n === 0 ? t('None') : String(n))
-const warn = (text: string): PageState => ({ text, tone: 'warn' })
+const warn = (text: string): PageState => ({ text, tone: 'warning' })
 
 /** Loaders by `<section>/<page>`; a page without one shows no state. */
 export const PAGE_STATUS: Readonly<Record<string, Loader>> = {
