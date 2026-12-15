@@ -4,7 +4,7 @@ summary: Track the time you spend on a task with a start and stop, add past work
 audience: user
 section: Reference
 specs: [web-app, statistics, time-tracking]
-screens: []
+screens: [features/time-tracking]
 order: 25
 ---
 # Time tracking

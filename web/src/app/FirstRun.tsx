@@ -1,9 +1,10 @@
-// The first run (OpenSpec changes ux-overhaul, first-run, open-loops-method D10 and
-// lean-chrome D3-D5): the first time an account opens the Inbox, a start guide opens
-// over it, one step at a time: add a first task (its own quick add, focused, with one
-// example; the task lands in the Inbox behind), choose how you work and the
-// appearance, then add more: the workspace's feature switches (a new account starts
-// with the core only, issue #2746; installing is on the first-day checklist). It is a Dialog with placement="sheet": a
+// The first run (OpenSpec changes ux-overhaul, first-run, open-loops-method D10,
+// lean-chrome D3-D5 and start-guide-discovery D2): the first time an account opens the
+// Inbox, a start guide opens over it, one step at a time: add a first task (its own
+// quick add, focused, with one example; the task lands in the Inbox behind), add more:
+// the workspace's feature switches, each with its line (a new account starts with the
+// core only, issue #2746; installing is on the first-day checklist), then choose how
+// you work and the appearance, once the person has seen what exists. It is a Dialog with placement="sheet": a
 // centred card from 640 px, a bottom sheet below, never a row of the list. Every step
 // is skippable, and every way of closing it (Close, Escape, the scrim, Skip all)
 // finishes it: an ordinary preference op (`first_run`) that syncs to the account's
@@ -67,8 +68,8 @@ export function useFirstRun(user: Pick<User, 'role' | 'createdAt'>): boolean {
 type StepId = 'task' | 'work' | 'more' | 'first-day'
 const STEPS: { id: StepId; title: string }[] = [
   { id: 'task', get title() { return t('Add your first task') } },
-  { id: 'work', get title() { return t('How do you want to work?') } },
   { id: 'more', get title() { return t('Add more') } },
+  { id: 'work', get title() { return t('How do you want to work?') } },
   { id: 'first-day', get title() { return t('Your first day') } },
 ]
 /** The numbered steps; the last view, "Your first day", is not one of them. */
@@ -205,9 +206,9 @@ function MoreStep() {
   const online = useOnline()
   return (
     <>
-      <p className="mt-1 text-body text-muted" data-first-run-more-intro>{t('OpenTodo starts with your tasks and lists. Turn on anything else you want now, or later in Settings.')}</p>
+      <p className="mt-1 text-body text-muted" data-first-run-more-intro>{t('OpenTodo starts with your tasks, lists and calendar. Turn on more now, or later in Settings.')}</p>
       {!online && <p className="mt-2 text-meta text-muted" data-first-run-more-offline>{t('Turning these on needs a connection to your server.')}</p>}
-      {ws && <div className="mt-3"><Suspense fallback={null}><WorkspaceFeatures ws={ws} online={online} /></Suspense></div>}
+      {ws && <div className="mt-3"><Suspense fallback={null}><WorkspaceFeatures ws={ws} online={online} described /></Suspense></div>}
     </>
   )
 }

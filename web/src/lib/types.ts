@@ -1117,6 +1117,8 @@ export interface UserPrefs extends UserPrefsFields {
   method_mode: string
   /** The first-day checklist (moments-and-onboarding D5): "hidden" once hidden on any device; anything else reads as shown. */
   start_checklist: string
+  /** One-time suggestions (start-guide-discovery D4): comma-separated tip ids already offered; unknown ids are kept. */
+  tips: string
   /**
    * Focus timer preferences (focus-mode D5): mode pomodoro | flowtime | countdown,
    * auto-start none | breaks | work | both, sound off | on; lengths in minutes

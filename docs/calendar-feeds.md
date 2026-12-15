@@ -4,7 +4,7 @@ summary: Show your other calendars next to your tasks in the calendar views, and
 audience: user
 section: Guides
 specs: [calendar-feeds, calendar-event-edits]
-screens: [settings/calendar-feeds]
+screens: [settings/calendar-feeds, features/calendar]
 order: 63
 ---
 # Calendar feeds

@@ -4,7 +4,7 @@ summary: Give a task a location by address, coordinates, a point on the map or y
 audience: user
 section: Guides
 specs: [task-management, task-locations]
-screens: [locations]
+screens: [locations, features/locations]
 order: 44
 ---
 # Locations
