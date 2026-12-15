@@ -8231,5 +8231,6 @@
   "The weekly review, the Daily check, Close the day and Statistics.": "Týdenní revize, Denní kontrola, Uzavřít den a Statistiky.",
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Časovač Pomodoro, Flowtime nebo Odpočet pro jeden úkol najednou.",
   "Start and stop a timer on a task, or add past work by hand.": "Spouštějte a zastavujte časovač u úkolu, nebo přidejte dřívější práci ručně.",
-  "Give a task a place, and keep the places you use on a map.": "Přiřaďte úkolu místo a mějte používaná místa na mapě."
+  "Give a task a place, and keep the places you use on a map.": "Přiřaďte úkolu místo a mějte používaná místa na mapě.",
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Kalendář odmítl uložit úkol: toto heslo umí jen číst. Dej mu přístup k zápisu do kalendářů a pak se připoj znovu."
 }

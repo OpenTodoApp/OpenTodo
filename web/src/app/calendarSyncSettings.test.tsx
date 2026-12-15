@@ -348,6 +348,12 @@ describe('Microsoft in calendar sync (outlook-calendar-sync)', () => {
     expect(syncStateLine({ ...base, state: 'stopped', stopped_reason: 'microsoft_client_refused' }, NOW)).toContain('client secret')
     expect(syncStateLine({ ...base, state: 'stopped', stopped_reason: 'calendar_read_only' }, NOW)).toContain('can no longer be changed')
   })
+
+  it('explains a refused write and offers Reconnect (issue 3043)', () => {
+    const c = { ...base, state: 'reconnect' as const, stopped_reason: 'write_refused' }
+    expect(syncStateLine(c, NOW)).toContain('can only read')
+    expect(syncStateLine(c, NOW)).not.toContain('write_refused')
+  })
 })
 
 describe('calendar sync texts', () => {

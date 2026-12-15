@@ -8231,5 +8231,6 @@
   "The weekly review, the Daily check, Close the day and Statistics.": "每周回顾、每日检查、结束今天和统计。",
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "一次专注一个任务的番茄钟、Flowtime 或倒计时计时器。",
   "Start and stop a timer on a task, or add past work by hand.": "在任务上开始和停止计时，或手动添加过去的工作。",
-  "Give a task a place, and keep the places you use on a map.": "为任务设置地点，并把常用地点保存在地图上。"
+  "Give a task a place, and keep the places you use on a map.": "为任务设置地点，并把常用地点保存在地图上。",
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "日历拒绝保存任务：此密码只能读取。请为它授予日历的写入权限，然后重新连接。"
 }
