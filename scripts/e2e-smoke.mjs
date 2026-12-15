@@ -57,9 +57,9 @@ const guide = page.locator('[data-testid="start-guide"]')
 await guide.waitFor()
 // A new account starts with the core only (#2746): Add more turns Reviews on for the
 // close-the-day and project review steps below.
+// Add more is the second step (start-guide-discovery D2).
 await guide.locator('[data-first-run-next]').click()
-await guide.locator('[data-first-run-step="work"]').waitFor()
-await guide.locator('[data-first-run-next]').click()
+await guide.locator('[data-first-run-step="more"]').waitFor()
 const reviews = guide.locator('[data-feature-switch="reviews"]')
 if (await reviews.getAttribute('aria-checked') !== 'false') throw new Error('a new account starts with Reviews on')
 await reviews.click()
