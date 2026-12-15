@@ -57,6 +57,7 @@ The server address is `https://<your server>/dav/` (Settings shows it with a cop
 - macOS: **System Settings → Internet Accounts → Add Account → Add Other Account → CalDAV Account**, account type *Manual*, then the same values.
 - Turn on **Reminders** for the account. Your projects appear as lists; new lists created in Reminders become projects.
 - Create new items in **Reminders**, not Calendar. An event you save or move into the OpenTodo account in Calendar becomes a task: due at the event's start, with its length as the estimate, its alarms as reminders and its repeat rule where OpenTodo can express it. After the next sync it shows in Reminders and OpenTodo instead of Calendar. Nothing is lost; the server just serves tasks, never events.
+- Subtasks show as reminders of their own: Apple Reminders nests reminders only in iCloud lists. The server still serves each subtask's parent (`RELATED-TO`), so apps that nest tasks show the hierarchy.
 
 ### Thunderbird
 
