@@ -43,7 +43,7 @@
 - [x] 7.1 `useCssVars`; Type, Layout (rename from "Layout and motion"), Surfaces and Motion foundations read token values; delete the legacy-classes story; Motion demos use `Button`. Verify: Type story shows h1 22/28 and body 13/20; visual baselines reviewed.
 - [x] 7.2 New foundation stories: stacking layers, breakpoints, focus ring, safe areas, page spacing. Verify: a11y gate passes, baselines added.
 - [x] 7.3 Every `ui/**` component story names `component:`; `Playground` stories with `args` for the ten main primitives; `UI/Surfaces` becomes Card and Tabs stories; `ConfirmDialog` and `Notice` stories show each tone; the coverage check requires `component:`. Verify: `make ui-lint`, props table visible in `npm run build-storybook` output.
-- [ ] 7.4 `workbench.test.ts` reads the inline `storySort` order from `preview.tsx` (design D3); retitle stray sections under `Screens/` and sentence-case every title; `make ui-baselines` writes the renamed stories' baselines. Verify: `npm test -- src/ui/workbench.test.ts`, visual gate shows no missing baseline.
+- [x] 7.4 `workbench.test.ts` reads the inline `storySort` order from `preview.tsx` (design D3); retitle stray sections under `Screens/` and sentence-case every title; `make ui-baselines` writes the renamed stories' baselines. Verify: `npm test -- src/ui/workbench.test.ts`, visual gate shows no missing baseline.
 
 ## 8. Docs and rules
 
@@ -54,7 +54,7 @@
 
 ## 9. Verification
 
-- [ ] 9.1 `npm test`, `npm run build`, `make bundle-budget` and `make check` pass; before/after shots of the converged controls at 1280 and 390 px, light and dark, saved for the PR.
+- [x] 9.1 `npm test`, `npm run build`, `make bundle-budget` and `make check` pass; before/after shots of the converged controls at 1280 and 390 px, light and dark, saved for the PR.
 
 ## Workflow follow-up
 
