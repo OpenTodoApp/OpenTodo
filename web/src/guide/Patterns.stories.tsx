@@ -23,8 +23,9 @@ function Controls() {
             options={[{ value: 'mon', label: 'Monday' }, { value: 'sun', label: 'Sunday' }]} />} />
       </SettingsSection>
       <section>
-        <h3 className="mb-3 text-body font-semibold text-strong">Saved with the form: Checkbox</h3>
-        <Card className="flex flex-col items-start gap-3">
+        {/* The same heading and edge as the settings sections above, so the three line up. */}
+        <h3 className="px-0.5 text-body font-medium text-default">Saved with the form: Checkbox</h3>
+        <Card padding="none" className="mt-3 flex flex-col items-start gap-3 p-4">
           <Checkbox label="Copy notes" checked={copy.notes} onChange={(e) => setCopy({ ...copy, notes: e.target.checked })} />
           <Checkbox label="Copy subtasks" checked={copy.subtasks} onChange={(e) => setCopy({ ...copy, subtasks: e.target.checked })} />
           <Button size="sm" variant="primary">Duplicate</Button>
